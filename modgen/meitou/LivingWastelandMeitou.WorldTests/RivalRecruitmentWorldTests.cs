@@ -198,7 +198,7 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
     public void Declining_an_offer_leaves_the_slot_free_until_the_next_hunt()
     {
         if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;
-        Assert.False(new LwSettings().RecruitRivals);
+        Assert.True(new LwSettings().RecruitRivals);                       // on by default from bx
         LwMod.Settings.RecruitRivals = true;
         var scene = new Scene(Legacy());
         for (int i = 0; i < 2; i++) { scene.Defeat(); scene.NextHunt(); }

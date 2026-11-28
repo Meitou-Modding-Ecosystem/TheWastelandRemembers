@@ -11,8 +11,10 @@ public sealed class ChronicleWorldTests
         var make = typeof(StatsUi).GetMethod("ChronicleHtml", BindingFlags.NonPublic | BindingFlags.Static);
         Assert.NotNull(make);
         var before = (RecordHost.Panel, RecordHost.HistoryText, RecordHost.FallenText, RecordHost.AtlasPages);
+        var chapters = RecordHost.Chronicle;
         try
         {
+            RecordHost.Chronicle = [];   // the base page; squadmate chapters (on by default from ca) replace "The fallen" when published
             RecordHost.Panel = "Ruka & Leaf";
             RecordHost.HistoryText = "Day 2\n<script>alert(1)</script>";
             RecordHost.FallenText = "Hollin";
@@ -41,6 +43,7 @@ public sealed class ChronicleWorldTests
         finally
         {
             (RecordHost.Panel, RecordHost.HistoryText, RecordHost.FallenText, RecordHost.AtlasPages) = before;
+            RecordHost.Chronicle = chapters;
         }
     }
 }

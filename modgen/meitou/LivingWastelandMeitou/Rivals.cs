@@ -123,7 +123,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 if (outcome == RivalRules.Outcome.BeatSquad)
                 {
                     r.Wins++;
-                    if (r.Phase == Phase.Hunting) { r.Phase = Phase.Recovering; r.Next = world.GameHours + 72; }
+                    if (r.Phase == Phase.Hunting) { r.Phase = Phase.Recovering; r.Next = world.GameHours + 72; LetGo(world, r); }
                     Tell(world, $"{r.Name} beat your squad and walked away laughing.", $"{r.Name} beat the squad and left them in the dirt.", 70, new Vector3(r.X, 0, r.Z));
                 }
                 else
@@ -133,6 +133,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     Anniversaries.WonAgainstARival(world);
                     r.Phase = Phase.Recovering;
                     r.Next = world.GameHours + 48 + Spread(r.Name, r.Returns, 48);
+                    LetGo(world, r);
                     Tell(world, $"{r.Name} got away again.", $"{r.Name} lost again and got away again.", 55, new Vector3(r.X, 0, r.Z));
                 }
             }
@@ -295,6 +296,10 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         SaveCharacterTag(world, r);
         if (Platoon(world, cold) is { } pl) { pl.Persistent = true; r.PlatoonId = pl.Id; Tag(pl, r); }
         r.Told = false;
+        // the fight that made them is a sighting (seen in the bx play test: a rival who crawled off before the next rival pass was never
+        // within sight at a pass, so with "Last known whereabouts" on they had no map mark and no place on their Atlas page)
+        if (AtlasSystem.TrackPlaces && AtlasSystem.For(world) is { } seenAt)
+            seenAt.Locate(world, LocationKey(r), LocationIdentity(r), r.X, r.Z);
         rivals.Add(r);
         made++;
         lastMade = world.GameHours;
@@ -378,6 +383,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 // licking their wounds: one left lying does not bleed out (seen in play: a new rival dead within hours, not at the squad's hands)
                 if (r.Phase == Phase.Recovering && cold.Medical is { Dead: false } med && med.Blood < 40) med.Blood = 40;   // awake or not (seen in play: a one-armed rival bled out on their feet)
             }
+            if (r.Told) Reported(world, r, fresh: false);
             if (HoldOffer(world, r, cold)) continue;
             if (r.Phase == Phase.Recovering && world.GameHours >= r.Next && RivalryLink.MaySend(world, PartyClaims.Rival(r.Name)))
             {
@@ -386,6 +392,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 // one who lost a leg comes back on a prosthetic, never crawling after the squad for days; what kind, and whether a lost
                 // arm is restored too, depends on what their people can afford (ProstheticRules)
                 (bool Leg, bool Arm, ProstheticRules.Tier Tier) mended = cold is not null ? Mend(cold) : (false, false, ProstheticRules.Tier.Poor);
+                Reported(world, r, fresh: true);   // word on the road says where they set out from
                 Tell(world, $"Word on the road: {r.Name} is hunting your squad{ProstheticRules.Arrival(mended.Tier, mended.Leg, mended.Arm)}.",
                     $"{r.Name} came looking for the squad{(r.Returns > 0 ? " again" : "")}.", 0);
                 LwMod.Log($"rivals: {r.Name} is hunting the squad (return {r.Returns + 1})");
@@ -396,6 +403,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 {
                     r.Phase = Phase.Recovering;
                     r.Next = world.GameHours + 48;
+                    LetGo(world, r);
                     LwMod.Log($"rivals: {r.Name} lost the squad's trail");
                     continue;
                 }
@@ -776,6 +784,25 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     bool WhereaboutsUnknown(Rival r) => r.Phase == Phase.Lost ||
         (r.Phase == Phase.Hunting && lost.GetValueOrDefault(r.Slot));
+
+    /// <summary>
+    /// A told rival the squad hasn't seen since gets a reported place (seen in the by play test: Orla, made before the map fix, hunted the squad
+    /// for game hours with no mark). Only when there is none yet, or <paramref name="fresh"/> news (the hunt starting) replaces a report;
+    /// a real sighting is never overwritten by a report.
+    /// </summary>
+    static void Reported(World world, Rival r, bool fresh)
+    {
+        if (!AtlasSystem.TrackPlaces || AtlasSystem.For(world) is not { } atlas) return;
+        var known = atlas.Locations.Position(LocationKey(r), LocationIdentity(r));
+        if (known is not null && (!fresh || !known.Reported)) return;
+        atlas.Locate(world, LocationKey(r), LocationIdentity(r), r.X, r.Z, reportedTown: "");
+    }
+
+    /// <summary>A rival who stops hunting stops following the squad (the hunt's follow contract would otherwise run its 24 hours).</summary>
+    static void LetGo(World world, Rival r)
+    {
+        if (r.PlatoonId >= 0 && world.Platoons.Find(r.PlatoonId) is { Dead: false } p) Pursuit.EndFollow(world, p);
+    }
 
     static string LocationKey(Rival r) => $"rival:{r.Slot}";
     static string LocationIdentity(Rival r) => FormattableString.Invariant($"{r.Name}|{r.Made:R}");

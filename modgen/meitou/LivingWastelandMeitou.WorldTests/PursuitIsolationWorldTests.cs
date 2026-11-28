@@ -102,6 +102,30 @@ public class PursuitIsolationWorldTests
     }
 
     [Fact]
+    public void A_stalled_pursuer_far_off_attacks_but_keeps_its_line_until_within_earshot()
+    {
+        // the by play test: Heng's crew stalled 242 m off, was ordered to attack from there and said its line at 243 m, unheard
+        using var world = W.World();
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "crew", Faction = W.Bandits };
+        world.Squads.Add(squad);
+        var captain = W.Spawn(world, "Captain", W.Bandits, Vector3.UnitX * 2400, squad: squad.Id);
+        squad.Members.Add(captain);
+        squad.Leader = captain;
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = "crew", SquadId = squad.Id,
+            Faction = W.Bandits, Position = new Vector2(2400, 0), State = PlatoonState.Loaded };
+        world.Platoons.Add(party);
+        world.RunTicks(2);
+        var barks = (System.Collections.IDictionary)typeof(World).GetField("_barks",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(world)!;
+        for (int i = 0; i < 14; i++) Pursuit.Steer(world, party, [(0, 0)], "We've come to collect.", null, rivalCue: false);
+        Assert.False(barks.Contains(captain));                          // the old code said it here, 240 m off
+        world.Characters.Next[captain.Slot].Position = Vector3.UnitX * 300;
+        Pursuit.Steer(world, party, [(0, 0)], "We've come to collect.", null, rivalCue: false);
+        Assert.True(barks.Contains(captain));
+    }
+
+    [Fact]
     public void A_pursuer_in_a_new_world_does_not_move_from_the_old_platoons_coordinates()
     {
         var first = W.World();

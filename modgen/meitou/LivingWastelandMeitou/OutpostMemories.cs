@@ -100,6 +100,13 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     bool IsShelter(BuildSite site) => site.Parent is null && data?.Db.Find(site.Record) is { } record &&
         record.GetReferences("interior").Count > 0 && !record.GetBool("links together") && !record.GetBool("is wall gate");
 
+    /// <summary>A finished building that makes power (a generator of any kind: "power output" with no "power capacity", so not a battery).</summary>
+    bool IsPowerSource(BuildSite site) => data?.Db.Find(site.Record) is { } record &&
+        record.GetInt("power output") > 0 && record.GetInt("power capacity") <= 0;
+
+    /// <summary>A finished turret that fights (a "gun turret" reference: harpoon turrets and the like, not a training turret).</summary>
+    bool IsTurret(BuildSite site) => data?.Db.Find(site.Record) is { } record && record.GetReferences("gun turret").Count > 0;
+
     bool IsIndoorItem(BuildSite site) => site.Parent is not null && data?.Db.Find(site.Record) is { } record &&
         record.GetBool("is interior furniture") && !record.GetBool("is exterior furniture") && !record.GetBool("is node");
 
@@ -141,9 +148,11 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
                 tags.Add(modId, key);
             }
             if (!key.StartsWith(Prefix, StringComparison.Ordinal) || !seen.Add(key)) continue;
+            bool firstLook = false;
             if (!outposts.TryGetValue(key, out var post))
             {
                 if (shelters.Count == 0) continue;
+                firstLook = true;
                 post = new Outpost(town.Name, world.GameHours, !surveyed);
                 outposts.Add(key, post);
                 string line = post.Existing ? $"The squad first recorded {post.Name}." : $"The squad founded {post.Name}.";
@@ -151,6 +160,21 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
             }
             post.Name = town.Name;
             post.HasShelter = shelters.Count > 0;
+            // the first power source (the owner's idea in the by play test): a running generator is a milestone for a base. Once per outpost,
+            // in the saved record's events; an older outpost first recorded with power already running is marked without a line.
+            if (post.HasShelter && sites.FirstOrDefault(IsPowerSource) is { } power && deeds.Record.NewEvent("@outpost power " + key) &&
+                !(firstLook && post.Existing))
+            {
+                string what = data?.Db.Find(power.Record)?.Name is { Length: > 0 } n ? n.ToLowerInvariant() : "generator";
+                Record(world, deeds, town.Position, post.Name, $"{post.Name} has power of its own: the first {what} is running.", 55);
+            }
+            // the first turret (the by play test: "getting your first defences"); a training turret doesn't count
+            if (post.HasShelter && sites.FirstOrDefault(IsTurret) is { } turret && deeds.Record.NewEvent("@outpost turret " + key) &&
+                !(firstLook && post.Existing))
+            {
+                string what = data?.Db.Find(turret.Record)?.Name is { Length: > 0 } n ? n.ToLowerInvariant() : "turret";
+                Record(world, deeds, town.Position, post.Name, $"{post.Name} has its first defences: a {what} stands ready.", 55);
+            }
             if (wallsWithMaterials.Count > 0 && post.HasShelter)
             {
                 bool finishedWall = false;
