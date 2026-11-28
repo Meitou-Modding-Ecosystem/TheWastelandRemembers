@@ -84,7 +84,25 @@ public sealed partial class RivalsSystem
             CanTalk(cold) && Near(world, player, rival);
     }
 
+    // On by default from bx (the owner's call). Recruitment runs inside the rival pass, whose catch stops every rival for the session; an
+    // error here turns off recruitment alone instead.
+    bool recruitmentFailed;
+
     bool HoldOffer(World world, Rival r, CharacterCold? cold)
+    {
+        if (recruitmentFailed) return false;
+        try { return HoldOfferCore(world, r, cold); }
+        catch (Exception e) { StopRecruitment(e); return false; }
+    }
+
+    void StopRecruitment(Exception e)
+    {
+        recruitmentFailed = true;
+        RivalOffers.Publish([], 0);
+        LwMod.Log($"rival offers: switched off for this session after an error: {e.GetBaseException().Message}");
+    }
+
+    bool HoldOfferCore(World world, Rival r, CharacterCold? cold)
     {
         if (!LwMod.Settings.RecruitRivals || !RivalOffers.Available || Population is null || !Eligible(r)) return false;
         if (r.OfferUntil > world.GameHours) return true;
@@ -105,6 +123,13 @@ public sealed partial class RivalsSystem
     }
 
     void PublishOffers(World world)
+    {
+        if (recruitmentFailed) return;
+        try { PublishOffersCore(world); }
+        catch (Exception e) { StopRecruitment(e); }
+    }
+
+    void PublishOffersCore(World world)
     {
         var rows = new Dictionary<CharacterId, RivalOffers.Offer>();
         if (LwMod.Settings.RecruitRivals && LwMod.Settings.Rivals && RivalOffers.Available)

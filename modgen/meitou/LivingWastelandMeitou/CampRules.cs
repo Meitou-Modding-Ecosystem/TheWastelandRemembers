@@ -83,6 +83,34 @@ public static class CampRules
     /// from the nearest town. The same seed, outlaw, stretch and activity always give the same spot (or none), so nothing but the last spot
     /// needs saving. Relocations search around their existing spot. The fall-back is the first dry spot outside towns in that search.
     /// </summary>
+    /// <summary>World units (0.1 m) a camp keeps from every other camp: off-screen fights start within 30 m, and two camps closer than this
+    /// could be loaded together and fight.</summary>
+    public const float Apart = 10000f;
+
+    /// <summary>Whether (x, z) is at least <see cref="Apart"/> from each of <paramref name="others"/>.</summary>
+    public static bool ApartFrom(IReadOnlyList<(float X, float Z)> others, float x, float z)
+    {
+        foreach (var (ox, oz) in others)
+            if ((ox - x) * (ox - x) + (oz - z) * (oz - z) < Apart * Apart) return false;
+        return true;
+    }
+
+    /// <summary>Game hours a camp wiped out this stretch waits before it's made again.</summary>
+    public const double Regroup = 24;
+
+    /// <summary>
+    /// Whether a missing camp may be made now. <paramref name="justLost"/>: it was in the world earlier this session and is gone now, which
+    /// starts a <see cref="Regroup"/>-hour wait. A camp never seen this session (a new one, or one a loaded save dropped) may be made at once.
+    /// </summary>
+    public static bool MayRemake(Dictionary<int, double> lostAt, bool justLost, int outlaw, double now)
+    {
+        if (justLost) { lostAt[outlaw] = now; return false; }
+        if (!lostAt.TryGetValue(outlaw, out double since)) return true;
+        if (now - since < Regroup) return false;
+        lostAt.Remove(outlaw);
+        return true;
+    }
+
     public static (float X, float Z)? Spot(ulong seed, int outlaw, long period, int doing, IReadOnlyList<(int X, int Z)> cells,
         IReadOnlyList<(float X, float Z)> towns, Func<float, float, bool> dry, (float X, float Z)? from = null)
     {

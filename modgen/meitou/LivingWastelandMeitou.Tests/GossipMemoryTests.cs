@@ -62,4 +62,15 @@ public class GossipMemoryTests
         Assert.Null(NewsAskRules.Fallback(g.LastBy("v", 30), g.FromTown("Squin", 70, 0), 0));
         Assert.Null(g.FromTown("Admag", 11, 0));
     }
+
+    [Fact]
+    public void A_repeated_rumour_loses_its_own_hearsay()
+    {
+        // the bx play test: "As I told you, Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in the Howler Maze."
+        string heard = "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in the Howler Maze.";
+        Assert.Equal("Like I said, Teodric Clackjaw took a beating. Licking wounds somewhere in the Howler Maze.", NewsAskRules.Fallback(heard, null, 0));
+        Assert.Equal("Folk round here say Veldt Harrow is camped north of Trader's Edge.",
+            NewsAskRules.Fallback(null, "Veldt Harrow is camped north of Trader's Edge, if you're asking.", 0));
+        Assert.Equal("Folk round here say The Hub's well is dry.", NewsAskRules.Fallback(null, "Word is, the Hub's well is dry.", 0));
+    }
 }

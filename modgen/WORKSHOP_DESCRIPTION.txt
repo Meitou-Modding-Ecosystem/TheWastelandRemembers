@@ -13,7 +13,10 @@
 [*][b]Titles[/b] earned from real deeds (the Hard Hand, Bonepicker, the Headsman, the Walker...) and named kills: kill the Holy Lord Phoenix and you become [b]Narko[/b]. Factions react to your titles by their own nature.
 [*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, an epitaph each. Save it all as text.
 [*][b]Keepsakes:[/b] when someone falls, a squadmate keeps "Keepsake of <name>", which tells their story. Right-click it and the holder says a line for them.
-[*][b]Notices[/b] for skill levels and for a faction's standing with you rising or falling.
+[*][b]Notices[/b] for skill levels and for a faction's standing with you rising or falling; History says why a faction turned.
+[*][b]Kindness remembered:[/b] people you free or save remember it, settle somewhere, and speak up when you pass.
+[*][b]Outposts:[/b] founding, the first generator and the first turret go into History, with an Atlas page each.
+[*][b]Save chronicle[/b] writes your story as a page for your browser, with a chapter per squadmate. Anniversaries come round too.
 [/list]
 
 [h2]A world that talks[/h2]
@@ -27,7 +30,7 @@
 [/list]
 
 [h2]Rivals and pursuers[/h2]
-Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, listed in the Atlas, and with something to say when they find you. Lose to one and they'll boast about it.
+Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, listed in the Atlas, and with something to say when they find you. Lose to one and they'll boast about it. Beat one often enough and they may ask to join you.
 
 [h2]Outlaws, crime and work[/h2]
 [list]
@@ -35,12 +38,12 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [*][b]Town heat:[/b] towns remember your crimes and it fades with time. [b]Stolen goods[/b] are missed (0.21): seen, at once; unseen, half a day later. Push a town too far and it hires [b]bounty hunters[/b] who track you down.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction towards you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
-[*][b]Test features, off by default[/b] (search "test" in Settings): moving outlaw camps, harassment raids, marks on the world map, History saying why a faction turned, outpost history, prisoner cases and deals, Western Hive envoys, recruiting beaten rivals and more. Try them if you like; reports welcome.
+[*][b]Test features, off by default[/b] (search "test" in Settings): moving outlaw camps, harassment raids, marks on the world map, prices by reputation, witnesses who remember faces, prisoner cases and deals, Western Hive envoys and more. Try them if you like; reports welcome.
 [/list]
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.23 (0.23 recommended).[/b] Faces and squad roles need 0.19; stolen goods and the test features need 0.21; right-clicking keepsakes and warrants needs 0.20.2.
+[*][b]MeitouClient 0.17.3 to 0.24 (0.24.1 recommended).[/b] Faces and squad roles need 0.19; stolen goods and the test features need 0.21; right-clicking keepsakes and warrants needs 0.20.2.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]
@@ -71,6 +74,7 @@ Made largely with Claude Code.
 [h2]Troubleshooting[/h2]
 [list]
 [*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam sometimes keeps the old download, even through unsubscribing and resubscribing. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
+[*][b]"Will not load: needs MeitouMoonscript, which loads after it":[/b] TWR doesn't need Moonscript, but if you have it switched on it must load first. Press [i]Arrange[/i] in the launcher's Mods page (or drag MeitouMoonscript above The Wasteland Remembers), or switch Moonscript off.
 [*]Anything else: "Save logs for a bug report" in the download puts everything in one zip; post it in the comments or on the Meitou Discord.
 [/list]
 
@@ -78,8 +82,9 @@ Made largely with Claude Code.
 [list]
 [*][b]VlcekM and the MeitouClient contributors[/b], and the Meitou Discord.
 [*][b]BeatTheCount[/b], for Recap, Proving Grounds for Meitou, Quest Log & Town Map, Raid Commander, Guild & Quests and Kenshi Ultimate Overhaul, and for the hooks they added when asked.
-[*][b]Mazal Tofuson[/b], for Rivalry Core and the 3D models of the Shek charm and Holy Nation beads worn at the neck (test feature "Visible neck charms").
+[*][b]Beep Tofuson[/b], for Rivalry Core and the 3D models of the Shek charm and Holy Nation beads worn at the neck (test feature "Visible neck charms").
 [*][b]Jame[/b] (Execution), [b]mattresspad[/b] (Meitou Transport), [b]dxseba[/b] (Brutality), and the Meitou Worldbuilding group.
+[*][b]Lodred[/b], for the idea behind Kindness remembered, and [b]Jack[/b], whose log found the bounty-hunter bug.
 [*]Ideas, not code: Walnuts' Level Up Notifications, Azamat97El's Social lives and Live Streets, the Squad Autonomy plugin.
 [*]The [b]Kenshi Wiki[/b] editors and [b]kenshimap.com[/b]; [b]Lo-Fi Games[/b], for Kenshi.
 [/list]

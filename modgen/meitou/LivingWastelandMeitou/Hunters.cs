@@ -150,6 +150,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 {
                     PlatoonRetention.Release(world, p, tag);
                     Pursuit.ReleaseCrew(p, tag);
+                    Pursuit.EndFollow(world, p);
                 }
                 bool warrant = beaten && lost && Trophies.DropWarrant(world, p!.SquadId, crew.Town);
                 if (beaten) world.Post($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}");
@@ -663,8 +664,9 @@ public static class Pursuit
                 if (d < 600f || stalled)
                 {
                     Assault(world, squad, prey);
-                    // the line is claimed only once someone able to speak says it; with no line, the members below are still steered
-                    if (bark is not null)
+                    // the line is claimed only once someone able to speak says it; with no line, the members below are still steered. Only
+                    // within earshot (seen in the by play test: a stalled crew said its line 243 m off, so the player never heard one)
+                    if (bark is not null && d < 600f)
                     {
                         var told = barked.GetOrCreateValue(world);
                         if (!told.Contains(squad.Id) && Speaker(world, squad, speakerName) is { } who)
@@ -746,6 +748,25 @@ public static class Pursuit
 
     /// <summary>Lets a pursuer go: no longer kept by the engine or steered.</summary>
     public static void Release(Platoon p) { p.Persistent = false; p.Point = null; }
+
+    static readonly PropertyInfo? squadAi = typeof(Squad).GetProperty("Ai");
+
+    /// <summary>
+    /// Ends the "follow the squad" contract a loaded pursuer was given (Steer's Bodyguard contract, 24 game hours). Seen in the by play test: a
+    /// beaten bounty crew's two survivors kept following the squad, still hostile. Meitou's squad AI `EndContract()` (read in 0.24.0), by
+    /// reflection: absent on older clients, where the contract simply runs out.
+    /// </summary>
+    internal static void EndFollow(World world, Platoon p)
+    {
+        if (world.Squads.Find(p.SquadId) is not { } squad) return;
+        if (squadProgress.TryGetValue(squad, out var progress)) progress.Package = null;
+        try
+        {
+            if (squadAi?.GetValue(squad) is { } ai && ai.GetType().GetMethod("EndContract", Type.EmptyTypes) is { } end && end.Invoke(ai, null) is true)
+                LwMod.Log($"pursuit: party {p.Id} let go of the squad (contract ended)");
+        }
+        catch (Exception e) { LwMod.Log($"pursuit: could not end party {p.Id}'s contract ({e.GetBaseException().Message})"); }
+    }
 
     internal static void ReleaseCrew(Platoon p, string tag)
     {

@@ -122,9 +122,21 @@ public static class NewsAskRules
     /// </summary>
     public static string? Fallback(string? ownLine, string? townLine, ulong roll)
     {
-        if (ownLine is { Length: > 0 } own) return Again[(int)(roll % (ulong)Again.Length)] + Uncap(own);
-        if (townLine is { Length: > 0 } town) return AboutTown[(int)(roll % (ulong)AboutTown.Length)] + Uncap(town);
+        if (ownLine is { Length: > 0 } own) return Again[(int)(roll % (ulong)Again.Length)] + Uncap(Plain(own));
+        if (townLine is { Length: > 0 } town) return AboutTown[(int)(roll % (ulong)AboutTown.Length)] + Uncap(Plain(town));
         return null;
+    }
+
+    // A rumour's own hearsay ("..., I heard.", "Word is, ...") read twice inside the fallback's own (seen in the bx play test: "Folk round
+    // here say Teodric Clackjaw took a beating, I heard."). Dropped when it's passed on this way; the rest of the line stays as written.
+    static readonly System.Text.RegularExpressions.Regex Hearsay = new(
+        @"^(word is|they say|they're saying|heard this),?\s+|,\s*(i heard|so i hear|i hear|they say|people say|so they say|if you're asking)(?=[.!?])",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    internal static string Plain(string line)
+    {
+        string plain = Hearsay.Replace(line, "");
+        return plain.Length > 0 ? char.ToUpperInvariant(plain[0]) + plain[1..] : line;
     }
 
     /// <summary>Whether a text names one of the squad (a whole word: "Knife" in "Knife defeated...", not in "Knifeman").</summary>

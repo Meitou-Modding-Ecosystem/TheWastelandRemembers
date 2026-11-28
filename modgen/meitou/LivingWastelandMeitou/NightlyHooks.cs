@@ -32,6 +32,9 @@ public static class NightlyHooks
         internal readonly ConcurrentQueue<CharacterId> Asks = new();
         // Written only by the simulation, never changed once handed to the UI.
         internal volatile IReadOnlySet<CharacterId>? Guests;
+        // Factions hostile to the squad (relation -30 or worse), refreshed by the simulation each news pass: their people aren't asked
+        // for news (seen in the bx play test: Heng's barman, after the squad fought the town, still offered "Ask for news").
+        internal volatile IReadOnlySet<int>? Hostile;
     }
 
     internal static volatile AskSession? CurrentAsks;
@@ -166,7 +169,7 @@ public static class NightlyHooks
     static Action? Prepare(CharacterId who, bool isPlayer, bool fightsPlayer, Vector3 at, int faction, Action? leave)
     {
         if (!LwMod.Settings.AskForNews || CurrentAsks is not { } session || session.Guests?.Contains(who) == true ||
-            session.SilentFactions?.Contains(faction) == true) return null;
+            session.SilentFactions?.Contains(faction) == true || session.Hostile?.Contains(faction) == true) return null;
         float best = float.MaxValue;
         foreach (var (x, z) in session.Towns) best = MathF.Min(best, (x - at.X) * (x - at.X) + (z - at.Z) * (z - at.Z));
         if (!NewsAskRules.Offer(isPlayer, fightsPlayer, MathF.Sqrt(best))) return null;

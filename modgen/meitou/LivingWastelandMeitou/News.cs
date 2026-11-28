@@ -221,6 +221,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             return;
         }
         ClearListeningBar();
+        if (asks is { } hostileSession) hostileSession.Hostile = HostileFactions(world);
         var queued = stagedAsk;
         stagedAsk = null;
         try
@@ -320,12 +321,28 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         return (slot, cold);
     }
 
+    /// <summary>Factions at -30 or worse with the squad (the line Criers.cs and LocalKindness use for "won't talk to you").</summary>
+    IReadOnlySet<int> HostileFactions(World world)
+    {
+        var hostile = new HashSet<int>();
+        if (data is null || world.Player.Faction < 0) return hostile;
+        for (int f = 0; f < data.Factions.Count; f++)
+            if (f != world.Player.Faction && data.Relations.Get(world.Player.Faction, f) <= -30) hostile.Add(f);
+        return hostile;
+    }
+
     /// <summary>Answers a news question with the most important local news the speaker can share.</summary>
     public void AnswerAsk(World world, CharacterId who)
     {
         if (AskSpeaker(world, who) is not { } speaker) return;
         var (s, cold) = speaker;
         var table = world.Characters;
+        if (data is not null && world.Player.Faction >= 0 && cold.Faction >= 0 && cold.Faction != world.Player.Faction &&
+            data.Relations.Get(world.Player.Faction, cold.Faction) <= -30)
+        {
+            LwMod.Log($"ask for news: {cold.Name} is hostile to the squad and said nothing");
+            return;
+        }
         // a captive is in no mood to pass on news to the one holding them (play test of bf: the caged Queen told the squad she'd been taken)
         if (cold.IsImprisoned)
         {

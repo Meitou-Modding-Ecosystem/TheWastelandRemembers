@@ -1,6 +1,41 @@
 # The Wasteland Remembers: changelog
 
-## Next build (not built yet)
+## Build 20261128ca (Steam release)
+The first Steam update since build bm: everything from the betas bn to bz, made for Meitou 0.24.1 (works on 0.17.3 to 0.24.x).
+- **Kindness remembered** (an idea from Lodred, thank you): people your squad frees from a cage or saves from bleeding out remember it, settle somewhere, and speak up when you pass, with news or a small gift.
+- **Rivals come back properly.** A hunting rival follows their own people when the game splits their party, shows on the map and in the Atlas, says their challenge when close enough to hear, returns on the prosthetics their people can afford, and may ask to join after you beat them enough times. Beaten hunters stop following you.
+- **Talk that fits the speaker.** Travellers talk about the roads; guards, traders and barkeeps about the town. Each person tells at most two rumours a day, and asked for news they repeat what they told you rather than "Haven't heard a thing". No contracts or errands from vagrants and beggars; nobody hostile can be asked for news.
+- **Your outposts are remembered:** founding, the first generator and first turret go into History, with an Atlas page for each outpost.
+- **Anniversaries**, and History notes when a faction turns against your squad or warms to it, and why.
+- **The squad chronicle:** U > History > Save chronicle writes your story as a page to open in a browser: History from day 1, a chapter for each squadmate (the fallen too), and the titles within reach.
+- **The U window:** a What's active page, Light / Standard / Full presets, a rebindable record key, live portraits in the Atlas, "Heard any news?" in conversations, short "Remembering..." and "Listening..." bars, and Grieving and Old wound statuses.
+- **Steadier on Meitou 0.23 and 0.24:** bounty hunters, reprisals and outlaw successors spawn again, pursuits keep their party between areas and through saves, a fight saved half-way keeps its record, and much less work for big mod lists (the new "Lighter checks" setting goes further).
+- **Fits other mods:** a neck section for keepsakes beside NUE; with Kill Counter, TWR's panel row reads "Squad record".
+- **Test features** (off; turn on in U > Settings, each marked "test"): moving outlaw camps, world map marks and last known whereabouts, prices by reputation, witnesses who remember faces, squadmates who remember each other, prisoner cases and recoveries, and more.
+- If the launcher says TWR "will not load: needs MeitouMoonscript, which loads after it", press Arrange on the Mods page (or switch Moonscript off): TWR doesn't need Moonscript, but if it's on it must load first.
+- Thanks to Jack for the log that found the bounty-hunter bug.
+
+## Build 20261128bz (beta, not on Steam)
+- **Outlaw camps no longer fight each other forever.** Two camps could be placed 30 m apart; the game fought them off screen, the
+  loser's camp was made again on the spot, and they fought again (about 120 times each in a play test). Camps now keep a kilometre
+  apart, and a camp wiped out in a fight regroups for a day before it's made again.
+- A beaten bounty crew's survivors no longer follow your squad around: the "follow the squad" order ends when a hunt does (bounty
+  crews, outlaw reprisal parties and rivals).
+- A crew or rival says its challenge when it's close enough to hear, not when it's ordered to attack from 200 m off.
+- A rival you haven't seen since gets a reported place on the map and in the Atlas, including rivals made before the last build.
+- An outpost's first generator goes into History ("Your Outpost has power of its own: the first wind generator is running.").
+- So does its first turret ("Your Outpost has its first defences: a harpoon turret stands ready."). Training turrets don't count.
+
+## Build 20261128by (beta, not on Steam)
+- **Recruit beaten rivals and Anniversaries are on by default.** An error in either now turns off only that feature for the session
+  (before, a recruitment error stopped every rival).
+- A newly made rival shows on the world map and in the Atlas at once (with Last known whereabouts on, one who crawled off straight away
+  had no mark until seen again).
+- People whose faction is hostile to the squad can't be asked for news.
+- A Nomad on the road invites you to that night's fire rather than one that isn't there.
+- Asked for news, someone repeating a rumour no longer says "I heard" twice ("Like I said, Teodric Clackjaw took a beating.").
+
+## Build 20261128bx (beta, not on Steam)
 - With dxseba's Kill Counter installed, TWR's row on the character panel reads "Squad record", so its kill count isn't mistaken for Kill
   Counter's (the two count differently).
 - Lost-limb lines no longer assume a fight: on Meitou 0.24.1 the game's cry also plays for bites, the rack and festering wounds.

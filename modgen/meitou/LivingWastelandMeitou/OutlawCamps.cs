@@ -309,6 +309,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                 {
                     PlatoonRetention.Release(world, p, tag);
                     Pursuit.Release(p);
+                    Pursuit.EndFollow(world, p);
                 }
                 book.Done(r);
                 parties.Forget(key);
@@ -730,6 +731,9 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
 
             if (platoon is null)
             {
+                // a camp this session saw and has lost since (an off-screen fight wiped it out) regroups for a day before it's made again;
+                // one missing from a loaded save (Meitou drops squads that never loaded) is placed again at once
+                if (!CampRules.MayRemake(lostAt, present.Remove(o.Index), o.Index, world.GameHours)) continue;
                 // a new camp: where this stretch puts it, made only out of every player's sight
                 var at = entry is { } e && e.Period == period ? (e.X, e.Z) : SpotFor(world, d, o, period, doing);
                 if (at is not { } spot || !CampRules.MayMove(spot, spot, players)) continue;
@@ -740,6 +744,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                 continue;
             }
 
+            present.Add(o.Index);
             platoon.Persistent = true;
             Visit(world, o, platoon, players);
             if (platoon.State == PlatoonState.Loaded)
@@ -800,8 +805,11 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     (float X, float Z)? SpotFor(World world, PopulationData d, CampCode o, long period, int doing, (float X, float Z)? from = null)
     {
         var walk = world.Walkability;
+        // and away from every other camp (seen in the by play test: two rival outlaws' camps 30 m apart fought off screen, the loser's camp
+        // was made again on the spot, and they fought again, about 120 times each)
+        var others = book.All.Where(kv => kv.Key != o.Index).Select(kv => (kv.Value.X, kv.Value.Z)).ToList();
         return CampRules.Spot(world.Seed, o.Index, period, doing, CellsOf(d, o), towns!,
-            (x, z) => walk.IsWalkable(x, z) && walk.GroundHeight(x, z) - walk.TerrainHeight(x, z) < 5f, from);
+            (x, z) => walk.IsWalkable(x, z) && walk.GroundHeight(x, z) - walk.TerrainHeight(x, z) < 5f && CampRules.ApartFrom(others, x, z), from);
     }
 
     /// <summary>The region-map cells of the outlaw's regions (worked out once).</summary>
@@ -861,6 +869,8 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
 
     /// <summary>Once a camp is loaded, keep its people at the spot instead of letting them wander (as Guild & Quests does).</summary>
     readonly Dictionary<int, string> visited = [];
+    readonly Dictionary<int, double> lostAt = [];   // outlaw index -> game hour its camp was found gone (not saved)
+    readonly HashSet<int> present = [];             // outlaws whose camp this session has found in the world
 
     /// <summary>
     /// Seen in play (bv): two camps were empty when the squad got there, with nothing in the log to say why. When a player character is within

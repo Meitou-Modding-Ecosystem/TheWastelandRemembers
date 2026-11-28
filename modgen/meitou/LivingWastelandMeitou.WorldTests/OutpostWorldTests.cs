@@ -51,6 +51,58 @@ public sealed class OutpostWorldTests : IDisposable
         return W.Data([shack, bed, turret, assault, W.Rec("traders", FcsRecordType.Faction, "Traders Guild"), .. extra ?? []], towns);
     }
 
+    [Fact]
+    public void An_outposts_first_generator_is_a_milestone_but_a_battery_is_not()
+    {
+        // the by play test: the owner's first generator went unremarked
+        var generator = W.Rec("gen", FcsRecordType.Building, "Wind Generator");
+        generator.Ints["power output"] = 50;
+        var battery = W.Rec("battery", FcsRecordType.Building, "Battery Bank");
+        battery.Ints["power output"] = 40;
+        battery.Ints["power capacity"] = 60;
+        var data = Data([generator, battery]);
+        var outposts = new OutpostMemories(data, null, ModId);
+        var world = W.World(new LwDeedsSystem([], data), outposts, new AtlasSystem(new AtlasTable(), null, data));
+        var town = world.Buildings.AddTown(At, W.Player, Camp);
+        LwMod.Settings.RememberOutposts = true;
+        FinishShack(world, town);
+        world.RunTicks(250);
+        if (!OutpostMemories.Available) return;
+        Build(world, town, 5, "battery");
+        world.RunTicks(250);
+        Assert.DoesNotContain(Notes(world), line => line.Contains("has power"));
+        Build(world, town, 6, "gen");
+        world.RunTicks(250);
+        Build(world, town, 7, "gen");
+        world.RunTicks(250);
+        Assert.Single(Notes(world), line => line == "Rivergate has power of its own: the first wind generator is running.");
+    }
+
+    [Fact]
+    public void An_outposts_first_turret_is_a_milestone_but_a_training_turret_is_not()
+    {
+        // the by play test: the owner's first harpoon turret ("getting your first defences") went unremarked
+        var harpoon = W.Rec("harpoon", FcsRecordType.Building, "Harpoon Turret");
+        harpoon.References["gun turret"] = [new FcsReference("harpoon-gun", 0, 0, 0)];
+        var training = W.Rec("training", FcsRecordType.Building, "Training Turret");
+        var data = Data([harpoon, training]);
+        var outposts = new OutpostMemories(data, null, ModId);
+        var world = W.World(new LwDeedsSystem([], data), outposts, new AtlasSystem(new AtlasTable(), null, data));
+        var town = world.Buildings.AddTown(At, W.Player, Camp);
+        LwMod.Settings.RememberOutposts = true;
+        FinishShack(world, town);
+        world.RunTicks(250);
+        if (!OutpostMemories.Available) return;
+        Build(world, town, 5, "training");
+        world.RunTicks(250);
+        Assert.DoesNotContain(Notes(world), line => line.Contains("first defences"));
+        Build(world, town, 6, "harpoon");
+        world.RunTicks(250);
+        Build(world, town, 7, "harpoon");
+        world.RunTicks(250);
+        Assert.Single(Notes(world), line => line == "Rivergate has its first defences: a harpoon turret stands ready.");
+    }
+
     static BuildSite Build(SimWorld world, PlayerTown town, int id, string record, bool complete = true, string? parent = null, int? owner = null)
     {
         var at = town.Position + new Vector3(id, 0, 0);
@@ -135,7 +187,7 @@ public sealed class OutpostWorldTests : IDisposable
     {
         // A completed shelter is enough (play test of bf: an empty storm house never counted until a bed went in); an unfinished one,
         // furniture outdoors, or the setting off are still not.
-        Assert.False(new LwSettings().RememberOutposts);
+        Assert.True(new LwSettings().RememberOutposts);                  // on by default from ca
         var data = Data();
         var outposts = new OutpostMemories(data, null, ModId);
         var world = W.World(new LwDeedsSystem([], data), outposts, new AtlasSystem(new AtlasTable(), null, data));

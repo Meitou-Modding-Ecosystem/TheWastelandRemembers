@@ -39,8 +39,8 @@ public sealed class LwSettings
     [Setting("Rumour and gossip amount (%)", Hint = "How often people pass on rumours, outlaw news, war talk and talk about titles. 100 is as written, 0 is none.",
         Min = 0, Max = 200, Step = 10)]
     public int Gossip { get; set; } = 40;
-    [Setting("Rumours fit their speaker (test)", Hint = "Travellers speak of the roads. Guards and traders pass on town news. Only rumours the squad hears use a speaker's allowance.")]
-    public bool RumoursFitSpeaker { get; set; } = PlayTest.On;
+    [Setting("Rumours fit their speaker", Hint = "Travellers speak of the roads. Guards and traders pass on town news. Only rumours the squad hears use a speaker's allowance.")]
+    public bool RumoursFitSpeaker { get; set; } = true;
 
     [Setting("Bar patrons chat", Hint = "Bar patrons talk among themselves when you are in the bar (Meitou does not do this by itself yet).")]
     public bool BarTalk { get; set; } = true;
@@ -96,7 +96,7 @@ public sealed class LwSettings
     [Setting("Alms and offerings", Hint = "Some townsfolk ask for alms (Empire towns), an offering to Okran (Holy Nation towns) or a donation to the Anti-Slavers' cause. Their faction thinks a little better of you, up to friendly, and what you give counts toward squad titles.")]
     public bool Alms { get; set; } = true;
 
-    [Setting("Moving outlaw camps (test)", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low.")]
+    [Setting("Moving outlaw camps", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low.")]
     public bool OutlawCamps { get; set; } = PlayTest.On;
 
     [Setting("Outlaws send men after you", Hint = "An outlaw whose people your squad bloodied, and who lived, sends men after you two to four days later.")]
@@ -108,23 +108,23 @@ public sealed class LwSettings
     [Setting("News from other mods", Hint = "Other mods can report what happens in the world (a town falls, a siege begins, a caravan is lost). Townsfolk near the place talk about it, and once your squad has heard it, it goes into History, the Atlas and Recap.")]
     public bool OtherModsNews { get; set; } = true;
 
-    [Setting("Animal companions remembered (test)", Hint = "Squad animals have their own memorials and can earn a title by coming through fights.")]
+    [Setting("Animal companions remembered", Hint = "Squad animals have their own memorials and can earn a title by coming through fights.")]
     public bool AnimalCompanions { get; set; } = PlayTest.On;
 
-    [Setting("Witnesses remember faces (test)", Hint = "Someone who saw a crime may recognise the same culprit on their return to town.")]
+    [Setting("Witnesses remember faces", Hint = "Someone who saw a crime may recognise the same culprit on their return to town.")]
     public bool WitnessesRememberFaces { get; set; } = PlayTest.On;
 
-    [Setting("Squadmates remember each other (test)", Hint = "In quiet moments a squadmate may speak about a friend they lost or avenged.")]
+    [Setting("Squadmates remember each other", Hint = "In quiet moments a squadmate may speak about a friend they lost or avenged.")]
     public bool SquadMemories { get; set; } = PlayTest.On;
 
-    [Setting("Anniversaries (test)", Hint = "The squad remembers its first milestones and the friends it lost when another year comes round.")]
-    public bool Anniversaries { get; set; } = PlayTest.On;
+    [Setting("Anniversaries", Hint = "The squad remembers its first milestones and the friends it lost when another year comes round.")]
+    public bool Anniversaries { get; set; } = true;
 
     [Setting("Fallen leaders remembered (test)", Hint = "Verified captures and kills spread as local news and are remembered in History and the Atlas.")]
     public bool FallenLeaderStories { get; set; } = PlayTest.On;
 
     [Setting("Outpost history (test)", Hint = "Record a finished outpost, its first defence and what a visitor learns about the fight.")]
-    public bool RememberOutposts { get; set; } = PlayTest.On;
+    public bool RememberOutposts { get; set; } = true;
 
     [Setting("Outpost defence record (test)", Hint = "Record the raids your squad fought at its outposts and remember the people who fell there.")]
     public bool OutpostDefenceRecord { get; set; } = PlayTest.On;
@@ -139,11 +139,11 @@ public sealed class LwSettings
     [Setting("Last known whereabouts (test)", Hint = "Keep the last place a rival or camp was seen or reported. Seen locations and rumours can go stale.")]
     public bool LastKnownPlaces { get; set; } = PlayTest.On;
     [Setting("Squadmate chronicle chapters (test)", Hint = "The saved chronicle gives each squadmate a chapter and shows titles within reach.")]
-    public bool ChronicleChapters { get; set; } = PlayTest.On;
+    public bool ChronicleChapters { get; set; } = true;
     [Setting("Ask townsfolk for news", Hint = "Meitou 0.20.2 and later: right-click someone in a town and ask for news. They tell you the biggest news that has reached them, and your squad has heard it.")]
     public bool AskForNews { get; set; } = true;
     [Setting("Factions' change of heart in History (test)", Hint = "Meitou v0.20.2-nightly.20261117 and later: when a faction turns against your squad or warms to it, History says why (a killing, a crime they saw, a war).")]
-    public bool RelationNews { get; set; } = PlayTest.On;
+    public bool RelationNews { get; set; } = true;
     [Setting("Towns miss stolen goods", Hint = "Meitou 0.21 and later: goods your people take from a town's shops, homes and machines raise that town's heat. Seen, at once (on top of the crime itself); unseen, when the town misses them half a day later. Worth more, more heat; valuable goods go into History.")]
     public bool TheftHeat { get; set; } = true;
 
@@ -151,8 +151,8 @@ public sealed class LwSettings
     public bool ReputationPrices { get; set; } = PlayTest.On;
     [Setting("Rivals", Hint = "Someone your squad beats and leaves alive can come back for it: renamed for what happened, stronger each time, talked about in town and listed in the Atlas.")]
     public bool Rivals { get; set; } = true;
-    [Setting("Recruit beaten rivals (test)", Hint = "A rival you defeat three times may ask to join your squad. A rival who killed a squadmate stays an enemy.")]
-    public bool RecruitRivals { get; set; } = PlayTest.On;
+    [Setting("Recruit beaten rivals", Hint = "A rival you defeat three times may ask to join your squad. A rival who killed a squadmate stays an enemy.")]
+    public bool RecruitRivals { get; set; } = true;
     [Setting("Grudge title (test)", Hint = "Earn a squad title by killing three different known rivals in the field.")]
     public bool RivalMilestones { get; set; } = PlayTest.On;
     [Setting("Outlaw successors", Hint = "A few days after a named outlaw dies or is jailed, one of their gang takes over the same ground under a new name, with a smaller bounty and a new contract.")]
@@ -205,7 +205,7 @@ public sealed class LwSettings
     public bool Atlas { get; set; } = true;
 
     [Setting("Live Atlas portraits (test)", Hint = "Show the current face and clothing of known people nearby, when Meitou can draw them.")]
-    public bool LiveAtlasPortraits { get; set; } = PlayTest.On;
+    public bool LiveAtlasPortraits { get; set; } = true;
 
     [Setting("Saved character tags (test)", Hint = "Keep a saved marker for characters The Wasteland Remembers has verified. Needs a Meitou with character tags.")]
     public bool SavedCharacterTags { get; set; } = PlayTest.On;
@@ -255,7 +255,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261127bw";
+    public const string HelperBuild = "20261128ca";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -1074,6 +1074,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
 
     bool buildWarned;
     int lastAnniversaryDay = -1;
+    bool anniversariesFailed;
 
     public void SlowWorld(World world)
     {
@@ -1088,7 +1089,16 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (day != lastAnniversaryDay)
             {
                 lastAnniversaryDay = day;
-                if (LwMod.Settings.Anniversaries) Anniversaries.Look(world, deeds.Record);
+                // on by default from bx (the owner's call: a minor feature); an error turns off anniversaries alone for the session
+                if (LwMod.Settings.Anniversaries && !anniversariesFailed)
+                {
+                    try { Anniversaries.Look(world, deeds.Record); }
+                    catch (Exception e)
+                    {
+                        anniversariesFailed = true;
+                        LwMod.Log($"anniversaries: switched off for this session after an error: {e.GetBaseException().Message}");
+                    }
+                }
                 if (LwMod.Settings.SquadMemories) SquadMemories.Look(world, deeds);
             }
         }
