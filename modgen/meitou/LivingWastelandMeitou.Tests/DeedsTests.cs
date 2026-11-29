@@ -28,6 +28,20 @@ public class DeedsTests
         Assert.False(r.Holds("Bo", "dustbane"));
     }
 
+    // Kenshi Ultimate Overhaul renames the Cannibals "Painted Tribe" and splits off three more tribes: Eater-Killer counts them all.
+    [Fact]
+    public void A_faction_title_counts_the_names_other_mods_give_that_people()
+    {
+        var r = new SquadRecord([new("cannibalbane", "Eater-Killer", "member", "kills", "Cannibals", null, 3)]);
+        r.Kill("Ana", "Painted Tribe", false, null);
+        r.Kill("Ana", "Gnawed Bone Tribe", false, null);
+        Assert.False(r.Holds("Ana", "cannibalbane"));
+        r.Kill("Ana", "Cannibals", false, null);
+        Assert.True(r.Holds("Ana", "cannibalbane"));
+        Assert.Equal(1, r.Member("Ana").KillsOf("Painted Tribe"));       // the record still names whom they killed
+        Assert.Equal(["Dust Bandits"], FactionAliases.Of("Dust Bandits"));
+    }
+
     [Fact]
     public void SquadTitleSumsTheCrewAndCoversRecruits()
     {

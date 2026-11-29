@@ -54,4 +54,14 @@ public class LeftAloneTests
         Assert.True(left.Covers("Old Sorrow", ""));
         Assert.False(left.Covers("Young Sorrow", "Dust Bandits"));
     }
+
+    // Rent & Ruin's debt collectors return weekly, a bigger crew each time they're beaten: that mod's story, not a TWR rival.
+    [Fact]
+    public void Another_mods_debt_collectors_are_never_rivals()
+    {
+        Assert.True(RivalRules.AnotherModsCrew("Debt Collectors"));
+        Assert.False(RivalRules.AnotherModsCrew("Dust Bandits"));
+        Assert.False(RivalRules.AnotherModsCrew(""));
+        Assert.True(RivalRules.AnotherModsCrew("Renamed by another mod", "101-RentAndRuin.mod"));
+    }
 }

@@ -39,6 +39,10 @@ public sealed class MemberRecord
 
     public int KillsOf(string faction) => KillsBy.GetValueOrDefault(faction);
 
+    /// <summary>Kills of a title's faction, counting the names other mods give the same people: Kenshi Ultimate Overhaul (through Kaizo)
+    /// renames the Cannibals "Painted Tribe" and splits off three more tribes, so "Eater-Killer" still counts them.</summary>
+    public int KillsOfPeople(string faction) => FactionAliases.Of(faction).Sum(KillsOf);
+
     public double SecondsOf(string activity) => Seconds.GetValueOrDefault(activity);
 }
 
@@ -475,6 +479,16 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         if (town is not null && kind is "arm" or "leg") AddScar(m, new Scar(kind, town, hours));
     }
 
+    /// <summary>A member had an arm or a leg taken off on an operating table (SurgeryLink): lost all the same, but no town took it.</summary>
+    public void LimbAmputated(string name, string kind, string? town) => LimbAmputated(name, kind, town, Hours, Place);
+
+    internal void LimbAmputated(string name, string kind, string? town, double hours, string place)
+    {
+        var m = Member(name);
+        m.LimbsLost++;
+        Note($"{D(name)} had a{(kind == "arm" ? "n" : "")} {kind} amputated{(town is null ? "" : $" at {town}")}.", hours, place);
+    }
+
     /// <summary>A member was knocked down in a town: remembered there (once per town).</summary>
     public void DownedIn(string name, string town)
     {
@@ -760,7 +774,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 
     public static double Value(TitleRule r, MemberRecord m) => r.Stat switch
     {
-        "kills" => r.Faction is null ? m.Kills : m.KillsOf(r.Faction),
+        "kills" => r.Faction is null ? m.Kills : m.KillsOfPeople(r.Faction),
         "knockouts" => m.Knockouts,
         "executions" => m.Executions,
         "leaders" => m.LeadersKilled,
@@ -1095,4 +1109,16 @@ public static class Activities
         "Wander" or "GoTo" or "Follow" => moving ? "travelling" : null,
         _ => null,
     };
+}
+
+/// <summary>Faction names that other mods give a vanilla people (pure; for title counts). Each name belongs to one people only.</summary>
+public static class FactionAliases
+{
+    static readonly Dictionary<string, string[]> aliases = new(StringComparer.Ordinal)
+    {
+        ["Cannibals"] = ["Cannibals", "Painted Tribe", "Blood Butcher Tribe", "Charred Skull Tribe", "Gnawed Bone Tribe"],
+    };
+
+    /// <summary>Every name the people of <paramref name="faction"/> go by (the name itself first).</summary>
+    public static IReadOnlyList<string> Of(string faction) => aliases.TryGetValue(faction, out var all) ? all : [faction];
 }

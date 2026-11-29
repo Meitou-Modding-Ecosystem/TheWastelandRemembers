@@ -1,5 +1,27 @@
 # The Wasteland Remembers: changelog
 
+## Unreleased
+- **Courier jobs no longer take over every conversation** (reported by PZA, issue #31). The "You said you lost it? Here. Another."
+  line, meant for an item a full inventory swallowed, opened the talk of anyone who could have given the job, and handed out
+  another copy each time, for as long as the job was open. It now shows only when nobody in the squad carries the item.
+
+### Compatibility with other Meitou mods
+- **Sparring:** a spar between two squadmates is training. It starts no fight in the record, its blows are sport (no rivals, heat or
+  History), and someone knocked out in a spar isn't counted as downed.
+- **Squad Autonomy:** a squad that Squad Autonomy runs shows as "Run by Squad Autonomy" in the Squads tab, and TWR leaves its role and home
+  alone (changing them here would take the squad from that mod).
+- **Level Up Notify:** with it loaded, TWR's own skill-up notices stand down, so one level gives one notice.
+- **SlaverMod:** a slave your squad owns isn't a squadmate in the record.
+- **Kenshi Ultimate Overhaul:** its data renames the cannibals "Painted Tribe" and splits off three more tribes, and you can ally with
+  them there. They stay silent when asked for news, as the vanilla cannibals do. Silent factions are now known by their record too, so
+  a rename by any mod keeps them silent.
+- **Fiefdom:** its town's guards, shops and homes aren't listed in the Squads tab (they're Fiefdom's people, not squads you command).
+- **Kenshi Ultimate Overhaul, titles:** cannibals it renames ("Painted Tribe") or splits into tribes count towards "Eater-Killer" again.
+- **Amputations:** a limb taken off on its operating table is "had an arm amputated" in History, and your squadmate no longer holds it
+  against the town it happened in.
+- **Rent & Ruin:** beating off its debt collectors no longer makes one of them a TWR rival. They come back each week on that mod's own
+  terms; a rival would have taken its crew for TWR's hunts.
+
 ## Build 20261128ca (Steam release)
 The first Steam update since build bm: everything from the betas bn to bz, made for Meitou 0.24.1 (works on 0.17.3 to 0.24.x).
 - **Kindness remembered** (an idea from Lodred, thank you): people your squad frees from a cage or saves from bleeding out remember it, settle somewhere, and speak up when you pass, with news or a small gift.

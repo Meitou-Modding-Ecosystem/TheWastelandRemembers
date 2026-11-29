@@ -10,6 +10,13 @@ namespace LivingWasteland.MeitouMod;
 /// </summary>
 public static class RivalRules
 {
+    /// <summary>Factions another mod sends after the squad for its own story, with its own follow-up: never TWR rivals. Rent & Ruin's debt
+    /// collectors come back each week with a bigger crew when beaten; a TWR rival made of one would take that mod's crew for TWR's hunts.</summary>
+    public static bool AnotherModsCrew(string faction, string? record = null) => faction is "Debt Collectors" || record is DebtCollectors;
+
+    /// <summary>Rent & Ruin's collectors' faction record, which a rename (by any mod) doesn't change.</summary>
+    public const string DebtCollectors = "101-RentAndRuin.mod";
+
     public const double SameFight = 12;
 
     public enum Outcome { None, GotAway, BeatSquad }

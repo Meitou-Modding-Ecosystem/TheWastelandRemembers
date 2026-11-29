@@ -74,8 +74,25 @@ public static class Notices
         if (!ReferenceEquals(seen, world)) { seen = world; levels.Clear(); standing.Clear(); moving.Clear(); rising.Clear(); }
         string mode = Mode;
         if (mode == "Off") return;
-        if (mode != "Standing only") Skills(world);
+        if (mode != "Standing only" && !LevelUpNotifyLoaded) Skills(world);
         if (mode != "Skills only" && data is not null) Standing(world, data);
+    }
+
+    // dxseba's Level Up Notify port shows its own toast for every skill level: with it loaded, TWR's skill notices stand down (faction
+    // standing notices stay: it has none). Looked for again only when another assembly has loaded since (mods load in any order).
+    static int assembliesSeen = -1;
+    static bool levelUpNotify;
+    internal static bool LevelUpNotifyLoaded
+    {
+        get
+        {
+            var all = AppDomain.CurrentDomain.GetAssemblies();
+            if (all.Length == assembliesSeen) return levelUpNotify;
+            assembliesSeen = all.Length;
+            bool found = all.Any(a => a.GetName().Name == "LevelUpNotify");
+            if (found && !levelUpNotify) RecordHost.Log("notices: Level Up Notify is loaded; its toasts show skill levels, so ours stand down");
+            return levelUpNotify = found;
+        }
     }
 
     static void Skills(World world)

@@ -1381,6 +1381,14 @@ class Compiler:
             rl2 = self.b.line(rtext, refs=self.refs_from({"give_items": offer["give_items"]}, ctx))
             rd = self.b.dialogue(f"{qid}_again", [(rl2, 0)], monologue=True, refs=rrefs2, chance=100.0, score_bonus=10,
                                  conditions=[x for x in (self.condition({"cond": "DC_IS_A_TRADER", "who": "me", "value": 0}, ctx),) if x])
+            if getattr(self, "target", "kenshi") == "meitou":
+                # only when nobody in the squad carries the item any more: this line outranks the speaker's own talk, so without the
+                # check every possible giver opened with it (and handed out another) for as long as the job was open (TWR issue #31)
+                if not hasattr(self, "lw_marks"):
+                    self.lw_marks = []
+                for name, _count in offer["give_items"]:
+                    if (isid := self.look("item", name, ctx)):
+                        self.lw_marks.append((rd, "squaditem:" + isid, 0, 0, 0))
             for pkg in self.not_trade(opk):
                 self.b.attach(pkg, rd, ev)
                 self.stats["attached"] += 1

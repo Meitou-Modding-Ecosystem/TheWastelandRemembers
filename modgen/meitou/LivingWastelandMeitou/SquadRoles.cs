@@ -40,7 +40,7 @@ public static class SquadRoles
     ];
 
     public sealed record Row(int Id, string Label, int Members, bool Autonomous, int Role, string? Home, string? NearId, string? NearName,
-        CharacterId Leader, int EscortOf);
+        CharacterId Leader, int EscortOf, string? RunBy = null);
 
     public const string EscortPackage = "5090-gamedata.base";       // Bodyguard: guard and follow the mission target, protect the squad, medic
     const float EscortHours = 24 * 60;
@@ -62,7 +62,10 @@ public static class SquadRoles
 
     static readonly Type? AutonomyT = Find("Meitou.Simulation.Ai.SetSquadAutonomy"), HomeT = Find("Meitou.Simulation.Ai.SetSquadHome"),
         ChangeT = Find("Meitou.Simulation.Ai.ChangeAi"), ContractT = Find("Meitou.Simulation.Ai.StartContract");
-    static readonly PropertyInfo? AutonomousP = typeof(Squad).GetProperty("Autonomous"), HomeP = typeof(Squad).GetProperty("AssignedHome");
+    static readonly PropertyInfo? AutonomousP = typeof(Squad).GetProperty("Autonomous"), HomeP = typeof(Squad).GetProperty("AssignedHome"),
+        OwnerP = typeof(Squad).GetProperty("AutonomyOwner"),
+        // Meitou 0.22+: a squad another mod runs as people of its own (Fiefdom's guards, shops and homes); not one the player commands
+        IndependentP = typeof(Squad).GetProperty("Independent");      // Meitou 0.22+: the mod that switched the squad's autonomy on
     static readonly ConstructorInfo? autonomy = AutonomyT?.GetConstructors()
         .Where(c => c.GetParameters() is [{ ParameterType: var squad }, { ParameterType: var on }, .. var rest] &&
             squad == typeof(int) && on == typeof(bool) && rest.All(p => p.HasDefaultValue))
@@ -138,6 +141,7 @@ public static class SquadRoles
                 .Where(s => s.Tag > 0).GroupBy(s => s.Tag).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single().Id);
             foreach (var sq in squads)
             {
+                if (IndependentP?.GetValue(sq) is true) continue;
                 int alive = 0;
                 string? leaderName = null;
                 Vector3? at = null;
@@ -150,6 +154,7 @@ public static class SquadRoles
                 if (alive == 0) continue;
                 bool auto = AutonomousP!.GetValue(sq) is true;
                 string? home = HomeP!.GetValue(sq) as string;
+                string? runBy = auto ? OtherOwner(OwnerP?.GetValue(sq) as string) : null;
                 string? package = auto ? CurrentPackage(sq) : null;
                 int role = auto ? Math.Max(1, Array.FindIndex(Roles, r => r.Package == package)) : 0;
                 if (auto && package is not null && Array.FindIndex(Roles, r => r.Package == package) < 0) role = -1;     // a package not ours
@@ -158,11 +163,11 @@ public static class SquadRoles
                 int escortOf = tagged is null ? core.Get(EscortKey(sq.Id)) - 1 :
                     tagged.GetValueOrDefault(core.Get(TaggedEscortKey(TagOf(sq))), -1);
                 var lead = !sq.Leader.IsNone ? sq.Leader : sq.Members.FirstOrDefault();
-                rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf));
+                rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf, runBy));
             }
             // A target can temporarily have no row (for example when its members are off screen). Keep its assignment.
             if (Context is not null)
-                foreach (var r in rows.Where(r => r.EscortOf >= 0))
+                foreach (var r in rows.Where(r => r.EscortOf >= 0 && r.RunBy is null))
                 {
                     if (rows.FirstOrDefault(x => x.Id == r.EscortOf) is not { } target || target.Id == r.Id ||
                         world.Squads.Find(r.Id) is not { } squad) continue;
@@ -177,6 +182,16 @@ public static class SquadRoles
         }
         catch (Exception e) { Problem = e.GetBaseException().Message; }
     }
+
+    /// <summary>Another mod that runs a squad's autonomy (Squad Autonomy's window, say), by a name the player knows; null when no mod or
+    /// this one does. Such a squad is shown but left alone: switching it off or on here would take it from that mod.</summary>
+    internal static string? OtherOwner(string? owner) => owner switch
+    {
+        null or "" or ModId => null,
+        "dxseba.squadautonomy" => "Squad Autonomy",
+        "fiefdom" => "Fiefdom",
+        _ => owner,
+    };
 
     /// <summary>The squad's running contract: whom it is aimed at, and the game hour it ends (None, 0 when there is none).</summary>
     static (CharacterId, double) Contract(World world, int squadId)
@@ -256,6 +271,7 @@ public static class SquadRoles
     /// <summary>What the Role button shows for a squad: what it runs, or what was just picked and is starting, or that it did not take.</summary>
     public static string RoleLabel(Row row)
     {
+        if (row.RunBy is { } by) return $"Run by {by}";
         string now = row.EscortOf >= 0 ? $"Escort {Squads.FirstOrDefault(x => x.Id == row.EscortOf)?.Label ?? "a squad"}"
             : row.Role >= 0 ? Roles[row.Role].Label : "a package of its own";
         if (!picked.TryGetValue(row.Id, out var p) || p.Label == now) return now;
@@ -267,7 +283,7 @@ public static class SquadRoles
     public static void SetRole(int squadId, int choice)
     {
         var rows = Squads;
-        if (!Available || rows.FirstOrDefault(r => r.Id == squadId) is not { } row) return;
+        if (!Available || rows.FirstOrDefault(r => r.Id == squadId) is not { } row || row.RunBy is not null) return;
         if (choice >= Roles.Length) return;
         if (choice < 0)
         {
@@ -292,7 +308,7 @@ public static class SquadRoles
     /// <summary>The window's Home button: the nearest building of the player's becomes the squad's home (again: none).</summary>
     public static void ToggleHome(int squadId)
     {
-        if (!Available || Squads.FirstOrDefault(r => r.Id == squadId) is not { } row) return;
+        if (!Available || Squads.FirstOrDefault(r => r.Id == squadId) is not { } row || row.RunBy is not null) return;
         Send(Activator.CreateInstance(HomeT!, squadId, row.Home is not null ? null : row.NearId));
     }
 }

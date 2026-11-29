@@ -30,12 +30,12 @@
 [/list]
 
 [h2]Rivals and pursuers[/h2]
-Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, listed in the Atlas, and with something to say when they find you. Lose to one and they'll boast about it. Beat one often enough and they may ask to join you.
+Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, listed in the Atlas, and with something to say when they find you. Lose to one and they'll boast about it. Take a limb and they return on what their people can afford: a shoddy Economy Leg for a starving bandit, Skeleton limbs for a Tech Hunter, and talk of what it cost. Beat one often enough and they may ask to join you.
 
 [h2]Outlaws, crime and work[/h2]
 [list]
 [*][b]36 named outlaws[/b] with contracts and bounties that grow while they raid. When one falls, someone from their gang takes over under a new name. Hurt their people and they lie low, lick their wounds, or send men after you.
-[*][b]Town heat:[/b] towns remember your crimes and it fades with time. [b]Stolen goods[/b] are missed (0.21): seen, at once; unseen, half a day later. Push a town too far and it hires [b]bounty hunters[/b] who track you down.
+[*][b]Town heat:[/b] towns remember your crimes and it fades with time. [b]Stolen goods[/b] are missed: seen, at once; unseen, half a day later. Push a town too far and it hires [b]bounty hunters[/b] who track you down.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction towards you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
 [*][b]Test features, off by default[/b] (search "test" in Settings): moving outlaw camps, harassment raids, marks on the world map, prices by reputation, witnesses who remember faces, prisoner cases and deals, Western Hive envoys and more. Try them if you like; reports welcome.
@@ -53,7 +53,7 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [*][b]Proving Grounds for Meitou:[/b] arena bouts are sport (no heat, no rivals from the ring); wins in the pit become news and get a victory line.
 [*][b]Recap:[/b] titles, last stands, avenged squadmates, bounty hunters and more appear in its "Previously on".
 [*][b]Rivalry Core[/b] (The Ashen Hand and others): one hostile party after you at a time, whichever mod sends it.
-[*][b]Fiefdom[/b] and other town mods: their townspeople and guards stay out of your squad record, fights and rivals.
+[*][b]Fiefdom[/b] and other town mods: their townsfolk and guards stay out of your record, fights and rivals.
 [*][b]Kenshi Ultimate Overhaul:[/b] its armies march for real and your lookouts know an army from a patrol; our small raids step aside.
 [*][b]Guild & Quests[/b], [b]Raid Commander[/b], [b]Quest Log & Town Map[/b]: ranks, seals, beaten raids and our outlaws show up where they belong.
 [*][b]Execution[/b], [b]Brutality[/b], [b]Meitou Transport[/b]: finishing blows, severed limbs, rides and voyages all count in the record.

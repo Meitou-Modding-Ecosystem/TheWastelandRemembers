@@ -505,7 +505,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (!observeLimbs) return;
         string name = deeds.Who(cold);
         string? town = deeds.TownAt(world.Characters.Next[id.Slot].Position).Town;
-        deeds.Record.LimbLost(name, kind, town, world.GameHours, town ?? "the wilds");
+        if (SurgeryLink.OnTable(world, cold)) deeds.Record.LimbAmputated(name, kind, town, world.GameHours, town ?? "the wilds");
+        else deeds.Record.LimbLost(name, kind, town, world.GameHours, town ?? "the wilds");
         Say(deeds.Record.Award(name));
     }
 
@@ -776,6 +777,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             deeds.Record.Hours = world.GameHours;
             deeds.Record.Place = townHere ?? "the wilds";
 
+            // a spar (Sparring for Meitou) is training: one knocked out in it isn't downed, and it starts no fight
+            bool spar = SparringLink.IsSparring(id);
             bool down = cold.Medical?.Incapacitated == true;
 #if !SQUAD_RECORD_ONLY
             bool sampleLimbs = !observeLimbs;
@@ -790,13 +793,14 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             {
                 moved = System.Numerics.Vector3.Distance(before.At, at);
                 if (moved > 3000) moved = 0;                                     // a teleport or a load, not a walk
-                if (down && !before.Down)
+                if (down && !before.Down && !spar)
                 {
                     deeds.Record.Downed(me);
                     if (townHere is not null) deeds.Record.DownedIn(me, townHere);
                 }
-                for (int n = before.Arms; n < arms; n++) deeds.Record.LimbLost(me, "arm", townHere);
-                for (int n = before.Legs; n < legs; n++) deeds.Record.LimbLost(me, "leg", townHere);
+                bool surgery = (arms > before.Arms || legs > before.Legs) && SurgeryLink.OnTable(world, cold);
+                for (int n = before.Arms; n < arms; n++) { if (surgery) deeds.Record.LimbAmputated(me, "arm", townHere); else deeds.Record.LimbLost(me, "arm", townHere); }
+                for (int n = before.Legs; n < legs; n++) { if (surgery) deeds.Record.LimbAmputated(me, "leg", townHere); else deeds.Record.LimbLost(me, "leg", townHere); }
 
                 // A bite sets the stomach to a hundredth of the hunger points it gives (FeedSystem.Eat); it only drains between bites.
                 if (fed > before.Fed + 0.001f) Say(deeds.Record.Ate(me, fed * 100));
@@ -804,8 +808,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             last[id] = (at, down, arms, legs, fed);
             if (cold.Animal is null) squad.Add((me, id, at, down));
             if (cold.Animal is null && !down) RecapLink.SquadIsAt(at);      // a place for Recap moments that name none
-            if (down) downNow.Add(me);
-            else if (cold.InCombat && !hot[s].Dormant)        // a Proving Grounds bout counts too: a win there gets its victory line
+            if (down) { if (!spar) downNow.Add(me); }
+            else if (cold.InCombat && !hot[s].Dormant && !spar)        // a Proving Grounds bout counts too: a win there gets its victory line
             {
                 fighting.Add(me);
                 fightPlace ??= townHere ?? "the wilds";
@@ -1220,6 +1224,9 @@ internal static class OtherModsPeople
     internal static bool Runs(World world, CharacterCold c)
     {
         if (!c.IsPlayer || world.Squads.Find(c.SquadId) is not { } squad) return false;
+        // a slave the squad's own faction owns (dxseba's SlaverMod port enslaves for the player; vanilla never does) is property, not a
+        // squadmate: no record, titles, Fallen or keepsake. A squadmate who is someone else's slave (a Rebirth start) still counts.
+        if (c.SlaveState != 0 && c.SlaveOwner >= 0 && c.SlaveOwner == world.Player.Faction) return true;
         if (independent?.GetValue(squad) is true) return true;
         return tags?.GetValue(squad) is IDictionary<string, string> t && t.Keys.Any(k => k != OurTag);
     }
