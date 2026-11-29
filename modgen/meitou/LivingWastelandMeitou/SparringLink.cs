@@ -14,6 +14,7 @@ public static class SparringLink
 
     static readonly object gate = new();
     static int assembliesSeen = -1;
+    static long nextLook;   // Environment.TickCount64: without Sparring, look again at most every 10 s (Find runs on every hit)
     static bool off;
     static Func<CharacterId, bool>? sparring;
     static Func<CharacterId, CharacterId, bool>? sparHit;
@@ -27,7 +28,7 @@ public static class SparringLink
     /// <summary>For tests: forgets the binding, so the next call looks Sparring up again.</summary>
     internal static void Reset()
     {
-        lock (gate) { sparring = null; sparHit = null; off = false; assembliesSeen = -1; }
+        lock (gate) { sparring = null; sparHit = null; off = false; assembliesSeen = -1; nextLook = 0; }
     }
 
     /// <summary>Whether a blow from <paramref name="striker"/> on <paramref name="victim"/> is between two sparring partners.</summary>
@@ -50,6 +51,9 @@ public static class SparringLink
     {
         if (sparring is not null) return !off;
         if (off) return false;
+        long now = Environment.TickCount64;
+        if (now < Volatile.Read(ref nextLook)) return false;
+        Volatile.Write(ref nextLook, now + 10_000);
         var all = AppDomain.CurrentDomain.GetAssemblies();
         if (all.Length == Volatile.Read(ref assembliesSeen)) return false;
         lock (gate)

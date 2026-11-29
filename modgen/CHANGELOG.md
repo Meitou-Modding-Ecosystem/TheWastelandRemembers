@@ -1,11 +1,14 @@
 # The Wasteland Remembers: changelog
 
-## Unreleased
+## Build 20261129cb (Steam release, not play tested)
+A small update on top of ca: the courier fix, fits with other Meitou mods, and Meitou 0.24.3. Built and checked on Meitou 0.24.3, 0.24.2,
+0.23.2 and 0.17.3 (251 unit, 347 world tests); not play tested.
+- Lighter: the checks for Sparring and Level Up Notify look for those mods at most every 10 seconds, not on every blow.
 - **Courier jobs no longer take over every conversation** (reported by PZA, issue #31). The "You said you lost it? Here. Another."
   line, meant for an item a full inventory swallowed, opened the talk of anyone who could have given the job, and handed out
   another copy each time, for as long as the job was open. It now shows only when nobody in the squad carries the item.
 
-### Compatibility with other Meitou mods
+**Compatibility with other Meitou mods:**
 - **Sparring:** a spar between two squadmates is training. It starts no fight in the record, its blows are sport (no rivals, heat or
   History), and someone knocked out in a spar isn't counted as downed.
 - **Squad Autonomy:** a squad that Squad Autonomy runs shows as "Run by Squad Autonomy" in the Squads tab, and TWR leaves its role and home

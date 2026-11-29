@@ -5,7 +5,7 @@
 
 [b]Nearly everything can be switched off.[/b] Press [b]U[/b] for the Squad record window and open [b]Settings[/b]: every feature has a switch (search by typing, hover for what it does), one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record. (Also under Esc > Settings > Mods.)
 
-[b]Early version:[/b] play tested, by few people so far. Feedback and bug reports are very welcome (see the end).
+[b]Early version:[/b] play tested, by few people so far. Feedback and bug reports are very welcome.
 
 [h2]Your squad's story[/h2]
 [list]
@@ -38,33 +38,34 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [*][b]Town heat:[/b] towns remember your crimes and it fades with time. [b]Stolen goods[/b] are missed: seen, at once; unseen, half a day later. Push a town too far and it hires [b]bounty hunters[/b] who track you down.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction towards you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
-[*][b]Test features, off by default[/b] (search "test" in Settings): moving outlaw camps, harassment raids, marks on the world map, prices by reputation, witnesses who remember faces, prisoner cases and deals, Western Hive envoys and more. Try them if you like; reports welcome.
+[*][b]Test features, off by default[/b] (search "test" in Settings): moving outlaw camps, harassment raids, map marks, prices by reputation, prisoner cases, Hive envoys and more. Reports welcome.
 [/list]
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.24 (0.24.1 recommended).[/b] Faces and squad roles need 0.19; stolen goods and the test features need 0.21; right-clicking keepsakes and warrants needs 0.20.2.
+[*][b]MeitouClient 0.17.3 to 0.24 (0.24.3 recommended).[/b] Faces and squad roles need 0.19, right-clicking keepsakes 0.20.2, stolen goods and the test features 0.21.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]
 
 [h2]Plays well with[/h2]
 [list]
-[*][b]Proving Grounds for Meitou:[/b] arena bouts are sport (no heat, no rivals from the ring); wins in the pit become news and get a victory line.
+[*][b]Proving Grounds[/b] and [b]Sparring:[/b] arena bouts and spars are sport (no heat, no rivals); wins in the pit become news.
 [*][b]Recap:[/b] titles, last stands, avenged squadmates, bounty hunters and more appear in its "Previously on".
 [*][b]Rivalry Core[/b] (The Ashen Hand and others): one hostile party after you at a time, whichever mod sends it.
-[*][b]Fiefdom[/b] and other town mods: their townsfolk and guards stay out of your record, fights and rivals.
-[*][b]Kenshi Ultimate Overhaul:[/b] its armies march for real and your lookouts know an army from a patrol; our small raids step aside.
+[*][b]Fiefdom[/b] and other town mods: their people stay out of your record and rivals. [b]Squad Autonomy:[/b] our Squads tab leaves its squads to it.
+[*][b]Kenshi Ultimate Overhaul:[/b] its armies march for real, lookouts know an army from a patrol, our raids step aside, its cannibals stay silent.
 [*][b]Guild & Quests[/b], [b]Raid Commander[/b], [b]Quest Log & Town Map[/b]: ranks, seals, beaten raids and our outlaws show up where they belong.
-[*][b]Execution[/b], [b]Brutality[/b], [b]Meitou Transport[/b]: finishing blows, severed limbs, rides and voyages all count in the record.
+[*][b]Execution[/b], [b]Brutality[/b], [b]Amputations[/b], [b]Meitou Transport[/b]: finishing blows, severed limbs, surgery, rides and voyages all count in the record.
+[*][b]Rent & Ruin[/b], [b]Level Up Notify[/b], [b]SlaverMod[/b]: debt collectors never turn rival, one notice per level, owned slaves aren't squadmates.
 [/list]
 
 [h2]Reporting a bug[/h2]
-Quit Meitou (before starting it again: the log is kept only until then), run [b]Save logs for a bug report.bat[/b] from the download (or grab log.txt from %LOCALAPPDATA%\Meitou\versions\<version>), and post the zip in the comments or on Discord with a few words and a screenshot.
+Quit Meitou and, before starting it again, run [b]Save logs for a bug report.bat[/b] from the download (or grab log.txt from %LOCALAPPDATA%\Meitou\versions\<version>). Post the zip in the comments or on Discord.
 
 [h2]Known in this version[/h2]
 [list]
-[*]The neck slot has no label yet (Meitou's slot API has none). It sits under the weight box; if it overlaps anything on your screen, move it with the two "Neck slot position" settings (restart after).
+[*]The neck slot has no label yet. It sits under the weight box; if it overlaps anything, move it with the two "Neck slot position" settings (restart after).
 [*]A squad running at very high Athletics can outpace bounty crews: they walk.
 [/list]
 
@@ -75,7 +76,6 @@ Made largely with Claude Code.
 [list]
 [*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam sometimes keeps the old download, even through unsubscribing and resubscribing. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
 [*][b]"Will not load: needs MeitouMoonscript, which loads after it":[/b] TWR doesn't need Moonscript, but if you have it switched on it must load first. Press [i]Arrange[/i] in the launcher's Mods page (or drag MeitouMoonscript above The Wasteland Remembers), or switch Moonscript off.
-[*]Anything else: "Save logs for a bug report" in the download puts everything in one zip; post it in the comments or on the Meitou Discord.
 [/list]
 
 [h2]Credits and thanks[/h2]
