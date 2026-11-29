@@ -66,6 +66,7 @@ def handlers(build):
     conds |= {r["code"] for r in m.get("rumours", [])}
     effects = {v["set"] for v in m["variables"]} | {v["add"] for v in m["variables"]} | {t["code"] for t in m["takeItems"]}
     conds |= {t["code"] for t in m["takeItems"]}    # LwMod.RegisterTakes answers each take code as a condition too (how many the bag holds)
+    conds |= {t["code"] for t in m.get("squadItems", [])}   # LwMod.RegisterSquadItems: how many the whole squad carries
     if n := m.get("notoriety"):
         conds |= {n["heatCondition"]} | {t["code"] for t in n.get("titles", [])}
         effects.add(n["heatEffect"])

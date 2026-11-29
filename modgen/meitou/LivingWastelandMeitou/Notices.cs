@@ -82,10 +82,15 @@ public static class Notices
     // standing notices stay: it has none). Looked for again only when another assembly has loaded since (mods load in any order).
     static int assembliesSeen = -1;
     static bool levelUpNotify;
+    static long nextLevelUpLook;
+
     internal static bool LevelUpNotifyLoaded
     {
         get
         {
+            long now = Environment.TickCount64;
+            if (now < nextLevelUpLook) return levelUpNotify;      // look again at most every 10 s
+            nextLevelUpLook = now + 10_000;
             var all = AppDomain.CurrentDomain.GetAssemblies();
             if (all.Length == assembliesSeen) return levelUpNotify;
             assembliesSeen = all.Length;
