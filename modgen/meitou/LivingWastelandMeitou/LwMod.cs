@@ -295,6 +295,7 @@ public sealed class LwMod : IMod
         RegisterVariables(c, table.Variables, table.VariableMoments);
         RegisterQuestRoutes(c, table.QuestRoutes);
         RegisterTakes(c, table.TakeItems);
+        RegisterSquadItems(c, table.SquadItems);
         Rumours = table.Rumours ?? [];
         foreach (var r in Rumours)
         {
@@ -903,6 +904,26 @@ public sealed class LwMod : IMod
         }
     }
 
+    /// <summary>How many of a job's item the whole squad carries (the living player characters' bags): the courier giver's "lost it? Here,
+    /// another" line asks for 0, so it shows only once the item is really gone, never while anyone still has it (issue #31).</summary>
+    static void RegisterSquadItems(ModContext c, List<TakeCode>? items)
+    {
+        foreach (var t in items ?? [])
+        {
+            string item = t.Item;
+            c.AddDialogueCondition(t.Code, check => check.Compare(SquadCarries(check.World, item)));
+        }
+    }
+
+    internal static long SquadCarries(World world, string itemRecord)
+    {
+        var table = world.Characters;
+        long n = 0;
+        for (int i = 0; i < table.HighWater; i++)
+            if (table.Next[i].Alive && table.Cold(i) is { IsPlayer: true, Medical.Dead: false } c) n += ItemCount(c.Inventory, itemRecord);
+        return n;
+    }
+
     static Meitou.Simulation.Items.Inventory? BagOf(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Cold(slot)?.Inventory : null;
 
@@ -926,7 +947,8 @@ public sealed class LwMod : IMod
 
     sealed record CodeTable(List<VariableCode> Variables, List<TakeCode> TakeItems, JobTable? Jobs, List<RumourCode>? Rumours, NotorietyTable? Notoriety,
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
-        TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null);
+        TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
+        List<TakeCode>? SquadItems = null);
     sealed record NearPlaceCode(string Town, int Code);
     sealed record MarchTable(int Marching);
     sealed record FavourTable(int Code, int Cap, int Alms = 0);

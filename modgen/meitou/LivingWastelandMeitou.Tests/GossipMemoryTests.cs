@@ -73,4 +73,16 @@ public class GossipMemoryTests
             NewsAskRules.Fallback(null, "Veldt Harrow is camped north of Trader's Edge, if you're asking.", 0));
         Assert.Equal("Folk round here say The Hub's well is dry.", NewsAskRules.Fallback(null, "Word is, the Hub's well is dry.", 0));
     }
+
+    // Kenshi Ultimate Overhaul renames the vanilla Cannibals "Painted Tribe" (same record) and adds three more cannibal tribes; the player
+    // can ally with them there. They stay silent when asked for news, by record as well as by name.
+    [Fact]
+    public void Cannibals_renamed_or_split_by_an_overhaul_stay_silent()
+    {
+        Assert.True(NewsAskRules.NoConversationNews("Painted Tribe"));
+        Assert.True(NewsAskRules.NoConversationNews("Gnawed Bone Tribe"));
+        Assert.True(NewsAskRules.NoConversationNews("Some Other Name", "518-gamedata.base"));
+        Assert.False(NewsAskRules.NoConversationNews("Cannibal Hunters", "16855-gamedata.base"));
+        Assert.False(NewsAskRules.NoConversationNews("The Sunmane Pride"));
+    }
 }

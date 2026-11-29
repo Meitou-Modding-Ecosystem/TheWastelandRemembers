@@ -23,6 +23,8 @@
     <Compile Include="../LivingWastelandMeitou/UiLanguage.cs" Link="UiLanguage.cs" />
     <Compile Include="../LivingWastelandMeitou/RecapLink.cs" Link="RecapLink.cs" />
     <Compile Include="../LivingWastelandMeitou/ArenaLink.cs" Link="ArenaLink.cs" />
+    <Compile Include="../LivingWastelandMeitou/SparringLink.cs" Link="SparringLink.cs" />
+    <Compile Include="../LivingWastelandMeitou/SurgeryLink.cs" Link="SurgeryLink.cs" />
     <Compile Include="../LivingWastelandMeitou/TransportLink.cs" Link="TransportLink.cs" />
     <Compile Include="../LivingWastelandMeitou/SettingsFile.cs" Link="SettingsFile.cs" />
     <Compile Include="../LivingWastelandMeitou/CompanionLink.cs" Link="CompanionLink.cs" />

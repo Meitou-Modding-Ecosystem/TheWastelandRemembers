@@ -67,8 +67,16 @@ public static class NewsAskRules
     public const string Caption = "Ask for news";
 
     // Preserve the groups that faction_voices.json intentionally leaves without TWR lines.
-    internal static bool NoConversationNews(string faction) => faction is "Thrall Masters" or "Skeleton Legion" or "Second Empire Exile"
-        or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Cannibals" or "Fogmen";
+    internal static bool NoConversationNews(string faction, string? record = null) => faction is "Thrall Masters" or "Skeleton Legion"
+        or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Cannibals" or "Fogmen"
+        // Kenshi Ultimate Overhaul (through Kaizo) splits the cannibals into tribes and renames the vanilla faction "Painted Tribe"; the
+        // player can be their ally there, so they would otherwise be asked for news
+        or "Painted Tribe" or "Blood Butcher Tribe" or "Charred Skull Tribe" or "Gnawed Bone Tribe"
+        || record is not null && SilentRecords.Contains(record);
+
+    /// <summary>The vanilla records of the factions above, so a mod that renames one keeps it silent.</summary>
+    static readonly HashSet<string> SilentRecords = ["97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod",
+        "56098-rebirth.mod", "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", "18893-rebirth.mod"];
 
     static readonly string[] Leads = ["Heard this: ", "Word is, ", "They're saying ", "Not long ago: "];
     static readonly string[] Nothing = ["Nothing much, these days.", "Quiet, lately.", "Haven't heard a thing.", "Same as ever."];

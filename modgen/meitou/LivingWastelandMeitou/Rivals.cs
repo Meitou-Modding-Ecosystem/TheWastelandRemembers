@@ -161,6 +161,11 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         {
             if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { } c || c.IsPlayer || c.Animal is not null
                 || c.IsImprisoned || c.Medical is { Dead: true } || world.Uniques.RecordOf(id) is not null || rivals.Any(r => r.Id == id || r.Name == c.Name)) continue;
+            if (RivalRules.AnotherModsCrew(FactionOf(c), data is not null && c.Faction >= 0 && c.Faction < data.Factions.Count ? data.Factions[c.Faction].Id : null))
+            {
+                LwMod.Log($"rivals: {c.Name} ({FactionOf(c)}) belongs to another mod's story and is left alone");
+                continue;
+            }
             if (LeftAlone.Covers(c.Name, FactionOf(c)) || LeftAlone.CoversId(LastingActors.Of(c)) || ArenaLink.IsTownFighter(c.Name))
             {
                 LwMod.Log($"rivals: {c.Name} was named by another mod and is left alone");

@@ -34,6 +34,7 @@ public static class ArenaLink
     /// <summary>Whether a blow from <paramref name="striker"/> on <paramref name="victim"/> is part of an arena bout.</summary>
     public static bool Sport(CharacterId striker, CharacterId victim)
     {
+        if (SparringLink.SparHit(striker, victim)) return true;     // two squadmates sparring (Sparring for Meitou): training, not a fight
         if (striker.IsNone || victim.IsNone || !Find() || inBout is not { } f) return false;
         try { return f(striker) && f(victim); }
         catch (Exception e) { Off(e); return false; }

@@ -33,6 +33,20 @@ public class LeaveAloneWorldTests
         Assert.Equal("Zokaa the Scarred", world2.Characters.Cold(foe2.Slot)!.Name);
     }
 
+    // Rent & Ruin's debt collectors come back weekly, a bigger crew when beaten: that mod's story. Beating a crew makes none of them a rival.
+    [Fact]
+    public void A_debt_collector_beaten_off_is_never_made_a_rival()
+    {
+        var rivals = new RivalsSystem(W.Data([W.Rec("101-RentAndRuin.mod", Meitou.Data.Fcs.FcsRecordType.Faction, "Debt Collectors")]));
+        var world = W.World(rivals);
+        var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var collector = W.Spawn(world, "Debt Collector Boss", 2, new Vector3(50, 150, 0));
+        world.RunTicks(1);
+        rivals.Hit(world, W.Hit(world, leaf, collector), world.Characters.Cold(collector.Slot)!, world.Characters.Cold(leaf.Slot), "Leaf", leader: true);
+        rivals.FightEnded(world, won: true);
+        Assert.Equal("Debt Collector Boss", world.Characters.Cold(collector.Slot)!.Name);
+    }
+
     // Version 6: left alone by Meitou's lasting id (0.23+), which survives a rename: the same survivor, renamed by its own mod before the
     // fight, is still left alone. Older Meitou has no lasting ids: nothing to check.
     [Fact]

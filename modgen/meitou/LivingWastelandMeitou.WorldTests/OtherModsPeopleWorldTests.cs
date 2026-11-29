@@ -28,4 +28,25 @@ public class OtherModsPeopleWorldTests
         // clients before Squad.ModTags (0.21) have no way to tell: nobody is left out there
         Assert.Equal(typeof(Squad).GetProperty("ModTags") is not null, Runs(resident));
     }
+
+    [Fact]
+    public void A_slave_the_squad_owns_is_not_the_squad_but_an_enslaved_squadmate_is()
+    {
+        // dxseba's SlaverMod port enslaves people into a "Slaves" squad of the player's faction; a Rebirth start makes squadmates slaves
+        var world = W.World();
+        var squad = new Squad { Id = world.Squads.NextId(), Name = "Slaves", TemplateId = "test", Faction = W.Player };
+        world.Squads.Add(squad);
+        var owned = W.Spawn(world, "Captive", W.Player, Vector3.Zero, squad: squad.Id);
+        var enslaved = W.Spawn(world, "Cat", W.Player, Vector3.Zero, squad: squad.Id);
+        var c = world.Characters.Cold(owned.Slot)!;
+        c.SlaveState = 1;
+        c.SlaveOwner = world.Player.Faction;
+        var e = world.Characters.Cold(enslaved.Slot)!;
+        e.SlaveState = 1;
+        e.SlaveOwner = W.Bandits;                       // someone else's slave: still the squad
+        Assert.True(OtherModsPeople.Runs(world, c));
+        Assert.False(OtherModsPeople.Runs(world, e));
+        c.SlaveState = 0;                               // freed: one of the squad from now on
+        Assert.False(OtherModsPeople.Runs(world, c));
+    }
 }

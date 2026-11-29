@@ -201,8 +201,8 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             byWorld.AddOrUpdate(world, this);
             NightlyHooks.Marks = [];
             Refresh(world);
-            var silent = data?.Factions.Select((faction, id) => (faction.Name, id))
-                .Where(item => NewsAskRules.NoConversationNews(item.Name)).Select(item => item.id).ToHashSet();
+            var silent = data?.Factions.Select((faction, id) => (faction.Name, faction.Id, id))
+                .Where(item => NewsAskRules.NoConversationNews(item.Name, item.Id)).Select(item => item.id).ToHashSet();
             asks = new NightlyHooks.AskSession(data?.Sites.Select(s => (s.Position.X, s.Position.Z)).ToArray() ?? [], silent);
             bathhouse.Reset(world, asks);
             NightlyHooks.CurrentAsks = asks;

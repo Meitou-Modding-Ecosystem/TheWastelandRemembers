@@ -454,13 +454,14 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             string role = SquadRoles.RoleLabel(r) + "  v";
             float bw = 250 * s, hw = 230 * s;
             win.Children.Add(Node(10 * s, y, w - bw - hw - 40 * s, rowH - 6 * s, Style("text", s), UiNodeKind.Label, $"{r.Label}  ({r.Members})"));
-            win.Children.Add(Node(w - bw - hw - 20 * s, y, bw, rowH - 6 * s, Style(r.Autonomous ? "tabOn" : "button", s), UiNodeKind.Button, role, roleAct, r.Id.ToString()));
+            win.Children.Add(Node(w - bw - hw - 20 * s, y, bw, rowH - 6 * s, Style(r.Autonomous ? "tabOn" : "button", s), UiNodeKind.Button, role, r.RunBy is null ? roleAct : "", r.Id.ToString()));
             if (roleMenu == r.Id) menu = (r.Id, y + rowH - 4 * s, w - bw - hw - 20 * s, bw);
             string home = r.Home is { } hn ? $"Home: {hn}" : r.NearName is { } nn ? $"Make home: {nn}" : "No building of yours near";
             win.Children.Add(Node(w - hw - 10 * s, y, hw, rowH - 6 * s, Style(r.Home is not null ? "tabOn" : "button", s), UiNodeKind.Button, home,
-                r.Home is not null || r.NearId is not null ? homeAct : "", r.Id.ToString()));
+                r.RunBy is null && (r.Home is not null || r.NearId is not null) ? homeAct : "", r.Id.ToString()));
             y += rowH;
         }
+        if (rows.Take(10).FirstOrDefault(r => r.RunBy is not null) is { } other) Text($"Squads run by {other.RunBy} are left to it.");
         y += 8 * s;
         Text("Roles:");
         foreach (var role in SquadRoles.Roles.Skip(1)) Text($"  {role.Label}: {role.About}");

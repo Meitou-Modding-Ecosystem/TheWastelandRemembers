@@ -54,6 +54,7 @@ ALMS_CODE = 27917            # effect: the squad gave `value` cats away (alms an
 MARCH_CODE = 27915           # condition: the target marches in a nation's campaign (lookout army lines; Marches.cs)
 TALE_BASE = 29700            # condition TALE_BASE + i (title order): anyone of the squad, or the squad itself, holds title i (tavern tales)
 QUESTLEG_BASE, QUESTPAY_BASE = 29000, 29500   # quest q: effect "note where this was said" (value 1: the route starts) / "pay the route's distance bonus on a reward of value"
+SQUADITEM_BASE = 30500        # condition SQUADITEM_BASE + i: how many of item i the whole squad carries (squadItems; a lost courier item)
 RAID_BASE, RAIDTOWN_BASE = 28000, 28100   # raid r (raids order): its state (0 none, 1 out, 2 caught, 3 got away; recent) / its town (1 + place in campNews.towns)
 REPRISAL_BASE = 27600        # condition REPRISAL_BASE + k: the speaker is one of outlaw k's reprisal party (Outlaw reprisals setting)
 TIER_BASE = 27500            # condition TIER_BASE + k: how far outlaw k's price has grown (0-3), compared with the value
@@ -254,6 +255,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         stats["helper_effects"] = stats.get("helper_effects", 0) + 1
     outlaws, wars = {}, {}                          # name -> code, (faction, player) -> code, in order of first use
     war_towns, war_factions, named = {}, [], {}     # town -> code, attacking factions (value - 1), named character -> index
+    squad_items = {}                                # item sid -> index, for SQUADITEM_BASE
     for dialogue_sid, key, who, compare_by, value in lw_marks:
         b, rec = by_sid_builder[dialogue_sid]
         if key == "heat":
@@ -274,6 +276,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             _, tid, kind = key.split(":")
             code = TEMPER_ONCE
             value = temper_key(tid, kind)
+        elif key.startswith("squaditem:"):
+            code = SQUADITEM_BASE + squad_items.setdefault(key[10:], len(squad_items))
         elif key == "mourn":
             code = MOURN_CODE
         elif key == "scar":
@@ -435,6 +439,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "variables": [{"name": variables[s][1], "initial": variables[s][2], "condition": CONDITION_BASE + variables[s][0],
                        "set": SET_BASE + variables[s][0], "add": ADD_BASE + variables[s][0]} for s in order],
         "takeItems": [{"code": TAKE_BASE + i, "item": sid} for sid, i in items.items()],
+        "squadItems": [{"code": SQUADITEM_BASE + i, "item": sid} for sid, i in squad_items.items()],
         "jobs": {"variable": JOB_VAR, "cap": JOB_CAP, "capCondition": JOB_CAP_CODE},
         "rumours": rumours,
         "outlaws": [{"code": c, "index": c - OUTLAW_BASE, "name": n} for n, c in outlaws.items()],
