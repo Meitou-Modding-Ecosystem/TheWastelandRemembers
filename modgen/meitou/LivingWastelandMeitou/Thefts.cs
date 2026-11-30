@@ -41,6 +41,7 @@ public static class Thefts
             int owner = (int)(t.GetProperty("OwnerFaction")?.GetValue(take) ?? -1);
             if (!TheftRules.Counts(owner, world.Player.Faction)) return;
             var taker = (CharacterId)(t.GetProperty("Taker")?.GetValue(take) ?? CharacterId.None);
+            var from = (CharacterId)(t.GetProperty("Owner")?.GetValue(take) ?? CharacterId.None);
             string record = t.GetProperty("Record")?.GetValue(take) as string ?? "";
             int units = Math.Max(1, (int)(t.GetProperty("Units")?.GetValue(take) ?? 1));
             bool caught = t.GetProperty("Caught")?.GetValue(take) is true;
@@ -49,8 +50,14 @@ public static class Thefts
             double value = (rec is not null && rec.Ints.TryGetValue("value", out int v) ? v : 0) * (double)units;
             if (value < TheftRules.MinValue) return;
 
-            var (town, node) = TownOfTake(world, deeds, data, site, taker);
+            var (town, node, siteIndex) = TownOfTake(world, deeds, data, site, taker);
             if (town is null) return;                                     // out in the wilds: no town to miss it
+            int townFaction = siteIndex >= 0 && siteIndex < data.SiteFactions.Count ? data.SiteFactions[siteIndex] : -1;
+            if (TheftRules.Kind(owner, world.Player.Faction, townFaction, FromBody(world, from)) == TakeKind.Scavenging)
+            {
+                Scavenged(world, deeds, town, townFaction, node, rec?.Name ?? record, units, value);
+                return;
+            }
             string faction = deeds.FactionName(owner);
             string item = rec?.Name ?? record;
             if (caught)
@@ -69,10 +76,31 @@ public static class Thefts
         catch (Exception e) { LwMod.Log($"thefts: skipped a take ({e.GetBaseException().Message})"); }
     }
 
-    static (string? Town, string Node) TownOfTake(World world, LwDeeds deeds, PopulationData data, string site, CharacterId taker)
+    /// <summary>Whether the goods came off a body: a character (or animal) dead or down. False for a container, a machine, or nobody found.</summary>
+    static bool FromBody(World world, CharacterId from) =>
+        !from.IsNone && world.Characters.TryResolveNext(from, out int slot) &&
+        (!world.Characters.Next[slot].Alive || world.Characters.Cold(slot) is { Medical: { Dead: true } or { Incapacitated: true } });
+
+    /// <summary>A body picked over in or near a town (TheftRules.Kind): a little heat, capped below "wanted", in the town's own name.</summary>
+    static void Scavenged(World world, LwDeeds deeds, string town, int townFaction, string node, string item, int units, double value)
     {
-        (string?, string) FromPosition(System.Numerics.Vector3 position) => FromSite(data.TownAt(position));
-        (string?, string) FromSite(int index) => (deeds.SiteName(index), deeds.PriceNode(index));
+        double now = deeds.Heat.Here(town);
+        double h = TheftRules.ScavengeHeat(value, now);
+        string faction = townFaction >= 0 ? deeds.FactionName(townFaction) : "";
+        if (h > 0) deeds.Heat.AddCrime(town, faction, h, node);
+        if (h > 0 && deeds.Record.CrewStat("@scavenged " + town) == 0)
+        {
+            deeds.Record.SetCrewStat("@scavenged " + town, 1);
+            deeds.Record.Note(TheftRules.ScavengeLine(town));
+        }
+        LwMod.Log($"thefts: picked over a body near {town} ({item} x{units}, {value:0} cats): scavenging, heat +{h:0.0} ({now:0.0} before; capped below {TheftRules.ScavengeCeiling})");
+        LogTally.Add("scavenging");
+    }
+
+    static (string? Town, string Node, int Site) TownOfTake(World world, LwDeeds deeds, PopulationData data, string site, CharacterId taker)
+    {
+        (string?, string, int) FromPosition(System.Numerics.Vector3 position) => FromSite(data.TownAt(position));
+        (string?, string, int) FromSite(int index) => (deeds.SiteName(index), deeds.PriceNode(index), index);
 
         if (site.Length > 0)
         {
@@ -81,14 +109,14 @@ public static class Thefts
                 return deeds.SiteName(fixture.Site) is not null ? FromSite(fixture.Site) : FromPosition(fixture.Position);
             if (world.Machines.Find(site) is { } machine)
                 return FromPosition(machine.Position);
-            foreach (var s in data.Sites)
-                if (s.InstanceId == site) return (s.Town.Name, NewsSystem.NodeOf(s));
+            for (int i = 0; i < data.Sites.Count; i++)
+                if (data.Sites[i].InstanceId == site) return (data.Sites[i].Town.Name, NewsSystem.NodeOf(data.Sites[i]), i);
             var matches = data.Sites.Where(s => string.Equals(s.Town.Name, site, StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(s.Record.Name, site, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
-            if (matches.Length == 1) return (matches[0].Town.Name, NewsSystem.NodeOf(matches[0]));
-            if (matches.Length > 1) return (matches[0].Town.Name, "");
+            if (matches.Length == 1) return (matches[0].Town.Name, NewsSystem.NodeOf(matches[0]), matches[0].Index);
+            if (matches.Length > 1) return (matches[0].Town.Name, "", -1);
         }
-        return world.Characters.TryResolveNext(taker, out int slot) ? FromPosition(world.Characters.Next[slot].Position) : (null, "");
+        return world.Characters.TryResolveNext(taker, out int slot) ? FromPosition(world.Characters.Next[slot].Position) : (null, "", -1);
     }
 }
 

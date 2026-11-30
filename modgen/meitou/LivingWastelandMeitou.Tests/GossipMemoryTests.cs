@@ -85,4 +85,17 @@ public class GossipMemoryTests
         Assert.False(NewsAskRules.NoConversationNews("Cannibal Hunters", "16855-gamedata.base"));
         Assert.False(NewsAskRules.NoConversationNews("The Sunmane Pride"));
     }
+
+    // The play test of cb: "Ask for news" was offered on a garru and on a knocked-out Dust Bandit.
+    [Fact]
+    public void Animals_and_the_knocked_out_carried_or_abed_are_not_asked_for_news()
+    {
+        Assert.True(NewsAskRules.CanBeAsked(hasBody: true, unconscious: false, dead: false, playingDead: false, carried: false, inBed: false));
+        Assert.False(NewsAskRules.CanBeAsked(false, false, false, false, false, false));     // an animal
+        Assert.False(NewsAskRules.CanBeAsked(true, true, false, false, false, false));       // knocked out
+        Assert.False(NewsAskRules.CanBeAsked(true, false, true, false, false, false));       // dead
+        Assert.False(NewsAskRules.CanBeAsked(true, false, false, true, false, false));       // playing dead
+        Assert.False(NewsAskRules.CanBeAsked(true, false, false, false, true, false));       // carried
+        Assert.False(NewsAskRules.CanBeAsked(true, false, false, false, false, true));       // in a bed
+    }
 }

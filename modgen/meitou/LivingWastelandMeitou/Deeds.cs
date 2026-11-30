@@ -161,6 +161,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 
     readonly Dictionary<string, string> keyOf = new(StringComparer.Ordinal);       // identity -> member key
     readonly Dictionary<string, string> shown = new(StringComparer.Ordinal);       // member key -> current name
+    readonly Dictionary<string, double> keyMet = new(StringComparer.Ordinal);   // member key -> game hours first seen this session
+
+    /// <summary>A rename within this many game hours of first seeing a character is adopted without a History line.</summary>
+    public const double QuietRenameHours = 1;
 
     /// <summary>
     /// The member key for a character: its identity (Meitou: portrait serial plus record id, saved with the character) maps to the key it
@@ -173,7 +177,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         {
             if (shown.GetValueOrDefault(key) != name)
             {
-                if (shown.ContainsKey(key)) Note($"{shown[key]} goes by {name} now.");
+                // a name given within the first game hour of meeting them (character creation, where Meitou's world already runs, or a
+                // fresh recruit renamed at once) is their name, not news (a play test of cb: "Day 1, The Hub: Maggie goes by Al now")
+                bool fresh = keyMet.TryGetValue(key, out double met) && Hours - met < QuietRenameHours && Hours >= met;
+                if (shown.ContainsKey(key) && !fresh) Note($"{shown[key]} goes by {name} now.");
                 shown[key] = name;
             }
             return key;
@@ -183,6 +190,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         for (int n = 2; taken.Contains(key); n++) key = $"{name} ({n})";
         keyOf[identity] = key;
         shown[key] = name;
+        keyMet[key] = Hours;
         return key;
     }
 
@@ -979,7 +987,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             for (int n = r.ReadInt32(); n > 0; n--) feuds[r.ReadString()] = r.ReadDouble();
             for (int n = r.ReadInt32(); n > 0; n--) firstSeen[r.ReadString()] = r.ReadDouble();
         }
-        keyOf.Clear(); shown.Clear();
+        keyOf.Clear(); keyMet.Clear(); shown.Clear();
         if (version >= 9)
             for (int n = r.ReadInt32(); n > 0; n--) { string id = r.ReadString(), key = r.ReadString(); keyOf[id] = key; shown[key] = r.ReadString(); }
         namedHours.Clear();

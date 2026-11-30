@@ -72,6 +72,27 @@ public static class PlatoonRetention
                 r.PlatoonId == platoon && world.GameHours < r.Next,
             _ => false,
         };
-        return active && Pursuit.ReadTag(party) == job.Tag;
+        bool keep = active && Pursuit.ReadTag(party) == job.Tag;
+        if (keep) Interlocked.Increment(ref kept[(int)job.Kind]);     // counted here, logged from the serial step (Report): no allocation
+        return keep;
+    }
+
+    // How often the veto kept a party since the last report, by Kind. Written on workers with Interlocked, read and reset in Report.
+    static readonly int[] kept = new int[3];
+    static double lastReport = double.NegativeInfinity;
+    static WeakReference<World>? reportWorld;
+
+    /// <summary>Serial step (Hunters.SlowWorld): logs how often Meitou asked to remove a party TWR still needed and was refused, at most once a
+    /// game hour, so a play log shows the veto at work (issue #35: it has to be seen keeping a crew across a long walk and a load).</summary>
+    internal static void Report(World world)
+    {
+        if (reportWorld is null || !reportWorld.TryGetTarget(out var seen) || !ReferenceEquals(seen, world))
+            (reportWorld, lastReport) = (new WeakReference<World>(world), double.NegativeInfinity);   // a new game or a load: report afresh
+        if (world.GameHours - lastReport < 1 && world.GameHours >= lastReport) return;
+        int crews = Interlocked.Exchange(ref kept[(int)Kind.Crew], 0), reprisals = Interlocked.Exchange(ref kept[(int)Kind.Reprisal], 0),
+            rivals = Interlocked.Exchange(ref kept[(int)Kind.Rival], 0);
+        if (crews + reprisals + rivals == 0) return;
+        lastReport = world.GameHours;
+        LwMod.Log($"platoon retention: Meitou asked to remove parties still on the hunt and was refused: bounty crew {crews}, reprisal {reprisals}, rival {rivals} time(s) since the last note");
     }
 }

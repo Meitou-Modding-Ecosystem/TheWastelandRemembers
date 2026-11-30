@@ -36,4 +36,28 @@ public class TheftRulesTests
         Assert.Equal("Squin is missing Katana, 4 Bread and wants to know who took it.", TheftRules.Line(p));
         Assert.Null(TheftRules.Line(p with { Value = 500 }));
     }
+
+    [Fact]
+    public void A_town_minds_its_own_peoples_goods_as_theft_and_other_bodies_as_scavenging()
+    {
+        const int player = 0, town = 1, reavers = 2;
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(town, player, town, fromBody: false));      // its chests and people
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(town, player, town, fromBody: true));       // its dead too
+        Assert.Equal(TakeKind.Scavenging, TheftRules.Kind(reavers, player, town, fromBody: true));  // a dead Reaver or an animal at its gates
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(reavers, player, town, fromBody: false));   // another faction's shop in town: as before
+        Assert.Equal(TakeKind.Scavenging, TheftRules.Kind(reavers, player, -1, fromBody: true));
+        Assert.Equal(TakeKind.None, TheftRules.Kind(player, player, town, fromBody: true));
+        Assert.Equal(TakeKind.None, TheftRules.Kind(-1, player, town, fromBody: true));
+    }
+
+    [Fact]
+    public void Scavenging_adds_half_the_heat_and_never_takes_a_town_to_wanted()
+    {
+        Assert.Equal(TheftRules.Heat(3000, seen: false) / 2, TheftRules.ScavengeHeat(3000, 0), 6);
+        Assert.Equal(0.5, TheftRules.ScavengeHeat(3000, 13), 6);
+        Assert.Equal(0, TheftRules.ScavengeHeat(3000, 20));
+        Assert.Equal(0, TheftRules.ScavengeHeat(50, 0));                                         // cheap goods: nothing
+        Assert.True(TheftRules.ScavengeCeiling < 14);                                            // "wanted" starts at 14 (HeatMap.Tier)
+        Assert.Equal("noticed", HeatMap.Tier(TheftRules.ScavengeCeiling));
+    }
 }

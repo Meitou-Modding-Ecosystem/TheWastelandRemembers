@@ -4,7 +4,7 @@ namespace LivingWasteland.MeitouMod;
 
 public static class CampRules
 {
-    // ---- when another mod may strike an outlaw (WastelandApi.StrikableAfter / StrikeAnswer, RivalryCore#59 decision 17, #126) ----
+    // ---- when another mod may strike an outlaw (WastelandApi.StrikableAfter / StrikeAnswer, WarOrchestration #42 decision 17, #126) ----
 
     /// <summary>Game hours an outlaw is left alone after rising (or a successor taking over): 7 game days.</summary>
     public const double StrikeWaitHours = 7 * 24;

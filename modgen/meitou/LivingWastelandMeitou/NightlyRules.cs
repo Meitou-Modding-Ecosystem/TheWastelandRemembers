@@ -67,6 +67,12 @@ public static class NewsAskRules
     public const string Caption = "Ask for news";
 
     // Preserve the groups that faction_voices.json intentionally leaves without TWR lines.
+    /// <summary>Whether someone can be asked for news from the right-click menu at all: not an animal, nor knocked out, dead or playing dead,
+    /// nor carried, nor lying in a bed (asleep, or on an operating table). Caged captives can: they answer in their own sullen way
+    /// (CaptiveTalk).</summary>
+    public static bool CanBeAsked(bool hasBody, bool unconscious, bool dead, bool playingDead, bool carried, bool inBed) =>
+        hasBody && !unconscious && !dead && !playingDead && !carried && !inBed;
+
     internal static bool NoConversationNews(string faction, string? record = null) => faction is "Thrall Masters" or "Skeleton Legion"
         or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Cannibals" or "Fogmen"
         // Kenshi Ultimate Overhaul (through Kaizo) splits the cannibals into tribes and renames the vanilla faction "Painted Tribe"; the

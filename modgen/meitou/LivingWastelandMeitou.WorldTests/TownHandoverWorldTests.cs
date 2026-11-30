@@ -103,6 +103,8 @@ public sealed class TownHandoverWorldTests
             typeof(TownSwitchWatch).GetMethod(nameof(TownSwitchWatch.Changed))!, "TownSwitchTest")!)!;
     }
 
+    // By its parameters: 0.24.4 added an overload with keepResidents, which made a lookup by name ambiguous.
     static void Switch(PopulationSystem population, World world, int index, string? record) =>
-        Assert.Equal(true, typeof(PopulationSystem).GetMethod("ApplyTownVersion")!.Invoke(population, [world, index, record]));
+        Assert.Equal(true, typeof(PopulationSystem).GetMethod("ApplyTownVersion", [typeof(World), typeof(int), typeof(string)])!
+            .Invoke(population, [world, index, record]));
 }

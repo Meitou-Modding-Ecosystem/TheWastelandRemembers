@@ -41,6 +41,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
     {
         Latest = this;
         seenWorld = world;
+        PlatoonRetention.Report(world);
         if (Published.Due(world.Tick, 11)) Shown.Set(Summary);
         if (crews.Count > 0 && WorldReady.TakeLoaded(world, "hunters")) placeNow = true;   // just loaded: place crews the save left out now
         if (failed || !LwMod.Settings.BountyHunters || (world.Tick % PassEvery != 200 && !placeNow) || population is null || data is null) return;
@@ -582,7 +583,8 @@ public static class Pursuit
         float bestD = float.MaxValue;
         for (int i = 0; i < table.HighWater; i++)
         {
-            if (!table.Next[i].Alive || table.Cold(i) is not { IsPlayer: true, Animal: null } c || c.Medical is { Incapacitated: true }) continue;
+            if (!table.Next[i].Alive || table.Cold(i) is not { IsPlayer: true, Animal: null } c || c.Medical is { Incapacitated: true } ||
+                OtherModsPeople.Runs(world, c)) continue;                // Fiefdom's townsfolk and caravans are not the squad being hunted
             var pos = table.Next[i].Position;
             float d = (pos.X - at.X) * (pos.X - at.X) + (pos.Z - at.Y) * (pos.Z - at.Y);
             if (d < bestD) { bestD = d; best = table.IdOf(i); }
@@ -806,7 +808,8 @@ public static class Pursuit
         var hot = table.Previous;
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c || c.Medical is { Dead: true }) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c || c.Medical is { Dead: true } ||
+                OtherModsPeople.Runs(world, c)) continue;                // the squad, not another mod's people of the player's faction
             list.Add((hot[s].Position.X, hot[s].Position.Z));
         }
         return list;
