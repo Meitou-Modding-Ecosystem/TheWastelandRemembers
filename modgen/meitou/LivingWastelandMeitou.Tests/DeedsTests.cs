@@ -392,11 +392,26 @@ public class MemorialTests
 public class IdentityTests
 {
     [Fact]
+    public void A_name_given_in_the_first_game_hour_is_adopted_without_a_History_line()
+    {
+        var r = new SquadRecord([]) { Hours = 8 };
+        string key = r.KeyFor("17:char-a", "Maggie");                      // character creation: Meitou's world already runs
+        r.Hours = 8.5;
+        Assert.Equal(key, r.KeyFor("17:char-a", "Al"));
+        Assert.Equal("Al", r.Display(key));
+        Assert.DoesNotContain(r.HistoryLines(), l => l.Contains("goes by"));
+        r.Hours = 8 + SquadRecord.QuietRenameHours + 0.1;
+        r.KeyFor("17:char-a", "Big Al");                                    // later: news
+        Assert.Contains(r.HistoryLines(), l => l.Contains("Al goes by Big Al now."));
+    }
+
+    [Fact]
     public void A_renamed_character_keeps_its_record_and_namesakes_get_their_own()
     {
         var r = new SquadRecord([]);
         string beep = r.KeyFor("17:char-a", "Beep");
         r.Kill(beep, "Dust Bandits", false, null);
+        r.Hours = 30;                                                         // a day later
         Assert.Equal(beep, r.KeyFor("17:char-a", "Beepy"));                 // renamed: same record
         Assert.Equal("Beepy", r.Display(beep));
         Assert.Equal(1, r.Members[beep].Kills);

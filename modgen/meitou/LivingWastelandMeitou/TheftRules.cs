@@ -9,6 +9,9 @@ public sealed record PendingTheft(string Town, string Faction, string Items, dou
     internal string Node { get; init; } = "";
 }
 
+/// <summary>What a take is to the town it happened in.</summary>
+public enum TakeKind { None, Theft, Scavenging }
+
 public static class TheftRules
 {
     /// <summary>Game hours before an unseen theft is missed.</summary>
@@ -28,6 +31,33 @@ public static class TheftRules
 
     /// <summary>Whether a take counts: goods of a faction that is not the player's (the player's own and ownerless goods are not theft).</summary>
     public static bool Counts(int ownerFaction, int playerFaction) => ownerFaction >= 0 && ownerFaction != playerFaction;
+
+    /// <summary>
+    /// What a take inside a town's radius is to that town (a player's report, 2026-11-30: looting Reavers and animals near a Tech Hunter town
+    /// had it hire bounty hunters). Goods of the town's own faction are theft, alive, down or dead. A body of anyone else (dead or down: a
+    /// bandit, a Reaver, an animal) picked over in or just outside the town is scavenging, a nuisance, never theft. Anything else (another
+    /// faction's shop or a living person in town) stays theft, as before. <paramref name="townFaction"/> -1: unknown, judged as before.
+    /// </summary>
+    public static TakeKind Kind(int ownerFaction, int playerFaction, int townFaction, bool fromBody)
+    {
+        if (!Counts(ownerFaction, playerFaction)) return TakeKind.None;
+        if (townFaction >= 0 && ownerFaction == townFaction) return TakeKind.Theft;
+        return fromBody ? TakeKind.Scavenging : TakeKind.Theft;
+    }
+
+    /// <summary>The share of theft heat scavenging adds.</summary>
+    public const double ScavengeShare = 0.5;
+
+    /// <summary>Scavenging never takes a town's heat to this or past it: below "wanted" (14), so it gets the squad talked about, never
+    /// hunted. Other crimes can still take the town higher.</summary>
+    public const double ScavengeCeiling = 13.5;
+
+    /// <summary>Heat for scavenging goods worth <paramref name="value"/> in a town already at <paramref name="townHeat"/>.</summary>
+    public static double ScavengeHeat(double value, double townHeat) =>
+        Math.Max(0, Math.Min(Heat(value, seen: false) * ScavengeShare, ScavengeCeiling - townHeat));
+
+    /// <summary>The History line the first time a town minds the squad scavenging.</summary>
+    public static string ScavengeLine(string town) => $"{town} took against the squad for picking over the dead at its gates.";
 
     /// <summary>
     /// Heat for goods worth <paramref name="value"/> cats: 1 at 100 cats, about 3.5 at 1000, 5.7 at 5000, at most <see cref="MaxHeat"/>.

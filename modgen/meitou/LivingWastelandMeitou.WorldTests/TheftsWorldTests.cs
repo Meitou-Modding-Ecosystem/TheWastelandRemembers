@@ -4,6 +4,7 @@ using LivingWasteland.MeitouMod;
 using Meitou.Data.Fcs;
 using Meitou.Data.World;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Locks;
 using Xunit;
@@ -27,7 +28,8 @@ public class TheftsWorldTests
         bread.Ints["value"] = 20;
         var town = W.Rec("town-squin", FcsRecordType.Town, "Squin");
         town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
-        var data = W.Data([sword, bread, town], [new TownPlacement("i-squin", "town-squin", Squin, null)]);
+        var reavers = W.Rec("61-t", FcsRecordType.Faction, "Reavers");
+        var data = W.Data([reavers, sword, bread, town], [new TownPlacement("i-squin", "town-squin", Squin, null)]);
         var thefts = new TheftsSystem();
         var world = W.World(new LwDeedsSystem([], data), thefts);
         var leaf = W.Spawn(world, "Leaf", W.Player, takerAt ?? Squin + new Vector3(100, 0, 0));
@@ -163,5 +165,53 @@ public class TheftsWorldTests
         Assert.Equal(TheftRules.Heat(3000, caught), Heat(world), 3);
         var deeds = LwDeeds.For(world)!;
         Assert.Equal(TheftRules.Heat(3000, caught), deeds.Heat.HereOwned("town:i-squin", deeds.FactionName(W.Bandits)), 3);
+    }
+
+    const int Reavers = 2;
+
+    static CharacterId Body(SimWorld world, string name, int faction, Vector3 at)
+    {
+        var who = W.Spawn(world, name, faction, at);
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(world.Characters.Cold(who.Slot)!.Medical, true);
+        return who;
+    }
+
+    [Fact]
+    public void Picking_over_a_dead_Reaver_at_the_gates_is_scavenging_capped_below_wanted_never_theft()
+    {
+        var (world, thefts, leaf) = Town();
+        try
+        {
+            LwMod.Settings.TheftHeat = true;
+            Assert.Equal(Reavers, world.Characters.Cold(Body(world, "Reaver", Reavers, Squin).Slot)!.Faction);
+            var reaver = Body(world, "Reaver two", Reavers, Squin + new Vector3(150, 0, 0));
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, reaver, "", "sword-t", 1, Caught: false));
+            Assert.Empty(thefts.Waiting);                                                    // not a theft to be missed
+            Assert.Equal(TheftRules.ScavengeHeat(3000, 0), Heat(world), 3);
+            Assert.Single(LwDeeds.For(world)!.Record.History, h => h.Text == TheftRules.ScavengeLine("Squin"));
+            for (int i = 0; i < 20; i++)
+                Thefts.Taken(world, new FakeTake(leaf, Reavers, reaver, "", "sword-t", 1, Caught: false));
+            Assert.True(Heat(world) <= TheftRules.ScavengeCeiling);
+            Assert.Equal("noticed", HeatMap.Tier(Heat(world)));
+            Assert.Single(LwDeeds.For(world)!.Record.History, h => h.Text == TheftRules.ScavengeLine("Squin"));   // once per town
+        }
+        finally { LwMod.Settings.TheftHeat = true; }
+    }
+
+    [Fact]
+    public void The_towns_own_dead_are_still_theft_and_a_body_out_on_the_road_counts_for_nothing()
+    {
+        var (world, thefts, leaf) = Town();
+        LwMod.Settings.TheftHeat = true;
+        var local = Body(world, "Townsman", W.Bandits, Squin + new Vector3(100, 0, 0));
+        Thefts.Taken(world, new FakeTake(leaf, W.Bandits, local, "", "sword-t", 1, Caught: false));
+        Assert.Single(thefts.Waiting);
+        Assert.Equal(0, Heat(world));
+
+        var (far, farThefts, farLeaf) = Town(takerAt: Squin + new Vector3(8000, 0, 0));      // well past the town's radius
+        var bandit = Body(far, "Road bandit", Reavers, Squin + new Vector3(8000, 0, 0));
+        Thefts.Taken(far, new FakeTake(farLeaf, Reavers, bandit, "", "sword-t", 1, Caught: false));
+        Assert.Empty(farThefts.Waiting);
+        Assert.Equal(0, Heat(far));
     }
 }

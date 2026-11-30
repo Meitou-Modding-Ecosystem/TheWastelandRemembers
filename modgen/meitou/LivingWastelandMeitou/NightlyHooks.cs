@@ -110,10 +110,31 @@ public static class NightlyHooks
             ? Expression.Property(target, field) : Expression.Constant(-1);
         var noTarget = Expression.Equal(target, Expression.Constant(null, snap));
         var prepare = Expression.Call(typeof(NightlyHooks).GetMethod(nameof(PrepareAsk), BindingFlags.NonPublic | BindingFlags.Static)!,
-            id, Expression.Property(target, "IsPlayer"), fights, Expression.Property(target, "Position"), faction);
+            id, Expression.Property(target, "IsPlayer"), fights, Expression.Property(target, "Position"), faction, CanBeAsked(snap, target));
         AddAskSource(registration, add, ctx, Expression.Condition(noTarget, Expression.Constant(null, typeof(Action)), prepare), verbCtor, NewsAskRules.Caption);
         AskRegistered = true;
         log("ask for news: added to townsfolk's right-click menu (setting \"Ask townsfolk for news\")");
+    }
+
+    /// <summary>NewsAskRules.CanBeAsked from the menu's character snapshot. Each part is read only where this Meitou's snapshot has it (else it
+    /// doesn't rule anyone out): Body (null for an animal; Unconscious, Dead, PlayingDead), CarriedBy, InBed.</summary>
+    internal static Expression CanBeAsked(Type snap, Expression target)
+    {
+        Expression no = Expression.Constant(false), yes = Expression.Constant(true);
+        Expression hasBody = yes, unconscious = no, dead = no, playingDead = no, carried = no, inBed = no;
+        if (snap.GetProperty("Body") is { } bodyProp && Nullable.GetUnderlyingType(bodyProp.PropertyType) is { } bodyType)
+        {
+            var body = Expression.Property(target, bodyProp);
+            hasBody = Expression.Property(body, "HasValue");
+            var value = Expression.Property(body, "Value");
+            Expression Flag(string name) => bodyType.GetProperty(name)?.PropertyType == typeof(bool)
+                ? Expression.AndAlso(hasBody, Expression.Property(value, name)) : no;
+            (unconscious, dead, playingDead) = (Flag("Unconscious"), Flag("Dead"), Flag("PlayingDead"));
+        }
+        if (snap.GetProperty("CarriedBy") is { PropertyType: var c } carriedBy && c == typeof(CharacterId))
+            carried = Expression.Not(Expression.Property(Expression.Property(target, carriedBy), nameof(CharacterId.IsNone)));
+        if (snap.GetProperty("InBed") is { PropertyType: var b } bed && b == typeof(bool)) inBed = Expression.Property(target, bed);
+        return Expression.Call(typeof(NewsAskRules).GetMethod(nameof(NewsAskRules.CanBeAsked))!, hasBody, unconscious, dead, playingDead, carried, inBed);
     }
 
     static void AddAskSource(object registration, MethodInfo add, ParameterExpression ctx, Expression prepare, ConstructorInfo ctor, string caption)
@@ -160,8 +181,8 @@ public static class NightlyHooks
         log("conversation news: added the town news reply");
     }
 
-    static Action? PrepareAsk(CharacterId who, bool isPlayer, bool fightsPlayer, Vector3 at, int faction) =>
-        Prepare(who, isPlayer, fightsPlayer, at, faction, null);
+    static Action? PrepareAsk(CharacterId who, bool isPlayer, bool fightsPlayer, Vector3 at, int faction, bool canBeAsked) =>
+        canBeAsked ? Prepare(who, isPlayer, fightsPlayer, at, faction, null) : null;
 
     static Action? PrepareConversationAsk(CharacterId who, bool isPlayer, bool fightsPlayer, Vector3 at, int faction, Action leave) =>
         Prepare(who, isPlayer, fightsPlayer, at, faction, leave);

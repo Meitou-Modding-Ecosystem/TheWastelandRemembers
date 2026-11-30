@@ -87,6 +87,12 @@ public sealed class PartyVetoWorldTests
             world.RunTicks(301);
             Assert.True(EngineKeeps(world, party.Id, kind));
             Assert.False(EngineKeeps(world, party.Id, "CorpseDecayed"));
+            var lines = new List<string>();                                  // issue #35: the play log shows the veto at work
+            var log = LwMod.Log;
+            try { LwMod.Log = lines.Add; PlatoonRetention.Report(world); }
+            finally { LwMod.Log = log; }
+            string who = job switch { "bounty" => "bounty crew", "reprisal" => "reprisal", _ => "rival" };
+            Assert.Contains(lines, l => l.StartsWith("platoon retention:") && System.Text.RegularExpressions.Regex.IsMatch(l, who + @" [1-9]"));
 
             // A matching string on another object carries no claim.
             var copy = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 2, TemplateId = record.StringId };

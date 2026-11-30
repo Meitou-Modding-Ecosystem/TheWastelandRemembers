@@ -76,7 +76,7 @@ public class ApiV4WorldTests
         Assert.Equal(10d, heat.Here("Squin"));
     }
 
-    // Version 6: when another mod may strike an outlaw (RivalryCore#59 decision 17). Unknown to the squad: no. Known, under 7 days since
+    // Version 6: when another mod may strike an outlaw (WarOrchestration #42 decision 17). Unknown to the squad: no. Known, under 7 days since
     // the game began: too soon. After 7 days: yes; struck once by another mod: cooldown for 30 days (and wounded, when bloodied).
     [Fact]
     public void Strike_answers_follow_the_wait_the_cooldown_and_what_the_squad_knows()

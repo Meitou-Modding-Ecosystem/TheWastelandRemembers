@@ -1,7 +1,7 @@
 using LivingWasteland.MeitouMod;
 using Xunit;
 
-// When another mod may strike a named outlaw (WastelandApi version 6; RivalryCore#59 decision 17, #126): 7 game days after they rose,
+// When another mod may strike a named outlaw (WastelandApi version 6; WarOrchestration #42 decision 17, #126): 7 game days after they rose,
 // at most once per 30 game days by other mods, never while wounded or while their men are out after the squad, and never unknown to it.
 public class StrikeRulesTests
 {

@@ -1,5 +1,23 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261130cd (Steam release, not play tested)
+Fixes only, on top of cb, with cc's two fixes. Not play tested.
+- **Looting the dead near a town no longer counts as stealing from it** (reported by NopeGuy072 on Discord: looting Reavers and
+  butchering animals near a Tech Hunter town had it send bounty hunters). A town now counts as theft only goods of its own people,
+  from its chests, its machines or its people, alive, knocked out or dead. Picking over anyone else's body in or near a town is
+  **scavenging**: the town minds a little (a History line the first time, a little heat), but scavenging alone never takes a town past
+  "noticed", so it never sends hunters. Bodies out on the road count for nothing.
+- **A name given in character creation isn't a rename** (from a play test of cb: "Day 1, The Hub: Maggie goes by Al now"). A name
+  changed within the first game hour of meeting someone is just their name; later renames still go into History.
+- **Bounty crews, reprisals, rivals and raids go for your squad**, not for Fiefdom's townsfolk, guards or caravans (player-faction
+  squads that mod runs itself), which they could set out from or walk at when those were nearer.
+
+## Build 20261129cc (play test, not on Steam)
+- **"Ask for news" only for someone who can answer** (from a play test of cb): no longer offered on animals, or on anyone knocked out,
+  dead, playing dead, carried or lying in a bed. Caged captives can still be asked; they answer in their own way.
+- **The log shows when TWR keeps a hunting party alive** (issue #35): when Meitou asks to remove a bounty crew, reprisal party or
+  hunting rival that's still on the hunt and TWR refuses, a line says so (at most once a game hour), so a play test can confirm it.
+
 ## Build 20261129cb (Steam release, not play tested)
 A small update on top of ca: the courier fix, fits with other Meitou mods, and Meitou 0.24.3. Built and checked on Meitou 0.24.3, 0.24.2,
 0.23.2 and 0.17.3 (251 unit, 347 world tests); not play tested.
@@ -217,9 +235,9 @@ bm plus the four performance changes listed under "Next build" above ("Lighter o
 - **The neck slot works beside NUE.** NUE's inventory claims the game's neck slot for itself and hides it, which left TWR without one
   (trophies and keepsakes couldn't be worn). On Meitou 0.23 TWR now adds its neck as a second neck section in its usual place.
 - **For other mods (API version 6):** `LeaveAloneId` leaves another mod's named character alone by Meitou 0.23's lasting id, so a rename
-  doesn't undo it (asked for on RivalryCore#25); `StrikableAfter` and `StrikeAnswer` tell a war mod when it may strike a named outlaw's
+  doesn't undo it (asked for on TheWastelandRemembers #36); `StrikableAfter` and `StrikeAnswer` tell a war mod when it may strike a named outlaw's
   camp: 7 game days after they rose, once per 30 game days, never while wounded, unknown to the squad, or with their men out after it
-  (RivalryCore#59).
+  (WarOrchestration #42).
 - **For other mods (API version 5):** `Titles(character)` gives one squad member's titles with their names, so a mod like PZA's Service
   Record can show them beside its own numbers.
 
