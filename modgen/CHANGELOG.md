@@ -1,5 +1,9 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261201cd2 (Steam hotfix, not play tested)
+Build cd with one change: the manifests allow Meitou 0.25.x (`<0.26.0`). Meitou 0.25.0 refused cd ("needs <0.25.0"). Checked on 0.25.0,
+0.24.5, 0.23.2 and 0.17.3 (build, load, unit and world tests, RefCheck); not play tested.
+
 ## Build 20261130cd (Steam release, not play tested)
 Fixes only, on top of cb, with cc's two fixes. Not play tested.
 - **Looting the dead near a town no longer counts as stealing from it** (reported by NopeGuy072 on Discord: looting Reavers and
