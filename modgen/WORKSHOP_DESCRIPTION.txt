@@ -43,7 +43,7 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.24 (0.24.3 recommended).[/b] Faces and squad roles need 0.19, right-clicking keepsakes 0.20.2, stolen goods and the test features 0.21.
+[*][b]MeitouClient 0.17.3 to 0.25 (0.25.0 recommended).[/b] Faces and squad roles need 0.19, right-clicking keepsakes 0.20.2, stolen goods and the test features 0.21.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]
