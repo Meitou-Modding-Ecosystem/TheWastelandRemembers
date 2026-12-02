@@ -40,6 +40,8 @@ Players asked for the existing features to work properly before more are added, 
 
 ## Later: bigger or depending on others
 - Records added from your real load order: criers, gossip and titles for modded factions and towns.
+- **Allies, the rivals' mirror.** Someone you spared, freed or helped turns up when your base is raided, keeps their own faction's
+  patrols off you, offers quests, and with your help climbs the ranks inside their faction. *(a player's idea)*
 - Fame draws challengers: duellists for title holders, a rival's kin.
 - Thieves at your base, remembered: what was taken, talk near the thief's ground, getting it back.
 - Rivals who cheat death (a setting): a downed rival slips away before the killing blow.
