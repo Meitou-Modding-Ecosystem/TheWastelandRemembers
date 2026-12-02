@@ -5,7 +5,7 @@ really happened, outlaws react, rivals come back for the squad, towns hire bount
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189
 - Needs MeitouClient 0.17.3 or later (below 0.26.0).
-- What's planned, and where help is welcome: `modgen/ROADMAP.md`.
+- What's planned: `modgen/ROADMAP.md`.
 - For other mod makers: `modgen/interop/README.md` (what the mod does, the API, engine notes) and `modgen/interop/MODDER_API.md`.
 
 ## Layout
