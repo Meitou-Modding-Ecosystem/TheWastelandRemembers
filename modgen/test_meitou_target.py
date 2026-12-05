@@ -2,16 +2,336 @@
 import sys
 import types
 import unittest
+from pathlib import Path
 
 # builder writes through fcs_writer only when it exports a file. The snapshot lacks that tool.
 sys.modules.setdefault("fcs_writer", types.ModuleType("fcs_writer"))
 
 import builder
 import content
+from gamedb import T
 import meitou_target
 
 
+class AlmsOffers(unittest.TestCase):
+    def test_each_donation_quotes_the_cost_and_one_applicable_standing_outcome(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "alms.json")
+        self.assertEqual(6, len(pack["dialogues"]))   # three factions, two personalities each (play test 2026-12-04)
+        for offer in pack["dialogues"]:
+            with self.subTest(offer=offer["id"]):
+                b = builder.ModBuilder("fixture")
+                compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+                compiler.look = lambda _kind, name, _ctx: name
+                compiler.packages_for = lambda *args: ["fixture package"]
+                compiler.build_dialogue(offer)
+                root = b.records[-1]
+                manifest = meitou_target.convert([b], lw_effects=compiler.lw_effects)
+                by_id = {record["sid"]: record for record in b.records}
+                menu = by_id[root["ref"]["lines"][0][0]]
+                *offers, decline = [by_id[sid] for sid, *_ in menu["ref"]["lines"]]
+                self.assertFalse(decline["ref"].get("effects"))
+                self.assertEqual(8, len(offers))
+                for record, (cats, kind) in zip(offers, [(cats, kind) for cats in (100, 500) for kind in range(4)]):
+                    ref = record["ref"]
+                    self.assertNotIn(f"{cats} cats", record["str"]["text0"])  # the native effect supplies the price
+                    label = (f"+{min(4, cats // 100)} standing", "to Friendly",
+                             "Friendly cap reached", "no standing gain")[kind]
+                    self.assertIn(label, record["str"]["text0"])
+                    checks = {by_id[sid]["int"]["condition name"]: value for sid, value, *_ in ref["conditions"]}
+                    self.assertEqual(cats - 1, checks[builder.DC["DC_PLAYERMONEY"]])
+                    self.assertEqual(cats * 10 + kind, checks[manifest["favours"]["almsQuote"]])
+                    effects = {by_id[sid]["int"]["action name"]: value for sid, value, *_ in ref["effects"]}
+                    self.assertEqual({builder.DA["DA_TAKE_MONEY"]: cats, manifest["favours"]["alms"]: cats}, effects)
+
+
+class GuildLicences(unittest.TestCase):
+    def test_the_explanation_is_free_and_returns_to_the_original_choices(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "x_guild.json")
+        offers = [dialogue for dialogue in pack["dialogues"] if dialogue["id"].startswith("gl_licence_")]
+        self.assertEqual(4, len(offers))
+        for offer in offers:
+            with self.subTest(offer=offer["id"]):
+                b = builder.ModBuilder("fixture")
+                compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+                compiler.look = lambda _kind, name, _ctx: name
+                compiler.packages_for = lambda *args: ["fixture package"]
+                compiler.build_dialogue(offer)
+                root = b.records[-1]
+                original_ids = [record["sid"] for record in b.records]
+                compiler.add_dialogue_explanations()
+                meitou_target.convert([b])
+                by_id = {record["sid"]: record for record in b.records}
+                menu = by_id[root["ref"]["lines"][0][0]]
+                *choices, (question_id, chance, _, _) = menu["ref"]["lines"]
+                self.assertEqual(3, len(choices))
+                self.assertEqual(0, chance)
+                question = by_id[question_id]
+                if offer["id"] == "gl_licence_mercenary_guild":
+                    self.assertIn("What's the book?", question["str"].values())
+                explanation = by_id[question["ref"]["lines"][0][0]]
+                self.assertEqual(choices, explanation["ref"]["lines"])
+                self.assertFalse(question["ref"].get("effects"))
+                self.assertFalse(explanation["ref"].get("effects"))
+                purchase = by_id[choices[0][0]]
+                self.assertIn("Pay 800 cats (+10 relations).", purchase["str"].values())
+                paid = by_id[purchase["ref"]["lines"][0][0]]
+                effects = {by_id[action]["int"]["action name"]: amount for action, amount, *_ in paid["ref"]["effects"]}
+                self.assertEqual(800, effects[builder.DA["DA_TAKE_MONEY"]])
+                self.assertEqual(1, effects[builder.DA["DA_INCREASE_FACTION_RANK"]])
+                self.assertEqual(10, effects[builder.DA["DA_AFFECT_RELATIONS"]])
+                self.assertEqual(original_ids, [record["sid"] for record in b.records[:len(original_ids)]])
+
+
+class DefeatDialogue(unittest.TestCase):
+    def test_only_twr_defeat_barks_without_gameplay_effects_get_the_victory_gate(self):
+        b = builder.ModBuilder("fixture")
+        victory = b.dialogue("victory", [(b.line(["We held."]), 0)])
+        story_line = b.line(["I have something to tell you."], refs={"set variable": [(b.variable("story", 0), 1)]})
+        story = b.dialogue("recruit_story", [(story_line, 0)])
+        greet = b.dialogue("other_bark", [(b.line(["Evening."]), 0)])
+        b.attach("fixture", victory, "EV_I_DEFEATED_SQUAD")
+        b.attach("fixture", story, "EV_I_DEFEATED_SQUAD")
+        b.attach("fixture", greet, "EV_I_SEE_NEUTRAL_SQUAD")
+        base = builder.ModBuilder("base")
+        base_root = base.dialogue("vanilla_defeat", [(base.line(["Stop."]), 0)])
+        manifest = meitou_target.convert([b], base_records={r["sid"]: r for r in base.records})
+        by_id = {r["sid"]: r for r in b.records}
+        gate = manifest["talk"]["victory"]
+
+        def conditions(dialogue):
+            return [by_id[sid]["int"] for sid, *_ in by_id[dialogue]["ref"].get("conditions", [])]
+
+        matched = [condition for condition in conditions(victory) if condition["condition name"] == gate]
+        self.assertEqual([1], [condition["who"] for condition in matched])
+        for root in (story, greet):
+            self.assertNotIn(gate, [condition["condition name"] for condition in conditions(root)])
+        self.assertFalse(next(r for r in base.records if r["sid"] == base_root)["ref"].get("conditions"))
+
+
+class BaseVisitDialogue(unittest.TestCase):
+    def test_visitors_use_local_town_levels_with_an_outpost_and_town_band(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "x_native.json")
+        roots = [dialogue for dialogue in pack["dialogues"]
+                 if dialogue["id"].startswith(("nv_base_small_", "nv_base_town_", "nv_base_city_"))]
+        self.assertEqual(24, len(roots))
+        prefixes = ("nv_base_small_", "nv_base_town_", "nv_base_city_")
+        conditions = {
+            "nv_base_small_": [("<", 2)],
+            "nv_base_town_": [(">", 1), ("<", 3)],
+            "nv_base_city_": [(">", 2)],
+        }
+        for root in roots:
+            with self.subTest(dialogue=root["id"]):
+                b = builder.ModBuilder("fixture")
+                compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+                compiler.look = lambda _kind, name, _ctx: name
+                compiler.packages_for = lambda *_: ["fixture package"]
+                compiler.build_dialogue(root)
+                by_id = {record["sid"]: record for record in b.records}
+                dialogue = next(record for record in b.records if record["name"] == root["id"])
+                compiled = [(by_id[sid]["int"], value) for sid, value, *_ in dialogue["ref"]["conditions"]]
+                self.assertNotIn(builder.DC["DC_PLAYERS_BEST_TOWN_LEVEL"],
+                                 [condition["condition name"] for condition, _ in compiled])
+                prefix = next(prefix for prefix in prefixes if root["id"].startswith(prefix))
+                self.assertEqual([(builder.CE[content.CMP[compare]], value) for compare, value in conditions[prefix]],
+                                 [(condition["compare by"], value) for condition, value in compiled
+                                  if condition["condition name"] == builder.DC["DC_TOWN_LEVEL_CURRENT_LOCATION"]])
+
+
+class JobsManifest(unittest.TestCase):
+    def test_older_job_rows_name_their_work_and_compile_the_finish_requirements(self):
+        packs = ("dissent_errands", "hn_women", "quest_chains", "quest_chains_outlaws",
+                 "quest_investigations", "recruits", "x_guild")
+        for pack in packs:
+            b = builder.ModBuilder("fixture")
+            compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+            compiler.target = "meitou"
+            compiler.look = lambda _kind, name, _ctx: name
+            compiler.state_sid = lambda name, _ctx: name
+            compiler.packages_for = lambda *_: ["fixture package"]
+            compiler.not_trade = lambda packages: packages
+            for quest in content.load_pack(Path(__file__).with_name("content") / (pack + ".json"))["quests"]:
+                with self.subTest(quest=quest["id"]):
+                    compiler.make_quest(quest)
+                    detail = compiler.job_details["Quest " + quest["id"]]
+                    self.assertTrue(detail["title"])
+                    self.assertTrue(detail["payers"])
+                    self.assertEqual(len(quest.get("steps", [])), len(detail["steps"]))
+                    self.assertTrue(all(step and all(step) for step in detail["steps"]))
+                    self.assertEqual(quest["report"].get("state"), detail["reportState"])
+                    authored = [*quest.get("steps", []), quest["report"]]
+                    self.assertEqual([step.get("take_items", []) for step in authored],
+                                     [[[need["item"], need["count"]] for need in step] for step in detail["requiredItems"]])
+
+    def test_entrusted_cargo_uses_one_guarded_transaction_per_reply(self):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *_: ["fixture package"]
+        compiler.not_trade = lambda packages: packages
+        pack = content.load_pack(Path(__file__).with_name("content") / "zzz_entrusted_cargo.json")
+        quest, = pack["consignments"]
+        compiler.make_consignment(quest)
+        result = meitou_target.convert([b], lw_effects=compiler.lw_effects, lw_marks=compiler.lw_marks,
+                                       job_details=compiler.job_details)
+        job = result["jobDetails"]["Quest " + quest["id"]]
+        code = job["cargo"]["code"]
+        self.assertEqual(2000, job["cargo"]["reimbursement"])
+        self.assertEqual(["Tech Hunters"], job["payers"])
+        by_id = {r["sid"]: r for r in b.records}
+        for op, label in enumerate(("offer", "deliver", "return", "repay"), 1):
+            root = next(r for r in b.records if r["name"] == quest["id"] + "_" + label)
+            self.assertIn((code, op), [(by_id[sid]["int"]["condition name"], value)
+                                       for sid, value, *_ in root["ref"]["conditions"]])
+            reply = next(r for r in b.records if quest[label]["reply"] in r["str"].values())
+            self.assertEqual([(code, op)], [(by_id[sid]["int"]["action name"], value)
+                                            for sid, value, *_ in reply["ref"]["effects"]])
+
+    def test_note_keeps_its_destination_and_can_be_reissued_when_absent(self):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["fixture package"]
+        compiler.not_trade = lambda packages: packages
+        pack = content.load_pack(Path(__file__).with_name("content") / "x_courier.json")
+        quest = next(job for job in pack["quests"] if job["id"] == "cr_note")
+        compiler.make_quest(quest)
+        manifest = meitou_target.convert([b], lw_marks=compiler.lw_marks, lw_effects=compiler.lw_effects,
+                                        job_details=compiler.job_details)
+        detail = manifest["jobDetails"]["Quest cr_note"]
+        self.assertEqual([["Mongrel"]], detail["steps"])
+        self.assertTrue(detail["replacement"])
+        item_code = next(item["code"] for item in manifest["squadItems"] if item["item"] == "Sealed Note")
+        records = {record["sid"]: record for record in b.records}
+        again = next(record for record in b.records if record["name"] == "cr_note_again")
+        self.assertIn((item_code, 0), [(records[sid]["int"]["condition name"], value)
+                                       for sid, value, *_ in again["ref"]["conditions"]])
+
+
+class ContractOffers(unittest.TestCase):
+    def test_successor_uses_its_own_handin_record_without_a_combat_gate(self):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.states["Successor killed by player"] = "successor-state"
+        compiler.camps = [{"name": "Outlaw", "character": "outlaw", "successor": {"name": "Successor", "character": "heir"}}]
+        spec = {"outlaws": [{"name": "Outlaw", "successor": {"name": "Successor"}}],
+                "contracts": [{"id": "outlaw_contract", "state": "Outlaw killed by player", "reward": 9500, "trust_rank": 2}]}
+        contract, = content.successor_contracts(spec)
+        compiler.make_contract(contract)
+        self.assertEqual(0, contract["trust_rank"])
+        self.assertEqual(2, sum(key == "contracttarget:heir" for _, key, *_ in compiler.lw_marks))
+        self.assertEqual("heir", compiler.job_details[f"Contract {contract['id']}"]["targetRecord"])
+        self.assertFalse(any(key == "contractoffer" for _, key, *_ in compiler.lw_marks))
+
+    def test_authored_trust_and_giver_are_independent_of_reward(self):
+        b = builder.ModBuilder("fixture")
+        faction = builder._rec(T["faction"], "payer", "Payer")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda kind, name: [faction] if name == "Payer" else []))
+        compiler.target = "meitou"
+        compiler.states["Test outlaw killed by player"] = "test-state"
+        compiler.camps = [{"name": "Test outlaw", "character": "test-outlaw"}]
+        compiler.make_contract({"id": "test-contract", "state": "Test outlaw killed by player", "reward": 6600,
+                                "difficulty": "regular", "trust_rank": 0, "factions": ["Payer"],
+                                "offer": ["There is a job."], "accept": ["I'll take it."],
+                                "accepted": ["Good."], "report": ["Here is your pay."]})
+        report = next(r for r in b.records if r["name"] == "test-contract - report")
+        self.assertEqual([("payer", 1, 0, 0)], report["ref"].get("my faction"))
+        self.assertFalse(any(r["int"].get("condition name") == builder.DC["DC_FACTION_RANK"] for r in b.records))
+
+    def test_difficulty_only_gates_the_offer_and_both_handins_require_the_named_target(self):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.states["Test outlaw killed by player"] = "test-state"
+        compiler.camps = [{"name": "Test outlaw", "character": "test-outlaw"}]
+        compiler.make_contract({"id": "test-contract", "state": "Test outlaw killed by player", "reward": 500,
+                                "difficulty": "starter", "offer": ["There is a job."], "accept": ["I'll take it."],
+                                "accepted": ["Good."], "report": ["Here is your pay."]})
+        manifest = meitou_target.convert([b], lw_marks=compiler.lw_marks, lw_effects=compiler.lw_effects)
+        records = {r["sid"]: r for r in b.records}
+        roots = {r["name"].split(" - ")[1]: r for r in b.records if r["name"].startswith("test-contract - ")}
+        offers = manifest.get("contractOffers", {})
+        self.assertEqual(["test-outlaw"], offers.get("targets"))
+        for name, root in roots.items():
+            conditions = [records[sid]["int"] for sid, *_ in root["ref"].get("conditions", [])]
+            codes = [condition["condition name"] for condition in conditions]
+            self.assertEqual(name == "offer", offers["offer"] in codes)
+            self.assertEqual(name.startswith("handin"), offers["handin"] in codes)
+            for condition in conditions:
+                if condition["condition name"] in (offers["offer"], offers["handin"]):
+                    self.assertEqual(1, condition["who"])
+            if name == "report" or name.startswith("handin"):
+                line = records[root["ref"]["lines"][0][0]]
+                actions = [records[sid]["int"]["action name"] for sid, *_ in line["ref"]["effects"]]
+                self.assertIn(builder.DA["DA_INCREASE_FACTION_RANK"], actions)
+        line = records[roots["offer"]["ref"]["lines"][0][0]]
+        self.assertTrue(any("small gang" in text for text in line["str"].values()))
+
+
 class RumourDelivery(unittest.TestCase):
+    def test_lore_bar_rumours_use_their_topics_without_gating_other_events(self):
+        b = builder.ModBuilder("fixture")
+        cases = [
+            ("al_rum_famine_local", "EV_BAR_TALK", "civic", 2),
+            ("sb_rum_tanner_near", "EV_BAR_TALK", "road", 1),
+            ("hz_far_tradersguild_north", "EV_BAR_TALK", "code", 1),
+            ("cn_gw_r_neigh", "EV_BAR_TALK", "code", 1),
+            ("cn_wh_r_trust", "EV_BAR_TALK", None, None),
+            ("hz_can_camp_ritual", "EV_BAR_TALK", None, None),
+            ("al_rum_prompted", "EV_PLAYER_TALK_TO_ME", None, None),
+            ("sb_rum_threat", "EV_I_SEE_ENEMY_PLAYER", None, None),
+            ("sb_v_banter", "EV_BAR_TALK", None, None),
+            ("qc_tipoff_rum_as", "EV_BAR_TALK", None, None),
+        ]
+        roots = {}
+        for name, event, _, _ in cases:
+            line = b.line("There was talk of it.")
+            root = b.dialogue(name, [(line, 0)], chance=15)
+            b.attach("npc-pack", root, event)
+            roots[name] = (root, line)
+
+        gossip = meitou_target.convert([b])["gossip"]
+        records = {r["sid"]: r for r in b.records}
+        for name, _, gate, topic in cases:
+            with self.subTest(name=name):
+                root, line = roots[name]
+                codes = [records[target]["int"]["condition name"]
+                         for target, *_ in records[root]["ref"].get("conditions", [])]
+                effects = [(records[target]["int"]["action name"], value)
+                           for target, value, *_ in records[line]["ref"].get("effects", [])]
+                self.assertEqual([gossip[gate]] if gate else [],
+                                 [code for code in codes if code in (gossip["road"], gossip["civic"], gossip["code"])])
+                self.assertEqual([(gossip["delivery"], topic)] if gate else [], effects)
+                self.assertEqual(15, records[root]["float"]["chance temporary"])
+
+    def test_named_outlaw_bar_rumours_share_the_road_quota(self):
+        b = builder.ModBuilder("fixture")
+        bar = "EV_BAR_TALK"
+        roots = {}
+        for suffix, event in (("rum_local", bar), ("rum_near", bar), ("rum_far", bar),
+                              ("killed", bar), ("imprisoned", bar), ("taunt", "EV_I_SEE_ENEMY_PLAYER"),
+                              ("won", "EV_I_DEFEATED_SQUAD"), ("other", bar)):
+            line = b.line("An outlaw was here.")
+            root = b.dialogue(f"ol_orsa_quillon_{suffix}", [(line, 0)], chance=12)
+            b.attach("npc-pack", root, event)
+            roots[suffix] = (root, line)
+
+        gossip = meitou_target.convert([b])["gossip"]
+        records = {r["sid"]: r for r in b.records}
+        rumours = {"rum_local", "rum_near", "rum_far", "killed", "imprisoned"}
+        for suffix, (root, line) in roots.items():
+            with self.subTest(suffix=suffix):
+                codes = [records[target]["int"]["condition name"]
+                         for target, *_ in records[root]["ref"].get("conditions", [])]
+                effects = [(records[target]["int"]["action name"], value)
+                           for target, value, *_ in records[line]["ref"].get("effects", [])]
+                self.assertEqual(suffix in rumours, gossip["road"] in codes)
+                self.assertEqual([(gossip["delivery"], 1)] if suffix in rumours else [], effects)
+                self.assertEqual(12, records[root]["float"]["chance temporary"])
+
     def test_spoken_lines_share_the_quota_path_and_ordinary_dialogue_stays_out(self):
         b = builder.ModBuilder("fixture")
         threat = b.line("The road's bad.")
@@ -25,6 +345,7 @@ class RumourDelivery(unittest.TestCase):
         b.attach("npc-pack", records["on_quillon_ataunt"], "EV_I_SEE_ENEMY_PLAYER")
         manifest = meitou_target.convert([b])
         gossip = manifest["gossip"]
+        self.assertTrue(gossip["writtenChance"])
         by_id = {r["sid"]: r for r in b.records}
         effects = lambda sid: [by_id[target]["int"]["action name"] for target, *_ in by_id[sid]["ref"].get("effects", [])]
         codes = lambda name: [by_id[target]["int"]["condition name"]
@@ -39,7 +360,121 @@ class RumourDelivery(unittest.TestCase):
         self.assertEqual([gossip["uncounted"]], codes("rm_news_cry"))
         self.assertIn(gossip["uncounted"], codes("on_quillon_ataunt"))
         self.assertEqual([], codes("banter"))
-        self.assertEqual(40, by_id[records["rm_news"]]["float"]["chance temporary"])
+        self.assertEqual(20, by_id[records["rm_news"]]["float"]["chance temporary"])
+
+
+class TalkBusinessPriority(unittest.TestCase):
+    def test_protected_menus_keep_active_cargo_and_label_suppressed_offers(self):
+        base = builder.ModBuilder("base")
+        b = builder.ModBuilder("fixture")
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        trade = base.dialogue("trade", [(base.line("Trade?", effects=[("DA_TRADE", 0)]), 0)])
+        base.attach("shop", trade, talk)
+        roots = [b.dialogue(label, [(b.line(label), 0)]) for label in ("offer", "deliver", "return", "repay")]
+        for sid in roots:
+            b.attach("shop", sid, talk)
+        manifest = meitou_target.convert(
+            [b], base_records={r["sid"]: r for r in base.parsed()["records"]},
+            lw_marks=[(sid, "cargo:Quest fixture", 1, 0, i) for i, sid in enumerate(roots, 1)],
+            job_details={"Quest fixture": {"cargo": {"item": "gauges"}}})
+
+        self.assertEqual([(sid, talk) for sid in roots[1:]], b._package_adds.get("shop", []))
+        self.assertEqual(roots[:1], manifest["protectedTalkRoots"])
+
+    def test_business_on_the_same_character_protects_sibling_and_inherited_packages(self):
+        base = builder.ModBuilder("base")
+        b = builder.ModBuilder("fixture")
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        bounty = base.line("Give the prisoner to me.", effects=[("DA_PAY_BOUNTY", 0)])
+        handin = base.dialogue("bounty hand-in", [(bounty, 0)])
+        base.attach("bounty desk", handin, talk)
+        data = {r["sid"]: r for r in base.parsed()["records"]}
+        for name in ("generic parent", "generic child", "second desk", "ordinary package"):
+            data[name] = builder._rec(builder.T_PACKAGE, name, name)
+        data["generic child"]["ref"]["inheritsFrom"] = [("generic parent", 0, 0, 0)]
+        officer = builder._rec(T["character"], "officer", "Officer")
+        officer["ref"]["dialogue package"] = [("generic child", 0, 0, 0), ("bounty desk", 0, 0, 0)]
+        data[officer["sid"]] = officer
+        captain = builder._rec(T["character"], "captain", "Captain")
+        captain["ref"]["dialogue package"] = [("second desk", 0, 0, 0)]
+        captain["ref"]["dialogue"] = [(handin, 0, 0, 0)]
+        data[captain["sid"]] = captain
+
+        offer = b.dialogue("casual offer", [(b.line("Hear me out."), 0)])
+        for package in ("generic parent", "generic child", "second desk", "ordinary package"):
+            b.attach(package, offer, talk)
+
+        meitou_target.convert([b], base_records=data)
+
+        self.assertEqual({"ordinary package": [(offer, talk)]}, b._package_adds)
+
+    def test_talk_steps_aside_for_carried_people_and_imprisoned_speakers(self):
+        b = builder.ModBuilder("fixture")
+        off = b.line("Have you heard?")
+        news = b.dialogue("news to a visitor", [(off, 0)])
+        ambient = b.dialogue("news on the road", [(off, 0)])
+        bounty = b.line("Set them down.", effects=[("DA_PAY_BOUNTY", 0)])
+        handin = b.dialogue("bounty hand-in", [(bounty, 0)], conditions=[(b.condition("DC_CARRYING_BOUNTY_ALIVE", who=1), 1)])
+        for sid in (news, handin):
+            b.attach("guard-package", sid, "EV_PLAYER_TALK_TO_ME")
+        b.attach("guard-package", ambient, "EV_I_SEE_NEUTRAL_SQUAD")
+
+        meitou_target.convert([b])
+        records = {r["sid"]: r for r in b.records}
+
+        def guards(sid):
+            return {(records[cond]["int"]["condition name"], records[cond]["int"]["who"], val)
+                    for cond, val, *_ in records[sid]["ref"].get("conditions", [])}
+
+        self.assertIn((14, 0, 0), guards(news))
+        self.assertIn((46, 1, 0), guards(news))
+        self.assertNotIn((46, 1, 0), guards(ambient))
+        self.assertIn((14, 0, 0), guards(handin))
+        self.assertNotIn((46, 1, 0), guards(handin))
+
+
+    def test_existing_trade_recruitment_and_paid_quest_packages_keep_their_talk_menu(self):
+        base = builder.ModBuilder("vanilla")
+        b = builder.ModBuilder("fixture")
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        additions = b.dialogue("new track offer", [(b.line("Hear me out."), 0)])
+        for action in ("DA_TRADE", "DA_JOIN_SQUAD_FAST", "DA_GIVE_MONEY"):
+            root = base.dialogue(action, [(base.line("Existing business.", effects=[(action, 0)]), 0)])
+            base.attach(action, root, talk)
+            b.attach(action, additions, talk)
+            b.attach(action, additions, "EV_I_SEE_NEUTRAL_SQUAD")
+        b.attach("ordinary npc", additions, talk)
+        b.attach("child package", additions, talk)
+        var = b.variable("an active quest")
+        report = b.dialogue("return for payment", [(b.line("Here is your pay."), 0)], refs={"variable equals": [(var, 1)]})
+        b.attach("DA_GIVE_MONEY", report, talk)
+        data = {r["sid"]: r for r in base.parsed()["records"]}
+        root, *_ = data["DA_TRADE"]["ref"]["dialogs"][0]
+        data["DA_TRADE"]["ref"]["dialogs"] = [(root, 0, talk, 0)]
+        data["child package"] = {"ref": {"inheritsFrom": [("DA_TRADE", 0, 0, 0)]}}
+
+        manifest = meitou_target.convert([b], base_records=data)
+
+        self.assertEqual(4, manifest["stats"]["talk_business_packages"])
+        self.assertEqual(4, manifest["stats"]["talk_business_attachments_skipped"])
+        ambient = (additions, builder.EV["EV_I_SEE_NEUTRAL_SQUAD"])
+        for action in ("DA_TRADE", "DA_JOIN_SQUAD_FAST"):
+            self.assertEqual([ambient], b._package_adds[action])
+        self.assertEqual([ambient, (report, talk)], b._package_adds["DA_GIVE_MONEY"])
+        self.assertEqual([(additions, talk)], b._package_adds["ordinary npc"])
+        self.assertNotIn("child package", b._package_adds)
+
+
+class CompanionTitles(unittest.TestCase):
+    def test_optional_titles_compile_without_companion_records_and_keep_their_gate(self):
+        compiler = content.Compiler(builder.ModBuilder("fixture"), types.SimpleNamespace(recs={}, find=lambda *_: []))
+        title = {"id": "baddebt", "name": "the Bad Debt", "scope": "member", "stat": "kills",
+                 "faction": "Debt Collectors", "at": 5, "required_record": "fixture-rent.mod"}
+        compiler.compile({"titles": [title]})
+
+        self.assertEqual([], compiler.errors)
+        manifest = meitou_target.convert([compiler.b], titles=compiler.titles)
+        self.assertEqual("fixture-rent.mod", manifest["notoriety"]["titles"][0]["requiredRecord"])
 
 
 class GivesAndTakes(unittest.TestCase):

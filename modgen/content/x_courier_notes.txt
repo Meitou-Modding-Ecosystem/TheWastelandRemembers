@@ -1,8 +1,8 @@
 x_courier: six courier errands (mod LivingWastelandHeat). Playtest notes.
 
 NEEDS: BFrizz's Extra Extensions (the recipient takes the item). The handover uses the vanilla line reference
-'give item', which modgen/content.py does not yet write: a patch to content.py is needed
-(it adds `give_items` to refs_from and the offer's accepted line).
+'give item', which modgen/content.py does not yet write: apply the patch in
+scratchpad/audit/courier_give_item.patch (adds `give_items` to refs_from and the offer's accepted line).
 Without the patch the pack still builds but the giver hands over nothing and the errand cannot be finished.
 
 COMMON SHAPE. Offer chance is 12 percent per talk, only when the giver likes you (relation above 5) and you have not

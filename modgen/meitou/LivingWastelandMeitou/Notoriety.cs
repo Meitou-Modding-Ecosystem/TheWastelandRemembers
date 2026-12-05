@@ -18,7 +18,7 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
 {
     static readonly ConditionalWeakTable<World, LwDeeds> byWorld = new();
 
-    public SquadRecord Record { get; } = new(rules);
+    public SquadRecord Record { get; internal set; } = new(rules);
 
 #if !SQUAD_RECORD_ONLY
     public HeatMap Heat { get; } = new();
@@ -65,7 +65,9 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
     {
         var table = world.Characters;
         if (!table.TryResolveNext(speaker, out int s) || table.Cold(s) is not { } cold) return 0;
-        return Heat.For(TownAt(table.Next[s].Position).Town, FactionName(cold.Faction));
+        int site = data?.TownAt(table.Next[s].Position) ?? -1;
+        if (TownHeatSite.Closed(data, site)) return 0;
+        return Heat.For(SiteName(site), FactionName(cold.Faction));
     }
 
     /// <summary>A heat effect said by <paramref name="speaker"/>: positive adds crime heat where it stands (its faction's), negative forgives.</summary>
@@ -81,6 +83,7 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
             return;
         }
         int site = data?.TownAt(table.Next[s].Position) ?? -1;
+        if (TownHeatSite.Closed(data, site)) return;
         string town = SiteName(site) ?? $"{faction} lands";
         Heat.AddCrime(town, faction, value, PriceNode(site));
         if (RecordHost.LogChanges()) RecordHost.Log($"heat: +{value} in {town} ({Heat.Here(town):0.0})");
@@ -113,6 +116,18 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     internal LwDeeds Deeds => deeds;
 
 #if !SQUAD_RECORD_ONLY
+    internal bool ImportRecord(byte[] saved, double hours)
+    {
+        using var reader = new BinaryReader(new MemoryStream(saved, writable: false));
+        var record = new SquadRecord(rules);
+        if (!record.Read(reader)) return false;
+        record.ResetImportedWorld();
+        record.OnMoment = deeds.Record.OnMoment;
+        record.Note("The squad remembered the world it left behind.", hours, "");
+        deeds.Record = record;
+        return true;
+    }
+
     /// <summary>The dialogue system for fallback event 15 and memorial lines. Set by the helper.</summary>
     public Meitou.Simulation.Dialogue.DialogueSystem? Talk { get; init; }
 #endif
@@ -480,7 +495,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     void TownHeat(Struck k, double amount, bool blood)
     {
 #if !SQUAD_RECORD_ONLY
-        if (!k.Local || k.Sport) return;
+        if (!k.Local || k.Sport || TownHeatSite.Closed(data, k.Town!, k.PriceNode)) return;
         string tierBefore = HeatMap.Tier(deeds.Heat.Here(k.Town!));
         if (blood) deeds.Heat.AddBlood(k.Town!, k.Owner!, amount, k.PriceNode);
         else deeds.Heat.AddCrime(k.Town!, k.Owner!, amount, k.PriceNode);
@@ -500,13 +515,23 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     }
 
 #if !SQUAD_RECORD_ONLY
-    internal void LimbLost(World world, CharacterId id, CharacterCold cold, string kind)
+    internal void LimbLost(World world, CharacterId id, CharacterCold cold, string kind, string? cause, CharacterId by)
     {
         if (!observeLimbs) return;
         string name = deeds.Who(cold);
         string? town = deeds.TownAt(world.Characters.Next[id.Slot].Position).Town;
-        if (SurgeryLink.OnTable(world, cold)) deeds.Record.LimbAmputated(name, kind, town, world.GameHours, town ?? "the wilds");
-        else deeds.Record.LimbLost(name, kind, town, world.GameHours, town ?? "the wilds");
+        string? detail = cause switch
+        {
+            "Blow" when world.Characters.TryResolveNext(by, out int slot) && world.Characters.Cold(slot) is { } attacker
+                => "to " + attacker.Name,
+            "Wound" => "to a worsening wound",
+            "Eaten" => "to an animal",
+            "Rack" => "on a torture rack",
+            _ => null,
+        };
+        if (cause is (null or "Other") && SurgeryLink.OnTable(world, cold))
+            deeds.Record.LimbAmputated(name, kind, town, world.GameHours, town ?? "the wilds");
+        else deeds.Record.LimbLost(name, kind, town, world.GameHours, town ?? "the wilds", detail);
         Say(deeds.Record.Award(name));
     }
 
@@ -598,6 +623,26 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         }
     }
 
+#if !SQUAD_RECORD_ONLY
+    internal void RecordSparWin(World world, CharacterId winner, CharacterId opponent)
+    {
+        if (failed || StandDown() || !deeds.Record.Rules.Any(rule => rule.Stat == "spar_wins")) return;
+        var table = world.Characters;
+        CharacterCold? Squadmate(CharacterId id)
+        {
+            var actor = table.TryResolveNext(id, out int s) && table.Next[s].Alive ? table.Cold(s) : null;
+            return actor is { IsPlayer: true, Animal: null, IsImprisoned: false, Medical.Dead: false } &&
+                !OtherModsPeople.Runs(world, actor) ? actor : null;
+        }
+        if (Squadmate(winner) is not { } member || Squadmate(opponent) is null) return;
+        var (hours, place) = (deeds.Record.Hours, deeds.Record.Place);
+        deeds.Record.Hours = world.GameHours;
+        deeds.Record.Place = deeds.TownAt(table.Next[winner.Slot].Position).Town ?? "the wilds";
+        try { Say(deeds.Record.WonSpar(deeds.Who(member))); }
+        finally { (deeds.Record.Hours, deeds.Record.Place) = (hours, place); }
+    }
+#endif
+
     #endregion
 
     #region squad look, heat fade, panel
@@ -663,7 +708,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 var animalMemorials = new List<string>();
                 companions?.AppendFallen(animalMemorials, humans: false);
                 if (animalMemorials.Count > 1)
-                    chapters.Add(("Animal companions", string.Join("\n", animalMemorials.Skip(1))));
+                    chapters.Add((UiLanguage.Text("Animal companions"), string.Join("\n", animalMemorials.Skip(1))));
+                AppendRememberedChapters(world, chapters);
                 RecordHost.Chronicle = chapters;
             }
             else if (!LwMod.Settings.ChronicleChapters && nextChronicle > 0)
@@ -678,6 +724,36 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         }
         if (world.Tick % (LookEvery * 600) == 0) Prune(world);
     }
+
+#if !SQUAD_RECORD_ONLY
+    void AppendRememberedChapters(World world, List<(string Title, string Body)> chapters)
+    {
+        if (LwMod.Settings.KindnessRemembered && deeds.Kindness.People.Count > 0)
+        {
+            var lines = new List<string>();
+            foreach (var memory in deeds.Kindness.People.OrderBy(m => m.Hours))
+            {
+                string helper = deeds.Record.Display(memory.Helper);
+                lines.Add(memory.Kind switch
+                {
+                    KindnessKind.Freed => UiLanguage.Format("{0} freed {1} at {2}.", helper, memory.Name, memory.Place),
+                    KindnessKind.Saved => UiLanguage.Format("{0} saved {1} at {2}.", helper, memory.Name, memory.Place),
+                    _ => UiLanguage.Format("{0} escaped with the squad at {1}.", memory.Name, memory.Place),
+                });
+                if (deeds.Kindness.Home(memory.Actor) is { } home)
+                    lines.Add(UiLanguage.Format("{0} settled near {1}.", memory.Name, home.Place));
+            }
+            chapters.Add((UiLanguage.Text("Kindness remembered"), string.Join("\n", lines)));
+        }
+
+        if (deeds.Record.NamedDead.Count > 0 && OutlawCampsSystem.For(world) is { } camps)
+        {
+            var names = camps.KilledOutlaws(deeds.Record).Order(StringComparer.Ordinal).ToArray();
+            if (names.Length > 0)
+                chapters.Add((UiLanguage.Text("Named outlaws"), string.Join("\n", names.Select(name => UiLanguage.Format("{0} was killed.", name)))));
+        }
+    }
+#endif
 
     void PublishPanelPlayers(World world, List<int> slots)
     {
@@ -1060,6 +1136,17 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (double.IsNaN(lastFadeHours) || world.GameHours < lastFadeHours) lastFadeHours = world.GameHours;
         double hours = world.GameHours - lastFadeHours;
         if (hours < 1.0 / 60) return;
+        if (data is not null)
+            foreach (var site in data.Sites)
+            {
+                if (TownHeatSite.Inhabited(site)) continue;
+                string name = site.Town.Name;
+                string original = site.Record.Name;
+                if (name != original && deeds.Heat.Here(original) > 0 && TownHeatSite.Closed(data, original))
+                    deeds.Heat.Forget(original, "");
+                deeds.Heat.Forget(deeds.Heat.Here(name) > 0 && TownHeatSite.Closed(data, name) ? name : null,
+                    deeds.Heat.HasOwnedHeat ? NewsSystem.NodeOf(site) : "");
+            }
         deeds.Heat.Fade(hours, occupied, occupiedPriceNodes);
         lastFadeHours = world.GameHours;
     }
@@ -1081,6 +1168,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
 #if !SQUAD_RECORD_ONLY
         deeds.Tracker = this;
         observeLimbs = LifecycleWatch.TracksLimbs(world);
+        RecordHost.Chronicle = [];
 #endif
         LwDeeds.Register(world, deeds);
         registered = true;

@@ -31,7 +31,7 @@ if [ ! -f "$DIR/MeitouClient.dll" ]; then
   unzip -qjo "$DIR/m.zip" '*/MeitouClient.dll' '*/Meitou.Simulation.dll' '*/Meitou.Core.dll' '*/Meitou.Data.dll' '*/0Harmony.dll' -d "$DIR" || { echo "FAIL: unexpected zip layout"; exit 2; }
   # newer releases' simulation needs Silk.NET's core types (0.22.2 nightlies from 20261122.2); the world tests load it from here
   unzip -qjo "$DIR/m.zip" '*/Silk.NET.Core.dll' '*/Silk.NET.Maths.dll' -d "$DIR" 2>/dev/null || true
-  unzip -qjo "$DIR/m.zip" '*/BepuPhysics.dll' '*/BepuUtilities.dll' -d "$DIR" 2>/dev/null || true
+  unzip -qjo "$DIR/m.zip" '*/BepuPhysics.dll' '*/BepuUtilities.dll' '*/CoreMathSharp.dll' -d "$DIR" 2>/dev/null || true
   rm -f "$DIR/m.zip"
 fi
 
@@ -101,7 +101,12 @@ fi
 # the real Rivalry Core for the party-claim world tests (RealRivalryCoreWorldTests): a pinned, published RivalryCore build, checked against
 # its SHA-256. It targets .NET 11, so only net11.0 releases run them; a failed download skips them with a note, it never fails the check.
 # 0.6.7 is the port to Meitou 0.22.2 (its engine references are 0.22.2's); releases before 0.22.2 keep 0.6.0.
-if [ "$(printf '%s\n' 0.23.0 "${VER%%-*}" | sort -V | head -1)" = 0.23.0 ]; then
+if [ "$(printf '%s\n' 0.24.5 "${VER%%-*}" | sort -V | head -1)" = 0.24.5 ]; then
+  # Rivalry Core 0.6.11 requires Meitou 0.24.5 or later.
+  RIVALRY_TAG=rivalry-core-v0.6.11
+  RIVALRY_ZIP=RivalryCore-0.6.11.zip
+  RIVALRY_SHA=430c3a4bd0b076d26ab6c1b01cfac6b6fc2b32e5f090ed01eb8f3f11b290bcd1
+elif [ "$(printf '%s\n' 0.23.0 "${VER%%-*}" | sort -V | head -1)" = 0.23.0 ]; then
   # 0.6.8 is built on Meitou 0.23.0 (engine 50673ec)
   RIVALRY_TAG=rivalry-core-v0.6.8
   RIVALRY_ZIP=RivalryCore-0.6.8.zip

@@ -5,6 +5,7 @@ using Meitou.Data.Fcs;
 using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Combat;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Locks;
@@ -17,6 +18,29 @@ public sealed class LeaderStoryWorldTests
     const string Phoenix = "17225-Dialogue.mod";
     const string Town = "Blister Hill";
     static readonly Vector3 At = new(14000, 150, 14000);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_lethal_projectile_credits_only_the_gunner_named_by_the_hit(bool identified)
+    {
+        var tracker = new LwDeedsSystem([], W.Data([]));
+        using var world = W.World(tracker);
+        var gunner = W.Spawn(world, "Leaf", W.Player, At);
+        var raider = W.Spawn(world, "Raider", W.Bandits, At + Vector3.UnitX * 120);
+        world.RunTicks(31);
+        var medical = world.Characters.Cold(raider.Slot)!.Medical!;
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(medical, true);
+        var hit = W.Hit(world, identified ? gunner : CharacterId.None, raider) with
+        {
+            Source = CombatHitSource.Projectile, Sequence = 1, Blow = -1, CutDirection = -1,
+        };
+
+        tracker.HitResolved(world, hit);
+
+        Assert.Equal(identified ? 1 : 0, tracker.Deeds.Record.Member("Leaf").Kills);
+        Assert.Equal(identified ? 1 : 0, tracker.Deeds.Record.Members.Values.Sum(member => member.Kills));
+    }
 
     [Fact]
     public void An_unattributed_death_after_the_squads_last_hit_does_not_become_a_leader_story()

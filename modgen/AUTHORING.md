@@ -5,9 +5,9 @@ Read `content.py`'s header for the field list. This page tells you *what to writ
 
 ## Check your work (always)
 ```
-python3 modgen/build_mod.py <GAME_DATA_DIR> modgen/content/YOURPACK.json --out <OUT_DIR>
-python3 modgen/gamedb.py <GAME_DATA_DIR> list faction            # also: race, character, world_state, package, town, item
-python3 modgen/gamedb.py <GAME_DATA_DIR> list character "lord"  # substring filter
+python3 modgen/build_mod.py /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/gd modgen/content/YOURPACK.json --out /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/out_YOURPACK
+python3 modgen/gamedb.py /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/gd list faction            # also: race, character, world_state, package, town, item
+python3 modgen/gamedb.py /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/gd list character "lord"  # substring filter
 ```
 Zero `ERROR`/`INVALID` lines is required. Fix every `warning` you can (unknown /TOKEN/s, long lines). All names must exist in the
 game data exactly as listed (use `list`); only official data is available (no third-party mods). Never edit files outside

@@ -36,15 +36,13 @@
    "lines": [
     {
      "say": [
-      "Eight hundred cats and your name goes in the book. Guild work, Guild rates, and the big names when they come up.",
-      "You want Guild work? The book is open. Eight hundred for the ink."
+      "Eight hundred cats to join the Mercenary Guild. I'll put your name in the book.",
+      "Want the Guild to count you as one of ours? Eight hundred cats gets your name in the book."
      ],
      "then": [
       {
        "say": [
-        "Here's the eight hundred.",
-        "Put my name in.",
-        "Done. Take it."
+        "Pay 800 cats (+10 relations)."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "pct": 0,
@@ -111,13 +109,16 @@
        "then": [
         {
          "say": [
-          "Suit yourself. The book stays open.",
-          "Then the small jobs are all you get."
+          "Suit yourself. The book stays open."
          ]
         }
        ]
       }
-     ]
+     ],
+     "explain": {
+      "question": "What's the book?",
+      "answer": "Our list of members. Pay once and the Guild will know you're one of us."
+     }
     }
    ]
   },
@@ -149,7 +150,7 @@
      "say": [
       "One of ours. Good. Keep the Guild out of the gutter.",
       "You're in the book. Act like it.",
-      "Member. The board has work when you want it."
+      "There's another name from our book. How've you been?"
      ]
     }
    ]
@@ -188,15 +189,13 @@
    "lines": [
     {
      "say": [
-      "We take what help we can get, but we take it on trust. Eight hundred cats, for the people we have freed and will free. Then you're one of us, as far as anyone asks.",
-      "You want to work against the slavers properly? Eight hundred, for the cause. It buys food, not favours."
+      "Eight hundred cats to join the Anti-Slavers. Then we'll know you're with us.",
+      "Want to stand with the Anti-Slavers? Eight hundred cats and we'll count you as one of ours."
      ],
      "then": [
       {
        "say": [
-        "Here's the eight hundred.",
-        "Put my name in.",
-        "Done. Take it."
+        "Pay 800 cats (+10 relations)."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "pct": 0,
@@ -211,7 +210,7 @@
        "then": [
         {
          "say": [
-          "Good. You're with us now. There's harder work than the small jobs; ask for it."
+          "Good. You're one of us now. Our people will know where you stand."
          ],
          "effects": [
           [
@@ -263,13 +262,17 @@
        "then": [
         {
          "say": [
-          "Suit yourself. The book stays open.",
-          "Then the small jobs are all you get."
+          "Fair enough. You know where to find us.",
+          "Go on, then. We won't hold you to it."
          ]
         }
        ]
       }
-     ]
+     ],
+     "explain": {
+      "question": "What does that get me?",
+      "answer": "You'll be counted as an Anti-Slaver and have better standing with our people. You only pay once."
+     }
     }
    ]
   },
@@ -301,7 +304,7 @@
      "say": [
       "One of ours. Good. Keep Tinfist's people out of the gutter.",
       "You're in the book. Act like it.",
-      "Member. The board has work when you want it."
+      "Glad you're with us. We can use good people."
      ]
     }
    ]
@@ -340,15 +343,13 @@
    "lines": [
     {
      "say": [
-      "The Hunters take associates. Eight hundred cats covers the paperwork and the first round of lies about how dangerous it is.",
-      "An associate's licence. Eight hundred. It gets you the real contracts, and the ones nobody comes back from."
+      "Eight hundred cats for a Tech Hunters associate's licence. Our people will know you're with us.",
+      "The Tech Hunters take associates. Eight hundred cats buys you a licence and a little standing with us."
      ],
      "then": [
       {
        "say": [
-        "Here's the eight hundred.",
-        "Put my name in.",
-        "Done. Take it."
+        "Pay 800 cats (+10 relations)."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "pct": 0,
@@ -363,7 +364,7 @@
        "then": [
         {
          "say": [
-          "Signed. You are a Hunter's associate. The dangerous contracts are yours to refuse now."
+          "Signed. You're a Hunter's associate. I'll put your name on our list."
          ],
          "effects": [
           [
@@ -415,13 +416,16 @@
        "then": [
         {
          "say": [
-          "Suit yourself. The book stays open.",
-          "Then the small jobs are all you get."
+          "Suit yourself. We take associates when they're ready."
          ]
         }
        ]
       }
-     ]
+     ],
+     "explain": {
+      "question": "What does the licence get me?",
+      "answer": "It makes you an associate. Other Tech Hunters will know you're one of ours. Eight hundred cats, paid once."
+     }
     }
    ]
   },
@@ -453,7 +457,7 @@
      "say": [
       "One of ours. Good. Keep the Hunters out of the gutter.",
       "You're in the book. Act like it.",
-      "Member. The board has work when you want it."
+      "Good to see a fellow Hunter out here."
      ]
     }
    ]
@@ -492,15 +496,13 @@
    "lines": [
     {
      "say": [
-      "The Guild takes contractors. Eight hundred cats, a stamp, and the Guild's bigger problems become your opportunities.",
-      "Contractor's stamp. Eight hundred. The Guild pays well and asks few questions, in that order."
+      "Eight hundred cats to register as a Traders Guild contractor. The stamp says you're one of ours.",
+      "Want a Traders Guild contractor's stamp? It's eight hundred cats and the Guild will know your name."
      ],
      "then": [
       {
        "say": [
-        "Here's the eight hundred.",
-        "Put my name in.",
-        "Done. Take it."
+        "Pay 800 cats (+10 relations)."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "pct": 0,
@@ -515,7 +517,7 @@
        "then": [
         {
          "say": [
-          "Stamped. You're a Guild contractor. The expensive names are on the board now."
+          "Stamped. You're a Guild contractor. Our people will know your name."
          ],
          "effects": [
           [
@@ -567,13 +569,16 @@
        "then": [
         {
          "say": [
-          "Suit yourself. The book stays open.",
-          "Then the small jobs are all you get."
+          "Fair enough. The stamp can wait."
          ]
         }
        ]
       }
-     ]
+     ],
+     "explain": {
+      "question": "What does the stamp get me?",
+      "answer": "It puts you on the Guild's books as a contractor. Our people will know you're with us. You pay once."
+     }
     }
    ]
   },
@@ -605,7 +610,7 @@
      "say": [
       "One of ours. Good. Keep the Guild out of the gutter.",
       "You're in the book. Act like it.",
-      "Member. The board has work when you want it."
+      "I know that name. You're on the Guild's books."
      ]
     }
    ]
@@ -614,6 +619,9 @@
  "quests": [
   {
    "id": "bg_th_books",
+   "job_title": "Books for the University",
+   "job_steps": [],
+   "job_payers": ["Tech Hunters"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -654,6 +662,9 @@
   },
   {
    "id": "bg_shek_meat",
+   "job_title": "Meat for the War Camp",
+   "job_steps": [],
+   "job_payers": ["Shek Kingdom"],
    "offer": {
     "factions": [
      "Shek Kingdom"
@@ -694,6 +705,9 @@
   },
   {
    "id": "bg_uc_copper",
+   "job_title": "Copper for the Clerks",
+   "job_steps": [],
+   "job_payers": ["United Cities"],
    "offer": {
     "factions": [
      "United Cities"
@@ -734,6 +748,9 @@
   },
   {
    "id": "bg_hn_fruit",
+   "job_title": "Greenfruit for the Temple",
+   "job_steps": [],
+   "job_payers": ["The Holy Nation"],
    "offer": {
     "factions": [
      "The Holy Nation"
@@ -774,6 +791,9 @@
   },
   {
    "id": "bg_as_splints",
+   "job_title": "Splints for the Freed",
+   "job_steps": [],
+   "job_payers": ["Anti-Slavers"],
    "offer": {
     "factions": [
      "Anti-Slavers"
@@ -814,6 +834,9 @@
   },
   {
    "id": "bg_sw_hemp",
+   "job_title": "Hemp for the Den",
+   "job_steps": [],
+   "job_payers": ["Swampers"],
    "offer": {
     "factions": [
      "Swampers"
@@ -854,6 +877,9 @@
   },
   {
    "id": "bg_tg_fabrics",
+   "job_title": "Cloth for the Caravan",
+   "job_steps": [],
+   "job_payers": ["Traders Guild"],
    "offer": {
     "factions": [
      "Traders Guild"
@@ -894,6 +920,9 @@
   },
   {
    "id": "bg_mg_sake",
+   "job_title": "Sake for the Mercenary Guild",
+   "job_steps": [],
+   "job_payers": ["Mercenary Guild"],
    "offer": {
     "factions": [
      "Mercenary Guild"

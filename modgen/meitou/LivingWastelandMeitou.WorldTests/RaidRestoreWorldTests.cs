@@ -41,6 +41,41 @@ public sealed class RaidRestoreWorldTests : IDisposable
 
     static IEnumerable<Platoon> Parties(SimWorld world) => world.Platoons.All.Where(p => p is not null && p.TemplateId == RaidSquad);
 
+    [Fact]
+    public void A_Fiefdom_guard_hit_does_not_count_as_the_squad_breaking_a_raid()
+    {
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        OutlawCampsSystem.NewsTowns = ["Squin"];
+        LwMod.Settings.HarassmentRaids = true;
+        var (world, raids) = Scene(Data());
+        using var running = world;
+        var at = new Vector3(0, 150, 0);
+        var player = W.Spawn(world, "Leaf", W.Player, at);
+        var guards = new Squad { Id = world.Squads.NextId(), TemplateId = "guards", Faction = W.Player };
+        world.Squads.Add(guards);
+        Assert.IsAssignableFrom<IDictionary<string, string>>(tags.GetValue(guards))["fiefdom"] = "guard";
+        var guard = W.Spawn(world, "Guard", W.Player, at, squad: guards.Id);
+        world.GameHours = RaidRules.NextStart(world.Seed, 0, 0) + 1;
+        world.RunTicks(301);
+        var party = Assert.Single(Parties(world));
+        party.State = PlatoonState.Loaded;
+        party.SquadId = 77;
+        var raider = W.Spawn(world, "Raider", W.Bandits, at + Vector3.UnitX * 20, squad: party.SquadId);
+        world.RunTicks(300);
+
+        byte[] SavedRaid()
+        {
+            using var stream = new MemoryStream();
+            raids.Write(stream);
+            return stream.ToArray();
+        }
+        var before = SavedRaid();
+        raids.HitResolved(world, W.Hit(world, guard, raider));
+        Assert.Equal(before, SavedRaid());
+        raids.HitResolved(world, W.Hit(world, player, raider));
+        Assert.False(before.SequenceEqual(SavedRaid()));
+    }
+
     [Theory]
     [InlineData("Despawned", true)]
     [InlineData("LostFight", false)]

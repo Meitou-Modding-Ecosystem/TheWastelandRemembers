@@ -1,5 +1,69 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261205cf (beta build, not on Steam, not play tested)
+Build ce plus the rest of the December 4 play test and the code review:
+- A hunting rival with no party left, whom the game no longer knows, is marked lost after half a day instead of "hunting, whereabouts
+  unknown" for four days with no one coming.
+- An outlaw camp's map mark says "They may have moved on since" when the camp has moved more than 300 m from where you heard of it.
+- More townsfolk ask for alms or an offering (two personalities in seven, not one): nobody in Heng asked in the play test.
+- A brief "Atlas updated" notice at the top of the screen when the squad overhears something new (at most once a minute; off with the
+  other notices).
+- The F10 "give up job" command gives a job up the same way as the Jobs page's Dismiss, with the same standing cost.
+- An outpost's first generator is "built and ready to make power", not "running", since a generator can be built without fuel.
+- Settings presets: Guest beds is on in Full and off in Light and Standard; entrusted cargo stays your own choice. Outpost history,
+  chronicle chapters, factions' change of heart and live Atlas portraits lose "(test)", since they are on by default.
+
+## Build 20261205ce (play-test build, not on Steam, not play tested)
+Everything under "Next build" below, plus fixes from the December 4 play test:
+- Rivals come back again. A rival who crawled off kept their party only while TWR was hunting with it, so if the squad went far away
+  during the two days of recovery the game cleared the party and the hunt had no one to send (seen with Pike Twice-Born). The party
+  is now kept from the day they crawl off.
+- While a rival recovers, the map and Atlas say their whereabouts are unknown and show only where they were last seen, so the squad
+  can't walk straight over and finish them. The F10 row still gives the real distance.
+- One Squad record button at a time: the HUD button hides while the map, faction and research overview shows its own.
+- The Old Empire Katana is a little better (attack 8, cut 1.15) and says where it comes from.
+
+## Next build
+- On Meitou 0.26, tracked captives can show custody details beside their character status.
+- The Jobs tab keeps your open quests, destinations and pay in Squad Record. It points you back to a giver for lost courier items and lets you dismiss a job to free a slot.
+- Meitou 0.26 credits the squadmate the game identifies when they free a prisoner from another faction's cage.
+- Squad Record can open from a button beside the map, faction and research overview.
+- Adds starter bounties for the Swamp and World's End. Named-outlaw reports match the posted live bounty at base pay, and successor hand-ins check the target's identity.
+- Named-outlaw contracts offer work suited to nearby fighters, with two small Starving Bandit bounties for starting squads. Turning in the named target builds faction rank.
+- More regional bar rumours respect the Gossip setting, and old speaker records expire during road travel.
+- Ashlands and Skin Bandit bar rumours now follow the Gossip setting and the speaker's daily limit.
+- Named-outlaw bar rumours now follow the Gossip setting and count toward the speaker's daily limit.
+- With Bathhouse installed, a soak clears Old wound unless you choose to keep it. Grieving continues for its usual duration.
+- A jailed rival recruited through another mod now leaves the rival list and is recorded as joining your squad.
+- With Sparring installed, a squadmate earns the Drillmaster after ten training spars won by knockout.
+- The exported chronicle includes remembered kindness and named outlaw deaths, with print styling that keeps short sections together.
+- Townsfolk can tell your squad about a nearby live outlaw camp when they have no other news.
+- Adds optional world map colours for town heat and known outlaw camps on Meitou 0.24.4 and later.
+- Adds the Bad Debt for Rent & Ruin and Champion-Breaker for Kenshi Ultimate Overhaul, with tavern tales and town reactions.
+- Escorts keep guarding a carried leader, and the Squads tab shows when they are guarding, catching up or out of reach.
+- Independently run residents no longer count as squadmates for bar chatter, victory and mourning lines, courier pages or skill notices.
+- Loading Moonscript after TWR no longer prevents TWR from starting.
+- The neck slot is labelled on newer Meitou, and Squad Record gives the cause of limb loss when the engine reports it.
+- Rivals treat wounds before returning, follow the squad out of town and show as hostile on their hunt marker. Rival death logs include the cause when known.
+- A returning rival replaces a missing weapon or body armour from their usual gear at a grade their faction can afford.
+- Pursuing parties check the ground and take short detours when they would otherwise walk onto an inaccessible slope.
+- Fogmen, Fishmen, mind-wiped thralls and people already dying from a vital injury can no longer become rivals. Recovering rivals are less likely to bleed out between updates.
+- New settings start at 25% for added talk and gossip. Bounty, recruitment and trade conversations get priority over casual talk,
+  including when a character gets those conversations from a separate dialogue package.
+- Feature and outlaw statuses are logged when they change. Reloading a save leaves the daily summary available without repeating the startup list.
+- Ruins, nests and empty sites no longer build town heat or send bounty crews. A town that becomes a ruin drops its heat.
+- Fiefdom's guards and residents leave Squad Record's warnings to your squad. Captives in active Fiefdom towns stay outside squad custody.
+- Importing a save can keep your squad's record, History and keepsakes. You can turn this off in the mod's settings.
+- A town's hired crews wait outside while your squad is in town. The hunt resumes when you leave.
+- If another mod claims the Squad Record's default key, the record uses a free alternative and shows where to change it.
+- If a captive disappears from a known cage, bringing the squad back to the empty cage closes the case and calls off the recovery party.
+- Your squad's defenders and sentries handle prisoner recovery, and only your squad reports clues.
+- Save compatibility checks use the Workshop's cd2 build to verify that progress survives switching between versions.
+
+## Build 20261203cd3 (Steam hotfix, not play tested)
+Build cd2 with one change: the manifests allow Meitou 0.26.x (`<0.27.0`), so Meitou 0.26.0 loads it. Checked on 0.26.0, 0.25.0,
+0.24.5, 0.23.2 and 0.17.3 (build, load, unit and world tests, RefCheck); not play tested.
+
 ## Build 20261201cd2 (Steam hotfix, not play tested)
 Build cd with one change: the manifests allow Meitou 0.25.x (`<0.26.0`). Meitou 0.25.0 refused cd ("needs <0.25.0"). Checked on 0.25.0,
 0.24.5, 0.23.2 and 0.17.3 (build, load, unit and world tests, RefCheck); not play tested.

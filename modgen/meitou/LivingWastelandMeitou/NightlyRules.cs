@@ -7,7 +7,10 @@ public enum MarkKind { Rival, Outlaw, News }
 
 /// <summary>One mark on the world map: a kind, a world point, a label (shown from map zoom 1) and a tooltip (rows split by new lines, a
 /// tab between a row's label and value), and the least zoom level it shows at (0 the whole map, 2 the closest).</summary>
-public sealed record MapMark(MarkKind Kind, float X, float Z, string Label, string Tooltip, int FromLevel);
+public sealed record MapMark(MarkKind Kind, float X, float Z, string Label, string Tooltip, int FromLevel)
+{
+    public bool Hostile { get; init; }
+}
 
 /// <summary>What the squad knows, as map marks. Only what it has been told: never a rival or a camp the Atlas doesn't know.</summary>
 public static class MapMarkRules
@@ -34,7 +37,8 @@ public static class MapMarkRules
         foreach (var r in rivals)
             if (r.Phase is "recovering" or "hunting")
                 marks.Add(new MapMark(MarkKind.Rival, r.X, r.Z, r.Name,
-                    $"\tRival, {(r.Phase == "hunting" ? "hunting your squad" : "licking their wounds")}\n\t{Cap(r.Grudge)}", 0));
+                    $"\tRival, {(r.Phase == "hunting" ? "hunting your squad" : "licking their wounds")}\n\t{Cap(r.Grudge)}", 0)
+                { Hostile = r.Phase == "hunting" });
         foreach (var o in outlaws.Take(MaxOutlaws))
             marks.Add(new MapMark(MarkKind.Outlaw, o.X, o.Z, o.Name, $"\tOutlaw's camp, {o.Doing}", 1));
         foreach (var n in news.Where(n => hoursNow - n.HeardHours <= NewsBoard.LiveDays * 24 && hoursNow >= n.HeardHours - 1)
@@ -84,10 +88,10 @@ public static class NewsAskRules
     static readonly HashSet<string> SilentRecords = ["97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod",
         "56098-rebirth.mod", "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", "18893-rebirth.mod"];
 
-    static readonly string[] Leads = ["Heard this: ", "Word is, ", "They're saying ", "Not long ago: "];
+    static readonly string[] Leads = ["Heard this: {0}", "Word is, {0}", "They're saying {0}", "Not long ago: {0}"];
     static readonly string[] Nothing = ["Nothing much, these days.", "Quiet, lately.", "Haven't heard a thing.", "Same as ever."];
-    static readonly string[] AboutYou = ["You'd know better than me: ", "Everyone's on about your lot. ", "That was you, wasn't it? ",
-        "Folk won't shut up about you. ", "You're the ones, aren't you? ", "Your lot's the talk of the place. "];
+    static readonly string[] AboutYou = ["You'd know better than me: {0}", "Everyone's on about your lot. {0}", "That was you, wasn't it? {0}",
+        "Folk won't shut up about you. {0}", "You're the ones, aren't you? {0}", "Your lot's the talk of the place. {0}"];
     static readonly string[] NothingNew = ["Nothing new.", "Nothing you haven't heard.", "Same as the last one told you.", "Ask someone else, I've nothing.",
         "Nothing since the last lot.", "You've heard all I have."];
 
@@ -105,8 +109,10 @@ public static class NewsAskRules
     /// wording.
     /// </summary>
     public static (string Line, int Index) Answer(IReadOnlyList<(string Text, float X, float Z, int Weight, double Hours)> live, float x, float z,
-        float reach, ulong roll, IReadOnlyCollection<string>? squad = null, IReadOnlyList<double>? toldHours = null, double now = 0)
+        float reach, ulong roll, IReadOnlyCollection<string>? squad = null, IReadOnlyList<double>? toldHours = null, double now = 0,
+        Func<string, object?[], string>? format = null)
     {
+        format ??= (source, arguments) => string.Format(source, arguments);
         bool anyInReach = false;
         int best = -1;
         bool bestOurs = false;
@@ -122,22 +128,27 @@ public static class NewsAskRules
                 || (bestOurs == ours && (n.Weight > live[best].Weight || (n.Weight == live[best].Weight && n.Hours > live[best].Hours)));
             if (better) { best = i; bestOurs = ours; }
         }
-        if (best < 0) return anyInReach ? (NothingNew[(int)(roll % (ulong)NothingNew.Length)], -1) : (Nothing[(int)(roll % (ulong)Nothing.Length)], -1);
+        if (best < 0)
+        {
+            var replies = anyInReach ? NothingNew : Nothing;
+            return (format(replies[(int)(roll % (ulong)replies.Length)], []), -1);
+        }
         var leads = bestOurs ? AboutYou : Leads;
-        return (leads[(int)(roll % (ulong)leads.Length)] + (bestOurs ? live[best].Text : Uncap(live[best].Text)), best);
+        return (format(leads[(int)(roll % (ulong)leads.Length)], [bestOurs ? live[best].Text : Uncap(live[best].Text)]), best);
     }
 
-    static readonly string[] Again = ["Like I said, ", "As I told you, ", "Same as before: "];
-    static readonly string[] AboutTown = ["Folk round here say ", "What I keep hearing: ", "Talk in town is, "];
+    static readonly string[] Again = ["Like I said, {0}", "As I told you, {0}", "Same as before: {0}"];
+    static readonly string[] AboutTown = ["Folk round here say {0}", "What I keep hearing: {0}", "Talk in town is, {0}"];
 
     /// <summary>
     /// The answer when the news board has nothing for the speaker (GossipMemory): what they told the squad themselves lately ("Like I said,
     /// ..."), else what the town has been saying; null when neither (the board's "Haven't heard a thing" stands).
     /// </summary>
-    public static string? Fallback(string? ownLine, string? townLine, ulong roll)
+    public static string? Fallback(string? ownLine, string? townLine, ulong roll, Func<string, object?[], string>? format = null)
     {
-        if (ownLine is { Length: > 0 } own) return Again[(int)(roll % (ulong)Again.Length)] + Uncap(Plain(own));
-        if (townLine is { Length: > 0 } town) return AboutTown[(int)(roll % (ulong)AboutTown.Length)] + Uncap(Plain(town));
+        format ??= (source, arguments) => string.Format(source, arguments);
+        if (ownLine is { Length: > 0 } own) return format(Again[(int)(roll % (ulong)Again.Length)], [Uncap(Plain(own))]);
+        if (townLine is { Length: > 0 } town) return format(AboutTown[(int)(roll % (ulong)AboutTown.Length)], [Uncap(Plain(town))]);
         return null;
     }
 

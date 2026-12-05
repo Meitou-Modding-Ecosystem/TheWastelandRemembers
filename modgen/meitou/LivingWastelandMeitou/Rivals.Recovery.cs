@@ -1,0 +1,51 @@
+using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
+using Meitou.Data.Fcs;
+
+namespace LivingWasteland.MeitouMod;
+
+public sealed partial class RivalsSystem
+{
+    static void BeginRecovery(Rival rival, double next)
+    {
+        rival.Phase = Phase.Recovering;
+        rival.Next = next;
+        rival.Prepared = rival.Stabilized = false;
+        rival.ReportedSteering = null;
+    }
+
+    bool Treat(CharacterCold cold, float hours)
+    {
+        if (data is null || cold.Race is not { } race || cold.Medical is not { Dead: false } med) return false;
+        var context = new MedicalContext(data.Bodies.Constants, data.BodyOptions, race)
+        {
+            HasStats = cold.Stats is not null,
+            Strength = cold.Stats?.Strength ?? 50,
+        };
+        med.Recover(hours, context);
+        return true;
+    }
+
+    void PrepareForHunt(World world, Rival rival, CharacterCold cold, string origin = "loaded")
+    {
+        if (rival.Prepared || cold.InCombat || cold.IsImprisoned || !cold.CarriedBy.IsNone || TooFarGone(cold)) return;
+        string before = Condition(cold);
+        var kitBefore = Loadout(cold);
+        bool treated = Treat(cold, 96);
+        Rearm(rival, cold);
+        rival.Prepared = true;
+        var kitAfter = Loadout(cold);
+        LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, tick {world.Tick}"));
+    }
+
+    static string Condition(CharacterCold cold) => cold.Medical is { } med
+        ? FormattableString.Invariant($"blood {med.Blood:0.0}, wounded parts {med.Parts.Count(p => p.Limb != LimbState.Stump && p.Flesh < p.MaxHp)}, down {med.Incapacitated}")
+        : "health unavailable";
+
+    static (string Weapon, string Coat) Loadout(CharacterCold cold) =>
+        (cold.Inventory?.Items.FirstOrDefault(i => i.Type is FcsRecordType.Weapon or FcsRecordType.Crossbow)?.Name ?? "none",
+         cold.Inventory?.Items.FirstOrDefault(i => i.Type == FcsRecordType.Armour && i.EquipmentSection == "armour")?.Name ?? "none");
+
+    static void LogDeath(Rival rival, CharacterCold? cold, string when) =>
+        LwMod.Log($"rivals: {rival.Name} died ({when}, cause {cold?.Medical?.Cause.ToString() ?? "not reported"}, returns {rival.Returns})");
+}

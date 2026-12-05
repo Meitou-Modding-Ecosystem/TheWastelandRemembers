@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Reflection;
+using System.Text.Json;
 using LivingWasteland.MeitouMod;
 using Meitou.Data.Fcs;
 using Meitou.Data.Save;
@@ -14,6 +15,99 @@ using Xunit;
 [Collection("settings")]
 public sealed class RivalIdentityWorldTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_second_hunt_after_disk_reload_only_steers_a_party_holding_the_rival(bool keepActor)
+    {
+        if (typeof(World).Assembly.GetName().Version < new Version(0, 26)) return;
+        Assert.True(LastingActors.Available);
+        const string name = "Second hunt rival";
+        const string bandits = "60-t";
+        const string player = "204-gamedata.base";
+        const string template = "hunt-template";
+        const string record = "hunt-member";
+        const ulong actorId = 258;
+        var at = new Vector3(10000, 150, 10000);
+        var far = at + Vector3.UnitX * 45000;
+        var data = W.Data([W.Rec(template, FcsRecordType.SquadTemplate, "Hunters"), W.Rec(record, FcsRecordType.Character, "Hunter")]);
+        var builder = new SaveBuilder(7);
+        builder.AddFaction(player, "Nameless", true, 0);
+        builder.AddFaction(bandits, "Dust Bandits", false, 0);
+        var squad = builder.AddPlatoon("Nameless_0", "Nameless", player, template, at);
+        builder.AddCharacter(squad, record, "Leaf", player, at, Quaternion.Identity, isLeader: true);
+        var formerParty = builder.AddPlatoon("Dust Bandits_0", "Dust Bandits", bandits, template, far);
+        formerParty.Record.Strings["meitou mod tag"] = $"lw:rival:{name}";
+        formerParty.Record.Strings["meitou mod tag LivingWastelandMeitou"] = $"lw:rival:{name}";
+        var member = builder.AddCharacter(formerParty, record, keepActor ? "Renamed hunter" : name, bandits, far, Quaternion.Identity,
+            isLeader: true);
+        var handle = member.Handle;
+        // The engine's id sidecar records the real roster member by file handle. A name alone cannot replace it.
+        byte[] ids = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            format = 1, prefix = 0, next = 259,
+            characters = keepActor ? new[] { new { hand = new[] { handle.Type, handle.C, handle.Cs, handle.I, handle.S }, id = actorId, record } } : [],
+        });
+
+        var before = new RivalsSystem(data);
+        using var hunt = W.SavedRival(name, "held a grudge", phase: 1, far.X, far.Z, returns: 1);
+        using (var writer = new BinaryWriter(hunt, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            hunt.Position = hunt.Length;
+            writer.Write(0x4C414C4E); // left-alone section
+            writer.Write(0);
+            writer.Write(0x4C524944); // lasting actor section
+            writer.Write(1);
+            writer.Write(0);
+            writer.Write(actorId);
+        }
+        hunt.Position = 0;
+        before.Read(hunt);
+
+        string folder = Path.Combine(Path.GetTempPath(), $"twr-second-hunt-{Guid.NewGuid():N}");
+        var entries = new List<string>();
+        var log = LwMod.Log;
+        bool enabled = LwMod.Settings.Rivals;
+        try
+        {
+            builder.Game.Write(folder);
+            string sidecar = Path.Combine(folder, "meitou-mods", "character-ids.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(sidecar)!);
+            File.WriteAllBytes(sidecar, ids);
+            string rivalSave = Path.Combine(folder, "rival-fixture.dat");
+            using (var write = File.Create(rivalSave)) before.Write(write);
+
+            var rivals = new RivalsSystem(data);
+            using (var read = File.OpenRead(rivalSave)) rivals.Read(read);
+            var watch = Assert.IsAssignableFrom<ITickSystem>(Activator.CreateInstance(PlatoonFates.BuildWatch()!));
+            using var world = W.World(rivals, watch);
+            SaveLoader.Load(world, SaveGame.Load(folder), data);
+            var party = Assert.Single(world.Platoons.All, p => Pursuit.ReadTag(p) == $"lw:rival:{name}");
+            Assert.Equal(PlatoonState.Unloaded, party.State);
+            Assert.True(LastingActors.Find(world, actorId).IsNone);
+            Assert.Equal(keepActor ? actorId : 0, LastingActors.OfSaved(world, Assert.Single(party.Saved!.Members)));
+            LwMod.Settings.Rivals = true;
+            LwMod.Log = entries.Add;
+            world.RunTicks(721);
+
+            var row = Assert.Single(rivals.Told());
+            Assert.Equal(("hunting", 1), (row.Phase, row.Returns));
+            Assert.Contains(entries, text => text.Contains(keepActor ? "return 2; pursuit Road" : "return 2; pursuit waiting for a verified party"));
+            Assert.Equal(!keepActor, rivals.Summary().Contains("whereabouts unknown"));
+
+            Assert.True(W.RemovePlatoon(world, party.Id, "LostFight"));
+            world.RunTicks(301);
+            Assert.Equal(keepActor ? "dead" : "hunting", Assert.Single(rivals.Told()).Phase);
+            Assert.Equal(keepActor ? 1 : 0, entries.Count(text => text.Contains("off screen, LostFight")));
+        }
+        finally
+        {
+            LwMod.Settings.Rivals = enabled;
+            LwMod.Log = log;
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Fact]
     public void A_saved_party_with_the_exact_rival_beats_the_stored_namesake_and_dead_members()
     {

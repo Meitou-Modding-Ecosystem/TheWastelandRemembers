@@ -22,8 +22,14 @@ public static class LifecycleWatch
         unconscious = knockoutPayload?.GetProperty("Unconscious"), koTimer = knockoutPayload?.GetProperty("KoTimer"), coma = knockoutPayload?.GetProperty("Coma");
     static readonly Type? limbPayload = engine.GetType("Meitou.Simulation.Bodies.LimbChange");
     static readonly PropertyInfo? limbCharacter = limbPayload?.GetProperty("Character"), limbPart = limbPayload?.GetProperty("Part"),
-        limbBefore = limbPayload?.GetProperty("Before"), limbAfter = limbPayload?.GetProperty("After");
+        limbBefore = limbPayload?.GetProperty("Before"), limbAfter = limbPayload?.GetProperty("After"),
+        limbCause = limbPayload?.GetProperty("Cause"), limbBy = limbPayload?.GetProperty("By");
     static readonly PropertyInfo? removedCharacter = engine.GetType("Meitou.Simulation.Bodies.CharacterRemoved")?.GetProperty("Character");
+    static readonly Type? heldPayload = engine.GetType("Meitou.Simulation.Locks.HeldStateChange");
+    static readonly PropertyInfo? heldCause = heldPayload?.GetProperty("Cause"), heldBy = heldPayload?.GetProperty("By");
+    internal static bool HasHeldCause => heldCause is not null;
+    internal static string? HeldCauseName(object change) => heldCause?.GetValue(change)?.ToString();
+    internal static CharacterId HeldActor(object change) => heldBy?.GetValue(change) is CharacterId actor ? actor : CharacterId.None;
 
     /// <summary>The notices this mod reads: interface, its method, the payload type, and this class's handler.</summary>
     static readonly (string Interface, string Method, string Payload, string Handler)[] hooks =
@@ -127,7 +133,10 @@ public static class LifecycleWatch
                 };
                 if (kind is not null)
                 {
-                    if (Squad(world, c)) LwDeeds.For(world)?.Tracker?.LimbLost(world, id, c, kind);
+                    if (Squad(world, c))
+                        LwDeeds.For(world)?.Tracker?.LimbLost(world, id, c, kind,
+                            limbCause?.GetValue(change)?.ToString(),
+                            limbBy?.GetValue(change) is CharacterId by ? by : CharacterId.None);
                     else if (!c.IsPlayer) RivalsSystem.For(world)?.LimbObserved(world, id, kind);
                 }
             }
@@ -153,15 +162,24 @@ public static class LifecycleWatch
     {
         try
         {
-            if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics && !KindnessReleases.Enabled) return;
+            bool rescue = HasHeldCause && LwMod.Settings.Rivals;
+            if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics && !KindnessReleases.Enabled &&
+                !PrisonerCases.NativeDeparturesEnabled && !rescue) return;
             var before = Read<HeldState>(change, "Before");
             var after = Read<HeldState>(change, "After");
+            if (rescue && before == HeldState.None && after == HeldState.Bed && HeldCauseName(change) == "LaidIn" &&
+                Read<string>(change, "Fixture") is { } bedId && world.Fixtures.Find(bedId) is { Kind: FixtureKind.Bed } bed)
+                RivalsSystem.For(world)?.BedRescue(world, Read<CharacterId>(change, "Character"), HeldActor(change), bed);
             if (before != HeldState.Imprisoned && after != HeldState.Imprisoned) return;
             var id = Read<CharacterId>(change, "Character");
             if (Cold(world, id) is not { } c) return;
             string? fixtureId = Read<string>(change, "Fixture");
             if (before == HeldState.Imprisoned && after == HeldState.None && fixtureId is not null)
-                KindnessReleases.Released(world, id, c, fixtureId);
+            {
+                KindnessReleases.Released(world, id, c, fixtureId, change);
+                if (PrisonerCases.NativeDeparturesEnabled)
+                    (PrisonerCases.For(world) ?? world.Systems.OfType<PrisonerCases>().FirstOrDefault())?.CageDeparted(world, id, c, fixtureId, change);
+            }
             if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics) return;
             // seen in play (bv, 0.24): prisoners in Rebirth's cages reported leaving and re-entering them nearly every tick (2,776 lines,
             // 516 for one man). Two changes within 600 ticks log as ever (in, then out); more in that run are counted, and the count goes on

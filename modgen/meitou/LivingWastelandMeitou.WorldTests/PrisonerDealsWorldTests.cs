@@ -23,20 +23,24 @@ public sealed class PrisonerDealsWorldTests : IDisposable
         LwMod.Settings.PrisonerDeals = deals;
     }
 
-    internal static Fixture Hold(SimWorld world, CharacterId who, string cageId = "cage", int town = 0, Vector3? position = null)
+    internal static Fixture Hold(SimWorld world, CharacterId who, string cageId = "cage", int town = 0, Vector3? position = null,
+        string? parent = null)
     {
         var at = position ?? At;
         var site = new BuildSite { Id = cageId + "-building", Record = "cell", Owner = W.Player, Position = at,
-            Complete = true, Town = town, Materials = [] };
+            Complete = true, Town = town, Parent = parent, Materials = [] };
         world.Buildings.Add(site);
         var cage = new Fixture { Id = cageId, Building = site.Id, Kind = FixtureKind.Cage, Position = at, Owner = W.Player,
             Occupant = who, Lock = new LockState { Level = 20, Locked = true } };
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         ((List<Fixture>)typeof(FixtureRegistry).GetField("_all", flags)!.GetValue(world.Fixtures)!).Add(cage);
         ((Dictionary<string, Fixture>)typeof(FixtureRegistry).GetField("_byId", flags)!.GetValue(world.Fixtures)!).Add(cageId, cage);
-        var captive = world.Characters.Cold(who.Slot)!;
-        captive.InWhat = cage.Id;
-        captive.InSomething = HeldState.Imprisoned;
+        if (!who.IsNone)
+        {
+            var captive = world.Characters.Cold(who.Slot)!;
+            captive.InWhat = cage.Id;
+            captive.InSomething = HeldState.Imprisoned;
+        }
         return cage;
     }
 

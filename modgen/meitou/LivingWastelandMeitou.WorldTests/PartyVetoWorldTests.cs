@@ -28,6 +28,8 @@ public sealed class PartyVetoWorldTests
     [InlineData("reprisal", "PlatoonOrphaned")]
     [InlineData("rival", "PlatoonDespawned")]
     [InlineData("rival", "PlatoonOrphaned")]
+    [InlineData("recovering rival", "PlatoonDespawned")]
+    [InlineData("recovering rival", "PlatoonOrphaned")]
     public void Engine_keeps_only_the_tagged_party_with_a_live_job(string job, string kind)
     {
         if (removal is null) return;
@@ -59,6 +61,7 @@ public sealed class PartyVetoWorldTests
                 TemplateId = record.StringId, Position = new Vector2(30000, 40000),
             };
             string tag = job switch { "bounty" => "lw:bounty:Squin:138", "reprisal" => "lw:reprisal:8:138", _ => "lw:rival:Hollin One-Arm" };
+            // seen in play (2026-12-04): a rival still recovering lost their party when the squad went far away, and the hunt had no one to send
             Assert.True(Pursuit.Mark(party, tag));
             world.Platoons.Add(party);
 
@@ -77,6 +80,10 @@ public sealed class PartyVetoWorldTests
                         b.Write(3); b.Write(0); b.Write(0); b.Write(1); b.Write(8); b.Write(138.0);
                         b.Write(party.Position.X); b.Write(party.Position.Y); b.Write(0);
                     });
+                    break;
+                case "recovering rival":
+                    using (var save = W.SavedRival("Hollin One-Arm", "lost an arm to your squad", 0, 30000, 40000, next: 300))
+                        rivals.Read(save);
                     break;
                 default:
                     using (var save = W.SavedRival("Hollin One-Arm", "lost an arm to your squad", 1, 30000, 40000, next: 145))
@@ -102,6 +109,7 @@ public sealed class PartyVetoWorldTests
             Assert.True(world.Platoons.Remove(copy.Id));
             world.GameHours = 500;
             Assert.False(EngineKeeps(world, party.Id, kind));
+            if (job == "recovering rival") return;      // at hour 500 the recovered rival sets out: a hunt of its own, covered above
             world.RunTicks(301);
             Assert.False(EngineKeeps(world, party.Id, kind));
         }

@@ -5,6 +5,13 @@ using Xunit;
 public class ChronicleRulesTests
 {
     [Fact]
+    public void The_chronicle_ignores_unparseable_day_headings()
+    {
+        string history = "Day 9999999999999, Unknown\nDay 4, Squin\nDay ٣, Unknown\nDay 7, The Hub";
+        Assert.Equal("Squad chronicle: days 4 to 7", ChronicleRules.Heading("", history));
+    }
+
+    [Fact]
     public void History_reads_from_day_one_forwards_with_repeats_folded()
     {
         string window = "Day 3, The Hub: A fight with 6 down.\nDay 1, the wilds: The squad traded blows.\nDay 1, the wilds: The squad traded blows.";

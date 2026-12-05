@@ -2,7 +2,9 @@ using System.Numerics;
 using System.Reflection;
 using LivingWasteland.MeitouMod;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
 using Meitou.Data.World;
+using Meitou.Game.Ui;
 using Meitou.Simulation;
 using Xunit;
 using SimWorld = Meitou.Simulation.World;
@@ -12,6 +14,7 @@ using SimWorld = Meitou.Simulation.World;
 // where the engine has it.
 public sealed record FakeMarker(Vector2 At, string Group, Vector4 Colour, string Label = "", string Tooltip = "", int FromLevel = 0, float Scale = 1);
 public sealed record FakeMapContext(int Level);
+public sealed record FakeMapMarkerAsk(string Name, Vector2 At, Vector4 Colour, string Group = "Town");
 public sealed record FakeVerb(string Caption, Action Choose);
 public sealed class FakeSnapshot { public CharacterId Id { get; set; } public bool IsPlayer { get; set; } public bool FightsPlayer { get; set; } public Vector3 Position { get; set; } }
 public sealed record FakeMenuContext(FakeSnapshot? Target);
@@ -20,13 +23,88 @@ public sealed class FakeRegistration
 {
     public Func<FakeMapContext, IEnumerable<FakeMarker>>? Markers;
     public Func<FakeMenuContext, IEnumerable<FakeVerb>>? Verbs;
+    public Func<FakeMapMarkerAsk, Vector4?>? Filter;
     public void AddMapMarkers(Func<FakeMapContext, IEnumerable<FakeMarker>> markers) => Markers = markers;
     public void AddCharacterMenuVerbs(Func<FakeMenuContext, IEnumerable<FakeVerb>> verbs) => Verbs = verbs;
+    public void AddMapMarkerFilter(Func<FakeMapMarkerAsk, Vector4?> filter) => Filter = filter;
 }
 
 [Collection("settings")]
 public class NightlyHooksWorldTests
 {
+    [Fact]
+    public void The_map_heat_filter_registers_with_the_released_game()
+    {
+        if (typeof(UiRegistration).GetMethod("AddMapMarkerFilter") is null) return;
+        const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var hostType = typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
+        var host = Activator.CreateInstance(hostType, nonPublic: true)!;
+        var make = Assert.Single(typeof(UiRegistration).GetConstructors(any));
+        using var registration = (UiRegistration)make.Invoke([host, "LivingWastelandMeitou",
+            .. make.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+        NightlyHooks.RegisterUi(registration, _ => { });
+        Assert.True(NightlyHooks.MapHeatRegistered);
+    }
+
+    [Fact]
+    public void Native_map_markers_use_current_world_heat_and_respect_the_setting()
+    {
+        var reg = new FakeRegistration();
+        NightlyHooks.RegisterUi(reg, _ => { });
+        Assert.NotNull(reg.Filter);
+        var original = LwMod.Settings.MapHeat;
+        var heatWasEnabled = LwMod.Settings.Heat;
+        var at = new Vector3(15500, 150, 0);
+        var town = W.Rec("market", FcsRecordType.Town, "Market");
+        town.Ints["type"] = (int)TownType.Town;
+        var data = W.Data([town], [new TownPlacement("market-placement", town.StringId, at, null)]);
+        var marker = new FakeMapMarkerAsk("map-town-0", new Vector2(at.X, at.Z), new Vector4(1, 1, 1, .6f));
+        try
+        {
+            using var world = W.World(new NewsSystem(data));
+            var deeds = new LwDeeds([], data);
+            LwDeeds.Register(world, deeds);
+            LwMod.Settings.Heat = true;
+            LwMod.Settings.MapHeat = true;
+            world.RunTicks(42);
+            Assert.Equal(marker.Colour, reg.Filter(marker));
+
+            deeds.Heat.AddCrime("Market", "Dust Bandits", 6);
+            world.RunTicks(60);
+            var noticed = Assert.IsType<Vector4>(reg.Filter(marker));
+            deeds.Heat.AddCrime("Market", "Dust Bandits", 8);
+            world.RunTicks(60);
+            var wanted = Assert.IsType<Vector4>(reg.Filter(marker));
+            deeds.Heat.AddCrime("Market", "Dust Bandits", 10);
+            world.RunTicks(60);
+
+            var hot = Assert.IsType<Vector4>(reg.Filter(marker));
+            Assert.True(marker.Colour.Y > noticed.Y && noticed.Y > wanted.Y && wanted.Y > hot.Y);
+            Assert.Equal(marker.Colour.W, hot.W);
+            Assert.Equal(marker.Colour, reg.Filter(marker with { Name = "map-outpost-0" }));
+            Assert.Equal(marker.Colour, reg.Filter(marker with { At = Vector2.Zero }));
+
+            NightlyHooks.MapHeat = NightlyHooks.MapHeat! with { Camps = new HashSet<Vector2> { marker.At } };
+            var camp = marker with { Name = "map-camp-0", Group = "Camp" };
+            Assert.NotEqual(camp.Colour, reg.Filter(camp));
+            Assert.Equal(camp.Colour, reg.Filter(camp with { Group = "Nest" }));
+            Assert.Equal(camp.Colour, reg.Filter(camp with { At = Vector2.Zero }));
+
+            LwMod.Settings.MapHeat = false;
+            Assert.Equal(marker.Colour, reg.Filter(marker));
+            LwMod.Settings.MapHeat = true;
+            using var next = W.World(new NewsSystem(data));
+            next.RunTicks(2);
+            Assert.Equal(marker.Colour, reg.Filter(marker));
+        }
+        finally
+        {
+            LwMod.Settings.Heat = heatWasEnabled;
+            LwMod.Settings.MapHeat = original;
+            NightlyHooks.MapHeat = null;
+        }
+    }
+
     [Fact]
     public void Map_marks_reach_the_engines_marker_type_only_with_the_setting_on()
     {

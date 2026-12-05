@@ -4,6 +4,7 @@ using Meitou.Data.Ui;
 using Meitou.Modding;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
+using System.Reflection;
 
 namespace LivingWasteland.MeitouMod;
 
@@ -146,7 +147,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static volatile bool earnedOnly;   // the Titles page: only the titles someone holds
     static volatile int tab;   // 0 record, 1 titles, 2 history, 3 fallen
     static int page;
-    static readonly string[] TabArgs = ["record", "titles", "history", "fallen", "atlas", "settings", "squads", "active"];   // tab number -> its argument
+    static readonly string[] TabArgs = ["record", "titles", "history", "fallen", "atlas", "settings", "squads", "active", "jobs"];   // tab number -> its argument
 
     /// <summary>Where the button sits (a settings choice). "Top right, lower" sits below the FEEDBACK button and other mods' top-right buttons.</summary>
     public static readonly string[] Positions = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left"];
@@ -158,13 +159,25 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         TabOn = new(0.36f, 0.3f, 0.19f, 1f), Ink = new(0.92f, 0.9f, 0.84f, 1f), Muted = new(0.68f, 0.65f, 0.58f, 1f), Line = new(0.4f, 0.35f, 0.26f, 1f);
 
     readonly Dictionary<string, string> styles = [];
+    static readonly MethodInfo? addScreenControls = typeof(UiRegistration).GetMethods().FirstOrDefault(method =>
+        method.Name == "AddScreenControls" && method.GetParameters() is [_, _, _, var callback] &&
+        callback.ParameterType.GenericTypeArguments is [_, var result] && result == typeof(UiNode));
+    static readonly Type? screenContext = addScreenControls?.GetParameters()[3].ParameterType.GenericTypeArguments[0];
+    static readonly PropertyInfo? screenAnchor = screenContext?.GetProperty("Anchor"), screenFrame = screenContext?.GetProperty("Frame");
     UiRegistration? reg;
+    string overviewOpen = "";
+    // when the native overview (map, factions, research) shows our tab-row launcher, the HUD button hides: seen in play (2026-12-04), two
+    // "Squad record" buttons at once with the map open
+    long overviewSeen = long.MinValue / 2;
+    bool OverviewShowing => Environment.TickCount64 - overviewSeen < 250;
     string toggle = "", close = "", view = "", turn = "", pick = "", change = "", preset = "", export = "", earned = "", search = "", clear = "", about = "";
     string exportChronicle = "";
     string? aboutKey;
 #if !SQUAD_RECORD_ONLY
     string roleAct = "", homeAct = "", pickAct = "";
     string exportPlaytest = "", markPlaytest = "";
+    string dismissJob = "", confirmDismiss = "", cancelDismiss = "";
+    (LwState State, JobRow Row)? pendingDismiss;
     int? roleMenu;          // the squad whose role drop-down is open
 #endif       // the setting whose description was clicked (the hover box without a mouse)
     string lastQuery = "";
@@ -185,6 +198,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         OutpostTownPanel.Register(r, LwMod.Log);
         PanelLines.Register(r, LwMod.Log);
         CharacterTitleDisplay.Register(r);
+        CustodyStatusPanel.Register(r);
+        GuestBedPanel.Register(r);
 #endif
         toggle = r.RegisterAction("toggle", _ => open = !open);
         close = r.RegisterAction("close", _ => open = false);
@@ -207,6 +222,18 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         clear = r.RegisterAction("clear", _ => { UiInput.Query = ""; UiInput.Typing = false; });
         about = r.RegisterAction("about", c => aboutKey = aboutKey == c.Argument ? null : c.Argument);
 #if !SQUAD_RECORD_ONLY
+        dismissJob = r.RegisterAction("jobs-dismiss", c =>
+        {
+            pendingDismiss = null;
+            if (LwState.Latest is { } state && state.JobRows.FirstOrDefault(row => JobKey(row) == c.Argument) is { } row)
+                pendingDismiss = (state, row);
+        });
+        confirmDismiss = r.RegisterAction("jobs-confirm-dismiss", _ =>
+        {
+            if (pendingDismiss is { } choice) JobsPage.RequestDismiss(choice.State, choice.Row);
+            pendingDismiss = null;
+        });
+        cancelDismiss = r.RegisterAction("jobs-cancel-dismiss", _ => pendingDismiss = null);
         markPlaytest = r.RegisterAction("mark-playtest", _ =>
         {
             if (!PlaytestLog.Enabled) return;
@@ -224,6 +251,56 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         homeAct = r.RegisterAction("home", c => { if (int.TryParse(c.Argument, out int id)) SquadRoles.ToggleHome(id); });
 #endif
         r.Contribute(UiSlots.Overlay, Build);
+        RegisterOverview(r);
+    }
+
+    void RegisterOverview(UiRegistration registration)
+    {
+        if (addScreenControls is null || screenAnchor is null || screenFrame is null) return;
+        try
+        {
+            var parameters = addScreenControls.GetParameters();
+            var placement = Enum.Parse(parameters[2].ParameterType, "Right");
+            var callback = Delegate.CreateDelegate(parameters[3].ParameterType, this,
+                typeof(StatsUi).GetMethod(nameof(BuildOverview), BindingFlags.Instance | BindingFlags.NonPublic)!);
+            overviewOpen = registration.RegisterAction("overview-open", _ => { if (!RecordHost.Off) open = true; });
+            addScreenControls.Invoke(registration, ["overview", "TabsMain", placement, callback]);
+        }
+        catch (Exception error)
+        {
+            RecordHost.Log($"squad record: overview launcher unavailable ({error.GetBaseException().Message})");
+        }
+    }
+
+    UiNode? BuildOverview(object context)
+    {
+        if (RecordHost.Off || screenAnchor?.GetValue(context) is not UiRect anchor ||
+            screenFrame?.GetValue(context) is not UiFrameContext frame) return null;
+
+        overviewSeen = Environment.TickCount64;
+        var screen = frame.Viewport;
+        float scale = Math.Clamp(screen.Height / 1080f, 0.75f, 2.5f);
+        float width = 130 * scale, height = 26 * scale, gap = 6 * scale;
+        float right = anchor.X + anchor.Width, bottom = anchor.Y + anchor.Height;
+        float screenRight = screen.X + screen.Width, screenBottom = screen.Y + screen.Height;
+        if (screen.Width < width + gap * 2 || screen.Height < height + gap * 2) return null;
+        float x, y = Math.Clamp(anchor.Y, screen.Y + gap, screenBottom - height - gap);
+        if (right + gap + width <= screenRight) x = right + gap;
+        else if (anchor.X - gap - width >= screen.X) x = anchor.X - gap - width;
+        else
+        {
+            x = Math.Clamp(right - width, screen.X + gap, screenRight - width - gap);
+            if (anchor.Y - gap - height >= screen.Y) y = anchor.Y - gap - height;
+            else if (bottom + gap + height <= screenBottom) y = bottom + gap;
+            else return null;
+        }
+
+        // Right placement clips to the viewport, so other clear edges can use negative offsets from the right edge.
+        return new UiNode(reg!.Key("overview-record"), UiNodeKind.Button)
+        {
+            Placement = new UiPlacement(width, height, x - right, y - anchor.Y),
+            Style = Style(open ? "tabOn" : "button", scale), Text = "Squad record", Action = overviewOpen, Pickable = true,
+        };
     }
 
     UiNode Build(UiFrameContext ctx)
@@ -235,9 +312,11 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (RecordHost.Off) return root;
 
         var (bx, by) = ButtonAt(screen, s);
-        root.Children.Add(Node(bx, by, 130 * s, 26 * s, Style(open ? "tabOn" : "button", s), UiNodeKind.Button, "Squad record", toggle));
+        if (!OverviewShowing)
+            root.Children.Add(Node(bx, by, 130 * s, 26 * s, Style(open ? "tabOn" : "button", s), UiNodeKind.Button, "Squad record", toggle));
         if (open) root.Children.Add(Window(screen, s));
         if (!open || tab != 5) UiInput.Typing = false;
+        if (RecordHotkey.TakeNotice() is { } notice) Notices.Controls(notice);
         AddNotices(root, screen, s);
         return root;
     }
@@ -310,19 +389,21 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
         // header: title, close, the two views
         win.Children.Add(Node(0, 0, w, 40 * s, Style("header", s)));
-        string[] titles = ["Squad record", "Squad record - titles", "Squad record - history", "Squad record - the fallen", "Atlas", "Settings", "Squads - roles", "What’s active"];
-        win.Children.Add(Node(0, 0, w - 50 * s, 40 * s, Style("title", s), UiNodeKind.Label, titles[tab]));
+        string[] titles = ["Squad record", "Squad record - titles", "Squad record - history", "Squad record - the fallen", "Atlas", "Settings", "Squads - roles", "What’s active", "Jobs"];
+        win.Children.Add(Node(0, 0, w - 50 * s, 40 * s, Style("title", s), UiNodeKind.Label, UiLanguage.Text(titles[tab])));
         win.Children.Add(Node(w - 44 * s, 6 * s, 36 * s, 28 * s, Style("button", s), UiNodeKind.Button, "X", close));
 #if SQUAD_RECORD_ONLY
         string[] names = ["Record", "Titles", "History", "Fallen", "Settings"], args = ["record", "titles", "history", "fallen", "settings"];
 #else
-        string[] names = ["Record", "Titles", "History", "Fallen", "Atlas", "Squads", "Settings", "What’s active"], args = ["record", "titles", "history", "fallen", "atlas", "squads", "settings", "active"];
+        string[] names = ["Record", "Titles", "History", "Fallen", "Atlas", "Jobs", "Squads", "Settings", "What’s active"], args = ["record", "titles", "history", "fallen", "atlas", "jobs", "squads", "settings", "active"];
 #endif
         float tabWidth = Math.Min(112 * s, (w - 20 * s) / names.Length);
         for (int i = 0; i < names.Length; i++)
-            win.Children.Add(Node(10 * s + i * tabWidth, 48 * s, tabWidth - 6 * s, 28 * s, Style(tab == Array.IndexOf(TabArgs, args[i]) ? "tabOn" : "button", s), UiNodeKind.Button, names[i], view, args[i]));
+            win.Children.Add(Node(10 * s + i * tabWidth, 48 * s, tabWidth - 6 * s, 28 * s, Style(tab == Array.IndexOf(TabArgs, args[i]) ? "tabOn" : "button", s), UiNodeKind.Button, UiLanguage.Text(names[i]), view, args[i]));
         win.Children.Add(Node(10 * s, 82 * s, w - 20 * s, 1 * s, Style("line", s)));
 #if !SQUAD_RECORD_ONLY
+        if (tab == 8) return JobsWindow(win, w, h, s);
+        pendingDismiss = null;
         if (tab == 6) return SquadsPage(win, w, h, s);
         if (tab == 2)
         {
@@ -432,6 +513,62 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     /// that moves to the next one. Changes apply at once and are kept (SettingsFile); they also show on Esc > Settings > Mods.
     /// </summary>
 #if !SQUAD_RECORD_ONLY
+    static string JobKey(JobRow row) => $"{row.Revision}|{row.Step}|{row.Id}";
+
+    UiNode JobsWindow(UiNode win, float w, float h, float s)
+    {
+        var state = LwState.Latest;
+        var rows = state?.JobRows ?? [];
+        void Text(float y, string text, string style = "muted", float? width = null) =>
+            win.Children.Add(Node(12 * s, y, width ?? w - 24 * s, 20 * s, Style(style, s), UiNodeKind.Label, text));
+        if (pendingDismiss is { } pending && ReferenceEquals(state, pending.State) && rows.Any(row => JobKey(row) == JobKey(pending.Row)))
+        {
+            Text(94 * s, UiLanguage.Format("Give up {0}?", pending.Row.Title), "welcomeHead");
+            Text(118 * s, JobsPage.Details.GetValueOrDefault(pending.Row.Id)?.Cargo is { } cargo
+                ? UiLanguage.Format("Costs up to {0} standing until you return the cargo or pay {1:N0} cats.", cargo.StandingLoss, cargo.Reimbursement)
+                : pending.Row.StandingLoss > 0
+                ? UiLanguage.Format("This frees a job slot and costs {0} standing with {1}.", pending.Row.StandingLoss, pending.Row.Faction)
+                : UiLanguage.Text("This frees a job slot. There is no standing loss."));
+            win.Children.Add(Node(12 * s, 153 * s, 120 * s, 26 * s, Style("button", s), UiNodeKind.Button, UiLanguage.Text("Dismiss"), confirmDismiss));
+            win.Children.Add(Node(140 * s, 153 * s, 120 * s, 26 * s, Style("button", s), UiNodeKind.Button, UiLanguage.Text("Keep job"), cancelDismiss));
+            return win;
+        }
+
+        pendingDismiss = null;
+        int open = rows.Count(row => !row.Debt);
+        Text(91 * s, rows.Length == 0 ? UiLanguage.Text("No open jobs.")
+            : UiLanguage.Format("{0} open jobs (limit {1})", open, LwMod.Settings.JobCap));
+        float height = (rows.Any(row => row.Objective is not null) ? 125 : 106) * s, y = 116 * s;
+        int perPage = Math.Max(1, (int)((h - y - 40 * s) / height));
+        int pages = Math.Max(1, (rows.Length + perPage - 1) / perPage);
+        page = Math.Clamp(page, 0, pages - 1);
+        foreach (var row in rows.Skip(page * perPage).Take(perPage))
+        {
+            Text(y, row.Debt ? UiLanguage.Format("Owed: {0}", row.Title) : row.Title, "welcomeHead", w - 142 * s);
+            Text(y + 19 * s, UiLanguage.Format("Offered by {0}", row.Giver));
+            Text(y + 38 * s, UiLanguage.Format("Destination: {0}", row.Destination));
+            float payAt = y + 57 * s;
+            if (row.Objective is { } objective)
+            {
+                Text(payAt, objective);
+                payAt += 19 * s;
+            }
+            Text(payAt, UiLanguage.Format("Pay: {0} · {1}", row.Pay, row.Payee));
+            if (row.Replacement is { } replacement) Text(payAt + 19 * s, replacement);
+            if (!row.Debt)
+                win.Children.Add(Node(w - 112 * s, y, 100 * s, 24 * s, Style("button", s), UiNodeKind.Button, UiLanguage.Text("Dismiss"), dismissJob, JobKey(row)));
+            y += height;
+        }
+        if (pages > 1)
+        {
+            float footer = h - 34 * s;
+            if (page > 0) win.Children.Add(Node(12 * s, footer, 80 * s, 24 * s, Style("button", s), UiNodeKind.Button, UiLanguage.Text("Back"), turn, "prev"));
+            if (page + 1 < pages) win.Children.Add(Node(100 * s, footer, 80 * s, 24 * s, Style("button", s), UiNodeKind.Button, UiLanguage.Text("Next"), turn, "next"));
+            win.Children.Add(Node(192 * s, footer, 175 * s, 24 * s, Style("muted", s), UiNodeKind.Label, UiLanguage.Format("Page {0} of {1}", page + 1, pages)));
+        }
+        return win;
+    }
+
     /// <summary>The Squads tab (SquadRoles.cs): each of the player's squads with its role (click for the next one) and its home (click to
     /// make the nearest building of yours its home, again to clear it). Needs Meitou 0.19 or later.</summary>
     UiNode SquadsPage(UiNode win, float w, float h, float s)
@@ -487,7 +624,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     {
         ["Talk"] = "Talk", ["Gossip"] = "Talk", ["BarTalk"] = "Talk", ["BarTalkPause"] = "Talk", ["VictoryLines"] = "Talk",
         ["EnemyVictoryLines"] = "Talk", ["LookoutCalls"] = "Talk", ["TownCriers"] = "Talk", ["Memorials"] = "Talk", ["TitleReactions"] = "Talk",
-        ["Jobs"] = "Jobs and outlaws", ["JobCap"] = "Jobs and outlaws", ["CapMessages"] = "Jobs and outlaws", ["ContractReach"] = "Jobs and outlaws", ["NewsReach"] = "Jobs and outlaws",
+        ["Jobs"] = "Jobs and outlaws", ["EntrustedCargo"] = "Jobs and outlaws", ["JobCap"] = "Jobs and outlaws", ["CapMessages"] = "Jobs and outlaws", ["ContractReach"] = "Jobs and outlaws", ["NewsReach"] = "Jobs and outlaws",
         ["DistancePay"] = "Jobs and outlaws", ["GrowingBounties"] = "Jobs and outlaws", ["ContractFavours"] = "Jobs and outlaws", ["Alms"] = "The world",
         ["OutlawCamps"] = "Jobs and outlaws", ["OutlawReprisals"] = "Jobs and outlaws", ["OutlawSuccessors"] = "Jobs and outlaws", ["Rivals"] = "Jobs and outlaws",
         ["Heat"] = "The world", ["BountyHunters"] = "The world", ["HarassmentRaids"] = "The world", ["Trophies"] = "The world",
@@ -722,23 +859,23 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     {
         // a story, not the window's tabs (seen in bv): History from day 1 forwards, repeats folded; titles earned, not all 75; a heading
         // with the squad's name and the days covered
-        var chapters = StoryChapters().Select(c => c.Title switch
-        {
-            "Titles" => (c.Title, ChronicleRules.EarnedTitles(c.Body)),
-            "History" => (c.Title, ChronicleRules.Forwards(c.Body)),
-            _ => c,
-        }).ToList();
-        string heading = ChronicleRules.Heading(RecordHost.Panel, RecordHost.HistoryText);
+        IReadOnlyList<(string Title, string Body)> individual = [];
 #if !SQUAD_RECORD_ONLY
-        if (LwMod.Settings.ChronicleChapters && RecordHost.Chronicle is { Count: > 0 } individual)
+        if (LwMod.Settings.ChronicleChapters) individual = RecordHost.Chronicle;
+#endif
+        var chapters = StoryChapters().Where(c => individual.Count == 0 || c.Title != "The fallen").Select(c => c.Title switch
         {
-            chapters.RemoveAll(c => c.Title == "The fallen");
-            chapters.InsertRange(2, individual);
-        }
+            "Titles" => (Title: UiLanguage.Text(c.Title), Body: ChronicleRules.EarnedTitles(c.Body)),
+            "History" => (Title: UiLanguage.Text(c.Title), Body: ChronicleRules.Forwards(c.Body)),
+            _ => (Title: UiLanguage.Text(c.Title), c.Body),
+        }).ToList();
+        string heading = ChronicleRules.Heading(RecordHost.Panel, RecordHost.HistoryText, UiLanguage.Format);
+        if (individual.Count > 0) chapters.InsertRange(2, individual);
+#if !SQUAD_RECORD_ONLY
         var rivals = RecordHost.AtlasPages.Where(page => page.Key.StartsWith("r:", StringComparison.Ordinal))
             .OrderBy(page => page.Key, StringComparer.Ordinal).Select(page => page.Value);
         string grudges = string.Join("\n\n", rivals);
-        if (grudges.Length > 0) chapters.Add(("Rivals", grudges));
+        if (grudges.Length > 0) chapters.Add((UiLanguage.Text("Rivals"), grudges));
 #endif
         var html = new System.Text.StringBuilder("""
             <!doctype html>
@@ -755,7 +892,11 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             h2 { break-after: avoid; }
             section { border-bottom: 1px solid #c5ad95; padding: 0.5rem 0 1rem; }
             .lines { white-space: pre-wrap; overflow-wrap: anywhere; }
-            @media print { body { width: auto; color: #000; background: #fff; } }
+            @media print {
+                body { width: auto; color: #000; background: #fff; }
+                section { break-inside: avoid-page; }
+                .lines { orphans: 3; widows: 3; }
+            }
             </style>
             </head>
             <body>

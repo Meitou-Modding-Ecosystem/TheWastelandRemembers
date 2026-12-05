@@ -4,6 +4,15 @@ using Xunit;
 public class MapMarkRulesTests
 {
     [Fact]
+    public void Only_hunting_rivals_have_hostile_map_markers()
+    {
+        var marks = MapMarkRules.Build([("Rival A", "hunting", 10, 20, "a grudge"),
+                                        ("Rival B", "recovering", 30, 40, "a grudge")], [], [], 0);
+        Assert.True(marks[0].Hostile);
+        Assert.False(marks[1].Hostile);
+    }
+
+    [Fact]
     public void Only_what_the_squad_knows_and_only_rivals_still_about()
     {
         var marks = MapMarkRules.Build(

@@ -37,7 +37,8 @@ internal static class CovertRecovery
             {
                 ref readonly var watch = ref table.Next[i];
                 if (!watch.Alive || watch.Dormant || table.Cold(i) is not
-                    { IsPlayer: true, IsImprisoned: false, Medical: { Incapacitated: false, Dead: false }, CarriedBy.IsNone: true }) continue;
+                    { IsPlayer: true, IsImprisoned: false, Medical: { Incapacitated: false, Dead: false }, CarriedBy.IsNone: true } sentry ||
+                    OtherModsPeople.Runs(world, sentry)) continue;
 
                 if ((aggro is not null && spotted!.Invoke(aggro, [i, member]) is true) ||
                     (Vector3.DistanceSquared(at, watch.Position) <= 35 * 35 &&

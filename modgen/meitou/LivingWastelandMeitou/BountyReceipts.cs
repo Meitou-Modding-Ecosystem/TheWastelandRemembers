@@ -1,0 +1,50 @@
+using System.Reflection;
+using HarmonyLib;
+using Meitou.Simulation;
+using Meitou.Simulation.Crime;
+
+namespace LivingWasteland.MeitouMod;
+
+internal static class BountyReceipts
+{
+    internal static IReadOnlyList<CampCode> Camps = [];
+    static readonly ArrestEventKind? claimed = Enum.TryParse<ArrestEventKind>("Claimed", out var kind) ? kind : null;
+    internal static void Register(Harmony harmony)
+    {
+        var note = typeof(ArrestSystem).GetMethod("Note", BindingFlags.Instance | BindingFlags.NonPublic, null,
+            [typeof(World), typeof(ArrestEventKind), typeof(CharacterId), typeof(CharacterId), typeof(int), typeof(int)], null);
+        if (note is null || claimed is null || Harmony.GetPatchInfo(note)?.Owners.Contains(harmony.Id) == true) return;
+        try { harmony.Patch(note, postfix: new HarmonyMethod(typeof(BountyReceipts), nameof(Claimed))); }
+        catch (Exception error) { LwMod.Log($"bounty receipts: unavailable ({error.GetBaseException().Message})"); }
+    }
+
+    // The live engine writes this event even when its in-memory test log is disabled. Read the typed receipt at the source.
+    static void Claimed(World __0, ArrestEventKind __1, CharacterId __2, CharacterId __3, int __4, int __5)
+    {
+        if (__1 != claimed) return;
+        try { Report(__0, __2, __3, __4, __5); }
+        catch (Exception error) { LwMod.Log($"bounty receipts: could not read a claim ({error.GetBaseException().Message})"); }
+    }
+
+    static void Report(World world, CharacterId carrier, CharacterId target, int payer, int amount)
+    {
+        var table = world.Characters;
+        if (!table.TryResolveNext(carrier, out int from) || table.Cold(from) is not { } claimant ||
+            !(claimant.IsPlayer || world.Player.Faction >= 0 && claimant.Faction == world.Player.Faction) ||
+            OtherModsPeople.Runs(world, claimant) || !table.TryResolveNext(target, out int slot) || table.Cold(slot) is not { } captive) return;
+        var state = LwState.For(world);
+        var factions = state.Data?.Factions;
+        string faction = factions is not null && payer >= 0 && payer < factions.Count ? factions[payer].Name : $"faction {payer}";
+        string record = world.Uniques.RecordOf(target) ?? captive.RecordId;
+        // Earlier data tables have the target's name only. Resolve it from the exact camp record.
+        var camp = Camps.FirstOrDefault(c => c.Character == record || c.Successor?.Character == record);
+        string? legacyName = camp is null ? null : camp.Character == record ? camp.Name : camp.Successor?.Name;
+        var matching = JobsPage.Details.Where(job => record.Length > 0 &&
+                (job.Value.TargetRecord == record || job.Value.TargetRecord is null && legacyName is not null && job.Value.Target == legacyName))
+            .Select(job => $"{job.Key}={ContractState(state.Get(job.Key))}{(job.Value.Payers?.Contains(faction) == true ? "" : " (other payer)")}");
+        string jobs = string.Join(", ", matching);
+        LwMod.Log(FormattableString.Invariant($"bounty receipt: {captive.Name} [{record}], payer {faction}, {amount} cats, tick {world.Tick}; TWR {((jobs.Length == 0) ? "no matching contract" : jobs)}"));
+    }
+
+    static string ContractState(int stage) => stage switch { 0 => "unaccepted", 1 => "open", 2 => "completed", _ => $"stage {stage}" };
+}

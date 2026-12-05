@@ -76,8 +76,9 @@ def main():
     titles = json.load(open(os.path.join(HERE, "content", "notoriety.json"), encoding="utf-8"))["titles"]
     out_titles = [{"id": t["id"], "name": t["name"], "scope": t["scope"], "stat": t["stat"], "faction": t.get("faction") or t.get("kind"),
                    "targets": t.get("targets") or ([t["target"]] if t.get("target") else None), "at": int(t["at"]),
-                   "legendary": bool(t.get("legendary"))} for t in titles
-                  if t["stat"] not in ("alms",)]                # Living Wasteland only: nothing in Squad Record can earn them
+                   "legendary": bool(t.get("legendary")),
+                   **({"requiredRecord": t["required_record"]} if t.get("required_record") else {})} for t in titles
+                  if t["stat"] not in ("alms", "spar_wins")]    # Living Wasteland only: nothing in Squad Record can earn them
 
     folder = os.path.join(a.out, "SquadRecord")
     shutil.rmtree(folder, ignore_errors=True)

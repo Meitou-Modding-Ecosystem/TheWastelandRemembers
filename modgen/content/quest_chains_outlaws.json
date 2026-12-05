@@ -4,6 +4,9 @@
  "quests": [
   {
    "id": "qc_inquisition",
+   "job_title": "The Flame's Missing Sentinel",
+   "job_steps": [["Ask a Holy Priest about the confession"], ["Ask a Holy Nation Paladin where the cell was seen"]],
+   "job_payers": ["A Holy Nation Inquisitor"],
    "offer": {
     "factions": [
      "The Holy Nation"
@@ -102,6 +105,9 @@
   },
   {
    "id": "qc_tipoff",
+   "job_title": "Grace's Runaways",
+   "job_steps": [["Ask an escaped slave from the Empire or the Holy Nation about Grace"]],
+   "job_payers": ["Anti-Slavers"],
    "offer": {
     "factions": [
      "Anti-Slavers"
@@ -173,6 +179,9 @@
   },
   {
    "id": "qc_duel",
+   "job_title": "The Terms of Tora's Duel",
+   "job_steps": [["Hear the terms of the duel from a Shek gate guard"]],
+   "job_payers": ["Shek Kingdom"],
    "offer": {
     "factions": [
      "Shek Kingdom"
@@ -243,6 +252,9 @@
   },
   {
    "id": "qc_rebel_farm",
+   "job_title": "The Rebel Farmers' Harvest",
+   "job_steps": [["Ask an Empire farmer about Simion"]],
+   "job_payers": ["United Cities"],
    "offer": {
     "factions": [
      "United Cities"
@@ -313,6 +325,9 @@
   },
   {
    "id": "qc_red_bandit",
+   "job_title": "The Red Sabre Roads",
+   "job_steps": [["Ask a Swamper barman where the Red Sabre Boss drinks"]],
+   "job_payers": ["Swampers"],
    "offer": {
     "factions": [
      "Swampers"
@@ -383,6 +398,9 @@
   },
   {
    "id": "qc_skeleton_bounty",
+   "job_title": "The Elder's Preaching",
+   "job_steps": [["Ask a Skeleton town resident about the Elder"]],
+   "job_payers": ["Finch or Iyo at the University"],
    "offer": {
     "characters": [
      "Finch",
@@ -454,6 +472,9 @@
   },
   {
    "id": "qc_savant",
+   "job_title": "A Price on Savant",
+   "job_steps": [["Ask a Bounty Hunter about the Skin Bandits' hideout"]],
+   "job_payers": ["A United Cities noble"],
    "offer": {
     "factions": [
      "United Cities"
@@ -527,6 +548,9 @@
   },
   {
    "id": "qc_dust_king",
+   "job_title": "The Dust King's Road",
+   "job_steps": [["Ask a mercenary who has walked the Dust King's roads"]],
+   "job_payers": ["Mercenary Guild"],
    "offer": {
     "factions": [
      "Mercenary Guild"
@@ -601,6 +625,9 @@
   },
   {
    "id": "qc_hive_drone",
+   "job_title": "The Seven Voices",
+   "job_steps": [["Ask a hive worker about Tchik's departure"]],
+   "job_payers": ["Western Hive or Southern Hive"],
    "offer": {
     "factions": [
      "Western Hive",

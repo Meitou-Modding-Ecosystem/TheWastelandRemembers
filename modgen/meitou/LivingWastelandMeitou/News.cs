@@ -200,6 +200,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             seen = world;
             byWorld.AddOrUpdate(world, this);
             NightlyHooks.Marks = [];
+            NightlyHooks.MapHeat = null;
             Refresh(world);
             var silent = data?.Factions.Select((faction, id) => (faction.Name, faction.Id, id))
                 .Where(item => NewsAskRules.NoConversationNews(item.Name, item.Id)).Select(item => item.id).ToHashSet();
@@ -232,6 +233,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             while (asks is { } session && session.Asks.TryDequeue(out var request))
                 if (LwMod.Settings.AskForNews) AnswerAsk(world, request);   // not if switched off since the click
             NightlyHooks.Marks = LwMod.Settings.MapMarks ? Marks(world) : [];
+            NightlyHooks.MapHeat = LwMod.Settings.MapHeat && NightlyHooks.MapHeatRegistered ? MapHeat(world) : null;
         }
         catch (Exception e) { LwMod.Log($"news: skipped asks and map marks after an error: {e.GetBaseException().Message}"); }
         if (!LwMod.Settings.OtherModsNews && !LwMod.Settings.RememberOutposts &&
@@ -358,10 +360,11 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var squad = new List<string>();
         var hot = table.Next;
         for (int k = 0; k < hot.Length; k++)
-            if (hot[k].Alive && table.Cold(k) is { IsPlayer: true, Animal: null } pc) squad.Add(pc.Name);
+            if (hot[k].Alive && table.Cold(k) is { IsPlayer: true, Animal: null } pc && !OtherModsPeople.Runs(world, pc))
+                squad.Add(pc.Name);
         var (line, i) = NewsAskRules.Answer(live.Select(n => (n.Text, n.X, n.Z, n.Weight, n.Hours)).ToList(), at.X, at.Z,
             Math.Max(1, LwMod.Settings.NewsReach) * 10000f, (ulong)world.Tick ^ (ulong)s, squad,
-            live.Select(n => toldAt.TryGetValue(n, out double h) ? h : double.MinValue).ToList(), world.GameHours);
+            live.Select(n => toldAt.TryGetValue(n, out double h) ? h : double.MinValue).ToList(), world.GameHours, UiLanguage.Format);
         if (i >= 0)
         {
             toldAt[live[i]] = world.GameHours;
@@ -371,6 +374,13 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         // the board has nothing: what they told the squad themselves lately, or what the town has been saying, never "Haven't heard a
         // thing" from someone who just told a rumour (seen in play, bv)
         else if (RumourReply(world, who, at, s) is { } heard) line = heard;
+        else if (data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
+                 !TownHeatSite.Closed(data, site) && OutlawCampsSystem.For(world) is { } camps &&
+                 camps.LocalReport(world, data.Sites[site].Town.Name, cold, at) is { } camp)
+        {
+            line = UiLanguage.Format("Word is, {0} has a camp near {1}.", camp.Name, TownNames.Clean(data.Sites[site].Town.Name));
+            if (AtlasSystem.TrackPlaces) camps.HeardCamp(world, camp.Index, who);
+        }
         foreach (var gone in toldAt.Keys.Where(k => !board.Items.Contains(k)).ToList()) toldAt.Remove(gone);
         world.Bark(who, line);
         if (i >= 0 && !live[i].Heard) HearOne(world, live[i]);
@@ -383,9 +393,10 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     {
         var gossip = GossipLink.For(world);
         var topic = GossipLink.Preview ? GiverRules.SpeakerTopic(LwMod.RecordNameOf(world, who)) : RumourTopic.Any;
-        string? town = data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count ? data.Sites[site].Town.Name : null;
+        string? town = data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
+            !TownHeatSite.Closed(data, site) ? data.Sites[site].Town.Name : null;
         return NewsAskRules.Fallback(gossip.LastBy(GossipLink.Key(world, who), world.GameHours),
-            gossip.FromTown(town, world.GameHours, (ulong)world.Tick, topic), (ulong)world.Tick ^ (ulong)slot);
+            gossip.FromTown(town, world.GameHours, (ulong)world.Tick, topic), (ulong)world.Tick ^ (ulong)slot, UiLanguage.Format);
     }
 
     // The squad already knows the deed. Keep this as a local answer, outside the report board and its History.
@@ -395,7 +406,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     {
         if (!KindnessWatch.Enabled || KindnessVoices.Current is not { } voices || data is null ||
             LwDeeds.For(world) is not { } deeds || world.Player.Faction < 0 || speaker.Faction < 0 ||
-            data.TownAt(at) is not (>= 0 and var site) || site >= data.SiteFactions.Count ||
+            data.TownAt(at) is not (>= 0 and var site) || site >= data.SiteFactions.Count || TownHeatSite.Closed(data, site) ||
             data.SiteFactions[site] != speaker.Faction || data.Relations.Get(world.Player.Faction, speaker.Faction) <= -30 ||
             kindnessTold.TryGetValue(site, out double last) && world.GameHours >= last && world.GameHours - last < 24)
             return null;
@@ -417,6 +428,35 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
 
     /// <summary>When each piece of news was last told to the squad by someone asked (not saved: a load starts afresh).</summary>
     readonly Dictionary<NewsItem, double> toldAt = [];
+
+    NightlyHooks.MapHeatView MapHeat(World world)
+    {
+        var towns = new Dictionary<string, (Vector2 At, Vector3 Tint)>(StringComparer.Ordinal);
+        if (LwMod.Settings.Heat && data is not null && LwDeeds.For(world)?.Heat is { } heat)
+            for (int i = 0; i < data.Sites.Count; i++)
+            {
+                var site = data.Sites[i];
+                if (!TownHeatSite.Inhabited(site)) continue;
+                Vector3? tint = HeatMap.Tier(heat.Here(site.Town.Name)) switch
+                {
+                    "noticed" => new(1f, .78f, .19f),
+                    "wanted" => new(1f, .44f, .11f),
+                    "hunted" => new(.9f, .15f, .14f),
+                    _ => null,
+                };
+                if (tint is { } hot) towns.Add($"map-town-{i}", (new Vector2(site.Position.X, site.Position.Z), hot));
+            }
+
+        var camps = new HashSet<Vector2>();
+        if (OutlawCampsSystem.For(world) is { } outlaws)
+        {
+            if (AtlasSystem.TrackPlaces && AtlasSystem.For(world)?.Locations is { } locations)
+                foreach (var mark in outlaws.ObservedMarks(world, locations)) camps.Add(new Vector2(mark.X, mark.Z));
+            else
+                foreach (var camp in outlaws.KnownCamps(world)) camps.Add(new Vector2(camp.X, camp.Z));
+        }
+        return new(towns, camps);
+    }
 
     /// <summary>The map marks (NightlyHooks): rivals about, known outlaw camps, news heard this week.</summary>
     List<MapMark> Marks(World world)

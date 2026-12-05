@@ -1,0 +1,161 @@
+{
+    "_readme": "Test scenarios for voice_harness.py. Add your own. 'player' is what the player says; 'situation' is optional extra context shown to the NPC.",
+    "scenarios": [
+        {
+            "name": "Garrak",
+            "race": "Shek",
+            "faction": "Shek Kingdom",
+            "player": "Where does this road lead?",
+            "situation": "Dusty crossroads in the Stenn Desert. Daytime."
+        },
+        {
+            "name": "Brogg",
+            "race": "Shek",
+            "faction": "Shek Kingdom",
+            "player": "Where does this road lead?",
+            "situation": "Dusty crossroads in the Stenn Desert. Daytime."
+        },
+        {
+            "name": "Thessa",
+            "race": "Shek",
+            "faction": "Shek Kingdom",
+            "player": "Where does this road lead?",
+            "situation": "Dusty crossroads in the Stenn Desert. Daytime."
+        },
+        {
+            "name": "Ulrek",
+            "race": "Shek",
+            "faction": "Shek Kingdom",
+            "player": "Where does this road lead?",
+            "situation": "Dusty crossroads in the Stenn Desert. Daytime."
+        },
+        {
+            "name": "Kesh",
+            "race": "Shek",
+            "faction": "Shek Kingdom",
+            "player": "Where does this road lead?",
+            "situation": "Dusty crossroads in the Stenn Desert. Daytime."
+        },
+        {
+            "name": "Holy Sentinel Aldric",
+            "race": "Greenlander",
+            "faction": "The Holy Nation",
+            "player": "Why do you hate skeletons?",
+            "situation": "Guard post at the edge of the Holy Lands."
+        },
+        {
+            "name": "Holy Sentinel Maren",
+            "race": "Greenlander",
+            "faction": "The Holy Nation",
+            "player": "Why do you hate skeletons?",
+            "situation": "Guard post at the edge of the Holy Lands."
+        },
+        {
+            "name": "Merchant Pell",
+            "race": "Scorchlander",
+            "faction": "United Cities",
+            "player": "Heard anything strange lately?",
+            "situation": "Market stall in the Hub."
+        },
+        {
+            "name": "Lord Vance",
+            "race": "Greenlander",
+            "faction": "United Cities",
+            "player": "Heard anything strange lately?",
+            "situation": "Noble's balcony overlooking a market."
+        },
+        {
+            "name": "Beep",
+            "race": "Hive Prince",
+            "faction": "Western Hive",
+            "player": "Do you miss the hive?",
+            "situation": "Alone at a campfire."
+        },
+        {
+            "name": "Drone 14",
+            "race": "Hive Worker Drone",
+            "faction": "Western Hive",
+            "player": "Do you miss the hive?",
+            "situation": "Carrying cargo through town."
+        },
+        {
+            "name": "Ash",
+            "race": "Skeleton",
+            "faction": "Black Desert City",
+            "player": "What do you remember about the old days?",
+            "situation": "A quiet hall in Black Desert City."
+        },
+        {
+            "name": "Rivet",
+            "race": "Skeleton",
+            "faction": "Black Desert City",
+            "player": "What do you remember about the old days?",
+            "situation": "A quiet hall in Black Desert City."
+        },
+        {
+            "name": "Dust Bandit",
+            "race": "Greenlander",
+            "faction": "Dust Bandits",
+            "player": "Let me pass.",
+            "situation": "A roadblock of three bandits."
+        },
+        {
+            "name": "Hobbs",
+            "race": "Greenlander",
+            "faction": "Nameless",
+            "player": "Anything to eat?",
+            "situation": "Squad camp at dusk."
+        },
+        {
+            "name": "Sister Maelle",
+            "race": "Greenlander",
+            "faction": "The Holy Nation",
+            "gender": "Female",
+            "player": "Where is your husband?",
+            "situation": "A market square in the Holy Lands, soldiers nearby."
+        },
+        {
+            "name": "Beep",
+            "race": "Hive Prince",
+            "faction": "Nameless",
+            "force_voice": "ronin_lost",
+            "player": "Do you miss the hive?",
+            "situation": "Alone at a cold campfire."
+        },
+        {
+            "name": "Zed",
+            "race": "Hive Worker Drone",
+            "faction": "Southern Hive",
+            "player": "We are only passing through.",
+            "situation": "A hive border road. Four armed travellers."
+        },
+        {
+            "name": "Brannoch",
+            "race": "Shek",
+            "faction": "Shek Kingdom",
+            "player": "Can you read this?",
+            "situation": "Camp of the Shek Kingdom. The player holds out a book."
+        },
+        {
+            "name": "Rook",
+            "race": "Greenlander",
+            "faction": "Swamp Raiders",
+            "player": "Who runs this place?",
+            "situation": "A smoky Swamplands tavern."
+        },
+        {
+            "name": "Inspector Kiro",
+            "race": "Scorchlander",
+            "faction": "United Cities",
+            "player": "Is there any way to avoid the inspection fee?",
+            "situation": "A city gate. The player has a full pack."
+        },
+        {
+            "name": "Mattu",
+            "race": "Scorchlander",
+            "faction": "United Cities",
+            "player": "What happened to the old Emperor?",
+            "situation": "A worker's alley under a noble's balcony."
+        }
+    ]
+}

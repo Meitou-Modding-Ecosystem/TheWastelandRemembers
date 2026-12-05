@@ -45,6 +45,7 @@ internal static class ActiveFeatures
             Prerequisite: s => s.RememberOutposts && s.OtherModsNews, Needs: "Outpost history and News from other mods"),
         new("Town handovers", s => s.TownHandovers, "lw-town-switch", "town switch notices"),
         new("World map marks", s => s.MapMarks, "lw-news", "map markers", () => NightlyHooks.MarksRegistered),
+        new("Heat on the world map", s => s.MapHeat, "lw-news", "map marker filters", () => NightlyHooks.MapHeatRegistered),
         new("Last known whereabouts", s => s.LastKnownPlaces, "lw-atlas", Prerequisite: s => s.Atlas, Needs: "Atlas"),
         new("Squadmate chronicle chapters", s => s.ChronicleChapters, "lw-deeds"),
         new("Ask for news in the character menu", s => s.AskForNews, "lw-news", "character menu actions", () => NightlyHooks.AskRegistered),
@@ -66,6 +67,7 @@ internal static class ActiveFeatures
         new("Visible neck charms", s => s.VisibleNeckCharms, "lw-neck-meshes", "bone meshes",
             Prerequisite: s => s.Trophies, Needs: "Trophies and keepsakes"),
         new("Prisoner cases", s => s.PrisonerCases, "lw-prisoner-cases"),
+        new("Guest beds", s => s.GuestBeds, "lw-guest-beds", "guest bed search and building actions"),
         new("Prisoner deals", s => s.PrisonerDeals, "lw-prisoner-cases", "prisoner menu actions", () => PrisonerMenu.Available,
             s => s.PrisonerCases, "Prisoner cases"),
         new("Western Hive envoys", s => s.HiveEnvoys, "lw-hive-envoys", "platoon dispatch",
@@ -89,6 +91,7 @@ internal static class ActiveFeatures
     ];
 
     static volatile IReadOnlySet<string>? systems;
+    static readonly Status[] LastLogged = new Status[Features.Length];
     static readonly bool earlyClient = typeof(World).Assembly.GetName().Version is { Major: 0, Minor: <= 17 };
 
     internal static void Clear() => systems = null;
@@ -98,30 +101,47 @@ internal static class ActiveFeatures
         var started = world.Systems.Select(SimulationExtensions.FactoryOf).OfType<SystemFactory>()
             .Where(f => f.Owner == "LivingWastelandMeitou").Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
         systems = started;
-        foreach (var line in Describe(started, LwMod.Settings, earlyClient))
-            LwMod.Log("feature status: " + line);
+        LogChanges();
+    }
+
+    internal static void LogChanges()
+    {
+        if (systems is not { } started) return;
+        for (int i = 0; i < Features.Length; i++)
+        {
+            var feature = Features[i];
+            var status = GetStatus(feature, started, LwMod.Settings, earlyClient);
+            if (LastLogged[i] == status) continue;
+            LastLogged[i] = status;
+            LwMod.Log("feature status: " + FormatLine(feature, status, localise: false));
+        }
     }
 
     internal static string[] Lines() => systems is { } started
         ? Describe(started, LwMod.Settings, earlyClient, localise: true)
         : [UiLanguage.Text("Feature status will appear when the world starts.")];
 
-    internal static string[] Describe(IReadOnlySet<string> started, LwSettings settings, bool early, bool localise = false)
+    internal static string[] Describe(IReadOnlySet<string> started, LwSettings settings, bool early, bool localise = false) =>
+        Features.Select(feature => FormatLine(feature, GetStatus(feature, started, settings, early), localise)).ToArray();
+
+    readonly record struct Status(string Message, string? Reason = null);
+
+    static Status GetStatus(Feature feature, IReadOnlySet<string> started, LwSettings settings, bool early)
+    {
+        if (!feature.Enabled(settings)) return new("Off in Settings");
+        if (feature.System is { } name && !started.Contains(name) || feature.Bound?.Invoke() == false)
+            return feature.Hook is { } hook
+                ? new(early ? "Warning: needs a newer Meitou for {0}" : "Warning: unavailable on this Meitou, missing {0}", hook)
+                : new("Warning: unavailable, the system did not start");
+        if (feature.Prerequisite?.Invoke(settings) == false) return new("Off, turn on {0}", feature.Needs ?? "");
+        return new(feature.Pending?.Invoke() ?? "On");
+    }
+
+    static string FormatLine(Feature feature, Status status, bool localise)
     {
         string Text(string key) => localise ? UiLanguage.Text(key) : key;
-        string Reason(string key, string reason) => localise ? UiLanguage.Format(key, Text(reason)) : string.Format(key, reason);
-        return Features.Select(feature =>
-        {
-            string state;
-            if (!feature.Enabled(settings)) state = Text("Off in Settings");
-            else if (feature.System is { } name && !started.Contains(name) || feature.Bound?.Invoke() == false)
-                state = feature.Hook is { } hook
-                    ? Reason(early ? "Warning: needs a newer Meitou for {0}" : "Warning: unavailable on this Meitou, missing {0}", hook)
-                    : Text("Warning: unavailable, the system did not start");
-            else if (feature.Prerequisite?.Invoke(settings) == false) state = Reason("Off, turn on {0}", feature.Needs ?? "");
-            else if (feature.Pending?.Invoke() is { } pending) state = Text(pending);
-            else state = Text("On");
-            return $"{Text(feature.Name)} · {state}";
-        }).ToArray();
+        string state = status.Reason is not { } reason ? Text(status.Message)
+            : localise ? UiLanguage.Format(status.Message, Text(reason)) : string.Format(status.Message, reason);
+        return $"{Text(feature.Name)} · {state}";
     }
 }

@@ -5,24 +5,37 @@ namespace LivingWasteland.MeitouMod;
 
 internal static class MoonscriptLink
 {
-    const string HostId = "pza.moonscript";
     const string Empty = "No world yet.";
+    static ModContext? pending;
 
     internal static void Register(ModContext context)
     {
+        pending = context;
+        Attach();
+    }
+
+    // Other enabled mods can load after us. The first world is a second chance to discover the host.
+    internal static void Attach()
+    {
+        if (pending is not { } context) return;
         try
         {
-            var type = typeof(ModContext);
-            var has = type.GetMethod("HasDependency", [typeof(string)]);
-            if (has?.Invoke(context, [HostId]) is not true) return;
-            var get = type.GetMethods().SingleOrDefault(m => m.Name == "Dependency" && m.IsGenericMethodDefinition &&
-                m.GetParameters() is [{ ParameterType: var id }] && id == typeof(string));
-            if (get?.MakeGenericMethod(typeof(object)).Invoke(context, [HostId]) is { } host &&
-                TryRegister(host, context.Id))
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var name = assembly.GetName();
+                if (name.Name != "MeitouMoonscript" || name.Version is not { Major: 0, Minor: >= 5 }) continue;
+                var hostType = assembly.GetType("PZA.Moonscript.HostMod");
+                // Moonscript's registration endpoint uses its process-wide pack registry and queues calls before its startup.
+                if (hostType?.GetConstructor(Type.EmptyTypes)?.Invoke(null) is not { } host ||
+                    !TryRegister(host, context.Id)) continue;
+                pending = null;
                 context.Log("Moonscript: registered the twr.read capability");
+                return;
+            }
         }
         catch (Exception error)
         {
+            pending = null;
             context.Log($"Moonscript: {error.GetBaseException().Message}");
         }
     }

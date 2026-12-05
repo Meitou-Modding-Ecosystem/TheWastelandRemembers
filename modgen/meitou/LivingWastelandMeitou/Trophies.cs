@@ -39,6 +39,7 @@ public static class Trophies
                     slot = ctor.Invoke([Section, NeckSlot, 2, 2, x, y]);
             }
             if (slot is null) { c.Log("trophies: the engine's slot type changed; no neck slot"); return; }
+            slotType.GetProperty("Label")?.SetValue(slot, "NECK");
             try
             {
                 method.Invoke(c, [slot]);

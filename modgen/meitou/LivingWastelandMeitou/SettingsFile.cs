@@ -114,7 +114,8 @@ public static class SettingsFile
         nameof(LwSettings.ReputationPrices), nameof(LwSettings.HarassmentRaids),
         nameof(LwSettings.KeepsakeProvenance), nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals),
         nameof(LwSettings.HiveEnvoys), nameof(LwSettings.PrisonerRecovery), nameof(LwSettings.ShekGateRecovery),
-        nameof(LwSettings.CovertRecovery), nameof(LwSettings.PrisonerEscorts), nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames)
+        nameof(LwSettings.CovertRecovery), nameof(LwSettings.PrisonerEscorts), nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames),
+        nameof(LwSettings.GuestBeds),   // review 2026-12-04: Light and Standard left it as it was; on only in Full. Entrusted cargo stays opt-in
     ];
 
     internal static void ApplyProfile(ModSettingsGroup group, string name)

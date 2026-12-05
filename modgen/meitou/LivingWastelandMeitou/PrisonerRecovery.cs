@@ -495,7 +495,8 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
         for (int i = 0; i < table.HighWater; i++)
             if (table.Next[i].Alive && !table.Next[i].Dormant &&
                 table.Cold(i) is { IsPlayer: true, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false } } actor &&
-                actor.CarriedBy.IsNone && Vector3.DistanceSquared(table.Next[i].Position, at) <= 250 * 250)
+                actor.CarriedBy.IsNone && Vector3.DistanceSquared(table.Next[i].Position, at) <= 250 * 250 &&
+                !OtherModsPeople.Runs(world, actor))
                 return true;
         return false;
     }

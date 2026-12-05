@@ -14,7 +14,7 @@ namespace LivingWasteland.MeitouMod;
 
 public static class Notices
 {
-    public enum Kind { Skill, Up, Down }
+    public enum Kind { Skill, Up, Down, Controls }
     public sealed record Notice(string Text, Kind Kind, long At);
 
     public static readonly string[] Modes = ["Skills and standing", "Skills only", "Standing only", "Off"];
@@ -46,6 +46,19 @@ public static class Notices
             shown.Add(new Notice(text, kind, (long)(Now * 1000)));
             if (shown.Count > Max) shown.RemoveAt(0);
         }
+    }
+
+    internal static void Controls(string text) => Add(text, Kind.Controls);
+
+    static double lastAtlas = double.NegativeInfinity;
+
+    /// <summary>A brief "Atlas updated" at the top when the squad overhears something new (the player's request, 2026-12-04); at most once
+    /// a minute, and not when notices are off.</summary>
+    internal static void AtlasUpdated()
+    {
+        if (Mode == Modes[^1] || Now - lastAtlas < 60) return;
+        lastAtlas = Now;
+        Add("Atlas updated", Kind.Controls);
     }
 
     // Kenshi's names for the skills its skill screen shows (the stats that only mirror another, or that it never shows, are left out).
@@ -106,7 +119,8 @@ public static class Notices
         var hot = table.Previous;
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Stats: { } stats } c) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Stats: { } stats } c ||
+                OtherModsPeople.Runs(world, c)) continue;
             string key = LwDeeds.Identity(c);
             bool first = !levels.TryGetValue(key, out int[]? got);
             int[] was = got ?? (levels[key] = new int[(int)StatsEnumerated.End + 1]);

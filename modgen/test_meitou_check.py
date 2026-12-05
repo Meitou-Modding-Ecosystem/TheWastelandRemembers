@@ -10,6 +10,21 @@ import meitou_check
 
 
 class HandlersTest(unittest.TestCase):
+    def test_new_dialogue_handlers_are_recognised_in_a_real_build_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "LivingWastelandMeitou" / "lw_codes.json"
+            path.parent.mkdir()
+            path.write_text(json.dumps({
+                "variables": [], "takeItems": [],
+                "favours": {"code": 27916, "alms": 27917, "almsQuote": 27919},
+                "talk": {"code": 19104, "features": {}, "victory": 19114},
+                "contractOffers": {"offer": 19422, "handin": 19423, "targets": ["fugitive"]},
+                "jobDetails": {"cargo errand": {"cargo": {"code": 30800}}},
+            }))
+            _, conditions, effects = meitou_check.handlers(d)
+        self.assertTrue({27919, 19114, 19422, 19423, 30800} <= conditions)
+        self.assertIn(30800, effects)
+
     def test_take_item_codes_count_as_conditions_too(self):
         # meitou_target adds a quantity gate (a condition on the take code) to each line that takes items; the helper answers it
         # (LwMod.RegisterTakes), so the check must not call it unhandled. It did, and failed every release build.
@@ -23,6 +38,11 @@ class HandlersTest(unittest.TestCase):
 
 
 class CheckMatrixTest(unittest.TestCase):
+    def test_moonscript_does_not_impose_manifest_load_order(self):
+        manifest = Path(__file__).parent / "meitou" / "LivingWastelandMeitou" / "meitou.json"
+        deps = json.loads(manifest.read_text()).get("dependencies", [])
+        self.assertNotIn("pza.moonscript", [dep["id"] for dep in deps])
+
     def test_default_check_runs_all_supported_clients_and_compares_the_latest_references(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -40,6 +60,9 @@ class CheckMatrixTest(unittest.TestCase):
             for name in ("LivingWastelandMeitou", "SquadRecord", "cache/0.17.3"):
                 (meitou / name).mkdir(parents=True)
             (meitou / "cache/0.17.3/MeitouClient.dll").touch()
+            previous = meitou / "cache/twr-steam-20261203cd3/LivingWastelandMeitou.dll"
+            previous.parent.mkdir()
+            previous.touch()
             for name in ("meitou_target", "meitou_check", "make_release", "save_logs"):
                 (root / f"test_{name}.py").touch()
             (root / "test_meitou_target.py").write_text(
@@ -49,12 +72,15 @@ class CheckMatrixTest(unittest.TestCase):
             (root / "content").mkdir()
             (root / "content/demo.json").write_text("{}")
             env = dict(os.environ, CACHE=str(meitou / "cache"), DOTNET=str(meitou / "dotnet"),
-                       TWR_REQUIRE_ROLLBACK="0", TWR_PREVIOUS_STEAM_DLL="", TMPDIR=directory)
+                       TWR_REQUIRE_ROLLBACK="1", TMPDIR=directory)
+            env.pop("TWR_PREVIOUS_STEAM_BUILD", None)
+            env.pop("TWR_PREVIOUS_STEAM_DLL", None)
             result = subprocess.run(["bash", str(meitou / "codex_check.sh")], env=env,
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(f"Save rollback: helper 20261203cd3 ({previous})", result.stdout)
             self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("client ")],
-                             ["client v0.25.0", "client v0.24.5", "client v0.23.2", "client v0.17.3"])
+                             ["client v0.26.0", "client v0.25.0", "client v0.24.5", "client v0.23.2", "client v0.17.3"])
             self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("reference ")],
                              ["reference 0.24.0", "reference 0.23.2"])
 

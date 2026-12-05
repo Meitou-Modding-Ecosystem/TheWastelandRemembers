@@ -25,10 +25,15 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         Esata, "17225-Dialogue.mod", "51751-Dialogue.mod", WesternQueen, "57334-Newwworld.mod",
     };
 
-    enum End : byte { Open, Left, Died, Executed, Ransomed, Recovered, CovertRecovered }
+    enum End : byte { Open, Left, Died, Executed, Ransomed, Recovered, CovertRecovered, Missing, SquadReleased, Released, Escaped, Bailed, Bought }
 
     sealed record Case(int Episode, string Record, string Name, string Faction, string Cage, string Node, string Place,
-        double Since, string Warrant, bool Told = false, End Outcome = End.Open, Route Deal = Route.Open, string Claimant = "");
+        double Since, string Warrant, bool Told = false, End Outcome = End.Open, Route Deal = Route.Open, string Claimant = "",
+        End PendingDeparture = End.Open)
+    {
+        // Keep the previous byte layout. Older clients can close an unknown outcome with the generic custody line.
+        public End SavedOutcome => Outcome == End.Open ? PendingDeparture : Outcome;
+    }
 
     static readonly ConditionalWeakTable<World, PrisonerCases> systems = new();
     internal static PrisonerCases? For(World world) => systems.TryGetValue(world, out var system) ? system : null;
@@ -53,6 +58,8 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
     internal static void Register(ModContext context, IReadOnlyList<CampCode> outlaws)
     {
         context.AddSystem("lw-prisoner-cases", ctx => new PrisonerCases(ctx.Data, outlaws), SystemAnchor.End);
+        if (CustodyStatusPanel.Adapter is { } snapshot)
+            context.AddSystem("lw-custody-status", _ => (ITickSystem)Activator.CreateInstance(snapshot)!, SystemAnchor.End);
         if (BuildDeathWatch() is { } watcher)
             context.AddSystem("lw-prisoner-deaths", _ => (ITickSystem)Activator.CreateInstance(watcher)!, SystemAnchor.End);
         context.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: prisoner cases"),
@@ -73,11 +80,26 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
 
     internal static bool IsLeader(string record) => leaders.Contains(record);
 
-    static BuildSite? PlayerCage(World world, CharacterId id, CharacterCold captive, Fixture cage) =>
-        world.Player.Faction >= 0 && captive.IsImprisoned && captive.InWhat == cage.Id && captive.CarriedBy.IsNone &&
-        cage.Kind == FixtureKind.Cage && cage.Occupant == id && cage.Owner == world.Player.Faction &&
-        world.Buildings.Find(cage.Building) is { Complete: true, Destroyed: false } site && site.Owner == world.Player.Faction
+    static readonly PropertyInfo? townTags = typeof(PlayerTown).GetProperty("ModTags");
+
+    internal static bool FiefdomTown(World world, BuildSite site)
+    {
+        int town = site.Town > 0 ? site.Town
+            : site.Parent is { } parent ? world.Buildings.Find(parent)?.Town ?? 0 : 0;
+        return town > 0 && world.Buildings.FindTown(town) is { } place &&
+            townTags?.GetValue(place) is IDictionary<string, string> tags && tags.TryGetValue("fiefdom", out var mark) &&
+            (mark == "town" || mark?.StartsWith("town:", StringComparison.Ordinal) == true);
+    }
+
+    static BuildSite? SquadCageSite(World world, Fixture cage) =>
+        world.Player.Faction >= 0 && cage.Kind == FixtureKind.Cage && cage.Owner == world.Player.Faction &&
+        world.Buildings.Find(cage.Building) is { Complete: true, Destroyed: false } site &&
+        site.Owner == world.Player.Faction && !FiefdomTown(world, site)
         ? site : null;
+
+    static BuildSite? PlayerCage(World world, CharacterId id, CharacterCold captive, Fixture cage) =>
+        captive.IsImprisoned && captive.InWhat == cage.Id && captive.CarriedBy.IsNone && cage.Occupant == id
+        ? SquadCageSite(world, cage) : null;
 
     string Warrant(CharacterCold captive, LwDeeds deeds) => captive.Bounties?.Entries
         .Where(b => !b.Claimed && b.Amount > 0)
@@ -91,7 +113,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
 
         string warrant = Warrant(captive, deeds);
         if (cases.TryGetValue(record, out var existing))
-            return existing with { Cage = cage.Id, Warrant = warrant };
+            return existing with { Cage = cage.Id, Warrant = warrant, PendingDeparture = End.Open };
         if (!IsLeader(record) && !named.Contains(record) && warrant.Length == 0) return null;
 
         var anchor = data?.Sites.Where(town => NewsSystem.NodeOf(town).Length > 0)
@@ -138,6 +160,8 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             if (entry.Outcome == End.Open && held.Contains(entry.Record)) continue;
             var outcome = entry.Outcome == End.Open ? Recheck(world, entry) : entry.Outcome;
             if (outcome == End.Open) continue;
+            if (outcome is End.Left or End.Missing && entry.PendingDeparture != End.Open)
+                outcome = entry.PendingDeparture;
             Finish(world, deeds, entry, outcome);
             cases.Remove(entry.Record);
             held.Remove(entry.Record);
@@ -162,15 +186,24 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
 
     static End Recheck(World world, Case c)
     {
-        if (world.Uniques.Find(c.Record) is not { } unique) return End.Open;
-        if (unique.State == UniqueState.Dead) return End.Died;
+        var unique = world.Uniques.Find(c.Record);
+        if (unique?.State == UniqueState.Dead) return End.Died;
         var table = world.Characters;
-        if (!table.TryResolveNext(unique.Handle, out int slot) || table.Cold(slot) is not { } actor) return End.Open;
+        if (unique is null || !table.TryResolveNext(unique.Handle, out int slot) || table.Cold(slot) is not { } actor)
+        {
+            // An unresolved actor alone may just be unloaded. Require a squad member at the known, empty cage.
+            if (world.Fixtures.Find(c.Cage) is not { Occupant.IsNone: true } empty ||
+                SquadCageSite(world, empty) is null) return End.Open;
+            var at = new Vector2(empty.Position.X, empty.Position.Z);
+            return Pursuit.Players(world).Any(p => Vector2.DistanceSquared(new(p.X, p.Z), at) <= 250 * 250)
+                ? End.Missing : End.Open;
+        }
         if (actor.Medical is { Dead: true }) return End.Died;
         if (actor.IsImprisoned && (actor.InWhat is not { } cage || world.Fixtures.Find(cage) is null)) return End.Open;
 
         // Carrying between cells does not end the case. Unloaded actors are never announced as released.
-        if (table.TryResolveNext(actor.CarriedBy, out int keeper) && table.Cold(keeper) is { IsPlayer: true }) return End.Open;
+        if (table.TryResolveNext(actor.CarriedBy, out int keeper) && table.Cold(keeper) is { IsPlayer: true } carrier &&
+            !OtherModsPeople.Runs(world, carrier)) return End.Open;
         return End.Left;
     }
 
@@ -225,6 +258,12 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
     {
         End.Executed => $"The squad executed {c.Name} in custody.",
         End.Died => $"The custody case closed when {c.Name} died.",
+        End.Missing => $"{c.Name} was missing when the squad checked the cage.",
+        End.SquadReleased => $"The squad released {c.Name} from its cage.",
+        End.Released => $"{c.Name} was freed from the squad's cage.",
+        End.Escaped => $"{c.Name} escaped the squad's cage.",
+        End.Bailed => $"{c.Name} left the squad's cage on bail.",
+        End.Bought => $"{c.Name} was bought free from the squad's cage.",
         End.Ransomed => $"The Western Hive paid a ransom and the squad handed over {c.Name}.",
         End.Recovered => $"{c.Name}'s gang freed them from the squad's cage.",
         _ => $"{c.Name} is no longer in the squad's custody.",
@@ -287,7 +326,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             w.Write(c.Since);
             w.Write(c.Warrant);
             w.Write(c.Told);
-            w.Write((byte)c.Outcome);
+            w.Write((byte)c.SavedOutcome);
             w.Write((byte)c.Deal);
             w.Write(c.Claimant);
         }
@@ -311,6 +350,8 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         {
             var c = new Case(r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(),
                 r.ReadDouble(), r.ReadString(), r.ReadBoolean(), (End)r.ReadByte());
+            if (c.Outcome is >= End.SquadReleased and <= End.Bought)
+                c = c with { Outcome = End.Open, PendingDeparture = c.Outcome };
             if (format >= 2) c = c with { Deal = (Route)r.ReadByte(), Claimant = r.ReadString() };
             cases[c.Record] = c;
         }
@@ -336,7 +377,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             hash.Add(c.Since);
             hash.Add(SquadRecord.StableHash(c.Warrant));
             hash.Add(c.Told ? 1 : 0);
-            hash.Add((int)c.Outcome);
+            hash.Add((int)c.SavedOutcome);
             hash.Add((int)c.Deal);
             hash.Add(SquadRecord.StableHash(c.Claimant));
         }

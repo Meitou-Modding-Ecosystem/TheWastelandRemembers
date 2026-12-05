@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.Loader;
 using LivingWasteland.MeitouMod;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
 using Meitou.Data.World;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Factions;
@@ -17,11 +18,12 @@ public class HuntersWorldTests
 {
     const string Crew = "crew-t", Town = "Squin";
 
-    static readonly Vector3 TownAt = new(1000, 150, 2000);
+    // The default squad at (0, 0) starts outside the employer's town.
+    static readonly Vector3 TownAt = new(5000, 150, 2000);
 
     static FcsReference Ref(string id, int v0 = 0, int v1 = 0, int v2 = 0) => new(id, v0, v1, v2);
 
-    static PopulationData Data()
+    static PopulationData Data(TownType townType = TownType.Town)
     {
         var race = W.Rec("race-t", FcsRecordType.Race, "Testers");
         race.Ints["speed min skill"] = 70;
@@ -34,7 +36,7 @@ public class HuntersWorldTests
         crew.References["squad"] = [Ref("man-t", 3)];
         crew.References["faction"] = [Ref("60-t")];
         var town = W.Rec("town-t", FcsRecordType.Town, Town);
-        town.Ints["type"] = 2;
+        town.Ints["type"] = (int)townType;
         town.Floats["size radius"] = 300;
         town.Floats["town radius mult"] = 1;
         town.References["faction"] = [Ref("60-t")];
@@ -139,6 +141,49 @@ public class HuntersWorldTests
         float far = Vector2.Distance(crew.Position, Vector2.Zero);
         Assert.InRange(far, HunterRules.StartMin * 0.9f, HunterRules.StartMax * 1.1f);   // out of sight, 2.5 to 3.5 km off
         Assert.False(hunters.Request(Town, "again"));                     // one crew from a town at a time
+    }
+
+    [Fact]
+    public void An_employer_defers_dispatch_and_a_live_crew_waits_when_the_squad_returns()
+    {
+        var data = Data();
+        var (world, hunters) = World(data);
+        using var close = world;
+        var leaf = W.Find(world, "Leaf");
+        world.Characters.Place(leaf.Slot, TownAt, 0);
+        Assert.True(hunters.Request(Town, "test sanctuary"));
+        world.RunTicks(300);
+        Assert.Empty(Crews(world));
+
+        var outside = TownAt + Vector3.UnitX * 4000;
+        world.Characters.Place(leaf.Slot, outside, 0);
+        world.RunTicks(300);
+        var crew = Assert.Single(Crews(world));
+        var target = new Vector2(outside.X, outside.Z);
+        Assert.Equal(target, crew.Point);
+
+        world.Characters.Place(leaf.Slot, TownAt, 0);
+        world.RunTicks(300);
+        Assert.Same(crew, Assert.Single(Crews(world)));
+        Assert.Contains("waiting outside town", hunters.Summary());
+        var waiting = crew.Point ?? crew.Position; // a stand-in at its goal can clear the point before the next pass
+        Assert.NotEqual(target, waiting);
+        Assert.Equal(-1, data.TownAt(new Vector3(waiting.X, TownAt.Y, waiting.Y)));
+
+        world.Characters.Place(leaf.Slot, outside, 0);
+        world.RunTicks(300);
+        Assert.Equal(target, crew.Point);
+    }
+
+    [Fact]
+    public void An_explicit_hunter_request_from_a_ruin_does_not_dispatch()
+    {
+        var (world, hunters) = World(Data(TownType.Ruins));
+        using var running = world;
+        hunters.Request(Town, "test ruin");
+        world.RunTicks(301);
+        Assert.Empty(hunters.Crews);
+        Assert.Empty(Crews(world));
     }
 
     [Fact]

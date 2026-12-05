@@ -40,6 +40,15 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     /// <summary>The system of a world (for the dialogue conditions); null before its first tick.</summary>
     public static OutlawCampsSystem? For(World world) => byWorld.TryGetValue(world, out var s) ? s : null;
 
+    internal IEnumerable<string> KilledOutlaws(SquadRecord record)
+    {
+        foreach (var outlaw in outlaws)
+        {
+            if (record.KilledNamed(outlaw.Name)) yield return outlaw.Name;
+            if (outlaw.Successor is { } successor && record.KilledNamed(successor.Name)) yield return successor.Name;
+        }
+    }
+
     // ---- the public API (WastelandApi version 4) ----
 
     /// <summary>One row per named outlaw (WastelandApi.Outlaws): who, which faction, alive or not, the successor, the mood, the price, the
@@ -137,8 +146,18 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
         foreach (var o in outlaws)
             if (locations.Position("camp:" + o.Name, o.Name) is { } place && world.Uniques.StateOf(o.Character) == UniqueState.Alive &&
                 !JoinedPlayer(world, o))
-                yield return new MapMark(MarkKind.Outlaw, place.X, place.Z, o.Name, $"\tOutlaw's camp\n\t{place.Line(world.GameHours)}", 1);
+            {
+                // seen in play (2026-12-04): Tchik of Seven Voices' camp moved about 1.6 km after it was heard of, and the squad found
+                // the old spot empty. Word that's out of date says so (the new place isn't given away)
+                bool moved = book.Get(o.Index) is { } now && MovedFrom(now.X, now.Z, place.X, place.Z);
+                yield return new MapMark(MarkKind.Outlaw, place.X, place.Z, o.Name,
+                    $"\tOutlaw's camp\n\t{place.Line(world.GameHours)}{(moved ? "\n\tThey may have moved on since." : "")}", 1);
+            }
     }
+
+    /// <summary>Whether a camp now stands far enough from the place the squad knows of (more than 300 m) for that word to be out of date.</summary>
+    internal static bool MovedFrom(float x, float z, float knownX, float knownZ) =>
+        (x - knownX) * (x - knownX) + (z - knownZ) * (z - knownZ) > 3000f * 3000f;
 
     internal void HeardCamp(World world, int index, CharacterId speaker)
     {
@@ -188,7 +207,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     {
         var table = world.Characters;
         if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { } attacker) return;
-        if (!attacker.IsPlayer && !IsHiredBy(world, attacker)) return;
+        if (attacker.IsPlayer ? OtherModsPeople.Runs(world, attacker) : !IsHiredBy(world, attacker)) return;
         if (ArenaLink.Sport(hit.Attacker, hit.Victim)) return;          // a bout in Proving Grounds' arena strikes no outlaw
         if (!table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { IsPlayer: false } victim) return;
         bySquad ??= outlaws.ToDictionary(o => o.Squad);
@@ -360,6 +379,27 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
 
     /// <summary>Which way the camp lies from that town (1-8 from north clockwise, 9 right by it); 0 when no camp is known.</summary>
     public int CampDir(int outlaw) => Place(outlaw).Dir;
+
+    internal CampCode? LocalReport(World world, string town, CharacterCold speaker, Vector3 at)
+    {
+        if (!LwMod.Settings.OutlawCamps) return null;
+        int townCode = NewsTowns.FindIndex(n => string.Equals(TownNames.Clean(town), n, StringComparison.OrdinalIgnoreCase)) + 1;
+        if (townCode == 0) return null;
+
+        CampCode? closest = null;
+        float best = Math.Max(1, LwMod.Settings.NewsReach) * CampRules.Km;
+        foreach (var outlaw in outlaws)
+        {
+            if (book.Get(outlaw.Index) is not { } camp || speaker.RecordId == outlaw.Character ||
+                world.Uniques.StateOf(outlaw.Character) != UniqueState.Alive ||
+                JoinedPlayer(world, outlaw)) continue;
+            float distance = Vector2.Distance(new Vector2(camp.X, camp.Z), new Vector2(at.X, at.Z));
+            if (distance > best || CampTown(outlaw.Index) != townCode) continue;
+            closest = outlaw;
+            best = distance;
+        }
+        return closest;
+    }
 
     (int Town, int Dir) Place(int outlaw)
     {
@@ -709,6 +749,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     {
         towns ??= d.Sites.Select(s => (s.Position.X, s.Position.Z)).ToList();
         var players = PlayerPositions(world);
+        var squad = Pursuit.Players(world);
         int alive = 0, made = 0, moved = 0;
         foreach (var o in outlaws)
         {
@@ -746,7 +787,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
 
             present.Add(o.Index);
             platoon.Persistent = true;
-            Visit(world, o, platoon, players);
+            Visit(world, o, platoon, squad);
             if (platoon.State == PlatoonState.Loaded)
             {
                 Pin(world, platoon, entry);

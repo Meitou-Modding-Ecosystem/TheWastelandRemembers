@@ -10,7 +10,7 @@ namespace LivingWasteland.MeitouMod;
 
 public static class WorldReady
 {
-    sealed class Told { public bool FromSave; public readonly HashSet<string> Taken = []; }
+    sealed class Told { public bool FromSave; public bool ImportRead; public readonly HashSet<string> Taken = []; }
     static readonly ConditionalWeakTable<World, Told> told = new();
 
     /// <summary>Whether this Meitou has the signal (registered at load).</summary>
@@ -51,6 +51,7 @@ public static class WorldReady
         ActiveFeatures.Clear();
         RecapLink.ForgetSquadPlace();
         OutpostMemories.ResetPresentation();
+        GuestBedPanel.Clear();
         AtlasLiveFaces.Publish(null);
         CharacterTitleDisplay.Clear();
         PanelLines.Reset();
@@ -59,9 +60,46 @@ public static class WorldReady
         HuntersSystem.Latest = null;
         RivalsSystem.Latest = null;
         NewsSystem.Latest = null;
-        told.AddOrUpdate(world, new Told { FromSave = save });
+        var ready = told.GetOrCreateValue(world);
+        ready.FromSave = save;
+        ready.Taken.Clear();
+        if (save && !ready.ImportRead && LwMod.Settings.KeepImportMemory &&
+            typeof(World).GetProperty("Start")?.GetValue(world) is { } start &&
+            start.GetType().GetProperty("Kind")?.GetValue(start)?.ToString() == "Import")
+        {
+            ready.ImportRead = true;
+            ImportMemory(world, start.GetType().GetProperty("SaveFolder")?.GetValue(start) as string);
+        }
         PlaytestLog.Event(world, "world", "", save ? "save loaded" : "new game");
         LwMod.Log($"world ready: {(save ? "a save has loaded" : "a new game")}");
+    }
+
+    static void ImportMemory(World world, string? folder)
+    {
+        if (string.IsNullOrEmpty(folder)) return;
+        try
+        {
+            string path = Path.Combine(folder, "meitou-mods", "LivingWastelandMeitou.dat");
+            var read = typeof(ModContext).Assembly.GetType("Meitou.Modding.ModSaveFile")?.GetMethod("Read", [typeof(byte[])]);
+            if (!File.Exists(path) || read is null ||
+                read.Invoke(null, [File.ReadAllBytes(path)]) is not Dictionary<string, byte[]> entries ||
+                !entries.TryGetValue("lw-deeds", out byte[]? record) ||
+                world.Systems.OfType<LwDeedsSystem>().FirstOrDefault()?.ImportRecord(record, world.GameHours) != true)
+                return;
+
+            if (entries.TryGetValue("lw-keepsakes", out byte[]? saved) &&
+                world.Systems.OfType<KeepsakeBook>().FirstOrDefault() is { } keepsakes)
+            {
+                using var stream = new MemoryStream(saved, writable: false);
+                keepsakes.Read(stream);
+            }
+            LwMod.Log("import: kept squad memories. Town heat, factions and active stories start fresh.");
+        }
+        catch (Exception e)
+        {
+            // File exceptions can include the player's save path.
+            LwMod.Log($"import: could not finish reading the old squad memories ({e.GetBaseException().GetType().Name})");
+        }
     }
 
     /// <summary>

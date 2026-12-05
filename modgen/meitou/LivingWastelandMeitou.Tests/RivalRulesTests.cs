@@ -4,6 +4,21 @@ using O = LivingWasteland.MeitouMod.RivalRules.Outcome;
 
 public class RivalRulesTests
 {
+    [Theory]
+    [InlineData("Renamed Fogmen", "18893-rebirth.mod", null, "", true)]
+    [InlineData("Thrall Masters", null, null, "", true)]
+    [InlineData("Skeleton Legion", null, "Skeleton No-Head MkII", "", true)]
+    [InlineData("Dust Bandits", null, null, "96399-rebirth.mod", true)]
+    [InlineData("Painted Tribe", "518-gamedata.base", null, "", false)]
+    public void Rival_eligibility_recognizes_mindless_factions_and_records(string faction, string? record, string? race, string character, bool excluded)
+        => Assert.Equal(excluded, RivalRules.Mindless(faction, record, race, character));
+
+    [Theory]
+    [InlineData(40f, 16f)]
+    [InlineData(100f, 40f)]
+    public void A_rivals_blood_floor_scales_with_their_race(float racialMinimum, float floor)
+        => Assert.Equal(floor, RivalRules.BloodFloor(racialMinimum));
+
     [Fact]
     public void A_recovering_rival_who_gets_up_and_is_knocked_down_again_is_not_counted()
     {

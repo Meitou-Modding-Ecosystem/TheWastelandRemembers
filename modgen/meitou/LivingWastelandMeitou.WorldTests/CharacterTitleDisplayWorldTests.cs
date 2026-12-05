@@ -13,10 +13,13 @@ public sealed class CharacterTitleDisplayWorldTests
     [Fact]
     public void Native_name_hook_only_adds_the_title_to_the_matching_actors_panel()
     {
-        var hook = typeof(UiRegistration).GetMethod("AddText");
+        // WorldReady clears the cache even with titles disabled, before any UI has been registered.
+        CharacterTitleDisplay.Clear();
+        var core = Assembly.Load("Meitou.Core");
+        var context = core.GetType("Meitou.Localisation.ShownTextContext");
+        if (context?.GetProperty("Character") is null) return;
+        var hook = typeof(UiRegistration).GetMethod("AddText", [typeof(Func<,>).MakeGenericType(context, typeof(string))]);
         if (hook is null) return;
-        var context = hook.GetParameters()[0].ParameterType.GenericTypeArguments[0];
-        if (context.GetProperty("Character") is null) return;
         var setting = typeof(LwSettings).GetProperty("TitlesInCharacterNames");
         Assert.NotNull(setting);
         var settings = LwMod.Settings;

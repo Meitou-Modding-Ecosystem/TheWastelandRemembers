@@ -29,6 +29,7 @@ public sealed class BaSaveWorldTests
         const string fighter = "unique-arena-fighter";
         var stack = new Vector3(10000, 150, 10000);
         var town = W.Rec("t-stack", FcsRecordType.Town, "Stack");
+        town.Ints["type"] = (int)Meitou.Data.Gameplay.TownType.Town;
         town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
         var data = W.Data([town], [new TownPlacement("i-stack", town.StringId, stack, null)]);
         var deeds = new LwDeedsSystem([], data);

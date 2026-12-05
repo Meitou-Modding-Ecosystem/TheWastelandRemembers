@@ -24,13 +24,13 @@ public sealed class GossipMemory
         said.RemoveAll(s => hours - s.Hours > 24);
         said.Add((text, hours));
         if (said.Count > MaxPerDay) said.RemoveAt(0);
+        if (bySpeaker.Count > 400)
+            foreach (var k in bySpeaker.Where(p => p.Value.All(s => hours - s.Hours > 24)).Select(p => p.Key).ToList()) bySpeaker.Remove(k);
         if (town is null) return;
         if (!byTown.TryGetValue(town, out var talk)) byTown[town] = talk = [];
         talk.RemoveAll(t => t.Text == text);
         talk.Add((text, hours, topic));
         if (talk.Count > TownKeeps) talk.RemoveAt(0);
-        if (bySpeaker.Count > 400)
-            foreach (var k in bySpeaker.Where(p => p.Value.All(s => hours - s.Hours > 24)).Select(p => p.Key).ToList()) bySpeaker.Remove(k);
     }
 
     /// <summary>Whether <paramref name="speaker"/> may tell another rumour: fewer than <see cref="MaxPerDay"/> in the last game day.</summary>

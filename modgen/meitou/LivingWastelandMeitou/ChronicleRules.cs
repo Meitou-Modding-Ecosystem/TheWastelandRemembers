@@ -46,13 +46,19 @@ public static class ChronicleRules
     static readonly Regex KnownAs = new(@"^Known as: (.+)$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
     /// <summary>"The Grave-Fillers: days 1 to 3", or "Squad chronicle: day 1" for a squad with no name yet.</summary>
-    public static string Heading(string panel, string history)
+    public static string Heading(string panel, string history, Func<string, object?[], string>? format = null)
     {
+        format ??= (source, arguments) => string.Format(source, arguments);
         string name = KnownAs.Match(panel ?? "") is { Success: true } m && m.Groups[1].Value.Trim() is { Length: > 0 } n
-            && !n.StartsWith("no name", StringComparison.OrdinalIgnoreCase) ? n : "Squad chronicle";
-        var days = Day.Matches(history ?? "").Select(d => int.Parse(d.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)).ToList();
-        if (days.Count == 0) return name;
-        int first = days.Min(), last = days.Max();
-        return first == last ? $"{name}: day {first}" : $"{name}: days {first} to {last}";
+            && !n.StartsWith("no name", StringComparison.OrdinalIgnoreCase) ? n : format("Squad chronicle", []);
+        int first = int.MaxValue, last = -1;
+        foreach (Match day in Day.Matches(history ?? ""))
+        {
+            if (!int.TryParse(day.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture, out int number)) continue;
+            first = Math.Min(first, number);
+            last = Math.Max(last, number);
+        }
+        if (last < 0) return name;
+        return first == last ? format("{0}: day {1}", [name, first]) : format("{0}: days {1} to {2}", [name, first, last]);
     }
 }

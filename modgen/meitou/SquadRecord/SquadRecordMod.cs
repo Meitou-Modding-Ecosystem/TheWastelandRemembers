@@ -81,8 +81,10 @@ public sealed class SquadRecordMod : IMod
             return [];
         }
         var titles = JsonSerializer.Deserialize<List<TitleJson>>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        return (titles ?? []).Select(t => new TitleRule(t.Id, t.Name, t.Scope, t.Stat, t.Faction, t.Targets, t.At, t.Legendary)).ToList();
+        return (titles ?? []).Where(t => t.RequiredRecord is null || c.Data.Find(t.RequiredRecord) is not null)
+            .Select(t => new TitleRule(t.Id, t.Name, t.Scope, t.Stat, t.Faction, t.Targets, t.At, t.Legendary)).ToList();
     }
 
-    sealed record TitleJson(string Id, string Name, string Scope, string Stat, string? Faction, List<string>? Targets, int At, bool Legendary);
+    sealed record TitleJson(string Id, string Name, string Scope, string Stat, string? Faction, List<string>? Targets, int At, bool Legendary,
+        string? RequiredRecord = null);
 }
