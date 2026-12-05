@@ -1,0 +1,129 @@
+using System.Text.Json;
+using Meitou.Modding;
+using Meitou.Simulation;
+
+namespace LivingWasteland.MeitouMod;
+
+internal sealed record JobDetails(string? Title, string? Target, int Pay, string[]? Payers,
+    string[][]? Steps = null, string[]? RewardItems = null, bool Replacement = false, int StandingLoss = 0, CargoTerms? Cargo = null,
+    string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null);
+
+internal sealed record JobItem(string Item, int Count);
+
+internal sealed record JobGiver(string Name, string Place, string? Faction, string? FactionRecord);
+
+internal sealed record JobRow(string Id, int Step, int Revision, string Title, string Giver, string Destination, string Pay,
+    string Payee, string? Replacement, string? Faction, int StandingLoss, bool Debt = false, string? Objective = null);
+
+internal sealed record DismissJob(LwState State, string Id, int Step, int Revision) : SimCommand;
+
+internal static class JobsPage
+{
+    internal static IReadOnlyDictionary<string, JobDetails> Details = new Dictionary<string, JobDetails>();
+    internal static ModContext? Context;
+    internal static string[] CargoJobs = [];
+
+    internal static void Accepted(World world, LwState state, string id, CharacterId npc)
+    {
+        var table = world.Characters;
+        if (!table.TryResolveNext(npc, out int slot) || table.Cold(slot) is not { IsPlayer: false } giver) return;
+        string? faction = null, factionRecord = null;
+        if (state.Data is { } data && giver.Faction >= 0 && giver.Faction < data.Factions.Count)
+        {
+            faction = data.Factions[giver.Faction].Name;
+            if (giver.Faction != world.Player.Faction) factionRecord = data.Factions[giver.Faction].Id;
+        }
+        string place = LwDeeds.For(world)?.TownAt(table.Next[slot].Position).Town ?? "the wilds";
+        state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord)));
+    }
+
+    internal static JobGiver? Giver(LwCore core, string id)
+    {
+        if (core.JobOffer(id) is not { } json) return null;
+        try { return JsonSerializer.Deserialize<JobGiver>(json); }
+        catch (JsonException) { return null; }
+    }
+
+    internal static JobRow Row(World world, LwCore core, string id, int step)
+    {
+        var detail = Details.GetValueOrDefault(id);
+        var giver = Giver(core, id);
+        string payee = Describe(detail?.Payers, giver?.Faction ?? UiLanguage.Text("the original giver"));
+        string destination = UiLanguage.Text("Unknown");
+        string? objective = null;
+        if (detail?.Target is { } target)
+        {
+            var position = AtlasSystem.For(world)?.Locations.Position("camp:" + target, target);
+            destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {position.Line(world.GameHours)}";
+        }
+        else if (detail is not null)
+        {
+            var steps = detail.Steps ?? [];
+            destination = step <= steps.Length ? Describe(steps[step - 1], UiLanguage.Text("See the giver for the destination"))
+                : UiLanguage.Format("Report to {0}", payee);
+            if (step > steps.Length) objective = ReportObjective(detail.ReportState);
+            if (detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
+            {
+                string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
+                objective = objective is null ? UiLanguage.Format("Bring {0}", supplies)
+                    : UiLanguage.Format("{0}. Bring {1}", objective, supplies);
+            }
+        }
+        string pay = detail is null ? UiLanguage.Text("Unknown")
+            : detail.Pay > 0 ? UiLanguage.Format("{0:N0} cats (base)", detail.Pay) : UiLanguage.Text("No cash payment");
+        if (detail?.RewardItems is { Length: > 0 } items) pay = string.Join(", ", detail.Pay > 0 ? [pay, ..items] : items);
+        string source = giver is null ? UiLanguage.Text("Original giver unknown") : UiLanguage.Format("{0}, {1}", giver.Name, giver.Place);
+        string? replacement = step == 1 && detail?.Replacement == true
+            ? UiLanguage.Text("Lost the item? Ask an eligible giver for another.") : null;
+        if (detail?.Cargo is { } cargo)
+        {
+            if (step == EntrustedCargo.Owed)
+                return new(id, step, core.JobRevision(id), detail.Title ?? LwCore.Pretty(id), cargo.IssuerName, cargo.IssuerName,
+                    UiLanguage.Format("{0:N0} cats owed", cargo.Reimbursement), cargo.IssuerName,
+                    UiLanguage.Text("Return the cargo or repay the issuer."), cargo.IssuerName, 0, Debt: true);
+            replacement = UiLanguage.Format("Return the cargo or repay {0:N0} cats if you cannot deliver.", cargo.Reimbursement);
+        }
+        return new(id, step, core.JobRevision(id), detail?.Title ?? LwCore.Pretty(id), source, destination, pay, payee,
+            replacement, giver?.Faction, detail?.Cargo?.StandingLoss ?? (giver?.FactionRecord is null ? 0 : detail?.StandingLoss ?? 0),
+            Objective: objective);
+    }
+
+    static string Describe(string[]? names, string fallback) => names is { Length: > 0 } ? string.Join(", ", names) : fallback;
+
+    static string? ReportObjective(string? state)
+    {
+        const string killed = " killed by player", imprisoned = " imprisoned by player";
+        if (state?.EndsWith(killed, StringComparison.Ordinal) == true)
+            return UiLanguage.Format("Kill {0}", state[..^killed.Length]);
+        if (state?.EndsWith(imprisoned, StringComparison.Ordinal) == true)
+            return UiLanguage.Format("Take {0} prisoner", state[..^imprisoned.Length]);
+        return null;
+    }
+
+    internal static void RequestDismiss(LwState state, JobRow row)
+    {
+        if (Context is { } c) c.Enqueue(new DismissJob(state, row.Id, row.Step, row.Revision) { Tick = c.Tick });
+    }
+
+    internal static bool Dismiss(World world, LwState state, DismissJob job)
+    {
+        if (!ReferenceEquals(job.State, state)) return false;
+        if (Details.GetValueOrDefault(job.Id)?.Cargo is { } cargo)
+            return EntrustedCargo.Abandon(world, state, job.Id, job.Step, job.Revision, cargo);
+        var giver = Giver(state.Core, job.Id);
+        if (!state.Core.Dismiss(job.Id, job.Step, job.Revision, LwMod.JobVariable)) return false;
+        int penalty = Details.GetValueOrDefault(job.Id)?.StandingLoss ?? 0;
+        if (penalty > 0 && giver?.FactionRecord is { } faction && state.Data is { } data)
+        {
+            for (int i = 0; i < data.Factions.Count; i++)
+            {
+                if (i == world.Player.Faction || data.Factions[i].Id != faction || world.Player.Faction < 0 || world.Player.Faction >= data.Factions.Count) continue;
+                data.Relations.Add(i, world.Player.Faction, -penalty);
+                break;
+            }
+        }
+        world.Post(UiLanguage.Format("You give up the job: {0}.", Details.GetValueOrDefault(job.Id)?.Title ?? LwCore.Pretty(job.Id)));
+        state.PublishSummary(world);
+        return true;
+    }
+}

@@ -10,6 +10,29 @@ using Xunit;
 public sealed class NativeDefeatWorldTests
 {
     [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void A_native_victory_uses_the_switch_for_the_side_that_won(bool squadTalk, bool enemyTalk)
+    {
+        var settings = LwMod.Settings;
+        var previous = (settings.VictoryLines, settings.EnemyVictoryLines);
+        try
+        {
+            (settings.VictoryLines, settings.EnemyVictoryLines) = (squadTalk, enemyTalk);
+            using var world = W.World();
+            var player = W.Spawn(world, "Squad member", W.Player, Vector3.Zero);
+            var enemy = W.Spawn(world, "Rival squad", W.Bandits, Vector3.Zero);
+            var other = W.Spawn(world, "Other fighter", W.Bandits, Vector3.Zero);
+            world.RunTicks(2);
+            Assert.Equal(squadTalk, LwMod.VictoryTalkAllowed(world, player, enemy));
+            Assert.Equal(enemyTalk, LwMod.VictoryTalkAllowed(world, enemy, player));
+            Assert.True(LwMod.VictoryTalkAllowed(world, enemy, other));
+        }
+        finally { (settings.VictoryLines, settings.EnemyVictoryLines) = previous; }
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(true, true)]

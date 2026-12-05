@@ -5,6 +5,8 @@ namespace LivingWasteland.MeitouMod;
 public sealed class LwCore
 {
     readonly Dictionary<string, int> values = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> offerKeys = new(StringComparer.Ordinal);
+    const string OfferPrefix = "@job giver ";
     readonly Dictionary<string, int> initial;
     readonly object gate = new();
 
@@ -33,6 +35,11 @@ public sealed class LwCore
             int before = GetUnlocked(name);
             int after = next(before);
             values[name] = after;
+            if (IsOpen(name, before) != IsOpen(name, after))
+            {
+                if (offerKeys.Remove(name, out var offer)) values.Remove(offer);
+                if (IsOpen(name, after)) values[RevisionKey(name)] = GetUnlocked(RevisionKey(name)) + 1;
+            }
             return (before, after);
         }
     }
@@ -68,21 +75,56 @@ public sealed class LwCore
             return values.Where(p => IsOpen(p.Key, p.Value)).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => (p.Key, p.Value)).ToList();
     }
 
+    static string RevisionKey(string name) => "@job revision " + name;
+
+    internal int JobRevision(string name) => Get(RevisionKey(name));
+
+    // The string lives in the existing variable stream, which old clients can copy through a save.
+    internal void RememberJobOffer(string name, string detail)
+    {
+        lock (gate)
+        {
+            if (!IsOpen(name, GetUnlocked(name)) || offerKeys.ContainsKey(name)) return;
+            string key = OfferPrefix + name + "\n" + detail;
+            offerKeys[name] = key;
+            values[key] = 1;
+        }
+    }
+
+    internal string? JobOffer(string name)
+    {
+        lock (gate) return offerKeys.TryGetValue(name, out string? key) ? key[(OfferPrefix.Length + name.Length + 1)..] : null;
+    }
+
+    internal bool Dismiss(string name, int step, int revision, string jobVariable, int closed = 0)
+    {
+        lock (gate)
+        {
+            if (!IsOpen(name, step) || GetUnlocked(name) != step || GetUnlocked(RevisionKey(name)) != revision) return false;
+            Set(name, closed);
+            if (GetUnlocked(jobVariable) > 0) Add(jobVariable, -1);
+            return true;
+        }
+    }
+
     /// <summary>
     /// Gives up the open job at a 1-based position in <see cref="OpenJobs"/> (or the one whose pretty name contains the text): its variable back to 0
     /// (so it can be offered again) and the open-job counter one lower. Returns the job's pretty name, or null when nothing matched.
     /// </summary>
     public string? GiveUp(string which, string jobVariable)
     {
+        if (FindOpenJob(which) is not { } p) return null;
+        return Dismiss(p.Name, p.Step, JobRevision(p.Name), jobVariable) ? Pretty(p.Name) : null;
+    }
+
+    internal (string Name, int Step)? FindOpenJob(string which)
+    {
         var open = OpenJobs();
         (string Name, int Step)? pick = null;
         if (int.TryParse(which.Trim(), out int n) && n >= 1 && n <= open.Count) pick = open[n - 1];
         else if (which.Trim().Length > 0)
             pick = open.Cast<(string Name, int Step)?>().FirstOrDefault(o => Pretty(o!.Value.Name).Contains(which.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (pick is not { } p) return null;
-        Set(p.Name, 0);
-        if (Get(jobVariable) > 0) Add(jobVariable, -1);
-        return Pretty(p.Name);
+        return pick;
     }
 
     public string Summary(int cap) => FormatSummary(OpenJobs(), cap);
@@ -119,8 +161,12 @@ public sealed class LwCore
         lock (gate)
         {
             values.Clear();
+            offerKeys.Clear();
             int n = r.ReadInt32();
             for (int i = 0; i < n; i++) values[r.ReadString()] = r.ReadInt32();
+            foreach (var key in values.Keys)
+                if (key.StartsWith(OfferPrefix, StringComparison.Ordinal) && key.IndexOf('\n') is int end && end > OfferPrefix.Length)
+                    offerKeys[key[OfferPrefix.Length..end]] = key;
         }
     }
 

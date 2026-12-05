@@ -1,5 +1,6 @@
 using System.Numerics;
 using Meitou.Simulation;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
@@ -141,6 +142,7 @@ public sealed partial class RivalsSystem
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
+        KeepRecoveryBlood(world);
         if (!ReferenceEquals(world, seen) || !LwMod.Settings.RecruitRivals || !LwMod.Settings.Rivals || !RivalOffers.Available || Population is null) return;
         foreach (var command in commands)
         {
@@ -169,29 +171,57 @@ public sealed partial class RivalsSystem
             }
             var former = Platoon(world, table.Cold(slot)!);
             if (!RivalOffers.Join(Population, world, r.Id, table.Cold(actor)!.SquadId)) continue;
-            if (former is not null && Pursuit.ReadTag(former) == TagOf(r)) Pursuit.Mark(former, "");
-            r.OfferUntil = 0;
-            r.Phase = Phase.Recruited;
-            if (LwDeeds.For(world) is { } deeds)
-            {
-                deeds.Record.Hours = world.GameHours;
-                deeds.Record.Place = deeds.TownAt(table.Next[slot].Position).Town ?? "the wilds";
-                deeds.Record.Note($"{r.Name} left their old crew and joined your squad.");
-            }
+            RecordRecruitment(world, r, slot, former);
             Words(world);
             world.Post($"{r.Name} has joined your squad.");
-            LwMod.Log($"rival offers: {r.Name} joined the squad");
-            LogTally.Add("rivals recruited");
             PublishOffers(world);
             return;
         }
     }
 
+    int? RecruitedPrisoner(World world, Rival rival)
+    {
+        var table = world.Characters;
+        bool Joined(int slot) => table.Next[slot].Alive && table.Cold(slot) is
+            { IsPlayer: true, IsImprisoned: false, Animal: null, Medical.Dead: false } actor &&
+            actor.Faction == world.Player.Faction && !OtherModsPeople.Runs(world, actor);
+
+        if (rival.ActorId != 0 && LastingActors.Available)
+            return table.TryResolveNext(LastingActors.Find(world, rival.ActorId), out int current) && Joined(current) ? current : null;
+        if (table.TryResolveNext(rival.Id, out int known)) return Joined(known) ? known : null;
+        if (rival.RecruitPortrait.Length == 0) return null;
+
+        // Saved before lasting identity was available. A display name on its own cannot establish a match.
+        int found = -1;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (!table.Next[slot].Alive || table.Cold(slot) is not { } actor ||
+                actor.Name != rival.Name || PortraitKey(actor) != rival.RecruitPortrait) continue;
+            if (found >= 0) return null;
+            found = slot;
+        }
+        return found >= 0 && Joined(found) ? found : null;
+    }
+
+    void RecordRecruitment(World world, Rival rival, int slot, Platoon? former)
+    {
+        if (former is not null && Pursuit.ReadTag(former) == TagOf(rival)) Pursuit.Mark(former, "");
+        rival.Id = world.Characters.IdOf(slot);
+        rival.PlatoonId = -1;
+        rival.OfferUntil = 0;
+        rival.Phase = Phase.Recruited;
+        if (LwDeeds.For(world) is { } deeds)
+            deeds.Record.Note($"{rival.Name} left their old crew and joined your squad.", world.GameHours,
+                deeds.TownAt(world.Characters.Next[slot].Position).Town ?? "the wilds");
+        LwMod.Log($"rival offers: {rival.Name} joined the squad");
+        LogTally.Add("rivals recruited");
+    }
+
     bool HasRecruitmentState => fatalRivals.Count > 0 || rivals.Any(r => r.RecruitPortrait.Length > 0 || r.Defeats > 0);
 
-    void WriteOffers(BinaryWriter w)
+    void WriteOffers(BinaryWriter w, bool force)
     {
-        if (!HasRecruitmentState) return;
+        if (!force && !HasRecruitmentState) return;
         w.Write(OffersTag);
         w.Write(fatalRivals.Count);
         foreach (string identity in fatalRivals) w.Write(identity);

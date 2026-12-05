@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Reflection.Emit;
+using Meitou.Simulation;
 using System.Runtime.Loader;
 using LivingWasteland.MeitouMod;
 using Xunit;
@@ -31,6 +33,35 @@ public sealed class MoonscriptWorldTests
             Functions = functions;
             return true;
         }
+    }
+
+    public class LateHost : PZA.Moonscript.IPackExtensionHost
+    {
+        public static IReadOnlyList<PZA.Moonscript.HostFunction> Functions = [];
+        public bool RegisterPackCapability(string owner, string capability, IReadOnlyList<PZA.Moonscript.HostFunction> functions)
+        {
+            Assert.Equal("livingwasteland", owner);
+            Assert.Equal("twr.read", capability);
+            Functions = functions;
+            return true;
+        }
+    }
+
+    [Fact]
+    public void A_host_loaded_after_twr_is_available_on_the_first_world()
+    {
+        MoonscriptLink.Register(RecordHotkeyWorldTests.Context());
+        Assert.Empty(LateHost.Functions);
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("MeitouMoonscript") { Version = new Version(0, 12) },
+            AssemblyBuilderAccess.RunAndCollect);
+        var module = assembly.DefineDynamicModule("Mod");
+        var host = module.DefineType("PZA.Moonscript.HostMod", TypeAttributes.Public, typeof(LateHost)).CreateType();
+        using var world = W.World(new LwSystem(null, null, null));
+
+        world.RunTicks(2);
+
+        Assert.Contains(LateHost.Functions, function => function.Table == "twr" && function.Name == "rivals");
+        GC.KeepAlive(host);
     }
 
     static MethodInfo Hook()

@@ -45,7 +45,8 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
     {
         if (failed || !LwMod.Settings.HarassmentRaids || data is null) return;
         var table = world.Characters;
-        if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { IsPlayer: true }
+        if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { IsPlayer: true } attacker ||
+            OtherModsPeople.Runs(world, attacker)
             || !table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { } victim) return;
         if (ArenaLink.Sport(hit.Attacker, hit.Victim)) return;          // arena sport (Proving Grounds) breaks no party
         if (partySquads.TryGetValue(victim.SquadId, out int broken) && last[broken] is { Out: true } rb)

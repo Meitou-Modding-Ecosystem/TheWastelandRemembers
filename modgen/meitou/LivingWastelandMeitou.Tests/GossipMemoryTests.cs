@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Reflection;
 using LivingWasteland.MeitouMod;
 using Xunit;
 
@@ -27,6 +29,22 @@ public class GossipMemoryTests
         Assert.Equal(rumour, g.LastBy("v", 18));
         Assert.Equal(rumour, g.FromTown("Squin", 18, 1));
         Assert.True(g.MayTell("v", 34.1));
+    }
+
+    [Fact]
+    public void Road_rumours_prune_expired_speakers_and_keep_live_quotas()
+    {
+        var g = new GossipMemory();
+        for (int i = 0; i < 400; i++)
+            g.Told($"speaker {i}", null, "Old news.", 0);
+        g.Told("traveller", null, "The pass is open.", 24);
+        g.Told("traveller", null, "The road's bad.", 25);
+
+        var speakers = (IDictionary)typeof(GossipMemory)
+            .GetField("bySpeaker", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(g)!;
+        Assert.Equal(1, speakers.Count);
+        Assert.False(g.MayTell("traveller", 25));
+        Assert.Equal("The road's bad.", g.LastBy("traveller", 25));
     }
 
     [Fact]

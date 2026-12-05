@@ -17,6 +17,15 @@ public static class RivalRules
     /// <summary>Rent & Ruin's collectors' faction record, which a rename (by any mod) doesn't change.</summary>
     public const string DebtCollectors = "101-RentAndRuin.mod";
 
+    /// <summary>A grudge needs someone who can come back for it. These identifiers also cover renamed vanilla factions and thralls.</summary>
+    public static bool Mindless(string faction, string? factionRecord, string? race, string characterRecord) =>
+        faction is "Fogmen" or "Fishmen" or "Thrall Masters" ||
+        factionRecord is "18893-rebirth.mod" or "96359-rebirth.mod" or "97613-rebirth.mod" ||
+        race is "Deadhive Worker" or "Deadhive Soldier" or "Deadhive Prince" or "Fishman" or "Alpha Fishman" or "Skeleton No-Head MkII" ||
+        characterRecord is "95998-rebirth.mod" or "96399-rebirth.mod" or "96411-rebirth.mod";
+
+    public static float BloodFloor(float racialMinimum) => Math.Max(0, racialMinimum) * 0.4f;
+
     public const double SameFight = 12;
 
     public enum Outcome { None, GotAway, BeatSquad }

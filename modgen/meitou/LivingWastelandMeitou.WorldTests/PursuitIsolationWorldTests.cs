@@ -19,6 +19,29 @@ public class PursuitIsolationWorldTests
         if (ReferenceEquals(__0, trackedWorld)) Walks.Add((__1, __2));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_unloaded_pursuer_stays_on_walkable_ground(bool canGoAround)
+    {
+        var walk = new OpenGroundWalkability((x, z) =>
+            x >= 200 && x <= 300 && (!canGoAround || MathF.Abs(z) < 30) ? -1000 : 150);
+        using var world = new World(new WorldSettings { Seed = 3 }, walk, []);
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = "crew",
+            Faction = W.Bandits, Position = Vector2.Zero, State = PlatoonState.Unloaded };
+
+        Pursuit.Steer(world, party, [(1000, 0)]);
+        Pursuit.Steer(world, party, [(1000, 0)]);
+
+        Assert.True(walk.IsWalkable(party.Position.X, party.Position.Y));
+        if (canGoAround)
+        {
+            Assert.True(party.Position.X > 0);
+            Assert.NotEqual(0, party.Position.Y);
+        }
+        else Assert.Equal(Vector2.Zero, party.Position);
+    }
+
     [Fact]
     public void A_loaded_crew_without_a_challenge_line_still_walks_to_the_squad()
     {

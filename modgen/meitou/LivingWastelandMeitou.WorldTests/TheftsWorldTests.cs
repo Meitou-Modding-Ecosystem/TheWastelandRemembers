@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Reflection;
 using LivingWasteland.MeitouMod;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
 using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -20,13 +21,14 @@ public class TheftsWorldTests
 {
     static readonly Vector3 Squin = new(10000, 150, 10000);
 
-    static (SimWorld World, TheftsSystem Thefts, CharacterId Leaf) Town(Vector3? takerAt = null)
+    static (SimWorld World, TheftsSystem Thefts, CharacterId Leaf) Town(Vector3? takerAt = null, TownType townType = TownType.Town)
     {
         var sword = W.Rec("sword-t", FcsRecordType.Item, "Katana");
         sword.Ints["value"] = 3000;
         var bread = W.Rec("bread-t", FcsRecordType.Item, "Bread");
         bread.Ints["value"] = 20;
         var town = W.Rec("town-squin", FcsRecordType.Town, "Squin");
+        town.Ints["type"] = (int)townType;
         town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
         var reavers = W.Rec("61-t", FcsRecordType.Faction, "Reavers");
         var data = W.Data([reavers, sword, bread, town], [new TownPlacement("i-squin", "town-squin", Squin, null)]);
@@ -38,6 +40,30 @@ public class TheftsWorldTests
     }
 
     static double Heat(SimWorld world) => LwDeeds.For(world)!.Heat.Here("Squin");
+
+    [Fact]
+    public void A_ruin_has_no_theft_or_scavenging_heat_and_drops_saved_thefts()
+    {
+        var (world, thefts, leaf) = Town(townType: TownType.Ruins);
+        using var running = world;
+        LwMod.Settings.TheftHeat = true;
+        Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "i-squin", "sword-t", 1, false));
+        Assert.Empty(thefts.Waiting);
+
+        Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "sword-t", 1, true));
+        var body = W.Spawn(world, "Downed stranger", W.Bandits, Squin);
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(world.Characters.Cold(body.Slot)!.Medical, true);
+        Thefts.Taken(world, new FakeTake(leaf, W.Bandits, body, "", "sword-t", 1, false));
+        thefts.Pending("Squin", "Dust Bandits", "Katana", 1, 3000, world.GameHours);
+        thefts.Settle(world, world.GameHours + TheftRules.MissedAfter);
+        Assert.Empty(thefts.Waiting);
+        Assert.Equal(0, Heat(world));
+
+        LwDeeds.For(world)!.Heat.AddCrime("Squin", "Dust Bandits", 28);
+        world.GameHours += 1;
+        world.RunTicks(31);
+        Assert.Equal(0, Heat(world));
+    }
 
     [Fact]
     public void An_unseen_theft_is_missed_half_a_day_later_and_a_seen_one_heats_at_once()

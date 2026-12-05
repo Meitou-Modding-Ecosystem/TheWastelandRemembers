@@ -27,7 +27,7 @@ public sealed class SteamRollbackWorldTests
     public void The_rollback_cache_contains_the_expected_Steam_helper()
     {
         if (Previous.Value is not { } old) return;
-        var expected = Environment.GetEnvironmentVariable("TWR_PREVIOUS_STEAM_BUILD") ?? "20261125bo";
+        var expected = Environment.GetEnvironmentVariable("TWR_PREVIOUS_STEAM_BUILD") ?? "20261201cd2";
         var version = old.GetType(typeof(LwMod).FullName!, throwOnError: true)!
             .GetField(nameof(LwMod.HelperBuild), BindingFlags.Public | BindingFlags.Static)?.GetRawConstantValue();
         Assert.Equal(expected, version);
@@ -82,25 +82,37 @@ public sealed class SteamRollbackWorldTests
     }
 
     [Fact]
-    public void A_new_reprisal_flag_is_kept_by_this_build_and_ignored_by_the_Steam_reader()
+    public void The_Steam_reader_preserves_the_reprisal_flag()
     {
         const string name = nameof(OutlawCampsSystem);
         var extended = SteamSaveSamples.For(name, taggedReprisal: true);
         var branch = Create(Current, name);
         Read(branch, extended);
-        Assert.Equal(extended, Write(branch));                          // the branch keeps the new fact
+        Assert.Equal(extended, Write(branch));                          // the branch keeps the reprisal flag
 
-        if (Previous.Value is not { } old) return;
-        var baseline = Create(old, name);
-        var original = SteamSaveSamples.For(name);
-        Read(baseline, original);
-        var rollback = Create(old, name);
-        Read(rollback, Write(branch));
-        Assert.Equal(Write(baseline), Write(rollback));                 // old fields and pursuit survive the extra trailer
+        AssertPreviousPreserves(name, extended);
     }
 
     [Fact]
-    public void Kindness_trailer_preserves_the_existing_squad_and_town_records_when_rolled_back()
+    public void Sparring_wins_survive_saving_with_the_previous_Steam_DLL()
+    {
+        var current = new LwDeedsSystem([], null);
+        current.Deeds.Record.WonSpar("Leaf");
+        current.Deeds.Record.WonSpar("Leaf");
+        var saved = Write(current);
+        if (Previous.Value is { } old)
+        {
+            var previous = Create(old, nameof(LwDeedsSystem));
+            Read(previous, saved);
+            saved = Write(previous);
+        }
+        var restored = new LwDeedsSystem([], null);
+        Read(restored, saved);
+        Assert.Equal(2, restored.Deeds.Record.Member("Leaf").SparWins);
+    }
+
+    [Fact]
+    public void Rollback_preserves_kindness_and_existing_squad_and_town_records()
     {
         var current = new LwDeedsSystem([], null);
         var seed = SteamSaveSamples.For(nameof(LwDeedsSystem));
@@ -113,16 +125,11 @@ public sealed class SteamRollbackWorldTests
         Assert.Equal(23UL, Assert.Single(restored.Deeds.Kindness.People).Actor);
         Assert.Equal(27d, restored.Deeds.Heat.Here("Squin"));
 
-        if (Previous.Value is not { } old) return;
-        var expected = Create(old, nameof(LwDeedsSystem));
-        Read(expected, seed);
-        var rolledBack = Create(old, nameof(LwDeedsSystem));
-        Read(rolledBack, saved);
-        Assert.Equal(Write(expected), Write(rolledBack));
+        AssertPreviousPreserves(nameof(LwDeedsSystem), saved);
     }
 
     [Fact]
-    public void A_fight_trailer_keeps_the_old_squad_record_when_rolled_back()
+    public void Rollback_preserves_active_fights_and_existing_squad_records()
     {
         var seed = SteamSaveSamples.For(nameof(LwDeedsSystem));
         var branch = new LwDeedsSystem([], null);
@@ -135,19 +142,11 @@ public sealed class SteamRollbackWorldTests
         Assert.True(current.Deeds.Record.InFight);
         Assert.Equal(saved, Write(current));
 
-        if (Previous.Value is not { } old) return;
-        var rollback = Create(old, nameof(LwDeedsSystem));
-        Read(rollback, saved);
-        var expected = Create(old, nameof(LwDeedsSystem));
-        Read(expected, seed);
-        var deed = expected.GetType().GetProperty("Deeds", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(expected)!;
-        var record = deed.GetType().GetProperty("Record")!.GetValue(deed)!;
-        record.GetType().GetMethod("Knockout")!.Invoke(record, ["Leaf"]);
-        Assert.Equal(Write(expected), Write(rollback));
+        AssertPreviousPreserves(nameof(LwDeedsSystem), saved);
     }
 
     [Fact]
-    public void A_witness_trailer_is_ignored_by_the_Steam_quest_reader()
+    public void The_Steam_quest_reader_preserves_witness_memory()
     {
         const string name = nameof(LwSystem);
         var seed = SteamSaveSamples.For(name);
@@ -163,16 +162,11 @@ public sealed class SteamRollbackWorldTests
         var current = Create(Current, name);
         Read(current, appended.ToArray());
         Assert.Equal(appended.ToArray(), Write(current));
-        if (Previous.Value is not { } old) return;
-        var rollback = Create(old, name);
-        Read(rollback, Write(current));
-        var expected = Create(old, name);
-        Read(expected, seed);
-        Assert.Equal(Write(expected), Write(rollback));
+        AssertPreviousPreserves(name, appended.ToArray());
     }
 
     [Fact]
-    public void The_animal_memorial_trailer_can_follow_witness_memory_without_changing_old_quests()
+    public void Rollback_preserves_animal_memorials_and_witness_memory_in_the_same_save()
     {
         const string name = nameof(LwSystem);
         var seed = SteamSaveSamples.For(name);
@@ -191,16 +185,11 @@ public sealed class SteamRollbackWorldTests
         var current = Create(Current, name);
         Read(current, appended.ToArray());
         Assert.Equal(appended.ToArray(), Write(current));
-        if (Previous.Value is not { } old) return;
-        var rollback = Create(old, name);
-        Read(rollback, Write(current));
-        var expected = Create(old, name);
-        Read(expected, seed);
-        Assert.Equal(Write(expected), Write(rollback));
+        AssertPreviousPreserves(name, appended.ToArray());
     }
 
     [Fact]
-    public void The_raid_record_trailer_keeps_the_old_outpost_records_when_rolled_back()
+    public void Rollback_preserves_raid_history_and_existing_outpost_records()
     {
         const string name = nameof(OutpostMemories);
         byte[] seed = SteamSaveSamples.For(name);
@@ -218,16 +207,11 @@ public sealed class SteamRollbackWorldTests
         Read(current, appended.ToArray());
         Assert.Equal(appended.ToArray(), Write(current));
 
-        if (Previous.Value is not { } old || old.GetType(current.GetType().FullName!) is null) return;
-        var expected = Create(old, name);
-        Read(expected, seed);
-        var rollback = Create(old, name);
-        Read(rollback, Write(current));
-        Assert.Equal(Write(expected), Write(rollback));
+        AssertPreviousPreserves(name, appended.ToArray());
     }
 
     [Fact]
-    public void Atlas_locations_follow_the_old_atlas_book_and_bo_can_still_read_it()
+    public void Rollback_preserves_last_known_locations_and_existing_atlas_entries()
     {
         const string name = nameof(AtlasSystem);
         byte[] seed = SteamSaveSamples.For(name);
@@ -241,12 +225,39 @@ public sealed class SteamRollbackWorldTests
         Read(restored, appended);
         Assert.Equal("Last reported near Squin, two days ago.", restored.Locations.Position("camp:Fixture", "Fixture")!.Line(74));
 
+        AssertPreviousPreserves(name, appended);
+    }
+
+    // The baseline Steam build already understands these trailers. Require every fixture byte to survive.
+    static void AssertPreviousPreserves(string name, byte[] save)
+    {
         if (Previous.Value is not { } old) return;
-        var expected = Create(old, name);
-        Read(expected, seed);
         var rollback = Create(old, name);
-        Read(rollback, appended);
-        Assert.Equal(Write(expected), Write(rollback));
+        Read(rollback, save);
+        Assert.Equal(save, Write(rollback));
+    }
+
+    [Theory]
+    [InlineData("Missing", 7)]
+    [InlineData("SquadReleased", 8)]
+    [InlineData("Released", 9)]
+    [InlineData("Escaped", 10)]
+    [InlineData("Bailed", 11)]
+    [InlineData("Bought", 12)]
+    public void The_Steam_reader_accepts_new_custody_outcomes(string name, byte value)
+    {
+        var outcome = typeof(PrisonerCases).GetNestedType("End", BindingFlags.NonPublic)!;
+        Assert.Equal(value, Convert.ToByte(Enum.Parse(outcome, name)));
+        var sample = SteamSaveSamples.For(nameof(PrisonerCases), prisonerOutcome: value);
+        var current = new PrisonerCases(null, []);
+        Read(current, sample);
+        byte[] save = Write(current);
+        Assert.Equal(sample, save);
+
+        if (Previous.Value is not { } previous) return;
+        var rollback = Create(previous, nameof(PrisonerCases));
+        Read(rollback, save);
+        Assert.Equal(save, Write(rollback));
     }
 
     static IModSaveData Create(Assembly assembly, string name)

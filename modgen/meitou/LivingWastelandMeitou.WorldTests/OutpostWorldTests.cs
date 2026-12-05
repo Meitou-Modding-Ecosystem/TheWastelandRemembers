@@ -75,7 +75,7 @@ public sealed class OutpostWorldTests : IDisposable
         world.RunTicks(250);
         Build(world, town, 7, "gen");
         world.RunTicks(250);
-        Assert.Single(Notes(world), line => line == "Rivergate has power of its own: the first wind generator is running.");
+        Assert.Single(Notes(world), line => line == "Rivergate has its first wind generator, built and ready to make power.");
     }
 
     [Fact]
@@ -101,6 +101,32 @@ public sealed class OutpostWorldTests : IDisposable
         Build(world, town, 7, "harpoon");
         world.RunTicks(250);
         Assert.Single(Notes(world), line => line == "Rivergate has its first defences: a harpoon turret stands ready.");
+    }
+
+    [Fact]
+    public void Only_the_outpost_that_hosted_a_paying_guest_shows_the_milestone_in_the_atlas()
+    {
+        if (!OutpostMemories.Available) return;
+        LwMod.Settings.RememberOutposts = true;
+        var data = Data();
+        var outposts = new OutpostMemories(data, null, ModId);
+        var world = W.World(new LwDeedsSystem([], data), outposts, new AtlasSystem(new AtlasTable(), null, data));
+        var town = world.Buildings.AddTown(At, W.Player, Camp);
+        var other = world.Buildings.AddTown(At + new Vector3(5000, 0, 0), W.Player, "Other Gate");
+        FinishShack(world, town);
+        Build(world, other, 3, "shack");
+        world.RunTicks(250);
+        string page = "o:" + outposts.AtlasRows().Single(row => row.Name == Camp).Key;
+        string otherPage = "o:" + outposts.AtlasRows().Single(row => row.Name == "Other Gate").Key;
+        const string milestone = "Hosted its first paying guest.";
+        Assert.DoesNotContain(milestone, RecordHost.AtlasPages[page]);
+
+        // The receipt already written by guest beds in earlier saves.
+        LwDeeds.For(world)!.Record.NewEvent(FormattableString.Invariant($"@first guest bed {town.Number}"));
+        world.RunTicks(500);
+
+        Assert.Contains(milestone, RecordHost.AtlasPages[page]);
+        Assert.DoesNotContain(milestone, RecordHost.AtlasPages[otherPage]);
     }
 
     static BuildSite Build(SimWorld world, PlayerTown town, int id, string record, bool complete = true, string? parent = null, int? owner = null)
@@ -1049,6 +1075,7 @@ public sealed class OutpostWorldTests : IDisposable
     [InlineData(false, false, "lawful")]
     [InlineData(false, false, "wrong template")]
     [InlineData(false, false, "reused same template")]
+    [InlineData(false, false, "missing captive")]
     public void A_dust_bandit_recovery_requires_the_shared_slot_and_the_exact_unlocked_cell(bool ruler, bool legacy, string outcome)
     {
         if (!Couriers.Available || !PrisonerHandover.Available) return;
@@ -1086,14 +1113,17 @@ public sealed class OutpostWorldTests : IDisposable
             CampCode[] camps = [new(0, captive.Name, captive.StringId, gang.StringId, [], rescue.StringId,
                 new SuccessorCode(second.Name, second.StringId, gang.StringId))];
 
-            (PlayerTown Town, CharacterId Leaf, CharacterId Actor, Fixture Cage) Scene(SimWorld sim)
+            (PlayerTown Town, CharacterId Leaf, CharacterId Actor, Fixture Cage) Scene(SimWorld sim, bool missing = false)
             {
                 var post = sim.Buildings.AddTown(At, W.Player, Camp);
                 FinishShack(sim, post);
                 var leaf = W.Spawn(sim, "Leaf", W.Player, At);
-                var actor = W.Spawn(sim, captive.Name, W.Bandits, At);
-                sim.Uniques.Bind(record, actor);
-                sim.Uniques.Captured(record, true);
+                var actor = missing ? CharacterId.None : W.Spawn(sim, captive.Name, W.Bandits, At);
+                if (!missing)
+                {
+                    sim.Uniques.Bind(record, actor);
+                    sim.Uniques.Captured(record, true);
+                }
                 var jail = PrisonerDealsWorldTests.Hold(sim, actor, "cell", post.Number, At);
                 if (outcome == "lawful")
                 {
@@ -1180,7 +1210,9 @@ public sealed class OutpostWorldTests : IDisposable
             using var next = W.World(nextCore, new LwDeedsSystem([], data), nextOutposts, nextCases, nextRecovery);
             next.GameHours = first.GameHours;
             _ = next.Buildings.AddTown(At * 2, W.Player, Camp);
-            var target = Scene(next);
+            var target = Scene(next, missing: outcome == "missing captive");
+            if (outcome == "missing captive")
+                next.Characters.Place(target.Leaf.Slot, At + Vector3.UnitX * 1000, 0);
             var falseParty = new Platoon { Id = next.Platoons.NextId(), Key = 99, Origin = sent.Origin, TemplateId = sent.TemplateId,
                 Faction = sent.Faction, Position = Couriers.Flat(At) };
             next.Platoons.Add(falseParty);
@@ -1201,6 +1233,20 @@ public sealed class OutpostWorldTests : IDisposable
                 return;
             }
             next.RunTicks(300);
+            if (outcome == "missing captive")
+            {
+                Assert.False(Pursuit.IsUntagged(party));
+                Assert.Empty(Notes(next));
+                next.Characters.Place(target.Leaf.Slot, At, 0);
+                next.RunTicks(300);
+                Assert.True(Pursuit.IsUntagged(party));
+                Assert.Null(typeof(Platoon).GetProperty("ModGoal")!.GetValue(party));
+                Assert.Empty(nextCore.Claims);
+                Assert.Single(Notes(next), line => line == $"{captive.Name} was missing when the squad checked the cage.");
+                next.RunTicks(300);
+                Assert.Single(Notes(next), line => line == $"{captive.Name} was missing when the squad checked the cage.");
+                return;
+            }
             Assert.Single(nextCore.Claims, c => c.Key.StartsWith("custody-recovery:", StringComparison.Ordinal));
 
             var board = new Blackboard([]) { Destination = CampaignTown.OfPlayer(target.Town.Number), TraderState = 1 };
@@ -1271,6 +1317,7 @@ public sealed class OutpostWorldTests : IDisposable
 
             next.Characters.Place(target.Leaf.Slot, At + Vector3.UnitX * 1500, 0);
             target.Cage.Lock.Locked = true;
+            FiefdomResident(next, At);
             next.RunTicks(150);
             Assert.True(next.Characters.Cold(target.Actor.Slot)!.IsImprisoned);  // locked despite no defenders
 
@@ -1353,6 +1400,7 @@ public sealed class OutpostWorldTests : IDisposable
             world.Squads.Add(squad);
             var outside = At - Vector3.UnitX * 15;
             var scout = W.Spawn(world, "Grey Ribbon Infiltrator", ninjas, outside, squad: squad.Id);
+            if (!caught && !moved) FiefdomResident(world, outside + Vector3.UnitZ * 10);
             var cold = world.Characters.Cold(scout.Slot)!;
             cold.Stats = new CharacterStats { [StatsEnumerated.Lockpicking] = 95 };
             squad.Members.Add(scout);
@@ -1457,6 +1505,15 @@ public sealed class OutpostWorldTests : IDisposable
             LwMod.Settings.PrisonerRecovery = oldRecovery;
             LwMod.Settings.CovertRecovery = oldQuiet;
         }
+    }
+
+    static void FiefdomResident(SimWorld world, Vector3 at)
+    {
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        var residents = new Squad { Id = world.Squads.NextId(), TemplateId = "residents", Faction = W.Player };
+        world.Squads.Add(residents);
+        Assert.IsAssignableFrom<IDictionary<string, string>>(tags.GetValue(residents))["fiefdom"] = "town";
+        residents.Members.Add(W.Spawn(world, "Town resident", W.Player, at, squad: residents.Id));
     }
 
 }

@@ -122,6 +122,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             if (data is not null)
                 foreach (var fname in data.Factions.Select(x => x.Name).Where(n => n.Length >= 5 && b.Text.Contains(n, StringComparison.Ordinal)).Distinct())
                     any |= book.Note("#" + fname, heard);
+            if (any) Notices.AtlasUpdated();
             if (any && LwMod.Settings.LogChanges) LwMod.Log($"atlas: heard at {where}: {heard.Text}");
         }
         if (lastSeen.Count > 400)
@@ -223,11 +224,11 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", PlacePage(world, name, p, k, (!LwMod.Settings.TownHandovers || !TownSwitchWatch.Available) ? PublishedOwner(name) : null));
         }
 
-        if (OutpostMemories.For(world)?.AtlasRows().ToList() is { Count: > 0 } outposts)
+        if (OutpostMemories.For(world) is { HasRecordedOutposts: true } outposts)
         {
             list.Add("");
             list.Add("-- Outposts --");
-            foreach (var (key, name, page) in outposts)
+            foreach (var (key, name, page) in outposts.AtlasRows(LwDeeds.For(world)?.Record))
             {
                 list.Add($"@@o:{key}|{name}");
                 string pageKey = "o:" + key;
@@ -625,10 +626,10 @@ public static class GossipLink
         var hot = characters.Next;
         for (int i = 0; i < hot.Length; i++)
         {
-            if (!hot[i].Alive || characters.Cold(i) is not { IsPlayer: true, Animal: null, Medical: not { Dead: true } }) continue;
+            if (!hot[i].Alive || characters.Cold(i) is not { IsPlayer: true, Animal: null, Medical: not { Dead: true } } member) continue;
             const float range = 500;  // the same 50 m as the Atlas's earshot
             float dx = hot[i].Position.X - at.X, dz = hot[i].Position.Z - at.Z;
-            if (dx * dx + dz * dz <= range * range) return true;
+            if (dx * dx + dz * dz <= range * range && !OtherModsPeople.Runs(world, member)) return true;
         }
         return false;
     }

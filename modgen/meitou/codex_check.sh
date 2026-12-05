@@ -20,12 +20,12 @@ DOTNET="${DOTNET:-dotnet}"
 export CACHE="${CACHE:-$(cd "$MODGEN/.." && pwd)/meitou-releases}"
 export DOTNET DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 tags=("$@")
-[ ${#tags[@]} -gt 0 ] || tags=(v0.25.0 v0.24.5 v0.23.2 v0.17.3)
+[ ${#tags[@]} -gt 0 ] || tags=(v0.26.0 v0.25.0 v0.24.5 v0.23.2 v0.17.3)
 fail=0
 
 # Each world-test run checks both directions against the actual previous Steam DLL when it is in the release cache.
 # A provided path or a release check requiring rollback must fail visibly if the file is missing.
-export TWR_PREVIOUS_STEAM_BUILD="${TWR_PREVIOUS_STEAM_BUILD:-20261125bo}"
+export TWR_PREVIOUS_STEAM_BUILD="${TWR_PREVIOUS_STEAM_BUILD:-20261203cd3}"
 rollback_candidate="${TWR_PREVIOUS_STEAM_DLL:-$CACHE/twr-steam-$TWR_PREVIOUS_STEAM_BUILD/LivingWastelandMeitou.dll}"
 if [ -f "$rollback_candidate" ]; then
   export TWR_PREVIOUS_STEAM_DLL="$rollback_candidate"

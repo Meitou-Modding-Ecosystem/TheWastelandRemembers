@@ -59,6 +59,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     bool surveyed;
 
     internal static bool Available => townTags is not null && typeof(IDictionary<string, string>).IsAssignableFrom(townTags.PropertyType);
+    internal bool HasRecordedOutposts => LwMod.Settings.RememberOutposts && outposts.Count > 0;
     internal static OutpostMemories? For(World world) => worlds.TryGetValue(world, out var state) ? state : null;
     internal static string Chronicle => LwMod.Settings.RememberOutposts ? Volatile.Read(ref latest)?.chronicle ?? "" : "";
     internal static string DefenceSummary => RecordDefences ? Volatile.Read(ref latest)?.defenceSummary ?? "" : "";
@@ -160,13 +161,16 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
             }
             post.Name = town.Name;
             post.HasShelter = shelters.Count > 0;
-            // the first power source (the owner's idea in the by play test): a running generator is a milestone for a base. Once per outpost,
+            if (deeds.Record.HasEvent(GuestBeds.FirstGuestEvent(town.Number)))
+                deeds.Record.NewEvent(FirstGuestMilestone(key));
+            // the first power source (the owner's idea in the by play test): a finished generator is a milestone (review 2026-12-04: built, not
+            // necessarily running, so the line says so) for a base. Once per outpost,
             // in the saved record's events; an older outpost first recorded with power already running is marked without a line.
             if (post.HasShelter && sites.FirstOrDefault(IsPowerSource) is { } power && deeds.Record.NewEvent("@outpost power " + key) &&
                 !(firstLook && post.Existing))
             {
                 string what = data?.Db.Find(power.Record)?.Name is { Length: > 0 } n ? n.ToLowerInvariant() : "generator";
-                Record(world, deeds, town.Position, post.Name, $"{post.Name} has power of its own: the first {what} is running.", 55);
+                Record(world, deeds, town.Position, post.Name, $"{post.Name} has its first {what}, built and ready to make power.", 55);
             }
             // the first turret (the by play test: "getting your first defences"); a training turret doesn't count
             if (post.HasShelter && sites.FirstOrDefault(IsTurret) is { } turret && deeds.Record.NewEvent("@outpost turret " + key) &&
@@ -202,7 +206,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
             defenceSummary = string.Join(Environment.NewLine, outposts.Values.Where(post => post.RaidsFought > 0)
                 .Select(post => $"{post.Name}: {RaidsLine(post)}"));
         string separator = Environment.NewLine;
-        chronicle = string.Join(separator + separator, AtlasRows().Select(row => string.Join(separator, row.Page)));
+        chronicle = string.Join(separator + separator, AtlasRows(deeds.Record).Select(row => string.Join(separator, row.Page)));
         shown.Set(() => $"{outposts.Count} recorded, {outposts.Values.Count(p => p.HasShelter)} with shelter, " +
             $"{outposts.Values.Count(p => p.FirstDefence?.Ended is not null)} with a first defence");
     }
@@ -348,7 +352,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         return new(players, locals);
     }
 
-    static bool TraderIsVisiting(World world, CharacterCold witness, PlayerTown town) =>
+    internal static bool TraderIsVisiting(World world, CharacterCold witness, PlayerTown town) =>
         witness.SquadId >= 0 && world.Squads.Find(witness.SquadId)?.Ai is
             { TraderState: 1 or 2, CurrentClass: PackageClass.WanderingTrader or PackageClass.Bar or PackageClass.BarOutdoors } board &&
         board.InTown.PlayerTown == town.Number && board.Destination == board.InTown;
@@ -371,7 +375,9 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     internal (string Name, double Hours)? FirstFoundation() =>
         outposts.Values.Where(post => !post.Existing).MinBy(post => post.Founded) is { } first ? (first.Name, first.Founded) : null;
 
-    internal IEnumerable<(string Key, string Name, List<string> Page)> AtlasRows()
+    static string FirstGuestMilestone(string key) => "@outpost guest " + key;
+
+    internal IEnumerable<(string Key, string Name, List<string> Page)> AtlasRows(SquadRecord? record = null)
     {
         if (!LwMod.Settings.RememberOutposts) yield break;
         foreach (var (key, post) in outposts)
@@ -382,6 +388,8 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
                 page.Add($"First defensive wall recorded on day {(int)(wall / 24) + 1}.");
             if (post.FirstVisit is { } visit)
                 page.Add($"First trader from {KeepsakeText.Faction(visit.Faction)}, day {(int)(visit.Hours / 24) + 1}.");
+            if (record?.HasEvent(FirstGuestMilestone(key)) == true)
+                page.Add(UiLanguage.Text("Hosted its first paying guest."));
             if (post.FirstDefence is { Ended: double ended } defence)
             {
                 page.Add($"First defence, day {(int)(ended / 24) + 1}.");

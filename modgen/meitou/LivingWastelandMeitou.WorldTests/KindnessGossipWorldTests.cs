@@ -20,6 +20,7 @@ public sealed class KindnessGossipWorldTests
             LwMod.Settings.KindnessRemembered = true;
             KindnessVoices.Load(AppContext.BaseDirectory, _ => { });
             var town = W.Rec("t-market", FcsRecordType.Town, "Market");
+            town.Ints["type"] = (int)Meitou.Data.Gameplay.TownType.Town;
             town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
             var here = new Vector3(10000, 150, 10000);
             var elsewhere = here + Vector3.UnitX * 60000;

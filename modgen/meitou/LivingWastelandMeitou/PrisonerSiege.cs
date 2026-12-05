@@ -45,9 +45,10 @@ internal sealed class PrisonerSiege
         {
             var enemy = table.Next[i];
             if (!enemy.Alive || enemy.Dormant || table.Cold(i) is not
-                { IsPlayer: true, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false }, CarriedBy.IsNone: true }) continue;
+                { IsPlayer: true, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false }, CarriedBy.IsNone: true } defender) continue;
             float distance = Vector3.DistanceSquared(at, enemy.Position);
-            if (distance >= nearest || !PrisonerHandover.ClearSight(world, at, enemy.Position)) continue;
+            if (distance >= nearest || OtherModsPeople.Runs(world, defender) ||
+                !PrisonerHandover.ClearSight(world, at, enemy.Position)) continue;
             best = i;
             nearest = distance;
         }

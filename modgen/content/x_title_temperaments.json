@@ -146,7 +146,9 @@
    ],
    "despises": [],
    "fears": [
-    "the Long Night"
+    "the Long Night",
+    "the Bad Debt",
+    "Champion-Breaker"
    ]
   },
   "Swampers": {
@@ -7114,6 +7116,78 @@
     {
      "say": [
       "Keep moving, the Long Night. Please."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nt_tm_drifters_baddebt_fear",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "Drifters"
+   ],
+   "one_at_a_time": true,
+   "chance": 10,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "title": "baddebt",
+     "who": "target"
+    }
+   ],
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Keep moving, the Bad Debt. Please."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nt_tm_drifters_championbreaker_fear",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "Drifters"
+   ],
+   "one_at_a_time": true,
+   "chance": 10,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "title": "championbreaker",
+     "who": "target"
+    }
+   ],
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Keep moving, Champion-Breaker. Please."
      ]
     }
    ]

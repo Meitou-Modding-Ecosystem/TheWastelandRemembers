@@ -6,6 +6,40 @@ using Xunit;
 public sealed class ChronicleChapterWorldTests
 {
     [Fact]
+    public void The_chronicle_includes_kindness_and_defeated_outlaws_from_the_current_world()
+    {
+        var settings = LwMod.Settings;
+        var before = (settings.ChronicleChapters, settings.KindnessRemembered);
+        try
+        {
+            settings.ChronicleChapters = settings.KindnessRemembered = true;
+            var deeds = new LwDeedsSystem([], null);
+            var camps = new OutlawCampsSystem([new CampCode(0, "Bram of the Dunes", "bram", "camp", [])], null, null);
+            using var world = W.World(camps, deeds);
+            W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+            deeds.Deeds.Kindness.Add(new KindnessDeed(1, KindnessKind.Saved, "Hollin", "hollin", "Drifters", "Squin",
+                "Leaf", 20, default, Critical: true, Named: true));
+            deeds.Deeds.Kindness.SetHome(1, new KindnessHome("The Hub", 100, 100, 800, 55));
+            deeds.Deeds.Record.Kill("Leaf", "Dust Bandits", true, "Bram of the Dunes");
+            deeds.Deeds.Record.Kill("Leaf", "United Cities", true, "Unrelated trader");
+            world.RunTicks(300);
+
+            string html = StatsUi.ChronicleHtml();
+            Assert.Contains("<h2>Kindness remembered</h2>", html);
+            Assert.Contains("Leaf saved Hollin at Squin.", html);
+            Assert.Contains("Hollin settled near The Hub.", html);
+            Assert.Contains("<h2>Named outlaws</h2><div class=\"lines\">Bram of the Dunes was killed.</div>", html);
+
+            var emptyDeeds = new LwDeedsSystem([], null);
+            using var next = W.World(emptyDeeds);
+            next.RunTicks(300);
+            Assert.DoesNotContain("<h2>Kindness remembered</h2>", StatsUi.ChronicleHtml());
+            Assert.DoesNotContain("<h2>Named outlaws</h2>", StatsUi.ChronicleHtml());
+        }
+        finally { (settings.ChronicleChapters, settings.KindnessRemembered) = before; }
+    }
+
+    [Fact]
     public void The_export_includes_live_and_fallen_chapters_and_actual_title_progress()
     {
         var setting = typeof(LwSettings).GetProperty("ChronicleChapters");

@@ -12,8 +12,7 @@ writes: which code is which variable or item. Dialogue text, scoring and everyth
 Codes (kept apart from each other; Meitou refuses a second mod that claims a code another holds, so the bases are well above 1000):
     condition  CONDITION_BASE + n   compares variable n with the value (compare by 1 '<', 2 '>', else '==')
     condition  JOB_CAP_CODE         the open-job counter is below the cap in the helper's settings (replaces `LW open jobs < 5`)
-    condition  GOSSIP_CODE          passes with the "Gossip amount" chance (rumours, outlaw news, war talk and title reactions double their chance
-                                    on Meitou and carry this gate, so the slider's 100% is the chance as written)
+    condition  GOSSIP_CODE          passes with the "Gossip amount" chance (100% uses each rumour's written chance)
     condition  HEAT_CONDITION       the heat the speaker's town feels (replaces DC_REPUTATION on the speaker: rep < -14 becomes heat > 14)
     effect     HEAT_EFFECT          value > 0 adds crime heat where the speaker stands, < 0 forgives the speaker's faction (replaces
                                     DA_AFFECT_REPUTATION, value negated)
@@ -25,10 +24,13 @@ Codes (kept apart from each other; Meitou refuses a second mod that claims a cod
     effect     TAKE_BASE + m        takes `value` of item m from the target (the speaker's partner in the conversation)
 Kenshi-only records are dropped (variables, LUA_SCRIPT items) and their references with them.
 """
+from copy import deepcopy
+from functools import cache
 import json
 import os
 
 import builder as B
+from gamedb import T
 
 CONDITION_BASE, SET_BASE, ADD_BASE, TAKE_BASE = 12000, 14000, 16000, 18000
 RUMOUR_BASE = 20000          # condition RUMOUR_BASE + k: game days since world state k first turned true, compared with the value
@@ -44,7 +46,9 @@ TEMPER_ONCE, TEMPER_MARK, DESPISED_CODE = 19410, 19411, 19420   # faction temper
                               # not yet done kind k for title i" (value = key), effect "mark it done" (value = key), condition "the target holds
                               # a title the speaker's faction despises" (who = target); key = title index * 2 + kind (0 bump, 1 gift) + 1
 GIVER_CODE = 19421            # condition: the speaker has the standing to offer work (not a vagrant, drifter, beggar, refugee, escapee or slave;
+CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
                               # seen in play, bv: a Starving Vagrant offered a 4,400-cat contract). Value 1 = may offer.
+ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
 SQUAD_NEAR_CODE = 27918        # condition: how many other standing squad members are within 50 m of the speaker (solo victory lines)
 MOURN_CODE, LOSS_DAYS_CODE, LOSS_TOWN_CODE, FEUD_CODE, SCAR_CODE = 27910, 27911, 27912, 27913, 27914   # memorials: the target is a dead squadmate
                               # (who = target); days since the last loss; the last loss's town (1 + its place in campNews.towns); the
@@ -55,6 +59,7 @@ MARCH_CODE = 27915           # condition: the target marches in a nation's campa
 TALE_BASE = 29700            # condition TALE_BASE + i (title order): anyone of the squad, or the squad itself, holds title i (tavern tales)
 QUESTLEG_BASE, QUESTPAY_BASE = 29000, 29500   # quest q: effect "note where this was said" (value 1: the route starts) / "pay the route's distance bonus on a reward of value"
 SQUADITEM_BASE = 30500        # condition SQUADITEM_BASE + i: how many of item i the whole squad carries (squadItems; a lost courier item)
+CARGO_BASE = 30800            # condition/effect per entrusted job, with the operation in the value
 RAID_BASE, RAIDTOWN_BASE = 28000, 28100   # raid r (raids order): its state (0 none, 1 out, 2 caught, 3 got away; recent) / its town (1 + place in campNews.towns)
 REPRISAL_BASE = 27600        # condition REPRISAL_BASE + k: the speaker is one of outlaw k's reprisal party (Outlaw reprisals setting)
 TIER_BASE = 27500            # condition TIER_BASE + k: how far outlaw k's price has grown (0-3), compared with the value
@@ -68,15 +73,18 @@ DISTPAY_BASE, REACH_BASE = 19600, 19700   # outlaw k (campNews order): effect "p
 GIFT_BASE = 19500             # effect GIFT_BASE + g: give `value` of gift item g to the target
 GOSSIP_CODE = 19102           # condition: passes with the chance set by the helper's "Gossip amount" slider (value 1 = must pass)
 GOSSIP_PREFIXES = ("rm_", "on_", "wn_", "nt_")
+OUTLAW_BAR_RUMOURS = ("_rum_local", "_rum_near", "_rum_far", "_killed", "_imprisoned")
+REGIONAL_BAR_RUMOURS = ("hz_far_", "cn_gw_r_", "cn_ml_r_", "cn_aq_r_", "cn_mb_r_", "cn_cc_r_", "cn_tribes_r_")
 GOSSIP_ROAD, GOSSIP_CIVIC, GOSSIP_UNCOUNTED, GOSSIP_DELIVERY, GOSSIP_RIVAL = range(19104, 19109)
 CAMP_REPORT = 19109
 TALK_CODE = 19103             # condition: passes with the chance set by the helper's "Living Wasteland talk" slider (every dialogue of ours that is
                               # only ever said unprompted: not one the player starts by talking to someone)
+VICTORY_TALK_CODE = 19114      # pure event-15 dialogue respects the switch for the side that won
 FEATURE_CODES = {"jobs": 19110, "titles": 19111, "memorials": 19112, "alms": 19113}   # condition: the helper's switch for that feature is on
 FEATURE_GATES = (("jobs", lambda n: n.endswith(" - offer") or n.endswith("_offer")),       # new quest and contract offers (not reports)
                  ("titles", lambda n: n.startswith(("tm_", "nt_"))),                      # people reacting to the squad's titles
                  ("memorials", lambda n: n.startswith("mm_")),
-                 ("alms", lambda n: n.startswith("al_")))                            # mourning, remembering, feuds, scars   # rumours, outlaw news, war talk, title reactions: their chance is doubled and gated by GOSSIP_CODE
+                 ("alms", lambda n: n.startswith("al_")))                            # mourning, remembering, feuds, scars
 DC_REPUTATION, DA_AFFECT_REPUTATION = 3, 5    # Kenshi heat: reputation down = heat up (same scale), so the value and the comparison flip
 FLIP = {0: 0, 1: 2, 2: 1}
 JOB_VAR, JOB_CAP = "LW open jobs", 5
@@ -138,8 +146,142 @@ def _reputation_to_heat(builders):
     return n
 
 
-def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effects=(), temperaments=None, hunters=None, trophies=None, var_moments=None, atlas=None, raids=None, title_views=None):
+def _performs_action(root, records, actions):
+    pending = [root["sid"]]
+    seen = set()
+    while pending:
+        sid = pending.pop()
+        if sid in seen or sid not in records:
+            continue
+        seen.add(sid)
+        refs = records[sid]["ref"]
+        if any(records[action]["int"].get("action name") in actions
+               for action, *_ in refs.get("effects", ()) if action in records):
+            return True
+        pending.extend(child for child, *_ in refs.get("lines", ()))
+    return False
+
+
+def _protect_business_packages(builders, base_records, talk_to_me, handin_actions, cargo_followups):
+    """Keep casual Talk To out of packages with recorded trade, recruitment or payment paths."""
+    business_actions = handin_actions | {B.DA[name] for name in (
+        "DA_TRADE", "DA_JOIN_SQUAD_WITH_EDIT", "DA_JOIN_SQUAD_FAST", "DA_TAKE_MONEY", "DA_GIVE_MONEY")}
+
+    @cache
+    def is_business(root):
+        record = base_records.get(root)
+        return (record is not None and "Unfinished" not in record.get("name", "")
+                and _performs_action(record, base_records, business_actions))
+
+    @cache
+    def package_family(package):
+        pending = [package]
+        seen = set()
+        while pending:
+            sid = pending.pop()
+            base = base_records.get(sid)
+            if sid in seen or base is None or "Unfinished" in base.get("name", ""):
+                continue
+            seen.add(sid)
+            pending.extend(parent for parent, *_ in base["ref"].get("inheritsFrom", ()))
+        return seen
+
+    @cache
+    def has_business(package):
+        return any(talk_to_me in events and is_business(root)
+                   for sid in package_family(package)
+                   for root, *events in base_records[sid]["ref"].get("dialogs", ()))
+
+    # Meitou combines all of a character's active packages with their direct Talk To roots.
+    # A package attachment applies to every speaker who uses it, so protect a shared package
+    # when even one of its speakers has existing business alongside it.
+    shared_business = set()
+    for character in base_records.values():
+        if character.get("type") != T["character"]:
+            continue
+        refs = character["ref"]
+        packages = [sid for sid, *_ in refs.get("dialogue package", ())]
+        if any(has_business(sid) for sid in packages) or any(is_business(sid) for sid, *_ in refs.get("dialogue", ())):
+            for sid in packages:
+                shared_business.update(package_family(sid))
+
+    protected = set()
+    skipped = 0
+    suppressed_roots = set()
+    for b in builders:
+        records = {r["sid"]: r for r in b.records}
+        for package, adds in list(b._package_adds.items()):
+            if not any(ev == talk_to_me for _, ev in adds):
+                continue
+            if package not in shared_business and not has_business(package):
+                continue
+            protected.add(package)
+
+            def keep(sid, event):
+                if event != talk_to_me or sid not in records:
+                    return True
+                root = records[sid]
+                # Active jobs still need their reports, follow-ups and body hand-ins.
+                return (sid in cargo_followups
+                        or any(value > 0 for _, value, *_ in root["ref"].get("variable equals", ()))
+                        or _performs_action(root, records, handin_actions))
+
+            kept = []
+            for sid, event in adds:
+                if keep(sid, event):
+                    kept.append((sid, event))
+                else:
+                    suppressed_roots.add(sid)
+                    skipped += 1
+            if kept:
+                b._package_adds[package] = kept
+            else:
+                del b._package_adds[package]
+    return len(protected), skipped, suppressed_roots
+
+
+def _add_alms_quotes(by_sid_builder, prices):
+    conditions = {}
+    variants = {}
+    for sid, cats in prices.items():
+        b, original = by_sid_builder[sid]
+        if b not in conditions:
+            conditions[b] = _condition_record(b, ALMS_QUOTE_CODE, 0)
+        gain = min(4, max(1, cats // 100))
+        labels = (
+            f"+{gain} standing",
+            f"raises standing to Friendly (less than +{gain})",
+            "no standing gain: Friendly cap reached",
+            "no standing gain",
+        )
+        replies = [original]
+        for _ in labels[1:]:
+            reply = deepcopy(original)
+            reply["sid"] = b.sid()
+            reply["name"] = f"DIALOGUE_LINE{reply['sid'].split('-')[0]}"
+            b.add(reply)
+            replies.append(reply)
+        for kind, (reply, label) in enumerate(zip(replies, labels)):
+            # Meitou appends the price from the native take-money effect.
+            reply["str"] = {key: f"{line} ({label})" for key, line in reply["str"].items()}
+            reply["ref"]["conditions"].append((conditions[b], cats * 10 + kind, 0, 0))
+        variants[sid] = [reply["sid"] for reply in replies]
+
+    for b in conditions:
+        for record in b.records:
+            lines = record["ref"].get("lines", ())
+            if any(sid in variants for sid, *_ in lines):
+                record["ref"]["lines"] = [(variant, *args) for sid, *args in lines for variant in variants.get(sid, [sid])]
+
+
+def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effects=(), temperaments=None, hunters=None, trophies=None, var_moments=None, atlas=None, raids=None, title_views=None, base_records=None, job_details=None):
     """Rewrite every builder's records in place; returns the manifest dict for lw_codes.json."""
+    talk_to_me = B.EV["EV_PLAYER_TALK_TO_ME"]
+    handin_actions = {B.DA[name] for name in (
+        "DA_PAY_BOUNTY", "DA_ARREST_TARGETS_CARRIED_PERSON", "DA_ENSLAVE_TARGETS_CARRIED_PERSON")}
+    cargo_followups = {sid for sid, key, _, _, operation in lw_marks if key.startswith("cargo:") and operation != 1}
+    protected, skipped, suppressed_roots = _protect_business_packages(
+        builders, base_records or {}, talk_to_me, handin_actions, cargo_followups)
     variables, order = {}, []                      # sid -> (index, name, initial)
     for b in builders:
         for r in b.records:
@@ -234,6 +376,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     raid_ids = {r["name"]: i for i, r in enumerate(raids or [])}   # raid -> r (codes RAID_BASE / RAIDTOWN_BASE + r)               # outlaw -> k (codes CAMPTOWN/CAMPDIR/STRUCK + k), towns named by camp lines
     gifts = {}                                       # item record id -> g
     quests = {}                                      # quest id -> q (codes QUESTLEG / QUESTPAY + q)
+    cargo_codes = {name: CARGO_BASE + i for i, name in enumerate(sorted(
+        name for name, job in (job_details or {}).items() if job.get("cargo")))}
+    alms_replies = {}
     for line_sid, key, value in lw_effects:
         b, rec = by_sid_builder[line_sid]
         if key.startswith("distpay:"):
@@ -243,8 +388,11 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             asid, val = _action_record(b, (QUESTLEG_BASE if key.startswith("questleg:") else QUESTPAY_BASE) + q), int(value)
         elif key == "alms":
             asid, val = _action_record(b, ALMS_CODE), int(value)
+            alms_replies[line_sid] = val
         elif key == "favour":
             asid, val = _action_record(b, FAVOUR_CODE), int(value)
+        elif key.startswith("cargo:"):
+            asid, val = _action_record(b, cargo_codes[key[6:]]), int(value)
         elif key.startswith("tempermark:"):
             _, tid, kind = key.split(":")
             asid, val = _action_record(b, TEMPER_MARK), temper_key(tid, kind)
@@ -256,6 +404,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     outlaws, wars = {}, {}                          # name -> code, (faction, player) -> code, in order of first use
     war_towns, war_factions, named = {}, [], {}     # town -> code, attacking factions (value - 1), named character -> index
     squad_items = {}                                # item sid -> index, for SQUADITEM_BASE
+    contract_targets = {}                          # exact character records for tiered contract hand-ins
     for dialogue_sid, key, who, compare_by, value in lw_marks:
         b, rec = by_sid_builder[dialogue_sid]
         if key == "heat":
@@ -278,6 +427,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = temper_key(tid, kind)
         elif key.startswith("squaditem:"):
             code = SQUADITEM_BASE + squad_items.setdefault(key[10:], len(squad_items))
+        elif key.startswith("cargo:"):
+            code = cargo_codes[key[6:]]
         elif key == "mourn":
             code = MOURN_CODE
         elif key == "scar":
@@ -318,6 +469,11 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = DESPISED_CODE
         elif key == "giver":
             code = GIVER_CODE
+        elif key == "contractoffer":
+            code = CONTRACT_OFFER_CODE
+        elif key.startswith("contracttarget:"):
+            code = CONTRACT_TARGET_CODE
+            value = contract_targets.setdefault(key.removeprefix("contracttarget:"), len(contract_targets) + 1)
         elif key.startswith("camptownline:"):
             outlaw, town = key[13:].split("|", 1)
             code = CAMPTOWN_BASE + camp_outlaws.setdefault(outlaw, len(camp_outlaws))
@@ -359,8 +515,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
 
     # Which events actually use each root. A hostile reaction can belong to the same
     # content pack as a sit-down rumour without being a rumour the speaker tells.
-    talk_to_me = B._enum(B.EV, "EV_PLAYER_TALK_TO_ME", "event")
-    rumour_events = {B._enum(B.EV, ev, "event") for ev in ("EV_BAR_TALK", "EV_I_SEE_NEUTRAL_SQUAD")}
+    bar_talk = B._enum(B.EV, "EV_BAR_TALK", "event")
+    rumour_events = {bar_talk, B._enum(B.EV, "EV_I_SEE_NEUTRAL_SQUAD", "event")}
     events = {}
     for b in builders:
         for _pkg, adds in b._package_adds.items():
@@ -381,12 +537,20 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             if r["type"] != B.T_DIALOGUE:
                 continue
             name = r["name"]
+            routes = events.get(r["sid"], set())
             if name.startswith(GOSSIP_PREFIXES):
-                r["float"]["chance temporary"] = min(100.0, 2 * float(r["float"].get("chance temporary", 100.0)))
-                if name.endswith("_cry") or events.get(r["sid"], set()) - rumour_events:
+                if name.endswith("_cry") or routes - rumour_events:
                     gate = GOSSIP_UNCOUNTED
                 else:
                     gate = GOSSIP_ROAD if name.startswith("on_") else GOSSIP_CIVIC
+            elif routes == {bar_talk} and (name.startswith("sb_rum_") or
+                    (name.startswith("ol_") and name.endswith(OUTLAW_BAR_RUMOURS))):
+                gate = GOSSIP_ROAD
+            elif routes == {bar_talk} and name.startswith("al_rum_"):
+                gate = GOSSIP_CIVIC
+            elif routes == {bar_talk} and name.startswith(REGIONAL_BAR_RUMOURS):
+                # These road stories are already assigned to factions including town traders. Keep those speakers eligible.
+                gate = GOSSIP_CODE
             elif name.startswith("rv_") and name.endswith(("_bar", "_sight", "_boast")):
                 gate = GOSSIP_RIVAL
             else:
@@ -432,8 +596,43 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                     r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [(_condition_record(b, FEATURE_CODES[feature], 0), 1, 0, 0)]
                     gated += 1
     stats["talk_dialogues"], stats["feature_gated"] = talk, gated
+    # Leaving a body with a bounty desk or slave trader takes priority over ambient talk.
+    # Our hand-ins keep their own conditions. A caged speaker keeps the prisoner's Talk To menu.
+    guarded = 0
+    for b in builders:
+        records = {r["sid"]: r for r in b.records}
+        conditions = None
+        for r in records.values():
+            if r["type"] != B.T_DIALOGUE or talk_to_me not in events.get(r["sid"], ()):
+                continue
+            if conditions is None:
+                conditions = b.condition("DC_IS_IMPRISONED", who=0), b.condition("DC_CARRYING_SOMEONE_TO_ENSLAVE", who=1)
+            free_speaker, empty_hands = conditions
+            guards = r["ref"].setdefault("conditions", [])
+            guards.append((free_speaker, 0, 0, 0))
+            if not _performs_action(r, records, handin_actions):
+                guards.append((empty_hands, 0, 0, 0))
+            guarded += 1
+    stats["talk_business_guards"] = guarded
+    stats["talk_business_packages"] = protected
+    stats["talk_business_attachments_skipped"] = skipped
+    defeat = B.EV["EV_I_DEFEATED_SQUAD"]
+    for b in builders:
+        records = {r["sid"]: r for r in b.records}
+        effects = {r["int"]["action name"] for r in b.records if "action name" in r["int"]}
+        gate = None
+        for r in records.values():
+            if r["type"] != B.T_DIALOGUE or events.get(r["sid"]) != {defeat} or _performs_action(r, records, effects):
+                continue
+            if gate is None:
+                gate = _condition_record(b, VICTORY_TALK_CODE, 0, who=1)
+            r["ref"].setdefault("conditions", []).append((gate, 1, 0, 0))
+    if alms_replies:
+        _add_alms_quotes(by_sid_builder, alms_replies)
+
     manifest = {
         "format": 1,
+        "protectedTalkRoots": sorted(suppressed_roots - events.keys()),
         "build": open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BUILD_ID"), encoding="utf-8").read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BUILD_ID")) else "",
         "note": "generated by modgen/meitou_target.py; the C# code mod LivingWastelandMeitou reads this",
         "variables": [{"name": variables[s][1], "initial": variables[s][2], "condition": CONDITION_BASE + variables[s][0],
@@ -441,6 +640,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "takeItems": [{"code": TAKE_BASE + i, "item": sid} for sid, i in items.items()],
         "squadItems": [{"code": SQUADITEM_BASE + i, "item": sid} for sid, i in squad_items.items()],
         "jobs": {"variable": JOB_VAR, "cap": JOB_CAP, "capCondition": JOB_CAP_CODE},
+        "jobDetails": {name: (dict(job, cargo=dict(job["cargo"], code=cargo_codes[name])) if name in cargo_codes else job)
+                       for name, job in (job_details or {}).items()},
+        "contractOffers": {"offer": CONTRACT_OFFER_CODE, "handin": CONTRACT_TARGET_CODE, "targets": list(contract_targets)} if contract_targets else None,
         "rumours": rumours,
         "outlaws": [{"code": c, "index": c - OUTLAW_BASE, "name": n} for n, c in outlaws.items()],
         "wars": [{"code": c, "faction": f, "player": p} for (f, p), c in wars.items()],
@@ -454,7 +656,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "news": {"codes": [NEWS_BASE + k for k in range(max(news_slots) + 1)], "tokens": [f"LWNEWS_{k}" for k in range(max(news_slots) + 1)]} if news_slots else None,
         "rivals": {"codes": [RIVAL_BASE + k for k in range(max(rival_slots) + 1)], "tokens": [f"LWRIVAL_{k}" for k in range(max(rival_slots) + 1)]} if rival_slots else None,
         "nearPlaces": [{"town": t, "code": NEARPLACE_BASE + i} for t, i in near_places.items()],
-        "favours": {"code": FAVOUR_CODE, "cap": 40, "alms": ALMS_CODE},
+        "favours": {"code": FAVOUR_CODE, "cap": 40, "alms": ALMS_CODE, "almsQuote": ALMS_QUOTE_CODE},
         "memorials": {"mourn": MOURN_CODE, "lossDays": LOSS_DAYS_CODE, "lossTown": LOSS_TOWN_CODE, "feud": FEUD_CODE, "scar": SCAR_CODE, "squadNear": SQUAD_NEAR_CODE},
         # bounty hunters (Hunters.cs): the crew's squad template
         "hunters": hunters,
@@ -463,7 +665,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         # quest variables whose first change from 0 is a Recap moment (LwMod.RegisterVariables)
         "variableMoments": var_moments or {},
         # the "Living Wasteland talk" slider and the feature switches (LwMod.RegisterTalk)
-        "talk": {"code": TALK_CODE, "features": FEATURE_CODES},
+        "talk": {"code": TALK_CODE, "features": FEATURE_CODES, "victory": VICTORY_TALK_CODE},
         # quests paid by the length of their route (LwMod.RegisterQuestRoutes): leg and pay effect codes per quest
         "questRoutes": [{"quest": q, "leg": QUESTLEG_BASE + i, "pay": QUESTPAY_BASE + i} for q, i in quests.items()],
         # harassment raids (Raids.cs): the raiding squad template, the faction it harasses, its state and town codes
@@ -485,12 +687,14 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                    "name": c["name"], "character": c["character"], "squad": c["squad"], "reprisal": c.get("reprisal"), "biomes": c["biomes"], "successor": c.get("successor"),
                    **({"infiltrators": c["infiltrators"]} if "infiltrators" in c else {})}
                   for i, c in enumerate(camps)],
-        "gossip": {"code": GOSSIP_CODE, "dialogues": gossip, "road": GOSSIP_ROAD, "civic": GOSSIP_CIVIC,
+        "gossip": {"code": GOSSIP_CODE, "dialogues": gossip, "road": GOSSIP_ROAD, "civic": GOSSIP_CIVIC, "writtenChance": True,
                    "uncounted": GOSSIP_UNCOUNTED, "delivery": GOSSIP_DELIVERY, "rival": GOSSIP_RIVAL},
         "notoriety": {"heatCondition": HEAT_CONDITION, "heatEffect": HEAT_EFFECT,
                       "titles": [{"code": title_codes[t["id"]], "id": t["id"], "name": t["name"], "scope": t["scope"], "stat": t["stat"],
                                   "faction": t.get("faction") or t.get("kind"), "targets": t.get("targets") or ([t["target"]] if t.get("target") else None),
-                                  "at": int(t["at"]), "legendary": bool(t.get("legendary")), "tale": TALE_BASE + i} for i, t in enumerate(titles)]},
+                                  "at": int(t["at"]), "legendary": bool(t.get("legendary")), "tale": TALE_BASE + i,
+                                  **({"requiredRecord": t["required_record"]} if t.get("required_record") else {})}
+                                 for i, t in enumerate(titles)]},
     }
     manifest["stats"] = stats
     return manifest

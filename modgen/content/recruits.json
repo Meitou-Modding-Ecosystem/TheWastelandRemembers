@@ -1305,6 +1305,9 @@
  "quests": [
   {
    "id": "rc_venna_q",
+   "job_title": "Venna and the Floodwater Trader",
+   "job_steps": [["Ask a Swamper about Orrin Vask's boats"]],
+   "job_payers": ["Anti-Slavers"],
    "offer": {
     "factions": [
      "Anti-Slavers"
@@ -1380,6 +1383,9 @@
   },
   {
    "id": "rc_corvin_q",
+   "job_title": "Corvin and the Sold Gate",
+   "job_steps": [["Ask the Traders Guild where Aldric Roane went"]],
+   "job_payers": ["Holy Nation Outlaws"],
    "offer": {
     "factions": [
      "Holy Nation Outlaws"
@@ -1455,6 +1461,9 @@
   },
   {
    "id": "rc_dova_q",
+   "job_title": "Dova's Unburied Dead",
+   "job_steps": [["Ask someone of the Shek Kingdom about Karrash Red-Hand"]],
+   "job_payers": ["Shek Kingdom"],
    "offer": {
     "factions": [
      "Shek Kingdom"
@@ -1530,6 +1539,9 @@
   },
   {
    "id": "rc_lull_q",
+   "job_title": "Lull and the Closed Hand",
+   "job_steps": [["Ask a Tech Hunter about Veth's camp"]],
+   "job_payers": ["Southern Hive"],
    "offer": {
     "factions": [
      "Southern Hive"
@@ -1605,6 +1617,9 @@
   },
   {
    "id": "rc_spindle_q",
+   "job_title": "Spindle's Stolen Dead",
+   "job_steps": [["Ask a Tech Hunter where Hollis Gantry took the parts"]],
+   "job_payers": ["Skeletons"],
    "offer": {
     "factions": [],
     "chance": 25,
@@ -1684,6 +1699,9 @@
   },
   {
    "id": "rc_hale_q",
+   "job_title": "Hale's Lost Hunting Party",
+   "job_steps": [["Ask someone of Deadcat about Gaffer Marrowbone"]],
+   "job_payers": ["Cannibal Hunters"],
    "offer": {
     "factions": [
      "Cannibal Hunters"
@@ -1759,6 +1777,9 @@
   },
   {
    "id": "rc_mara_q",
+   "job_title": "Mara's Missing Caravan",
+   "job_steps": [["Ask someone of the United Cities about Rennik Salt"]],
+   "job_payers": ["Traders Guild"],
    "offer": {
     "factions": [
      "Traders Guild"
@@ -1834,6 +1855,9 @@
   },
   {
    "id": "rc_marn_q",
+   "job_title": "Marn's Score with Fennick",
+   "job_steps": [["Ask the Mercenary Guild about Slate Fennick"]],
+   "job_payers": ["Tech Hunters"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -1909,6 +1933,9 @@
   },
   {
    "id": "rc_dace_q",
+   "job_title": "Dace on the Flood Road",
+   "job_steps": [["Ask a Slave Trader about Brannoch Teel"]],
+   "job_payers": ["Swampers"],
    "offer": {
     "factions": [
      "Swampers"
@@ -1984,6 +2011,9 @@
   },
   {
    "id": "rc_marelle_q",
+   "job_title": "Blood in the Field Kit",
+   "job_steps": [["Ask someone of the United Cities about Hob Lenner"]],
+   "job_payers": ["A shopkeeper"],
    "offer": {
     "factions": [],
     "chance": 25,
@@ -2064,6 +2094,9 @@
   },
   {
    "id": "rc_nub_q",
+   "job_title": "Nub's Burned Hive",
+   "job_steps": [["Ask someone of the United Cities about Dolan Pike"]],
+   "job_payers": ["Western Hive"],
    "offer": {
     "factions": [
      "Western Hive"
@@ -2139,6 +2172,9 @@
   },
   {
    "id": "rc_wren_q",
+   "job_title": "Wren's Betrayed Cell",
+   "job_steps": [["Ask a Free Trader where Isolde Marr works"]],
+   "job_payers": ["Flotsam Ninjas"],
    "offer": {
     "factions": [
      "Flotsam Ninjas"

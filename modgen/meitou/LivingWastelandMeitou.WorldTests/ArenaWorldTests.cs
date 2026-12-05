@@ -35,6 +35,7 @@ public class ArenaWorldTests
     static (SimWorld World, LwDeedsSystem Deeds, CharacterId Leaf, CharacterId Local) Town()
     {
         var town = W.Rec("town-scratch", FcsRecordType.Town, "Scratch");
+        town.Ints["type"] = (int)Meitou.Data.Gameplay.TownType.Town;
         town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
         var data = W.Data([town], [new TownPlacement("i-scratch", "town-scratch", Scratch, null)]);
         var deeds = new LwDeedsSystem([], data);

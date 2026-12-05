@@ -25,7 +25,6 @@ public static class Thefts
                 return;
             }
             c.AddSystem("lw-theft-watch", _ => (ITickSystem)Activator.CreateInstance(type)!, SystemAnchor.End);
-            c.Log("thefts: towns miss goods taken from them (setting \"Towns miss stolen goods\")");
         }
         catch (Exception e) { c.Log($"thefts: not added ({e.GetBaseException().Message})"); }
     }
@@ -100,7 +99,8 @@ public static class Thefts
     static (string? Town, string Node, int Site) TownOfTake(World world, LwDeeds deeds, PopulationData data, string site, CharacterId taker)
     {
         (string?, string, int) FromPosition(System.Numerics.Vector3 position) => FromSite(data.TownAt(position));
-        (string?, string, int) FromSite(int index) => (deeds.SiteName(index), deeds.PriceNode(index), index);
+        (string?, string, int) FromSite(int index) => TownHeatSite.Closed(data, index)
+            ? (null, "", index) : (deeds.SiteName(index), deeds.PriceNode(index), index);
 
         if (site.Length > 0)
         {
@@ -110,11 +110,11 @@ public static class Thefts
             if (world.Machines.Find(site) is { } machine)
                 return FromPosition(machine.Position);
             for (int i = 0; i < data.Sites.Count; i++)
-                if (data.Sites[i].InstanceId == site) return (data.Sites[i].Town.Name, NewsSystem.NodeOf(data.Sites[i]), i);
+                if (data.Sites[i].InstanceId == site) return FromSite(i);
             var matches = data.Sites.Where(s => string.Equals(s.Town.Name, site, StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(s.Record.Name, site, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
-            if (matches.Length == 1) return (matches[0].Town.Name, NewsSystem.NodeOf(matches[0]), matches[0].Index);
-            if (matches.Length > 1) return (matches[0].Town.Name, "", -1);
+            if (matches.Length == 1) return FromSite(matches[0].Index);
+            if (matches.Length > 1) return (matches.FirstOrDefault(TownHeatSite.Inhabited)?.Town.Name, "", -1);
         }
         return world.Characters.TryResolveNext(taker, out int slot) ? FromPosition(world.Characters.Next[slot].Position) : (null, "", -1);
     }
@@ -162,6 +162,7 @@ public sealed class TheftsSystem : ITickSystem, IModSaveData, IStateHashed
         if (LwDeeds.For(world) is not { } deeds) return;
         foreach (var p in pending.Values.ToList())
         {
+            if (TownHeatSite.Closed(deeds.Data, p.Town, p.Node)) { pending.Remove(Key(p)); continue; }
             if (!TheftRules.Missed(p, now, out bool drop)) { if (drop) pending.Remove(Key(p)); continue; }
             pending.Remove(Key(p));
             double h = TheftRules.Heat(p.Value, seen: false);

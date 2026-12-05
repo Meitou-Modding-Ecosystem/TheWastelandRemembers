@@ -37,6 +37,15 @@ static class W
         return world;
     }
 
+    public static bool FreePrisoner(SimWorld world, CharacterId releaser, int faction, CharacterId prisoner)
+    {
+        var locks = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Locks.LockSystem", throwOnError: true)!;
+        var free = locks.GetMethod("FreeBy", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic,
+            binder: null, [typeof(SimWorld), typeof(CharacterId), typeof(int), typeof(CharacterId),
+                typeof(Meitou.Simulation.Crime.CrimeSystem)], modifiers: null)!;
+        return free.Invoke(null, [world, releaser, faction, prisoner, null]) is true;
+    }
+
     public static bool RemovePlatoon(SimWorld world, int id, string reason, int winner = -1)
     {
         var gone = typeof(Platoon).Assembly.GetType("Meitou.Simulation.Factions.PlatoonGone")!;

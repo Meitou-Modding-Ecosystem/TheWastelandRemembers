@@ -23,6 +23,11 @@ public static class NightlyHooks
     /// <summary>The marks to draw, worked out in NewsSystem's slow tick (empty when the setting is off).</summary>
     public static volatile IReadOnlyList<MapMark> Marks = [];
 
+    internal sealed record MapHeatView(
+        IReadOnlyDictionary<string, (Vector2 At, Vector3 Tint)> Towns, IReadOnlySet<Vector2> Camps);
+
+    internal static volatile MapHeatView? MapHeat;
+
     // The menu captures the queue that belongs to the town centres it saw. A callback kept across a load can only write to the old queue.
 
     internal sealed class AskSession((float X, float Z)[] towns, IReadOnlySet<int>? silentFactions = null)
@@ -38,13 +43,14 @@ public static class NightlyHooks
     }
 
     internal static volatile AskSession? CurrentAsks;
-    internal static volatile bool MarksRegistered, AskRegistered, ConversationAskRegistered;
+    internal static volatile bool MarksRegistered, AskRegistered, ConversationAskRegistered, MapHeatRegistered;
 
     /// <summary>Adds the map marks and the menu row where the engine has them. Never throws; logs what happened.</summary>
     public static void RegisterUi(object registration, Action<string> log)
     {
-        MarksRegistered = AskRegistered = ConversationAskRegistered = false;
+        MarksRegistered = AskRegistered = ConversationAskRegistered = MapHeatRegistered = false;
         try { RegisterMarks(registration, log); } catch (Exception e) { log($"map marks: not added ({e.GetBaseException().Message})"); }
+        try { RegisterMapHeat(registration, log); } catch (Exception e) { log($"map heat: not added ({e.GetBaseException().Message})"); }
         try { RegisterAsk(registration, log); } catch (Exception e) { log($"ask for news: not added ({e.GetBaseException().Message})"); }
         try { RegisterConversationAsk(registration, log); } catch (Exception e) { log($"conversation news: not added ({e.GetBaseException().Message})"); }
     }
@@ -81,8 +87,31 @@ public static class NightlyHooks
 
     static Vector4 Tint(MapMark m)
     {
+        if (m.Hostile) return new Vector4(0.85f, 0.2f, 0.2f, 1f);
         var (_, r, g, b) = MapMarkRules.Look(m.Kind);
         return new Vector4(r, g, b, 1);
+    }
+
+    static void RegisterMapHeat(object registration, Action<string> log)
+    {
+        if (registration.GetType().GetMethod("AddMapMarkerFilter") is not { } add) return;
+        var filterType = add.GetParameters()[0].ParameterType;
+        var ask = Expression.Parameter(filterType.GetGenericArguments()[0], "ask");
+        var filter = Expression.Call(typeof(NightlyHooks).GetMethod(nameof(FilterMapHeat), BindingFlags.NonPublic | BindingFlags.Static)!,
+            Expression.Property(ask, "Name"), Expression.Property(ask, "Group"), Expression.Property(ask, "At"), Expression.Property(ask, "Colour"));
+        add.Invoke(registration, [Expression.Lambda(filterType, filter, ask).Compile()]);
+        MapHeatRegistered = true;
+        log("map heat: registered (setting \"Heat on the world map\")");
+    }
+
+    static Vector4? FilterMapHeat(string name, string group, Vector2 at, Vector4 colour)
+    {
+        if (!LwMod.Settings.MapHeat || MapHeat is not { } view) return colour;
+        if (LwMod.Settings.Heat && view.Towns.TryGetValue(name, out var town) && town.At == at)
+            return Vector4.Lerp(colour, new Vector4(town.Tint, colour.W), .75f);
+        if (group == "Camp" && name.StartsWith("map-camp-", StringComparison.Ordinal) && view.Camps.Contains(at))
+            return Vector4.Lerp(colour, new Vector4(.7f, .52f, .3f, colour.W), .75f);
+        return colour;
     }
 
     // ---- ask for news ----
@@ -143,7 +172,7 @@ public static class NightlyHooks
         var choose = Expression.Variable(typeof(Action), "choose");
         var verbType = ctor.DeclaringType!;
         var empty = Expression.Constant(null, typeof(Action));
-        var rows = Expression.NewArrayInit(verbType, Expression.New(ctor, Expression.Constant(caption), choose));
+        var rows = Expression.NewArrayInit(verbType, Expression.New(ctor, Expression.Constant(UiLanguage.Text(caption)), choose));
         var body = Expression.Block([choose],
             Expression.Assign(choose, prepare),
             Expression.Convert(Expression.Condition(Expression.Equal(choose, empty), Expression.NewArrayInit(verbType), rows),

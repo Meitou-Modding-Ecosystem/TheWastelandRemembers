@@ -60,6 +60,7 @@ def main(argv=None):
         ok &= comp.compile(pack)
         delta = {k: comp.stats[k] - before.get(k, 0) for k in comp.stats}
         print(f"{os.path.basename(p)} -> {comp.b.mod_name}: {delta}")
+    comp.add_dialogue_explanations()
     for w in comp.warnings:
         print("warning:", w)
     for e in comp.errors:
@@ -72,11 +73,14 @@ def main(argv=None):
                                                  getattr(comp, "camps", []), getattr(comp, "lw_effects", []),
                                                  getattr(comp, "temperaments", None), getattr(comp, "hunters", None), getattr(comp, "trophies", None),
                                                  getattr(comp, "var_moments", None), getattr(comp, "atlas", None),
-                                                 getattr(comp, "raids", None), getattr(comp, "title_views", None))
+                                                 getattr(comp, "raids", None), getattr(comp, "title_views", None),
+                                                 base_records=db.recs, job_details=comp.job_details)
         left = meitou_target.leftover_bfrizz(list(builders.values()))
         for l in left:
             print("ERROR: BFrizz-only data left in the Meitou build:", l)
             comp.errors.append(l)
+        protected_talk = meitou_manifest["protectedTalkRoots"]
+        print(f"Meitou business menus: {len(protected_talk)} optional dialogue roots left unattached")
         print("meitou target:", meitou_manifest["stats"], f"({len(meitou_manifest['variables'])} variables, {len(meitou_manifest['takeItems'])} take-item codes)")
     # a mod that points at records another of our mods created must depend on it
     files = {m.file for m in builders.values()}
@@ -101,7 +105,9 @@ def main(argv=None):
             del builders[m.mod_name]
     for m in builders.values():
         path = m.write(a.out, db)
-        problems += validate.check(path, db, extra=[b2.parsed(db)["records"] for b2 in builders.values() if b2 is not m], mod_codes=meitou_manifest is not None)
+        problems += validate.check(path, db, extra=[b2.parsed(db)["records"] for b2 in builders.values() if b2 is not m],
+                                   mod_codes=meitou_manifest is not None,
+                                   protected_talk_roots=meitou_manifest["protectedTalkRoots"] if meitou_manifest else ())
         print(f"wrote {path} ({os.path.getsize(path) // 1024} KB, depends on {', '.join(m.depends)})")
     for pr in problems:
         print("INVALID:", pr)

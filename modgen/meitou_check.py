@@ -86,6 +86,15 @@ def handlers(build):
     conds |= {r[k] for r in m.get("raids", []) for k in ("state", "town")}
     effects |= {r[k] for r in m.get("questRoutes", []) for k in ("leg", "pay")}
     effects |= {m["favours"]["code"], m["favours"].get("alms", m["favours"]["code"])} if m.get("favours") else set()
+    if code := m.get("favours", {}).get("almsQuote"):
+        conds.add(code)
+    if code := (m.get("talk") or {}).get("victory"):
+        conds.add(code)
+    if offers := m.get("contractOffers"):
+        conds |= {offers["offer"], offers["handin"]}
+    cargo = {job["cargo"]["code"] for job in m.get("jobDetails", {}).values() if "cargo" in job}
+    conds |= cargo
+    effects |= cargo
     conds |= ({m["talk"]["code"]} | set(m["talk"]["features"].values())) if m.get("talk") else set()
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())

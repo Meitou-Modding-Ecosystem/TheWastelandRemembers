@@ -576,6 +576,39 @@
    "scope": "squad",
    "stat": "alms",
    "at": 10000
+  },
+  {
+   "id": "baddebt",
+   "name": "the Bad Debt",
+   "scope": "member",
+   "stat": "kills",
+   "at": 5,
+   "faction": "Debt Collectors",
+   "required_record": "101-RentAndRuin.mod"
+  },
+  {
+   "id": "championbreaker",
+   "name": "Champion-Breaker",
+   "scope": "member",
+   "stat": "named_subset",
+   "at": 3,
+   "required_record": "674060323-Kenshi Ultimate Overhaul.mod",
+   "targets": [
+    "Kurogane, the Emperor's Blade",
+    "Garuka The Unbroken",
+    "Hiru of the Reeds",
+    "Brother Dain the Faithless",
+    "Reya the Chainbreaker",
+    "Old Harrow the Scythe",
+    "Rourke the Shellbreaker"
+   ]
+  },
+  {
+   "id": "drillmaster",
+   "name": "the Drillmaster",
+   "scope": "member",
+   "stat": "spar_wins",
+   "at": 10
   }
  ],
  "dialogues": [
@@ -4861,6 +4894,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "nt_drifters_drillmaster",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": ["Drifters"],
+   "one_at_a_time": true,
+   "chance": 10,
+   "repeat": 3,
+   "lw_if": [{"title": "drillmaster", "who": "target"}],
+   "lines": [{"say": ["You're the Drillmaster? I hear your lot can take a fall and get straight back up."]}]
   }
  ]
 }

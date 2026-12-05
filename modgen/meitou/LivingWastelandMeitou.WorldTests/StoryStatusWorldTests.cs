@@ -22,6 +22,7 @@ public sealed class StoryStatusWorldTests
         var add = registry.GetMethod("Add", [effect])!;
         var clear = registry.GetMethod("Clear", BindingFlags.Static | BindingFlags.NonPublic)!;
         var configure = tool.GetMethod("Configure", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var onActor = effect.GetMethod("On", [typeof(World), typeof(CharacterId)])!;
 
         const string keepsake = "keepsake-test";
         string? previous = Trophies.Keepsake;
@@ -43,17 +44,25 @@ public sealed class StoryStatusWorldTests
             world.RunTicks(301);
             Trophies.GiveKeepsake(world, leaf, "Leaf", "Kite", "Kite");
 
-            void Check(string id, CharacterId on)
+            object Check(string id, CharacterId on, string tone)
             {
                 var status = registry.GetMethod("Find")!.Invoke(null, [id]);
                 Assert.NotNull(status);
-                var active = effect.GetMethod("On", [typeof(World), typeof(CharacterId)])!.Invoke(status, [world, on]);
+                var active = onActor.Invoke(status, [world, on]);
                 Assert.NotNull(active);
                 Assert.True((long)active.GetType().GetProperty("TicksLeft")!.GetValue(active)! > 0);
                 Assert.Empty((System.Collections.IEnumerable)effect.GetProperty("Modifiers")!.GetValue(status)!);
+                Assert.Equal(tone, effect.GetProperty("Tone")!.GetValue(status)!.ToString());
+                return status;
             }
-            Check("twr.grieving", leaf);
-            Check("twr.old-wound", hollin);
+            Check("twr.grieving", leaf, "Neutral");
+            var wound = Check("twr.old-wound", hollin, "Bad");
+
+            // Bathhouse removes active Bad effects when the bather has not chosen to keep them.
+            Assert.Equal(true, effect.GetMethod("Remove")!.Invoke(wound, [world, hollin]));
+            world.RunTicks(300);
+            Assert.Null(onActor.Invoke(wound, [world, hollin]));
+            Check("twr.grieving", leaf, "Neutral");
         }
         finally
         {

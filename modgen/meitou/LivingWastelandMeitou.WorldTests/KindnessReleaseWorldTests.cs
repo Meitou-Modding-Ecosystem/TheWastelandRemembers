@@ -9,6 +9,43 @@ using Xunit;
 public sealed class KindnessReleaseWorldTests
 {
     [Theory]
+    [InlineData("Released", true, true)]
+    [InlineData("Released", false, false)]
+    [InlineData("GotOut", true, false)]
+    [InlineData("Bought", true, false)]
+    public void Native_held_cause_credits_only_a_named_squad_release(string cause, bool squadActor, bool credited)
+    {
+        var assembly = typeof(World).Assembly;
+        var causeType = assembly.GetType("Meitou.Simulation.Locks.HeldCause");
+        if (causeType is null || !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) return;
+        var data = W.Data([]);
+        var deeds = new LwDeedsSystem([], data);
+        using var world = W.World(deeds, (ITickSystem)Activator.CreateInstance(watch)!);
+        var at = PrisonerDealsWorldTests.At;
+        W.Spawn(world, "Bystander", W.Player, at);
+        var helper = W.Spawn(world, "Leaf", squadActor ? W.Player : W.Bandits, at);
+        var prisoner = W.Spawn(world, "Prisoner", W.Bandits, at);
+        var cage = PrisonerDealsWorldTests.Hold(world, prisoner);
+        cage.Owner = W.Bandits;
+        cage.Lock!.Locked = false;
+        world.RunTicks(2);
+
+        const BindingFlags hidden = BindingFlags.NonPublic;
+        if (cause == "Released")
+            Assert.True(W.FreePrisoner(world, helper, squadActor ? W.Player : W.Bandits, prisoner));
+        else
+        {
+            Assert.True(world.Fixtures.Release(world, prisoner));
+            var note = world.Fixtures.GetType().GetMethod("NoteHeld", hidden | BindingFlags.Instance)!;
+            note.Invoke(world.Fixtures, [world, prisoner, Enum.Parse(causeType, cause), helper]);
+        }
+        world.RunTicks(2);
+
+        Assert.Equal(credited ? 1 : 0, deeds.Deeds.Kindness.Freed);
+        if (credited) Assert.Equal("Leaf", Assert.Single(deeds.Deeds.Kindness.People).Helper);
+    }
+
+    [Theory]
     [InlineData(true, true, false, true)]
     [InlineData(false, true, false, false)]
     [InlineData(true, false, false, false)]
@@ -41,6 +78,8 @@ public sealed class KindnessReleaseWorldTests
         Assert.True(world.Fixtures.Release(world, prisoner));
         world.RunTicks(2);
 
+        // A direct fixture mutation says Other on 0.26. Crime correlation is reserved for older clients.
+        credited &= typeof(World).Assembly.GetType("Meitou.Simulation.Locks.HeldCause") is null;
         Assert.Equal(credited ? 1 : 0, deeds.Deeds.Kindness.Freed);
         if (credited)
         {

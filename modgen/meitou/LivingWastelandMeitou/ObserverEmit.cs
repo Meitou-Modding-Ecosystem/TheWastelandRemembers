@@ -33,6 +33,39 @@ public static class ObserverEmit
         return Emit(observer, first.Method, name, first.Body, second);
     }
 
+    internal static Type? BuildSnapshotSource(Type observer, MethodInfo target, string name)
+    {
+        var publish = observer.GetMethod("Publish", [typeof(World)]);
+        if (publish?.ReturnType != typeof(object) || target.ReturnType != typeof(object)) return null;
+        return Emit(observer, publish, name, il =>
+        {
+            il.Emit(OpCodes.Ldarg_1);
+            il.Emit(OpCodes.Call, target);
+        }, null);
+    }
+
+    internal static Type? BuildBedFilter(Type observer, MethodInfo target)
+    {
+        var method = observer.GetMethod("Allows");
+        if (method?.ReturnType != typeof(bool) || method.GetParameters() is not [var world, var request] ||
+            world.ParameterType != typeof(World) || request.ParameterType.GetElementType() is not { IsValueType: true } ask ||
+            ask.GetProperty("Sleeper") is not { PropertyType: var actorType, GetMethod: { } sleeper } || actorType != typeof(CharacterId) ||
+            ask.GetProperty("Bed") is not { PropertyType: var bedType, GetMethod: { } bed } || bedType != typeof(string) ||
+            ask.GetProperty("Allowed") is not { PropertyType: var answerType, GetMethod: { } allowed } || answerType != typeof(bool)) return null;
+
+        return Emit(observer, method, "GuestBedFilter", il =>
+        {
+            il.Emit(OpCodes.Ldarg_1);
+            il.Emit(OpCodes.Ldarg_2);
+            il.Emit(OpCodes.Call, sleeper);
+            il.Emit(OpCodes.Ldarg_2);
+            il.Emit(OpCodes.Call, bed);
+            il.Emit(OpCodes.Ldarg_2);
+            il.Emit(OpCodes.Call, allowed);
+            il.Emit(OpCodes.Call, target);
+        }, null);
+    }
+
     static Forwarder? NoticeForwarder(Type observer, string method, MethodInfo target)
     {
         var m = observer.GetMethod(method);

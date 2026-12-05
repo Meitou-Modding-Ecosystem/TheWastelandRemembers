@@ -6,6 +6,7 @@ using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Dialogue;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Population;
 using Xunit;
 
@@ -14,6 +15,8 @@ public sealed class SystemRegistrationWorldTests
 {
     const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     const int ContractGiver = 19421;
+    const int Mourn = 27910;
+    const int SquadNear = 27918;
     static readonly string[] Common =
     [
         "lw-atlas", "lw-camps", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
@@ -48,6 +51,13 @@ public sealed class SystemRegistrationWorldTests
         var names = world.Systems.Select(SimulationExtensions.FactoryOf).OfType<SystemFactory>().Select(f => f.Name).ToArray();
         var version = typeof(World).Assembly.GetName().Version!;
         var expected = version is { Major: 0, Minor: >= 23 } ? Common.Concat(Modern).ToArray() : Common;
+        if (typeof(World).Assembly.GetType("Meitou.Simulation.ISnapshotSource") is not null &&
+            (typeof(Meitou.Game.Ui.UiRegistration).GetMethod("AddCharacterStatusValue") is not null ||
+             typeof(Meitou.Game.Ui.UiRegistration).GetMethod("AddCharacterStatus") is not null))
+            expected = [..expected, "lw-custody-status"];
+        if (version >= new Version(0, 26) && typeof(World).Assembly.GetType("Meitou.Simulation.Locks.IBedFilter") is not null &&
+            typeof(Meitou.Game.Ui.UiRegistration).GetMethod("AddBuildingActions") is not null)
+            expected = [..expected, "lw-guest-beds", "lw-guest-bed-filter"];
         var missing = expected.Except(names, StringComparer.Ordinal);
         var extra = version is { Major: 0, Minor: 17 or >= 23 } ? names.Except(expected, StringComparer.Ordinal) : [];
         Assert.True(!missing.Any() && !extra.Any() && names.Distinct().Count() == names.Length,
@@ -69,6 +79,65 @@ public sealed class SystemRegistrationWorldTests
     }
 
     [Fact]
+    public void Optional_title_awards_and_tavern_tales_require_the_companion_record()
+    {
+        foreach (bool included in new[] { false, true })
+        {
+            using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions, included);
+            world.RunTicks(2);
+            var helper = Assert.Single(world.Systems, s => SimulationExtensions.FactoryOf(s)?.Name == "lw-deeds").GetType().Assembly;
+            var deeds = helper.GetType(typeof(LwDeeds).FullName!)!.GetMethod("For")!.Invoke(null, [world])!;
+            var record = deeds.GetType().GetProperty("Record")!.GetValue(deeds)!;
+            var kill = record.GetType().GetMethod("Kill")!;
+            for (int i = 0; i < 4; i++)
+                kill.Invoke(record, ["Leaf", "Debt Collectors", false, null]);
+            kill.Invoke(record, ["Leaf", "Dust Bandits", false, null]);
+            var actor = W.Spawn(world, "Leaf", W.Player, default);
+            const int tale = 29700;
+            var known = new DialogueCheck(world, actor, actor, new DialogueCondition(tale, 0, 0, 1));
+            Assert.False(conditions[tale](known));
+
+            kill.Invoke(record, ["Leaf", "Debt Collectors", false, null]);
+            Assert.Equal(included, conditions[tale](known));
+        }
+    }
+
+    [Fact]
+    public void Victory_lines_require_a_nearby_squadmate()
+    {
+        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
+        var speaker = W.Spawn(world, "Leaf", W.Player, default);
+        SquadMembershipWorldTests.Resident(world);
+        world.RunTicks(1);
+        var moreThanZero = new DialogueCondition(SquadNear, CompareBy: 2, Who: 0, Value: 0);
+
+        Assert.False(conditions[SquadNear](new DialogueCheck(world, speaker, speaker, moreThanZero)));
+
+        W.Spawn(world, "Bud", W.Player, default);
+        world.RunTicks(1);
+        Assert.True(conditions[SquadNear](new DialogueCheck(world, speaker, speaker, moreThanZero)));
+    }
+
+    [Fact]
+    public void Mourning_lines_require_a_fallen_squadmate()
+    {
+        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
+        var speaker = W.Spawn(world, "Leaf", W.Player, default);
+        var resident = SquadMembershipWorldTests.Resident(world);
+        var fallenSquadmate = W.Spawn(world, "Bud", W.Player, default);
+        var medical = world.Characters.Cold(resident.Slot)!.Medical!;
+        var dead = medical.GetType().GetProperty("Dead")!;
+        dead.SetValue(medical, true);
+        dead.SetValue(world.Characters.Cold(fallenSquadmate.Slot)!.Medical, true);
+        var mourn = new DialogueCondition(Mourn, 0, 0, 1);
+
+        Assert.False(conditions[Mourn](new DialogueCheck(world, speaker, resident, mourn)));
+        Assert.True(conditions[Mourn](new DialogueCheck(world, speaker, fallenSquadmate, mourn)));
+    }
+
+    [Fact]
     public void The_active_page_distinguishes_disabled_available_and_missing_features()
     {
         var settings = new LwSettings { OutpostCouriers = true, RememberOutposts = true, OtherModsNews = true };
@@ -87,7 +156,8 @@ public sealed class SystemRegistrationWorldTests
         Assert.Contains("active", (string[])typeof(StatsUi).GetField("TabArgs", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!);
     }
 
-    static World StartWorld(string helperPath, out IReadOnlyDictionary<int, DialogueConditionHandler> conditions)
+    static World StartWorld(string helperPath, out IReadOnlyDictionary<int, DialogueConditionHandler> conditions,
+        bool includeCompanion = false)
     {
         var folder = Directory.CreateTempSubdirectory("twr-registration-");
         try
@@ -98,17 +168,24 @@ public sealed class SystemRegistrationWorldTests
                   "variables": [], "takeItems": [], "build": "fixture",
                   "camps": [{ "index": 0, "name": "Fixture outlaw", "character": "camp-leader", "squad": "camp-squad", "biomes": [] }],
                   "atlas": {}, "hunters": { "squad": "hunt-fixture" },
-                  "notoriety": { "titles": [], "heatCondition": 19100, "heatEffect": 19101 },
+                  "notoriety": { "titles": [
+                    { "id": "baddebt", "name": "the Bad Debt", "scope": "member", "stat": "kills", "at": 5,
+                      "faction": "Debt Collectors", "requiredRecord": "rent-fixture", "code": 19200, "tale": 29700 }
+                  ], "heatCondition": 19100, "heatEffect": 19101 },
                   "temperaments": { "once": 19400, "mark": 19401, "despised": 19402, "giver": 19421 },
+                  "memorials": { "mourn": 27910, "lossDays": 27911, "lossTown": 27912, "feud": 27913, "squadNear": 27918 },
                   "raids": [ { "name": "Fixture", "squad": "raid-fixture", "target": "Fixture", "state": 19102, "town": 19103 } ],
                   "trophies": { "keepsake": "neck-fixture", "keepsakes": ["neck-fixture"] }
                 }
                 """);
             File.WriteAllText(Path.Combine(folder.FullName, "lw_neck_meshes.json"), "[]");
-            var data = W.Data([
+            var records = new List<FcsRecord>
+            {
                 W.Rec("r-Fixture speaker one", FcsRecordType.Character, "Starving Vagrant"),
                 W.Rec("r-Fixture speaker two", FcsRecordType.Character, "Town Trader"),
-            ]);
+            };
+            if (includeCompanion) records.Add(W.Rec("rent-fixture", FcsRecordType.Faction, "Debt Collectors"));
+            var data = W.Data(records);
             var ctor = Assert.Single(typeof(ModContext).GetConstructors(Instance));
             var args = ctor.GetParameters();
             var info = new ModInfo("LivingWasteland", Path.Combine(folder.FullName, "LivingWasteland.mod"), default);

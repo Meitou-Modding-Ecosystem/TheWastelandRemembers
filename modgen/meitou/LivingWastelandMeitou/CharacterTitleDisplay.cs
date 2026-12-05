@@ -9,7 +9,12 @@ namespace LivingWasteland.MeitouMod;
 /// <summary>Publishes earned titles for Meitou's actor-specific name display on character panels.</summary>
 internal static class CharacterTitleDisplay
 {
-    static readonly MethodInfo? add = typeof(UiRegistration).GetMethod("AddText");
+    // Newer clients also accept a different text source. Select the actor-aware delegate overload.
+    static readonly MethodInfo? add = typeof(UiRegistration).GetMethods().FirstOrDefault(method =>
+        method.Name == "AddText" && !method.IsStatic && !method.IsGenericMethod && method.ReturnType == typeof(void) &&
+        method.GetParameters() is [{ ParameterType: var input }] && input.IsGenericType &&
+        input.GetGenericTypeDefinition() == typeof(Func<,>) && input.GenericTypeArguments is [var argument, var result] &&
+        argument.FullName == "Meitou.Localisation.ShownTextContext" && result == typeof(string));
     static readonly Type? request = add?.GetParameters().SingleOrDefault()?.ParameterType;
     static readonly Type? context = request?.GenericTypeArguments.FirstOrDefault();
     static readonly PropertyInfo? actor = context?.GetProperty("Character"), place = context?.GetProperty("Place"), text = context?.GetProperty("Text");

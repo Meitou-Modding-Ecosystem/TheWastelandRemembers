@@ -3,6 +3,24 @@ using Xunit;
 
 public class LwCoreTests
 {
+    [Fact]
+    public void Dismissal_requires_the_current_job_and_frees_one_slot()
+    {
+        var core = new LwCore();
+        const string job = "Quest cr_note", other = "Quest cr_page", cap = "Open jobs";
+        core.Set(job, 1);
+        core.Set(other, 1);
+        core.Set(cap, 2);
+        int revision = core.JobRevision(job);
+        Assert.True(core.Dismiss(job, 1, revision, cap));
+        Assert.False(core.Dismiss(job, 1, revision, cap));
+        core.Set(job, 1);
+        core.Add(cap, 1);
+        Assert.False(core.Dismiss(job, 1, revision, cap));
+        Assert.Equal(2, core.Get(cap));
+        Assert.Equal(1, core.Get(other));
+    }
+
     const string Jobs = "LW open jobs";
 
     [Fact]

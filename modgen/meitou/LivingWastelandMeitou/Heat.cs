@@ -30,6 +30,13 @@ public sealed class HeatMap
 
     public double Here(string town) => towns.TryGetValue(town, out var t) ? Total(t) : 0;
 
+    internal void Forget(string? town, string node)
+    {
+        if (town is not null && towns.Remove(town, out var lost)) Recount(lost.Faction);
+        if (node.Length > 0)
+            foreach (var places in owners.Values) places.Remove(node);
+    }
+
     /// <summary>What a speaker in <paramref name="town"/> (or outside every town: null) of <paramref name="faction"/> feels: its own town's heat,
     /// or the echo of its faction's hottest town, whichever is more.</summary>
     public double For(string? town, string faction) =>

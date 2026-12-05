@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.Loader;
 using LivingWasteland.MeitouMod;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -11,6 +12,63 @@ using SimWorld = Meitou.Simulation.World;
 [Collection("settings")]
 public class SparringWorldTests
 {
+    public enum ResultReason { KnockedOut, Died, Stopped }
+    public sealed record Finished(CharacterId A, CharacterId B, CharacterId Winner, ResultReason Reason);
+    public static event Action<Finished>? SparEnded;
+
+    [Fact]
+    public void Drillmaster_counts_only_knockout_wins_between_actual_squadmates_and_uses_the_current_world()
+    {
+        var rule = new TitleRule("drillmaster", "the Drillmaster", "member", "spar_wins", null, null, 10);
+        var deeds = new LwDeedsSystem([rule], null);
+        using var world = W.World(deeds);
+        var leaf = W.Spawn(world, "Leaf", W.Player, default);
+        var ruka = W.Spawn(world, "Ruka", W.Player, default);
+        var npc = W.Spawn(world, "Visitor", W.Bandits, default);
+        world.RunTicks(2);
+        SimWorld? active = world;
+        var adapter = SparringResults.Bind(typeof(SparringWorldTests).GetEvent(nameof(SparEnded))!, () => active);
+        var listener = Assert.IsType<Action<Finished>>(adapter);
+        SparEnded += listener;
+        try
+        {
+            SparEnded(new(leaf, ruka, leaf, ResultReason.Stopped));
+            SparEnded(new(leaf, ruka, leaf, ResultReason.Died));
+            SparEnded(new(leaf, ruka, CharacterId.None, ResultReason.KnockedOut));
+            SparEnded(new(leaf, npc, leaf, ResultReason.KnockedOut));
+            SparEnded(new(leaf, leaf, leaf, ResultReason.KnockedOut));
+            if (typeof(Meitou.Simulation.Factions.Squad).GetProperty("ModTags") is not null)
+                SparEnded(new(leaf, SquadMembershipWorldTests.Resident(world), leaf, ResultReason.KnockedOut));
+            Assert.Equal(0, deeds.Deeds.Record.Member("Leaf").SparWins);
+
+            for (int i = 0; i < 9; i++) SparEnded(new(leaf, ruka, leaf, ResultReason.KnockedOut));
+            Assert.False(deeds.Deeds.Record.Holds("Leaf", rule.Id));
+            SparEnded(new(leaf, ruka, leaf, ResultReason.KnockedOut));
+            Assert.True(deeds.Deeds.Record.Holds("Leaf", rule.Id));
+            Assert.Equal(0, deeds.Deeds.Record.Member("Ruka").SparWins);
+            Assert.Equal(0, deeds.Deeds.Record.Member("Leaf").Fights);
+            Assert.Equal(0, deeds.Deeds.Record.Member("Leaf").Knockouts);
+
+            active = null;
+            SparEnded(new(leaf, ruka, leaf, ResultReason.KnockedOut));
+            Assert.Equal(10, deeds.Deeds.Record.Member("Leaf").SparWins);
+        }
+        finally { SparEnded -= listener; }
+    }
+
+    [Fact]
+    public void The_released_Sparring_event_binds_when_its_DLL_is_supplied()
+    {
+        if (Environment.GetEnvironmentVariable("TWR_SPARRING_DLL") is not { Length: > 0 } dll) return;
+        var context = new AssemblyLoadContext("released-sparring", isCollectible: true);
+        try
+        {
+            var api = context.LoadFromAssemblyPath(Path.GetFullPath(dll)).GetType(SparringLink.TypeName, throwOnError: true)!;
+            Assert.NotNull(SparringResults.Bind(api.GetEvent("SparEnded")!, () => null));
+        }
+        finally { context.Unload(); }
+    }
+
     [ThreadStatic] static HashSet<CharacterId>? sparring;
 
     static void Spar(params CharacterId[] pair)

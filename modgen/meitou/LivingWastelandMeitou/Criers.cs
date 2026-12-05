@@ -28,13 +28,15 @@ public static class Criers
         var squad = new List<(CharacterId Id, Vector3 At)>();
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c || c.Medical is { Incapacitated: true }) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c ||
+                c.Medical is { Incapacitated: true } || OtherModsPeople.Runs(world, c)) continue;
             if (c.InCombat) return;
             squad.Add((table.IdOf(s), hot[s].Position));
         }
         if (squad.Count == 0) return;
         int town = -1;
-        foreach (var (_, at) in squad) if (data.TownAt(at) is >= 0 and var t) { town = t; break; }
+        foreach (var (_, at) in squad)
+            if (data.TownAt(at) is >= 0 and var t && !TownHeatSite.Closed(data, t)) { town = t; break; }
         if (town < 0 || town >= data.SiteFactions.Count) return;
         int owner = data.SiteFactions[town];
         if (owner < 0 || owner == world.Player.Faction || data.Relations.Get(world.Player.Faction, owner) <= -30) return;

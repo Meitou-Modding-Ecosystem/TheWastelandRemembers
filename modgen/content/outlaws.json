@@ -128,7 +128,7 @@
    "template": "Hungry bandit leader",
    "squad_template": "Starving bandit mob",
    "faction": "Starving Bandits",
-   "bounty": 2000,
+   "bounty": 2500,
    "combat": 28,
    "bounty_factions": [
     "United Cities",
@@ -717,7 +717,7 @@
    "template": "Rebel Captain",
    "squad_template": "empire rebel farmers small",
    "faction": "Rebel Farmers",
-   "bounty": 2200,
+   "bounty": 2600,
    "combat": 27,
    "bounty_factions": [
     "United Cities",
@@ -795,7 +795,7 @@
    "template": "Mongrel crazy",
    "squad_template": "Drifter squad",
    "faction": "Mongrel",
-   "bounty": 1500,
+   "bounty": 1800,
    "combat": 25,
    "bounty_factions": [
     "United Cities",
@@ -951,11 +951,14 @@
  "contracts": [
   {
    "id": "ol_orsa_quillon_contract",
+   "difficulty": "regular",
+   "stretch": true,
    "factions": [
     "Traders Guild"
    ],
    "state": "Orsa Quillon killed by player",
-   "reward": 2400,
+   "reward": 3200,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "A woman strings a rope across the Hub road and calls it a toll. Orsa Quillon. Three caravans have stopped paying her with their lives.",
@@ -985,11 +988,13 @@
   },
   {
    "id": "ol_ferrant_dray_contract",
+   "difficulty": "regular",
    "factions": [
     "United Cities"
    ],
    "state": "Ferrant Dray killed by player",
-   "reward": 3600,
+   "reward": 4800,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Ferrant Dray was a lordling with a title, an estate and debts. Now he is a highwayman with a title and a sword. The Cities want the title removed, along with the head.",
@@ -1016,11 +1021,14 @@
   },
   {
    "id": "ol_hask_morrow_contract",
+   "difficulty": "regular",
+   "stretch": true,
    "factions": [
     "The Holy Nation"
    ],
    "state": "Hask Morrow killed by player",
-   "reward": 1900,
+   "reward": 2600,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "A deserter named Hask Morrow walked off his post with his armour and his orders. He now plunders pilgrims on the roads. The Nation wants an example made.",
@@ -1047,11 +1055,13 @@
   },
   {
    "id": "ol_sarn_ashvael_contract",
+   "difficulty": "regular",
    "factions": [
     "Traders Guild"
    ],
    "state": "Sarn Ashvael killed by player",
-   "reward": 1500,
+   "reward": 2500,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "A starving man named Sarn Ashvael preaches that the Empty Bowl will take what the road owes. His mob follows him. Starving men with a prophet are worse than starving men alone.",
@@ -1081,11 +1091,14 @@
   },
   {
    "id": "ol_veldt_harrow_contract",
+   "difficulty": "dangerous",
+   "stretch": true,
    "factions": [
     "Anti-Slavers"
    ],
    "state": "Veldt Harrow killed by player",
-   "reward": 5600,
+   "reward": 7500,
+   "trust_rank": 1,
    "chance": 45,
    "offer": [
     "Veldt Harrow was a slaver. A legal one, if you like. Then the markets thinned and he stopped selling and started burying. They call him the Tallyman. He counts every head he keeps.",
@@ -1112,11 +1125,13 @@
   },
   {
    "id": "ol_borun_vahl_contract",
+   "difficulty": "dangerous",
    "factions": [
     "Shek Kingdom"
    ],
    "state": "Borun Vahl killed by player",
-   "reward": 4500,
+   "reward": 6000,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Borun Vahl, the Oathless. He broke his vow in the stone circle and was cast out. He kills those who cross his path, and calls it honour.",
@@ -1146,11 +1161,13 @@
   },
   {
    "id": "ol_ilsa_hearthmourn_contract",
+   "difficulty": "dangerous",
    "factions": [
     "The Holy Nation"
    ],
    "state": "Ilsa Hearthmourn killed by player",
-   "reward": 6800,
+   "reward": 9000,
+   "trust_rank": 2,
    "chance": 45,
    "offer": [
     "Ilsa Hearthmourn was a Pacifier of the Flame. She stopped believing and began to pray for the end of Okran. The heresy is spreading. She is spreading it.",
@@ -1180,11 +1197,13 @@
   },
   {
    "id": "ol_hodd_crake_contract",
+   "difficulty": "dangerous",
    "factions": [
     "Cannibal Hunters"
    ],
    "state": "Hodd Crake killed by player",
-   "reward": 6200,
+   "reward": 8200,
+   "trust_rank": 1,
    "chance": 45,
    "offer": [
     "Hodd Crake was one of ours. A hunter of the plains. Somewhere out there, he started eating what he killed. He still wears the colours. That shames every hunter alive.",
@@ -1211,11 +1230,13 @@
   },
   {
    "id": "ol_pim_sillery_contract",
+   "difficulty": "regular",
    "factions": [
     "Tech Hunters"
    ],
    "state": "Pim Sillery killed by player",
-   "reward": 2600,
+   "reward": 3500,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Pim Sillery was one of us until the day he walked out of a ruin with every schematic and left three hunters in the dark. He calls himself the Magpie. He likes shiny things.",
@@ -1242,11 +1263,13 @@
   },
   {
    "id": "ol_teshin_ro_contract",
+   "difficulty": "dangerous",
    "factions": [
     "United Cities"
    ],
    "state": "Teshin Ro killed by player",
-   "reward": 4900,
+   "reward": 6500,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Teshin Ro. A ronin. His lord died, and he has been paying for it ever since. He duels travellers and cuts the ones who refuse. Many dead, last season.",
@@ -1273,11 +1296,13 @@
   },
   {
    "id": "ol_ysolde_gorehollow_contract",
+   "difficulty": "regular",
    "factions": [
     "United Cities"
    ],
    "state": "Ysolde Gorehollow killed by player",
-   "reward": 4100,
+   "reward": 5500,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Ysolde Gorehollow. The Bloodmother. She drains prisoners into jars and sells the contents to anyone sick enough to buy. Her raiders worship it. The Cities want the jars broken.",
@@ -1304,11 +1329,13 @@
   },
   {
    "id": "ol_marta_cull_contract",
+   "difficulty": "regular",
    "factions": [
     "Traders Guild"
    ],
    "state": "Marta Cull killed by player",
-   "reward": 3900,
+   "reward": 5200,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Marta Cull, the Brine-Wife. She ties salvagers to the tide line and times their drowning. The Guild's coastal runs are dry because of her. Make the sea quiet.",
@@ -1338,11 +1365,13 @@
   },
   {
    "id": "ol_teodric_clackjaw_contract",
+   "difficulty": "regular",
    "factions": [
     "Mercenary Guild"
    ],
    "state": "Teodric Clackjaw killed by player",
-   "reward": 2800,
+   "reward": 3800,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Teodric Clackjaw. He fought in the crab pits until he cut an opponent in half after the bell. Banned, he took a shell for armour and a grudge for a god. The Guild wants him quiet.",
@@ -1369,11 +1398,13 @@
   },
   {
    "id": "ol_maruka_tal_khesh_contract",
+   "difficulty": "dangerous",
    "factions": [
     "Shek Kingdom"
    ],
    "state": "Maruka Tal-Khesh killed by player",
-   "reward": 5300,
+   "reward": 7000,
+   "trust_rank": 1,
    "chance": 45,
    "offer": [
     "Maruka Tal-Khesh calls herself the Hundred Cuts. She tests every wanderer with a blade, and counts. Few reach ten. The Kingdom does not approve of her excess.",
@@ -1400,11 +1431,13 @@
   },
   {
    "id": "ol_aldous_peel_contract",
+   "difficulty": "dangerous",
    "factions": [
     "The Holy Nation"
    ],
    "state": "Aldous Peel killed by player",
-   "reward": 7200,
+   "reward": 9500,
+   "trust_rank": 2,
    "chance": 45,
    "offer": [
     "Aldous Peel is a skinner in a coat of skins. He takes the living and strips them whole, and wears the work. Some call him the Tailor. The Nation calls him an abomination. I call him a client for you.",
@@ -1431,11 +1464,14 @@
   },
   {
    "id": "ol_mister_tuppence_contract",
+   "difficulty": "starter",
    "factions": [
     "Traders Guild"
    ],
    "state": "Mister Tuppence killed by player",
-   "reward": 1800,
+   "reward": 2400,
+   "trust_rank": 0,
+   "risk": "His crew is small. The ground around the Crags is the worse part.",
    "chance": 45,
    "offer": [
     "Mister Tuppence is a Skeleton who sells road protection. Pay him a fee, and he will not break your cart. Do not pay, and he breaks your cart, and you. It is quite orderly.",
@@ -1465,11 +1501,13 @@
   },
   {
    "id": "ol_ulla_weeper_contract",
+   "difficulty": "regular",
    "factions": [
     "Swampers"
    ],
    "state": "Ulla Weeper killed by player",
-   "reward": 2100,
+   "reward": 2800,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Ulla Weeper leads the shriekers. She was a mother once, they say, before the swamp took the rest. Now she screams and her followers scream with her, and anything that hears it dies.",
@@ -1496,11 +1534,13 @@
   },
   {
    "id": "ol_dunmar_quell_contract",
+   "difficulty": "dangerous",
    "factions": [
     "Swampers"
    ],
    "state": "Dunmar Quell killed by player",
-   "reward": 5100,
+   "reward": 6800,
+   "trust_rank": 1,
    "chance": 45,
    "offer": [
     "Dunmar Quell calls himself the Red Captain. He has taken over the Red Sabres and means to rule the swamp. Every town in the wet lands pays him now, or does not pay anything again.",
@@ -1527,11 +1567,13 @@
   },
   {
    "id": "ol_gammer_tuck_contract",
+   "difficulty": "regular",
    "factions": [
     "United Cities"
    ],
    "state": "Gammer Tuck killed by player",
-   "reward": 1600,
+   "reward": 2600,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Gammer Tuck is an old farmer with a long scythe and a longer grudge. He leads rebels who burn tax-collectors. He is usually drunk. He is also quite good with the scythe.",
@@ -1558,11 +1600,13 @@
   },
   {
    "id": "ol_sayo_of_the_grey_ribbon_contract",
+   "difficulty": "dangerous",
    "factions": [
     "United Cities"
    ],
    "state": "Sayo of the Grey Ribbon killed by player",
-   "reward": 4400,
+   "reward": 5800,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Sayo. The Grey Ribbon. A sand ninja who kills for hire. She leaves a ribbon on the body, and takes the coin from the corpse's pocket. We have eleven ribbons on file.",
@@ -1589,11 +1633,14 @@
   },
   {
    "id": "ol_cuddy_pell_contract",
+   "difficulty": "starter",
    "factions": [
     "Fisher"
    ],
    "state": "Cuddy Pell killed by player",
-   "reward": 1100,
+   "reward": 1800,
+   "trust_rank": 0,
+   "risk": "His gang is small. Keep clear of the fog if you can.",
    "chance": 45,
    "offer": [
     "Cuddy Pell. Mad as a flooded fish and twice as slippery. He claims the road is his dinner plate and he sets a place for every traveller. He carries a goat head in a sack. We do not ask.",
@@ -1620,11 +1667,13 @@
   },
   {
    "id": "ol_tchik_of_seven_voices_contract",
+   "difficulty": "regular",
    "factions": [
     "Traders Guild"
    ],
    "state": "Tchik of Seven Voices killed by player",
-   "reward": 3000,
+   "reward": 4000,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Tchik of Seven Voices. A Hiver drone who left the hive and took seven others with him. They speak as one, and they speak to you in seven different voices. Bring them down.",
@@ -1654,11 +1703,13 @@
   },
   {
    "id": "ol_elric_vosk_contract",
+   "difficulty": "regular",
    "factions": [
     "Mercenary Guild"
    ],
    "state": "Elric Vosk killed by player",
-   "reward": 2600,
+   "reward": 3400,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Elric Vosk was hired to guard a caravan. His employer cut his pay. He killed the master, the drivers and the pack-beasts, and kept the bell. Now he sells the road he once guarded.",
@@ -1685,11 +1736,13 @@
   },
   {
    "id": "ol_pyke_ludlow_contract",
+   "difficulty": "dangerous",
    "factions": [
     "United Cities"
    ],
    "state": "Pyke Ludlow killed by player",
-   "reward": 3800,
+   "reward": 5000,
+   "trust_rank": 0,
    "chance": 45,
    "offer": [
     "Pyke Ludlow was an Anti-Slaver. A true one. Then he decided that anyone who ever owned or traded a person deserved the same, and began killing them. Merchants. Farmers. A boy who sold a rope.",

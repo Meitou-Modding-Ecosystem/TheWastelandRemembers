@@ -30,7 +30,8 @@ public sealed class Lookout
         var squad = new List<(CharacterId Id, Vector3 At)>();
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c || c.Medical is { Dead: true } or { Incapacitated: true }) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c ||
+                c.Medical is { Dead: true } or { Incapacitated: true } || OtherModsPeople.Runs(world, c)) continue;
             if (c.InCombat) return;                                   // a fight is on: no calls
             var caller = table.IdOf(s);
             if (!Sleep.Is(world, caller)) squad.Add((caller, hot[s].Position));

@@ -8,7 +8,8 @@
 // mercenary runs) aimed at that squad's leader, so it follows the squad and fights for it. Meitou keeps no contract target over a save and a
 // running contract cannot be re-aimed. We save the link in LwCore using saved squad tags on Meitou versions that expose them.
 // Older Meitou can keep the link during the current session. Refresh aims the escort again (autonomy off and on, which drops the old contract silently, then the contract) after a load, when the leader changes
-// or before the contract runs out. A home is the nearest finished building of the player's to the squad leader.
+// or after the contract runs out (older Meitou still renews before expiry). A home is the nearest finished building of the
+// player's to the squad leader.
 //
 // The simulation side (Refresh, every second) only reads and publishes a snapshot; the window's buttons queue Meitou's own commands
 // (SetSquadAutonomy, ChangeAi, SetSquadHome) through ModContext.Enqueue. Those types are found by name: on Meitou before 0.19 the tab says
@@ -40,17 +41,23 @@ public static class SquadRoles
     ];
 
     public sealed record Row(int Id, string Label, int Members, bool Autonomous, int Role, string? Home, string? NearId, string? NearName,
-        CharacterId Leader, int EscortOf, string? RunBy = null);
+        CharacterId Leader, int EscortOf, string? RunBy = null, string? EscortStatus = null);
 
     public const string EscortPackage = "5090-gamedata.base";       // Bodyguard: guard and follow the mission target, protect the squad, medic
     const float EscortHours = 24 * 60;
+    const float GuardingDistance = 300;  // 30 m, in Meitou world units
+    static readonly double renewalLead = typeof(Squad).Assembly.GetName().Version < new Version(0, 24, 3) ? 24 : 0;
     const string LegacyEscortPrefix = "@escort ";
     const string NextEscortId = "@escort-tag next";
     const string ModId = "LivingWastelandMeitou";
     public static string EscortKey(int squadId) => LegacyEscortPrefix + squadId;
     static string TaggedEscortKey(int id) => FormattableString.Invariant($"@escort-tag {id}");
 
-    sealed class AimTick { public long Tick; }
+    sealed class AimTick
+    {
+        public long? Tick;
+        public bool TargetLost;
+    }
     static readonly ConditionalWeakTable<Squad, AimTick> aimedAt = new();
 
     static readonly PropertyInfo? squadTags = typeof(Squad).GetProperty("ModTags") is { CanRead: true } tags &&
@@ -166,17 +173,13 @@ public static class SquadRoles
                 rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf, runBy));
             }
             // A target can temporarily have no row (for example when its members are off screen). Keep its assignment.
-            if (Context is not null)
-                foreach (var r in rows.Where(r => r.EscortOf >= 0 && r.RunBy is null))
-                {
-                    if (rows.FirstOrDefault(x => x.Id == r.EscortOf) is not { } target || target.Id == r.Id ||
-                        world.Squads.Find(r.Id) is not { } squad) continue;
-                    if (aimedAt.TryGetValue(squad, out var last) && world.Tick >= last.Tick && world.Tick - last.Tick < 30 * 10) continue;
-                    var (aim, end) = Contract(world, r.Id);
-                    if (r.Autonomous && aim == target.Leader && end - world.GameHours > 24) continue;
-                    aimedAt.GetOrCreateValue(squad).Tick = world.Tick;
-                    Aim(r.Id, target.Leader);
-                }
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                if (row.EscortOf < 0 || row.RunBy is not null || world.Squads.Find(row.Id) is not { } escort) continue;
+                var target = rows.FirstOrDefault(x => x.Id == row.EscortOf && x.Id != row.Id);
+                rows[i] = row with { EscortStatus = RefreshEscort(world, row, escort, target) };
+            }
             Squads = rows;
             Problem = null;
         }
@@ -193,15 +196,53 @@ public static class SquadRoles
         _ => owner,
     };
 
-    /// <summary>The squad's running contract: whom it is aimed at, and the game hour it ends (None, 0 when there is none).</summary>
-    static (CharacterId, double) Contract(World world, int squadId)
+    static string RefreshEscort(World world, Row row, Squad escort, Row? target)
     {
-        if (world.Squads.Find(squadId) is not { } sq) return (CharacterId.None, 0);
-        object? board = sq.GetType().GetProperty("Ai")?.GetValue(sq);
-        if (board is null || board.GetType().GetProperty("Contract")?.GetValue(board) is null) return (CharacterId.None, 0);
+        var attempt = aimedAt.GetOrCreateValue(escort);
+        var table = world.Characters;
+        if (target is null || !table.TryResolveNext(target.Leader, out int to) || !table.Next[to].Alive ||
+            table.Next[to].Dormant || table.Cold(to)?.Medical?.Dead == true)
+        {
+            if (!attempt.TargetLost && Context is not null && LwMod.Settings.LogChanges)
+                LwMod.Log($"squad roles: {row.Label} lost its escort target");
+            attempt.TargetLost = true;
+            return "target out of reach";
+        }
+        attempt.TargetLost = false;
+
+        var (package, aim, end) = EscortContract(escort);
+        var reason = !row.Autonomous ? "autonomy is off"
+            : package != EscortPackage ? "no Bodyguard contract"
+            : aim != target.Leader ? "target changed"
+            : end <= world.GameHours ? "contract expired"
+            : end - world.GameHours <= renewalLead ? "contract due to expire"
+            : null;
+        if (reason is not null)
+        {
+            if (Context is not null && (attempt.Tick is not long tick || world.Tick < tick || world.Tick - tick >= 30 * 10))
+            {
+                attempt.Tick = world.Tick;
+                Aim(row.Id, target.Leader);
+                if (LwMod.Settings.LogChanges) LwMod.Log($"squad roles: {row.Label} re-aimed at {target.Label} ({reason})");
+            }
+            return "starting";
+        }
+
+        return table.TryResolveNext(row.Leader, out int from) &&
+            Vector3.DistanceSquared(table.Next[from].Position, table.Next[to].Position) <= GuardingDistance * GuardingDistance
+            ? "guarding" : "catching up";
+    }
+
+    /// <summary>The squad's running contract, whom it is aimed at, and the game hour it ends.</summary>
+    static (string? Package, CharacterId Aim, double Ends) EscortContract(Squad escort)
+    {
+        object? board = escort.GetType().GetProperty("Ai")?.GetValue(escort);
+        if (board is null || board.GetType().GetProperty("Contract")?.GetValue(board) is not { } contract)
+            return (null, CharacterId.None, 0);
+        string? package = contract.GetType().GetProperty("Id")?.GetValue(contract) as string;
         var aim = board.GetType().GetProperty("MissionTarget")?.GetValue(board) is CharacterId c ? c : CharacterId.None;
         double end = board.GetType().GetProperty("ContractEnd")?.GetValue(board) is double d ? d : 0;
-        return (aim, end);
+        return (package, aim, end);
     }
 
     // Meitou added optional Independent/Owner arguments. Reflection needs their defaults supplied explicitly.
@@ -274,7 +315,8 @@ public static class SquadRoles
         if (row.RunBy is { } by) return $"Run by {by}";
         string now = row.EscortOf >= 0 ? $"Escort {Squads.FirstOrDefault(x => x.Id == row.EscortOf)?.Label ?? "a squad"}"
             : row.Role >= 0 ? Roles[row.Role].Label : "a package of its own";
-        if (!picked.TryGetValue(row.Id, out var p) || p.Label == now) return now;
+        if (!picked.TryGetValue(row.Id, out var p) || p.Label == now)
+            return row.EscortStatus is { } status ? $"{now} ({status})" : now;
         return (DateTime.UtcNow - p.At).TotalSeconds < 10 ? $"{p.Label} (starting...)" : $"{now} ({p.Label} did not take)";
     }
 

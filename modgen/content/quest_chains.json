@@ -4,6 +4,9 @@
  "quests": [
   {
    "id": "qc_caravan",
+   "job_title": "The Missing Shek Caravan",
+   "job_steps": [["Deliver the replacement stock to a Shek shopkeeper"]],
+   "job_payers": ["Traders Guild"],
    "offer": {
     "factions": [
      "Traders Guild"
@@ -86,6 +89,9 @@
   },
   {
    "id": "qc_hunt",
+   "job_title": "The Meat Lord's Table",
+   "job_steps": [["Show a Cannibal Hunter proof you can fight cannibals"]],
+   "job_payers": ["Cannibal Hunters"],
    "offer": {
     "factions": [
      "Cannibal Hunters"
@@ -168,6 +174,9 @@
   },
   {
    "id": "qc_relic",
+   "job_title": "Rhinobot's Core",
+   "job_steps": [["Ask Finch at the University about Rhinobot's CPU"]],
+   "job_payers": ["Iyo at the University"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -249,6 +258,9 @@
   },
   {
    "id": "qc_slaver_hire",
+   "job_title": "Dressings for the Pens",
+   "job_steps": [["Deliver dressings to a slave shop trader"]],
+   "job_payers": ["Slave Traders"],
    "offer": {
     "factions": [
      "Slave Traders"

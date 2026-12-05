@@ -6,13 +6,13 @@
    "name": "Old Empire Katana",
    "kind": "weapon",
    "from": "katana",
-   "description": "A plain katana, kept oiled by a hand that never swung it. The edge is better than it has any right to be.\n\nSomeone's father carried it a long way once.",
+   "description": "An Old Empire blade, older than the Second Empire that rose from its ruins. The maker's mark is worn away, but the steel still takes an edge no smith in the United Cities could match.\n\nSomeone's father carried it a long way once.",
    "int": {
-    "attack mod": 6,
-    "value": 700
+    "attack mod": 8,
+    "value": 1500
    },
    "float": {
-    "cut damage multiplier": 1.05,
+    "cut damage multiplier": 1.15,
     "bleed mult": 1.3
    },
    "place": []

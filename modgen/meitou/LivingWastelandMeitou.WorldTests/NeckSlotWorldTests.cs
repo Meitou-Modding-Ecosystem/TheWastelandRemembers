@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Reflection;
+using Meitou.Modding;
 using LivingWasteland.MeitouMod;
 using Meitou.Simulation;
 using Xunit;
@@ -9,6 +11,21 @@ using Xunit;
 [Collection("settings")]
 public sealed class NeckSlotWorldTests
 {
+    [Fact]
+    public void The_registered_neck_slot_has_a_caption_when_supported()
+    {
+        var slotType = typeof(World).Assembly.GetType("Meitou.Simulation.Items.ModSlot");
+        if (slotType?.GetProperty("Label") is not { } label) return;
+        var context = RecordHotkeyWorldTests.Context();
+
+        Trophies.AddSlot(context, 336, 224);
+
+        const BindingFlags instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        var pending = typeof(ModContext).GetProperty("Pending", instance)!.GetValue(context)!;
+        var slots = (IEnumerable)pending.GetType().GetProperty("Slots", instance)!.GetValue(pending)!;
+        Assert.Equal("NECK", label.GetValue(Assert.Single(slots.Cast<object>())));
+    }
+
     [Fact]
     public void A_neck_slot_already_taken_by_another_mod_still_takes_ours_as_a_second_section()
     {

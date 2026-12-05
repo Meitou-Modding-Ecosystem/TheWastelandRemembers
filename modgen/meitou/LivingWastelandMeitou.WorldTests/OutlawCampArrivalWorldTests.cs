@@ -11,6 +11,43 @@ using Xunit;
 [Collection("settings")]
 public sealed class OutlawCampArrivalWorldTests
 {
+    [Fact]
+    public void A_Fiefdom_resident_can_see_a_camp_without_visiting_for_the_squad()
+    {
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        var data = W.Data([]);
+        var pop = new PopulationSystem(data);
+        using var world = W.World(pop);
+        var at = new Vector3(2000, 150, 2000);
+        var residents = new Squad { Id = world.Squads.NextId(), TemplateId = "residents", Faction = W.Player };
+        world.Squads.Add(residents);
+        Assert.IsAssignableFrom<IDictionary<string, string>>(tags.GetValue(residents))["fiefdom"] = "town";
+        W.Spawn(world, "Resident", W.Player, at, squad: residents.Id);
+        var code = new CampCode(0, "Fixture outlaw", "outlaw-t", "camp-t", []);
+        var camps = new OutlawCampsSystem([code], pop, data);
+        var pass = typeof(OutlawCampsSystem).GetMethod("Pass", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var start = new Vector2(at.X, at.Z);
+        world.Platoons.Add(new Platoon { Id = world.Platoons.NextId(), Origin = -1, Key = 1, TemplateId = code.Squad,
+            Persistent = true, Position = start });
+        world.RunTicks(1);
+
+        var previous = LwMod.Log;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            pass.Invoke(camps, [world, pop, data]);
+            Assert.DoesNotContain(lines, line => line.Contains("with the squad near", StringComparison.Ordinal));
+            Assert.Equal(start, Assert.Single(world.Platoons.All, p => p is not null)!.Position);
+
+            W.Spawn(world, "Leaf", W.Player, at);
+            world.RunTicks(1);
+            pass.Invoke(camps, [world, pop, data]);
+            Assert.Single(lines, line => line.Contains("with the squad near", StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = previous; }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

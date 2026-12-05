@@ -60,9 +60,9 @@ internal sealed class RecoveryClues : ITickSystem, IModSaveData, IStateHashed
             var member = table.Next[i];
             if (member is not { Alive: true, Dormant: false } || table.Cold(i) is not
                 { IsPlayer: true, Animal: null, InCombat: false, IsImprisoned: false, CarriedBy.IsNone: true,
-                    Medical: { Dead: false, Incapacitated: false } } ||
+                    Medical: { Dead: false, Incapacitated: false } } speaker ||
                 MathF.Abs(member.Position.Y - at.Y) > 20 || Vector3.DistanceSquared(member.Position, at) > 80 * 80 ||
-                !PrisonerHandover.ClearSight(world, member.Position, at)) continue;
+                OtherModsPeople.Runs(world, speaker) || !PrisonerHandover.ClearSight(world, member.Position, at)) continue;
             return table.IdOf(i);
         }
         return null;

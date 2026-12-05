@@ -34,16 +34,18 @@ internal static class StoryStatuses
             ?? throw new MissingMethodException(type.FullName, "Apply");
         var detail = type.GetProperty("Description");
 
-        Binding Add(string id, string name, string description)
+        Binding Add(string id, string name, string description, bool bad = false)
         {
             var effect = constructor.Invoke([id, name]);
             detail?.SetValue(effect, description);
+            if (bad && type.GetProperty("Tone") is { CanWrite: true } tone)
+                tone.SetValue(effect, Enum.Parse(tone.PropertyType, "Bad"));
             register(effect);
             return new Binding(effect, apply);
         }
 
         grieving = Add("twr.grieving", "Grieving", "They kept a keepsake of a fallen squadmate.");
-        oldWound = Add("twr.old-wound", "Old wound", "An earlier fight stayed with them.");
+        oldWound = Add("twr.old-wound", "Old wound", "An earlier fight stayed with them.", bad: true);
     }
 
     internal static void Reset() => (grieving, oldWound) = (null, null);

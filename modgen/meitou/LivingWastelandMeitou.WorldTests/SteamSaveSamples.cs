@@ -5,14 +5,14 @@ static class SteamSaveSamples
 {
     internal static readonly string[] Names =
     [
-        nameof(AtlasSystem), nameof(Couriers), nameof(HiveEnvoys), nameof(HuntersSystem), nameof(KeepsakeBook),
+        nameof(AtlasSystem), nameof(Couriers), nameof(GuestBeds), nameof(HiveEnvoys), nameof(HuntersSystem), nameof(KeepsakeBook),
         nameof(LwDeedsSystem), nameof(LwSystem), nameof(NewsSystem), nameof(OutlawCampsSystem), nameof(OutpostMemories),
         nameof(PrisonerCases), nameof(PrisonerEscorts), nameof(PrisonerRecovery), nameof(RaidsSystem), nameof(RecoveryClues),
         nameof(RivalsSystem), nameof(TheftsSystem),
     ];
 
-    // One nonempty sample of each section as it stood on Steam, with no game data dependencies.
-    internal static byte[] For(string name, bool taggedReprisal = false)
+    // One nonempty sample of each section, with no game data dependencies. New sections may have no previous Steam reader.
+    internal static byte[] For(string name, bool taggedReprisal = false, byte prisonerOutcome = 0)
     {
         using var bytes = new MemoryStream();
         using var w = new BinaryWriter(bytes);
@@ -25,6 +25,11 @@ static class SteamSaveSamples
                 break;
             case nameof(Couriers):
                 w.Write(1); w.Write(190d); w.Write(true); w.Write(3); w.Write("outpost:house"); w.Write(220d);
+                break;
+            case nameof(GuestBeds):
+                w.Write(1); w.Write(2);
+                w.Write("inn-bed@bed0"); w.Write(true); w.Write(12UL); w.Write(0UL); w.Write(220d);
+                w.Write("back-room@bed0"); w.Write(false); w.Write(0UL); w.Write(17UL); w.Write(218d);
                 break;
             case nameof(HiveEnvoys):
                 w.Write(2); w.Write(4); w.Write(155d); w.Write(true);
@@ -78,7 +83,7 @@ static class SteamSaveSamples
                 w.Write(3); w.Write(5); w.Write(1); w.Write(4);
                 w.Write("chief"); w.Write("Dust King"); w.Write("Dust Bandits"); w.Write("cell");
                 w.Write("outpost:house"); w.Write("Dry Well"); w.Write(144d); w.Write("bounty");
-                w.Write(true); w.Write((byte)0); w.Write((byte)0); w.Write("Shek Kingdom");
+                w.Write(true); w.Write(prisonerOutcome); w.Write((byte)0); w.Write("Shek Kingdom");
                 w.Write(1); w.Write("other-chief");
                 break;
             case nameof(PrisonerEscorts):

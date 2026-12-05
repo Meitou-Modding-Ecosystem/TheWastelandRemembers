@@ -68,8 +68,8 @@ public static class PlatoonRetention
         {
             Kind.Crew => LwMod.Settings.BountyHunters,
             Kind.Reprisal => LwMod.Settings.OutlawReprisals,
-            Kind.Rival => LwMod.Settings.Rivals && job.Rival is { Told: true, Phase: RivalsSystem.Phase.Hunting } r &&
-                r.PlatoonId == platoon && world.GameHours < r.Next,
+            Kind.Rival => LwMod.Settings.Rivals && job.Rival is { } r && r.PlatoonId == platoon &&
+                (r.Phase == RivalsSystem.Phase.Recovering || r is { Told: true, Phase: RivalsSystem.Phase.Hunting } && world.GameHours < r.Next),
             _ => false,
         };
         bool keep = active && Pursuit.ReadTag(party) == job.Tag;

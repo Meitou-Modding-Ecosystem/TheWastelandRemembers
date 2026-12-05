@@ -3,6 +3,7 @@ using LivingWasteland.MeitouMod;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Locks;
 using Meitou.Simulation.Population;
 using Rivalry;
 using Xunit;
@@ -119,6 +120,49 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
     }
 
     static MemoryStream Legacy(int returns = 0) => W.SavedRival(Name, "lost an arm to your squad", 1, 150, 0, returns);
+
+    [Fact]
+    public void A_jailed_rival_recruited_by_another_mod_is_recorded_once_after_reload()
+    {
+        using var seed = Legacy();
+        var first = new Scene(seed);
+        using var oldWorld = first.World;
+        first.World.Characters.Cold(first.Rival.Slot)!.InSomething = HeldState.Imprisoned;
+        first.World.RunTicks(300);
+        Assert.Contains(first.Rivals.Told(), r => r.Phase == "jailed");
+
+        using var save = first.Save();
+        var next = new Scene(save, padding: true, lasting: first.LastingId);
+        using var currentWorld = next.World;
+        var namesake = W.Spawn(currentWorld, Name, W.Player, Vector3.Zero);
+        currentWorld.RunTicks(300);
+        Assert.Contains(next.Rivals.Told(), r => r.Phase == "jailed");
+
+        var recruit = currentWorld.Characters.Cold(next.Rival.Slot)!;
+        recruit.Faction = W.Player;
+        recruit.IsPlayer = true;
+        recruit.InSomething = HeldState.Imprisoned;
+        currentWorld.RunTicks(300);
+        Assert.Contains(next.Rivals.Told(), r => r.Phase == "jailed");
+
+        if (typeof(Squad).GetProperty("ModTags") is not null)
+        {
+            var resident = SquadMembershipWorldTests.Resident(currentWorld);
+            recruit.SquadId = currentWorld.Characters.Cold(resident.Slot)!.SquadId;
+            recruit.InSomething = HeldState.None;
+            currentWorld.RunTicks(300);
+            Assert.Contains(next.Rivals.Told(), r => r.Phase == "jailed");
+        }
+        recruit.InSomething = HeldState.None;
+        recruit.SquadId = next.PlayerSquad.Id;
+        currentWorld.RunTicks(600);
+
+        Assert.NotEqual(namesake, next.Rival);
+        Assert.Empty(next.Rivals.Told());
+        Assert.Single(next.Deeds.Deeds.Record.History, h => h.Text == $"{Name} left their old crew and joined your squad.");
+        Assert.Equal(0d, next.Deeds.Deeds.Record.CrewStat("rivals_settled"));
+        Assert.DoesNotContain(next.Core.Claims, c => c.Key == PartyClaims.Rival(Name));
+    }
 
     [Fact]
     public void Three_distinct_defeats_open_an_offer_and_the_same_actor_joins_after_reload()

@@ -189,6 +189,24 @@ public class DeedsTests
     }
 
     [Fact]
+    public void A_champion_title_requires_three_different_targets_for_the_same_squadmate()
+    {
+        var rule = new TitleRule("championbreaker", "Champion-Breaker", "member", "named_subset", null,
+            ["Kurogane", "Garuka", "Hiru", "Reya"], 3);
+        var record = new SquadRecord([rule]);
+        record.Kill("Ana", "Shek Kingdom", true, "Garuka");
+        record.Kill("Ana", "Shek Kingdom", true, "Garuka");
+        record.Kill("Ana", "Flotsam Ninjas", false, "Unrelated unique");
+        record.Kill("Bo", "Anti-Slavers", true, "Reya");
+        record.Kill("Ana", "Flotsam Ninjas", true, "Hiru");
+        Assert.False(record.Holds("Ana", rule.Id));
+
+        var said = record.Kill("Ana", "United Cities", true, "Kurogane");
+        Assert.Contains("Ana is now known as Champion-Breaker.", said);
+        Assert.False(record.Holds("Bo", rule.Id));
+    }
+
+    [Fact]
     public void CatalogListsEveryTitleWithItsHolders()
     {
         var r = new SquadRecord(Rules);

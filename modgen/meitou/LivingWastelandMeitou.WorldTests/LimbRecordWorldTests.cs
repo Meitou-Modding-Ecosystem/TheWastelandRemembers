@@ -15,6 +15,31 @@ public sealed class LimbRecordWorldTests
         return arm;
     }
 
+    [Theory]
+    [InlineData("Blow", "to Hagar")]
+    [InlineData("Wound", "to a worsening wound")]
+    [InlineData("Eaten", "to an animal")]
+    [InlineData("Rack", "on a torture rack")]
+    public void Native_limb_notices_record_the_cause(string causeName, string detail)
+    {
+        var changeType = typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.LimbChange");
+        if (changeType?.GetProperty("Cause") is not { } cause ||
+            !LifecycleWatch.BuildWatches().TryGetValue("Limb", out var watch)) return;
+        var tracker = new LwDeedsSystem([], W.Data([]));
+        using var world = W.World(tracker, (ITickSystem)Activator.CreateInstance(watch)!);
+        var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var enemy = W.Spawn(world, "Hagar", W.Bandits, Vector3.UnitX);
+        GiveArm(world, leaf);
+        world.RunTicks(31);
+        var notice = Activator.CreateInstance(changeType, [world.Tick, leaf, 0, "Left Arm", LimbState.Original, LimbState.Stump])!;
+        cause.SetValue(notice, Enum.Parse(cause.PropertyType, causeName));
+        changeType.GetProperty("By")!.SetValue(notice, enemy);
+
+        LifecycleWatch.Limb(world, notice);
+
+        Assert.Contains(tracker.Deeds.Record.History, entry => entry.Text == $"Leaf lost an arm {detail}.");
+    }
+
     [Fact]
     public void The_limb_notice_records_a_new_loss_once_before_the_next_squad_look()
     {
