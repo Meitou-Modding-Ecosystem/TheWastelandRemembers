@@ -20,7 +20,9 @@ public sealed class LifecycleWorldTests
     {
         var watches = LifecycleWatch.BuildWatches();
         bool has = typeof(World).Assembly.GetType("Meitou.Simulation.Factions.IRecruitObserver") is not null;
-        Assert.Equal(has ? 5 : 0, watches.Count);
+        int newer = (typeof(World).Assembly.GetType("Meitou.Simulation.Crime.IBountyPaymentObserver") is null ? 0 : 1) +
+                    (typeof(World).Assembly.GetType("Meitou.Simulation.Population.IRaidObserver") is null ? 0 : 1);
+        Assert.Equal(has ? 5 + newer : 0, watches.Count);
         if (!has) return;
 
         var world = W.World();

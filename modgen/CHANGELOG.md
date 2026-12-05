@@ -1,5 +1,15 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261205cg (beta build, not on Steam, not play tested)
+Build cf plus three Meitou hooks from our own pull requests (VlcekM/MeitouClient #1987 and #1989). They are in the Meitou 0.26.3 nightly,
+not yet in a full release; on older Meitou nothing changes.
+- Bounty receipts come from Meitou's own payout notice (desk or cage handover) instead of TWR's patch on the payout.
+- How a raid on an outpost ended goes into its history line: beaten, fell back, gave up and went home, or "couldn't keep them out".
+  With the outpost defence record on (a preview), a raid the squad never fought is recorded too when it reached the outpost and was
+  beaten off without the squad, or got in.
+- A fine paid, bail, or a sentence served settles the debt where it happened: if that town's heat is with the same law, its crime heat
+  halves (blood heat stays). The squad's History notes it either way.
+
 ## Build 20261205cf (beta build, not on Steam, not play tested)
 Build ce plus the rest of the December 4 play test and the code review:
 - A hunting rival with no party left, whom the game no longer knows, is marked lost after half a day instead of "hunting, whereabouts

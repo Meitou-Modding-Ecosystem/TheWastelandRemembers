@@ -103,6 +103,18 @@ public sealed class HeatMap
             foreach (var town in places.Values) Forgive(town, amount);
     }
 
+    /// <summary>A debt paid in one town (a fine, bail, a sentence served) to the town's own law: halves its crime heat. Blood is not settled.</summary>
+    internal double Settle(string town, string faction)
+    {
+        if (!towns.TryGetValue(town, out var t) || t.Crime <= 0 || t.Faction != faction) return 0;
+        double off = t.Crime / 2;
+        t.Crime -= off;
+        factionHeat.Remove(t.Faction);
+        foreach (var other in towns.Values)
+            if (other.Faction == t.Faction) NoteHeat(other);
+        return off;
+    }
+
     static void Forgive(Town town, double amount)
     {
         double fromCrime = Math.Min(town.Crime, amount);

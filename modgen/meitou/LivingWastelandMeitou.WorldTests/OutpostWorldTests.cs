@@ -295,6 +295,69 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Single(Notes(next), line => line.Contains("first recorded", StringComparison.Ordinal));
     }
 
+    // Meitou 0.26.3 (VlcekM/MeitouClient#1987) reports how a raid on a player town ended. Older clients have no RaidEnd type: the ending is
+    // then handed over directly, as the adapter would.
+    static void EndRaid(RaidScene scene, CampaignInstance raid, string outcome, bool reached = true, bool fought = true)
+    {
+        var type = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Population.RaidEnd");
+        if (type is null)
+        {
+            OutpostMemories.RaidEnded(scene.World, scene.Town.Number, raid.Faction, raid.Id, raid.CampaignId, outcome, reached, fought);
+            return;
+        }
+        var kind = Enum.Parse(type.GetProperty("Outcome")!.PropertyType, outcome);
+        LifecycleWatch.RaidEnded(scene.World, Activator.CreateInstance(type, scene.World.Tick, CampaignTown.OfPlayer(scene.Town.Number),
+            raid.Faction, raid.Id, raid.CampaignId, kind, reached, fought)!);
+    }
+
+    [Theory]
+    [InlineData("Defeated", "Your squad defended Rivergate against raiders from the Dust Bandits. The raiders were beaten.")]
+    [InlineData("Retreated", "Your squad defended Rivergate against raiders from the Dust Bandits. The raiders fell back.")]
+    [InlineData("AssaultTimedOut", "Your squad defended Rivergate against raiders from the Dust Bandits. In the end the raiders gave up and went home.")]
+    [InlineData("WonWithOpenDefences", "The squad fought raiders from the Dust Bandits at Rivergate, but couldn't keep them out.")]
+    [InlineData("NoAssault", Defence)]
+    public void A_fought_raid_line_says_how_it_ended(string outcome, string line)
+    {
+        if (!OutpostMemories.Available) return;
+        LwMod.Settings.RememberOutposts = true;
+        var scene = new RaidScene(Data());
+        using var world = scene.World;
+        scene.Hit(scene.Leaf, scene.Enemy);
+        EndRaid(scene, scene.Raid, outcome);
+        scene.Raid.Phase = 2;
+        world.RunTicks(300);
+        Assert.Single(Notes(world), note => note == line);
+    }
+
+    [Theory]
+    [InlineData("Defeated", true, "Raiders from the Dust Bandits came to Rivergate and were beaten off without the squad.")]
+    [InlineData("Won", true, "Raiders from the Dust Bandits got into Rivergate.")]
+    [InlineData("Won", false, null)]
+    [InlineData("Retreated", true, null)]
+    public void A_raid_the_squad_never_fought_is_recorded_only_when_it_reached_the_outpost_and_was_decided(string outcome, bool reached, string? line)
+    {
+        if (!OutpostMemories.Available) return;
+        bool before = LwMod.Settings.OutpostDefenceRecord;
+        try
+        {
+            LwMod.Settings.RememberOutposts = true;
+            LwMod.Settings.OutpostDefenceRecord = false; // a preview: off, nothing
+            foreach (bool on in new[] { false, true })
+            {
+                LwMod.Settings.OutpostDefenceRecord = on;
+                var scene = new RaidScene(Data());
+                using var world = scene.World;
+                EndRaid(scene, scene.Raid, outcome, reached, fought: false);
+                scene.Raid.Phase = 2;
+                world.RunTicks(300);
+                var raidLines = Notes(world).Where(note => note.Contains("raiders", StringComparison.OrdinalIgnoreCase)).ToList();
+                if (line is null || !on) Assert.Empty(raidLines);
+                else Assert.Equal(line, Assert.Single(raidLines));
+            }
+        }
+        finally { LwMod.Settings.OutpostDefenceRecord = before; }
+    }
+
     sealed class RaidScene
     {
         public readonly SimWorld World;
