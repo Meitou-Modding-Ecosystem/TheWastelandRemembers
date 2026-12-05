@@ -39,7 +39,37 @@ public static class LifecycleWatch
         ("Meitou.Simulation.Locks.IHeldStateObserver", "HeldStateChanged", "Meitou.Simulation.Locks.HeldStateChange", nameof(Held)),
         ("Meitou.Simulation.Factions.IRecruitObserver", "RecruitChanged", "Meitou.Simulation.Factions.RecruitChange", nameof(Recruit)),
         ("Meitou.Simulation.Bodies.ICharacterRemovedObserver", "Removed", "Meitou.Simulation.Bodies.CharacterRemoved", nameof(Removed)),
+        // Meitou 0.26.3 (VlcekM/MeitouClient#1989, #1987): native bounty payouts and the end of a hostile campaign on a player town
+        ("Meitou.Simulation.Crime.IBountyPaymentObserver", "BountyPaid", "Meitou.Simulation.Crime.BountyPayment", nameof(BountyPaid)),
+        ("Meitou.Simulation.Population.IRaidObserver", "RaidEnded", "Meitou.Simulation.Population.RaidEnd", nameof(RaidEnded)),
     ];
+
+    /// <summary>Whether this client reports native bounty payouts itself (then the Harmony receipt patch stays off).</summary>
+    internal static bool HasBountyPayments => BuildWatches().ContainsKey(nameof(BountyPaid));
+
+    /// <summary>A native bounty payout (desk or cage handover), after the money is credited.</summary>
+    public static void BountyPaid(World world, object payment)
+    {
+        try
+        {
+            BountyReceipts.Paid(world, Read<CharacterId>(payment, "Claimant"), Read<CharacterId>(payment, "Target"),
+                Read<int>(payment, "PayingFaction"), Read<int>(payment, "Amount"));
+        }
+        catch (Exception error) { LwMod.Log($"bounty receipts: could not read a payment ({error.GetBaseException().Message})"); }
+    }
+
+    /// <summary>A hostile campaign against a town ended (beaten, retreated, won, timed out, went home, never assaulted).</summary>
+    public static void RaidEnded(World world, object raid)
+    {
+        try
+        {
+            var town = raid.GetType().GetProperty("Town")?.GetValue(raid);
+            int playerTown = town?.GetType().GetProperty("PlayerTown")?.GetValue(town) is int t ? t : -1;
+            OutpostMemories.RaidEnded(world, playerTown, Read<int>(raid, "Faction"), Read<int>(raid, "Instance"), Read<string>(raid, "CampaignId") ?? "",
+                Read<object>(raid, "Outcome")?.ToString() ?? "", Read<bool>(raid, "Reached"), Read<bool>(raid, "FoughtPlayer"));
+        }
+        catch (Exception error) { LwMod.Log($"outpost raids: could not read a raid ending ({error.GetBaseException().Message})"); }
+    }
 
     /// <summary>The emitted systems for the notices this client has (by the handler's name), none on older clients.</summary>
     internal static IReadOnlyDictionary<string, Type> BuildWatches() => watches.Value;
@@ -153,6 +183,7 @@ public static class LifecycleWatch
     {
         KindnessReleases.Crime(world, crime);
         WitnessMemories.Crime(world, crime);
+        CrimeEndings.Crime(world, crime);
     }
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<CharacterId, (long Tick, int Run, int Skipped)>> heldSeen = new();

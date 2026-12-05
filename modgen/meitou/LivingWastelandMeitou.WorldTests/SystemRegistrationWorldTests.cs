@@ -58,6 +58,11 @@ public sealed class SystemRegistrationWorldTests
         if (version >= new Version(0, 26) && typeof(World).Assembly.GetType("Meitou.Simulation.Locks.IBedFilter") is not null &&
             typeof(Meitou.Game.Ui.UiRegistration).GetMethod("AddBuildingActions") is not null)
             expected = [..expected, "lw-guest-beds", "lw-guest-bed-filter"];
+        // Meitou 0.26.3 (VlcekM/MeitouClient#1989, #1987)
+        if (typeof(World).Assembly.GetType("Meitou.Simulation.Crime.IBountyPaymentObserver") is not null)
+            expected = [..expected, "lw-lifecycle-bountypaid"];
+        if (typeof(World).Assembly.GetType("Meitou.Simulation.Population.IRaidObserver") is not null)
+            expected = [..expected, "lw-lifecycle-raidended"];
         var missing = expected.Except(names, StringComparer.Ordinal);
         var extra = version is { Major: 0, Minor: 17 or >= 23 } ? names.Except(expected, StringComparer.Ordinal) : [];
         Assert.True(!missing.Any() && !extra.Any() && names.Distinct().Count() == names.Length,

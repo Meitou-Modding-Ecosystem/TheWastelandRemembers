@@ -47,6 +47,8 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         public double? Ended;
         public readonly SortedDictionary<string, string> Fallen = new(StringComparer.Ordinal);
         public bool RumourReported;
+        // how Meitou ended the raid (IRaidObserver, Meitou 0.26.3); not saved: the line is written when the raid ends
+        public string? Outcome;
     }
 
     readonly SortedDictionary<string, Outpost> outposts = new(StringComparer.Ordinal);
@@ -57,6 +59,8 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     volatile IReadOnlyDictionary<int, (int Owner, string Name, PanelStatus Status)> panel =
         new Dictionary<int, (int, string, PanelStatus)>();
     bool surveyed;
+    // raid endings from Meitou's IRaidObserver, kept until the survey writes the defence line (not saved)
+    readonly Dictionary<(int Town, string Faction, int Instance, string Campaign), string> endings = [];
 
     internal static bool Available => townTags is not null && typeof(IDictionary<string, string>).IsAssignableFrom(townTags.PropertyType);
     internal bool HasRecordedOutposts => LwMod.Settings.RememberOutposts && outposts.Count > 0;
@@ -268,6 +272,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
             c.Target.PlayerTown == town.Number && SameRaid(defence, defence.FactionId, c)))) return false;
 
         defence.Ended = world.GameHours;
+        if (endings.Remove((town.Number, defence.FactionId, defence.Instance, defence.Campaign), out var outcome)) defence.Outcome = outcome;
         return true;
     }
 
@@ -360,9 +365,61 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     static string RaidsLine(Outpost post) => post.RaidsFought == 1 ? "1 raid fought." : $"{post.RaidsFought} raids fought.";
 
     static string DefenceLine(Outpost post, Defence defence, bool first) =>
-        (first ? $"Your squad defended {post.Name} against raiders from {KeepsakeText.Faction(defence.Faction)}."
+        (Lost(defence.Outcome) ? $"The squad fought raiders from {KeepsakeText.Faction(defence.Faction)} at {post.Name}, but couldn't keep them out."
+         : first ? $"Your squad defended {post.Name} against raiders from {KeepsakeText.Faction(defence.Faction)}."
                : $"The squad fought raiders from {KeepsakeText.Faction(defence.Faction)} at {post.Name}.") +
+        OutcomeSentence(defence.Outcome) +
         (defence.Fallen.Count > 0 ? $" Fallen in the fighting: {string.Join(", ", defence.Fallen.Values)}." : "");
+
+    // Meitou's RaidOutcome names; the engine counts a timed-out assault and a leader gone home as wins, but nothing was taken
+    internal static bool Lost(string? outcome) => outcome is "Won" or "WonWithOpenDefences";
+
+    internal static string OutcomeSentence(string? outcome) => outcome switch
+    {
+        "Defeated" => " The raiders were beaten.",
+        "Retreated" => " The raiders fell back.",
+        "AssaultTimedOut" or "ReturnedHome" => " In the end the raiders gave up and went home.",
+        _ => "",
+    };
+
+    /// <summary>
+    /// A hostile campaign against a player town ended (Meitou's IRaidObserver). A raid the squad fought is finished by the survey,
+    /// which adds the outcome to its line; one the squad never fought is recorded here when it reached a recorded outpost and was
+    /// either beaten by the outpost's defences or got in.
+    /// </summary>
+    internal static void RaidEnded(World world, int playerTown, int faction, int instance, string campaign, string outcome, bool reached,
+        bool foughtPlayer)
+    {
+        if (For(world) is not { } state) return;
+        LwMod.Log($"outpost raid ended: town {playerTown}, faction {faction}, campaign {campaign} #{instance}: {outcome}" +
+                  $"{(reached ? ", reached" : "")}{(foughtPlayer ? ", fought the player" : "")}");
+        state.Ended(world, playerTown, faction, instance, campaign, outcome, reached);
+    }
+
+    void Ended(World world, int playerTown, int faction, int instance, string campaign, string outcome, bool reached)
+    {
+        if (!LwMod.Settings.RememberOutposts || !Available || data is null || faction < 0 || faction >= data.Factions.Count ||
+            world.Buildings.FindTown(playerTown) is not { } town || town.Owner != world.Player.Faction ||
+            Tags(town) is not { } tags || !tags.TryGetValue(modId, out var key) || !outposts.TryGetValue(key, out var post)) return;
+        var raiders = data.Factions[faction];
+        bool fought = post.FirstDefence is { } first && first.FactionId == raiders.Id && first.Instance == instance && first.Campaign == campaign ||
+                      post.FurtherDefences?.Any(d => d.FactionId == raiders.Id && d.Instance == instance && d.Campaign == campaign) == true;
+        if (fought)
+        {
+            endings[(playerTown, raiders.Id, instance, campaign)] = outcome;
+            if (endings.Count > 32) endings.Remove(endings.Keys.First());
+            return;
+        }
+        if (!RecordDefences || !post.HasShelter || !reached || LwDeeds.For(world) is not { } deeds) return;
+        string who = KeepsakeText.Faction(raiders.Name);
+        string? line = outcome switch
+        {
+            "Defeated" => $"Raiders from {who} came to {post.Name} and were beaten off without the squad.",
+            "Won" or "WonWithOpenDefences" => $"Raiders from {who} got into {post.Name}.",
+            _ => null,
+        };
+        if (line is not null) Record(world, deeds, town.Position, post.Name, line, 55);
+    }
 
     static void Record(World world, LwDeeds deeds, Vector3 at, string place, string line, int weight)
     {

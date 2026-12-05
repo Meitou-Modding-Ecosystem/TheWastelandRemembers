@@ -13,6 +13,11 @@ internal static class BountyReceipts
     {
         var note = typeof(ArrestSystem).GetMethod("Note", BindingFlags.Instance | BindingFlags.NonPublic, null,
             [typeof(World), typeof(ArrestEventKind), typeof(CharacterId), typeof(CharacterId), typeof(int), typeof(int)], null);
+        if (LifecycleWatch.HasBountyPayments)
+        {
+            LwMod.Log("bounty receipts: read from Meitou's bounty payment notices");
+            return;
+        }
         if (note is null || claimed is null || Harmony.GetPatchInfo(note)?.Owners.Contains(harmony.Id) == true) return;
         try { harmony.Patch(note, postfix: new HarmonyMethod(typeof(BountyReceipts), nameof(Claimed))); }
         catch (Exception error) { LwMod.Log($"bounty receipts: unavailable ({error.GetBaseException().Message})"); }
@@ -24,6 +29,12 @@ internal static class BountyReceipts
         if (__1 != claimed) return;
         try { Report(__0, __2, __3, __4, __5); }
         catch (Exception error) { LwMod.Log($"bounty receipts: could not read a claim ({error.GetBaseException().Message})"); }
+    }
+
+    /// <summary>Meitou 0.26.3's own notice of a native payout (replaces the patch on newer clients).</summary>
+    internal static void Paid(World world, CharacterId claimant, CharacterId target, int payer, int amount)
+    {
+        if (amount > 0) Report(world, claimant, target, payer, amount);
     }
 
     static void Report(World world, CharacterId carrier, CharacterId target, int payer, int amount)

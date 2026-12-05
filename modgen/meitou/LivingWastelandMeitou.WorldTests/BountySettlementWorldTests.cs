@@ -53,7 +53,11 @@ public sealed class BountySettlementWorldTests
         dialogue.Extensions.DialogueEffects.Add(SetContract, act => LwState.For(act.World).Set(act.World, Contract, act.Effect.Value));
         dialogue.Extensions.DialogueEffects.Add(ChangeJobs, act => LwState.For(act.World).Add(act.World, LwMod.JobVariable, act.Effect.Value));
         var desk = new ArrestSystem(new CrimeSystem(data.Relations), GameConstants.Default);
-        using var world = W.World(dialogue, new LwSystem(null, dialogue, data));
+        // Meitou 0.26.3 reports the payout itself (IBountyPaymentObserver) and the Harmony patch stays off
+        ITickSystem[] systems = LifecycleWatch.BuildWatches().TryGetValue("BountyPaid", out var watch)
+            ? [dialogue, new LwSystem(null, dialogue, data), (ITickSystem)Activator.CreateInstance(watch)!]
+            : [dialogue, new LwSystem(null, dialogue, data)];
+        using var world = W.World(systems);
         var carrier = W.Spawn(world, "Courier", W.Player, default);
         var officer = W.Spawn(world, "Officer", empire, default);
         var giver = W.Spawn(world, "Giver", empire, default);
