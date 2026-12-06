@@ -197,6 +197,9 @@ class ModBuilder:
             for sec, vals in slot.get("vals", {}).items():
                 r[sec] = dict(vals)
             recs.append(r)
+        if getattr(self, "id_map", None):              # record_ids.py: the final, stable ids
+            import record_ids
+            recs = record_ids.apply(recs, self.id_map)
         return {"version": 17, "header": {"raw": self._header(), "ints": [STAMP, len(recs), 0]}, "records": recs}
 
     def write(self, out_dir, db=None):

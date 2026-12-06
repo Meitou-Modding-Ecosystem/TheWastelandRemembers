@@ -112,7 +112,7 @@ public sealed class LwSettings
     public bool AnimalCompanions { get; set; } = PlayTest.On;
 
     [Setting("Witnesses remember faces", Hint = "Someone who saw a crime may recognise the same culprit on their return to town.")]
-    public bool WitnessesRememberFaces { get; set; } = PlayTest.On;
+    public bool WitnessesRememberFaces { get; set; } = true;          // on by default from build cm (the user's choice, 2026-12-06)
 
     [Setting("Squadmates remember each other", Hint = "In quiet moments a squadmate may speak about a friend they lost or avenged.")]
     public bool SquadMemories { get; set; } = PlayTest.On;
@@ -196,10 +196,10 @@ public sealed class LwSettings
     public bool VisibleNeckCharms { get; set; } = PlayTest.On;
 
     [Setting("Neck slot position: left (restart)", Hint = "Where the neck slot sits in the character window: pixels from its left edge. Takes effect after restarting the game.", Min = 0, Max = 800, Step = 2)]
-    public int NeckSlotX { get; set; } = 336;
+    public int NeckSlotX { get; set; } = 366;    // centred under the info box (play test 2026-12-05: its NECK label sat on the box edge at 336,224)
 
     [Setting("Neck slot position: top (restart)", Hint = "Where the neck slot sits in the character window: pixels from its top edge. Takes effect after restarting the game.", Min = 0, Max = 800, Step = 2)]
-    public int NeckSlotY { get; set; } = 224;
+    public int NeckSlotY { get; set; } = 236;
 
     [Setting("Kindness remembered", Hint = "Remember people the squad helps in a life-threatening moment. Needs Meitou 0.23 or later.")]
     public bool KindnessRemembered { get; set; } = true;
@@ -228,9 +228,12 @@ public sealed class LwSettings
     [Setting("Lighter checks", Hint = "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.")]
     public bool LighterChecks { get; set; }
 
-    [Setting("Squad record button position", Hint = "Where the Squad record button sits, if it covers another button.",
-        Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left"])]
+    [Setting("Squad record button position", Hint = "Where the Squad record button at the top of the screen sits, if it covers another button. Hidden: no top button (the TWR button, the hotkey and the map screen's button still open the window).",
+        Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left", "Hidden"])]
     public string RecordButton { get => StatsUi.Position; set => StatsUi.Position = value; }
+
+    [Setting("TWR button above the build button", Hint = "A square TWR button just above the build (hammer) button that opens and closes the Squad record window.")]
+    public bool HudButton { get => StatsUi.ShowHudButton; set => StatsUi.ShowHudButton = value; }
 
     [Setting("Squad record hotkey", Hint = "The key that opens and closes the Squad record window. None of these is bound by Kenshi; Off for no key.",
         Options = ["U", "N", "O", "Off"])]
@@ -267,7 +270,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261205cg";
+    public const string HelperBuild = "20261206cm";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -1089,6 +1092,7 @@ public sealed class LwState
 
     public LwCore Core => core;
     internal WitnessMemories? Witnesses { get; set; }
+    internal TownRemarks? Remarks { get; set; }
     internal CompanionMemorials? Companions { get; set; }
 
     /// <summary>The world's population system and data (set by LwSystem; the war conditions read them).</summary>
@@ -1138,6 +1142,7 @@ public sealed class LwState
         core.Write(w);
         Witnesses?.Write(w);
         Companions?.Write(w);
+        Remarks?.Write(w);
     }
 
     public void Read(BinaryReader r)
@@ -1145,6 +1150,7 @@ public sealed class LwState
         core.Read(r);
         Witnesses = WitnessMemories.Read(r);
         Companions = CompanionMemorials.Read(r);
+        Remarks = TownRemarks.Read(r);
     }
 
     internal void Hash(ref StateHasher h)
@@ -1154,6 +1160,7 @@ public sealed class LwState
         foreach (var (k, v) in all) { h.Add(Rng.StableHash(k)); h.Add(v); }
         Witnesses?.Hash(ref h);
         Companions?.Hash(ref h);
+        Remarks?.Hash(ref h);
     }
 }
 
@@ -1196,6 +1203,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
     {
         PlaytestLog.Observe(world);
         if (data is not null) state.Witnesses?.Look(world, data);
+        if (data is not null) state.Remarks?.Look(world, data);
         if (Published.Due(world.Tick, 15)) state.PublishSummary(world);
         if (world.Tick % 900 == 0)
         {

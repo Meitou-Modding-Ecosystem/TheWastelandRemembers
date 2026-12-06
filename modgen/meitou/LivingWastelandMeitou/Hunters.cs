@@ -374,6 +374,22 @@ public static class Pursuit
 
     internal static bool IsTwrTag(string? tag) => tag?.StartsWith("lw:", StringComparison.Ordinal) == true;
 
+    static readonly string[] HuntingTags = ["lw:crew:", "lw:bounty:", "lw:rival:", "lw:reprisal:", "lw:raid:"];
+
+    /// <summary>
+    /// A party TWR sent against the player (bounty crew, rival, reprisal, raid). Their follow contract names the hunted squadmate as both
+    /// target and employer (Meitou's StartContract), so to the engine they look hired by the player: their blows are not the squad's
+    /// (play log 2026-12-05: a Stack crew's fight with Grey Ribbon ninjas was logged as "your squad struck").
+    /// </summary>
+    internal static bool IsHunting(string? tag) => tag is not null && HuntingTags.Any(prefix => tag.StartsWith(prefix, StringComparison.Ordinal));
+
+    internal static bool HuntsPlayer(World world, int squadId)
+    {
+        foreach (var p in world.Platoons.All)
+            if (p is not null && p.SquadId == squadId) return IsHunting(ReadTag(p));
+        return false;
+    }
+
     /// <summary>The namespaced mark takes precedence. Older saves and clients still use the shared mark.</summary>
     internal static string? ReadTag(Platoon platoon) =>
         Tags(platoon)?.TryGetValue(TagNamespace, out var own) == true && !string.IsNullOrEmpty(own)

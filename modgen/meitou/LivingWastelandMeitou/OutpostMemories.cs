@@ -322,7 +322,8 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
             }
             if (news is not null && defence is not null)
             {
-                string line = $"There's been fighting at {post.Name}. {defence.Faction} sent raiders there.";
+                string line = $"There's been fighting at {post.Name}. {defence.Faction} sent raiders there." +
+                              TownRemarkRules.RumourEnding(defence.Outcome);
                 defence.RumourReported = news.ReportOutpost(key, post.Name, town.Position, line);
                 if (defence.RumourReported) LwMod.Log($"outpost memory: word of {post.Name}'s first defence reached the roads");
                 news = null;
@@ -396,12 +397,34 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         state.Ended(world, playerTown, faction, instance, campaign, outcome, reached);
     }
 
+    // one raider still on their feet at the outpost shouts as the raid ends (with the defence record preview; silent factions stay silent)
+    void Shout(World world, PlayerTown town, int faction, int instance, string outcome)
+    {
+        if (!RecordDefences || LwMod.Settings.Talk <= 0 || data is null ||
+            NewsAskRules.NoConversationNews(data.Factions[faction].Name, data.Factions[faction].Id) ||
+            TownRemarkRules.RaiderShout(outcome, 0) is null) return;
+        var table = world.Characters;
+        for (int s = 0; s < table.HighWater; s++)
+        {
+            if (table.Next[s] is not { Alive: true, Dormant: false } next || !Within(next.Position, town) ||
+                table.Cold(s) is not { IsPlayer: false, Animal: null, Faction: var f, IsImprisoned: false, CarriedBy.IsNone: true,
+                    Medical.Incapacitated: false } raider || f != faction ||
+                world.Squads.Find(raider.SquadId) is not { PlatoonId: >= 0 } squad ||
+                world.Platoons.Find(squad.PlatoonId)?.Campaign is not { } campaign || campaign.Id != instance) continue;
+            if (TownRemarkRules.RaiderShout(outcome, (ulong)SquadRecord.StableHash(town.Name + "#" + instance)) is not { } line) return;
+            world.Bark(table.IdOf(s), line);
+            LwMod.Log($"outpost raid ended: {raider.Name} shouted \"{line}\"");
+            return;
+        }
+    }
+
     void Ended(World world, int playerTown, int faction, int instance, string campaign, string outcome, bool reached)
     {
         if (!LwMod.Settings.RememberOutposts || !Available || data is null || faction < 0 || faction >= data.Factions.Count ||
             world.Buildings.FindTown(playerTown) is not { } town || town.Owner != world.Player.Faction ||
             Tags(town) is not { } tags || !tags.TryGetValue(modId, out var key) || !outposts.TryGetValue(key, out var post)) return;
         var raiders = data.Factions[faction];
+        Shout(world, town, faction, instance, outcome);
         bool fought = post.FirstDefence is { } first && first.FactionId == raiders.Id && first.Instance == instance && first.Campaign == campaign ||
                       post.FurtherDefences?.Any(d => d.FactionId == raiders.Id && d.Instance == instance && d.Campaign == campaign) == true;
         if (fought)

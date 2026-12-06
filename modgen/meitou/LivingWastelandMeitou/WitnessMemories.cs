@@ -55,7 +55,7 @@ internal sealed class WitnessMemories
         return data.Sites[town].InstanceId;
     }
 
-    static bool Local(PopulationData data, int town, CharacterCold npc) =>
+    internal static bool Local(PopulationData data, int town, CharacterCold npc) =>
         town >= 0 && town < data.Sites.Count && town < data.SiteFactions.Count && npc.Faction >= 0 &&
         data.SiteFactions[town] == npc.Faction && npc.Faction < data.Factions.Count &&
         !NewsAskRules.NoConversationNews(data.Factions[npc.Faction].Name, data.Factions[npc.Faction].Id);

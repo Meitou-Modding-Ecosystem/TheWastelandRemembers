@@ -6,7 +6,7 @@ namespace LivingWasteland.MeitouMod;
 
 internal sealed record JobDetails(string? Title, string? Target, int Pay, string[]? Payers,
     string[][]? Steps = null, string[]? RewardItems = null, bool Replacement = false, int StandingLoss = 0, CargoTerms? Cargo = null,
-    string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null);
+    string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null, string? ReportHeldState = null);
 
 internal sealed record JobItem(string Item, int Count);
 
@@ -61,7 +61,7 @@ internal static class JobsPage
             var steps = detail.Steps ?? [];
             destination = step <= steps.Length ? Describe(steps[step - 1], UiLanguage.Text("See the giver for the destination"))
                 : UiLanguage.Format("Report to {0}", payee);
-            if (step > steps.Length) objective = ReportObjective(detail.ReportState);
+            if (step > steps.Length) objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
             if (detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
             {
                 string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
@@ -90,11 +90,12 @@ internal static class JobsPage
 
     static string Describe(string[]? names, string fallback) => names is { Length: > 0 } ? string.Join(", ", names) : fallback;
 
-    static string? ReportObjective(string? state)
+    /// <summary>What the report step needs. A job whose giver also pays for the outlaw taken alive says so (content.py, report_held).</summary>
+    internal static string? ReportObjective(string? state, bool heldPays = false)
     {
         const string killed = " killed by player", imprisoned = " imprisoned by player";
         if (state?.EndsWith(killed, StringComparison.Ordinal) == true)
-            return UiLanguage.Format("Kill {0}", state[..^killed.Length]);
+            return UiLanguage.Format(heldPays ? "Kill or capture {0}" : "Kill {0}", state[..^killed.Length]);
         if (state?.EndsWith(imprisoned, StringComparison.Ordinal) == true)
             return UiLanguage.Format("Take {0} prisoner", state[..^imprisoned.Length]);
         return null;

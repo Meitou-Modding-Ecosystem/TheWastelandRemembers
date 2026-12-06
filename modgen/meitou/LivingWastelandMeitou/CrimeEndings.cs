@@ -15,7 +15,7 @@ static class CrimeEndings
 {
     static readonly Type? noticeType = typeof(World).Assembly.GetType("Meitou.Simulation.Crime.CrimeEvent");
     static readonly PropertyInfo? kind = noticeType?.GetProperty("Kind"), culprit = noticeType?.GetProperty("Culprit"),
-        faction = noticeType?.GetProperty("Faction"), reason = noticeType?.GetProperty("EndReason"), endTown = noticeType?.GetProperty("EndTown");
+        faction = noticeType?.GetProperty("Faction"), amount = noticeType?.GetProperty("Amount"), reason = noticeType?.GetProperty("EndReason"), endTown = noticeType?.GetProperty("EndTown");
     static readonly PropertyInfo? site = endTown?.PropertyType.GetProperty("Site");
 
     internal static bool Available => reason is not null && site is not null;
@@ -35,6 +35,7 @@ static class CrimeEndings
         double off = place is not null && LwMod.Settings.Heat ? deeds.Heat.Settle(place, deeds.FactionName(booked)) : 0;
         LwMod.Log($"crime ending: {member.Name}'s bounty with {(lawName.Length > 0 ? lawName : "faction " + booked)} cleared ({why})" +
                   (place is null ? "" : $" at {place}") + (off > 0 ? $"; crime heat there {-off:0.0} ({deeds.Heat.Here(place!):0.0})" : ""));
+        if (why is "Bailed" or "SentenceServed" && at >= 0) Released(world, deeds, at, who, member, why == "Bailed", amount?.GetValue(notice) is int cats ? cats : 0);
         if (Line(why, member.Name, place) is { } line)
             deeds.Record.Note(line, world.GameHours, place ?? "");
     }
@@ -47,5 +48,19 @@ static class CrimeEndings
             : $"{name} served their sentence at {place} and was let go.",
         _ => null,
     };
-}
 
+    // the squadmate's own line on walking free, then a local's, sharper for a serious bounty or a repeat stay in the same town's cells
+    static void Released(World world, LwDeeds deeds, int site, CharacterId who, CharacterCold member, bool bailed, int bounty)
+    {
+        if (!TownRemarks.Enabled) return;
+        string identity = LwDeeds.Identity(member);
+        string place = LwState.For(world)?.Data is { } data && site < data.Sites.Count ? data.Sites[site].InstanceId : $"site {site}";
+        int times = 1;
+        while (times < 9 && deeds.Record.HasEvent($"@cells {identity} {place} {times}")) times++;
+        deeds.Record.NewEvent($"@cells {identity} {place} {times}");
+        ulong roll = (ulong)SquadRecord.StableHash(identity) + (ulong)times;
+        TownRemarks.Add(world, site, who, self: true, _ => TownRemarkRules.WalkedFree(bailed, roll), 0, 6, "walked free");
+        TownRemarks.Add(world, site, who, self: false, faction => TownRemarkRules.Released(faction, bailed, bounty, times, roll >> 3), 0, 72,
+            "let out");
+    }
+}

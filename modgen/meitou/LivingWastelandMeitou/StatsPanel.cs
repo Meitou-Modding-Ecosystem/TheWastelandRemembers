@@ -150,9 +150,12 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static readonly string[] TabArgs = ["record", "titles", "history", "fallen", "atlas", "settings", "squads", "active", "jobs"];   // tab number -> its argument
 
     /// <summary>Where the button sits (a settings choice). "Top right, lower" sits below the FEEDBACK button and other mods' top-right buttons.</summary>
-    public static readonly string[] Positions = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left"];
+    public static readonly string[] Positions = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left", "Hidden"];
 
     public static volatile string Position = Positions[0];
+
+    /// <summary>The square button above the HUD's build button (a setting; on by default).</summary>
+    public static volatile bool ShowHudButton = true;
 
     static readonly System.Numerics.Vector4 WindowBg = new(0.07f, 0.065f, 0.055f, 0.94f), HeaderBg = new(0.13f, 0.115f, 0.09f, 1f),
         ButtonBg = new(0.16f, 0.14f, 0.11f, 0.95f), ButtonHover = new(0.26f, 0.23f, 0.17f, 1f), ButtonDown = new(0.34f, 0.29f, 0.2f, 1f),
@@ -265,6 +268,12 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                 typeof(StatsUi).GetMethod(nameof(BuildOverview), BindingFlags.Instance | BindingFlags.NonPublic)!);
             overviewOpen = registration.RegisterAction("overview-open", _ => { if (!RecordHost.Off) open = true; });
             addScreenControls.Invoke(registration, ["overview", "TabsMain", placement, callback]);
+            // trial (2026-12-06): a square button the build button's size, just above it (the first try, above the floor selector, looked
+            // out of place)
+            var above = Enum.Parse(parameters[2].ParameterType, "Above");
+            var hudCallback = Delegate.CreateDelegate(parameters[3].ParameterType, this,
+                typeof(StatsUi).GetMethod(nameof(BuildShortcut), BindingFlags.Instance | BindingFlags.NonPublic)!);
+            addScreenControls.Invoke(registration, ["hud", "BuildButton", above, hudCallback]);
         }
         catch (Exception error)
         {
@@ -303,6 +312,26 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         };
     }
 
+#if SQUAD_RECORD_ONLY
+    const string ShortcutLabel = "REC";
+#else
+    const string ShortcutLabel = "TWR";    // it opens the whole of TWR's window (jobs, Atlas, settings), not just the record
+#endif
+
+    /// <summary>The square button just above the HUD's build button, the same size as it.</summary>
+    UiNode? BuildShortcut(object context)
+    {
+        if (RecordHost.Off || !ShowHudButton || screenAnchor?.GetValue(context) is not UiRect anchor ||
+            screenFrame?.GetValue(context) is not UiFrameContext frame) return null;
+        float scale = Math.Clamp(frame.Viewport.Height / 1080f, 0.75f, 2.5f), gap = 3 * scale;
+        if (anchor.Y - anchor.Height < frame.Viewport.Y || anchor.Height <= gap * 2) return null;
+        return new UiNode(reg!.Key("hud-rec"), UiNodeKind.Button)
+        {
+            Placement = new UiPlacement(anchor.Width, anchor.Height - gap, 0, 0),
+            Style = Style("native", scale), Text = ShortcutLabel, Action = toggle, Pickable = true,
+        };
+    }
+
     UiNode Build(UiFrameContext ctx)
     {
         ids = 0;
@@ -312,7 +341,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (RecordHost.Off) return root;
 
         var (bx, by) = ButtonAt(screen, s);
-        if (!OverviewShowing)
+        if (!OverviewShowing && Position != "Hidden")
             root.Children.Add(Node(bx, by, 130 * s, 26 * s, Style(open ? "tabOn" : "button", s), UiNodeKind.Button, "Squad record", toggle));
         if (open) root.Children.Add(Window(screen, s));
         if (!open || tab != 5) UiInput.Typing = false;
@@ -972,6 +1001,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             "muted" => new UiStyle { Text = Muted, TextScale = 0.82f * s, TextPadding = pad },
             "button" => new UiStyle { Background = ButtonBg, Hover = ButtonHover, Active = ButtonDown, Text = Ink, TextScale = 0.9f * s,
                 TextAlign = "Center VCenter" },
+            // the game's own button look (the skin Meitou gives mod buttons in its panels), for the HUD button beside the game's buttons
+            "native" => new UiStyle { Skin = "Kenshi_Button1Skin", TextAlign = "Center VCenter" },
             "tip" => new UiStyle { Background = HeaderBg },
             "tipText" => new UiStyle { Text = Ink, TextScale = 0.82f * s, TextPadding = pad },
             "row" => new UiStyle { Background = WindowBg, Hover = ButtonHover, Active = ButtonDown, Text = Ink, TextScale = 0.86f * s, TextPadding = pad },

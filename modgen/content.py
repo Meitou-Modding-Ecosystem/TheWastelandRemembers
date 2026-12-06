@@ -641,6 +641,12 @@ class Compiler:
         if score < 0:
             self.errors.append(f"{ctx}: negative score {score} is not allowed (it crashed the game on load)")
             return
+        if d.get("zones") and score > 0 and chance >= 100 and not d.get("repeat") and not conds and not lw_if \
+                and not any(refs.values()) and not any(l.get("if") for l in d["lines"]):
+            # Arrival banter runs the best-scoring dialogue (Meitou #2028, as the original game): a scored, certain, unlimited and
+            # unconditional one would be said on every arrival in its zones and no other line there would ever be heard.
+            self.errors.append(f"{ctx}: a zone dialogue with score {score} needs a chance below 100, a repeat limit or a condition")
+            return
         sid = self.b.dialogue(d["id"], lines, conditions=conds, refs=refs, monologue=d.get("monologue", True),
                               repetition=d.get("repeat", 0), chance=chance,
                               one_at_a_time=d.get("one_at_a_time", d.get("event") in ("EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ENEMY_PLAYER", "EV_I_SEE_ALLY_PLAYER")), locked=d.get("locked", False), score_bonus=score,
@@ -1360,6 +1366,31 @@ class Compiler:
             self.b.attach(pkg, report, ev)
             self.stats["attached"] += 1
         self.stats["dialogues"] += 1
+        # A job on a named outlaw ("X killed by player") also pays when the squad took them alive: the "X imprisoned by player" state
+        # (play test 2026-12-05: the squad brought Rennik Salt in, then was asked to kill him). Its own lines, as the report's speak of a death.
+        held_state = held_sid = None
+        if state and rep["state"].endswith(" killed by player"):
+            held_state = rep["state"].removesuffix(" killed by player") + " imprisoned by player"
+            held_sid = self.states.get(held_state) or (self.db.find("world_state", held_state) or [{}])[-1].get("sid")
+        if held_sid:
+            who = held_state.removesuffix(" imprisoned by player")
+            held_say = rep.get("say_held") or [f"{who} in a cage? That'll do nicely. Here's the coin.",
+                                               f"Taken alive, was {who}? Even better. Here's what we owe you.",
+                                               f"So {who} is in chains now. That settles it. Take the cats."]
+            for t in held_say:
+                self.check_text(t, ctx)
+            hrefs = dlg_refs(rspec, rfacs, extra_states=[(held_state, True), (rep["state"], False)])
+            hrefs["variable equals"] = [(var, len(steps) + 1)]
+            hl = self.b.line(held_say, effects=[("DA_GIVE_MONEY", int(rep.get("reward", 1000)))] + [tuple(e) for e in rep.get("effects", [])],
+                             refs=dict(rline_refs))
+            self.quest_leg(hl, qid, int(rep.get("reward", 1000)), pay=True)
+            held = self.b.dialogue(f"{qid}_report_held", [(hl, 0)], monologue=True, refs=hrefs, score_bonus=10, conditions=conds_of(rep))
+            for pkg in rpk:
+                self.b.attach(pkg, held, ev)
+                self.stats["attached"] += 1
+            self.stats["dialogues"] += 1
+            self.stats["lines"] += 1
+            self.stats["variants"] += len(held_say)
         nxt = report
         for i in range(len(steps) - 1, -1, -1):
             st = steps[i]
@@ -1393,7 +1424,7 @@ class Compiler:
         for t in offer["say"] + offer["accept"] + offer["accepted"] + offer.get("decline", []):
             self.check_text(t, ctx)
         ofacs, opk = targeting(offer)
-        orefs = dlg_refs(offer, ofacs, extra_states=[(rep["state"], False)] if state else [])
+        orefs = dlg_refs(offer, ofacs, extra_states=([(rep["state"], False)] if state else []) + ([(held_state, False)] if held_sid else []))
         accepted = self.b.line(offer["accepted"], refs=self.refs_from({"give_items": offer["give_items"]}, ctx) if offer.get("give_items") else None)
         self.quest_leg(accepted, qid, 1)                           # Meitou: the route starts where the job was taken
         jobs = self.jobs_var()
@@ -1460,6 +1491,7 @@ class Compiler:
                 "rewardItems": [name for name, _ in rep.get("give_items", [])],
                 "replacement": bool(offer.get("give_items")),
                 "reportState": rep.get("state"),
+                "reportHeldState": held_state if held_sid else None,
                 "requiredItems": [[{"item": name, "count": count} for name, count in step.get("take_items", [])]
                                   for step in [*steps, rep]],
             }

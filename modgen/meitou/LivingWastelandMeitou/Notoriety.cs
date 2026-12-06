@@ -394,6 +394,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         if (world.Player.Faction < 0 || c.SquadId < 0 || world.Squads.Find(c.SquadId) is not { Ai: { Contract: { } job } board } squad)
             return false;
+#if !SQUAD_RECORD_ONLY
+        if (job.Signal is 12 or 15 && Pursuit.HuntsPlayer(world, c.SquadId)) return false;
+#endif
 
         if (job.Signal == 12)
         {

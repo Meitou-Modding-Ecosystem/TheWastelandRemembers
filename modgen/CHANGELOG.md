@@ -1,5 +1,81 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261206cm (Steam release)
+The first Steam update since cd3. Checked on Meitou 0.26.2 (recommended) and 0.17.3 to 0.26.2, and on the 0.26.3 nightly. Please
+update before Meitou 0.26.3 comes out: the previous build's Squad Record stops working on it.
+- **TWR items in your saves stay the same items after an update.** Keepsakes, warrants, outlaw tokens and TWR gear now keep fixed
+  record numbers, so items from the previous Steam build come through this update unchanged (checked with a keepsake from cd3).
+- **A TWR button** sits above the build (hammer) button and opens the Squad record window. Either button can be hidden in Settings.
+- **Jobs tab:** your open jobs in one place: who gave each, what to do, where to go, what to bring and the pay. Dismiss one to free a
+  slot. It sends you back to the giver if you lose a courier item.
+- **Bounties for every stage:** small Starving Bandit bounties for new squads, new starter bounties in the Swamp and World's End, and
+  named-outlaw contracts suited to your squad's strength. Bringing a named target in builds rank with the faction that pays.
+- **Outlaw jobs pay for a capture too.** The Jobs tab says "Kill or capture", nobody offers a job on an outlaw already in chains, and
+  the Atlas says "taken by your squad, in chains".
+- **Named outlaws leave a new squad alone for its first two days.** Their bands could find a fresh squad in The Hub on day one.
+- **Witnesses remember faces is now on by default:** someone who saw your crime may know you again when you come back to town. On
+  Meitou 0.26.3, townsfolk also remark on a squadmate let out of the cells, on bail, and on a bounty you hand in.
+- **Rivals:** a rival who crawled off comes back again (their party is kept while they recover). While they recover, the map and
+  Atlas show only where they were last seen. They treat their wounds before returning, replace lost gear at a grade their people can
+  afford, and are marked lost when the game no longer knows them.
+- **Talk:** street gossip about named outlaws is a third as frequent; a United Cities guard no longer calls a squad with 5,000 cats a
+  peasant; more townsfolk ask for alms; on Meitou 0.26.3 a starving or wounded squadmate's arrival line comes before the plain ones.
+- **Fixes:** bounty crews and rivals sent after you no longer count as your hired blades (their fights were counted as yours); the
+  neck slot sits clear of the character window's info box; ruins and nests no longer build town heat or send bounty crews; a town's
+  hired crews wait outside while you are in town.
+- **Fits more mods:** Bathhouse (a soak clears Old wound), Sparring (the Drillmaster title), Rent & Ruin (Bad Debt), Kenshi Ultimate
+  Overhaul (Champion-Breaker), Fiefdom, and Moonscript loaded in either order.
+
+## Build 20261206cl (proposed Steam build, not play tested as a whole)
+Release check, December 5: a keepsake made on the Steam build (cd3) on Meitou 0.26.2 loaded in cl on 0.26.2 as the same item, with the
+same tooltip (pass). The neck slot's label sits clear of the info box.
+Build ck plus fixes from the December 5 play test:
+- **Named outlaws no longer find a new squad on day one.** For the first two game days, an outlaw band the game spawns near the squad
+  is kept away before it loads (Rennik Salt's and Orsa Quillon's bands both attacked a new squad in The Hub, with the nest multiplier at
+  2.5). Their camps and the rest of the world are unchanged.
+- **Outlaw jobs pay for a capture too.** The recruits' jobs on a named outlaw ("Mara's Missing Caravan" and the rest) now pay when the
+  squad takes the outlaw alive, with their own lines, and the Jobs page says "Kill or capture". A job is no longer offered once the
+  outlaw is already in chains (the squad brought Rennik Salt in, then was asked to kill him).
+- **The Atlas says who took them:** "Now: taken by your squad, in chains." when the squad brought the outlaw in.
+- **The neck slot sits lower and centred** under the character window's info box, so its NECK label no longer overlaps the box edge.
+- The **TWR** button above the build button, in the game's button skin (builds ci to ck).
+
+## Build 20261206ck (play-test build, not on Steam, not play tested)
+Build cj with the TWR button drawn in the game's own button skin (`Kenshi_Button1Skin`, as Meitou's own mod buttons are) instead of
+Squad Record's flat style.
+
+## Build 20261206cj (play-test build, not on Steam, not play tested)
+Build ci with the trial button moved: a square **TWR** button the size of the build button (the hammer), just above it. The stand-alone
+Squad Record labels it REC.
+- Bounty crews, rivals, reprisal parties and raiders sent after the squad no longer count as the squad's hired blades. Their follow
+  contract names a squadmate as employer, so their fights with others were the squad's: a Stack crew's brawl with Grey Ribbon
+  ninjas was logged as "your squad struck" and moved that camp, and their kills could count towards the squad's titles.
+
+## Build 20261206ci (play-test build, not on Steam, not play tested)
+Build ch plus a trial: a **REC** button on top of the HUD's bottom-right column (above the floor selector) opens and closes the Squad
+Record. The other Squad Record buttons stay for now; this one is to see whether the spot works.
+
+## Build 20261206ch (play-test build, not on Steam, not play tested)
+Build cg2 plus fixes from the December 5 play test:
+- **TWR items in saves no longer turn into other records after an update.** Every record had the next number in build order, so any
+  content change shifted the rest: a saved Old Empire Katana or Bounty Hunter's Warrant became a dialogue line (seen in play), and
+  Steam updates have done the same to keepsakes. Named records now keep a fixed id (`record_ids.json`), pinned to the build on Steam
+  (cd3), so items from a cd3 save come back on the next update. Saves from the beta builds since cd3 (ce to cg2) keep the wrong ids.
+- Street gossip about named outlaws is about a third as frequent (several guards in Sho-Battai passed on outlaw news in two hours).
+  Bar talk is unchanged.
+- A United Cities guard no longer calls a squad carrying 5,000 cats or more a peasant who should scrub up.
+- A local's remark on a first release no longer begins "Back again".
+
+## Build 20261205cg2 (beta build, not on Steam, not play tested)
+Build cg plus the town remarks, raider shouts and raid gossip listed under "Next build", and a check for Meitou's 0.26.3 nightly of
+December 5 (20261205.2):
+- Arrival banter now runs the best-scoring line, as the original game does, not the first one found (VlcekM/MeitouClient #2028). TWR's
+  scored arrival lines (a starving or wounded squadmate, a recruit's story, the gate and Skinner's Roam lines) now win over the plain
+  ones as their scores intended. The mod build now refuses a scored zone line with no chance, repeat limit or condition, since it
+  would be said on every arrival and nothing else there would be heard.
+- Raiders now walk to an outpost's gate to bash it instead of wandering off (#2026), so more raids reach the walls: expect more
+  defences, breaches and "got in" endings in the outpost record. Nothing in TWR relied on the old behaviour.
+
 ## Build 20261205cg (beta build, not on Steam, not play tested)
 Build cf plus three Meitou hooks from our own pull requests (VlcekM/MeitouClient #1987 and #1989). They are in the Meitou 0.26.3 nightly,
 not yet in a full release; on older Meitou nothing changes.
@@ -34,6 +110,18 @@ Everything under "Next build" below, plus fixes from the December 4 play test:
 - The Old Empire Katana is a little better (attack 8, cut 1.15) and says where it comes from.
 
 ## Next build
+- TWR items in saves stay the same items after an update (keepsakes, warrants and TWR gear used to turn into other records).
+- Street gossip about named outlaws is about a third as frequent.
+- Townsfolk react to the Meitou 0.26.3 notices (nightly only; with "Witnesses remember faces" on, a preview):
+  - A squadmate let out of the cells says a word on walking free ("Never again. Probably."), and the first local to see them says
+    something within three days: sharper for a serious bounty ("They let you out? After what you did?"), different for bail, and
+    "You again?" on a second stay in the same town's cells. The Holy Nation, the United Cities and the Shek have lines of their own.
+  - A bounty paid out gets a remark from a local at the handover (a body or a live captive, someone known by name, a fortune), and
+    for someone known the town is still talking about it over the next two days ("You're the one who brought in Peel, aren't you?").
+- With the outpost defence record on (a preview): a raider still standing shouts as a raid on an outpost ends ("Fall back! It's not
+  worth it."), and word of the raid on the roads says how it ended ("They were beaten.", "They turned back.", "They got in.").
+- On the Meitou 0.26.3 nightly, scored arrival lines (a starving or wounded squadmate, a recruit's story) win over plain ones, as
+  the original game picks them.
 - On Meitou 0.26, tracked captives can show custody details beside their character status.
 - The Jobs tab keeps your open quests, destinations and pay in Squad Record. It points you back to a giver for lost courier items and lets you dismiss a job to free a slot.
 - Meitou 0.26 credits the squadmate the game identifies when they free a prisoner from another faction's cage.

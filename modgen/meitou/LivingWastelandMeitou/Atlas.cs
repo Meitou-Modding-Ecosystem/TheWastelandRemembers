@@ -531,14 +531,16 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         for (int i = heard.Count - 1; i >= 0; i--) yield return $"\"{heard[i].Text}\" ({AtlasBook.When(heard[i])})";
     }
 
-    /// <summary>", dead" / ", killed by your squad" / ", in chains" when the game says so (and the squad would know).</summary>
+    /// <summary>", dead" / ", killed by your squad" / ", in chains" / ", taken by your squad, in chains" when the game says so (and the squad would know).</summary>
     string Fate(World world, string name, AtlasPerson p, int level)
     {
         if (p.Id is null || level < 2) return "";
         var state = world.Uniques.StateOf(p.Id);
         if (state == UniqueState.Dead)
             return LwDeeds.For(world)?.Record.NamedDead.Contains(name) == true ? ", killed by your squad" : ", dead";
-        return state == UniqueState.Imprisoned ? ", in chains" : "";
+        if (state != UniqueState.Imprisoned) return "";
+        // the game marks a capture by the player's side (a hand-in at a police desk, or the squad's own cage): say who did it
+        return world.Uniques.Find(p.Id)?.Player == true ? ", taken by your squad, in chains" : ", in chains";
     }
 
     /// <summary>The price on their head: the live bounty when they are near, else the posters' amount.</summary>
