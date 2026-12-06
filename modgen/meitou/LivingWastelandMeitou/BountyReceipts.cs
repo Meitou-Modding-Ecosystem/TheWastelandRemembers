@@ -34,7 +34,25 @@ internal static class BountyReceipts
     /// <summary>Meitou 0.26.3's own notice of a native payout (replaces the patch on newer clients).</summary>
     internal static void Paid(World world, CharacterId claimant, CharacterId target, int payer, int amount)
     {
-        if (amount > 0) Report(world, claimant, target, payer, amount);
+        if (amount <= 0) return;
+        Report(world, claimant, target, payer, amount);
+        Remark(world, claimant, target, amount);
+    }
+
+    // townsfolk notice the payout: a remark at the handover, and for someone known, word around town for two days
+    static void Remark(World world, CharacterId claimant, CharacterId target, int amount)
+    {
+        var table = world.Characters;
+        if (!TownRemarks.Enabled || LwState.For(world)?.Data is not { } data || !table.TryResolveNext(claimant, out int from) ||
+            table.Cold(from) is not { IsPlayer: true } || !table.TryResolveNext(target, out int slot) || table.Cold(slot) is not { } captive) return;
+        int site = data.TownAt(table.Next[from].Position);
+        if (site < 0) return;
+        string? name = world.Uniques.RecordOf(target) is not null && captive.Name is { Length: > 0 } n ? n : null;
+        bool dead = captive.Medical?.Dead == true;
+        ulong roll = (ulong)SquadRecord.StableHash(captive.Name + "#" + world.Tick);
+        TownRemarks.Add(world, site, claimant, self: false, faction => TownRemarkRules.BountyPaid(faction, name, dead, amount, roll), 0, 3, "bounty paid");
+        if (name is not null)
+            TownRemarks.Add(world, site, claimant, self: false, _ => TownRemarkRules.BroughtInLater(name, roll >> 2), 6, 48, "brought in");
     }
 
     static void Report(World world, CharacterId carrier, CharacterId target, int payer, int amount)

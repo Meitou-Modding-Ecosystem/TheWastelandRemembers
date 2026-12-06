@@ -61,7 +61,7 @@ echo "== 2b. RefCheck's engine-version check on a real DLL (RefCheck/check_versi
 "$HERE/RefCheck/check_versions.sh" 0.24.0 0.23.2 || fail=1
 
 echo "== 3. data compiler, packaging and log collector tests (python, no game files needed)"
-if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_meitou_check test_make_release test_save_logs >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
+if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_record_ids test_meitou_check test_make_release test_save_logs >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
 
 echo "== 4. text checks (content/*.json)"
 bad=0

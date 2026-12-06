@@ -358,6 +358,40 @@ public sealed class OutpostWorldTests : IDisposable
         finally { LwMod.Settings.OutpostDefenceRecord = before; }
     }
 
+    [Theory]
+    [InlineData("Retreated", true)]
+    [InlineData("Defeated", true)]
+    [InlineData("NoAssault", false)]
+    public void A_raider_shouts_as_the_raid_ends_and_word_of_it_says_how_it_ended(string outcome, bool shouts)
+    {
+        if (!OutpostMemories.Available) return;
+        bool before = LwMod.Settings.OutpostDefenceRecord;
+        int talk = LwMod.Settings.Talk;
+        try
+        {
+            LwMod.Settings.RememberOutposts = true;
+            LwMod.Settings.OtherModsNews = false;
+            LwMod.Settings.OutpostDefenceRecord = true;
+            LwMod.Settings.Talk = 100;
+            var scene = new RaidScene(Data());
+            using var world = scene.World;
+            scene.Hit(scene.Leaf, scene.Enemy);
+            EndRaid(scene, scene.Raid, outcome);
+            var barks = (System.Collections.IDictionary)typeof(SimWorld).GetField("_barks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(world)!;
+            if (shouts)
+                Assert.Contains(Enumerable.Range(0, 8).Select(r => TownRemarkRules.RaiderShout(outcome, (ulong)r)!),
+                    line => barks[scene.Enemy]?.ToString()?.Contains(line) == true);
+            else Assert.False(barks.Contains(scene.Enemy));
+
+            scene.Raid.Phase = 2;
+            world.RunTicks(300);
+            W.Spawn(world, "Visitor", scene.Traders, At + new Vector3(100, 0, 0));
+            world.RunTicks(300);
+            Assert.EndsWith("raiders there." + TownRemarkRules.RumourEnding(outcome), Assert.Single(scene.News.AtlasRows()).Row);
+        }
+        finally { LwMod.Settings.OutpostDefenceRecord = before; LwMod.Settings.Talk = talk; }
+    }
+
     sealed class RaidScene
     {
         public readonly SimWorld World;

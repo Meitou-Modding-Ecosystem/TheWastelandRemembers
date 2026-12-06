@@ -175,6 +175,8 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("data")
     ap.add_argument("--out", default=os.path.join(HERE, "release"))
+    ap.add_argument("--playtest", action="store_true",
+                    help="a private play-test zip: keeps the Play Test Squad starts (test_only clones); never upload it to Steam")
     a = ap.parse_args(argv)
     with open(os.path.join(HERE, "BUILD_ID"), encoding="utf-8") as fh:
         build = fh.read().strip()
@@ -192,7 +194,8 @@ def main(argv):
     stage = os.path.join(a.out, "stage")
     shutil.rmtree(stage, ignore_errors=True)
     built = os.path.join(stage, "built")
-    r = subprocess.run([sys.executable, os.path.join(HERE, "build_mod.py"), a.data, "--target", "meitou", "--release", "--single", "--out", built])
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_mod.py"), a.data, "--target", "meitou",
+                        *([] if a.playtest else ["--release"]), "--single", "--out", built])
     if r.returncode:
         sys.exit("build failed")
     pack = os.path.join(stage, "pack")
@@ -223,7 +226,7 @@ def main(argv):
     shutil.copy2(os.path.join(HERE, "save-logs.sh"), os.path.join(pack, "save-logs.sh"))
     shutil.copy2(os.path.join(HERE, "The_Wasteland_Remembers_features.txt"), os.path.join(pack, "Features.txt"))
     shutil.copy2(os.path.join(HERE, "MODDER_API.md"), os.path.join(pack, "For modders - API.md"))
-    zpath = os.path.join(a.out, f"TheWastelandRemembers_{build}.zip")
+    zpath = os.path.join(a.out, f"TheWastelandRemembers_{build}{'_playtest' if a.playtest else ''}.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(pack):
             for f in files:

@@ -138,6 +138,28 @@ class BaseVisitDialogue(unittest.TestCase):
                                   if condition["condition name"] == builder.DC["DC_TOWN_LEVEL_CURRENT_LOCATION"]])
 
 
+
+class ZoneDialogueScores(unittest.TestCase):
+    """Arrival banter runs the best-scoring dialogue (Meitou #2028): a scored zone line that is certain, unlimited and unconditional would
+    be said on every arrival there and drown out every other line."""
+
+    def compile(self, **spec):
+        b = builder.ModBuilder("fixture")
+        zone = {"sid": "zone", "bool": {}}
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda kind, name: [zone] if kind == "zone" else []))
+        compiler.build_dialogue(dict({"id": "fixture_arrive", "event": "EV_ENTER_BIOME", "zones": ["Zone"],
+                                      "lines": [{"say": ["Dust again."]}]}, **spec))
+        return compiler.errors
+
+    def test_a_scored_certain_unlimited_unconditional_zone_line_is_refused(self):
+        self.assertTrue(any("needs a chance below 100" in e for e in self.compile(score=3)))
+
+    def test_any_limit_lets_it_through(self):
+        for spec in ({"score": 3, "chance": 50}, {"score": 3, "repeat": 2},
+                     {"score": 3, "if": [{"cond": "DC_STARVING", "who": "me", "value": 1}]}, {"score": 0}):
+            with self.subTest(spec=spec):
+                self.assertFalse([e for e in self.compile(**spec) if "needs a chance" in e])
+
 class JobsManifest(unittest.TestCase):
     def test_older_job_rows_name_their_work_and_compile_the_finish_requirements(self):
         packs = ("dissent_errands", "hn_women", "quest_chains", "quest_chains_outlaws",

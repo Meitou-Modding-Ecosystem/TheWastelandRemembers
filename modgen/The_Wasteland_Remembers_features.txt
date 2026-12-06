@@ -1,5 +1,5 @@
 THE WASTELAND REMEMBERS
-A Meitou mod for Kenshi. Vanilla-plus: no new races, no super weapons, no rewritten factions.
+A Meitou mod for Kenshi. Vanilla-plus: the Kenshi you know, with a world that notices you.
 Just a world that notices what you do, and remembers it.
 
 Every feature below can be switched off in game (press U > Settings, or Esc > Settings > Mods),

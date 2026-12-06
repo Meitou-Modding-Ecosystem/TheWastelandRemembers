@@ -5,6 +5,7 @@ using Xunit;
 
 /// <summary>Seen in play (2026-12-04): the player could see where a recovering rival lay up and walk over to finish them. While a rival
 /// recovers, the map and Atlas say only that their whereabouts are unknown, with where they were last seen; once they hunt, as before.</summary>
+[Collection("settings")]
 public class RecoveringRivalWorldTests
 {
     [Fact]

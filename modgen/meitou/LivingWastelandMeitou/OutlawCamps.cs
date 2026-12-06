@@ -223,7 +223,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
         blows.Add((o.Index, bloodied));
     }
 
-    static bool IsHiredBy(World world, CharacterCold c) => c.SquadId >= 0 && world.Squads.Find(c.SquadId)?.Ai?.Contract?.Signal is 12 or 15;
+    static bool IsHiredBy(World world, CharacterCold c) => LwDeedsSystem.IsHired(world, c);
 
     /// <summary>What an outlaw is doing in this world (the news roll, unless the squad shook them lately).</summary>
     public int DoingOf(World world, int outlaw) => CampRules.Doing(world.Seed, outlaw, world.GameHours, book.StruckOf(outlaw));
@@ -675,8 +675,13 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     readonly Dictionary<string, float> fullBlood = [];
     readonly HashSet<string> graced = [];
 
+    /// <summary>How near the squad an engine-spawned outlaw band is kept away from in the first days (play test 2026-12-05: Rennik Salt's
+    /// and Orsa Quillon's bands both attacked a new squad in The Hub on day one, with the nest multiplier at 2.5).</summary>
+    public const float GraceKeepAway = 4000f;
+
     void Grace(World world)
     {
+        KeepBandsAway(world);
         var table = world.Characters;
         foreach (var o in outlaws)
         {
@@ -689,6 +694,31 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                 med.Blood = full * 0.4f;
             }
         }
+    }
+
+    /// <summary>
+    /// In the first days, an outlaw band the engine drew from the zone lists (not our camp) that is still off screen (no squad yet) and
+    /// near the squad is taken out of the world before it loads: the named bosses are for later, not the first hour. Our own camps are
+    /// placed away from the squad already.
+    /// </summary>
+    void KeepBandsAway(World world)
+    {
+        // not tied to the camps setting: the zone lists spawn the bands with camps off too (and camps are off by default)
+        var players = PlayerPositions(world);
+        if (players.Count == 0) return;
+        var squads = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var o in outlaws) squads[o.Squad] = o.Name;
+        List<(int Id, string Name, float Distance)>? away = null;
+        foreach (var p in world.Platoons.All)
+        {
+            if (p is null || p.Dead || p.SquadId >= 0 || IsPersistent(p) || !squads.TryGetValue(p.TemplateId, out var name)) continue;
+            float nearest = players.Min(q => Vector2.Distance(new Vector2(q.X, q.Z), p.Position));
+            if (nearest < GraceKeepAway) (away ??= []).Add((p.Id, name, nearest));
+        }
+        if (away is null) return;
+        foreach (var (id, name, distance) in away)
+            if (world.Platoons.Remove(id))
+                LwMod.Log($"outlaw grace: {name}'s band, {distance:0} m from the squad on day {world.GameHours / 24:0.0}, kept away (early game)");
     }
 
     public double DaysSinceStruck(World world, int outlaw) => CampRules.DaysSince(book.StruckOf(outlaw), world.GameHours);

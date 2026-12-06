@@ -1,11 +1,11 @@
 [h1]The Wasteland Remembers[/h1]
 [i]Towns talk, outlaws react, your squad keeps its own story.[/i]
 
-[b]Vanilla-plus[/b]: the Kenshi you know, with a world that notices you. No super weapons, no new races, no rewritten factions. More life, more memory and more consequences, written to fit the lore.
+[b]Vanilla-plus[/b]: the Kenshi you know, with a world that notices you. More life, more memory and more consequences, written to fit the lore.
 
-[b]Nearly everything can be switched off.[/b] Press [b]U[/b] for the Squad record window and open [b]Settings[/b]: every feature has a switch (search by typing, hover for what it does), one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record. (Also under Esc > Settings > Mods.)
+[b]Nearly everything can be switched off.[/b] Press [b]U[/b] (or the [b]TWR[/b] button above the build button) for the Squad record window and open [b]Settings[/b]: every feature has a switch, one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record. (Also under Esc > Settings > Mods.)
 
-[b]Early version:[/b] play tested, by few people so far. Feedback and bug reports are very welcome.
+[b]Early version:[/b] play tested by a few people so far. Feedback and bug reports welcome.
 
 [h2]Your squad's story[/h2]
 [list]
@@ -34,16 +34,19 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 
 [h2]Outlaws, crime and work[/h2]
 [list]
-[*][b]36 named outlaws[/b] with contracts and bounties that grow while they raid. When one falls, someone from their gang takes over under a new name. Hurt their people and they lie low, lick their wounds, or send men after you.
+[*][b]40 named outlaws[/b] with contracts and bounties that grow while they raid. When one of the big ones falls, someone from their gang takes over under a new name. Hurt their people and they lie low, lick their wounds, or send men after you.
+[*][b]Jobs tab:[/b] every open job: who gave it, where to go, the pay. Bounties from starving bandits to named outlaws, dead or alive.
+[*][b]Witnesses[/b] to your crimes may know you when you come back.
+[*][b]A gentler start:[/b] named outlaws' bands leave a new squad alone for its first two days.
 [*][b]Town heat:[/b] towns remember your crimes and it fades with time. [b]Stolen goods[/b] are missed: seen, at once; unseen, half a day later. Push a town too far and it hires [b]bounty hunters[/b] who track you down.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction towards you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
-[*][b]Test features, off by default[/b] (search "test" in Settings): moving outlaw camps, harassment raids, map marks, prices by reputation, prisoner cases, Hive envoys and more. Reports welcome.
+[*][b]Off by default[/b] (most are marked "test" in Settings): moving outlaw camps, harassment raids, map marks, prices by reputation, prisoner cases, Hive envoys and more. Reports welcome.
 [/list]
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.25 (0.25.0 recommended).[/b] Faces and squad roles need 0.19, right-clicking keepsakes 0.20.2, stolen goods and the test features 0.21.
+[*][b]MeitouClient 0.17.3 to 0.26 (0.26.2 recommended).[/b] Some features need a newer one: faces 0.19, stolen goods 0.21, the record in the game's panels 0.23, fines cooling heat and outpost raid history 0.26.3.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]
@@ -54,10 +57,11 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [*][b]Recap:[/b] titles, last stands, avenged squadmates, bounty hunters and more appear in its "Previously on".
 [*][b]Rivalry Core[/b] (The Ashen Hand and others): one hostile party after you at a time, whichever mod sends it.
 [*][b]Fiefdom[/b] and other town mods: their people stay out of your record and rivals. [b]Squad Autonomy:[/b] our Squads tab leaves its squads to it.
-[*][b]Kenshi Ultimate Overhaul:[/b] its armies march for real, lookouts know an army from a patrol, our raids step aside, its cannibals stay silent.
+[*][b]Kenshi Ultimate Overhaul:[/b] lookouts know its armies from patrols, our raids step aside, its cannibals stay silent.
 [*][b]Guild & Quests[/b], [b]Raid Commander[/b], [b]Quest Log & Town Map[/b]: ranks, seals, beaten raids and our outlaws show up where they belong.
 [*][b]Execution[/b], [b]Brutality[/b], [b]Amputations[/b], [b]Meitou Transport[/b]: finishing blows, severed limbs, surgery, rides and voyages all count in the record.
 [*][b]Rent & Ruin[/b], [b]Level Up Notify[/b], [b]SlaverMod[/b]: debt collectors never turn rival, one notice per level, owned slaves aren't squadmates.
+[*][b]Bathhouse:[/b] a soak can clear Old wound.
 [/list]
 
 [h2]Reporting a bug[/h2]
@@ -65,7 +69,7 @@ Quit Meitou and, before starting it again, run [b]Save logs for a bug report.bat
 
 [h2]Known in this version[/h2]
 [list]
-[*]The neck slot has no label yet. It sits under the weight box; if it overlaps anything, move it with the two "Neck slot position" settings (restart after).
+[*]The neck slot is labelled on Meitou 0.25+. If it overlaps another mod's UI, move it with "Neck slot position" (restart after).
 [*]A squad running at very high Athletics can outpace bounty crews: they walk.
 [/list]
 
@@ -74,8 +78,7 @@ Made largely with Claude Code.
 
 [h2]Troubleshooting[/h2]
 [list]
-[*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam sometimes keeps the old download, even through unsubscribing and resubscribing. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
-[*][b]"Will not load: needs MeitouMoonscript, which loads after it":[/b] TWR doesn't need Moonscript, but if you have it switched on it must load first. Press [i]Arrange[/i] in the launcher's Mods page (or drag MeitouMoonscript above The Wasteland Remembers), or switch Moonscript off.
+[*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam has kept the old download. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
 [/list]
 
 [h2]Credits and thanks[/h2]

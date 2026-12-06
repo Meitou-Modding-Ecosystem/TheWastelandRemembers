@@ -82,6 +82,20 @@ def main(argv=None):
         protected_talk = meitou_manifest["protectedTalkRoots"]
         print(f"Meitou business menus: {len(protected_talk)} optional dialogue roots left unattached")
         print("meitou target:", meitou_manifest["stats"], f"({len(meitou_manifest['variables'])} variables, {len(meitou_manifest['takeItems'])} take-item codes)")
+    # stable record ids (record_ids.py): a saved item, character or squad of ours must find the same record after an update
+    import record_ids
+    registry = record_ids.load()
+    full_map, grew = {}, False
+    for m in builders.values():
+        m.id_map, g = record_ids.plan(m.records, m.file, registry)
+        full_map.update(m.id_map)
+        grew |= g
+    if grew:
+        record_ids.save(registry)
+        print("record ids: new records pinned in record_ids.json (commit it)")
+    if meitou_manifest is not None:
+        meitou_manifest = record_ids.apply(meitou_manifest, full_map)
+        protected_talk = meitou_manifest["protectedTalkRoots"]
     # a mod that points at records another of our mods created must depend on it
     files = {m.file for m in builders.values()}
     problems = []

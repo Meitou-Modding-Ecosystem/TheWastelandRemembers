@@ -63,4 +63,52 @@ public sealed class RecordOverviewWorldTests
         }
         finally { (StatsUi.open, RecordHost.Off) = (wasOpen, wasOff); }
     }
+
+    [Fact]
+    public void Hud_puts_a_square_button_just_above_the_build_button()
+    {
+        var ui = typeof(UiRegistration);
+        if (ui.GetMethod("AddScreenControls") is null) return;
+        var hostType = ui.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
+        var host = Activator.CreateInstance(hostType, nonPublic: true)!;
+        var constructor = Assert.Single(ui.GetConstructors(Members));
+        using var registration = (UiRegistration)constructor.Invoke([host, "record-hud-test",
+            .. constructor.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+        new StatsUi().Register(registration);
+
+        var screens = hostType.GetProperty("Screens", Members)!.GetValue(host)!;
+        var entries = (IEnumerable)screens.GetType().GetField("_entries", Members)!.GetValue(screens)!;
+        var entry = Assert.Single(entries.Cast<object>(), e => e.GetType().GetProperty("Screen")!.GetValue(e) as string == "hud" &&
+            e.GetType().GetProperty("Anchor")!.GetValue(e) as string == "BuildButton");
+        Assert.Equal("Above", entry.GetType().GetProperty("Placement")!.GetValue(entry)!.ToString());
+        var build = (Delegate)entry.GetType().GetProperty("Build")!.GetValue(entry)!;
+
+        var frameCtor = Assert.Single(typeof(UiFrameContext).GetConstructors(Members));
+        var frame = (UiFrameContext)frameCtor.Invoke([host, default(UiMode), 1280, 720, new UiBindings()]);
+        var contextType = build.GetType().GenericTypeArguments[0];
+        var contextCtor = Assert.Single(contextType.GetConstructors(Members));
+        UiNode? Button(UiRect anchor) => (UiNode?)build.DynamicInvoke(contextCtor.Invoke([
+            null, "BuildButton", anchor, null, frame, .. contextCtor.GetParameters().Skip(5).Select(_ => (object?)null)]));
+
+        var hammer = new UiRect(1220, 450, 50, 50);
+        var wasOff = RecordHost.Off;
+        try
+        {
+            RecordHost.Off = false;
+            var button = Assert.IsType<UiNode>(Button(hammer));
+            Assert.Equal("TWR", button.Text);
+            var placed = button.Placement.Resolve(hammer with { Y = hammer.Y - hammer.Height });
+            Assert.Equal(hammer.X, placed.X);
+            Assert.Equal(hammer.Width, placed.Width);
+            Assert.Equal(hammer.Y - hammer.Height, placed.Y);                                  // the same square, one up
+            Assert.True(placed.Y + placed.Height < hammer.Y && placed.Y + placed.Height > hammer.Y - 10);
+            Assert.Null(Button(new UiRect(1220, 20, 50, 50)));        // no room above: nothing
+            StatsUi.ShowHudButton = false;                              // the setting hides it
+            Assert.Null(Button(hammer));
+            StatsUi.ShowHudButton = true;
+            RecordHost.Off = true;
+            Assert.Null(Button(hammer));
+        }
+        finally { RecordHost.Off = wasOff; StatsUi.ShowHudButton = true; }
+    }
 }
