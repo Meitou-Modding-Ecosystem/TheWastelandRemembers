@@ -569,4 +569,15 @@ public class ScarTests
         for (int i = 0; i < 2; i++) r.Kill("Bo", "Hungry Bandits", false, null);
         Assert.False(r.AnyHoldsTop("hardhand"));                                   // Bo is a Bonepicker now too
     }
+
+    [Fact]
+    public void A_death_away_from_any_town_is_in_the_wilds_not_at_them()
+    {
+        var r = new SquadRecord([]);
+        r.Died("Beep", 24 * 64, "the wilds", null, null, null);
+        Assert.Contains(r.HistoryLines(), l => l.Contains("Beep fell in the wilds."));
+        Assert.Contains(r.FallenLines(), l => l.StartsWith("Beep: fell on day 64 in the wilds"));
+        Assert.Equal("at Squin", PlaceWords.At("Squin"));
+        Assert.Equal("in the wilds", PlaceWords.At(null));
+    }
 }

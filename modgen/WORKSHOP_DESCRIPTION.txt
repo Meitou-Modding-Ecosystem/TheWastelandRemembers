@@ -3,34 +3,35 @@
 
 [b]Vanilla-plus[/b]: the Kenshi you know, with a world that notices you. More life, more memory and more consequences, written to fit the lore.
 
-[b]Nearly everything can be switched off.[/b] Press [b]U[/b] (or the [b]TWR[/b] button above the build button) for the Squad record window and open [b]Settings[/b]: every feature has a switch, one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record. (Also under Esc > Settings > Mods.)
+[b]Nearly everything can be switched off.[/b] Press [b]U[/b] (or the [b]TWR[/b] button above the build button) for the Squad record window and open [b]Settings[/b]: every feature has a switch, one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record.
 
-[b]Early version:[/b] play tested by a few people so far. Feedback and bug reports welcome.
+[b]Early version:[/b] play tested by a few people so far.
 
 [h2]Your squad's story[/h2]
 [list]
 [*][b]Squad record:[/b] each character's kills by faction, knockouts, limbs taken and lost, fights won, last stands, distance walked, ridden and sailed, and time spent on every kind of work.
-[*][b]Titles[/b] earned from real deeds (the Hard Hand, Bonepicker, the Headsman, the Walker...) and named kills: kill the Holy Lord Phoenix and you become [b]Narko[/b]. Factions react to your titles by their own nature.
-[*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, an epitaph each. Save it all as text.
+[*][b]Titles[/b] earned from real deeds (the Hard Hand, the Headsman...) and named kills: kill the Holy Lord Phoenix and you become [b]Narko[/b]. Factions react to your titles by their own nature.
+[*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, an epitaph each.
 [*][b]Keepsakes:[/b] when someone falls, a squadmate keeps "Keepsake of <name>", which tells their story. Right-click it and the holder says a line for them.
 [*][b]Notices[/b] for skill levels and for a faction's standing with you rising or falling; History says why a faction turned.
 [*][b]Kindness remembered:[/b] people you free or save remember it, settle somewhere, and speak up when you pass.
-[*][b]Outposts:[/b] founding, the first generator and the first turret go into History, with an Atlas page each.
-[*][b]Save chronicle[/b] writes your story as a page for your browser, with a chapter per squadmate. Anniversaries come round too.
+[*][b]Outposts:[/b] founding, the first generator and the first turret go into History.
+[*][b]Save chronicle[/b] writes your story as a page for your browser, with a chapter per squadmate.
 [/list]
 
 [h2]A world that talks[/h2]
 [list]
 [*]Thousands of new lines, checked against the lore, for townsfolk, bosses and factions vanilla barely voices.
-[*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumours[/b] about what actually happened.
+[*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumors[/b] about what actually happened. Towns that change hands get talked about, and news blurs with distance.
+[*][b]People notice what you carry:[/b] a boss's head, the Holy Seal, a fog mask, a boss's Meitou blade (Cat-Lon's Falling Sun, Tengu's katana...).
 [*][b]Lookouts[/b] call out hostiles by name; a squad that grieves for days after a death.
-[*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you really overhear, with faces (Meitou 0.19+) and how every faction you've met stands with you.
+[*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you overhear, with faces (Meitou 0.19+) and how every faction you've met stands with you.
 [*][b]Ask for news:[/b] right-click someone in a town (Meitou 0.20.2+) and they tell you the biggest news that has reached them.
 [*][b]News from other mods:[/b] when another mod reports a town falling or an upset in the arena, people near it talk about it.
 [/list]
 
 [h2]Rivals and pursuers[/h2]
-Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, listed in the Atlas, and with something to say when they find you. Lose to one and they'll boast about it. Take a limb and they return on what their people can afford: a shoddy Economy Leg for a starving bandit, Skeleton limbs for a Tech Hunter, and talk of what it cost. Beat one often enough and they may ask to join you.
+Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, and with something to say when they find you. Lose to one and they'll boast about it. Take a limb and they return on what their people can afford: a shoddy Economy Leg for a starving bandit, Skeleton limbs for a Tech Hunter, and talk of what it cost. Beat one often enough and they may ask to join you.
 
 [h2]Outlaws, crime and work[/h2]
 [list]
@@ -39,9 +40,9 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [*][b]Witnesses[/b] to your crimes may know you when you come back.
 [*][b]A gentler start:[/b] named outlaws' bands leave a new squad alone for its first two days.
 [*][b]Town heat:[/b] towns remember your crimes and it fades with time. [b]Stolen goods[/b] are missed: seen, at once; unseen, half a day later. Push a town too far and it hires [b]bounty hunters[/b] who track you down.
-[*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction towards you.
+[*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction toward you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
-[*][b]Off by default[/b] (most are marked "test" in Settings): moving outlaw camps, harassment raids, map marks, prices by reputation, prisoner cases, Hive envoys and more. Reports welcome.
+[*][b]Off by default[/b] (most are marked "test" in Settings): moving outlaw camps, harassment raids, map marks, prices by reputation, prisoner cases, Hive envoys and more.
 [/list]
 
 [h2]Requirements and install[/h2]
@@ -61,15 +62,16 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [*][b]Guild & Quests[/b], [b]Raid Commander[/b], [b]Quest Log & Town Map[/b]: ranks, seals, beaten raids and our outlaws show up where they belong.
 [*][b]Execution[/b], [b]Brutality[/b], [b]Amputations[/b], [b]Meitou Transport[/b]: finishing blows, severed limbs, surgery, rides and voyages all count in the record.
 [*][b]Rent & Ruin[/b], [b]Level Up Notify[/b], [b]SlaverMod[/b]: debt collectors never turn rival, one notice per level, owned slaves aren't squadmates.
+[*][b]Extra Inventory Sections:[/b] our neck slot becomes a second neck section.
 [*][b]Bathhouse:[/b] a soak can clear Old wound.
 [/list]
 
 [h2]Reporting a bug[/h2]
-Quit Meitou and, before starting it again, run [b]Save logs for a bug report.bat[/b] from the download (or grab log.txt from %LOCALAPPDATA%\Meitou\versions\<version>). Post the zip in the comments or on Discord.
+Quit Meitou and, before starting it again, run [b]Save logs for a bug report.bat[/b] from the download. Post the zip in the comments or on Discord.
 
 [h2]Known in this version[/h2]
 [list]
-[*]The neck slot is labelled on Meitou 0.25+. If it overlaps another mod's UI, move it with "Neck slot position" (restart after).
+[*]The neck slot is labeled on Meitou 0.25+. If it overlaps another mod's UI, move it with "Neck slot position" (restart after).
 [*]A squad running at very high Athletics can outpace bounty crews: they walk.
 [/list]
 
@@ -84,8 +86,8 @@ Made largely with Claude Code.
 [h2]Credits and thanks[/h2]
 [list]
 [*][b]VlcekM and the MeitouClient contributors[/b], and the Meitou Discord.
-[*][b]BeatTheCount[/b], for Recap, Proving Grounds for Meitou, Quest Log & Town Map, Raid Commander, Guild & Quests and Kenshi Ultimate Overhaul, and for the hooks they added when asked.
-[*][b]Beep Tofuson[/b], for Rivalry Core and the 3D models of the Shek charm and Holy Nation beads worn at the neck (test feature "Visible neck charms").
+[*][b]BeatTheCount[/b], for Recap, Proving Grounds for Meitou, Quest Log & Town Map, Raid Commander, Guild & Quests and Kenshi Ultimate Overhaul.
+[*][b]Beep Tofuson[/b], for Rivalry Core and the 3D models of the Shek charm and Holy Nation beads worn at the neck.
 [*][b]Jame[/b] (Execution), [b]mattresspad[/b] (Meitou Transport), [b]dxseba[/b] (Brutality), and the Meitou Worldbuilding group.
 [*][b]Lodred[/b], for the idea behind Kindness remembered, and [b]Jack[/b], whose log found the bounty-hunter bug.
 [*]Ideas, not code: Walnuts' Level Up Notifications, Azamat97El's Social lives and Live Streets, the Squad Autonomy plugin.

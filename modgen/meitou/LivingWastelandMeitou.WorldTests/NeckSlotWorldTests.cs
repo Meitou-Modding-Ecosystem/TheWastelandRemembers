@@ -48,4 +48,44 @@ public sealed class NeckSlotWorldTests
         }
         finally { clear.Invoke(null, null); }
     }
+
+    // Extra Inventory Sections claims the neck slot itself and fails to start if it's taken (a player's log on cd3 and cm: "FCS slot 11
+    // is taken by section 'lw_neck'"). With its data file loaded, TWR's neck goes in as a second section, leaving the slot to it.
+    [Fact]
+    public void With_Extra_Inventory_Sections_loaded_our_neck_leaves_the_slot_to_it()
+    {
+        var asm = typeof(World).Assembly;
+        var slotType = asm.GetType("Meitou.Simulation.Items.ModSlot");
+        var slots = asm.GetType("Meitou.Simulation.Items.ModSlots");
+        if (slotType?.GetProperty("Secondary") is not { CanWrite: true } secondary || slots is null) return;
+        var context = RecordHotkeyWorldTests.Context();
+        context.Data.Files.Add("gamedata.base");
+        context.Data.Files.Add(@"C:\Steam\steamapps\workshop\content\233860\3844431017\ExtraInventorySections.mod");
+
+        Trophies.AddSlot(context, 366, 236);
+
+        const BindingFlags instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        var pending = typeof(ModContext).GetProperty("Pending", instance)!.GetValue(context)!;
+        var ours = Assert.Single(((IEnumerable)pending.GetType().GetProperty("Slots", instance)!.GetValue(pending)!).Cast<object>());
+        Assert.True((bool)secondary.GetValue(ours)!);
+
+        // and the engine then lets the other mod's own neck section have slot 11
+        var clear = slots.GetMethod("Clear", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!;
+        clear.Invoke(null, null);
+        try
+        {
+            slots.GetMethod("Add")!.Invoke(null, [ours]);
+            var theirs = slotType.GetConstructors().Single(c => c.GetParameters().Length == 6).Invoke(["neck", Trophies.NeckSlot, 2, 2, 0, 0]);
+            Assert.Null(slots.GetMethod("Refusal")!.Invoke(null, [theirs]));
+        }
+        finally { clear.Invoke(null, null); }
+    }
+
+    [Fact]
+    public void Without_a_neck_owning_mod_our_neck_keeps_the_slot()
+    {
+        Assert.Null(Trophies.NeckOwnerLoaded(["gamedata.base", "Newwworld.mod", "LivingWasteland.mod", "ExtraInventorySectionsPlugin.mod"]));
+        Assert.NotNull(Trophies.NeckOwnerLoaded(["extrainventorysections.MOD"]));
+        Assert.NotNull(Trophies.NeckOwnerLoaded(["/home/x/233860/3844431017/ExtraInventorySections.mod"]));
+    }
 }

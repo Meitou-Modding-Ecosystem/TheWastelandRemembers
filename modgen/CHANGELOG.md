@@ -1,7 +1,7 @@
 # The Wasteland Remembers: changelog
 
 ## Next build
-Held back from 20261207cn2 for a later build (not in this repository yet):
+Held back from 20261207cn2 and 20261207co until the user has seen them in game (development branch only):
 - **Squad record window, for long games:** the Atlas groups its entries into sections that fold open and shut (big ones start shut),
   with a "Near you" filter, three sort orders, pins that keep an entry at the top, a "new" mark on entries changed since you last
   read them ("Mark all read" clears them), "See also" links on each entry and a Back button that walks back along what you opened.
@@ -12,6 +12,27 @@ Held back from 20261207cn2 for a later build (not in this repository yet):
   "Since you last looked" note opens the window when there is news.
 - **A vanilla look for the window** (setting "Squad record window look", Vanilla or Plain): the game's own rusted panels, paper text
   boxes, buttons and painted title font, and the TWR button sits on the same rust plate as the build button.
+
+## Build 20261207co (Steam release)
+Checked on Meitou 0.27.0 and 0.17.3 to 0.26.3 by building, unit and world tests (not a play test). The Squad
+Record window changes are still held back for a later build.
+- **Towns that changed hands say so.** New bar talk when the Fogmen fill the Western or Southern Hive's villages, when the Southern Hive
+  takes Iron HQ or the Skinhouses, when the peasants hold Heng, Port North or Port South, when the Mercenary Guild has the Manhunter
+  Base, when slavers empty the Settled Nomads, and when blood spiders overrun Rot. Lines that name a town are now said only near it.
+- **People notice what you carry.** A King Gurgler's or Fog Prince's head, the Great White's claw, Ashland stormgoggles or a fog mask
+  get remarked on, Mongrel cheers a Fog Prince's head, the Holy Nation knows the Holy Seal (and what it means once the Phoenix is dead
+  by your hand), and a boss's Meitou blade is known for what it is: Tengu's katana, the Phoenix's Paladin's Cross, Cat-Lon's Falling
+  Sun, the Preacher's Moon Cleaver, a Shek leader's axe. Wearing the old Empire's rusting samurai plate says you've been among
+  Cat-Lon's legion. A Meitou you forged yourself is your own: only the blades Cross made count.
+- **Far-off news arrives garbled.** Past the distance the real story of a boss's death or capture travels, out to twice as far, people
+  have heard something: roughly who and where, not whether it was a death or a capture.
+- **Fogmen warnings wait until they're close.** In the fog, a squadmate calls out Fogmen only once one is within 30 m (other enemies
+  still at 150 m), with five new lines, not every time the squad spots them in the distance. A player's log had the
+  warning about once an hour near the Fog Islands.
+- **"Fell in the wilds", not "at the wilds"** in History, the Fallen and the character panel when a squadmate dies away from any town.
+- **The log says when a squadmate starts mourning** ("is remembering"), so a player's log shows the keepsake is on its way.
+- **Fits Extra Inventory Sections.** With that mod loaded, TWR's neck slot steps aside and becomes a second neck section, so
+  Extra Inventory Sections starts again (it failed to load at all next to TWR: seen in a player's log).
 
 ## Build 20261207cn2 (Steam release; replaces cn, which was never uploaded)
 Runs on Meitou 0.27.0 (the previous build refused it). Checked on Meitou 0.27.0 and 0.17.3 to 0.26.3 by building, unit and world

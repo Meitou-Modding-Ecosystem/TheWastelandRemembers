@@ -711,6 +711,25 @@ class RetiredPrototype(unittest.TestCase):
         self.assertNotIn("--with-lua", output.getvalue())
 
 
+class Carries(unittest.TestCase):
+    def test_carries_gets_its_own_code_range_and_item_set(self):
+        b = builder.ModBuilder("fixture")
+        db = types.SimpleNamespace(recs={}, find=lambda kind, name: [{"sid": name + "-sid"}] if kind in ("item", "armour") else [])
+        compiler = content.Compiler(b, db)
+        compiler.target = "meitou"
+        compiler.packages_for = lambda *args: ["fixture package"]
+        compiler.not_trade = lambda packages: packages
+        compiler.build_dialogue({"id": "ci_goggles", "event": "EV_I_SEE_NEUTRAL_SQUAD", "factions": ["Drifters"], "chance": 25,
+                                 "lw_if": [{"carries": ["Goggles", "Hat"]}], "lines": [{"say": ["Stormgoggles."]}]})
+        compiler.build_dialogue({"id": "ci_seal", "event": "EV_I_SEE_NEUTRAL_SQUAD", "factions": ["Drifters"], "chance": 25,
+                                 "lw_if": [{"carries": "Seal"}], "lines": [{"say": ["The seal."]}]})
+        self.assertEqual([], [e for e in compiler.errors if "carries" in e])
+        manifest = meitou_target.convert([b], lw_marks=compiler.lw_marks, lw_effects=getattr(compiler, "lw_effects", ()))
+        self.assertEqual([{"code": meitou_target.CARRIED_BASE, "items": ["Goggles-sid", "Hat-sid"], "company": None},
+                          {"code": meitou_target.CARRIED_BASE + 1, "items": ["Seal-sid"], "company": None}], manifest["carried"])
+        self.assertTrue(all(m[2] == 1 and m[3] == 2 and m[4] == 0 for m in compiler.lw_marks))   # the target, more than 0
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -729,3 +748,28 @@ class OfferTagTests(unittest.TestCase):
             before = content.OFFER_TAGS[sum(ord(c) for c in k) % len(content.OFFER_TAGS)]
             if before != content.PERSONALITY["Maniacal"]:
                 self.assertEqual(before, content.offer_tag(k))
+
+
+class FarNews(unittest.TestCase):
+    def test_far_place_gets_its_own_code_range_and_town(self):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["fixture package"]
+        compiler.not_trade = lambda packages: packages
+        compiler.states["Boss killed by player"] = "boss-state"
+        compiler.build_dialogue({"id": "fn_boss_dead", "event": "EV_BAR_TALK", "factions": ["Drifters"], "chance": 30,
+                                 "states": [["Boss killed by player", True]], "lw_if": [{"far_place": "Market"}],
+                                 "lines": [{"say": ["Somebody big died, I think."]}]})
+        manifest = meitou_target.convert([b], lw_marks=compiler.lw_marks, lw_effects=getattr(compiler, "lw_effects", ()))
+        self.assertEqual([{"town": "Market", "code": meitou_target.FARPLACE_BASE}], manifest["farPlaces"])
+        self.assertEqual([], manifest["nearPlaces"])
+
+    def test_generated_far_news_is_up_to_date(self):
+        import gen_far_news
+        import json
+        built = gen_far_news.build()
+        on_disk = json.loads(Path(gen_far_news.OUT).read_text(encoding="utf-8"))
+        self.assertEqual(built, on_disk, "run python3 gen_far_news.py")
+        self.assertTrue(all(d["lw_if"][0].get("far_place") for d in built["dialogues"]))

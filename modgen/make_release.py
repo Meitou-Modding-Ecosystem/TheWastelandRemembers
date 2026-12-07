@@ -164,7 +164,10 @@ def workshop_files(directory, item, short_note, full_note):
     content = (upload_root + "\\mods\\LivingWasteland" if "\\" in upload_root or ":" in upload_root
                else upload_root + "/mods/LivingWasteland") if upload_root \
         else (directory / "mods" / "LivingWasteland").resolve().as_posix()
-    escaped = short_note.replace("\\", "\\\\").replace('"', '\\"')
+    # SteamCMD can't read a double quote in the change note, not even escaped (KeyValues Error, 2026-12-07): use single quotes
+    # The whole note on one line (SteamCMD uploads keep only this; BBCode lists need no line breaks), not just the first bullet
+    one_line = " ".join(part.strip() for part in full_note.splitlines() if part.strip())
+    escaped = one_line.replace("\\", "\\\\").replace('"', "'")
     vdf = f'"workshopitem"\n{{\n    "appid" "233860"\n    "publishedfileid" "{item}"\n' \
           f'    "contentfolder" "{content}"\n    "changenote" "{escaped}"\n}}\n'
     (directory / "twr.vdf").write_text(vdf, encoding="utf-8")

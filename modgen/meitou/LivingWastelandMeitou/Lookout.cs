@@ -5,6 +5,10 @@
 // not fighting makes the nearest free squad member call it out; the line is chosen by the target's faction ("Dust Bandits on the ridge!"),
 // and a squadmate may answer. Each enemy squad is called once per 6 game hours, never while the squad fights, and at most one call every
 // 2 minutes of play, so it stays a warning and never chatter.
+//
+// Some enemies are called only once they are close (CloseOnly): Fogmen live in the fog, where no one sees them at 150 m, so they are
+// called at 30 m. The range has to be here, not in a line's condition: the first call marks the squad for 6 hours even when no line
+// fits, so a line that waits for 30 m would almost never be said.
 using System.Numerics;
 using Meitou.Simulation;
 using Meitou.Simulation.Population;
@@ -15,6 +19,9 @@ public sealed class Lookout
 {
     public const int AlarmEvent = 6;                // EV_SOUND_THE_ALARM
     const float Range = 1500;                        // world units: 150 m
+    internal static readonly Dictionary<string, float> CloseOnly = new(StringComparer.Ordinal) { ["Fogmen"] = 30 };   // faction -> metres
+
+    internal static float RangeFor(string faction) => CloseOnly.TryGetValue(faction, out float m) ? m * 10 : Range;
     const double SquadAgain = 6;                     // game hours before the same enemy squad is called again
     const long Quiet = 30 * 120;                     // ticks (2 minutes) between two calls
 
@@ -46,10 +53,11 @@ public sealed class Lookout
             if (c.Faction < 0 || c.Faction == world.Player.Faction || data.Relations.Get(world.Player.Faction, c.Faction) > -50) continue;
             if (called.TryGetValue(c.SquadId, out double when) && now - when < SquadAgain && now >= when) continue;
             var at = hot[s].Position;
+            float range = RangeFor(c.Faction < data.Factions.Count ? data.Factions[c.Faction].Name : "");
             foreach (var (id, p) in squad)
             {
                 float d = Vector3.Distance(p, at);
-                if (!(d <= Range && (best is null || d < best.Value.D))) continue;
+                if (!(d <= range && (best is null || d < best.Value.D))) continue;
                 if (BathhouseGuests.Contains(world, c.SquadId)) break;
                 best = (table.IdOf(s), c.SquadId, id, d);
             }

@@ -699,6 +699,8 @@ class Compiler:
                     self.lw_marks.append((sid, "lossdays", 0, {"=": 0, "<": 1, ">": 2}[c["loss_days"]], int(c["value"])))
                 elif "squad_near" in c:              # {"squad_near": "<"|">"|"=", "value": n}: other standing squad members within 50 m of the speaker
                     self.lw_marks.append((sid, "squadnear", 0, {"=": 0, "<": 1, ">": 2}[c["squad_near"]], int(c["value"])))
+                elif "target_near" in c:             # {"target_near": "<"|">"|"=", "value": m}: metres between the speaker and the target
+                    self.lw_marks.append((sid, "targetnear", 1, {"=": 0, "<": 1, ">": 2}[c["target_near"]], int(c["value"])))
                 elif "raid" in c:                    # {"raid": name, "value": 1 out | 2 caught | 3 got away}: a harassment raid's state (Raids.cs)
                     self.lw_marks.append((sid, "raid:" + c["raid"], 0, 0, int(c["value"])))
                 elif "news" in c:                    # {"news": k}: news slot k (other mods' news, News.cs) is live near the speaker
@@ -710,6 +712,29 @@ class Compiler:
                 elif "near_place" in c:              # {"near_place": town}: the speaker is near that town (talk about a boss, Atlas homes)
                     self.lw_marks.append((sid, "nearplace:" + c["near_place"], 0, 0, 1))
                     self.stats["near_place"] = self.stats.get("near_place", 0) + 1
+                elif "carries" in c:                 # {"carries": item or [items], "who": "target"|"me", "cmp", "value"}: how many of them that
+                    names = c["carries"] if isinstance(c["carries"], list) else [c["carries"]]   # character has on them (worn gear counts)
+                    sids = []
+                    for n in names:
+                        found = next((s for s in (self.db.find(k, n) for k in ("item", "armour", "weapon")) if s), None)
+                        if found:
+                            sids += [r["sid"] for r in found]        # every record of that name (the base game repeats some)
+                        else:
+                            self.errors.append(f"{ctx}: carries: no item, armour or weapon named '{n}'")
+                    maker = ""
+                    if c.get("maker"):                # {"maker": "Cross"}: only items of that manufacturer (Cross: the bosses' Meitou blades)
+                        found = self.db.find(51, c["maker"])
+                        maker = found[-1]["sid"] if found else ""
+                        if not found:
+                            self.errors.append(f"{ctx}: carries: no manufacturer named '{c['maker']}'")
+                            sids = []
+                    if sids:
+                        self.lw_marks.append((sid, "carried:" + "|".join(sorted(set(sids))) + ("@" + maker if maker else ""), 0 if c.get("who") == "me" else 1,
+                                              {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c.get("value", 0))))
+                        self.stats["carries"] = self.stats.get("carries", 0) + 1
+                elif "far_place" in c:               # {"far_place": town}: the speaker is in that town's far ring (garbled news only)
+                    self.lw_marks.append((sid, "farplace:" + c["far_place"], 0, 0, 1))
+                    self.stats["far_place"] = self.stats.get("far_place", 0) + 1
                 elif "marching" in c:                # {"marching": 1}: the target is in a nation's campaign on its way to a town (Marches.cs)
                     self.lw_marks.append((sid, "marching", 1, 0, int(c["marching"])))
                 elif "tale" in c:                    # {"tale": title id}: someone of the squad (or the squad itself) holds that title (tavern tales)

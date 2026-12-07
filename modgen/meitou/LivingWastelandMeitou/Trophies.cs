@@ -40,6 +40,15 @@ public static class Trophies
             }
             if (slot is null) { c.Log("trophies: the engine's slot type changed; no neck slot"); return; }
             slotType.GetProperty("Label")?.SetValue(slot, "NECK");
+            if (NeckOwnerLoaded(c.Data.Files) is { } owner && slotType.GetProperty("Secondary") is { CanWrite: true } yields)
+            {
+                // a mod that claims the neck slot itself and fails if it's taken (Extra Inventory Sections: seen in a player's log, it
+                // didn't start at all because TWR's section loaded first): ours goes in as a second neck section, leaving the slot to it
+                yields.SetValue(slot, true);
+                method.Invoke(c, [slot]);
+                c.Log($"trophies: {owner} is loaded and claims the neck slot; ours added as a second neck section at {x},{y}");
+                return;
+            }
             try
             {
                 method.Invoke(c, [slot]);
@@ -61,6 +70,15 @@ public static class Trophies
             c.Log($"trophies: no neck slot ({e.GetBaseException().Message})");
         }
     }
+
+    /// <summary>Data files of mods that register their own section on the neck slot (FCS 11) and fail to start when it is already
+    /// taken. TWR's neck section steps aside (as a second neck section) when one is loaded.</summary>
+    internal static readonly string[] NeckOwnerFiles = ["ExtraInventorySections.mod"];
+
+    /// <summary>The first loaded data file of a mod that claims the neck slot itself; null when none is loaded.</summary>
+    internal static string? NeckOwnerLoaded(IEnumerable<string> files) =>
+        files.Select(f => Path.GetFileName(f.Replace('\\', '/')))
+            .FirstOrDefault(name => NeckOwnerFiles.Contains(name, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>The keepsake item's record id (lw_codes.json "trophies"), null when the build has none.</summary>
     public static string? Keepsake;

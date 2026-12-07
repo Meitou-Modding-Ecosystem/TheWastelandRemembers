@@ -804,7 +804,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         deeds.Record.Hours = world.GameHours;
         deeds.Record.Place = place;
         deeds.Record.Died(name, world.GameHours, place, killer, faction, killerRecord);
-        RecordHost.Log($"memorial: {member.Name} fell at {place}{(killer is null ? "" : $", killed by {killer} ({faction})")}");
+        RecordHost.Log($"memorial: {member.Name} fell {PlaceWords.At(place)}{(killer is null ? "" : $", killed by {killer} ({faction})")}");
         toMourn.Add((id, name, world.GameHours));
     }
 
@@ -1004,6 +1004,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             {
                 mourningBar = bar;
                 shownMourning = memorial;
+                if (finishedBar != memorial) RecordHost.Log($"memorial: {near.Name} is remembering {name} (the keepsake comes when it's done)");
                 continue;
             }
             toMourn.Remove(memorial);

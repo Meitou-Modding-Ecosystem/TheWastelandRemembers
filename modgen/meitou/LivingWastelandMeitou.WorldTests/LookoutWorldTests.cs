@@ -82,4 +82,38 @@ public sealed class LookoutWorldTests
         }
         finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
     }
+
+    [Fact]
+    public void Fogmen_are_called_only_once_they_are_close()
+    {
+        var fog = W.Rec("fog", FcsRecordType.Faction, "Fogmen");
+        var data = W.Data([fog]);
+        int fogmen = data.FactionIndex("fog");
+        data.Relations.Add(fogmen, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        W.Spawn(world, "Fogman", fogmen, new Vector3(500, 150, 0));         // 50 m: in the fog, not seen yet
+        world.RunTicks(1);
+
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+
+            W.Spawn(world, "Fogman", fogmen, new Vector3(200, 150, 0));                    // 20 m
+            world.RunTicks(1);
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal) && line.EndsWith(" 20 m", StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+        Assert.Equal(1500, Lookout.RangeFor("Dust Bandits"));
+        Assert.Equal(300, Lookout.RangeFor("Fogmen"));
+    }
 }
