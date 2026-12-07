@@ -241,6 +241,11 @@
       "Esata keeps her word. The Nation broke theirs. So Stack is ours."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stack"
+    }
    ]
   },
   {
@@ -280,6 +285,11 @@
       "We hold a Holy town and we don't pray in it. The stone doesn't mind.",
       "Stack was the Nation's. Now it is Kral's. The flatskins in the market still bargain for peace."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stack"
     }
    ]
   },
@@ -366,6 +376,11 @@
       "Stack is quiet under our banner. Spend your cats and keep walking."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stack"
+    }
    ]
   },
   {
@@ -398,6 +413,11 @@
       "Warriors in the bar, warriors on the wall. Bad Teeth has not been this quiet in years.",
       "Seta is gone and the pass fell. Esata didn't even have to ask."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bad Teeth"
     }
    ]
   },
@@ -438,6 +458,11 @@
       "The pass is ours, and so are the patrols. Flatskins who want passage can pay in cats or in manners.",
       "Holy walls, Shek hands. Kral would laugh. Or not. He's hard to read in the Gateway."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bad Teeth"
     }
    ]
   },
@@ -525,6 +550,11 @@
       "Bad Teeth bleeds. We bandage it with prayer and hope it is enough."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bad Teeth"
+    }
    ]
   },
   {
@@ -561,6 +591,11 @@
       "We hold the Holy Mines, and there's no priest left to curse us for it.",
       "The Mines changed masters. The ore didn't notice."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Holy Mines"
     }
    ]
   },
@@ -655,6 +690,11 @@
       "Another pair of hands for the pit. Lucky us."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Holy Mines"
+    }
    ]
   },
   {
@@ -727,6 +767,11 @@
       "Mukai is a wall that walks. Squin is lucky to have him."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Squin"
+    }
    ]
   },
   {
@@ -766,6 +811,11 @@
       "A Shek town with no Shek queen. The Chosen keep the gate, and the gate keeps us.",
       "Kral's colours in Squin. A year ago I would have laughed. Now I keep my head low."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Squin"
     }
    ]
   },
@@ -882,6 +932,11 @@
       "Okran's Shield was a Holy gate. Now it is a gate that opens for cats."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Okran's Shield"
+    }
    ]
   },
   {
@@ -918,6 +973,11 @@
       "A Holy fortress with Shek on the wall. Strange sight. I have grown to like it.",
       "The Shield opens to friends of the Kingdom. You may count yourself lucky."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Okran's Shield"
     }
    ]
   },
@@ -989,6 +1049,11 @@
       "You trespass in a Holy town. Say your name to the fire.",
       "Drin has a Holy flag now. Be grateful it isn't worse."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Drin"
     }
    ]
   },
@@ -1076,6 +1141,11 @@
       "You walk the Nation's hill without its blessing. Nobody to arrest you, but we are not nobody.",
       "The flame doesn't light here any more. We keep a small fire and we keep it ours."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Blister Hill"
     }
    ]
   },
@@ -1216,6 +1286,11 @@
       "Flotsam in Blister Hill. If you had told me a year ago I'd have asked what you were drinking."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Blister Hill"
+    }
    ]
   },
   {
@@ -1301,6 +1376,11 @@
       "A Holy school with Flotsam guards. Stranger things have happened.",
       "Mind your step. We didn't clean everything yet."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Rebirth"
     }
    ]
   },
@@ -1473,6 +1553,11 @@
       "Yabuta's people keep Stoat. They keep it hard."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stoat"
+    }
    ]
   },
   {
@@ -1509,6 +1594,11 @@
       "No lord to bow to. Just a market, a crowd, and our own pockets.",
       "The hunters keep Stoat. It's a market with a gun behind it."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stoat"
     }
    ]
   },
@@ -1592,6 +1682,11 @@
       "Dhe gates are broken. We never fix. Dhe road is dhe door."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Sho-Battai"
+    }
    ]
   },
   {
@@ -1628,6 +1723,11 @@
       "We farm what we can and we guard what we farm. Walk the roads, don't trample the rows.",
       "The peasants of Sho-Battai aren't an army. We're a whole town of people with nowhere else to go."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Sho-Battai"
     }
    ]
   },
@@ -1785,6 +1885,11 @@
       "Brink had walls. We used them. We had to knock one or two down first."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Brink"
+    }
    ]
   },
   {
@@ -1862,6 +1967,11 @@
       "Ark has new masters. They aren't kinder. They're cleaner about it."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Ark"
+    }
    ]
   },
   {
@@ -1902,6 +2012,11 @@
       "Bones keep Grayflayer. The swamp doesn't care who holds it."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Grayflayer Village"
+    }
    ]
   },
   {
@@ -1939,6 +2054,11 @@
       "No lords at the Edge. That's a good sign. The Edge is ours."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Trader's Edge"
+    }
    ]
   },
   {
@@ -1967,6 +2087,11 @@
       "A revolution is a mess. This one is quiet so far. That's what worries me.",
       "Heft changed owners without anyone noticing. Which is how the best changes happen."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Heft"
     }
    ]
   },
@@ -2001,6 +2126,11 @@
       "Bark is ours now. I never thought I'd say that."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bark"
+    }
    ]
   },
   {
@@ -2034,6 +2164,11 @@
       "Clownsteady changed. The cages aren't what they were."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Clownsteady"
+    }
    ]
   },
   {
@@ -2066,6 +2201,11 @@
       "We trade here without paying a lord. It isn't much, but it isn't nothing.",
       "Free Traders keep Drifter's Last. We keep it fair, or we keep it gone."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Drifter's Last"
     }
    ]
   },
@@ -2103,6 +2243,11 @@
       "Cult people used to live here. Now they work for us.",
       "The Cult Village hums with work. We hear no more prayers."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Cult Village"
     }
    ]
   },
@@ -2215,6 +2360,11 @@
       "Half of Bark is ruins now. The other half is busy ignoring it."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bark"
+    }
    ]
   },
   {
@@ -2247,6 +2397,11 @@
       "Stoat isn't what it was. Come in, buy, and don't look too hard at the walls.",
       "Stoat is half rubble. The rest holds on out of spite."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stoat"
     }
    ]
   },
@@ -2281,6 +2436,11 @@
       "Sho-Battai is half broken. We call it half whole."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Sho-Battai"
+    }
    ]
   },
   {
@@ -2309,6 +2469,11 @@
       "Merin kept this town in order. Now it keeps itself, badly.",
       "Drifter's Last is half broken. The inn still pours."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Drifter's Last"
     }
    ]
   },
@@ -3156,6 +3321,11 @@
       "Holy walls, Chosen guards. The stone doesn't mind."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Stack"
+    }
    ]
   },
   {
@@ -3188,6 +3358,11 @@
       "A Holy gate with Shek on it. Be glad the Nation can't see it.",
       "We hold Bad Teeth. You may walk it. Don't make us regret it."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bad Teeth"
     }
    ]
   },
@@ -3229,6 +3404,11 @@
       "A Holy gate with a Chosen guard."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Bad Teeth"
+    }
    ]
   },
   {
@@ -3261,6 +3441,11 @@
       "Esata is gone and the Kingdom goes on. Don't mistake that for weakness, /FLATSKIN/.",
       "Squin is a Kingdom town. We do not have much left, but we hold this."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Squin"
     }
    ]
   },
@@ -3301,6 +3486,11 @@
       "The Chosen hold Squin. Do you have a problem with that?",
       "Kral's colours on a Kingdom town. Think carefully about what you say next."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Squin"
     }
    ]
   },
@@ -3418,6 +3608,11 @@
       "We were afraid when the lords fell. Then we ate."
      ]
     }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Sho-Battai"
+    }
    ]
   },
   {
@@ -3454,6 +3649,11 @@
       "We keep the Edge for those who came here with scars on their wrists.",
       "Free, and still poor. I'll take that over the alternative."
      ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Trader's Edge"
     }
    ]
   },
@@ -3611,6 +3811,575 @@
       "Shek enemies make the Nation's friends. Do not mistake that for friendship.",
       "I hear the Kingdom wants your head. The Flame won't mind if it's taken."
      ]
+    }
+   ]
+  },
+  {
+   "id": "wc_westhive_fog_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "The Holy Nation",
+    "Shinobi Thieves"
+   ],
+   "states": [
+    [
+     "west hive queen okay",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "The Western Hive's queen is gone. The villages went quiet, and then the Fogmen came to fill them.",
+      "No queen, no hive. The drones wandered off and the Fogmen moved into their huts.",
+      "The hive villages out west are Fogmen country now. Don't go there looking for a cheap arm.",
+      "Somebody did for the Western Hive's queen. Fogmen in the villages since. Some say that's what a hive becomes with no one to answer to."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Hive Village"
+    }
+   ]
+  },
+  {
+   "id": "wc_southhive_fog_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Shek Kingdom"
+   ],
+   "states": [
+    [
+     "south hive queen okay",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "The Queen of the South is gone. Her drones aren't marching any more. The Fogmen took the nests.",
+      "Fogmen down south now, in the pink hive's villages. Never thought I'd miss the pink ones.",
+      "No more Droneguard on the southern roads. Fogmen instead. I wouldn't call it an improvement.",
+      "The southern hive fed outsiders to their King. The Fogmen do the same, only with less ceremony."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Southern Hive"
+    }
+   ]
+  },
+  {
+   "id": "wc_ironhq_hive_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters"
+   ],
+   "states": [
+    [
+     "skeleton bandit king is OK",
+     false
+    ],
+    [
+     "south hive queen okay",
+     true
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "The skeleton bandits lost Iron HQ. The pink hive holds it now, and they don't trade. They eat.",
+      "Hivers in a skeleton fort. The Crags get stranger every year.",
+      "The bone-men's king is gone and the southern hive walked straight into his fort. Nobody in the Crags is weeping.",
+      "Iron HQ belongs to the Queen of the South now. Give it a wide berth."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Iron HQ"
+    }
+   ]
+  },
+  {
+   "id": "wc_ironhq_hive_foe",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "factions": [
+    "Southern Hive"
+   ],
+   "in_town_of": [
+    "Southern Hive"
+   ],
+   "states": [
+    [
+     "skeleton bandit king is OK",
+     false
+    ],
+    [
+     "south hive queen okay",
+     true
+    ]
+   ],
+   "player_only": true,
+   "chance": 40,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "The iron ones are gone. This is the Queen's nest now, Faraway one.",
+      "Faraway one! You walk into the Queen's new nest. King will be fed.",
+      "The metal men held this place. We hold it now."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Iron HQ"
+    }
+   ]
+  },
+  {
+   "id": "wc_skinhouse_hive_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters"
+   ],
+   "states": [
+    [
+     "Skin bandit boss ok",
+     false
+    ],
+    [
+     "south hive queen okay",
+     true
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "The Skin Bandits lost their houses to the southern hive. I'd not have picked a side in that one, but I'm glad it's done.",
+      "Pink hivers in the skinning houses now. The dark's no friendlier for it.",
+      "No more peelers in the Sonorous Dark. The southern hive took the houses and broke the machines, or so I'm told."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Skinhouse"
+    }
+   ]
+  },
+  {
+   "id": "wc_skinhouse_hive_foe",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "factions": [
+    "Southern Hive"
+   ],
+   "in_town_of": [
+    "Southern Hive"
+   ],
+   "states": [
+    [
+     "Skin bandit boss ok",
+     false
+    ],
+    [
+     "south hive queen okay",
+     true
+    ]
+   ],
+   "player_only": true,
+   "chance": 40,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "The skin-takers are gone. Their houses are the Queen's now, Faraway one.",
+      "No more peeling here. Only the Queen's work.",
+      "This was a house of flayers. Now it's a nest. Leave, or King will feed on you."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Skinhouse"
+    }
+   ]
+  },
+  {
+   "id": "wc_heng_peas_own",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Empire Peasants"
+   ],
+   "in_town_of": [
+    "Empire Peasants"
+   ],
+   "states": [
+    [
+     "Longen is alive",
+     false
+    ],
+    [
+     "Tengu is alive",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "Tengu's dead, Longen's dead, and Heng's ours. Nobody's quite sure what to do with a city.",
+      "Heng was the richest town in the Empire. It's ours now, which mostly means the debts are ours too.",
+      "The merchants in Heng are still deciding whether to be offended that farmhands run the place.",
+      "No lord in the noble house. Heng goes on anyway. Turns out the lords weren't the ones doing the work."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Heng"
+    }
+   ]
+  },
+  {
+   "id": "wc_heng_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Shek Kingdom",
+    "The Holy Nation"
+   ],
+   "states": [
+    [
+     "Longen is alive",
+     false
+    ],
+    [
+     "Tengu is alive",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "Heng's gone to the peasants. The biggest market in the Empire, and nobody collecting the tax.",
+      "Farmers run Heng now. I sold there last week and nobody asked for a bribe. Unsettling.",
+      "With Tengu and Longen dead, Heng fell without much noise. Cities do, when the lords are gone."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Heng"
+    }
+   ]
+  },
+  {
+   "id": "wc_portnorth_peas_own",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Empire Peasants"
+   ],
+   "in_town_of": [
+    "Empire Peasants"
+   ],
+   "states": [
+    [
+     "Lord Nagata is alive",
+     false
+    ],
+    [
+     "Kana is alive",
+     false
+    ],
+    [
+     "Tengu ok",
+     false
+    ],
+    [
+     "Boss Simion is alive",
+     true
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "Port North was Lady Kana's slave farm. Now the slaves own the quarry.",
+      "We broke the cages at Port North and kept the mines. Stone sells just as well when you dig it free.",
+      "No more Kana. No more chains. Port North's a free town, and we'd like to keep it that way."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Port North"
+    }
+   ]
+  },
+  {
+   "id": "wc_portsouth_peas_own",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Empire Peasants"
+   ],
+   "in_town_of": [
+    "Empire Peasants"
+   ],
+   "states": [
+    [
+     "Tengu ok",
+     false
+    ],
+    [
+     "Slave Master Wada is alive",
+     false
+    ],
+    [
+     "Longen is alive",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "Wada's dead and Port South's ours. The skimmers still come, but at least we fight them for ourselves.",
+      "Port South was a stone camp full of slaves. Now it's a stone camp full of farmers. Same work, no whip.",
+      "Nobody sells people at Port South any more. We sold the cages for scrap."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Port South"
+    }
+   ]
+  },
+  {
+   "id": "wc_manhunter_merc_face",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Mercenary Guild"
+   ],
+   "in_town_of": [
+    "Mercenary Guild"
+   ],
+   "states": [
+    [
+     "Slave Market Master is alive",
+     false
+    ],
+    [
+     "Slave Mistress Grace is alive",
+     false
+    ]
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "This was the Manhunters' base. The slave markets fell, the Manhunters went with them, and the Guild took the walls.",
+      "Guild post now. We kept the smithy going. The Manhunters left good steel behind.",
+      "If you're here to buy slaves, you're late. The markets are gone, and the trade with them."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Manhunter Base"
+    }
+   ]
+  },
+  {
+   "id": "wc_manhunter_merc_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Slave Traders",
+    "Anti-Slavers"
+   ],
+   "states": [
+    [
+     "Slave Market Master is alive",
+     false
+    ],
+    [
+     "Slave Mistress Grace is alive",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "The Manhunters are finished. Mercenaries hold their base in the Hook now.",
+      "With the slave markets gone, the Manhunters had nobody to hunt for. The Guild bought the place, or took it.",
+      "Manhunter Base is a Guild post. Same walls, different flag, and nobody in chains."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Manhunter Base"
+    }
+   ]
+  },
+  {
+   "id": "wc_nomads_slaver_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Slave Traders",
+    "Anti-Slavers"
+   ],
+   "states": [
+    [
+     "Tinfist is alive",
+     false
+    ],
+    [
+     "Longen is alive",
+     true
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "The Settled Nomads are gone. With Tinfist dead the slavers came up through Shem, and the village emptied.",
+      "Nobody sells pack beasts at the nomad village any more. The houses are wrecked and the slavers took whoever stayed.",
+      "Shem's worse since Tinfist fell. The little nomad village south of Skinner's Roam is a ruin now."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Settled Nomads"
+    }
+   ]
+  },
+  {
+   "id": "wc_rot_spiders_out",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Hounds",
+    "Swampers",
+    "Swamp Ninjas",
+    "Drifters",
+    "Vagrants",
+    "Shinobi Thieves"
+   ],
+   "states": [
+    [
+     "Grimm is not alive",
+     true
+    ],
+    [
+     "Big Darkbrow is alive",
+     false
+    ],
+    [
+     "Big Gray is alive",
+     false
+    ]
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lines": [
+    {
+     "say": [
+      "Rot's gone to the spiders. With the Bigs dead nobody was left to burn the nests.",
+      "Blood spiders in Rot. The Hounds' village is a nest now. Go round.",
+      "Big Grim, Darkbrow, Gray. All gone, and Rot with them. The spiders don't pay rent."
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "near_place": "Rot"
     }
    ]
   }

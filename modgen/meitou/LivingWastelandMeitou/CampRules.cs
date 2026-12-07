@@ -244,6 +244,10 @@ public static class CampRules
         return sum;
     }
 
+    /// <summary>Which ring of a place's news a speaker <paramref name="distance"/> away is in: 0 near (the news as it is, within
+    /// <paramref name="nearKm"/>), 1 far (only a garbled version, out to twice that), 2 beyond (nothing).</summary>
+    public static int NewsRing(float distance, int nearKm) => distance <= nearKm * Km ? 0 : distance <= 2 * nearKm * Km ? 1 : 2;
+
     /// <summary>Whether an outlaw <paramref name="distance"/> away is within a giver's reach (0 km means anywhere).</summary>
     public static bool InReach(float distance, int reachKm) => reachKm <= 0 || distance <= reachKm * Km;
 

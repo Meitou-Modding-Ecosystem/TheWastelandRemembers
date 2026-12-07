@@ -198,7 +198,12 @@
     {
      "say": [
       "Fogmen! Keep moving, don't get taken!",
-      "The fog's moving. Fogmen!"
+      "The fog's moving. Fogmen!",
+      "Shapes in the fog. Close. Too close.",
+      "There, in the mist! Fogmen!",
+      "I can hear them clicking. They're right on us.",
+      "Fogmen! Don't let them drag anyone off!",
+      "Grey faces in the fog. They're here."
      ],
      "then": [
       {
@@ -218,7 +223,8 @@
    ],
    "target_factions": [
     "Fogmen"
-   ]
+   ],
+   "note": "Lookout.cs calls Fogmen only at 30 m (the fog): seen in a player's log, the alarm line came about once an hour all day near the Fog Islands"
   },
   {
    "id": "lk_holy",

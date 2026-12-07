@@ -225,4 +225,14 @@ public class CampRulesTests
         Assert.Equal(3, CampRules.Tier(1.0));
         Assert.Equal(OutlawNews.Doing(7, 2, 500), OutlawNews.DoingIn(7, 2, OutlawNews.Period(2, 500)));
     }
+
+    [Fact]
+    public void News_rings_are_near_far_and_beyond()
+    {
+        Assert.Equal(0, CampRules.NewsRing(0, 8));
+        Assert.Equal(0, CampRules.NewsRing(8 * CampRules.Km, 8));
+        Assert.Equal(1, CampRules.NewsRing(8 * CampRules.Km + 1, 8));
+        Assert.Equal(1, CampRules.NewsRing(16 * CampRules.Km, 8));
+        Assert.Equal(2, CampRules.NewsRing(16 * CampRules.Km + 1, 8));
+    }
 }

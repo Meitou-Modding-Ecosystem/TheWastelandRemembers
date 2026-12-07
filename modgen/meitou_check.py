@@ -99,6 +99,8 @@ def handlers(build):
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())
     conds |= {n["code"] for n in m.get("nearPlaces", [])}
+    conds |= {n["code"] for n in m.get("farPlaces", [])}       # LwMod: the far ring (garbled news)
+    conds |= {n["code"] for n in m.get("carried", [])}         # LwMod.RegisterCarried: what the target has on them
     if mem := m.get("memorials"):
         conds |= set(mem.values())
     if t := m.get("temperaments"):

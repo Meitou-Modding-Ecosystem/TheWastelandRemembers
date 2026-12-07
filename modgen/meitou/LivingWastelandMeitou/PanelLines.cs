@@ -53,7 +53,7 @@ public static class PanelLines
         int day = (int)(f.Hours / 24);
         var rows = new List<Row>
         {
-            new(f.Killer is null && f.Cause is { } how ? how : "Fell", $"day {day} at {f.Place}"),
+            new(f.Killer is null && f.Cause is { } how ? how : "Fell", $"day {day} {PlaceWords.At(f.Place)}"),
         };
         if (f.Killer is { } k) rows.Add(new Row("Killed by", string.IsNullOrEmpty(f.KillerFaction) ? k : $"{k} ({f.KillerFaction})"));
         rows.Add(f.AvengedBy is { } a ? new Row("Avenged by", display(a)) : new Row("Not yet avenged", null));

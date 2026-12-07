@@ -49,6 +49,7 @@ GIVER_CODE = 19421            # condition: the speaker has the standing to offer
 CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
                               # seen in play, bv: a Starving Vagrant offered a 4,400-cat contract). Value 1 = may offer.
 ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
+TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the target (who = target; lookout calls held until close)
 SQUAD_NEAR_CODE = 27918        # condition: how many other standing squad members are within 50 m of the speaker (solo victory lines)
 MOURN_CODE, LOSS_DAYS_CODE, LOSS_TOWN_CODE, FEUD_CODE, SCAR_CODE = 27910, 27911, 27912, 27913, 27914   # memorials: the target is a dead squadmate
                               # (who = target); days since the last loss; the last loss's town (1 + its place in campNews.towns); the
@@ -59,6 +60,7 @@ MARCH_CODE = 27915           # condition: the target marches in a nation's campa
 TALE_BASE = 29700            # condition TALE_BASE + i (title order): anyone of the squad, or the squad itself, holds title i (tavern tales)
 QUESTLEG_BASE, QUESTPAY_BASE = 29000, 29500   # quest q: effect "note where this was said" (value 1: the route starts) / "pay the route's distance bonus on a reward of value"
 SQUADITEM_BASE = 30500        # condition SQUADITEM_BASE + i: how many of item i the whole squad carries (squadItems; a lost courier item)
+CARRIED_BASE = 31000          # condition CARRIED_BASE + i: how many of item set i the condition's character has on them ({"carries"}; at most 200)
 CARGO_BASE = 30800            # condition/effect per entrusted job, with the operation in the value
 RAID_BASE, RAIDTOWN_BASE = 28000, 28100   # raid r (raids order): its state (0 none, 1 out, 2 caught, 3 got away; recent) / its town (1 + place in campNews.towns)
 REPRISAL_BASE = 27600        # condition REPRISAL_BASE + k: the speaker is one of outlaw k's reprisal party (Outlaw reprisals setting)
@@ -67,6 +69,7 @@ NEWS_BASE = 29350            # condition NEWS_BASE + k: news slot k is live and 
 RIVAL_BASE = 29400           # condition RIVAL_BASE + k: rival slot k near the speaker (0 none, 1 about, 2 has beaten the squad; Rivals.cs)
 SUCCESSOR_BASE = 29500       # condition SUCCESSOR_BASE + k: outlaw k's successor has taken over and is alive (OutlawCamps.cs)
 NEARPLACE_BASE = 29900       # condition NEARPLACE_BASE + t: the speaker is near town t (talk about a boss stays near the boss's home)
+FARPLACE_BASE = 30300        # condition FARPLACE_BASE + t: the speaker is in town t's far ring (garbled news; content/x_far_news.json)
 NEWSREACH_BASE = 29800       # condition NEWSREACH_BASE + k: the speaker is within the "Outlaw news range" of outlaw k's ground (gossip)
 DISTPAY_BASE, REACH_BASE = 19600, 19700   # outlaw k (campNews order): effect "pay the distance bonus on a reward of `value`" (the giver is the
                               # speaker); condition "the speaker is within the contract reach of outlaw k's ground"
@@ -373,6 +376,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     news_slots = set()                               # news slots the talk uses (codes NEWS_BASE + k)
     rival_slots = set()                              # rival slots the talk uses (codes RIVAL_BASE + k)
     near_places = {}                                 # town -> t (codes NEARPLACE_BASE + t)
+    far_places = {}                                  # town -> t (codes FARPLACE_BASE + t)
     raid_ids = {r["name"]: i for i, r in enumerate(raids or [])}   # raid -> r (codes RAID_BASE / RAIDTOWN_BASE + r)               # outlaw -> k (codes CAMPTOWN/CAMPDIR/STRUCK + k), towns named by camp lines
     gifts = {}                                       # item record id -> g
     quests = {}                                      # quest id -> q (codes QUESTLEG / QUESTPAY + q)
@@ -404,6 +408,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     outlaws, wars = {}, {}                          # name -> code, (faction, player) -> code, in order of first use
     war_towns, war_factions, named = {}, [], {}     # town -> code, attacking factions (value - 1), named character -> index
     squad_items = {}                                # item sid -> index, for SQUADITEM_BASE
+    carried = {}                                    # "sid|sid" -> index, for CARRIED_BASE
     contract_targets = {}                          # exact character records for tiered contract hand-ins
     for dialogue_sid, key, who, compare_by, value in lw_marks:
         b, rec = by_sid_builder[dialogue_sid]
@@ -427,6 +432,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = temper_key(tid, kind)
         elif key.startswith("squaditem:"):
             code = SQUADITEM_BASE + squad_items.setdefault(key[10:], len(squad_items))
+        elif key.startswith("carried:"):
+            code = CARRIED_BASE + carried.setdefault(key[8:], len(carried))
+            assert len(carried) <= 200, "too many carried item sets for CARRIED_BASE"
         elif key.startswith("cargo:"):
             code = cargo_codes[key[6:]]
         elif key == "mourn":
@@ -441,6 +449,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = LOSS_DAYS_CODE
         elif key == "squadnear":
             code = SQUAD_NEAR_CODE
+        elif key == "targetnear":
+            code = TARGET_NEAR_CODE
         elif key.startswith("losstownline:"):
             town = key[13:]
             code = LOSS_TOWN_CODE
@@ -463,6 +473,10 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = SUCCESSOR_BASE + camp_outlaws.setdefault(key[10:], len(camp_outlaws))
         elif key.startswith("nearplace:"):
             code = NEARPLACE_BASE + near_places.setdefault(key[10:], len(near_places))
+            assert len(near_places) <= FARPLACE_BASE - NEARPLACE_BASE, "near-place codes ran into the far-place range"
+        elif key.startswith("farplace:"):
+            code = FARPLACE_BASE + far_places.setdefault(key[9:], len(far_places))
+            assert len(far_places) <= 200, "far-place codes ran into the squad-item range"
         elif key.startswith("newsreach:"):
             code = NEWSREACH_BASE + camp_outlaws.setdefault(key[10:], len(camp_outlaws))
         elif key == "despised":
@@ -639,6 +653,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                        "set": SET_BASE + variables[s][0], "add": ADD_BASE + variables[s][0]} for s in order],
         "takeItems": [{"code": TAKE_BASE + i, "item": sid} for sid, i in items.items()],
         "squadItems": [{"code": SQUADITEM_BASE + i, "item": sid} for sid, i in squad_items.items()],
+        "carried": [{"code": CARRIED_BASE + i, "items": k.partition("@")[0].split("|"), "company": k.partition("@")[2] or None}
+                    for k, i in carried.items()],
         "jobs": {"variable": JOB_VAR, "cap": JOB_CAP, "capCondition": JOB_CAP_CODE},
         "jobDetails": {name: (dict(job, cargo=dict(job["cargo"], code=cargo_codes[name])) if name in cargo_codes else job)
                        for name, job in (job_details or {}).items()},
@@ -656,8 +672,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "news": {"codes": [NEWS_BASE + k for k in range(max(news_slots) + 1)], "tokens": [f"LWNEWS_{k}" for k in range(max(news_slots) + 1)]} if news_slots else None,
         "rivals": {"codes": [RIVAL_BASE + k for k in range(max(rival_slots) + 1)], "tokens": [f"LWRIVAL_{k}" for k in range(max(rival_slots) + 1)]} if rival_slots else None,
         "nearPlaces": [{"town": t, "code": NEARPLACE_BASE + i} for t, i in near_places.items()],
+        "farPlaces": [{"town": t, "code": FARPLACE_BASE + i} for t, i in far_places.items()],
         "favours": {"code": FAVOUR_CODE, "cap": 40, "alms": ALMS_CODE, "almsQuote": ALMS_QUOTE_CODE},
-        "memorials": {"mourn": MOURN_CODE, "lossDays": LOSS_DAYS_CODE, "lossTown": LOSS_TOWN_CODE, "feud": FEUD_CODE, "scar": SCAR_CODE, "squadNear": SQUAD_NEAR_CODE},
+        "memorials": {"mourn": MOURN_CODE, "lossDays": LOSS_DAYS_CODE, "lossTown": LOSS_TOWN_CODE, "feud": FEUD_CODE, "scar": SCAR_CODE, "squadNear": SQUAD_NEAR_CODE, "targetNear": TARGET_NEAR_CODE},
         # bounty hunters (Hunters.cs): the crew's squad template
         "hunters": hunters,
         # trophies (Trophies.cs): the keepsake item for a fallen squadmate's mourner; the neck slot is FCS slot 11

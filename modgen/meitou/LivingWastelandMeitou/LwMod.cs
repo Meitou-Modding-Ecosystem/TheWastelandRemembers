@@ -273,7 +273,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261207cn2";
+    public const string HelperBuild = "20261207co";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -320,6 +320,7 @@ public sealed class LwMod : IMod
         RegisterQuestRoutes(c, table.QuestRoutes);
         RegisterTakes(c, table.TakeItems);
         RegisterSquadItems(c, table.SquadItems);
+        RegisterCarried(c, table.Carried);
         Rumours = table.Rumours ?? [];
         foreach (var r in Rumours)
         {
@@ -350,6 +351,11 @@ public sealed class LwMod : IMod
         {
             string town = np.Town;
             c.AddDialogueCondition(np.Code, check => check.Matches(NearTown(check.World, check.Speaker, town)));
+        }
+        foreach (var fp in table.FarPlaces ?? [])
+        {
+            string town = fp.Town;
+            c.AddDialogueCondition(fp.Code, check => check.Matches(TownRing(check.World, check.Speaker, town) == 1));
         }
         if (table.Favours is { } favours)
         {
@@ -604,6 +610,15 @@ public sealed class LwMod : IMod
 
     /// <summary>Memorials (Deeds.cs, Notoriety.cs): the target is a dead squadmate; days since the last loss; the town of the last loss;
     /// the target's faction killed one of the squad within the last 60 game days.</summary>
+    /// <summary>Metres between two characters (the game's units are tenths of a metre); far away when either can't be found, so a "closer
+    /// than" condition fails rather than firing on a stale handle.</summary>
+    internal static double MetresApart(World world, CharacterId a, CharacterId b)
+    {
+        var table = world.Characters;
+        if (a == b || !table.TryResolveNext(a, out int i) || !table.TryResolveNext(b, out int j)) return 1e6;
+        return System.Numerics.Vector3.Distance(table.Next[i].Position, table.Next[j].Position) / 10.0;
+    }
+
     static void RegisterMemorials(ModContext c, MemorialTable? t)
     {
         if (t is null) return;
@@ -628,6 +643,8 @@ public sealed class LwMod : IMod
                         && !OtherModsPeople.Runs(check.World, cold)) n++;
                 return check.Compare(n);
             });
+        if (t.TargetNear > 0)
+            c.AddDialogueCondition(t.TargetNear, check => check.Compare(MetresApart(check.World, check.Speaker, check.Subject)));
         c.AddDialogueCondition(t.LossDays, check => check.Compare(LwDeeds.For(check.World)?.Record.DaysSinceLoss(check.World.GameHours) ?? 1e6));
         c.AddDialogueCondition(t.LossTown, check =>
         {
@@ -745,10 +762,17 @@ public sealed class LwMod : IMod
     /// default; the map is about 30 km across) of any town of that name (several cannibal villages share one). A town the world does not have
     /// (renamed or removed by another mod) does not hold talk back.
     /// </summary>
-    static bool NearTown(World world, CharacterId who, string town)
+    static bool NearTown(World world, CharacterId who, string town) => TownRing(world, who, town) == 0;
+
+    /// <summary>
+    /// Which ring of a town's news a speaker is in (CampRules.NewsRing): 0 near (within 1.6 times the "Outlaw news range", 8 km by
+    /// default), 1 far (out to twice that: the garbled versions, content/x_far_news.json), 2 beyond. A town the world does not have
+    /// (renamed or removed by another mod), or a speaker who can't be found, counts as near: the plain news is said, the garbled is not.
+    /// </summary>
+    internal static int TownRing(World world, CharacterId who, string town)
     {
         var data = LwState.For(world).Data;
-        if (data is null || !world.Characters.TryResolveNext(who, out int s)) return true;
+        if (data is null || !world.Characters.TryResolveNext(who, out int s)) return 0;
         var at = townAt.GetOrAdd(town, t =>
         {
             var list = new List<System.Numerics.Vector3>();
@@ -756,15 +780,16 @@ public sealed class LwMod : IMod
                 if (data.Sites[i].Town.Name == t || data.Sites[i].Record.Name == t) list.Add(data.Sites[i].Position);
             return [.. list];
         });
-        if (at.Length == 0) return true;
+        if (at.Length == 0) return 0;
         var me = world.Characters.Next[s].Position;
         int km = (int)MathF.Ceiling(Math.Max(1, Settings.NewsReach) * 1.6f);
+        float best = float.MaxValue;
         foreach (var p in at)
         {
             float dx = me.X - p.X, dz = me.Z - p.Z;
-            if (CampRules.InReach(MathF.Sqrt(dx * dx + dz * dz), km)) return true;
+            best = MathF.Min(best, MathF.Sqrt(dx * dx + dz * dz));
         }
-        return false;
+        return CampRules.NewsRing(best, km);
     }
 
     static float GroundDistance(World world, CharacterId who, int outlaw)
@@ -1006,6 +1031,23 @@ public sealed class LwMod : IMod
         }
     }
 
+    /// <summary>{"carries": item or [items]} in content: how many of those items the condition's character (the target unless the line says
+    /// otherwise) has on them, worn and held gear included (Inventory.All covers every section and the bags in it). For reactions to what a
+    /// traveller carries: trophy heads, the Holy Seal, stormgoggles, books.</summary>
+    static void RegisterCarried(ModContext c, List<CarriedCode>? codes)
+    {
+        foreach (var t in codes ?? [])
+        {
+            var items = t.Items.ToHashSet(StringComparer.Ordinal);
+            string? company = string.IsNullOrEmpty(t.Company) ? null : t.Company;
+            c.AddDialogueCondition(t.Code, check => check.Compare(CarriedOn(check.World, check.Subject, items, company)));
+        }
+    }
+
+    /// <param name="company">Only items of that manufacturer (ItemInstance.CompanyId), e.g. Cross: the Meitou blades only bosses carry.</param>
+    internal static long CarriedOn(World world, CharacterId who, IReadOnlySet<string> records, string? company = null) =>
+        BagOf(world, who)?.All().Where(i => records.Contains(i.Record) && (company is null || i.CompanyId == company)).Sum(i => (long)i.Quantity) ?? 0;
+
     internal static long SquadCarries(World world, string itemRecord)
     {
         var table = world.Characters;
@@ -1039,8 +1081,9 @@ public sealed class LwMod : IMod
 
     sealed record CodeTable(List<VariableCode> Variables, List<TakeCode> TakeItems, JobTable? Jobs, List<RumourCode>? Rumours, NotorietyTable? Notoriety,
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
-        TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
-        List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null);
+        TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
+        List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
+        List<CarriedCode>? Carried = null);
     sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
     sealed record NearPlaceCode(string Town, int Code);
     sealed record MarchTable(int Marching);
@@ -1049,7 +1092,7 @@ public sealed class LwMod : IMod
     sealed record QuestRouteCode(string Quest, int Leg, int Pay);
     sealed record MomentCode(string Caption, string Place, int Weight);
     sealed record TrophyTable(string? Keepsake, string? Warrant = null, List<string>? Keepsakes = null);
-    sealed record MemorialTable(int Mourn, int LossDays, int LossTown, int Feud, int Scar = 0, int SquadNear = 0);
+    sealed record MemorialTable(int Mourn, int LossDays, int LossTown, int Feud, int Scar = 0, int SquadNear = 0, int TargetNear = 0);
     sealed record HuntersTable(string Squad);
     sealed record TemperamentTable(int Once, int Mark, int Despised, List<string>? Titles, Dictionary<string, List<string>>? Despises, List<GiftCode>? Gifts,
         Dictionary<string, Dictionary<string, List<string>>>? Views = null, int Giver = 0);
@@ -1068,6 +1111,7 @@ public sealed class LwMod : IMod
         bool Legendary, int Tale = 0, string? RequiredRecord = null);
     sealed record VariableCode(string Name, int Initial, int Condition, int Set, int Add);
     sealed record TakeCode(int Code, string Item);
+    sealed record CarriedCode(int Code, List<string> Items, string? Company = null);
     sealed record JobTable(string Variable, int Cap, int CapCondition);
 }
 

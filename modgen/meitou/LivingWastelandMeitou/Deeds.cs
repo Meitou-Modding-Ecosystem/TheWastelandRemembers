@@ -260,7 +260,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         var titles = m.Titles.Select(TitleName).Concat(crewTitles.Select(TitleName)).Distinct().ToList();
         fallen.Add(new Fallen(name, hours, place, killer, killerFaction, killerRecord, m.Kills, served, titles, null, cause));
         string by = killer is null ? "" : killerFaction is null or "" ? $", killed by {killer}" : $", killed by {killer} of {killerFaction}";
-        Note($"{D(name)} fell at {place}{by}.");
+        Note($"{D(name)} fell {PlaceWords.At(place)}{by}.");
         // no Recap moment: Recap shows a squadmate's death itself, with a picture (seen in play: both "Knife died in the wild" and ours)
         if (!string.IsNullOrEmpty(killerFaction)) feuds[killerFaction] = hours;
     }
@@ -345,8 +345,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var f in fallen.AsEnumerable().Reverse())
         {
             lines.Add(f.Killer is null && f.Cause is { } how
-                ? $"{D(f.Name)}: {LowerFirst(how)} on day {(int)(f.Hours / 24)} at {f.Place}."
-                : $"{D(f.Name)}: fell on day {(int)(f.Hours / 24)} at {f.Place}{(f.Killer is null ? "" : $", killed by {f.Killer}{(string.IsNullOrEmpty(f.KillerFaction) ? "" : " of " + f.KillerFaction)}")}.");
+                ? $"{D(f.Name)}: {LowerFirst(how)} on day {(int)(f.Hours / 24)} {PlaceWords.At(f.Place)}."
+                : $"{D(f.Name)}: fell on day {(int)(f.Hours / 24)} {PlaceWords.At(f.Place)}{(f.Killer is null ? "" : $", killed by {f.Killer}{(string.IsNullOrEmpty(f.KillerFaction) ? "" : " of " + f.KillerFaction)}")}.");
             lines.Add($"   served {(f.DaysServed < 1 ? "less than a day" : $"{f.DaysServed:0} days")}, {f.Kills} kills{(f.Titles.Count > 0 ? ", known as " + string.Join(", ", f.Titles) : "")}{(f.AvengedBy is null ? "" : $". Avenged by {D(f.AvengedBy)}")}.");
             // the epitaph only when it adds something (seen in bv: "served 0 days" then "Joined the squad only days before.")
             if (Epitaph(f) is var epitaph && epitaph != JoinedLately) lines.Add($"   \"{epitaph}\"");
@@ -1171,4 +1171,13 @@ public static class FactionAliases
 
     /// <summary>Every name the people of <paramref name="faction"/> go by (the name itself first).</summary>
     public static IReadOnlyList<string> Of(string faction) => aliases.TryGetValue(faction, out var all) ? all : [faction];
+}
+
+/// <summary>A place in a sentence about where something happened: "at Squin", but "in the wilds" (a player's log: "fell at the wilds").</summary>
+public static class PlaceWords
+{
+    public const string Wilds = "the wilds";
+
+    public static string At(string? place) =>
+        string.IsNullOrEmpty(place) || place == Wilds ? "in " + Wilds : "at " + place;
 }
