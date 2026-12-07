@@ -19,7 +19,7 @@ public sealed class SystemRegistrationWorldTests
     const int SquadNear = 27918;
     static readonly string[] Common =
     [
-        "lw-atlas", "lw-camps", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
+        "lw-atlas", "lw-cage-beast", "lw-camps", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
         "lw-prisoner-cases", "lw-raids", "lw-rivals", "lw-state", "lw-thefts"
     ];
     static readonly string[] Modern =

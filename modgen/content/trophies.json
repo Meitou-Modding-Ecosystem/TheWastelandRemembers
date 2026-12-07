@@ -11,7 +11,8 @@
    "int": {
     "slot": 11,
     "stackable": 1,
-    "value": 1
+    "value": 1,
+    "persistent": 3
    },
    "description": "Something small that belonged to a squadmate who did not make it, kept by the one who stood over them.\n\nWorth nothing to anyone else. Worn in the neck slot.",
    "file": {
@@ -165,7 +166,8 @@
    "name": "Bounty Hunter's Warrant",
    "from": "Flotsam Safehouse Note",
    "int": {
-    "value": 1
+    "value": 1,
+    "persistent": 3
    },
    "description": "A town's warrant with your squad's description and price on it, taken off the bounty hunters it hired to bring you in. They didn't manage it.\n\nWorth nothing to a trader. Worth keeping all the same."
   }

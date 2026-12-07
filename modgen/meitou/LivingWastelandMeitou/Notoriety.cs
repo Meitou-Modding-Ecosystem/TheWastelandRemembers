@@ -894,10 +894,10 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 fightPlace ??= townHere ?? "the wilds";
             }
             if (down) continue;
-            // a ride or a voyage (Meitou Transport) moves the seated character too: counted on its own, not as walking
+            // a ride or a voyage (Meitou Transport, a Cage Beast deck) moves the seated character too: counted on its own, not as walking
             if (moved > 1 && TransportLink.Mode(world, id) is var mode and not TransportLink.None)
             {
-                Say(deeds.Record.Travelled(me, mode, moved));
+                if (mode != TransportLink.Held) Say(deeds.Record.Travelled(me, mode, moved));   // another mod's hold: moved, not on foot
                 moved = 0;
             }
             if (Activities.OfName(((Meitou.Simulation.Movement.CharacterTask)hot[s].Task).ToString(), moved > 1) is { } activity) Say(deeds.Record.Spend(me, activity, seconds, moved));

@@ -1,5 +1,35 @@
 # The Wasteland Remembers: changelog
 
+## Next build
+Held back from 20261207cn2 for a later build (not in this repository yet):
+- **Squad record window, for long games:** the Atlas groups its entries into sections that fold open and shut (big ones start shut),
+  with a "Near you" filter, three sort orders, pins that keep an entry at the top, a "new" mark on entries changed since you last
+  read them ("Mark all read" clears them), "See also" links on each entry and a Back button that walks back along what you opened.
+  Search remembers itself per tab. History is grouped by day, repeats fold into "(3 times)", and it filters by kind (fights, deaths,
+  titles, jobs, towns) and by squad member. The Fallen are shown as cards; Titles can show only those earned. The Record tab has a
+  sortable table of members (kills, knockouts, fights won, times downed, damage, distance). Pages: First and Last buttons, click the
+  page number to jump, PgUp/PgDn/Home/End, Esc steps back then closes, and the mouse wheel turns pages on Meitou 0.23 and later. A
+  "Since you last looked" note opens the window when there is news.
+- **A vanilla look for the window** (setting "Squad record window look", Vanilla or Plain): the game's own rusted panels, paper text
+  boxes, buttons and painted title font, and the TWR button sits on the same rust plate as the build button.
+
+## Build 20261207cn2 (Steam release; replaces cn, which was never uploaded)
+Runs on Meitou 0.27.0 (the previous build refused it). Checked on Meitou 0.27.0 and 0.17.3 to 0.26.3 by building, unit and world
+tests (not a play test). The Squad Record window changes are held back for a later build.
+- **Runs on Meitou 0.27.0.** Both mods now accept Meitou up to 0.27.x.
+- **TWR items keep their identity with other mods around.** On Meitou 0.27, keepsakes, warrants and outlaw tokens carry TWR's own
+  mark as well as the shared one, so another mod marking the same item no longer turns it into a plain item for TWR.
+- **Cage Beast - Roaming Fortress:** riding on a Cage Beast's deck counts as distance ridden, not walked. Its slavers, Guild crews,
+  caged prisoners and noble hunters say a word when your squad comes close, and townsfolk notice your own cage beast (setting "Cage
+  Beast talk"). Freeing someone from one of its cages counts for Kindness remembered.
+- **Bounty crews wait outside any town your squad is in,** not only the town that hired them (setting "Bounty crews wait outside
+  towns"), so a hunt no longer becomes a brawl in the streets of a town that had no part in it (seen in a player's log: a crew
+  followed the squad into Mongrel and the town's people fought it). The hunt picks up again when you leave. Ruins and nests are no
+  shelter.
+- **Keepsakes and warrants left on the ground stay there.** A warrant dropped by a beaten bounty crew, or a keepsake put down
+  because its bearer's bag was full, is kept when you leave the area (on Meitou builds from 2026-12-06 on, loose items otherwise vanish
+  when their area unloads, as in the original game).
+
 ## Build 20261206cm (Steam release)
 The first Steam update since cd3. Checked on Meitou 0.26.2 (recommended) and 0.17.3 to 0.26.2, and on the 0.26.3 nightly. Please
 update before Meitou 0.26.3 comes out: the previous build's Squad Record stops working on it.

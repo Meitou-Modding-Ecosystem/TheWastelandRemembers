@@ -165,11 +165,11 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 continue;
             }
             PlatoonRetention.Track(world, p, tag, PlatoonRetention.Kind.Crew, crew.SentHours, crew.SentHours + HunterRules.GiveUpAfter);
-            if (EmployerShelter(d, crew.Town, players) is { } town)
+            if (Shelter(d, players) is { } town)
             {
                 Pursuit.WaitOutside(world, p, town.Centre, town.Radius);
                 if (waitingOutside.Add(key))
-                    LwMod.Log($"bounty hunters: the crew is waiting outside {crew.Town}");
+                    LwMod.Log($"bounty hunters: the crew from {crew.Town} is waiting outside {town.Name}");
             }
             else
             {
@@ -195,7 +195,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
     /// (Rivalry Core) or the crew could not be made.</summary>
     bool Send(World world, PopulationSystem pop, PopulationData d, List<(float X, float Z)> players, string town, double now, string why)
     {
-        if (TownHeatSite.Closed(d, town) || EmployerShelter(d, town, players) is not null) return false;
+        if (TownHeatSite.Closed(d, town) || Shelter(d, players, town) is not null) return false;
         var near = players[0];
         var walk = world.Walkability;
         var start = HunterRules.Start(world.Seed, town, now, near.X, near.Z,
@@ -212,16 +212,20 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
         return true;
     }
 
-    static (Vector2 Centre, float Radius)? EmployerShelter(PopulationData data, string town, List<(float X, float Z)> players)
+    /// Any inhabited town the squad is in shelters it: a crew that followed the squad into a town that never hired it fought that town's
+    /// people in its streets (Meitou report 2048's log, Mongrel, cd3).
+    /// Ruins and nests are no shelter. With `only`, just that town (an employer holds back a new crew while the squad is in it).
+    static (Vector2 Centre, float Radius, string Name)? Shelter(PopulationData data, List<(float X, float Z)> players, string? only = null)
     {
         if (!LwMod.Settings.BountyCrewsWaitOutside) return null;
         foreach (var site in data.Sites)
         {
-            if (!string.Equals(site.Town.Name, town, StringComparison.Ordinal) || site.Town.Radius <= 0) continue;
+            if (site.Town.Radius <= 0 || !TownHeatSite.Inhabited(site)) continue;
+            if (only is not null && !string.Equals(site.Town.Name, only, StringComparison.Ordinal)) continue;
             var centre = new Vector2(site.Position.X, site.Position.Z);
             float radius = site.Town.Radius + 300f;
             if (players.Any(p => Vector2.DistanceSquared(centre, new(p.X, p.Z)) <= radius * radius))
-                return (centre, radius);
+                return (centre, radius, site.Town.Name);
         }
         return null;
     }
