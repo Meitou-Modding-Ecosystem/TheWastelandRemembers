@@ -23,7 +23,9 @@ public class HuntersWorldTests
 
     static FcsReference Ref(string id, int v0 = 0, int v1 = 0, int v2 = 0) => new(id, v0, v1, v2);
 
-    static PopulationData Data(TownType townType = TownType.Town)
+    static readonly Vector3 OtherAt = new(-5000, 150, 2000);   // a second town, which hires no one
+
+    static PopulationData Data(TownType townType = TownType.Town, TownType? other = null)
     {
         var race = W.Rec("race-t", FcsRecordType.Race, "Testers");
         race.Ints["speed min skill"] = 70;
@@ -40,7 +42,15 @@ public class HuntersWorldTests
         town.Floats["size radius"] = 300;
         town.Floats["town radius mult"] = 1;
         town.References["faction"] = [Ref("60-t")];
-        return W.Data([race, man, crew, town], [new TownPlacement("i-squin", "town-t", TownAt, null)]);
+        if (other is not { } otherType)
+            return W.Data([race, man, crew, town], [new TownPlacement("i-squin", "town-t", TownAt, null)]);
+        var second = W.Rec("town-o", FcsRecordType.Town, "Mongrel");
+        second.Ints["type"] = (int)otherType;
+        second.Floats["size radius"] = 300;
+        second.Floats["town radius mult"] = 1;
+        second.References["faction"] = [Ref("61-t")];
+        return W.Data([race, man, crew, town, second],
+            [new TownPlacement("i-squin", "town-t", TownAt, null), new TownPlacement("i-mongrel", "town-o", OtherAt, null)]);
     }
 
     static (SimWorld World, HuntersSystem Hunters) World(PopulationData data)
@@ -173,6 +183,41 @@ public class HuntersWorldTests
         world.Characters.Place(leaf.Slot, outside, 0);
         world.RunTicks(300);
         Assert.Equal(target, crew.Point);
+    }
+
+    // Meitou report 2048's log (cd3): a Tower of Ninjas crew followed the squad into Mongrel and fought the town's people. A crew now waits
+    // outside any inhabited town the squad is in, not only its employer's; a ruin is no shelter.
+    [Theory]
+    [InlineData(TownType.Town, true)]
+    [InlineData(TownType.Ruins, false)]
+    public void A_crew_waits_outside_a_town_that_did_not_hire_it(TownType otherType, bool waits)
+    {
+        var data = Data(other: otherType);
+        var (world, hunters) = World(data);
+        using var close = world;
+        var leaf = W.Find(world, "Leaf");
+        var outside = OtherAt + Vector3.UnitX * 4000;
+        world.Characters.Place(leaf.Slot, outside, 0);
+        Assert.True(hunters.Request(Town, "test other town"));
+        world.RunTicks(300);
+        var crew = Assert.Single(Crews(world));
+        var target = new Vector2(outside.X, outside.Z);
+        Assert.Equal(target, crew.Point);
+
+        world.Characters.Place(leaf.Slot, OtherAt, 0);
+        world.RunTicks(300);
+        var at = crew.Point ?? crew.Position;
+        if (waits)
+        {
+            Assert.Contains("waiting outside town", hunters.Summary());
+            Assert.NotEqual(new Vector2(OtherAt.X, OtherAt.Z), at);
+            Assert.Equal(-1, data.TownAt(new Vector3(at.X, OtherAt.Y, at.Y)));
+        }
+        else
+        {
+            Assert.DoesNotContain("waiting outside town", hunters.Summary());
+            Assert.Equal(new Vector2(OtherAt.X, OtherAt.Z), at);
+        }
     }
 
     [Fact]

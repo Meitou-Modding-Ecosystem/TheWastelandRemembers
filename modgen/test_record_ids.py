@@ -69,6 +69,14 @@ class StableIds(unittest.TestCase):
         changed = {k: (v, now.get(k)) for k, v in before.items() if now.get(k) != v}
         self.assertEqual({}, changed)
 
+    def test_dropped_trophies_survive_their_zone_unloading(self):
+        # a warrant dropped by a beaten crew and a keepsake dropped beside a full bag (Trophies.cs) lie loose on the ground: from Meitou
+        # c8ed4944e (#2070) a loose item goes when its zone unloads unless its ITEM record's int "persistent" is 3 (kept anywhere)
+        pack = json.loads((HERE / "content" / "trophies.json").read_text(encoding="utf-8"))
+        items = {i["name"]: i for i in pack["lore_items"]}
+        for name in (pack["keepsake"], pack["warrant"]):
+            self.assertEqual(3, items[name]["int"].get("persistent"), name)
+
 
 if __name__ == "__main__":
     unittest.main()

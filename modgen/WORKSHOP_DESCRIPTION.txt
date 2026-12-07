@@ -46,7 +46,7 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.26 (0.26.2 recommended).[/b] Some features need a newer one: faces 0.19, stolen goods 0.21, the record in the game's panels 0.23, fines cooling heat and outpost raid history 0.26.3.
+[*][b]MeitouClient 0.17.3 to 0.27 (0.27.0 recommended).[/b] Some features need a newer one: faces 0.19, stolen goods 0.21, the record in the game's panels 0.23, fines cooling heat and outpost raid history 0.26.3.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]

@@ -13,6 +13,10 @@ namespace LivingWasteland.MeitouMod;
 public static class ItemUses
 {
     static readonly PropertyInfo? modTag = typeof(ItemInstance).GetProperty("ModTag");
+    /// <summary>Meitou 0.27+: each mod's own mark on an item, which no other mod can overwrite (the shared ModTag can be).</summary>
+    static readonly MethodInfo? ownTagOf = typeof(ItemInstance).GetMethod("TagOf", [typeof(string)]);
+    static readonly MethodInfo? ownSetTag = typeof(ItemInstance).GetMethod("SetTag", [typeof(string), typeof(string)]);
+    const string Owner = "LivingWastelandMeitou";
 
     /// <summary>Registers a right click for each record where the engine can. Never throws; logs what happened.</summary>
     public static void Register(ModContext c, IEnumerable<string> records)
@@ -67,13 +71,24 @@ public static class ItemUses
         catch (Exception e) { LwMod.Log($"item uses: {e.GetBaseException().Message}"); return false; }
     }
 
-    /// <summary>Tags an item (Meitou 0.20.2+ keeps a mod's tag with the item and saves it); false where the engine has no tags.</summary>
+    /// <summary>Tags an item (Meitou 0.20.2+ keeps a mod's tag with the item and saves it); false where the engine has no tags. Writes
+    /// the shared mark (item tooltips read only that one) and, on Meitou 0.27+, TWR's own mark, so another mod writing the shared mark
+    /// can't take the item from TWR.</summary>
     public static bool SetTag(ItemInstance item, string tag)
     {
         if (modTag?.GetSetMethod(true) is not { } set) return false;
         set.Invoke(item, [tag]);
+        ownSetTag?.Invoke(item, [Owner, tag]);
         return true;
     }
 
-    public static string? Tag(ItemInstance item) => modTag?.GetValue(item) as string is { Length: > 0 } t ? t : null;
+    /// <summary>The item's TWR mark: TWR's own (Meitou 0.27+) first, else the shared one (older clients, and items tagged before 0.27).</summary>
+    public static string? Tag(ItemInstance item) =>
+        OwnTag(item) ?? (modTag?.GetValue(item) as string is { Length: > 0 } t ? t : null);
+
+    /// <summary>TWR's own mark on the item; null before Meitou 0.27 or when it has none.</summary>
+    public static string? OwnTag(ItemInstance item) => ownTagOf?.Invoke(item, [Owner]) as string is { Length: > 0 } t ? t : null;
+
+    /// <summary>Whether this Meitou keeps a mark per mod on items (0.27+).</summary>
+    public static bool HasOwnTags => ownTagOf is not null && ownSetTag is not null;
 }

@@ -108,6 +108,9 @@ public sealed class LwSettings
     [Setting("News from other mods", Hint = "Other mods can report what happens in the world (a town falls, a siege begins, a caravan is lost). Townsfolk near the place talk about it, and once your squad has heard it, it goes into History, the Atlas and Recap.")]
     public bool OtherModsNews { get; set; } = true;
 
+    [Setting("Cage Beast talk", Hint = "With Cage Beast - Roaming Fortress: slavers, Guild crews, caged prisoners and noble hunters on its beasts say a word when your squad comes close, and townsfolk notice your own cage beast.")]
+    public bool CageBeastTalk { get; set; } = true;
+
     [Setting("Animal companions remembered", Hint = "Squad animals have their own memorials and can earn a title by coming through fights.")]
     public bool AnimalCompanions { get; set; } = PlayTest.On;
 
@@ -163,7 +166,7 @@ public sealed class LwSettings
     public bool OutlawSuccessors { get; set; } = true;
     [Setting("Towns hire bounty hunters", Hint = "A town that has you marked as hunted hires a crew of blades to track your squad down.")]
     public bool BountyHunters { get; set; } = true;
-    [Setting("Bounty crews wait outside the hiring town", Hint = "Crews wait outside their employer's town while your squad is there, so its guards do not have to break up the hunt.")]
+    [Setting("Bounty crews wait outside towns", Hint = "Crews wait outside any town your squad is in and pick up the hunt when you leave, so a town's guards are not drawn into the fight.")]
     public bool BountyCrewsWaitOutside { get; set; } = true;
 
     [Setting("Small factions raid big ones (test)", Hint = "Small factions now and then send a raiding party to lurk near a big enemy's town for two days: Flotsam against the Holy Nation, Anti-Slavers against slavers, rebel farmers against the Cities, Cannibal Hunters against cannibals. Talk follows what happened.")]
@@ -270,7 +273,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261206cm";
+    public const string HelperBuild = "20261207cn2";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -416,6 +419,8 @@ public sealed class LwMod : IMod
             : RivalsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         // news from other mods (News.cs, WastelandApi.Report): towns near the place talk about it through word swaps
         c.AddSystem("lw-news", ctx => new NewsSystem(ctx.Data), SystemAnchor.End);
+        // Cage Beast - Roaming Fortress (CageBeastTalk.cs): its caravans and herds speak up when the squad comes close
+        c.AddSystem("lw-cage-beast", ctx => new CageBeastTalk(ctx.Data), SystemAnchor.End);
         TownSwitchWatch.Register(c);
         PrisonerCases.Register(c, table.Camps ?? []);
         GuestBeds.Register(c);
