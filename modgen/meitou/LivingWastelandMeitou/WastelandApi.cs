@@ -18,8 +18,9 @@ public static class WastelandApi
     /// <summary>1: heat (read, add, forgive), rivals, hunts, squad titles, history notes and Recap moments. 2: Report (news).
     /// 3: SendHunters (a crew now), LeaveAlone (another mod's named characters). 4: Outlaws, OutlawAt, HideoutStruck, TownNode, and a Node
     /// column in HeatTowns. 5: Titles (one squad member's titles, with their names). 6: LeaveAloneId (by Meitou's lasting id),
-    /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw).</summary>
-    public const int Version = 6;
+    /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw). 7: TownImpacts and TownImpactsLatest (what the squad did
+    /// to towns, for economy mods).</summary>
+    public const int Version = 7;
 
     /// <summary>The mod's build id, e.g. "20261115ai".</summary>
     public static string Build => LwMod.HelperBuild;
@@ -251,6 +252,26 @@ public static class WastelandApi
             if (string.Equals(s.Town.Name, town.Trim(), StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(s.InstanceId)) return "town:" + s.InstanceId;
         return "";
     }
+
+    /// <summary>
+    /// <b>Version 7.</b> What the squad did to towns since <paramref name="sinceSeq"/>, oldest first, for economy mods: keep the newest
+    /// <c>Seq</c> you have read and pass it next time (0 the first time). One row each: <c>Seq</c> (long, only grows while the game runs);
+    /// <c>Hours</c> (game hours); <c>Kind</c>: "goods_taken" (goods the squad took from a town's shop or store, whatever their value, seen
+    /// or not), "townsfolk_downed" or "townsfolk_killed" (one of the town's own people, by the squad or its hired blades; arena bouts
+    /// don't count); <c>Node</c> (the town's <c>town:&lt;InstanceId&gt;</c>, as <see cref="TownNode"/>); <c>Town</c> (its name as shown);
+    /// <c>Faction</c> (the goods' owner, or the town's faction); <c>Item</c> (the item's record id, "" for townsfolk); <c>Units</c> (int,
+    /// 1 per townsperson); <c>Value</c> (double, the goods' base value in cats, 0 for townsfolk); <c>Seen</c> (bool, whether a take was
+    /// witnessed). Goods taken off bodies and anything outside a town are left out. Not saved: a loaded game starts an empty list, and the
+    /// newest 512 are kept. Empty before a game loads, and with the Squad Record alone.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyDictionary<string, object>> TownImpacts(long sinceSeq) =>
+        TownImpactLog.Shared.Since(sinceSeq, LwDeeds.Latest).Select(i => Row(("Seq", i.Seq), ("Hours", i.Hours), ("Kind", i.Kind),
+            ("Node", i.Node), ("Town", i.Town), ("Faction", i.Faction), ("Item", i.Item), ("Units", i.Units), ("Value", i.Value),
+            ("Seen", i.Seen))).ToList();
+
+    /// <summary><b>Version 7.</b> The newest <c>Seq</c> <see cref="TownImpacts"/> has given out (0 before the first). A reader that starts
+    /// mid-game passes this to skip what came before.</summary>
+    public static long TownImpactsLatest => TownImpactLog.Shared.Latest;
 
     static IReadOnlyDictionary<string, object> Row(params (string Key, object Value)[] cells) => cells.ToDictionary(c => c.Key, c => c.Value);
 }

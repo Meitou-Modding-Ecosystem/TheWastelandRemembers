@@ -755,6 +755,63 @@ class CrierEventIsTheCriersAlone(unittest.TestCase):
         stats = self.compile({"id": "bl_uc_nice_ally", "event": "EV_I_SEE_PLAYER_NICE_BUILDING"}, target="kenshi")
         self.assertIsNone(stats.get("crier_event_kept_clear"))
 
+class ContrabandChecksStayQuiet(unittest.TestCase):
+    """Discord 2026-12-08: United Cities nobles in a squad kept getting caught with their own Bloodrum. On Meitou every DC_HAS_ILLEGAL_ITEM
+    check that finds something posts "X has been discovered smuggling Y", so each of our contraband lines was another public discovery."""
+
+    def compile(self, d, target="meitou"):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = target
+        compiler.packages_for = lambda *_: ["npc-pack"]
+        seen, chances = [], []
+        build = compiler.condition
+        compiler.condition = lambda c, ctx: (seen.append(c.get("cond")), build(c, ctx))[1]
+        compiler.build_dialogue(dict(d, lines=[{"say": ["Your pack smells of something the statutes don't like."]}]))
+        return compiler.stats, seen
+
+    def test_people_who_are_not_the_law_say_nothing_on_meitou(self):
+        stats, seen = self.compile({"id": "ev_ill_hounds", "event": "EV_I_SEE_NEUTRAL_SQUAD", "factions": ["Hounds"], "chance": 21,
+                                    "if": [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]})
+        self.assertEqual(1, stats.get("contraband_witnesses_left_out"))
+        self.assertEqual([], seen)
+
+    def test_the_contraband_check_comes_after_every_other_condition(self):
+        stats, seen = self.compile({"id": "ev_ill_uc_alarm", "event": "EV_I_SEE_NEUTRAL_SQUAD", "player_only": True, "chance": 12,
+                                    "if": [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1},
+                                           {"cond": "DC_COPS_AROUND", "who": "me", "value": 1}]})
+        self.assertEqual("DC_HAS_ILLEGAL_ITEM", seen[-1])
+        self.assertEqual(3, len(seen))
+        self.assertEqual(1, stats.get("contraband_checks_quieted"))
+
+    def chance(self, d, target="meitou"):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = target
+        compiler.packages_for = lambda *_: ["npc-pack"]
+        got = {}
+        made = b.dialogue
+        b.dialogue = lambda *a, **k: (got.update(chance=k.get("chance")), made(*a, **k))[1]
+        compiler.build_dialogue(dict(d, lines=[{"say": ["Contraband carries a fee."]}]))
+        return got.get("chance")
+
+    def test_the_laws_remarks_and_bribes_roll_half_as_often(self):
+        ill = [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]
+        self.assertEqual(10, self.chance({"id": "ev_ill_uc", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill}))
+        self.assertEqual(10, self.chance({"id": "gb_br_uc_hon", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill}))
+        self.assertEqual(21, self.chance({"id": "ev_ill_uc", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill}, target="kenshi"))
+
+    def test_the_heat_lines_keep_their_chance(self):
+        ill = [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]
+        self.assertEqual(50, self.chance({"id": "ht_uc_raise_contraband", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 50, "if": ill}))
+
+    def test_the_kenshi_build_keeps_them_all(self):
+        stats, seen = self.compile({"id": "ev_ill_hounds", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21,
+                                    "if": [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1},
+                                           {"cond": "DC_COPS_AROUND", "who": "me", "value": 1}]}, target="kenshi")
+        self.assertIsNone(stats.get("contraband_witnesses_left_out"))
+        self.assertEqual("DC_HAS_ILLEGAL_ITEM", seen[0])
+
 if __name__ == "__main__":
     unittest.main()
 
