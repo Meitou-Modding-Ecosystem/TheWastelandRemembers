@@ -7,6 +7,13 @@ namespace LivingWasteland.MeitouMod;
 /// </summary>
 public static class TownRemarkRules
 {
+    /// <summary>
+    /// Whether a remark still fits the town's mood: praise (a bounty paid, an outlaw brought in) is not said by a town that has the squad
+    /// marked wanted or hunted (a player's log, #2188: Bark's gate guards congratulated a squad Bark was hunting for burglary).
+    /// </summary>
+    public static bool Fits(string topic, string heatTier) =>
+        topic is not ("bounty paid" or "brought in") || heatTier is not ("wanted" or "hunted");
+
     /// <summary>A bounty at or above this many cats counts as a serious crime.</summary>
     public const int Serious = 3000;
     /// <summary>A payout at or above this many cats is remarked on as a fortune.</summary>
@@ -66,8 +73,19 @@ public static class TownRemarkRules
     /// <summary>What the squadmate says on first being seen free.</summary>
     public static string WalkedFree(bool bailed, ulong roll) => Pick(bailed ? SelfBailed : SelfServed, roll);
 
-    static readonly string[] Alive = ["Into the cells with them. Good work.", "One less on the roads.", "Let's see them talk their way out of that."];
-    static readonly string[] Dead = ["That one won't be robbing anyone again.", "Bringing in bodies now? Charming.", "Dead or alive, the bounty's the same."];
+    static readonly string[] Alive =
+    [
+        "Into the cells with them. Good work.", "One less on the roads.", "Let's see them talk their way out of that.",
+        "Ropes and all. Tidy work.", "Sit them down by the cells. The guards will take it from there.",
+        "Bring them in breathing and everyone gets paid.",
+    ];
+    static readonly string[] Dead =
+    [
+        "That one won't be robbing anyone again.", "Bringing in bodies now? Charming.", "Dead or alive, the bounty's the same.",
+        "Leave it by the gate. Someone will see to it.", "No trial needed for that one, then.",
+    ];
+    static readonly string[] Cities =
+        ["Another one for the Cities' cages.", "The nobles do like a full cell block.", "The Cities pay for these. Keep them coming."];
 
     /// <summary>A local as a squadmate is paid a bounty; <paramref name="name"/> is the target's name when they were someone known.</summary>
     public static string BountyPaid(string faction, string? name, bool dead, int amount, ulong roll)
@@ -76,7 +94,8 @@ public static class TownRemarkRules
         if (name is not null)
             return Mix(faction == "The Holy Nation" ? $"{name}, brought to Okran's justice. Well done." : null,
                 [$"You brought in {name}? I'll be telling everyone.", $"{name}, caught at last."], roll);
-        return Mix(faction == "United Cities" ? "Another one for the Cities' cages." : null, dead ? Dead : Alive, roll);
+        // the Cities' own lines one time in three (a player's log, #2172: with one Cities line and three others, it was three of seven)
+        return faction == "United Cities" && roll % 3 == 0 ? Pick(Cities, roll / 3) : Pick(dead ? Dead : Alive, roll / 3);
     }
 
     /// <summary>A local in the same town, hours later, to the squadmate who brought in someone known.</summary>

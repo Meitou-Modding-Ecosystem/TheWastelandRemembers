@@ -200,4 +200,48 @@ public sealed class CrimeEndingWorldTests
         }
         finally { (settings.WitnessesRememberFaces, settings.Talk) = old; }
     }
+
+    // a player's log (#2188): Bark's gate guards congratulated a squad Bark had marked hunted for burglary
+    [Fact]
+    public void A_town_hunting_the_squad_does_not_congratulate_it_on_a_bounty()
+    {
+        var payment = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Crime.BountyPayment");
+        if (payment is null) return;
+        Assert.True(LastingActors.Available);
+        var settings = LwMod.Settings;
+        var old = (settings.WitnessesRememberFaces, settings.Talk);
+        try
+        {
+            settings.WitnessesRememberFaces = true;
+            settings.Talk = 100;
+            var town = W.Rec("town-squin", FcsRecordType.Town, "Squin");
+            town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
+            var data = W.Data([town, W.Rec("peel-t", FcsRecordType.Character, "Peel")], [new TownPlacement("i-squin", "town-squin", Squin, null)]);
+            var state = new LwSystem(null, null, data);
+            var (world, _, _, law, leaf, local) = Scene(state);
+            using var _w = world;
+            var outlaw = W.Spawn(world, "Peel", W.Bandits, Squin + Vector3.UnitZ * 400);
+            world.Uniques.Bind("peel-t", outlaw);
+            world.RunTicks(2);
+            LifecycleWatch.BountyPaid(world, Activator.CreateInstance(payment, world.Tick, leaf, outlaw, law, 2000)!);
+            // the test town has no residents, so it counts as closed and forgets its heat now and then: top it up each tick, as Bark's
+            // burglaries did (a payout also forgives some)
+            void Hot(int ticks)
+            {
+                for (int k = 0; k < ticks; k++)
+                {
+                    LwDeeds.For(world)!.Heat.AddCrime("Squin", "Dust Bandits", 40);
+                    world.RunTicks(1);
+                }
+            }
+            Hot(150);
+            Assert.Equal("hunted", HeatMap.Tier(LwDeeds.For(world)!.Heat.Here("Squin")));
+            var barks = Barks(world);
+            Assert.False(barks.Contains(local));
+            world.GameHours += 7;
+            Hot(300);
+            Assert.False(barks.Contains(local));   // the later "brought in" remark is held back too
+        }
+        finally { (settings.WitnessesRememberFaces, settings.Talk) = old; }
+    }
 }

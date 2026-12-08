@@ -115,7 +115,7 @@ public sealed partial class RivalsSystem
             if (!ReadyPlayer(world, s, rival)) continue;
             r.LastOfferDefeats = r.Defeats;
             r.OfferUntil = world.GameHours + 48;
-            world.Bark(r.Id, "Had enough of this. Got room for one more?");
+            Speech.Say(world, r.Id, "Had enough of this. Got room for one more?");
             LwMod.Log($"rival offers: {r.Name} offered to join after {r.Defeats} defeats");
             LogTally.Add("rival offers");
             return true;

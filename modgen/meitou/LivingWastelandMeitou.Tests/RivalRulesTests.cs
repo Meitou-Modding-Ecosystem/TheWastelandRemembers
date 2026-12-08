@@ -10,6 +10,10 @@ public class RivalRulesTests
     [InlineData("Skeleton Legion", null, "Skeleton No-Head MkII", "", true)]
     [InlineData("Dust Bandits", null, null, "96399-rebirth.mod", true)]
     [InlineData("Painted Tribe", "518-gamedata.base", null, "", false)]
+    [InlineData("Southern Hive", null, "Hive Soldier Drone", "", true)]
+    [InlineData("Western Hive", null, "Hive Worker Drone", "", true)]
+    [InlineData("Southern Hive", null, "Hive Prince", "", false)]
+    [InlineData("Dust Bandits", null, "Hive Soldier Drone", "", false)]
     public void Rival_eligibility_recognizes_mindless_factions_and_records(string faction, string? record, string? race, string character, bool excluded)
         => Assert.Equal(excluded, RivalRules.Mindless(faction, record, race, character));
 

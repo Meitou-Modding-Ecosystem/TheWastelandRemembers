@@ -180,7 +180,7 @@ public sealed class TradeReputation(PopulationData? data) : ITickSystem
         if (state.remarked.TryGetValue(key, out double last) && world.GameHours - last < 24) return false;
         int terms = state.Terms(world, trader, listener);
         if (terms == 100) return false;
-        world.Bark(speaker, (faction, terms < 100) switch
+        string line = (faction, terms < 100) switch
         {
             ("The Holy Nation", true) => "The faithful remember those who lend a hand.",
             ("The Holy Nation", false) => "Word of your lot travels.",
@@ -188,12 +188,13 @@ public sealed class TradeReputation(PopulationData? data) : ITickSystem
             ("Shek Kingdom", false) => "We remember your kind.",
             (_, true) => "Folk round here remember a favour.",
             _ => "Word gets round fast here.",
-        });
+        };
+        Speech.Say(world, speaker, line);
         state.remarked[key] = world.GameHours;
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "shop reputation", NewsSystem.NodeOf(d.Sites[trader.Town]), "trader remarked",
                 $"{faction} in {d.Sites[trader.Town].Town.Name}; buy modifier {terms - 100:+0;-0;0}% at remark");
-        LwMod.Log($"reputation prices: a remark in {d.Sites[trader.Town].Town.Name} ({faction})");
+        LwMod.Log($"reputation prices: a remark in {d.Sites[trader.Town].Town.Name} ({faction}, prices {terms - 100:+0;-0;0}%): \"{line}\"");
         LogTally.Add("shop remarks");
         return true;
     }

@@ -38,9 +38,18 @@ public static class TheftRules
     /// bandit, a Reaver, an animal) picked over in or just outside the town is scavenging, a nuisance, never theft. Anything else (another
     /// faction's shop or a living person in town) stays theft, as before. <paramref name="townFaction"/> -1: unknown, judged as before.
     /// </summary>
-    public static TakeKind Kind(int ownerFaction, int playerFaction, int townFaction, bool fromBody)
+    /// <remarks><paramref name="wantedHere"/>: the person is wanted by the town's own faction (a bounty the town posted, paid or not). Their
+    /// gear is the hunter's due, neither scavenging nor theft, down, dead or awake in a cage (players' logs: #2172, stripping Manhunters at
+    /// Sho-Battai took its heat to just below wanted while the Cities paid for the same bodies; #2188, Veldt Harrow's gear taken in the
+    /// squad's cage at Bark before he was turned in counted as theft).</remarks>
+    /// <remarks><paramref name="townsOwnKill"/>: the body was last hit by one of the town's own people (#2207: a Sand Ninja Jounin attacked a
+    /// samurai in Sho-Battai, the town's headhunters cut him down, and picking him over took the town's heat from 0 to 5.3). A town doesn't
+    /// mind the squad stripping someone it put down itself.</remarks>
+    public static TakeKind Kind(int ownerFaction, int playerFaction, int townFaction, bool fromBody, bool wantedHere = false, bool townsOwnKill = false)
     {
         if (!Counts(ownerFaction, playerFaction)) return TakeKind.None;
+        if (wantedHere && ownerFaction != townFaction) return TakeKind.None;
+        if (fromBody && townsOwnKill && townFaction >= 0 && ownerFaction != townFaction) return TakeKind.None;
         if (townFaction >= 0 && ownerFaction == townFaction) return TakeKind.Theft;
         return fromBody ? TakeKind.Scavenging : TakeKind.Theft;
     }

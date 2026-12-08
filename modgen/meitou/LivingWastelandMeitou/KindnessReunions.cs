@@ -30,7 +30,7 @@ internal static class KindnessReunions
 
             book.MarkReunited(memory.Actor, world.GameHours + 24 * Math.Clamp(LwMod.Settings.KindnessReunionDays, 1, 14));
             line += PayBack(world, npc, at, deeds.FactionName(npc.Faction), memory.Actor, voices);
-            world.Bark(id, line);
+            Speech.Say(world, id, line);
             var history = $"The squad met {npc.Name}, {KindnessWatch.What(memory)}, again in {home.Place}.";
             deeds.Record.Note(history, world.GameHours, home.Place);
             RecapLink.Moment(history, home.Place, 45, at);

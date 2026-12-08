@@ -33,7 +33,7 @@ internal sealed class RecoveryClues : ITickSystem, IModSaveData, IStateHashed
                 fixture.Owner != world.Player.Faction || world.Buildings.Find(c.Building) is not { Complete: true, Destroyed: false } site ||
                 site.Owner != world.Player.Faction || !StillThere(fixture, c.Sign) ||
                 FindSpeaker(world, fixture.Position) is not { } speaker) continue;
-            world.Bark(speaker, c.Sign switch
+            Speech.Say(world, speaker, c.Sign switch
             {
                 Kind.OpenLock => "Someone's been at this lock.",
                 Kind.BrokenGate => "Gate's smashed. Check the yard.",

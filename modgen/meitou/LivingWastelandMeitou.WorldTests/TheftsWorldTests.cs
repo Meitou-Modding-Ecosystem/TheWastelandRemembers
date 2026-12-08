@@ -21,7 +21,7 @@ public class TheftsWorldTests
 {
     static readonly Vector3 Squin = new(10000, 150, 10000);
 
-    static (SimWorld World, TheftsSystem Thefts, CharacterId Leaf) Town(Vector3? takerAt = null, TownType townType = TownType.Town)
+    static (SimWorld World, TheftsSystem Thefts, CharacterId Leaf) Town(Vector3? takerAt = null, TownType townType = TownType.Town, bool combat = false)
     {
         var sword = W.Rec("sword-t", FcsRecordType.Item, "Katana");
         sword.Ints["value"] = 3000;
@@ -33,7 +33,10 @@ public class TheftsWorldTests
         var reavers = W.Rec("61-t", FcsRecordType.Faction, "Reavers");
         var data = W.Data([reavers, sword, bread, town], [new TownPlacement("i-squin", "town-squin", Squin, null)]);
         var thefts = new TheftsSystem();
-        var world = W.World(new LwDeedsSystem([], data), thefts);
+        var world = combat
+            ? W.World(new LwDeedsSystem([], data), thefts,
+                new Meitou.Simulation.Combat.CombatSystem(data.Combat.Techniques, data.Combat.Constants, data.Bodies.Constants, data.BodyOptions, new()))
+            : W.World(new LwDeedsSystem([], data), thefts);
         var leaf = W.Spawn(world, "Leaf", W.Player, takerAt ?? Squin + new Vector3(100, 0, 0));
         world.RunTicks(31);
         return (world, thefts, leaf);
@@ -224,6 +227,57 @@ public class TheftsWorldTests
         finally { LwMod.Settings.TheftHeat = true; }
     }
 
+    // a player's log (#2172): stripping Manhunters the Cities had a bounty on, at Sho-Battai's gate, took its heat to just below wanted
+    [Fact]
+    public void Stripping_a_body_the_town_had_a_bounty_on_is_not_scavenging()
+    {
+        var (world, thefts, leaf) = Town();
+        try
+        {
+            LwMod.Settings.TheftHeat = true;
+            int townFaction = LwDeeds.For(world)!.Data!.SiteFactions[0];
+            Assert.True(townFaction >= 0);
+            var wanted = Body(world, "Manhunter", Reavers, Squin + new Vector3(150, 0, 0));
+            var ledger = new Meitou.Simulation.Crime.BountyLedger();
+            ledger.Get(townFaction, "Squin watch").Amount = 500;
+            world.Characters.Cold(wanted.Slot)!.Bounties = ledger;
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, wanted, "", "sword-t", 1, Caught: false));
+            Assert.Equal(0, Heat(world));
+            Assert.Empty(thefts.Waiting);
+            Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, h => h.Text == TheftRules.ScavengeLine("Squin"));
+
+            var other = Body(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));      // not wanted here: scavenging, as before
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, other, "", "sword-t", 1, Caught: false));
+            Assert.Equal(TheftRules.ScavengeHeat(3000, 0), Heat(world), 3);
+        }
+        finally { LwMod.Settings.TheftHeat = true; }
+    }
+
+    // a player's log (#2188): Veldt Harrow, wanted by the Cities, awake in the squad's cage at Bark; taking his gear before turning him in
+    // counted as theft there
+    [Fact]
+    public void Taking_gear_from_a_wanted_captive_who_is_awake_is_not_theft()
+    {
+        var (world, thefts, leaf) = Town();
+        try
+        {
+            LwMod.Settings.TheftHeat = true;
+            int townFaction = LwDeeds.For(world)!.Data!.SiteFactions[0];
+            var captive = W.Spawn(world, "Veldt Harrow", Reavers, Squin + new Vector3(150, 0, 0));
+            var ledger = new Meitou.Simulation.Crime.BountyLedger();
+            ledger.Get(townFaction, "Squin watch").Amount = 15000;
+            world.Characters.Cold(captive.Slot)!.Bounties = ledger;
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, captive, "", "sword-t", 1, Caught: false));
+            Assert.Empty(thefts.Waiting);
+            Assert.Equal(0, Heat(world));
+
+            var stranger = W.Spawn(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));   // not wanted here: theft, as before
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, stranger, "", "sword-t", 1, Caught: false));
+            Assert.Single(thefts.Waiting);
+        }
+        finally { LwMod.Settings.TheftHeat = true; }
+    }
+
     [Fact]
     public void The_towns_own_dead_are_still_theft_and_a_body_out_on_the_road_counts_for_nothing()
     {
@@ -239,5 +293,38 @@ public class TheftsWorldTests
         Thefts.Taken(far, new FakeTake(farLeaf, Reavers, bandit, "", "sword-t", 1, Caught: false));
         Assert.Empty(farThefts.Waiting);
         Assert.Equal(0, Heat(far));
+    }
+
+    /// <summary>Sets who last hit a character in the engine's combat state (its HitFrom), as a blow would.</summary>
+    static void LastHitBy(SimWorld world, CharacterId victim, CharacterId hitter)
+    {
+        var combat = world.Systems.OfType<Meitou.Simulation.Combat.CombatSystem>().First();
+        var read = (Array)typeof(Meitou.Simulation.Combat.CombatSystem).GetField("_read", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(combat)!;
+        object state = read.GetValue(victim.Slot)!;
+        state.GetType().GetField("HitFrom")!.SetValue(state, hitter.Slot);
+        state.GetType().GetField("Generation")!.SetValue(state, victim.Generation);
+        read.SetValue(state, victim.Slot);
+    }
+
+    [Fact]
+    public void Picking_over_someone_the_towns_own_guards_put_down_costs_nothing()
+    {
+        // #2207: a Sand Ninja Jounin attacked a samurai in Sho-Battai, the town's headhunters cut him down, and stripping him took the
+        // town's heat from 0 to 5.3 as "scavenging"
+        var (world, thefts, leaf) = Town(combat: true);
+        LwMod.Settings.TheftHeat = true;
+        var guard = W.Spawn(world, "Headhunter", W.Bandits, Squin + new Vector3(140, 0, 0));
+        var raider = Body(world, "Sand Ninja Jounin", Reavers, Squin + new Vector3(150, 0, 0));
+        var other = Body(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));
+        world.RunTicks(2);                                                                 // the combat state takes in the new characters
+        LastHitBy(world, raider, guard);
+        Assert.Equal(W.Bandits, Thefts.LastHitFaction(world, raider));
+        Thefts.Taken(world, new FakeTake(leaf, Reavers, raider, "", "sword-t", 1, Caught: false));
+        Assert.Empty(thefts.Waiting);
+        Assert.Equal(0, Heat(world));
+
+        LastHitBy(world, other, leaf);                                                     // put down by someone else: scavenging, as before
+        Thefts.Taken(world, new FakeTake(leaf, Reavers, other, "", "sword-t", 1, Caught: false));
+        Assert.True(Heat(world) > 0);
     }
 }

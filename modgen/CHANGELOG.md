@@ -1,7 +1,7 @@
 # The Wasteland Remembers: changelog
 
 ## Next build
-Held back from 20261207cn2 and 20261207co until the user has seen them in game (development branch only):
+Held back from 20261207cn2, 20261207co and 20261208cp until the user has seen them in game (development branch only):
 - **Squad record window, for long games:** the Atlas groups its entries into sections that fold open and shut (big ones start shut),
   with a "Near you" filter, three sort orders, pins that keep an entry at the top, a "new" mark on entries changed since you last
   read them ("Mark all read" clears them), "See also" links on each entry and a Back button that walks back along what you opened.
@@ -13,9 +13,66 @@ Held back from 20261207cn2 and 20261207co until the user has seen them in game (
 - **A vanilla look for the window** (setting "Squad record window look", Vanilla or Plain): the game's own rusted panels, paper text
   boxes, buttons and painted title font, and the TWR button sits on the same rust plate as the build button.
 
+## Build 20261208cp (Steam release)
+Checked on Meitou 0.27.0, the 0.27.1 nightly and 0.17.3 to 0.26.0 by building, unit and world tests (not a play test). The Squad
+Record window changes are still held back for a later build.
+- **TWR button on Meitou's new HUD (Meitou 0.27.1+).** In the Meitou UI mode, the default, Meitou now draws its own HUD and leaves out
+  other mods' HUD buttons, so the TWR button above the build button was missing. TWR (and Squad Record, as REC) now adds a button to
+  that HUD's Command Dock; the old button stays for the Faithful UI mode. Built and tested on the 0.27.1 nightly, not play tested.
+- **TWR doesn't talk over people.** A line TWR starts on its own (lookouts' and crews' barks, squad memories, criers, townsfolk who
+  remember you, rivals asking to join) waits if that character is already talking: a vanilla bubble or another mod's line (Reflection's
+  fight replies, for one). It's said once they stop, or dropped after 15 seconds. Before, TWR's line could replace another mod's.
+  Tested with builds and world tests, not play tested.
+- **Jailed named outlaws stop making news.** A named outlaw sitting in a cell (a town jail or your own) no longer has townsfolk saying
+  they're raiding, recruiting or lying low, and their bounty no longer keeps growing. Found in a player's log: a jailed boss was still
+  "gathering men" and her price rose by 580. Tested with a world test, not play tested.
+- **Stripping someone the town wants isn't stealing.** Taking gear off anyone the town itself had a bounty on (claimed or not), down,
+  dead or awake in your cage, no longer warms the town against you. Before, a bounty hunter turning in Manhunters at Sho-Battai and
+  stripping them pushed its heat to just below wanted while the Cities paid for the same bodies, and another player's squad got burglary
+  heat in Bark for taking Veldt Harrow's gear in their cage before turning him in. Other bodies at the gates still count as scavenging.
+  World and unit tests, not play tested.
+- **No congratulations from a town that's hunting you.** Locals no longer praise a bounty or an outlaw you brought in while their town
+  has you marked wanted or hunted. Found in a player's log: Bark's gate guards congratulated a squad Bark was hunting for burglary.
+  World and unit tests, not play tested.
+- **Friendly lines wait until a town cools down.** The 25 TWR lines that warm up on good relations (the Cities' "You have a talent for
+  this. The Empire could use you.", nobles' and bosses' words of respect) are no longer said by someone whose town has you marked
+  wanted or hunted. Unseen burglaries don't lower relations, so before, a Bark shopkeeper praised a squad Bark was hunting. Every such
+  line gets this check when the mod is built, new ones included. Compiler test, not play tested.
+- The log line for a shopkeeper's remark on prices now says what they said and the price change.
+- **Stripping someone the town put down costs nothing.** Picking over a body that the town's own guards cut down (a Sand Ninja who
+  attacked a samurai in Sho-Battai) no longer counts as scavenging at its gates (#2207: it took the town's heat to 5.3).
+- **A cell is not a bar.** A jailed squadmate no longer hears bar gossip, and caged prisoners no longer tell it (#2207: twelve rumours in
+  four hours from pen-mates at Stone Camp, shopping tips included).
+- **No outpost compliments without an outpost.** The town crier's trigger was shared with the "nice outpost" reactions, so a crier
+  calling out could make a guard praise an outpost the player didn't have (#2207, Sho-Battai, day 1). On Meitou those reactions are
+  left out; nothing else fires them there.
+- **The game's log says why a rival attacks.** A rival's party closing in now gives its attack a reason ("Orsa Quillon's grudge against
+  the squad (The Wasteland Remembers)"), which Meitou writes in its fight log and Charge Sheet shows on the character's paper (Meitou
+  0.27.0+). Bounty and reprisal crews still attack through an order that can't carry a reason.
+- **Lords don't talk like peasants.** The commoners' lines about the Year of the Harvest and the dregs ("My brother ran with the
+  rebels...") are no longer said by nobles; Lord Nagata said one to a player (#2205).
+- **Hive drones hold no grudges.** A Western or Southern Hive soldier or worker drone no longer becomes a rival; their princes still can,
+  and so can a hiver who has left the hive.
+- **Fishmen don't hire mercenaries.** Towns whose people don't deal in cats (Fish Isle's Fishmen, Fogmen, cannibal villages, the Skin
+  Bandits, Berserkers, the Southern Hive and the Thrall Masters) no longer keep town heat, so they never mark you wanted or hire bounty
+  hunters, and a request from another mod for a crew from one of them is turned down. Heat an older save holds for such a town is
+  dropped on load. They still attack you on sight, as in vanilla. Reported on Discord ("so fish isle send mercenaries after me").
+  World and unit tests, not play tested.
+- **Tora's duel, if you cage her instead.** The Shek job "The Terms of Tora's Duel" asks for one blade in the open; bringing Tora in
+  alive still pays, but the gate guard no longer says "That'll do nicely." Three grudging lines in its place ("You took her alive. She
+  was owed a sword, not a cell."). Found in a player's log.
+- Two lines called Esata the Stone Golem "he". She's the Shek queen; fixed.
+- The log now says when a town that has you marked hunted holds its bounty hunters back because your squad is inside that town (once a
+  day a town). Before, four days of "hunted" with no crew left no trace.
+- More things for locals to say when you're paid a bounty: three new lines for a live catch, two for a body, and two more of the United
+  Cities' own beside "Another one for the Cities' cages.", which had come up in three of seven turn-ins.
+- `make_release.py`'s test now requires the whole change note in the SteamCMD file.
+
 ## Build 20261207co (Steam release)
 Checked on Meitou 0.27.0 and 0.17.3 to 0.26.3 by building, unit and world tests (not a play test). The Squad
 Record window changes are still held back for a later build.
+- **Fits Extra Inventory Sections.** With that mod loaded, TWR's neck slot steps aside and becomes a second neck section, so
+  Extra Inventory Sections starts again (it failed to load at all next to TWR: seen in a player's log).
 - **Towns that changed hands say so.** New bar talk when the Fogmen fill the Western or Southern Hive's villages, when the Southern Hive
   takes Iron HQ or the Skinhouses, when the peasants hold Heng, Port North or Port South, when the Mercenary Guild has the Manhunter
   Base, when slavers empty the Settled Nomads, and when blood spiders overrun Rot. Lines that name a town are now said only near it.
@@ -31,8 +88,6 @@ Record window changes are still held back for a later build.
   warning about once an hour near the Fog Islands.
 - **"Fell in the wilds", not "at the wilds"** in History, the Fallen and the character panel when a squadmate dies away from any town.
 - **The log says when a squadmate starts mourning** ("is remembering"), so a player's log shows the keepsake is on its way.
-- **Fits Extra Inventory Sections.** With that mod loaded, TWR's neck slot steps aside and becomes a second neck section, so
-  Extra Inventory Sections starts again (it failed to load at all next to TWR: seen in a player's log).
 
 ## Build 20261207cn2 (Steam release; replaces cn, which was never uploaded)
 Runs on Meitou 0.27.0 (the previous build refused it). Checked on Meitou 0.27.0 and 0.17.3 to 0.26.3 by building, unit and world

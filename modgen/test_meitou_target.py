@@ -730,6 +730,31 @@ class Carries(unittest.TestCase):
         self.assertTrue(all(m[2] == 1 and m[3] == 2 and m[4] == 0 for m in compiler.lw_marks))   # the target, more than 0
 
 
+
+class CrierEventIsTheCriersAlone(unittest.TestCase):
+    """A player's log (#2207): "That's how a proper outpost should look." at Sho-Battai on day 1, from a player with no buildings. On Meitou
+    only the crier fires EV_I_SEE_PLAYER_NICE_BUILDING, so the outpost compliments on it came out when a crier called."""
+
+    def compile(self, d, target="meitou"):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = target
+        compiler.packages_for = lambda *_: ["npc-pack"]
+        compiler.build_dialogue(dict(d, lines=[{"say": ["That's how a proper outpost should look."]}]))
+        return compiler.stats
+
+    def test_outpost_compliments_are_left_out_of_the_meitou_build(self):
+        stats = self.compile({"id": "bl_uc_nice_ally", "event": "EV_I_SEE_PLAYER_NICE_BUILDING"})
+        self.assertEqual(1, stats.get("crier_event_kept_clear"))
+
+    def test_the_criers_own_lines_stay(self):
+        stats = self.compile({"id": "cr_uc", "event": "EV_I_SEE_PLAYER_NICE_BUILDING"})
+        self.assertIsNone(stats.get("crier_event_kept_clear"))
+
+    def test_the_kenshi_build_keeps_the_compliments(self):
+        stats = self.compile({"id": "bl_uc_nice_ally", "event": "EV_I_SEE_PLAYER_NICE_BUILDING"}, target="kenshi")
+        self.assertIsNone(stats.get("crier_event_kept_clear"))
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -773,3 +798,27 @@ class FarNews(unittest.TestCase):
         on_disk = json.loads(Path(gen_far_news.OUT).read_text(encoding="utf-8"))
         self.assertEqual(built, on_disk, "run python3 gen_far_news.py")
         self.assertTrue(all(d["lw_if"][0].get("far_place") for d in built["dialogues"]))
+
+class FriendlyLinesAndHeat(unittest.TestCase):
+    """A player's log (#2188): a Bark shopkeeper praised a squad Bark was hunting for burglary; relations stay high while unseen thefts
+    heat a town, so warmth gated on good relations also needs the town's heat below wanted."""
+
+    def compile(self, cond):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.packages_for = lambda *_: ["npc-pack"]
+        compiler.build_dialogue({"id": "nice_fixture", "event": "EV_PLAYER_TALK_TO_ME", "if": [cond],
+                                 "lines": [{"say": ["You have a talent for this."]}]})
+        return [m for m in getattr(compiler, "lw_marks", []) if m[1] == "heat"]
+
+    def test_warmth_from_good_relations_is_gated_below_wanted(self):
+        marks = self.compile({"cond": "DC_RELATIONS", "who": "me", "cmp": ">", "value": 39})
+        self.assertEqual(1, len(marks))
+        _, _, who, compare_by, value = marks[0]
+        self.assertEqual((0, 1, 14), (who, compare_by, value))     # the speaker's town, heat < 14
+
+    def test_other_lines_are_left_alone(self):
+        self.assertEqual([], self.compile({"cond": "DC_RELATIONS", "who": "me", "cmp": "<", "value": -30}))
+        self.assertEqual([], self.compile({"cond": "DC_RELATIONS", "who": "me", "cmp": ">", "value": 5}))
+

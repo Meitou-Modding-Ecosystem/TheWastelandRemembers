@@ -25,7 +25,7 @@ public class HuntersWorldTests
 
     static readonly Vector3 OtherAt = new(-5000, 150, 2000);   // a second town, which hires no one
 
-    static PopulationData Data(TownType townType = TownType.Town, TownType? other = null)
+    static PopulationData Data(TownType townType = TownType.Town, TownType? other = null, string? townFaction = null)
     {
         var race = W.Rec("race-t", FcsRecordType.Race, "Testers");
         race.Ints["speed min skill"] = 70;
@@ -42,6 +42,12 @@ public class HuntersWorldTests
         town.Floats["size radius"] = 300;
         town.Floats["town radius mult"] = 1;
         town.References["faction"] = [Ref("60-t")];
+        if (townFaction is not null)
+        {
+            town.References["faction"] = [Ref("62-t")];
+            return W.Data([race, man, crew, town, W.Rec("62-t", FcsRecordType.Faction, townFaction)],
+                [new TownPlacement("i-squin", "town-t", TownAt, null)]);
+        }
         if (other is not { } otherType)
             return W.Data([race, man, crew, town], [new TownPlacement("i-squin", "town-t", TownAt, null)]);
         var second = W.Rec("town-o", FcsRecordType.Town, "Mongrel");
@@ -218,6 +224,22 @@ public class HuntersWorldTests
             Assert.DoesNotContain("waiting outside town", hunters.Summary());
             Assert.Equal(new Vector2(OtherAt.X, OtherAt.Z), at);
         }
+    }
+
+    // a player on Discord (2026-12-08): "fish isle send mercenaries after me"; another mod's request is refused for such a town too
+    [Theory]
+    [InlineData("Fishmen", false)]
+    [InlineData("Cannibals", false)]
+    [InlineData("Shek Kingdom", true)]
+    public void Fishmen_and_cannibals_hire_no_bounty_crews(string faction, bool hires)
+    {
+        var (world, hunters) = World(Data(townFaction: faction));
+        using var running = world;
+        LwDeeds.For(world)?.Heat.AddBlood(Town, faction, 30);
+        hunters.Request(Town, "test");
+        world.RunTicks(301);
+        Assert.Equal(hires, hunters.Crews.Count > 0);
+        Assert.Equal(hires, Crews(world).Count > 0);
     }
 
     [Fact]

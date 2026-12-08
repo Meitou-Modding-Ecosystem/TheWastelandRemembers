@@ -273,7 +273,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261207co";
+    public const string HelperBuild = "20261208cp";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -439,6 +439,7 @@ public sealed class LwMod : IMod
         HiveEnvoys.Register(c);
         PrisonerRecovery.Register(c, table.Camps ?? []);
         PrisonerEscorts.Register(c);
+        TestCaptive.Register(c, table.Camps ?? []);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: news from other mods"), _ => NewsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         if (PlayTest.On)
             c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: test news (type a town)"), d =>
@@ -918,6 +919,8 @@ public sealed class LwMod : IMod
         c.AddDialogueCondition(n.HeatCondition, check => check.Compare(Settings.Heat ? LwDeeds.For(check.World)?.HeatFor(check.World, check.Speaker) ?? 0 : 0));
         c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value); });
         c.AddUi(new StatsUi());
+        NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", () => StatsUi.open,
+            () => { if (!RecordHost.Off) StatsUi.open = !StatsUi.open; }, Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log, Settings.NativeRecordHotkey);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
         {
@@ -1240,7 +1243,8 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             int now = OutlawCampsSystem.DoingIn(world, index);
             if (OutlawDoing.TryGetValue((index, name), out int before) && before == now) continue;
             OutlawDoing[(index, name)] = now;
-            LwMod.Log($"outlaw news: {name} is {DoingNames[now]} (day {world.GameHours / 24:0.0})");
+            LwMod.Log(now == 0 ? $"outlaw news: none of {name} (jailed; day {world.GameHours / 24:0.0})"
+                : $"outlaw news: {name} is {DoingNames[now]} (day {world.GameHours / 24:0.0})");
         }
     }
 
@@ -1328,8 +1332,9 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (world.Sight.BuildingOf(s) is not { } building) continue;
             if (cold.IsPlayer)
             {
-                if (!OtherModsPeople.Runs(world, cold)) players.TryAdd(building, table.IdOf(s));
+                if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned)) players.TryAdd(building, table.IdOf(s));
             }
+            else if (!BarTalkRules.Speaks(cold.IsImprisoned)) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
             else patrons[building] = [table.IdOf(s)];
         }
@@ -1370,6 +1375,8 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             state.Data = data;
             registered = true;
         }
+        Speech.Flush(world);
+        TestCaptive.Tick(world);
         foreach (var c in commands)
         {
             if (c is DismissJob job) { JobsPage.Dismiss(world, state, job); continue; }

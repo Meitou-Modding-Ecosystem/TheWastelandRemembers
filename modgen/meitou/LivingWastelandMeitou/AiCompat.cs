@@ -25,6 +25,7 @@ internal static class AiCompat
     static readonly MethodInfo? giveOrder = typeof(World).GetMethod("GiveOrder", BindingFlags.Public | BindingFlags.Instance, null,
         [typeof(CharacterId), typeof(TaskType), typeof(CharacterId?), typeof(string), typeof(Vector3), typeof(bool)], null);
     static readonly TaskType? defeatSquad = Enum.TryParse<TaskType>("DefeatSquad", out var row) ? row : null;
+    static readonly PropertyInfo? attackCause = typeof(Meitou.Simulation.Combat.AttackOrder).GetProperty("Cause", BindingFlags.Public | BindingFlags.Instance);
     static int told, toldOrder;
 
     static AiCompat()
@@ -86,6 +87,20 @@ internal static class AiCompat
             return given;
         }
         catch (Exception e) { Tell($"GiveOrder threw ({e.GetBaseException().Message})"); return false; }
+    }
+
+    /// <summary>Whether this client's attack orders carry a cause (Meitou 0.27.0+): the event log's fight line and other mods (Charge Sheet)
+    /// say why the fight started.</summary>
+    internal static bool CanSayCause => attackCause?.CanWrite == true;
+
+    /// <summary>Gives an attack order its cause where the client has one. <c>Cause</c> is init-only and absent from the Meitou this DLL is
+    /// built against, so it is set by reflection on the built record (CLAUDE.md: never an object initializer for such a member).</summary>
+    internal static Meitou.Simulation.Combat.AttackOrder WithCause(Meitou.Simulation.Combat.AttackOrder order, string cause)
+    {
+        if (!CanSayCause) return order;
+        try { attackCause!.SetValue(order, cause); }
+        catch (Exception e) { Tell($"AttackOrder.Cause refused ({e.GetBaseException().Message})"); }
+        return order;
     }
 
     /// <summary>Whether this client still has the per-character assault order (gone in API 3).</summary>

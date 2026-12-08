@@ -126,7 +126,7 @@ public sealed class CageBeastTalk(PopulationData? data) : ITickSystem
     {
         string line = CageBeastRules.Line(kind, roll);
         if (line.Length == 0) return;
-        world.Bark(who, line);
+        Speech.Say(world, who, line);
         string name = world.Characters.Cold(who.Slot)?.Name ?? "someone";
         LwMod.Log($"cage beast talk ({kind}): {name}: \"{line}\"");
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "cage beast talk", kind.ToString(), name, line);

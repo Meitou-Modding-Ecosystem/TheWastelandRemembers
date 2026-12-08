@@ -29,7 +29,7 @@ internal static class SquadMemories
                 : $"I settled the score for {name}. I still miss them.";
             _ = record.SetCrewStat(LastMemory, world.GameHours);
             _ = record.SetCrewStat(key, world.GameHours);
-            world.Bark(speaker, line);
+            Speech.Say(world, speaker, line);
             if (PlaytestLog.Enabled) PlaytestLog.Event(world, "squad memory", friend.Name, "remembered", line);
             break;
         }

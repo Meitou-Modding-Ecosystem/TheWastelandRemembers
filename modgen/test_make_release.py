@@ -75,7 +75,11 @@ class SteamReleaseTests(TestCase):
         self.assertIn('"appid" "233860"', vdf)
         self.assertIn('"publishedfileid" "3839368189"', vdf)
         self.assertIn(f'"contentfolder" "{(stage / "mods/LivingWasteland").as_posix()}"', vdf)
-        self.assertIn('"changenote" "A new feature. The squad remembers it. A continuation."', vdf)
+        # the whole note on one line (a first-bullet-only note reached Steam once, 2026-12-07), with no double quotes inside it
+        change = next(line for line in vdf.splitlines() if line.strip().startswith('"changenote"'))
+        self.assertIn("[*][b]A new feature.[/b] The squad remembers it. A continuation. [*]Setting also works.", change)
+        self.assertIn("steamapps/workshop/content/233860/3839368189", change)
+        self.assertEqual(4, change.count('"'))
         note = (stage / "change-note.bbcode.txt").read_text(encoding="utf-8")
         self.assertIn("[*][b]A new feature.[/b] The squad remembers it. A continuation.", note)
         self.assertIn("save-logs.sh", note)
