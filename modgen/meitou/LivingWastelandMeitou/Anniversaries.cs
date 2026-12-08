@@ -42,7 +42,7 @@ internal static class Anniversaries
                 spoke || record.InFight || !LwMod.Settings.Memorials || LwMod.Settings.Talk == 0) continue;
             var heir = KeepsakeHolder(world, fallen.Name);
             if (heir.IsNone) continue;
-            world.Bark(heir, line);
+            Speech.Say(world, heir, line);
             spoke = true;
         }
 

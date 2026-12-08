@@ -62,11 +62,18 @@ internal sealed class TownRemarks
                     Medical.Incapacitated: false } member || OtherModsPeople.Runs(world, member)) continue;
             var at = table.Next[c].Position;
             if (data.TownAt(at) != m.Site) continue;
+            string tier = HeatMap.Tier(LwDeeds.For(world)?.Heat.Here(data.Sites[m.Site].Town.Name) ?? 0);
+            if (!TownRemarkRules.Fits(m.Topic, tier))
+            {
+                memories.RemoveAt(i);
+                LwMod.Log($"town remarks ({m.Topic}): not said to {member.Name} in {data.Sites[m.Site].Town.Name} (the town has the squad {tier})");
+                break;
+            }
             CharacterId speaker;
             if (m.Self) { if (Sleep.Is(world, id)) continue; speaker = id; }
             else if (Witness(world, data, m.Site, at) is { } local) speaker = local;
             else continue;
-            world.Bark(speaker, m.Line);
+            Speech.Say(world, speaker, m.Line);
             memories.RemoveAt(i);
             string by = table.Cold(speaker.Slot)?.Name ?? "someone";
             LwMod.Log($"town remarks ({m.Topic}): {by}{(m.Self ? "" : $" to {member.Name}")}: \"{m.Line}\"");

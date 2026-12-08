@@ -62,6 +62,43 @@ public sealed class RecoveryGateWorldTests
         Assert.Null(RecoveryGate.Entrance(world, locks, 1, cross.Far, inside));
     }
 
+    sealed class ThreeRegions(params GateLink[] gates) : IGateRegions
+    {
+        public IReadOnlyList<GateLink> Gates => gates;
+        public int CodeAt(Vector3 at) => at.X < At.X ? 0 : at.X < At.X + 300 ? 1 : 2;
+    }
+
+    /// <summary>
+    /// An outpost with an open outer gate and a shut, locked inner one (Meitou #2059/#2078: raiders stood outside the open gate). Newer
+    /// clients name the shut inner gate at once; older ones name the open outer gate first. Either way, walking through what Entrance names
+    /// and asking again must bring the party to the locked inner gate, never stall at the open one.
+    /// </summary>
+    [Fact]
+    public void A_party_passes_an_open_outer_gate_and_finds_the_locked_inner_one()
+    {
+        var data = W.Data([]);
+        var locks = new LockSystem(data.Bodies.Constants, data.BodyOptions);
+        using var world = W.World(locks);
+        var outer = Gate(world, "outer", 1, At);
+        outer.Lock!.Locked = false;
+        outer.Motion = DoorMotion.Open;
+        var inner = Gate(world, "inner", 1, At + Vector3.UnitX * 300);
+        locks.Inputs(world, [new GateRegionsCommand(new ThreeRegions(
+            new GateLink(outer.Building, [0, 1]), new GateLink(inner.Building, [1, 2]))) { Tick = world.Tick }]);
+
+        var at = At - Vector3.UnitX * 150;
+        var cage = At + Vector3.UnitX * 450;
+        Fixture? reached = null;
+        for (int step = 0; step < 3 && reached is null; step++)
+        {
+            var gate = Assert.IsType<Fixture>(RecoveryGate.Entrance(world, locks, 1, at, cage));
+            if (RecoveryGate.Shut(gate)) reached = gate;
+            else at = Assert.IsType<RecoveryGate.Crossing>(RecoveryGate.Passage(world, gate, at)).Far;
+        }
+        Assert.Same(inner, reached);
+        Assert.InRange(locks.Regions!.CodeAt(at), 0, 1);  // named the inner one at once (0.26.3+), or passed the open outer gate first
+    }
+
     [Fact]
     public void The_siege_assigns_two_bashers_and_falls_back_when_half_the_party_is_unfit()
     {

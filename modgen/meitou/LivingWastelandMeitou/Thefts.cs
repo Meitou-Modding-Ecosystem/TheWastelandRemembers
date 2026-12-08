@@ -52,7 +52,15 @@ public static class Thefts
             var (town, node, siteIndex) = TownOfTake(world, deeds, data, site, taker);
             if (town is null) return;                                     // out in the wilds: no town to miss it
             int townFaction = siteIndex >= 0 && siteIndex < data.SiteFactions.Count ? data.SiteFactions[siteIndex] : -1;
-            if (TheftRules.Kind(owner, world.Player.Faction, townFaction, FromBody(world, from)) == TakeKind.Scavenging)
+            bool body = FromBody(world, from);
+            bool townsKill = body && townFaction >= 0 && LastHitFaction(world, from) == townFaction;
+            var kind = TheftRules.Kind(owner, world.Player.Faction, townFaction, body, WantedBy(world, from, townFaction), townsKill);
+            if (kind == TakeKind.None)
+            {
+                if (townsKill) LwMod.Log($"thefts: picked over a body near {town} ({rec?.Name ?? record} x{units}) that the town's own people put down: no heat");
+                return;                                                   // a wanted body's gear (the hunter's due), or the town's own kill
+            }
+            if (kind == TakeKind.Scavenging)
             {
                 Scavenged(world, deeds, town, townFaction, node, rec?.Name ?? record, units, value);
                 return;
@@ -79,6 +87,31 @@ public static class Thefts
     static bool FromBody(World world, CharacterId from) =>
         !from.IsNone && world.Characters.TryResolveNext(from, out int slot) &&
         (!world.Characters.Next[slot].Alive || world.Characters.Cold(slot) is { Medical: { Dead: true } or { Incapacitated: true } });
+
+    static readonly System.Reflection.MethodInfo? stateOf = typeof(World).Assembly.GetType("Meitou.Simulation.Combat.CombatSystem")
+        ?.GetMethod("StateOf", [typeof(CharacterId)]);
+
+    /// <summary>The faction of whoever last landed a blow on that character (the engine's combat state, <c>HitFrom</c>, a slot), or -1.
+    /// The slot is not tied to a generation, so a long-gone hitter's slot may now hold someone else: their faction is read as it is now,
+    /// which at worst counts a stranger's kill as the town's.</summary>
+    internal static int LastHitFaction(World world, CharacterId who)
+    {
+        try
+        {
+            if (stateOf is null || who.IsNone) return -1;
+            var combat = world.Systems.FirstOrDefault(s => s.GetType() == stateOf.DeclaringType);
+            if (combat is null) return -1;
+            var state = stateOf.Invoke(combat, [who]);
+            if (state?.GetType().GetField("HitFrom")?.GetValue(state) is not int from || from < 0) return -1;
+            return from < world.Characters.HighWater && world.Characters.Cold(from) is { } hitter ? hitter.Faction : -1;
+        }
+        catch { return -1; }
+    }
+
+    /// <summary>Whether that character has a bounty posted by the town's faction (claimed or not).</summary>
+    static bool WantedBy(World world, CharacterId who, int townFaction) =>
+        townFaction >= 0 && !who.IsNone && world.Characters.TryResolveNext(who, out int slot) &&
+        world.Characters.Cold(slot)?.Bounties?.Entries.Any(b => b.Faction == townFaction) == true;
 
     /// <summary>A body picked over in or near a town (TheftRules.Kind): a little heat, capped below "wanted", in the town's own name.</summary>
     static void Scavenged(World world, LwDeeds deeds, string town, int townFaction, string node, string item, int units, double value)

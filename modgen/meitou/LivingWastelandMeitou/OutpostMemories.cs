@@ -412,7 +412,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
                 world.Squads.Find(raider.SquadId) is not { PlatoonId: >= 0 } squad ||
                 world.Platoons.Find(squad.PlatoonId)?.Campaign is not { } campaign || campaign.Id != instance) continue;
             if (TownRemarkRules.RaiderShout(outcome, (ulong)SquadRecord.StableHash(town.Name + "#" + instance)) is not { } line) return;
-            world.Bark(table.IdOf(s), line);
+            Speech.Say(world, table.IdOf(s), line);
             LwMod.Log($"outpost raid ended: {raider.Name} shouted \"{line}\"");
             return;
         }

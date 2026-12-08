@@ -193,9 +193,34 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
 
     /// <summary>Makes a crew from the town and sends it after the squad: false when no start point was found, the hostile slot is taken
     /// (Rivalry Core) or the crew could not be made.</summary>
+    static string? FactionOf(PopulationData d, string town)
+    {
+        for (int i = 0; i < d.Sites.Count; i++)
+            if (d.Sites[i].Town.Name == town || d.Sites[i].Record.Name == town)
+                return i < d.SiteFactions.Count && d.SiteFactions[i] is int f && f >= 0 && f < d.Factions.Count ? d.Factions[f].Name : null;
+        return null;
+    }
+
+    readonly Dictionary<string, int> heldSaid = new(StringComparer.Ordinal);
+
     bool Send(World world, PopulationSystem pop, PopulationData d, List<(float X, float Z)> players, string town, double now, string why)
     {
-        if (TownHeatSite.Closed(d, town) || Shelter(d, players, town) is not null) return false;
+        if (TownHeatSite.Closed(d, town)) return false;
+        if (FactionOf(d, town) is { } owner && HeatMap.Lawless(owner))
+        {
+            LwMod.Log($"bounty hunters: {town} ({owner}) hires no one ({why})");
+            return false;
+        }
+        if (Shelter(d, players, town) is { } inside)
+        {
+            int day = (int)(now / 24);
+            if (!heldSaid.TryGetValue(town, out int said) || said != day)
+            {
+                heldSaid[town] = day;    // once a day a town: a squad that stays in a town it robs is never hunted (a player's log, #2188)
+                LwMod.Log($"bounty hunters: {town} ({why}) holds its crew while the squad is inside {inside.Name}, day {now / 24:0.0}");
+            }
+            return false;
+        }
         var near = players[0];
         var walk = world.Walkability;
         var start = HunterRules.Start(world.Seed, town, now, near.X, near.Z,
@@ -742,7 +767,7 @@ public static class Pursuit
                                 IsImprisoned: false, CarriedBy.IsNone: true }).ToArray();
                         if (attackers.Length > 0)
                         {
-                            world.Defer(new AttackOrder(attackers, prey) { Tick = world.Tick + 1 });
+                            world.Defer(AiCompat.WithCause(new AttackOrder(attackers, prey) { Tick = world.Tick + 1 }, AttackCauses.Rival(speakerName)));
                             progress.Package = AssaultPackage;
                             issued = Steering.Attack;
                         }
@@ -756,7 +781,7 @@ public static class Pursuit
                         if (!told.Contains(squad.Id) && Speaker(world, squad, speakerName) is { } who)
                         {
                             told.Add(squad.Id);
-                            world.Bark(who, bark);
+                            Speech.Say(world, who, bark);
                             if (rivalCue && d < 600f) StorySounds.Rival(world);
                             LwMod.Log($"barks: \"{bark}\"");
                         }

@@ -48,6 +48,10 @@ public class TheftRulesTests
         Assert.Equal(TakeKind.Scavenging, TheftRules.Kind(reavers, player, -1, fromBody: true));
         Assert.Equal(TakeKind.None, TheftRules.Kind(player, player, town, fromBody: true));
         Assert.Equal(TakeKind.None, TheftRules.Kind(-1, player, town, fromBody: true));
+        Assert.Equal(TakeKind.None, TheftRules.Kind(reavers, player, town, fromBody: true, wantedHere: true));   // a wanted body: the hunter's due
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(town, player, town, fromBody: true, wantedHere: true));     // the town's own dead stay theft
+        Assert.Equal(TakeKind.None, TheftRules.Kind(reavers, player, town, fromBody: false, wantedHere: true));  // awake in a cage too (#2188)
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(reavers, player, town, fromBody: false, wantedHere: false)); // not wanted: theft, as before
     }
 
     [Fact]
@@ -59,5 +63,15 @@ public class TheftRulesTests
         Assert.Equal(0, TheftRules.ScavengeHeat(50, 0));                                         // cheap goods: nothing
         Assert.True(TheftRules.ScavengeCeiling < 14);                                            // "wanted" starts at 14 (HeatMap.Tier)
         Assert.Equal("noticed", HeatMap.Tier(TheftRules.ScavengeCeiling));
+    }
+
+    [Fact]
+    public void A_body_the_towns_own_people_put_down_is_free_to_strip()
+    {
+        const int player = 0, town = 5, raiders = 9;
+        Assert.Equal(TakeKind.None, TheftRules.Kind(raiders, player, town, fromBody: true, townsOwnKill: true));
+        Assert.Equal(TakeKind.Scavenging, TheftRules.Kind(raiders, player, town, fromBody: true));             // someone else's kill
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(town, player, town, fromBody: true, townsOwnKill: true)); // the town's own dead
+        Assert.Equal(TakeKind.Theft, TheftRules.Kind(raiders, player, town, fromBody: false, townsOwnKill: true)); // not a body
     }
 }

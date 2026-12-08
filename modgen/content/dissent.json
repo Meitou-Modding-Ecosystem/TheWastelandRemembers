@@ -3172,7 +3172,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3199,7 +3198,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3229,7 +3227,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3262,7 +3259,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3295,7 +3291,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3328,7 +3323,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3362,7 +3356,6 @@
    "event": "EV_I_SEE_ALLY_PLAYER",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3388,7 +3381,6 @@
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3414,7 +3406,6 @@
    "event": "EV_I_DEFEATED_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [

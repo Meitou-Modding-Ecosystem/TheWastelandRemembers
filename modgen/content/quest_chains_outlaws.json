@@ -235,7 +235,7 @@
       "She will not run. She never did. That is the tragedy of her.",
       "She keeps to the wastes. Go with a clean blade and a clear head.",
       "If she asks your name, give it. She will want to know whom she kills.",
-      "The Stone Golem does not speak of her. We speak of her when he cannot hear."
+      "The Stone Golem does not speak of her. We speak of her when she cannot hear."
      ]
     }
    ],
@@ -247,6 +247,11 @@
      "You fought her and you stand. The stain is washed. Take the Kingdom's coin, /FLATSKIN/.",
      "A Shek who dies by the sword hasn't died in shame. Take this. It isn't payment.",
      "The duel is done. She had her answer and so do we."
+    ],
+    "say_held": [
+     "Tora in a cage. The terms were one blade, in the open. The Kingdom pays what it promised, and no one will sing of it.",
+     "You took her alive. She was owed a sword, not a cell. Take the coin, /FLATSKIN/. Don't look for thanks.",
+     "Chained, not fought. The stain stays on her, and some of it on you. Here is what was promised."
     ]
    }
   },
@@ -1942,7 +1947,7 @@
      "say": [
       "Horns are not just bone. They are what separates a Shek from a beast. Tora knows what she lost.",
       "A Shek who kills a Shek is a stain. A foreigner who does it's a mercy, they say, though not aloud.",
-      "The Stone Golem does not speak of the disgraced. But he keeps count.",
+      "The Stone Golem does not speak of the disgraced. But she keeps count.",
       "Every Shek has a story of a disgraced warrior who wouldn't die. Tora's is the only one that's still being told."
      ]
     }

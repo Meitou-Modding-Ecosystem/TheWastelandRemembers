@@ -109,7 +109,7 @@ internal sealed class WitnessMemories
             if (Vector3.DistanceSquared(at, there) > 150 * 150 || data.TownAt(there) != town ||
                 !PrisonerHandover.ClearSight(world, at, there)) continue;
 
-            world.Bark(guard, "You again. I remember what you did here.");
+            Speech.Say(world, guard, "You again. I remember what you did here.");
             memories.RemoveAt(i);
             if (PlaytestLog.Enabled)
                 PlaytestLog.Event(world, "witness memories", m.Site, "recognised", $"{local.Name} recognised {suspect.Name}");

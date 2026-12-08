@@ -62,6 +62,8 @@ public sealed class SquadRecordMod : IMod
         c.AddSystem("squad-record", ctx => new LwDeedsSystem(rules, ctx.Data), SystemAnchor.End);
         AidUseWatch.Register(c);
         c.AddUi(new StatsUi("squadrecord"));
+        NativeHudButton.Register(c, "rec", "REC", "Squad record", () => StatsUi.open,
+            () => { if (!RecordHost.Off) StatsUi.open = !StatsUi.open; }, c.Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony("squadrecord.recordhotkey"), c.Log, Settings.NativeRecordHotkey);
         c.AddDebugCommand(UiLanguage.Text("Squad record"), _ =>
         {

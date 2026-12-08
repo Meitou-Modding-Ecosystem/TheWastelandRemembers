@@ -52,4 +52,31 @@ public sealed class HeatEchoTests
         Assert.Equal(12_000, sum);
         Assert.Equal(0, bytes);
     }
+
+    // a player on Discord (2026-12-08): "fish isle send mercenaries after me"
+    [Fact]
+    public void Towns_of_mindless_and_feral_factions_keep_no_heat_even_from_an_older_save()
+    {
+        var h = new HeatMap();
+        h.AddBlood("Fish Isle", "Fishmen", 30);
+        h.AddCrime("Cannibal Village", "Cannibals", 30);
+        h.AddCrime("Squin", "Shek Kingdom", 30);
+        Assert.Equal(0, h.Here("Fish Isle"));
+        Assert.Equal(0, h.Here("Cannibal Village"));
+        Assert.Equal(30, h.Here("Squin"));
+
+        using var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true))
+        {
+            w.Write(1); w.Write(2);
+            w.Write("Fish Isle"); w.Write("Fishmen"); w.Write(30.0); w.Write(0.0);
+            w.Write("Squin"); w.Write("Shek Kingdom"); w.Write(30.0); w.Write(0.0);
+        }
+        ms.Position = 0;
+        var back = new HeatMap();
+        using (var r = new BinaryReader(ms)) back.Read(r);
+        Assert.Equal(0, back.Here("Fish Isle"));
+        Assert.Equal(30, back.Here("Squin"));
+        Assert.DoesNotContain(back.All(), x => x.Town == "Fish Isle");
+    }
 }

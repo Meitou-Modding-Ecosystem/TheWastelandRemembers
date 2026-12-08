@@ -555,6 +555,14 @@ class Compiler:
         return (i.startswith("rm_") and i.endswith("_fresh")) or i.startswith("wn_") or (
             i.startswith("on_") and i.endswith(("_1_sight", "_3_sight", "_out_sight", "_caught_sight")))
 
+    WANTED_HEAT = 14   # Heat.cs HeatMap.Tier: "wanted" from 14
+
+    @staticmethod
+    def friendly(d):
+        """Whether a dialogue is warmth from good standing: gated on relations or reputation above 20."""
+        return any(isinstance(c, dict) and c.get("cond") in ("DC_RELATIONS", "DC_REPUTATION") and c.get("cmp") in (">", ">=")
+                   and isinstance(c.get("value"), (int, float)) and c["value"] >= 20 for c in d.get("if") or [])
+
     def build_dialogue(self, d):
         ctx = f"dialogue '{d.get('id')}'"
         # Town criers (Meitou only, Criers.cs): every piece of news townsfolk pass on (rumours, outlaw news, war news, title talk) also gets a
@@ -572,6 +580,13 @@ class Compiler:
                         "lines": [{"say": self.CRIER_OPENERS, "then": [dict(ln) for ln in d["lines"]]}]})
             self.build_dialogue(cry)
             self.stats["crier_news"] = self.stats.get("crier_news", 0) + 1
+        # On Meitou, EV_I_SEE_PLAYER_NICE_BUILDING is the crier's alone (Criers.CrierEvent): nothing else fires it there, so any other
+        # dialogue on it (the outpost compliments in base_reactions.json) could only come out when a crier calls, at someone with no
+        # outpost (#2207: "That's how a proper outpost should look." at Sho-Battai on day 1). They stay in the Kenshi build.
+        if (getattr(self, "target", "kenshi") == "meitou" and d.get("event") == "EV_I_SEE_PLAYER_NICE_BUILDING"
+                and not d.get("_cry") and not str(d.get("id", "")).startswith("cr_")):
+            self.stats["crier_event_kept_clear"] = self.stats.get("crier_event_kept_clear", 0) + 1
+            return
         # "lw_if": helper-answered conditions (Meitou only): {"title": id, "who": "target"} the subject holds a notoriety title;
         # {"heat": "<"|">"|"=", "value": n} the heat the speaker's town feels; {"outlaw": name, "doing": 1-4} and {"war": faction, "player": bool}
         # (WorldNews.cs). The Kenshi build has no helper, so it leaves such dialogues out.
@@ -584,6 +599,13 @@ class Compiler:
             if anchor:
                 d = dict(d, lw_if=list(lw_if) + [{"near_place": anchor}])
                 lw_if = d["lw_if"]
+        # Warmth from good relations is not said by a town that has the squad marked wanted or hunted: relations stay high while unseen
+        # burglaries heat a town (a player's log, #2188: a Bark shopkeeper said "You have a talent for this. The Empire could use you."
+        # to a squad Bark was hunting). Added to every dialogue gated on good relations or reputation that has no heat condition of its own.
+        if getattr(self, "target", "kenshi") == "meitou" and self.friendly(d) and not any("heat" in c for c in lw_if):
+            d = dict(d, lw_if=list(lw_if) + [{"heat": "<", "value": self.WANTED_HEAT}])
+            lw_if = d["lw_if"]
+            self.stats["friendly_heat_gated"] = self.stats.get("friendly_heat_gated", 0) + 1
         if (lw_if or d.get("meitou_only")) and getattr(self, "target", "kenshi") != "meitou":
             self.stats["meitou_only_skipped"] = self.stats.get("meitou_only_skipped", 0) + 1
             return

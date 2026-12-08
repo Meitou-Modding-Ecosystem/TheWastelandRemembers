@@ -45,6 +45,10 @@ public sealed class TownRemarkRulesTests
     public void A_bounty_payout_is_remarked_by_who_was_brought_in_and_how_much()
     {
         Assert.Contains("You brought in Peel? I'll be telling everyone.", All(r => TownRemarkRules.BountyPaid("Dust Bandits", "Peel", false, 2000, r)));
+        var said = Enumerable.Range(0, 600).Select(r => TownRemarkRules.BountyPaid("United Cities", null, false, 2000, (ulong)r)).ToList();
+        Assert.InRange(said.Count(l => l == "Another one for the Cities' cages."), 30, 110);   // one of nine lines, not one of four
+        Assert.Equal(9, said.Distinct().Count());                                               // three Cities lines and six others
+        Assert.Contains("One less on the roads.", All(r => TownRemarkRules.BountyPaid("United Cities", null, false, 2000, r)));
         Assert.Contains("Bringing in bodies now? Charming.", All(r => TownRemarkRules.BountyPaid("Dust Bandits", null, true, 2000, r)));
         Assert.DoesNotContain("Bringing in bodies now? Charming.", All(r => TownRemarkRules.BountyPaid("Dust Bandits", null, false, 2000, r)));
         Assert.All(All(r => TownRemarkRules.BountyPaid("Dust Bandits", "Peel", true, TownRemarkRules.Fortune, r)),
@@ -64,4 +68,13 @@ public sealed class TownRemarkRulesTests
         Assert.Equal(rumour, TownRemarkRules.RumourEnding(outcome));
         Assert.Equal(shout, outcome is not null && TownRemarkRules.RaiderShout(outcome, 0) is not null);
     }
+
+    [Theory]
+    [InlineData("bounty paid", "quiet", true)]
+    [InlineData("bounty paid", "noticed", true)]
+    [InlineData("bounty paid", "wanted", false)]
+    [InlineData("brought in", "hunted", false)]
+    [InlineData("released", "hunted", true)]
+    public void Praise_is_not_said_by_a_town_hunting_the_squad(string topic, string tier, bool fits) =>
+        Assert.Equal(fits, TownRemarkRules.Fits(topic, tier));
 }

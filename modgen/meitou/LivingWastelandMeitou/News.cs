@@ -349,7 +349,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         if (cold.IsImprisoned)
         {
             // in their own people's voice (CaptiveTalk); a Hive Queen screams
-            world.Bark(who, CaptiveTalk.Line(world.Uniques.RecordOf(who), LwDeeds.For(world)?.FactionName(cold.Faction), (ulong)world.Tick));
+            Speech.Say(world, who, CaptiveTalk.Line(world.Uniques.RecordOf(who), LwDeeds.For(world)?.FactionName(cold.Faction), (ulong)world.Tick));
             LwMod.Log($"ask for news: {cold.Name} is a captive and said nothing");
             return;
         }
@@ -382,7 +382,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             if (AtlasSystem.TrackPlaces) camps.HeardCamp(world, camp.Index, who);
         }
         foreach (var gone in toldAt.Keys.Where(k => !board.Items.Contains(k)).ToList()) toldAt.Remove(gone);
-        world.Bark(who, line);
+        Speech.Say(world, who, line);
         if (i >= 0 && !live[i].Heard) HearOne(world, live[i]);
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "news", i >= 0 ? $"report:{live[i].Id}" : "", "asked", $"{cold.Name}: {line}");

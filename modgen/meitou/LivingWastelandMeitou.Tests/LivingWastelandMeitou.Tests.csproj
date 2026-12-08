@@ -35,6 +35,8 @@
     <Compile Include="../LivingWastelandMeitou/BarkLines.cs" Link="BarkLines.cs" />
     <Compile Include="../LivingWastelandMeitou/NightlyRules.cs" Link="NightlyRules.cs" />
     <Compile Include="../LivingWastelandMeitou/TheftRules.cs" Link="TheftRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/AttackCauses.cs" Link="AttackCauses.cs" />
+    <Compile Include="../LivingWastelandMeitou/BarTalkRules.cs" Link="BarTalkRules.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

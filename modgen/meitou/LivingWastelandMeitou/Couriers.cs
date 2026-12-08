@@ -148,7 +148,7 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
     {
         var trader = MetTrader(world, party, town);
         if (trader.IsNone) return false;
-        world.Bark(trader, report.Text);
+        Speech.Say(world, trader, report.Text);
         return news.DeliverCourierReport(world, report);
     }
 

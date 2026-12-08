@@ -229,7 +229,14 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     public int DoingOf(World world, int outlaw) => CampRules.Doing(world.Seed, outlaw, world.GameHours, book.StruckOf(outlaw));
 
     /// <summary>For the dialogue conditions when no system has ticked yet: the plain news roll.</summary>
-    public static int DoingIn(World world, int outlaw) => For(world)?.DoingOf(world, outlaw) ?? OutlawNews.Doing(world.Seed, outlaw, world.GameHours);
+    public static int DoingIn(World world, int outlaw) => For(world) is { } camps
+        ? camps.Jailed(world, outlaw) ? 0 : camps.DoingOf(world, outlaw)
+        : OutlawNews.Doing(world.Seed, outlaw, world.GameHours);
+
+    /// <summary>Whether this outlaw sits in a cage (a town jail or the squad's own): no raiding or recruiting news about them, and no
+    /// growing price (seen in a player's log: a jailed boss was still "gathering men" and her bounty kept rising).</summary>
+    public bool Jailed(World world, int outlaw) =>
+        outlaws.FirstOrDefault(x => x.Index == outlaw) is { } o && world.Uniques.StateOf(o.Character) == UniqueState.Imprisoned;
 
     void ApplyBlows(World world)
     {
@@ -612,6 +619,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                     CampTown(o.Index) is int t and > 0 && t <= NewsTowns.Count ? NewsTowns[t - 1] : "the wastes", tier >= 3 ? 60 : 50);
             tiersSeen[o.Index] = tier;
 
+            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive) continue;   // a jailed outlaw's price stays where it was
             if (world.Uniques.Find(o.Character) is not { } u || u.Handle.IsNone || !table.TryResolveNext(u.Handle, out int s)
                 || table.Cold(s) is not { Bounties: { } ledger } || data?.Db.Find(o.Character) is not { } record) continue;
             int target = (int)Math.Round(record.GetInt("bounty amount") * (1 + GrowthOf(world, o.Index)));

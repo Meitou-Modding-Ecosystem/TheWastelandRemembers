@@ -73,7 +73,7 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
                 var trader = Couriers.MetTrader(world, party, town);
                 if (!trader.IsNone)
                 {
-                    world.Bark(trader, "The Queen. Is she alive? We need to hear it.");
+                    Speech.Say(world, trader, "The Queen. Is she alive? We need to hear it.");
                     string line = "A Western Hive envoy came to ask about the Queen.";
                     LwDeeds.For(world)?.Record.Note(line, world.GameHours, town.Name);
                     active = visit with { Contacted = true };
