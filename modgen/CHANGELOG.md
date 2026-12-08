@@ -1,7 +1,7 @@
 # The Wasteland Remembers: changelog
 
 ## Next build
-Held back from 20261207cn2, 20261207co and 20261208cp until the user has seen them in game (development branch only):
+Held back from 20261207cn2, 20261207co, 20261208cp and 20261208cq until the user has seen them in game (development branch only):
 - **Squad record window, for long games:** the Atlas groups its entries into sections that fold open and shut (big ones start shut),
   with a "Near you" filter, three sort orders, pins that keep an entry at the top, a "new" mark on entries changed since you last
   read them ("Mark all read" clears them), "See also" links on each entry and a Back button that walks back along what you opened.
@@ -13,6 +13,26 @@ Held back from 20261207cn2, 20261207co and 20261208cp until the user has seen th
 - **A vanilla look for the window** (setting "Squad record window look", Vanilla or Plain): the game's own rusted panels, paper text
   boxes, buttons and painted title font, and the TWR button sits on the same rust plate as the build button.
 
+## Build 20261208cq (public beta on GitHub; not on Steam)
+Checked on Meitou 0.27.0, the 0.27.1 nightly and 0.17.3 to 0.26.0 by building, unit and world tests (not a play test). For mod
+authors to try `WastelandApi` 7 before the next Steam build.
+- **KUO Standalone:** TWR's harassment raids now stand aside for the new base-game edition of Kenshi Ultimate Overhaul too, as they
+  already did for the UWE edition (its wars run the raids and ambushes).
+- **For mod authors: what the squad does to towns.** `WastelandApi` version 7 lists goods the squad takes from a town's shops and stores
+  and townsfolk it knocks out or kills (`TownImpacts(sinceSeq)`), so an economy mod (PZA's Supply Lines) can make a robbed town short
+  and a beaten one slower. TWR changes nothing in towns by it. MODDER_API.md has the rows.
+- **Taking gear from a captive you're carrying is no longer theft.** Meitou (nightly 20261208) counts a carried character as down, awake
+  or not, so taking from one isn't a crime. TWR counted only dead or knocked-out owners as bodies, so stripping an awake captive over
+  your shoulder near a town became a theft for the town to miss. It now counts as picking over a body, like a knocked-out one
+  (`Thefts.FromBody`; test `Taking_from_a_captive_the_squad_carries_is_picking_over_a_body_not_theft`).
+- **Fewer "discovered smuggling" notices (Discord, 2026-12-08: United Cities nobles kept getting caught with their own Bloodrum,
+  in towns, not in the squad):** on Meitou every contraband check that finds something posts "X has been discovered smuggling Y".
+  TWR's 29 contraband lines are meant for the player, but they checked for contraband before checking that the squad was the
+  player's, so guards searched every NPC squad they passed and announced what the nobles carried. The check now comes after every
+  other condition, "is it the player" included (Meitou checks conditions in order and stops at the first that fails). The five lines
+  from people who aren't the law (Traders Guild, drifters, Hounds, Dust Bandits and lawless friends) are left out, and the law's
+  remarks and bribe offers roll half as often.
+  The heat lines keep their chance. Vanilla's own searches are unchanged: a noble with Bloodrum is still searched like anyone else.
 ## Build 20261208cp (Steam release)
 Checked on Meitou 0.27.0, the 0.27.1 nightly and 0.17.3 to 0.26.0 by building, unit and world tests (not a play test). The Squad
 Record window changes are still held back for a later build.

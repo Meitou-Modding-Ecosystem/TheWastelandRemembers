@@ -32,7 +32,6 @@ public static class Thefts
     /// <summary>One take (the engine's GoodsTaken, boxed, or anything with the same property names). Serial, once the goods have moved.</summary>
     public static void Taken(World world, object take)
     {
-        if (!LwMod.Settings.TheftHeat) return;
         try
         {
             if (TheftsSystem.For(world) is not { } system || LwDeeds.For(world) is not { Data: { } data } deeds) return;
@@ -47,12 +46,16 @@ public static class Thefts
             string site = t.GetProperty("Site")?.GetValue(take) as string ?? "";
             var rec = data.Db.Find(record);
             double value = (rec is not null && rec.Ints.TryGetValue("value", out int v) ? v : 0) * (double)units;
-            if (value < TheftRules.MinValue) return;
 
             var (town, node, siteIndex) = TownOfTake(world, deeds, data, site, taker);
             if (town is null) return;                                     // out in the wilds: no town to miss it
             int townFaction = siteIndex >= 0 && siteIndex < data.SiteFactions.Count ? data.SiteFactions[siteIndex] : -1;
             bool body = FromBody(world, from);
+            // For economy mods (roadmap 2.71): a town's stock gone, whatever it was worth and whether the theft setting is on.
+            if (!body)
+                TownImpactLog.Shared.Add(deeds, world.GameHours, TownImpactLog.GoodsTaken, node, town, deeds.FactionName(owner), record, units,
+                    value, caught);
+            if (!LwMod.Settings.TheftHeat || value < TheftRules.MinValue) return;
             bool townsKill = body && townFaction >= 0 && LastHitFaction(world, from) == townFaction;
             var kind = TheftRules.Kind(owner, world.Player.Faction, townFaction, body, WantedBy(world, from, townFaction), townsKill);
             if (kind == TakeKind.None)
@@ -83,10 +86,12 @@ public static class Thefts
         catch (Exception e) { LwMod.Log($"thefts: skipped a take ({e.GetBaseException().Message})"); }
     }
 
-    /// <summary>Whether the goods came off a body: a character (or animal) dead or down. False for a container, a machine, or nobody found.</summary>
+    /// <summary>Whether the goods came off a body: a character (or animal) dead, down, or being carried (awake or not; Meitou counts a
+    /// carried owner as down, nightly 20261208). False for a container, a machine, or nobody found.</summary>
     static bool FromBody(World world, CharacterId from) =>
         !from.IsNone && world.Characters.TryResolveNext(from, out int slot) &&
-        (!world.Characters.Next[slot].Alive || world.Characters.Cold(slot) is { Medical: { Dead: true } or { Incapacitated: true } });
+        (!world.Characters.Next[slot].Alive || world.Characters.Cold(slot) is { Medical: { Dead: true } or { Incapacitated: true } }
+            || world.Characters.Cold(slot) is { CarriedBy.IsNone: false });
 
     static readonly System.Reflection.MethodInfo? stateOf = typeof(World).Assembly.GetType("Meitou.Simulation.Combat.CombatSystem")
         ?.GetMethod("StateOf", [typeof(CharacterId)]);

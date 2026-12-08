@@ -41,6 +41,16 @@ public sealed class RaidRestoreWorldTests : IDisposable
 
     static IEnumerable<Platoon> Parties(SimWorld world) => world.Platoons.All.Where(p => p is not null && p.TemplateId == RaidSquad);
 
+    [Theory]
+    [InlineData("KuoCode", true)]                 // Kenshi Ultimate Overhaul (the UWE edition)
+    [InlineData("KuoStandalone", true)]           // KUO Standalone 1.0.0 (the base-game edition)
+    [InlineData("KuoLivingWorld", true)]
+    [InlineData("KuoLookalikesMod", false)]
+    [InlineData("KuoRaces", false)]
+    [InlineData(null, false)]
+    public void Either_KUO_editions_war_layer_makes_our_raids_stand_aside(string? assembly, bool kuo) =>
+        Assert.Equal(kuo, RaidsSystem.IsKuoWarLayer(assembly));
+
     [Fact]
     public void A_Fiefdom_guard_hit_does_not_count_as_the_squad_breaking_a_raid()
     {

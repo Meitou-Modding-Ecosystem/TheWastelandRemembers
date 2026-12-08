@@ -26,13 +26,19 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
 
     /// <summary>
     /// Kenshi Ultimate Overhaul 1.1+ (its code part, KuoCode) runs the same thing in its war layer: the Flotsam, the Anti-Slavers and the
-    /// rebel farmers raid and ambush instead of storming towns. With it loaded our raids stand aside (once, with a log line).
+    /// rebel farmers raid and ambush instead of storming towns. With it loaded our raids stand aside (once, with a log line). KUO
+    /// Standalone (3852999173, the base-game edition, 1.0.0) runs the same wars from assemblies named KuoStandalone and KuoLivingWorld.
     /// </summary>
     static bool KuoWars => kuo ??= Detect();
     static bool? kuo;
+
+    /// <summary>Whether an assembly of that name is a Kenshi Ultimate Overhaul edition's code part (either edition).</summary>
+    public static bool IsKuoWarLayer(string? assembly) => assembly is { } n &&
+        (n.StartsWith("KuoCode", StringComparison.Ordinal) || n.StartsWith("KuoStandalone", StringComparison.Ordinal) || n == "KuoLivingWorld");
+
     static bool Detect()
     {
-        bool found = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name?.StartsWith("KuoCode", StringComparison.Ordinal) == true);
+        bool found = AppDomain.CurrentDomain.GetAssemblies().Any(a => IsKuoWarLayer(a.GetName().Name));
         if (found) LwMod.Log("raids: Kenshi Ultimate Overhaul's war layer is loaded and raids and ambushes there; ours stand aside");
         return found;
     }

@@ -35,6 +35,8 @@ CMP = {"==": "CE_EQUALS", "=": "CE_EQUALS", "<": "CE_LESS_THAN", ">": "CE_MORE_T
 WHO = {"me": 0, "target": 1, "interjector": 2, "0": 0, "1": 1}
 STATE_IS = {"dead": 0, "alive": 1, "imprisoned": 2}
 # personality tag numbers as stored in the game data (only these seven appear in use)
+# Contraband lines from people who aren't the law (Meitou leaves them out: on Meitou the check itself announces the discovery).
+CONTRABAND_WITNESSES = frozenset({"ev_ill_uc_civ", "ev_ill_lawless", "ev_ill_hounds", "ev_ill_bandit", "ev_ill_ally_lawless"})
 PERSONALITY = {"Honorable": 1, "Traitorous": 2, "Smart": 5, "Dumb": 6, "Brave": 9, "Fearful": 10, "Maniacal": 14}
 
 
@@ -587,6 +589,18 @@ class Compiler:
                 and not d.get("_cry") and not str(d.get("id", "")).startswith("cr_")):
             self.stats["crier_event_kept_clear"] = self.stats.get("crier_event_kept_clear", 0) + 1
             return
+        # Contraband (Meitou only): every DC_HAS_ILLEGAL_ITEM check that finds something posts "X has been discovered smuggling Y", so each
+        # of our lines that checks is another public discovery (Discord 2026-12-08: UC nobles caught with their own Bloodrum again and
+        # again). Lines from people who aren't the law ("I didn't see it") are left out, the check goes after every other condition, the added
+        # ones too (the conditions stop at the first that fails, below), and the law's remarks and bribes roll half as often. The heat lines keep their chance.
+        if getattr(self, "target", "kenshi") == "meitou" and any(c.get("cond") == "DC_HAS_ILLEGAL_ITEM" for c in d.get("if") or []):
+            if str(d.get("id", "")) in CONTRABAND_WITNESSES:
+                self.stats["contraband_witnesses_left_out"] = self.stats.get("contraband_witnesses_left_out", 0) + 1
+                return
+            d = dict(d)
+            if str(d.get("id", "")).startswith(("ev_ill_", "gb_")) and d.get("chance"):
+                d["chance"] = max(1, int(d["chance"]) // 2)
+            self.stats["contraband_checks_quieted"] = self.stats.get("contraband_checks_quieted", 0) + 1
         # "lw_if": helper-answered conditions (Meitou only): {"title": id, "who": "target"} the subject holds a notoriety title;
         # {"heat": "<"|">"|"=", "value": n} the heat the speaker's town feels; {"outlaw": name, "doing": 1-4} and {"war": faction, "player": bool}
         # (WorldNews.cs). The Kenshi build has no helper, so it leaves such dialogues out.
@@ -645,6 +659,8 @@ class Compiler:
                 self.errors.append(f"{ctx}: unknown personality '{d['personality']}'")
             else:
                 extra.append({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": tag, "value": 1})
+        if getattr(self, "target", "kenshi") == "meitou":   # contraband last: on Meitou the check announces what it finds (above)
+            extra = [c for c in extra if c.get("cond") != "DC_HAS_ILLEGAL_ITEM"] + [c for c in extra if c.get("cond") == "DC_HAS_ILLEGAL_ITEM"]
         conds = [x for x in (self.condition(c, ctx) for c in extra) if x]
         lines = [(self.build_line(l, ctx), l.get("pct", 0)) for l in d["lines"]]    # root lines are alternatives (0)
         if not lines:

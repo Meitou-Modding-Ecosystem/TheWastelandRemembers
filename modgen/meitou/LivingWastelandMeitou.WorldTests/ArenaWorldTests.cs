@@ -78,6 +78,37 @@ public class ArenaWorldTests
     }
 
     [Fact]
+    public void Townsfolk_downed_and_killed_by_the_squad_are_listed_for_economy_mods_but_bouts_are_not()
+    {
+        try
+        {
+            NoArena();
+            var (world, deeds, leaf, local) = Town();
+            var game = LwDeeds.For(world)!;
+            long before = TownImpactLog.Shared.Latest;
+            KnockOut(world, deeds, leaf, local);
+            var downed = Assert.Single(TownImpactLog.Shared.Since(before, game));
+            Assert.Equal((TownImpactLog.TownsfolkDowned, "town:i-scratch", "Scratch", "", 1, 0.0),
+                (downed.Kind, downed.Node, downed.Town, downed.Item, downed.Units, downed.Value));
+            Assert.False(string.IsNullOrEmpty(downed.Faction));
+
+            var other = W.Spawn(world, "Osk", W.Bandits, Scratch + new Vector3(130, 0, 0));
+            world.RunTicks(1);
+            typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(world.Characters.Cold(other.Slot)!.Medical, true);
+            deeds.HitResolved(world, W.Hit(world, leaf, other));
+            Assert.Contains(TownImpactLog.Shared.Since(downed.Seq, game), i => i.Kind == TownImpactLog.TownsfolkKilled && i.Node == "town:i-scratch");
+
+            var (world2, deeds2, leaf2, local2) = Town();
+            Arena([leaf2, local2]);
+            before = TownImpactLog.Shared.Latest;
+            KnockOut(world2, deeds2, leaf2, local2);
+            Assert.Empty(TownImpactLog.Shared.Since(before, LwDeeds.For(world2)));
+            Assert.Equal(before, TownImpactLog.Shared.Latest);
+        }
+        finally { NoArena(); }
+    }
+
+    [Fact]
     public void Only_one_side_in_a_bout_is_no_sport()
     {
         try

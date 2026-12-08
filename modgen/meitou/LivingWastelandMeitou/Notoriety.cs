@@ -499,6 +499,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
 #if !SQUAD_RECORD_ONLY
         if (!k.Local || k.Sport || TownHeatSite.Closed(data, k.Town!, k.PriceNode)) return;
+        // For economy mods (roadmap 2.71): one of the town's workers down or dead.
+        TownImpactLog.Shared.Add(deeds, k.Hours, blood ? TownImpactLog.TownsfolkKilled : TownImpactLog.TownsfolkDowned, k.PriceNode, k.Town!,
+            k.Owner ?? "");
         string tierBefore = HeatMap.Tier(deeds.Heat.Here(k.Town!));
         if (blood) deeds.Heat.AddBlood(k.Town!, k.Owner!, amount, k.PriceNode);
         else deeds.Heat.AddCrime(k.Town!, k.Owner!, amount, k.PriceNode);

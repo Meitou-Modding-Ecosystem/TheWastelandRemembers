@@ -108,6 +108,38 @@ public class TheftsWorldTests
     }
 
     [Fact]
+    public void Goods_taken_from_a_towns_stores_are_listed_for_economy_mods_whatever_their_value_and_the_setting()
+    {
+        var (world, thefts, leaf) = Town();
+        try
+        {
+            var game = LwDeeds.For(world)!;
+            long before = TownImpactLog.Shared.Latest;
+            LwMod.Settings.TheftHeat = true;
+            Thefts.Taken(world, new FakeTake(leaf, W.Player, CharacterId.None, "", "sword-t", 1, false));   // its own: nothing
+            Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "bread-t", 2, true));   // 40 cats, too cheap for heat
+            var body = W.Spawn(world, "Dead stranger", W.Bandits, Squin);
+            typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(world.Characters.Cold(body.Slot)!.Medical, true);
+            Thefts.Taken(world, new FakeTake(leaf, W.Bandits, body, "", "sword-t", 1, false));              // off a body: not the town's stock
+            LwMod.Settings.TheftHeat = false;
+            Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "sword-t", 3, false));
+
+            var listed = TownImpactLog.Shared.Since(before, game);
+            Assert.Equal(2, listed.Count);
+            Assert.All(listed, i => Assert.Equal((TownImpactLog.GoodsTaken, "town:i-squin", "Squin", "Dust Bandits"), (i.Kind, i.Node, i.Town, i.Faction)));
+            Assert.Equal(("bread-t", 2, 40.0, true), (listed[0].Item, listed[0].Units, listed[0].Value, listed[0].Seen));
+            Assert.Equal(("sword-t", 3, 9000.0, false), (listed[1].Item, listed[1].Units, listed[1].Value, listed[1].Seen));
+
+            var row = WastelandApi.TownImpacts(listed[0].Seq - 1);
+            Assert.Equal(2, row.Count);
+            Assert.Equal(("goods_taken", "bread-t", 2, 40.0, true), ((string)row[0]["Kind"], (string)row[0]["Item"], (int)row[0]["Units"],
+                (double)row[0]["Value"], (bool)row[0]["Seen"]));
+            Assert.Equal(listed[1].Seq, WastelandApi.TownImpactsLatest);
+        }
+        finally { LwMod.Settings.TheftHeat = true; }
+    }
+
+    [Fact]
     public void Waiting_thefts_survive_a_save()
     {
         var (world, thefts, leaf) = Town();
@@ -273,6 +305,28 @@ public class TheftsWorldTests
 
             var stranger = W.Spawn(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));   // not wanted here: theft, as before
             Thefts.Taken(world, new FakeTake(leaf, Reavers, stranger, "", "sword-t", 1, Caught: false));
+            Assert.Single(thefts.Waiting);
+        }
+        finally { LwMod.Settings.TheftHeat = true; }
+    }
+
+    // Meitou nightly 20261208 (c32e9faa6): a carried character counts as down, awake or not, so taking from one is no theft. TWR read only
+    // dead or knocked-out owners as bodies, so stripping an awake captive the squad carried near a town was a theft to be missed.
+    [Fact]
+    public void Taking_from_a_captive_the_squad_carries_is_picking_over_a_body_not_theft()
+    {
+        var (world, thefts, leaf) = Town();
+        try
+        {
+            LwMod.Settings.TheftHeat = true;
+            var captive = W.Spawn(world, "Reaver", Reavers, Squin + new Vector3(150, 0, 0));    // awake
+            world.Characters.Cold(captive.Slot)!.CarriedBy = leaf;
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, captive, "", "sword-t", 1, Caught: false));
+            Assert.Empty(thefts.Waiting);
+            Assert.Equal(TheftRules.ScavengeHeat(3000, 0), Heat(world), 3);
+
+            world.Characters.Cold(captive.Slot)!.CarriedBy = CharacterId.None;                   // set down and awake: theft, as before
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, captive, "", "sword-t", 1, Caught: false));
             Assert.Single(thefts.Waiting);
         }
         finally { LwMod.Settings.TheftHeat = true; }
