@@ -126,7 +126,9 @@ public static class Notices
             int[] was = got ?? (levels[key] = new int[(int)StatsEnumerated.End + 1]);
             foreach (var (stat, name) in SkillNames)
             {
-                int now = (int)MathF.Floor(stats[stat]);
+                // the trained level: the indexer adds other mods' modifiers (KenZzz's Tired / Well rested scale every skill), and a
+                // modifier coming off would read as a level gained in every skill at once
+                int now = (int)MathF.Floor(stats.Stored(stat));
                 int i = (int)stat;
                 if (first || now <= was[i] || now > 100) { if (first || now < was[i]) was[i] = now; continue; }
                 // a skill still climbing (several levels in one fight) shows once, at the level it reached, after holding 5 seconds

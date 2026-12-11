@@ -577,21 +577,22 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (open) root.Children.Add(Window(screen, s));
         if (!open || !SearchesHere) UiInput.Typing = false;
         if (RecordHotkey.TakeNotice() is { } notice) Notices.Controls(notice);
-        AddNotices(root, screen, s);
+        AddNotices(root, ctx, s);
         return root;
     }
 
     /// <summary>The floating notices (Notices.cs): newest on top, each fading out over its last second.</summary>
-    void AddNotices(UiNode root, UiRect screen, float s)
+    void AddNotices(UiNode root, UiFrameContext ctx, float s)
     {
         var list = Notices.Current();
         if (list.Count == 0) return;
+        var screen = ctx.Viewport;
         float lineH = 26 * s, gap = 4 * s;
         string place = Notices.Place;
         float y = place == "Top centre" ? screen.Height * 0.09f : screen.Height * 0.22f;
         foreach (var (n, age) in list)
         {
-            float wNotice = Math.Min(screen.Width * 0.5f, (n.Text.Length * 9.5f + 28) * s);
+            float wNotice = NoticeWidth(ctx, n.Text, screen.Width, s);
             float x = place == "Left side" ? 12 * s : place == "Right side" ? screen.Width - wNotice - 12 * s : (screen.Width - wNotice) / 2;
             double left = Notices.ShowSeconds - age;
             int alpha = left >= Notices.FadeSeconds ? 4 : Math.Max(0, (int)(left / Notices.FadeSeconds * 4));
@@ -600,6 +601,29 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             y += lineH + gap;
         }
     }
+
+    /// <summary>A notice plate's width: its text as the engine draws it (at the notice's text scale) with 14 px a side, at most half the
+    /// screen. A Meitou without the text measure (before 0.23), or one that draws no text, gets the old estimate from the length.</summary>
+    internal static float NoticeWidth(UiFrameContext ctx, string text, float screenWidth, float s)
+    {
+        float measured = MeasuredWidth(ctx, text, NoticeTextScale(s));
+        float textWidth = measured > 0 ? measured : text.Length * 9.5f * s;
+        return Math.Min(screenWidth * 0.5f, textWidth + 28 * s);
+    }
+
+    /// <summary>The notices' text scale (NoticeStyle's).</summary>
+    static float NoticeTextScale(float s) => 0.9f * s;
+
+    static float MeasuredWidth(UiFrameContext ctx, string text, float scale)
+    {
+        try { return Measure(ctx, text, scale); }
+        catch (MissingMethodException) { return 0; }
+        catch (ArgumentException) { return 0; }
+    }
+
+    /// <summary>Kept out of line so an older Meitou without UiFrameContext.Measure fails here, where MeasuredWidth catches it.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static float Measure(UiFrameContext ctx, string text, float scale) => ctx.Measure(text, scale: scale).X;
 
     static readonly System.Numerics.Vector4 SkillInk = new(0.96f, 0.83f, 0.46f, 1f), UpInk = new(0.48f, 0.86f, 0.45f, 1f), DownInk = new(0.92f, 0.42f, 0.36f, 1f);
 
@@ -612,7 +636,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         var ink = role switch { "Up" => UpInk, "Down" => DownInk, _ => SkillInk };
         var style = role == "bg"
             ? new UiStyle { Background = WindowBg with { W = 0.82f * a } }
-            : new UiStyle { Text = ink with { W = a }, TextScale = 0.9f * s, TextAlign = "Center VCenter" };
+            : new UiStyle { Text = ink with { W = a }, TextScale = NoticeTextScale(s), TextAlign = "Center VCenter" };
         made = reg!.RegisterStyle(key, style);
         styles[key] = made;
         return made;
