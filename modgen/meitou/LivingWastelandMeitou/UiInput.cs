@@ -3,7 +3,8 @@
 // * The mouse, for the Settings tab's hover descriptions: a Harmony prefix on the UI painter's Draw (Meitou.Game...UiPainter.Draw(controls,
 //   width, height, mouse, ...)), the call that already decides which button is under the mouse, keeps the last real position (the loading
 //   screen passes -1, -1). Read only; the argument is found by its type, so a reordered signature still works.
-// * Typing, for the Settings tab's search box: while the box is active, a Harmony prefix on PlayerInterface.UiKey takes letters, digits,
+// * Keys for the open window: PgUp, PgDn, Home, End and Esc (StatsUi.TakesKey); the game skips them meanwhile.
+// * Typing, for the window's search boxes: while the box is active, a Harmony prefix on PlayerInterface.UiKey takes letters, digits,
 //   space and backspace for the query before anything else sees them (so "i" does not open the inventory); Enter or Esc ends typing, Esc
 //   going no further. The game's text-focus flag (UiEditing) reads true meanwhile, so photo mode (P), chords and camera keys stay still.
 // Anything not found switches that part off with one log line: no hover boxes (clicking a setting's name still shows its description), or
@@ -94,8 +95,16 @@ public static class UiInput
     /// <summary>False (the key is ours, the game skips it) while the search box takes typing.</summary>
     static bool KeyPrefix(object key, bool ctrl, ref bool __result)
     {
-        if (!Typing || ctrl || !StatsUi.open) return true;
+        if (ctrl || !StatsUi.open) return true;
         string k = key?.ToString() ?? "";
+        if (!Typing)
+        {
+            // the open window pages with PgUp, PgDn, Home and End, and Esc steps back (an Atlas entry to the list, then closes it)
+            if (!StatsUi.TakesKey(k)) return true;
+            StatsUi.Key(k);
+            __result = true;
+            return false;
+        }
         lock (gate)
         {
             if (k.Length == 1 && k[0] is >= 'A' and <= 'Z') query = (query + char.ToLowerInvariant(k[0]))[..Math.Min(query.Length + 1, 40)];

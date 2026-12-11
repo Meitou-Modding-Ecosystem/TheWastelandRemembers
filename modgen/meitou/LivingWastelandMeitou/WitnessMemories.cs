@@ -58,7 +58,7 @@ internal sealed class WitnessMemories
     internal static bool Local(PopulationData data, int town, CharacterCold npc) =>
         town >= 0 && town < data.Sites.Count && town < data.SiteFactions.Count && npc.Faction >= 0 &&
         data.SiteFactions[town] == npc.Faction && npc.Faction < data.Factions.Count &&
-        !NewsAskRules.NoConversationNews(data.Factions[npc.Faction].Name, data.Factions[npc.Faction].Id);
+        WorldKinds.CanShareNews(data.Factions[npc.Faction].Name, data.Factions[npc.Faction].Id);
 
     internal void Look(World world, PopulationData data)
     {

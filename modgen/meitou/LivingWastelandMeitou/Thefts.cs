@@ -51,8 +51,9 @@ public static class Thefts
             if (town is null) return;                                     // out in the wilds: no town to miss it
             int townFaction = siteIndex >= 0 && siteIndex < data.SiteFactions.Count ? data.SiteFactions[siteIndex] : -1;
             bool body = FromBody(world, from);
-            // For economy mods (roadmap 2.71): a town's stock gone, whatever it was worth and whether the theft setting is on.
-            if (!body)
+            // For economy mods (roadmap 2.71): a town's stock gone, whatever it was worth and whether the theft setting is on. Containers
+            // only: a character's gear is not the town's stock.
+            if (from.IsNone)
                 TownImpactLog.Shared.Add(deeds, world.GameHours, TownImpactLog.GoodsTaken, node, town, deeds.FactionName(owner), record, units,
                     value, caught);
             if (!LwMod.Settings.TheftHeat || value < TheftRules.MinValue) return;
@@ -86,12 +87,12 @@ public static class Thefts
         catch (Exception e) { LwMod.Log($"thefts: skipped a take ({e.GetBaseException().Message})"); }
     }
 
-    /// <summary>Whether the goods came off a body: a character (or animal) dead, down, or being carried (awake or not; Meitou counts a
-    /// carried owner as down, nightly 20261208). False for a container, a machine, or nobody found.</summary>
-    static bool FromBody(World world, CharacterId from) =>
-        !from.IsNone && world.Characters.TryResolveNext(from, out int slot) &&
-        (!world.Characters.Next[slot].Alive || world.Characters.Cold(slot) is { Medical: { Dead: true } or { Incapacitated: true } }
-            || world.Characters.Cold(slot) is { CarriedBy.IsNone: false });
+    /// <summary>Whether the goods came off a body: any character (or animal) at all. Another faction's inventory opens only while its owner is
+    /// dead, down, held or carried (Meitou counts a carried owner as down, nightly 20261208), and a looting window stays open when the
+    /// owner comes round: Discord 2026-12-08, a Sand Ninja the town's guards knocked out woke while Takao stripped him, and the rest of
+    /// his gear went down as theft from Sho-Battai's stores, taking the town from noticed to wanted. False for a container, a machine, or
+    /// nobody found.</summary>
+    static bool FromBody(World world, CharacterId from) => !from.IsNone && world.Characters.TryResolveNext(from, out _);
 
     static readonly System.Reflection.MethodInfo? stateOf = typeof(World).Assembly.GetType("Meitou.Simulation.Combat.CombatSystem")
         ?.GetMethod("StateOf", [typeof(CharacterId)]);

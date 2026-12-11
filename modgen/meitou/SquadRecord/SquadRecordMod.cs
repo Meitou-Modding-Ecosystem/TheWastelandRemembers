@@ -18,6 +18,10 @@ public sealed class SquadRecordSettings
         Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left"])]
     public string RecordButton { get => StatsUi.Position; set => StatsUi.Position = value; }
 
+    [Setting("Window look", Hint = "Vanilla: the window in the game's own rusted plates, buttons and paper boxes. Plain: flat colours (try it if a UI mod's skins make the window hard to read).",
+        Options = ["Vanilla", "Plain"])]
+    public string RecordLook { get => StatsUi.Look; set => StatsUi.Look = value; }
+
     [Setting("Record hotkey", Hint = "The key that opens and closes the Squad record window. None of these is bound by Kenshi; Off for no key.",
         Options = ["U", "N", "O", "Off"])]
     public string RecordHotkey { get => LivingWasteland.MeitouMod.RecordHotkey.Key; set => LivingWasteland.MeitouMod.RecordHotkey.Key = value; }
@@ -62,7 +66,7 @@ public sealed class SquadRecordMod : IMod
         c.AddSystem("squad-record", ctx => new LwDeedsSystem(rules, ctx.Data), SystemAnchor.End);
         AidUseWatch.Register(c);
         c.AddUi(new StatsUi("squadrecord"));
-        NativeHudButton.Register(c, "rec", "REC", "Squad record", () => StatsUi.open,
+        NativeHudButton.Register(c, "rec", "REC", "Squad record", StatsUi.NativeButtonActive,
             () => { if (!RecordHost.Off) StatsUi.open = !StatsUi.open; }, c.Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony("squadrecord.recordhotkey"), c.Log, Settings.NativeRecordHotkey);
         c.AddDebugCommand(UiLanguage.Text("Squad record"), _ =>

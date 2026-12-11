@@ -8,6 +8,7 @@
 using System.Numerics;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Locks;
 using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
@@ -59,7 +60,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
 
     bool AcceptReport(TownSite site, string place, string kind, string faction, string text, int weight, string source)
     {
-        if (!LwMod.Settings.OtherModsNews || seen is not { } world || source.Trim() is NewsBoard.TownSource or PrisonerSource or NewsBoard.LeaderSource) return false;
+        if (!LwMod.Settings.OtherModsNews || seen is not { } world || source.Trim() is NewsBoard.TownSource or PrisonerSource or OutlawCustodySource or NewsBoard.LeaderSource) return false;
         var item = board.Accept(kind, place, faction, text, source, weight, world.GameHours, site.Position.X, site.Position.Z, out var why, NodeOf(site));
         if (item is null)
         {
@@ -73,6 +74,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
 
     const string OutpostSource = "TWR outpost history";
     const string PrisonerSource = "TWR prisoner cases";
+    const string OutlawCustodySource = "TWR outlaw custody";
 
     static bool Enabled(NewsItem item) => item.Source switch
     {
@@ -80,6 +82,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         OutpostSource => LwMod.Settings.RememberOutposts,
         PrisonerSource => LwMod.Settings.PrisonerCases,
         NewsBoard.LeaderSource => LwMod.Settings.FallenLeaderStories,
+        OutlawCustodySource => true,
         _ => LwMod.Settings.OtherModsNews,
     };
 
@@ -123,6 +126,18 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var report = board.Accept($"custody:{episode}:{outcome}", own?.Name ?? site.Town.Name, "", text, PrisonerSource, weight,
             world.GameHours, at.X, at.Z, out _, node);
         if (report is not null) Refresh(world);
+    }
+
+    internal void ReportOutlawCustody(World world, string record, Vector3 at, OutlawHold hold, string text)
+    {
+        int index = data?.TownAt(at) ?? -1;
+        var site = data is not null && index >= 0 && index < data.Sites.Count && TownHeatSite.Inhabited(data.Sites[index])
+            ? data.Sites[index] : null;
+        string place = site?.Town.Name ?? "the roads";
+        string where = site is null ? "on the road" : $"near {place}";
+        // The held-state observer can report this before the news system's next pass refreshes its dialogue slots.
+        board.Accept($"outlaw-custody:{record}:{hold}", place, "", $"{text} {where}", OutlawCustodySource, 65,
+            world.GameHours, at.X, at.Z, out _, site is null ? "" : NodeOf(site));
     }
 
     internal void ReportLeader(World world, TownSite site, string record, bool captured, string faction, string text)
@@ -203,7 +218,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             NightlyHooks.MapHeat = null;
             Refresh(world);
             var silent = data?.Factions.Select((faction, id) => (faction.Name, faction.Id, id))
-                .Where(item => NewsAskRules.NoConversationNews(item.Name, item.Id)).Select(item => item.id).ToHashSet();
+                .Where(item => !WorldKinds.CanShareNews(item.Name, item.Id)).Select(item => item.id).ToHashSet();
             asks = new NightlyHooks.AskSession(data?.Sites.Select(s => (s.Position.X, s.Position.Z)).ToArray() ?? [], silent);
             bathhouse.Reset(world, asks);
             NightlyHooks.CurrentAsks = asks;
@@ -237,7 +252,8 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         }
         catch (Exception e) { LwMod.Log($"news: skipped asks and map marks after an error: {e.GetBaseException().Message}"); }
         if (!LwMod.Settings.OtherModsNews && !LwMod.Settings.RememberOutposts &&
-            !LwMod.Settings.TownHandovers && !LwMod.Settings.PrisonerCases && !LwMod.Settings.FallenLeaderStories) return;
+            !LwMod.Settings.TownHandovers && !LwMod.Settings.PrisonerCases && !LwMod.Settings.FallenLeaderStories &&
+            !board.Items.Any(item => item.Source == OutlawCustodySource)) return;
         try
         {
             while (TestReports.TryDequeue(out var t)) Report(t.Kind, t.Place, "", "", 70, "F10 test");
@@ -293,8 +309,10 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         n.Heard = true;
         n.HeardHours = world.GameHours;
         board.RememberHandover(n);
-        // another mod may have noted the same words already (Proving Grounds notes the squad's own arena wins and reports them as news too)
-        if (n.Source != NewsBoard.LeaderSource && LwDeeds.For(world)?.Record is { } record &&
+        // another mod may have noted the same words already (Proving Grounds notes the squad's own arena wins and reports them as news too).
+        // The squad's own custody cases write History in their own words ("The squad took X alive."), so the rumour of the same capture
+        // stays out of it (play test cr, 2026-12-09: History said the capture twice)
+        if (n.Source is not (NewsBoard.LeaderSource or PrisonerSource) && LwDeeds.For(world)?.Record is { } record &&
             (n.Source == NewsBoard.TownSource || !record.History.Any(h => h.Text == n.Text && world.GameHours - h.Hours < 24)))
         {
             record.Note(n.Text, n.HeardHours, n.Place);
@@ -317,7 +335,10 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var table = world.Characters;
         if (!table.TryResolveNext(who, out int slot) || !table.Next[slot].Alive ||
             table.Cold(slot) is not { IsPlayer: false, Animal: null } cold ||
-            cold.Medical is { Dead: true } or { Incapacitated: true } || BathhouseGuests.Contains(world, cold.SquadId) ||
+            !WorldKinds.CanSpeak(hasBody: true, unconscious: cold.Medical?.Incapacitated == true, dead: cold.Medical?.Dead == true,
+                playingDead: cold.Medical?.PlayingDead == true, carried: !cold.CarriedBy.IsNone,
+                inBed: cold.InSomething == HeldState.Bed || Sleep.Is(world, who)) ||
+            BathhouseGuests.Contains(world, cold.SquadId) ||
             asks?.SilentFactions?.Contains(cold.Faction) == true)
             return null;
         return (slot, cold);
@@ -412,7 +433,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             return null;
 
         string faction = deeds.FactionName(speaker.Faction);
-        if (NewsAskRules.NoConversationNews(faction)) return null;
+        if (!WorldKinds.CanShareNews(faction)) return null;
         foreach (var memory in deeds.Kindness.People)
         {
             if (memory.Faction != faction || memory.Name == speaker.Name ||
@@ -482,13 +503,15 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     {
         if (slot >= talked.Count || !Enabled(talked[slot]) || !world.Characters.TryResolveNext(speaker, out int s)) return 0;
         var n = talked[slot];
-        if (n.Source == NewsBoard.LeaderSource && SpeakerFaction() is { Length: > 0 } speakerFaction &&
-            NewsAskRules.NoConversationNews(speakerFaction)) return 0;
+        if (data is not null && world.Characters.Cold(s) is { Faction: >= 0 } cold && cold.Faction < data.Factions.Count)
+        {
+            var faction = data.Factions[cold.Faction];
+            if (n.Source is NewsBoard.LeaderSource or OutlawCustodySource && !WorldKinds.CanShareNews(faction.Name, faction.Id)) return 0;
+            if (n.Source != OutlawCustodySource && faction.Id == "1084-gamedata.base") return 0;
+        }
         var at = world.Characters.Next[s].Position;
         return CampRules.InReach(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(n.X, n.Z)), Math.Max(1, LwMod.Settings.NewsReach)) ? 1 : 0;
 
-        string? SpeakerFaction() => data is not null && world.Characters.Cold(s) is { Faction: >= 0 } cold &&
-            cold.Faction < data.Factions.Count ? data.Factions[cold.Faction].Name : null;
     }
 
     /// <summary>The Atlas's News section: what the squad has heard, newest first (id, row, page).</summary>
@@ -497,7 +520,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         {
             n.Text,
             "",
-            $"Heard on day {(int)(n.HeardHours / 24)}, near {n.Place}.",
+            $"Heard on day {GameDay.FromHours(n.HeardHours)}, near {n.Place}.",
         }));
 
     internal IEnumerable<(string Node, string Name, IEnumerable<string> History)> TownHistory() =>
@@ -506,7 +529,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             {
                 var entries = group.OrderByDescending(n => n.Hours).ThenByDescending(n => n.Id).ToList();
                 return (group.Key, SiteOf(group.Key)?.Town.Name ?? entries[0].Place,
-                    entries.Select(n => $"Day {(int)(n.Hours / 24)}: {n.Text}"));
+                    entries.Select(n => $"Day {GameDay.FromHours(n.Hours)}: {n.Text}"));
             })
             : [];
 
@@ -516,7 +539,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         !LwMod.Settings.OtherModsNews ? "news from other mods is off (the Squad record window's Settings tab)"
         : board.Items.Count == 0 ? "no news from other mods yet"
         : string.Join("; ", board.Items.OrderByDescending(n => n.Hours).Take(6)
-            .Select(n => $"{n.Text} ({n.Source}, day {(int)(n.Hours / 24) + 1}{(n.Heard ? ", heard" : "")}{(talked.Contains(n) ? ", talked about" : "")})"));
+            .Select(n => $"{n.Text} ({n.Source}, day {GameDay.FromHours(n.Hours)}{(n.Heard ? ", heard" : "")}{(talked.Contains(n) ? ", talked about" : "")})"));
 
     public void Write(Stream stream)
     {

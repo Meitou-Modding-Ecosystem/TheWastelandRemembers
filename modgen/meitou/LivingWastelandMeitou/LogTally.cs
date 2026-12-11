@@ -36,14 +36,14 @@ public static class LogTally
 
     internal static void BeginWorld(double gameHours)
     {
-        day = (int)(gameHours / 24);
+        day = GameDay.FromHours(gameHours);
         counts.Clear();
     }
 
     /// <summary>The day's line when a new game day has begun (null otherwise); counting starts again for the new day.</summary>
     public static string? Day(double gameHours)
     {
-        int now = (int)(gameHours / 24);
+        int now = GameDay.FromHours(gameHours);
         if (day < 0 || now < day) { BeginWorld(gameHours); return null; }
         if (now == day) return null;
         string line = $"summary of day {day}: " + (counts.Count == 0 ? "nothing logged"

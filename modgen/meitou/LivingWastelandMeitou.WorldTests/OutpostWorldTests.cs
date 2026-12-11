@@ -120,6 +120,8 @@ public sealed class OutpostWorldTests : IDisposable
         string otherPage = "o:" + outposts.AtlasRows().Single(row => row.Name == "Other Gate").Key;
         const string milestone = "Hosted its first paying guest.";
         Assert.DoesNotContain(milestone, RecordHost.AtlasPages[page]);
+        // play test cr: the page opens like a place page, a heading and one accent line, not the bare name
+        Assert.StartsWith($"-- {Camp} --\n!!Yours now, and on the record.\n", RecordHost.AtlasPages[page]);   // a town standing before the survey
 
         // The receipt already written by guest beds in earlier saves.
         LwDeeds.For(world)!.Record.NewEvent(FormattableString.Invariant($"@first guest bed {town.Number}"));
@@ -757,8 +759,11 @@ public sealed class OutpostWorldTests : IDisposable
         var outposts = new OutpostMemories(Data(), null, ModId);
         outposts.Read(stream);
         var page = Assert.Single(outposts.AtlasRows()).Page;
-        Assert.Contains("Founded on day 3.", page);
-        Assert.Contains("First defence, day 4.", page);
+        var record = new SquadRecord([]);
+        record.Note("The squad founded Rivergate.", 50d, Camp);
+        Assert.StartsWith("Day 2,", Assert.Single(record.HistoryLines()));
+        Assert.Contains("Founded on day 2.", page);
+        Assert.Contains("First defence, day 3.", page);
         Assert.DoesNotContain(page, line => line.StartsWith("First trader", StringComparison.Ordinal));
     }
 

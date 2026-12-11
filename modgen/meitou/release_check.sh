@@ -4,6 +4,7 @@
 #
 #   modgen/meitou/release_check.sh                 # the newest full release
 #   modgen/meitou/release_check.sh v0.17.5         # a given tag (nightlies too: v0.17.5-nightly.20261112)
+#   modgen/meitou/release_check.sh --probe-game-version v0.28.0-nightly.YYYYMMDD # test a blocked engine without changing either manifest
 #   CACHE=/some/dir modgen/meitou/release_check.sh # where release DLLs are kept (default: a temp folder)
 #
 # Exit 0 and "PASS" when everything held. The shipped DLLs are not changed (builds go to a scratch output folder).
@@ -14,6 +15,12 @@ CACHE="${CACHE:-${TMPDIR:-/tmp}/meitou-releases}"
 REPO=https://github.com/VlcekM/MeitouClient
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 
+probe=0
+if [ "${1:-}" = --probe-game-version ]; then
+  [ "$#" -eq 2 ] || { echo "Usage: $0 --probe-game-version <published Meitou tag>"; exit 2; }
+  probe=1
+  shift
+fi
 TAG="${1:-}"
 if [ -z "$TAG" ]; then
   TAG=$(git ls-remote --tags "$REPO" | grep -oE 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's|refs/tags/||' | sort -V | tail -1)
@@ -40,6 +47,7 @@ TFM=net10.0
 if strings "$DIR/MeitouClient.dll" | grep -q "NETCoreApp,Version=v11"; then TFM=net11.0; fi
 echo "   its runtime: $TFM"
 # the manifests' gameVersion range must let this release load (Meitou refuses a mod outside it, whatever its code)
+blocked=0
 for m in LivingWastelandMeitou SquadRecord; do
   range=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('gameVersion',''))" "$HERE/$m/meitou.json")
   if ! python3 - "$range" "${VER%%-*}" <<'PY'
@@ -51,8 +59,16 @@ for op, v in re.findall(r'(>=|<=|<|>|=)\s*([0-9.]+)', rng):
     ok &= {'>=': ver >= v, '<=': ver <= v, '<': ver < v, '>': ver > v, '=': ver == v}[op]
 sys.exit(0 if ok else 1)
 PY
-  then echo "FAIL: $m's meitou.json gameVersion \"$range\" does not allow $VER"; exit 1; fi
-  echo "   $m manifest: \"$range\" allows $VER"
+  then
+    if [ "$probe" -eq 0 ]; then
+      echo "FAIL: $m's meitou.json gameVersion \"$range\" does not allow $VER"
+      exit 1
+    fi
+    blocked=1
+    echo "   PROBE: $m's manifest still blocks $VER (\"$range\")"
+  else
+    echo "   $m manifest: \"$range\" allows $VER"
+  fi
 done
 
 fail=0
@@ -154,5 +170,11 @@ else
 fi
 
 rm -rf "$OUT"
-if [ $fail -eq 0 ]; then echo "PASS: $TAG is safe for our mods (as far as building and loading tell; not a play test)"; else echo "FAIL: see above"; fi
+if [ "$fail" -ne 0 ]; then
+  echo "FAIL: see above"
+elif [ "$blocked" -eq 1 ]; then
+  echo "PROBE PASS: $TAG passed build, reference and world checks. The published manifests still block it."
+else
+  echo "PASS: $TAG is safe for our mods (as far as building and loading tell; not a play test)"
+fi
 exit $fail

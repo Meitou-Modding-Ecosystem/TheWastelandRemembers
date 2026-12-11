@@ -2,7 +2,10 @@ using LivingWasteland.MeitouMod;
 using HarmonyLib;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
+using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
+using Meitou.Simulation.Ai;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Crime;
 using Meitou.Simulation.Dialogue;
@@ -39,6 +42,75 @@ public sealed class BountySettlementWorldTests
             JobsPage.Details = previousDetails;
             LwMod.Log = previousLog;
         }
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    public void Paid_named_captures_credit_the_knockout_or_the_member_who_handed_them_in(
+        bool alive, bool reload, bool squadKnockout)
+    {
+        const string boss = "capture-boss";
+        var rules = new[]
+        {
+            new TitleRule("bugcatcher", "Bug-Catcher", "member", "named_capture", null, ["Bugmaster"], 1),
+            new TitleRule("bountytakers", "the Bounty Takers", "squad", "named_bounty", null, null, 2),
+        };
+        var data = W.Data([W.Rec(boss, FcsRecordType.Character, "Bugmaster")]);
+        var tracker = new LwDeedsSystem(rules, data);
+        using var world = W.World(tracker);
+        var claimant = W.Spawn(world, "Ruka", W.Player, default);
+        var hired = new Blackboard([]);
+        var mercenaries = new Squad { Id = world.Squads.NextId(), TemplateId = "bodyguards", Faction = W.Bandits, Ai = hired };
+        world.Squads.Add(mercenaries);
+        hired.StartContract(new AiPackage { Id = "escort", Name = "Escort", Signal = 12, Roles = [[], [], [], [], []] },
+            world.GameHours, 24, target: claimant);
+        var striker = squadKnockout ? W.Spawn(world, "Leaf", W.Player, default)
+            : W.Spawn(world, "Hired blade", W.Bandits, default, squad: mercenaries.Id);
+        var prisoner = W.Spawn(world, "Renamed captive", W.Bandits, default);
+        world.Uniques.Bind(boss, prisoner);
+        world.RunTicks(31);
+        if (!squadKnockout) Assert.True(LwDeedsSystem.IsHired(world, world.Characters.Cold(striker.Slot)!));
+        var body = world.Characters.Cold(prisoner.Slot)!;
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(body.Medical, !alive);
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(body.Medical, true);
+        if (alive) tracker.HitResolved(world, W.Hit(world, striker, prisoner));
+        if (reload)
+        {
+            using var bytes = new MemoryStream();
+            tracker.Write(bytes);
+            bytes.Position = 0;
+            tracker.Read(bytes);
+        }
+
+        BountyReceipts.Paid(world, claimant, prisoner, W.Bandits, 1000);
+        var record = tracker.Deeds.Record;
+        string credited = squadKnockout ? "Leaf" : "Ruka";
+        if (!alive)
+        {
+            Assert.False(record.AnyHolds("bugcatcher"));
+            return;
+        }
+
+        Assert.True(record.HoldsTop(credited, "bugcatcher"));
+        Assert.False(record.HoldsTop(squadKnockout ? "Ruka" : "Leaf", "bugcatcher"));
+        Assert.False(record.KilledNamed("Bugmaster"));
+        using var saved = new MemoryStream();
+        using var writer = new BinaryWriter(saved);
+        record.Write(writer);
+        saved.Position = 0;
+        var loaded = new SquadRecord(rules);
+        using var reader = new BinaryReader(saved);
+        Assert.True(loaded.Read(reader));
+        BountyReceipts.Paid(world, claimant, prisoner, W.Bandits, 1000);
+        Assert.Single(record.History, row => row.Text.Contains("brought in Bugmaster alive"));
+        loaded.Kill("Ruka", "Bandits", true, "Bugmaster");
+        Assert.DoesNotContain("bountytakers", loaded.CrewTitles);
+        loaded.Kill("Ruka", "Bandits", true, "Dust King");
+        Assert.Contains("bountytakers", loaded.CrewTitles);
+        Assert.True(loaded.HoldsTop(credited, "bugcatcher"));
     }
 
     static void BothPayments(bool deskFirst)

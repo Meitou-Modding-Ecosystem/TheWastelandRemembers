@@ -26,7 +26,7 @@ public class MapMarkRulesTests
         Assert.Equal("\tOutlaw's camp, raiding", Assert.Single(marks, m => m.Kind == MarkKind.Outlaw).Tooltip);
         var news = Assert.Single(marks, m => m.Kind == MarkKind.News);                              // last week's news only
         Assert.Equal("", news.Label);                                                                // the place has a label of its own
-        Assert.Equal("\tNews from Okran's Shield, day 2\n\tOkran's Shield has fallen.", news.Tooltip);   // rows with no label
+        Assert.Equal("\tNews from Okran's Shield, day 1\n\tOkran's Shield has fallen.", news.Tooltip);   // rows with no label
         Assert.Equal("\tRival, hunting your squad\n\tLost an arm to your squad", marks.First(m => m.Label == "Hollin One-Arm").Tooltip);
     }
 
@@ -119,5 +119,15 @@ public class NewsAskRepeatTests
         var ours = new List<(string, float, float, int, double)> { ("Knife defeated Ressa Vane at Scratch.", 0, 0, 65, 10) };
         Assert.Equal(-1, NewsAskRules.Answer(ours, 0, 0, 50000, 1, squad, [20], now: 20 + NewsAskRules.TellAgainAfter).Index);   // ours waits a day
         Assert.Equal("Haven't heard a thing.", NewsAskRules.Answer([], 0, 0, 50000, 2).Line);  // nothing at all: as before
+    }
+}
+
+public sealed class RelationSpanTests
+{
+    [Fact]
+    public void A_change_across_a_threshold_never_reads_as_no_change()
+    {
+        Assert.Equal("-29.6 to -30.2", LivingWasteland.MeitouMod.RelationRules.Span(-29.6f, -30.2f));   // was "-30 to -30" (play test cr)
+        Assert.Equal("-10 to -30", LivingWasteland.MeitouMod.RelationRules.Span(-10f, -30f));
     }
 }

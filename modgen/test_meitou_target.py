@@ -13,6 +13,23 @@ from gamedb import T
 import meitou_target
 
 
+class PrisonerHandins(unittest.TestCase):
+    def test_holy_nation_bounty_leaves_the_rebirth_sale_available(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "captives.json")
+        offer = next(dialogue for dialogue in pack["dialogues"] if dialogue["id"] == "pc_buy_hn")
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["Holy Nation Paladin"]
+        compiler.build_dialogue(offer)
+        manifest = meitou_target.convert([b], lw_marks=getattr(compiler, "lw_marks", []))
+        records = {record["sid"]: record for record in b.records}
+        root = next(record for record in b.records if record["name"] == offer["id"])
+        checks = {(records[sid]["int"]["condition name"], value) for sid, value, *_ in root["ref"]["conditions"]}
+        self.assertIn((manifest["atRebirth"], 0), checks)
+
+
 class AlmsOffers(unittest.TestCase):
     def test_each_donation_quotes_the_cost_and_one_applicable_standing_outcome(self):
         pack = content.load_pack(Path(__file__).with_name("content") / "alms.json")
@@ -248,6 +265,21 @@ class ContractOffers(unittest.TestCase):
         self.assertEqual("heir", compiler.job_details[f"Contract {contract['id']}"]["targetRecord"])
         self.assertFalse(any(key == "contractoffer" for _, key, *_ in compiler.lw_marks))
 
+    def test_contract_on_a_named_character_without_a_camp_checks_the_carried_body(self):
+        # The cannibal leaders have no roaming camp; their hand-ins took any carried bounty and closed the contract (1.35 sweep).
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["fixture package"]
+        compiler.not_trade = lambda packages: packages
+        compiler.states["Alder Quill killed by player"] = "quill-state"
+        compiler.created[("character", "Alder Quill")] = "quill"
+        compiler.make_contract({"id": "cn_alder_quill_contract", "state": "Alder Quill killed by player", "reward": 6000,
+                                "factions": ["The Holy Nation"], "offer": ["o"], "accept": ["a"], "accepted": ["d"],
+                                "decline": ["n"], "report": ["r"]})
+        self.assertEqual(2, sum(key == "contracttarget:quill" for _, key, *_ in compiler.lw_marks))
+
     def test_authored_trust_and_giver_are_independent_of_reward(self):
         b = builder.ModBuilder("fixture")
         faction = builder._rec(T["faction"], "payer", "Payer")
@@ -449,6 +481,8 @@ class TalkBusinessPriority(unittest.TestCase):
                     for cond, val, *_ in records[sid]["ref"].get("conditions", [])}
 
         self.assertIn((14, 0, 0), guards(news))
+        self.assertIn((56, 0, 0), guards(news))
+        self.assertIn((56, 0, 0), guards(handin))
         self.assertIn((46, 1, 0), guards(news))
         self.assertNotIn((46, 1, 0), guards(ambient))
         self.assertIn((14, 0, 0), guards(handin))
@@ -754,6 +788,26 @@ class CrierEventIsTheCriersAlone(unittest.TestCase):
     def test_the_kenshi_build_keeps_the_compliments(self):
         stats = self.compile({"id": "bl_uc_nice_ally", "event": "EV_I_SEE_PLAYER_NICE_BUILDING"}, target="kenshi")
         self.assertIsNone(stats.get("crier_event_kept_clear"))
+
+class HeatRemarksOnSightCostNothing(unittest.TestCase):
+    """Discord 2026-12-08 (Bric3d): United Cities guards who only saw the squad in a town where it was wanted put a 1500 bounty "for None"
+    on whoever they looked at (twice on the same man) and took 2 off the relations each time. A remark on sight reacts to the heat; it
+    never adds a bounty or a relation hit (the crimes that raised the heat already did)."""
+
+    def test_no_sight_remark_in_the_heat_pack_posts_a_bounty_or_cuts_relations(self):
+        import json
+        pack = json.loads((Path(__file__).parent / "content" / "heat.json").read_text(encoding="utf-8"))
+        bad = [(d["id"], e[0]) for d in pack["dialogues"] if d["event"].startswith("EV_I_SEE")
+               for line in d.get("lines", []) for e in line.get("effects") or [] if e[0] in ("DA_ASSIGN_BOUNTY", "DA_AFFECT_RELATIONS")]
+        self.assertEqual([], bad)
+
+    def test_witnessed_assaults_still_raise_the_price(self):
+        import json
+        pack = json.loads((Path(__file__).parent / "content" / "heat.json").read_text(encoding="utf-8"))
+        priced = [d["id"] for d in pack["dialogues"] if d["event"] == "EV_WITNESS_GENERIC_ASSAULT"
+                  and any(e[0] == "DA_ASSIGN_BOUNTY" for line in d.get("lines", []) for e in line.get("effects") or [])]
+        self.assertIn("ht_uc_bounty_hot", priced)
+
 
 class ContrabandChecksStayQuiet(unittest.TestCase):
     """Discord 2026-12-08: United Cities nobles in a squad kept getting caught with their own Bloodrum. On Meitou every DC_HAS_ILLEGAL_ITEM

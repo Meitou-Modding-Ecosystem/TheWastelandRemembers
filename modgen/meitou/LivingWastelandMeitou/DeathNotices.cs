@@ -54,11 +54,11 @@ public static class DeathNotices
                 return;
             }
             var table = world.Characters;
-            if (!table.TryResolveNext(victim, out int v) || table.Cold(v) is not { } cold
-                || OtherModsPeople.Runs(world, cold)) return;
+            if (!table.TryResolveNext(victim, out int v) || table.Cold(v) is not { } cold) return;
+            bool independent = OtherModsPeople.Runs(world, cold);
             if (cold.Animal is not null)
             {
-                if (cold.IsPlayer && LwMod.Settings.AnimalCompanions)
+                if (cold.IsPlayer && !independent && LwMod.Settings.AnimalCompanions)
                     CompanionMemorials.Died(world, deeds.Record, cold, deeds.TownAt(table.Next[v].Position).Town);
                 return;
             }
@@ -84,6 +84,11 @@ public static class DeathNotices
                 killer = by.Name;
                 faction = deeds.FactionName(killerFactionOf!.GetValue(death) is int f && f >= 0 ? f : by.Faction);
                 record = world.Uniques.RecordOf(k);
+            }
+            if (independent)
+            {
+                deeds.Tracker?.RecordSettledDeath(world, victim, cold, table.Next[v].Position, cause, killer, faction, record);
+                return;
             }
             if (cause is null && killer is null) return;
             deeds.Record.DeathNoted(deeds.Who(cold), cause, killer, faction, record);

@@ -96,7 +96,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             if (world.Tick % CovertRecovery.Cadence == 7) Continue(world, quiet);
             return;
         }
-        if (world.Tick % 150 != 127) return;
+        if (!PlayTestShortcuts.TakeRecoveryPass(world) && world.Tick % 150 != 127) return;
         if (trip is { } active)
         {
             Continue(world, active);
@@ -110,7 +110,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             if (PrisonerCases.IsLeader(camp.Character) || camp is not { Successor: { } second } ||
                 world.Uniques.StateOf(camp.Character) != UniqueState.Imprisoned || !cases.TryHeld(world, camp.Character, out var captive) ||
                 cases.RouteOf(camp.Character) != PrisonerCases.Route.Open || captive.Captive.Bounties?.Entries.Any(b => b.Claimed) == true ||
-                world.GameHours - captive.Since < HoldHours) continue;
+                !HeldLongEnough(world, captive)) continue;
 
             int faction = captive.Captive.Faction;
             if (MethodFor(FactionName(faction), camp.Name) is not { } method || !Allowed(method) ||
@@ -164,6 +164,50 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             LwMod.Log($"prisoner recovery: {second.Name} sent a party for {captive.Name} at {town.Name}");
             return;
         }
+    }
+
+    static bool HeldLongEnough(World world, PrisonerCases.Held captive) => world.GameHours - captive.Since >= HoldHours ||
+        PlayTestShortcuts.HeldForDay(world, captive.Record, captive.Episode);
+
+    internal string TestStatus(World world, string? record)
+    {
+        if (!PlayTest.On) return "Recovery diagnostics are available in play-test builds.";
+        var camp = outlaws.FirstOrDefault(o => o.Character == record);
+        if (camp?.Successor is not { } second || PrisonerCases.IsLeader(camp.Character))
+            return "Choose a named outlaw with a recovery route and a successor.";
+        var cases = PrisonerCases.For(world);
+        if (cases is null || !cases.TryHeld(world, camp.Character, out var captive))
+            return $"{camp.Name}: no open case in a squad cage. Switches: {(Enabled ? "on" : "off")}.";
+        int faction = captive.Captive.Faction;
+        var method = MethodFor(FactionName(faction), camp.Name);
+        var template = method == Approach.Covert ? camp.Infiltrators : camp.Reprisal;
+        var posts = OutpostMemories.For(world);
+        var destination = posts?.FoundedTowns(world).FirstOrDefault(p => p.Town.Number == captive.Site.Town);
+        bool home = destination?.Town is not null;
+        bool followUp = attempted.GetValueOrDefault(camp.Character) == captive.Episode;
+        bool eligibleSource = Source(world, second, faction, out var source);
+        bool far = eligibleSource && !Pursuit.Players(world).Any(p => Vector2.DistanceSquared(new(p.X, p.Z), source) < 4500 * 4500);
+        bool origin = eligibleSource && Pursuit.OriginFor(data, source.X, source.Y, faction) >= 0;
+        var checks = new (string Label, bool Met)[]
+        {
+            ("switches", Enabled && method is { } route && Allowed(route)),
+            ("free recovery slot", trip is null),
+            ("imprisoned", world.Uniques.StateOf(camp.Character) == UniqueState.Imprisoned),
+            ("open case", cases.RouteOf(camp.Character) == PrisonerCases.Route.Open),
+            ("unclaimed bounty", captive.Captive.Bounties?.Entries.Any(b => b.Claimed) != true),
+            ("24 hours held", HeldLongEnough(world, captive)),
+            ("supported faction and approach", method is not null),
+            ("hostile faction", method is { } kind && Hostile(world, faction, kind)),
+            ("faction roster", template is not null && TryFactionTemplate(template, faction, out _)),
+            ("no reprisal already out", OutlawCampsSystem.For(world)?.ReprisalParties().Any(r => r.Outlaw == camp.Name) != true),
+            ("successor can send", eligibleSource),
+            ("cage at founded outpost", home),
+            ("new attempt or a follow-up lead", !followUp || home && leads.CanFollow(world, captive, destination!.Value.Key)),
+            ("source outside sight", far),
+            ("valid origin", origin),
+        };
+        return $"{camp.Name}: " + string.Join(", ", checks.Select(c => $"{c.Label} [{(c.Met ? "ready" : "waiting")}]")) +
+            ". Party claims and the engine’s route are checked at dispatch.";
     }
 
     internal static Approach? MethodFor(string? faction, string outlaw) => (faction, outlaw) switch

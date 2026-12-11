@@ -4,7 +4,8 @@ Source for The Wasteland Remembers, a Meitou-only mod for Kenshi: a world that n
 really happened, outlaws react, rivals come back for the squad, towns hire bounty hunters, and the squad keeps its own record.
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189
-- Needs MeitouClient 0.17.3 or later (below 0.26.0).
+- Workshop build **20261211cu** supports MeitouClient 0.17.3 through 0.27.x. Meitou 0.27.0 is the recommended stable version.
+- [Build changes](modgen/CHANGELOG.md#build-20261211cu-steam-release).
 - What's planned: `modgen/ROADMAP.md`.
 - For other mod makers: `modgen/interop/README.md` (what the mod does, the API, engine notes) and `modgen/interop/MODDER_API.md`.
 

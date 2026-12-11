@@ -22,7 +22,7 @@ public static class CampRules
             : -1;
 
     /// <summary>
-    /// Whether another mod may strike an outlaw now: "yes", or why not: "dead", "jailed", "players" (never); "not-known" (the squad hasn't
+    /// Whether another mod may strike an outlaw now: "yes", or why not: "dead", "jailed", "enslaved", "players" (never); "not-known" (the squad hasn't
     /// heard of them), "too-soon" (they rose under 7 days ago), "cooldown" (struck by another mod under 30 days ago), "wounded" (already
     /// licking their wounds), "story" (their men are out after the squad). Checked in that order.
     /// </summary>
@@ -32,6 +32,7 @@ public static class CampRules
         {
             case "dead": return "dead";
             case "jailed": return "jailed";
+            case "enslaved": return "enslaved";
             case "joined": return "players";
             case not ("alive" or "succeeded"): return "dead";
         }
@@ -278,14 +279,17 @@ public sealed record StruckMark(double Hours, bool Bloodied);
 /// <summary>One managed camp: where it was last put, for which stretch and activity.</summary>
 public sealed record CampEntry(float X, float Z, long Period, int Doing);
 
-/// <summary>The camps of one world, by outlaw index. Saved and hashed; platoon ids are not kept (they change on every load).</summary>
+internal enum OutlawHold : byte { Free, Enslaved, Jailed }
+
+/// <summary>The camps of one world and the named outlaws in custody. Saved and hashed without transient platoon ids.</summary>
 public sealed class CampBook
 {
-    const int Format = 3, TaggedReprisals = 0x4C525054;   // "LRPT", optional trailer after the format-3 book
+    const int Format = 3, TaggedReprisals = 0x4C525054, TaggedCustody = 0x4C434844;   // "LRPT", optional trailer after the format-3 book
     readonly SortedDictionary<int, CampEntry> camps = [];
     readonly SortedDictionary<int, StruckMark> struck = [];
 
     public IReadOnlyDictionary<int, StruckMark> Struck => struck;
+    internal SortedDictionary<string, OutlawHold> Custody { get; } = new(StringComparer.Ordinal);
 
     readonly List<Reprisal> reprisals = [];
     readonly SortedDictionary<int, double> answered = [];       // outlaw -> the beating (its hour) already answered with a party
@@ -346,6 +350,12 @@ public sealed class CampBook
             w.Write(TaggedReprisals);
             foreach (var r in reprisals) w.Write(r.Tagged);
         }
+        if (Custody.Count > 0)
+        {
+            w.Write(TaggedCustody);
+            w.Write(Custody.Count);
+            foreach (var (record, hold) in Custody) { w.Write(record); w.Write((byte)hold); }
+        }
     }
 
     public void Read(BinaryReader r)
@@ -354,6 +364,7 @@ public sealed class CampBook
         struck.Clear();
         reprisals.Clear();
         answered.Clear();
+        Custody.Clear();
         if (r.BaseStream.Position >= r.BaseStream.Length) return;    // a save from before camps existed
         int format = r.ReadInt32();
         if (format is < 1 or > Format) return;
@@ -368,8 +379,23 @@ public sealed class CampBook
         if (format < 3) return;
         for (int count = r.ReadInt32(), i = 0; i < count; i++) reprisals.Add(new Reprisal(r.ReadInt32(), r.ReadDouble(), r.ReadSingle(), r.ReadSingle()));
         for (int count = r.ReadInt32(), i = 0; i < count; i++) { int k = r.ReadInt32(); answered[k] = r.ReadDouble(); }
-        if (r.BaseStream.Length - r.BaseStream.Position < sizeof(int) + reprisals.Count || r.ReadInt32() != TaggedReprisals) return;
-        for (int i = 0; i < reprisals.Count; i++)
-            if (r.ReadBoolean()) reprisals[i] = reprisals[i] with { Tagged = true };
+        if (r.BaseStream.Length - r.BaseStream.Position < sizeof(int)) return;
+        int tag = r.ReadInt32();
+        if (tag == TaggedReprisals)
+        {
+            if (r.BaseStream.Length - r.BaseStream.Position < reprisals.Count) return;
+            for (int i = 0; i < reprisals.Count; i++)
+                if (r.ReadBoolean()) reprisals[i] = reprisals[i] with { Tagged = true };
+            if (r.BaseStream.Length - r.BaseStream.Position < sizeof(int)) return;
+            tag = r.ReadInt32();
+        }
+        if (tag != TaggedCustody || r.BaseStream.Length - r.BaseStream.Position < sizeof(int)) return;
+        int custodyCount = r.ReadInt32();
+        for (int i = 0; i < custodyCount && r.BaseStream.Position < r.BaseStream.Length; i++)
+        {
+            string record = r.ReadString();
+            var hold = (OutlawHold)r.ReadByte();
+            if (hold is OutlawHold.Enslaved or OutlawHold.Jailed) Custody[record] = hold;
+        }
     }
 }

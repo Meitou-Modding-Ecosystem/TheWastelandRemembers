@@ -10,21 +10,11 @@ namespace LivingWasteland.MeitouMod;
 /// </summary>
 public static class RivalRules
 {
-    /// <summary>Factions another mod sends after the squad for its own story, with its own follow-up: never TWR rivals. Rent & Ruin's debt
-    /// collectors come back each week with a bigger crew when beaten; a TWR rival made of one would take that mod's crew for TWR's hunts.</summary>
-    public static bool AnotherModsCrew(string faction, string? record = null) => faction is "Debt Collectors" || record is DebtCollectors;
+    public static bool AnotherModsCrew(string faction, string? record = null) => WorldKinds.AnotherModsCrew(faction, record);
+    public const string DebtCollectors = WorldKinds.DebtCollectors;
 
-    /// <summary>Rent & Ruin's collectors' faction record, which a rename (by any mod) doesn't change.</summary>
-    public const string DebtCollectors = "101-RentAndRuin.mod";
-
-    /// <summary>A grudge needs someone who can come back for it. These identifiers also cover renamed vanilla factions and thralls. A hive's
-    /// drones serve their prince and hold no grudge of their own (princes can); a hiver who has left the hive is a person and still can.</summary>
     public static bool Mindless(string faction, string? factionRecord, string? race, string characterRecord) =>
-        faction is "Fogmen" or "Fishmen" or "Thrall Masters" ||
-        faction is "Southern Hive" or "Western Hive" && race?.Contains("Drone") == true ||
-        factionRecord is "18893-rebirth.mod" or "96359-rebirth.mod" or "97613-rebirth.mod" ||
-        race is "Deadhive Worker" or "Deadhive Soldier" or "Deadhive Prince" or "Fishman" or "Alpha Fishman" or "Skeleton No-Head MkII" ||
-        characterRecord is "95998-rebirth.mod" or "96399-rebirth.mod" or "96411-rebirth.mod";
+        !WorldKinds.HoldsGrudges(faction, factionRecord, race, characterRecord);
 
     public static float BloodFloor(float racialMinimum) => Math.Max(0, racialMinimum) * 0.4f;
 

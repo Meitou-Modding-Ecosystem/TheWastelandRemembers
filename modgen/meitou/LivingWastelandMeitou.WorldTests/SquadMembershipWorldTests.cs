@@ -24,6 +24,126 @@ public sealed class SquadMembershipWorldTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_settled_squadmate_keeps_their_record_and_is_remembered_on_death(bool nativeNotice)
+    {
+        if (typeof(Squad).GetProperty("ModTags") is null || nativeNotice && !DeathNotices.Available) return;
+        const string keepsake = "test-settled-keepsake";
+        var previous = (Trophies.Keepsake, LwMod.Settings.Trophies, LwMod.Settings.Memorials);
+        try
+        {
+            (Trophies.Keepsake, LwMod.Settings.Trophies, LwMod.Settings.Memorials) = (keepsake, true, true);
+            var at = new Vector3(0, 150, 0);
+            var data = W.Data([W.Rec(keepsake, FcsRecordType.Item, "Keepsake of the Fallen")]);
+            var tracker = new LwDeedsSystem([], data);
+            using var world = W.World(new LwSystem(null, null, data), tracker);
+            world.Buildings.AddTown(at, W.Player, "Rivergate");
+            var bag = new Inventory();
+            W.Spawn(world, "Leaf", W.Player, at, bag);
+            var sadneil = W.Spawn(world, "Sadneil", W.Player, at);
+            var resident = Resident(world, "home:fixture-house");
+            var settled = world.Characters.Cold(sadneil.Slot)!;
+            var local = world.Characters.Cold(resident.Slot)!;
+            local.Name = settled.Name;
+            local.PortraitSerial = 2;
+            settled.PortraitSerial = 1;
+            if (nativeNotice) Assert.NotEqual(0UL, LastingActors.Grant(world, sadneil));
+            int activeSquad = settled.SquadId;
+            var squadId = typeof(CharacterCold).GetProperty(nameof(CharacterCold.SquadId))!;
+            var dead = typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!;
+            var record = tracker.Deeds.Record;
+
+            world.RunTicks(91);
+            string memberKey = tracker.Deeds.Who(settled);
+            var member = record.Member(memberKey);
+            member.Kills = 3;
+
+            squadId.SetValue(settled, local.SquadId);
+            world.RunTicks(91);
+            Assert.DoesNotContain(RecordHost.Members, row => row.Name == "Sadneil");
+            var bandit = W.Spawn(world, "Bandit", W.Bandits, at);
+            tracker.HitResolved(world, W.Hit(world, sadneil, bandit));
+            Assert.Equal(0, member.DamageDealt);
+
+            squadId.SetValue(settled, activeSquad);
+            world.RunTicks(91);
+            Assert.Contains(RecordHost.Members, row => row.Name == "Sadneil");
+            Assert.Same(member, record.Member(tracker.Deeds.Who(settled)));
+
+            squadId.SetValue(settled, local.SquadId);
+            dead.SetValue(local.Medical, true);
+            dead.SetValue(settled.Medical, true);
+            if (nativeNotice)
+            {
+                settled.PortraitSerial = 3;
+                var payload = typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.CharacterDeath")!;
+                Enum Parse(string type, string name) => (Enum)Enum.Parse(payload.GetProperty(type)!.PropertyType, name);
+                var death = payload.GetConstructors().Single(c => c.GetParameters().Length == 9)
+                    .Invoke([world.Tick, sadneil, settled.RecordId, W.Player, -1, Parse("Cause", "VitalPart"),
+                        Parse("Site", "Bolt"), bandit, W.Bandits]);
+                DeathNotices.Died(world, death);
+                Assert.Contains("Sadneil died at home in Rivergate.", tracker.Deeds.Pending);
+                Assert.Equal("Shot dead", Assert.Single(record.FallenMembers).Cause);
+            }
+            world.RunTicks(91);
+
+            var fallen = Assert.Single(record.FallenMembers);
+            Assert.Equal((memberKey, "Rivergate", 3), (fallen.Name, fallen.Place, fallen.Kills));
+            Assert.Contains(record.History, moment => moment.Text.Contains("Sadneil died at home in Rivergate"));
+            Assert.Contains(record.FallenLines(), line => line.Contains("died at home in Rivergate"));
+            Assert.Single(bag.Items, item => item.Record == keepsake);
+
+            using var saved = new MemoryStream();
+            using var writer = new BinaryWriter(saved);
+            record.Write(writer);
+            saved.Position = 0;
+            var loaded = new SquadRecord([]);
+            using var reader = new BinaryReader(saved);
+            Assert.True(loaded.Read(reader));
+            Assert.Contains(loaded.FallenLines(), line => line.Contains("died at home in Rivergate"));
+            Assert.Equal(fallen.Cause, Assert.Single(loaded.FallenMembers).Cause);
+        }
+        finally
+        {
+            (Trophies.Keepsake, LwMod.Settings.Trophies, LwMod.Settings.Memorials) = previous;
+        }
+    }
+
+    [Fact]
+    public void An_import_uses_portraits_when_the_new_world_reassigns_lasting_ids()
+    {
+        if (!LastingActors.Available) return;
+        var oldTracker = new LwDeedsSystem([], null);
+        using var old = W.World(oldTracker);
+        var original = W.Spawn(old, "Leaf", W.Player, Vector3.Zero);
+        var originalCold = old.Characters.Cold(original.Slot)!;
+        originalCold.PortraitSerial = 10;
+        ulong oldId = LastingActors.Grant(old, original);
+        old.RunTicks(31);
+        oldTracker.Deeds.Record.Member(oldTracker.Deeds.Who(originalCold)).Kills = 3;
+        using var saved = new MemoryStream();
+        using var writer = new BinaryWriter(saved);
+        oldTracker.Deeds.Record.Write(writer);
+
+        var importedTracker = new LwDeedsSystem([], null);
+        using var imported = W.World(importedTracker);
+        var recruit = W.Spawn(imported, "Ruka", W.Player, Vector3.Zero);
+        var recruitCold = imported.Characters.Cold(recruit.Slot)!;
+        recruitCold.PortraitSerial = 20;
+        Assert.NotEqual(0UL, oldId);
+        Assert.Equal(oldId, LastingActors.Grant(imported, recruit));
+        var returning = W.Spawn(imported, "Leaf", W.Player, Vector3.Zero);
+        var returningCold = imported.Characters.Cold(returning.Slot)!;
+        returningCold.PortraitSerial = 10;
+        LastingActors.Grant(imported, returning);
+
+        Assert.True(importedTracker.ImportRecord(saved.ToArray(), imported.GameHours));
+        Assert.Equal("Ruka", importedTracker.Deeds.Who(recruitCold));
+        Assert.Equal(3, importedTracker.Deeds.Record.Member(importedTracker.Deeds.Who(returningCold)).Kills);
+    }
+
+    [Theory]
     [InlineData("town")]
     [InlineData("caravan:town:rivergate:1")]
     [InlineData("patrol:town:rivergate:1")]
@@ -82,10 +202,12 @@ public sealed class SquadMembershipWorldTests
         return false;
     }
 
-    [Fact]
-    public void An_independent_resident_does_not_prompt_bar_talk_for_the_squad()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Bar_talk_waits_for_a_squadmate_who_can_listen(bool animal)
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (!animal && typeof(Squad).GetProperty("ModTags") is null) return;
         var voice = W.Rec("r-Patron", FcsRecordType.Character, "Patron");
         var pack = W.Rec("bar-pack", (FcsRecordType)73, "Bar talk");
         var root = W.Rec("bar-root", (FcsRecordType)18, "Bar chat");
@@ -102,7 +224,13 @@ public sealed class SquadMembershipWorldTests
         using var world = W.World(dialogue);
         var state = new LwSystem(null, dialogue, data);
         var bar = typeof(LwSystem).GetMethod("BarTalk", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        Resident(world);
+        if (animal)
+        {
+            var dog = W.Spawn(world, "Bone Mutt", W.Player, Vector3.Zero);
+            typeof(CharacterCold).GetProperty(nameof(CharacterCold.Animal))!
+                .SetValue(world.Characters.Cold(dog.Slot), new AnimalData { StringId = "dog-fixture" });
+        }
+        else Resident(world);
         var patron = W.Spawn(world, "Patron", W.Bandits, Vector3.UnitX * 100);
         world.RunTicks(2);
 

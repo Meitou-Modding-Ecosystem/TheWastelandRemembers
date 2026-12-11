@@ -80,7 +80,7 @@ class CheckMatrixTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn(f"Save rollback: helper 20261203cd3 ({previous})", result.stdout)
             self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("client ")],
-                             ["client v0.26.0", "client v0.25.0", "client v0.24.5", "client v0.23.2", "client v0.17.3"])
+                             ["client v0.27.0", "client v0.26.0", "client v0.25.0", "client v0.24.5", "client v0.23.2", "client v0.17.3"])
             self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("reference ")],
                              ["reference 0.24.0", "reference 0.23.2"])
 

@@ -27,7 +27,7 @@ internal static class KindnessReleases
     internal static bool NativeCauseAvailable => released is not null && heldBy?.PropertyType == typeof(CharacterId);
     internal static bool Enabled => (NativeCauseAvailable || Observer is not null) && KindnessWatch.Enabled;
 
-    readonly record struct Witness(string Fixture, string Helper, int Captor, double HeldHours);
+    readonly record struct Witness(string Fixture, string Helper, CharacterId HelperId, int Captor, double HeldHours);
     sealed class ThisTick
     {
         internal long Tick;
@@ -55,7 +55,7 @@ internal static class KindnessReleases
             current.Releases.Clear();
         }
         double hours = prisoner.SlaveState > 0 && prisoner.SlaveSince > 0 ? Math.Max(0, world.GameHours - prisoner.SlaveSince) : 0;
-        current.Releases[who] = new(fixture, squadmate.Name, captor, hours);
+        current.Releases[who] = new(fixture, squadmate.Name, helper, captor, hours);
     }
 
     internal static void Released(World world, CharacterId who, CharacterCold prisoner, string fixture, object change)
@@ -70,7 +70,7 @@ internal static class KindnessReleases
                 world.Fixtures.Find(fixture) is not { Kind: FixtureKind.Cage, Owner: >= 0 and var captor } || captor == world.Player.Faction) return;
             double hours = prisoner.SlaveState > 0 && prisoner.SlaveSince > 0 ? Math.Max(0, world.GameHours - prisoner.SlaveSince) : 0;
             KindnessWatch.Remember(world, deeds, who, prisoner, KindnessKind.Freed, squadmate.Name,
-                heldHours: hours, captor: deeds.FactionName(captor));
+                heldHours: hours, captor: deeds.FactionName(captor), helperId: helper);
             return;
         }
 
@@ -78,6 +78,6 @@ internal static class KindnessReleases
             !current.Releases.Remove(who, out var witness) || witness.Fixture != fixture ||
             freed!.GetValue(prisoner) is not true) return;
         KindnessWatch.Remember(world, deeds, who, prisoner, KindnessKind.Freed, witness.Helper,
-            heldHours: witness.HeldHours, captor: deeds.FactionName(witness.Captor));
+            heldHours: witness.HeldHours, captor: deeds.FactionName(witness.Captor), helperId: witness.HelperId);
     }
 }

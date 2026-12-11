@@ -117,3 +117,25 @@ public class GossipMemoryTests
         Assert.False(NewsAskRules.CanBeAsked(true, false, false, false, false, true));       // in a bed
     }
 }
+
+public sealed class UnanchoredLineTests
+{
+    [Theory]   // play test cr (2026-12-09): "Like I said, the clicking stops when he's about to strike."
+    [InlineData("The clicking stops when he's about to strike. It's like the world holding its breath.", true)]
+    [InlineData("I tried to bargain with him. He smiled with six mouths and shook his head with one.", true)]
+    [InlineData("His drones carry spears of bone, polished.", true)]
+    [InlineData("Tchik was hive once. Now he's everything the hive was afraid of: free.", false)]
+    [InlineData("The clicking stops when Tchik's about to strike.", false)]
+    [InlineData("Sayo's people are holed up south-west of Admag.", false)]
+    [InlineData("The caravan never reached the gate.", false)]
+    public void A_repeated_line_needs_a_name_for_its_he_or_she(string line, bool unanchored) =>
+        Assert.Equal(unanchored, LivingWasteland.MeitouMod.NewsAskRules.Unanchored(line));
+
+    [Fact]
+    public void The_fallback_does_not_repeat_an_unanchored_line()
+    {
+        Assert.Null(LivingWasteland.MeitouMod.NewsAskRules.Fallback("The clicking stops when he's about to strike.", null, 0));
+        Assert.StartsWith("Folk round here say",
+            LivingWasteland.MeitouMod.NewsAskRules.Fallback("The clicking stops when he's about to strike.", "The caravan never reached the gate.", 0));
+    }
+}

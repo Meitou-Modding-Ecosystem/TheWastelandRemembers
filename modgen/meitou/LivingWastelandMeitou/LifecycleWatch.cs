@@ -194,6 +194,12 @@ public static class LifecycleWatch
         try
         {
             bool rescue = HasHeldCause && LwMod.Settings.Rivals;
+            var camps = OutlawCampsSystem.For(world);
+            if (camps is not null && Read<HeldState>(change, "After") == HeldState.Imprisoned)
+            {
+                var captured = Read<CharacterId>(change, "Character");
+                if (world.Uniques.RecordOf(captured) is { } record) camps.CageChanged(world, captured, record);
+            }
             if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics && !KindnessReleases.Enabled &&
                 !PrisonerCases.NativeDeparturesEnabled && !rescue) return;
             var before = Read<HeldState>(change, "Before");

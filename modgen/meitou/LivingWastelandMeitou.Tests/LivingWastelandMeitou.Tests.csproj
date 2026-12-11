@@ -11,10 +11,14 @@
     <Compile Include="../LivingWastelandMeitou/LwCore.cs" Link="LwCore.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalk.cs" Link="BarTalk.cs" />
     <Compile Include="../LivingWastelandMeitou/Deeds.cs" Link="Deeds.cs" />
+    <Compile Include="../LivingWastelandMeitou/GameDay.cs" Link="GameDay.cs" />
+    <Compile Include="../LivingWastelandMeitou/WorldKinds.cs" Link="WorldKinds.cs" />
     <Compile Include="../LivingWastelandMeitou/KindnessRules.cs" Link="KindnessRules.cs" />
     <Compile Include="../LivingWastelandMeitou/TownRemarkRules.cs" Link="TownRemarkRules.cs" />
     <Compile Include="../LivingWastelandMeitou/CageBeastRules.cs" Link="CageBeastRules.cs" />
     <Compile Include="../LivingWastelandMeitou/ChronicleRules.cs" Link="ChronicleRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/RecordView.cs" Link="RecordView.cs" />
+    <Compile Include="../LivingWastelandMeitou/CameraWatch.cs" Link="CameraWatch.cs" />
     <Compile Include="../LivingWastelandMeitou/GiverRules.cs" Link="GiverRules.cs" />
     <Compile Include="../LivingWastelandMeitou/GossipMemory.cs" Link="GossipMemory.cs" />
     <Compile Include="../LivingWastelandMeitou/Heat.cs" Link="Heat.cs" />

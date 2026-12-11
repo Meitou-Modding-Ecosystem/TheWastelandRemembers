@@ -60,6 +60,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     }
 
     readonly List<Rival> rivals = [];
+    readonly HashSet<string> usedFirstNames = new(StringComparer.Ordinal);
 
     /// <summary>The rivals the squad has been told about (WastelandApi).</summary>
     internal IEnumerable<(string Name, string Faction, string Phase, float X, float Z, int Returns, int Wins, string Grudge)> Told() =>
@@ -162,8 +163,8 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         {
             if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { } c || c.IsPlayer || c.Animal is not null
                 || c.IsImprisoned || c.Medical is { Dead: true } || world.Uniques.RecordOf(id) is not null || rivals.Any(r => r.Id == id || r.Name == c.Name)) continue;
-            if (TooFarGone(c) || RivalRules.Mindless(FactionOf(c), FactionRecord(c), c.Race?.Name, c.RecordId)) continue;
-            if (RivalRules.AnotherModsCrew(FactionOf(c), FactionRecord(c)))
+            if (TooFarGone(c) || !WorldKinds.HoldsGrudges(FactionOf(c), FactionRecord(c), c.Race?.Name, c.RecordId)) continue;
+            if (WorldKinds.AnotherModsCrew(FactionOf(c), FactionRecord(c)))
             {
                 LwMod.Log($"rivals: {c.Name} ({FactionOf(c)}) belongs to another mod's story and is left alone");
                 continue;
@@ -295,7 +296,8 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         var b = (Id: id, Slot: s, H: h);
         int slot = Enumerable.Range(0, Slots).First(k => rivals.All(r => !r.Holds || r.Slot != k));
         rivals.RemoveAll(r => r.Slot == slot);
-        string first2 = FirstName(world, cold);
+        string firstName = FirstName(world, cold);
+        usedFirstNames.Add(firstName);
         string epithet = b.H.Arm ? "One-Arm" : b.H.Leg ? "Crutch" : b.H.Leader ? "the Unbowed" : b.H.Downed ? "Twice-Born" : b.H.Damage >= 60 ? "the Scarred" : "the Grudge-Keeper";
         string grudge = b.H.Arm ? "lost an arm to your squad" : b.H.Leg ? "lost a leg to your squad" : b.H.Leader ? "watched your squad break their crew"
             : b.H.Downed ? "was left for dead by your squad" : "barely survived your squad";
@@ -303,7 +305,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         var by = LwDeeds.For(world) is { } deeds ? deeds.Record.Display(b.H.By) : b.H.By;
         var r = new Rival
         {
-            Slot = slot, OldName = cold.Name, Name = $"{first2} {epithet}", Faction = data is not null && cold.Faction >= 0 && cold.Faction < data.Factions.Count
+            Slot = slot, OldName = cold.Name, Name = $"{firstName} {epithet}", Faction = data is not null && cold.Faction >= 0 && cold.Faction < data.Factions.Count
                 ? data.Factions[cold.Faction].Name : "no faction", Grudge = grudge, By = by, Made = world.GameHours,
             Next = world.GameHours + 24 + Spread(cold.Name, 0, 24), Phase = Phase.Recovering, Id = b.Id, Nameless = !lastNamed,
             ActorId = LastingActors.Grant(world, b.Id),
@@ -547,19 +549,21 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     string FirstName(World world, CharacterCold c)
     {
-        // a character with a name of its own keeps its first name; a "Dust Bandit" gets one: by the world's seed (different every game),
-        // never one an active rival already has
+        // Prefer the character's own name, then the seeded pool. A name stays reserved when its rival leaves the slot.
         bool named = data?.Db.Find(c.RecordId) is { } rec && rec.GetBool("named");
         lastNamed = named;
-        if (named && c.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries) is { Length: > 0 } parts) return parts[0];
+        string? ownName = named ? FirstWord(c.Name) : null;
+        if (ownName is not null && !usedFirstNames.Contains(ownName)) return ownName;
         int start = (int)((ulong)SquadRecord.StableHash($"{world.Seed}:{c.Name}:{c.RecordId}:{made}") % (ulong)Firsts.Length);
         for (int i = 0; i < Firsts.Length; i++)
         {
             string f = Firsts[(start + i) % Firsts.Length];
-            if (rivals.All(r => !r.Name.StartsWith(f + " ", StringComparison.Ordinal))) return f;
+            if (!usedFirstNames.Contains(f)) return f;
         }
-        return Firsts[start];
+        return ownName ?? Firsts[start];
     }
+
+    static string? FirstWord(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
 
     /// <summary>
     /// A rival who lost limbs comes back with what their people can afford (ProstheticRules: a shoddy Economy Leg for the poor; a standard
@@ -856,7 +860,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             var page = new List<string>
             {
                 $"-- {r.Name}, a rival --",
-                $"{Once(r)} {char.ToUpperInvariant(r.Grudge[0])}{r.Grudge[1..]}{(r.By.Length > 0 ? $" ({r.By})" : "")}, day {Math.Floor(r.Made / 24):0}.",
+                $"{Once(r)} {char.ToUpperInvariant(r.Grudge[0])}{r.Grudge[1..]}{(r.By.Length > 0 ? $" ({r.By})" : "")}, day {GameDay.FromHours(r.Made)}.",
                 $"{char.ToUpperInvariant(state[0])}{state[1..]}.",
             };
             if (locations?.Position(LocationKey(r), LocationIdentity(r)) is { } place)
@@ -1022,8 +1026,15 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             w.Write(PreparationTag);
             foreach (var r in rivals) w.Write(r.Prepared);
         }
+        if (usedFirstNames.Count > 0)
+        {
+            w.Write(UsedNamesTag);
+            w.Write(usedFirstNames.Count);
+            foreach (string name in usedFirstNames.Order(StringComparer.Ordinal)) w.Write(name);
+        }
     }
 
+    const int UsedNamesTag = 0x4C524E4D;   // "LRNM"
     const int PreparationTag = 0x4C525044;
     const int ActorTag = 0x4C524944;   // "LRID"
     const int LeftAloneTag = 0x4C414C4E;   // "LALN"
@@ -1031,6 +1042,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     public void Read(Stream stream)
     {
         rivals.Clear();
+        usedFirstNames.Clear();
         LeftAlone.Clear();
         made = 0;
         lastMade = -1e9;
@@ -1052,10 +1064,11 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             rd.ReadInt32();
             rivals[^1].Nameless = format >= 2 ? rd.ReadBoolean() : true;
             rivals[^1].Told = format < 3 || rd.ReadBoolean();
+            if (FirstWord(rivals[^1].Name) is { } firstName) usedFirstNames.Add(firstName);
         }
-        if (stream.Length - stream.Position >= 8 && rd.ReadInt32() == LeftAloneTag)
+        if (ReadTag(rd, LeftAloneTag, sizeof(int)))
             for (int n = rd.ReadInt32(); n > 0; n--) LeftAlone.Add(rd.ReadString(), rd.ReadString());
-        if (stream.Length - stream.Position >= 8 && rd.ReadInt32() == ActorTag)
+        if (ReadTag(rd, ActorTag, sizeof(int)))
         {
             for (int n = rd.ReadInt32(); n > 0; n--)
             {
@@ -1065,11 +1078,23 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             }
         }
         ReadOffers(rd);
-        if (stream.Length - stream.Position >= sizeof(int) + rivals.Count && rd.ReadInt32() == PreparationTag)
+        if (ReadTag(rd, PreparationTag, rivals.Count))
             foreach (var rival in rivals) rival.Prepared = rd.ReadBoolean();
         else
             foreach (var rival in rivals) rival.Prepared = rival.Phase == Phase.Hunting && rival.Boosted > rival.Returns;
+        if (ReadTag(rd, UsedNamesTag, sizeof(int)))
+            for (int n = rd.ReadInt32(); n > 0; n--) usedFirstNames.Add(rd.ReadString());
         seen = null;
+    }
+
+    // An optional trailer must leave the next trailer's tag available when it is absent.
+    static bool ReadTag(BinaryReader reader, int tag, int minimumPayload)
+    {
+        Stream stream = reader.BaseStream;
+        if (stream.Length - stream.Position < sizeof(int) + minimumPayload) return false;
+        if (reader.ReadInt32() == tag) return true;
+        stream.Position -= sizeof(int);
+        return false;
     }
 
     public void Hash(ref StateHasher h)
@@ -1078,6 +1103,11 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         h.Add(rivals.Count);
         foreach (var r in rivals) { h.Add(SquadRecord.StableHash(r.Name)); h.Add((int)r.Phase); h.Add(r.Returns); h.Add(r.Wins); h.Add(r.Prepared ? 1 : 0); h.Add(r.Stabilized ? 1 : 0); if (r.ActorId != 0) h.Add(r.ActorId); }
         HashOffers(ref h);
+        if (usedFirstNames.Count > 0)
+        {
+            h.Add(usedFirstNames.Count);
+            foreach (string name in usedFirstNames.Order(StringComparer.Ordinal)) h.Add(SquadRecord.StableHash(name));
+        }
     }
 }
 

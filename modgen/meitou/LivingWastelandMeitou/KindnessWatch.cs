@@ -22,11 +22,11 @@ internal static class KindnessWatch
         double now = world.GameHours;
         if (deeds.Kindness.WasRecorded(actorId, KindnessKind.Saved, now) || deeds.Kindness.DownedBySquad(actorId, now)) return;
         if (!KindnessRules.InDanger(health.Blood, health.Bleeding, health.Unconscious, false) && probablyDying?.GetValue(health) is not true) return;
-        Remember(world, deeds, patient, actor, KindnessKind.Saved, helper.Name, critical: true);
+        Remember(world, deeds, patient, actor, KindnessKind.Saved, helper.Name, critical: true, helperId: medic);
     }
 
     internal static void Remember(World world, LwDeeds deeds, CharacterId who, CharacterCold actor, KindnessKind kind,
-        string helper, bool critical = false, double heldHours = 0, bool alone = false, string captor = "")
+        string helper, bool critical = false, double heldHours = 0, bool alone = false, string captor = "", CharacterId? helperId = null)
     {
         ulong id = LastingActors.Of(actor);
         if (id == 0) id = LastingActors.Grant(world, who);
@@ -39,6 +39,7 @@ internal static class KindnessWatch
         var memory = new KindnessDeed(id, kind, actor.Name, named ?? actor.RecordId ?? "", deeds.FactionName(actor.Faction),
             place, helper, world.GameHours, skills, critical, named is not null, heldHours, alone, captor);
         if (!deeds.Kindness.Add(memory)) return;
+        if (helperId is { } by && actor.Animal is null) LivingVoicesLink.Rescue(world, who, by, kind, place);
         // the chronicle (seen in bv: five people freed from Rebirth's cages, not one line in History)
         string? story = kind switch
         {

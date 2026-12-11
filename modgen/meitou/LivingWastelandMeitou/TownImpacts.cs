@@ -1,4 +1,4 @@
-// What the squad does to towns, kept as a short list for economy mods to read (roadmap 2.71; agreed with PZA's Supply Lines 2026-12-08).
+// What the squad does to towns, kept as a short list for economy mods to read.
 // Engine-free: the callers (Thefts, Notoriety) pass plain values. Read through WastelandApi.TownImpacts.
 using System.Collections.Generic;
 using System.Linq;
