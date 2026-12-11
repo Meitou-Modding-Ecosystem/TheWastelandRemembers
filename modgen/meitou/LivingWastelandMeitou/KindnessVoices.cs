@@ -32,7 +32,7 @@ internal sealed record KindnessVoices(Dictionary<string, string> Deeds, Dictiona
 
     internal string? Line(KindnessDeed deed, string faction, double hours, KindnessSkills now)
     {
-        if (NewsAskRules.NoConversationNews(faction) || !Deeds.TryGetValue(deed.Kind.ToString(), out var line)) return null;
+        if (!WorldKinds.CanShareNews(faction) || !Deeds.TryGetValue(deed.Kind.ToString(), out var line)) return null;
         line = line.Replace("{helper}", deed.Helper, StringComparison.Ordinal)
             .Replace("{place}", deed.Place, StringComparison.Ordinal)
             .Replace("{ago}", KindnessRules.HowLongAgo(hours - deed.Hours), StringComparison.Ordinal);

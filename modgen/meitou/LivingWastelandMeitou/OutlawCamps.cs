@@ -32,7 +32,7 @@ public sealed record CampNewsTable(List<string> Towns, List<CampNewsCode> Outlaw
 public sealed record CampNewsCode(string Name, int Town, int Dir, int Struck, int Pay = 0, int Reach = 0, int Tier = 0, int Reprisal = 0, int NewsReach = 0,
     int Successor = 0);
 
-public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, PopulationSystem? population, PopulationData? data)
+public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, PopulationSystem? population, PopulationData? data)
     : ICombatHitObserver, IModSaveData, IStateHashed
 {
     static readonly ConditionalWeakTable<World, OutlawCampsSystem> byWorld = new();
@@ -61,7 +61,9 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
         {
             var state = world.Uniques.StateOf(o.Character);
             bool succeeded = o.Successor is not null && SuccessorActive(world, o.Index);
-            string status = JoinedPlayer(world, o) ? "joined" : state == UniqueState.Alive ? "alive" : succeeded ? "succeeded"
+            bool enslaved = state == UniqueState.Alive ? InChains(o.Character)
+                : succeeded && InChains(o.Successor!.Character);
+            string status = JoinedPlayer(world, o) ? "joined" : enslaved ? "enslaved" : state == UniqueState.Alive ? "alive" : succeeded ? "succeeded"
                 : state == UniqueState.Imprisoned ? "jailed" : "dead";
             bool active = status is "alive" or "succeeded";
             int bounty = status == "alive" ? (int)Math.Round((data?.Db.Find(o.Character)?.GetInt("bounty amount") ?? 0) * (1 + GrowthOf(world, o.Index)))
@@ -138,7 +140,14 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
         string atlas = RecordHost.AtlasList;
         foreach (var o in outlaws)
             if (book.Get(o.Index) is { } e && world.Uniques.StateOf(o.Character) == UniqueState.Alive && atlas.Contains($"@@w:{o.Name}|", StringComparison.Ordinal))
-                yield return (o.Name, MapMarkRules.Doing(DoingOf(world, o.Index)), e.X, e.Z);
+                yield return (o.Name, InChains(o.Character) ? "in chains" : MapMarkRules.Doing(DoingOf(world, o.Index)), e.X, e.Z);
+    }
+
+    internal (float X, float Z)? TestCampPosition(string name)
+    {
+        if (!PlayTest.On) return null;
+        var outlaw = outlaws.FirstOrDefault(o => o.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return outlaw is not null && book.Get(outlaw.Index) is { } camp ? (camp.X, camp.Z) : null;
     }
 
     internal IEnumerable<MapMark> ObservedMarks(World world, AtlasBook locations)
@@ -207,6 +216,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     {
         var table = world.Characters;
         if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { } attacker) return;
+        NoteCustodyKnockout(world, hit, attacker);
         if (attacker.IsPlayer ? OtherModsPeople.Runs(world, attacker) : !IsHiredBy(world, attacker)) return;
         if (ArenaLink.Sport(hit.Attacker, hit.Victim)) return;          // a bout in Proving Grounds' arena strikes no outlaw
         if (!table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { IsPlayer: false } victim) return;
@@ -226,7 +236,9 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
     static bool IsHiredBy(World world, CharacterCold c) => LwDeedsSystem.IsHired(world, c);
 
     /// <summary>What an outlaw is doing in this world (the news roll, unless the squad shook them lately).</summary>
-    public int DoingOf(World world, int outlaw) => CampRules.Doing(world.Seed, outlaw, world.GameHours, book.StruckOf(outlaw));
+    public int DoingOf(World world, int outlaw) =>
+        outlaws.FirstOrDefault(o => o.Index == outlaw) is { } person && InChains(person.Character)
+            ? 0 : CampRules.Doing(world.Seed, outlaw, world.GameHours, book.StruckOf(outlaw));
 
     /// <summary>For the dialogue conditions when no system has ticked yet: the plain news roll.</summary>
     public static int DoingIn(World world, int outlaw) => For(world) is { } camps
@@ -537,13 +549,15 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                 Roam(world, d, o, sc);
                 continue;
             }
-            if (up != 0 || world.GameHours - (down - 1) * 24.0 < SuccessorDelayHours) continue;
+            if (up != 0 || world.GameHours - (down - 1) * 24.0 < SuccessorDelayHours &&
+                !PlayTestShortcuts.FastSuccessor(world, o.Character)) continue;
             long period = CampRules.Key(o.Index, world.GameHours, null);
             int doing = CampRules.Doing(world.Seed, o.Index, world.GameHours, null);
             if (SpotFor(world, d, o, period, doing) is not { } at || !CampRules.MayMove(at, at, players)) continue;
             var next = SpotFor(world, d, o, period + 1, doing) ?? at;
             if (Pursuit.Make(world, pop, d, sc.Squad, "lw:succ:" + sc.Name, at, next) is null) { core.Set(UpKey(o.Index), 2); continue; }
             core.Set(UpKey(o.Index), 1);
+            PlayTestShortcuts.ClearSuccessor(world, o.Character);
             core.Set(AtKey(o.Index), (int)world.GameHours + 1);
             world.Post($"Word on the road: {sc.Name} has taken over {o.Name}'s gang.");
             RecapLink.Moment($"{sc.Name} took over {o.Name}'s gang.", "the wastes", 55);
@@ -610,6 +624,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
         var table = world.Characters;
         foreach (var o in outlaws)
         {
+            if (InChains(o.Character)) continue;
             // a price grown to a fortune is a moment for Recap (tiers 2 and 3; the first pass after a load only notes where each stands)
             int tier = world.Uniques.StateOf(o.Character) == UniqueState.Alive ? TierOf(world, o.Index) : 0;
             // only for an outlaw the squad has heard of (listed in the Atlas, not a blur): an unknown name means nothing in a recap
@@ -661,7 +676,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                 || table.Cold(s) is not { } cold) continue;
             if (!cold.IsPlayer && cold.RecordId == sc.Character)
                 OwnedCharacterTags.Mark(world, u.Handle, "successor:", sc.Character);
-            if (!growBounties || cold.Bounties is not { } ledger || data?.Db.Find(sc.Character) is not { } record) continue;
+            if (!growBounties || InChains(sc.Character) || cold.Bounties is not { } ledger || data?.Db.Find(sc.Character) is not { } record) continue;
             int target = (int)Math.Round(record.GetInt("bounty amount") * (1 + SuccessorGrowth(world, o.Index)));
             foreach (var e in ledger.Entries)
             {
@@ -741,6 +756,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
             seenWorld = world;
         }
         if (Published.Due(world.Tick, 14)) { Shown.Set(() => Summary(null)); ShownSuccessors.Set(SuccessorSummary); }
+        if (world.Tick % 30 == 7) ObserveCustody(world);
         if (blows.Count > 0) ApplyBlows(world);
         if (world.Tick % 30 == 7 && world.GameHours < GraceHours) Grace(world);
         if (world.Tick % PassEvery == 150)
@@ -802,6 +818,7 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
                 continue;
             }
             alive++;
+            if (InChains(o.Character)) continue;
             var shaken = book.StruckOf(o.Index);
             long period = CampRules.Key(o.Index, world.GameHours, shaken);
             int doing = CampRules.Doing(world.Seed, o.Index, world.GameHours, shaken);
@@ -1017,17 +1034,28 @@ public sealed class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, Populatio
             campLogged[o.Index] = line;
             LwMod.Log(line);
         }
-        if (!LwMod.Settings.OutlawReprisals) return lastSummary;
+        string summary = lastSummary + CustodySummary();
+        if (!LwMod.Settings.OutlawReprisals) return summary;
         var senders = book.Reprisals.Select(r => outlaws.FirstOrDefault(o => o.Index == r.Outlaw)?.Name ?? "?").ToList();
-        return lastSummary + (senders.Count == 0 ? "; no outlaw has sent men after you" : $"; men out after you from {string.Join(", ", senders)}");
+        return summary + (senders.Count == 0 ? "; no outlaw has sent men after you" : $"; men out after you from {string.Join(", ", senders)}");
     }
 
     public void Write(Stream stream) { using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true); book.Write(w); }
 
-    public void Read(Stream stream) { using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true); book.Read(r); }
+    public void Read(Stream stream)
+    {
+        using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        book.Read(r);
+        custodyKnockouts.Clear();
+    }
 
     public void Hash(ref StateHasher h)
     {
+        foreach (var (record, hold) in book.Custody) { h.Add(SquadRecord.StableHash(record)); h.Add((int)hold); }
+        foreach (var (record, source) in custodyKnockouts)
+        {
+            h.Add(SquadRecord.StableHash(record)); h.Add(SquadRecord.StableHash(source.Crew)); h.Add(source.Faction); h.Add(source.Hours);
+        }
         h.Add(book.Struck.Count);
         foreach (var (k, st) in book.Struck) { h.Add(k); h.Add(st.Hours); h.Add(st.Bloodied ? 1 : 0); }
         h.Add(book.All.Count);

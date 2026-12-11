@@ -74,8 +74,15 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     {
         if (!owned || !LwMod.Settings.RememberOutposts || Volatile.Read(ref latest) is not { } memories ||
             !memories.panel.TryGetValue(town, out var status) || status.Owner != owner || status.Name != name) return PanelStatus.None;
+        if (status.Status != PanelStatus.None) LineShownAt = Environment.TickCount64;
         return status.Status;
     }
+
+    /// <summary>
+    /// When the outpost panel last asked for our line (it asks while it shows). The line makes the panel a row taller, upward, over the
+    /// TWR button above the build button (play test cr, 2026-12-09), so that button steps aside meanwhile (<c>StatsUi.BuildShortcut</c>).
+    /// </summary>
+    internal static long LineShownAt = long.MinValue / 2;
 
     internal static void Register(ModContext context)
     {
@@ -401,7 +408,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
     void Shout(World world, PlayerTown town, int faction, int instance, string outcome)
     {
         if (!RecordDefences || LwMod.Settings.Talk <= 0 || data is null ||
-            NewsAskRules.NoConversationNews(data.Factions[faction].Name, data.Factions[faction].Id) ||
+            !WorldKinds.CanShareNews(data.Factions[faction].Name, data.Factions[faction].Id) ||
             TownRemarkRules.RaiderShout(outcome, 0) is null) return;
         var table = world.Characters;
         for (int s = 0; s < table.HighWater; s++)
@@ -457,22 +464,37 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
 
     static string FirstGuestMilestone(string key) => "@outpost guest " + key;
 
+    /// <summary>
+    /// One accent line under the outpost's Atlas heading, from the best thing on its record (play test cr, 2026-12-09: "could use a
+    /// little flair"). Plain facts, nothing the page does not already say.
+    /// </summary>
+    internal string AtlasEpithet(string key) => !outposts.TryGetValue(key, out var post) ? "" : post switch
+    {
+        { RaidsFought: >= 2 } => $"Held through {post.RaidsFought} raids.",
+        { FirstDefence.Ended: not null, HasShelter: true } => "Raided once, and still standing.",
+        { FirstDefence.Ended: not null } => "Raided once. The shelter is gone.",
+        { FirstVisit: not null } => "Traders know the way here now.",
+        { HasShelter: true, Existing: true } => "Yours now, and on the record.",
+        { HasShelter: true } => "Your squad built this from nothing.",
+        _ => "Claimed ground, waiting for a roof.",
+    };
+
     internal IEnumerable<(string Key, string Name, List<string> Page)> AtlasRows(SquadRecord? record = null)
     {
         if (!LwMod.Settings.RememberOutposts) yield break;
         foreach (var (key, post) in outposts)
         {
-            var page = new List<string> { post.Name, "", $"{(post.Existing ? "First recorded" : "Founded")} on day {(int)(post.Founded / 24) + 1}.",
+            var page = new List<string> { post.Name, "", $"{(post.Existing ? "First recorded" : "Founded")} on day {GameDay.FromHours(post.Founded)}.",
                 post.HasShelter ? "A finished shelter stands here." : "There is no finished shelter here now." };
             if (post.FirstWall is { } wall)
-                page.Add($"First defensive wall recorded on day {(int)(wall / 24) + 1}.");
+                page.Add($"First defensive wall recorded on day {GameDay.FromHours(wall)}.");
             if (post.FirstVisit is { } visit)
-                page.Add($"First trader from {KeepsakeText.Faction(visit.Faction)}, day {(int)(visit.Hours / 24) + 1}.");
+                page.Add($"First trader from {KeepsakeText.Faction(visit.Faction)}, day {GameDay.FromHours(visit.Hours)}.");
             if (record?.HasEvent(FirstGuestMilestone(key)) == true)
                 page.Add(UiLanguage.Text("Hosted its first paying guest."));
             if (post.FirstDefence is { Ended: double ended } defence)
             {
-                page.Add($"First defence, day {(int)(ended / 24) + 1}.");
+                page.Add($"First defence, day {GameDay.FromHours(ended)}.");
                 page.Add(DefenceLine(post, defence, first: true));
             }
             if (RecordDefences && post.RaidsFought > 0)

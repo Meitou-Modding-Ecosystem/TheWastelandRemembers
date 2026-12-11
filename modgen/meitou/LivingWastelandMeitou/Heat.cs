@@ -11,13 +11,8 @@ public sealed class HeatMap
 {
     public const double Max = 40, Echo = 0.5;
 
-    /// <summary>
-    /// Towns that keep no heat: their people don't deal in cats, post bounties or hire blades, they just attack (a player on Discord,
-    /// 2026-12-08: "fish isle send mercenaries after me", Fish Isle hiring a bounty crew). The same mindless factions never become rivals
-    /// (RivalRules.Mindless); cannibals, skin bandits, berserkers and the Southern Hive answer with their own, not with hired crews.
-    /// </summary>
-    public static bool Lawless(string? faction) => faction is "Fishmen" or "Fogmen" or "Cannibals" or "Skin Bandits" or "Berserkers"
-        or "Southern Hive" or "Thrall Masters";
+    public static bool Lawless(string? faction) => !WorldKinds.KeepsLaw(faction);
+
     public double CrimeHalfLife = 72, BloodHalfLife = 288;
 
     sealed class Town
@@ -76,7 +71,7 @@ public sealed class HeatMap
 
     void Add(string town, string faction, double amount, string node, bool blood)
     {
-        if (Lawless(faction) || faction.Length == 0 && towns.TryGetValue(town, out var known) && Lawless(known.Faction)) return;
+        if (!WorldKinds.KeepsLaw(faction) || faction.Length == 0 && towns.TryGetValue(town, out var known) && !WorldKinds.KeepsLaw(known.Faction)) return;
         if (!towns.TryGetValue(town, out var t)) towns[town] = t = new Town();
         string previously = t.Faction;
         double before = Total(t);
@@ -184,7 +179,7 @@ public sealed class HeatMap
         }
         finally
         {
-            foreach (var lawless in towns.Where(t => Lawless(t.Value.Faction)).Select(t => t.Key).ToList()) towns.Remove(lawless);   // older saves
+            foreach (var lawless in towns.Where(t => !WorldKinds.KeepsLaw(t.Value.Faction)).Select(t => t.Key).ToList()) towns.Remove(lawless);   // older saves
             foreach (var town in towns.Values) NoteHeat(town);
         }
     }

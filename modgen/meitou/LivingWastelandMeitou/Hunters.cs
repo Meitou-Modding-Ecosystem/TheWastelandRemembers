@@ -206,7 +206,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
     bool Send(World world, PopulationSystem pop, PopulationData d, List<(float X, float Z)> players, string town, double now, string why)
     {
         if (TownHeatSite.Closed(d, town)) return false;
-        if (FactionOf(d, town) is { } owner && HeatMap.Lawless(owner))
+        if (FactionOf(d, town) is { } owner && !WorldKinds.KeepsLaw(owner))
         {
             LwMod.Log($"bounty hunters: {town} ({owner}) hires no one ({why})");
             return false;

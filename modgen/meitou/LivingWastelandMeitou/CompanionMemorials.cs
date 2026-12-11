@@ -51,7 +51,7 @@ internal sealed class CompanionMemorials
         for (int i = fallen.Count - 1; i >= 0; i--)
         {
             var row = fallen[i];
-            lines.Add($"{row.Name}, a companion of the squad, died on day {(int)(row.Hours / 24)} {(row.Place == "the wilds" ? "in" : "at")} {row.Place}.");
+            lines.Add($"{row.Name}, a companion of the squad, died on day {GameDay.FromHours(row.Hours)} {(row.Place == "the wilds" ? "in" : "at")} {row.Place}.");
             if (row.Decorated) lines.Add("   Known as " + SquadRecord.CompanionTitleName + ".");
         }
     }

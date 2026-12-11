@@ -151,5 +151,5 @@ public sealed class AtlasBook
     public int HashCount => about.Count * 31 + met.Count;
 
     /// <summary>"at Squin, day 41" for a heard line.</summary>
-    public static string When(Heard h) => $"{h.Place}, day {Math.Floor(h.Hours / 24):0}";
+    public static string When(Heard h) => $"{h.Place}, day {GameDay.FromHours(h.Hours)}";
 }

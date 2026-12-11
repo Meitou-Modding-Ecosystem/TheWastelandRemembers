@@ -28,7 +28,11 @@ public sealed class PrisonerNewsWorldTests
             NewsSystem.For(world)!.ReportPrisoner("town:i-scratch", "Scratch", 1, "caught", bulletin, 45);
             world.RunTicks(181);
 
-            Assert.Contains(LwDeeds.For(world)!.Record.History, entry => entry.Text == bulletin);
+            var board = (NewsBoard)typeof(NewsSystem).GetField("board", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .GetValue(NewsSystem.For(world))!;
+            Assert.True(Assert.Single(board.Items, n => n.Text == bulletin).Heard);
+            // play test cr (2026-12-09): the custody case writes History in its own words, so the bulletin of the same capture stays out
+            Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, entry => entry.Text == bulletin);
         }
         finally
         {

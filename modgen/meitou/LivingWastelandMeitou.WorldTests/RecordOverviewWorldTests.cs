@@ -92,9 +92,33 @@ public sealed class RecordOverviewWorldTests
 
         var hammer = new UiRect(1220, 450, 50, 50);
         var wasOff = RecordHost.Off;
+        string look = StatsUi.Look;
         try
         {
             RecordHost.Off = false;
+            OutpostMemories.LineShownAt = long.MinValue / 2;   // another test may have shown the outpost panel's row just now
+            // the vanilla look: the button sits on the build button's rusted plate, wider and taller than it and centred on it
+            StatsUi.Look = "Vanilla";
+            var plate = Assert.IsType<UiNode>(Button(hammer));
+            var onPlate = Assert.Single(plate.Children);
+            Assert.Equal("TWR", onPlate.Text);
+            var plated = plate.Placement.Resolve(hammer with { Y = hammer.Y - hammer.Height });
+            Assert.True(plated.Width > hammer.Width && plated.Height > hammer.Height - 3);
+            Assert.Equal(hammer.X + hammer.Width / 2, plated.X + plated.Width / 2, 0.01);
+            var inner = onPlate.Placement.Resolve(plated);
+            Assert.Equal(hammer.X, inner.X, 0.01);
+            Assert.Equal(hammer.Width, inner.Width, 0.01);
+            // play test cr: the build button's size, centred on its plate, and the plate rests on the build button's plate (same margin)
+            Assert.Equal(hammer.Height, inner.Height, 0.01);
+            Assert.Equal(plated.Y + plated.Height / 2, inner.Y + inner.Height / 2, 0.01);
+            float margin = (plated.Height - inner.Height) / 2;
+            Assert.Equal(hammer.Y - margin, plated.Y + plated.Height, 0.01);
+            // while the outpost panel shows its history row (a row taller, over this spot) the button steps aside
+            OutpostMemories.LineShownAt = Environment.TickCount64;
+            Assert.Null(Button(hammer));
+            OutpostMemories.LineShownAt = long.MinValue / 2;
+
+            StatsUi.Look = "Plain";
             var button = Assert.IsType<UiNode>(Button(hammer));
             Assert.Equal("TWR", button.Text);
             var placed = button.Placement.Resolve(hammer with { Y = hammer.Y - hammer.Height });
@@ -109,6 +133,6 @@ public sealed class RecordOverviewWorldTests
             RecordHost.Off = true;
             Assert.Null(Button(hammer));
         }
-        finally { RecordHost.Off = wasOff; StatsUi.ShowHudButton = true; }
+        finally { RecordHost.Off = wasOff; StatsUi.ShowHudButton = true; StatsUi.Look = look; }
     }
 }

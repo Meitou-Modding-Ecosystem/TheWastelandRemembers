@@ -29,8 +29,15 @@ internal static class SquadMemories
                 : $"I settled the score for {name}. I still miss them.";
             _ = record.SetCrewStat(LastMemory, world.GameHours);
             _ = record.SetCrewStat(key, world.GameHours);
-            Speech.Say(world, speaker, line);
-            if (PlaytestLog.Enabled) PlaytestLog.Event(world, "squad memory", friend.Name, "remembered", line);
+            if (LivingVoicesLink.Shared(world, record, friend.Name) || LivingVoicesLink.ShareLoss(world, speaker, name, friend.Hours))
+            {
+                if (PlaytestLog.Enabled) PlaytestLog.Event(world, "squad memory", friend.Name, "shared with Living Voices", name);
+            }
+            else
+            {
+                Speech.Say(world, speaker, line);
+                if (PlaytestLog.Enabled) PlaytestLog.Event(world, "squad memory", friend.Name, "remembered", line);
+            }
             break;
         }
     }

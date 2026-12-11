@@ -54,7 +54,8 @@ public static class TestCaptive
             if (world.Uniques.Find(w.Record) is { } unique && !unique.Handle.IsNone)
             {
                 world.Commands.Enqueue(new DebugKnockOut([unique.Handle], (float)KnockOutSeconds) { Tick = world.Tick });
-                Report($"test captive: {w.Name} spawned and knocked out; carry them to a cage");
+                string hostile = MakeHostile(world, unique.Handle);
+                Report($"test captive: {w.Name} spawned and knocked out; carry them to a cage{hostile}");
                 waiting = null;
             }
             else if (world.Tick - w.Since > (long)Math.Ceiling(10 / world.TickSeconds))
@@ -90,6 +91,24 @@ public static class TestCaptive
         waiting = (found.Record, found.Name, world.Tick);
         Report($"test captive: spawning {found.Name}");
     }
+
+    /// <summary>A recovery party only comes from a faction at -30 or worse with the squad (PrisonerRecovery.Hostile), and the Dust Bandits
+    /// start at -10 though they attack on sight: a play test would wait on a long feud first. Play-test builds only (Tick's guard).</summary>
+    internal static string MakeHostile(World world, CharacterId captive)
+    {
+        var data = LwState.For(world).Data;
+        int player = world.Player.Faction;
+        if (data is null || player < 0 || !world.Characters.TryResolveNext(captive, out int slot) || world.Characters.Cold(slot) is not { } cold)
+            return "";
+        int faction = cold.Faction;
+        if (faction < 0 || faction == player || faction >= data.Factions.Count) return "";
+        float now = data.Relations.Get(faction, player);
+        if (now <= HostileLine) return "";
+        data.Relations.Add(faction, player, HostileLine - now);
+        return $" ({data.Factions[faction].Name} set from {now:0} to {HostileLine:0} so a recovery party may come)";
+    }
+
+    internal const float HostileLine = -30;
 
     static Vector3? Beside(World world)
     {

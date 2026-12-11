@@ -747,6 +747,8 @@ class Compiler:
                     self.lw_marks.append((sid, f"rival:{int(c['rival'])}", 0, {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c.get("value", 0))))
                 elif "successor" in c:              # {"successor": outlaw}: that outlaw's successor has taken over and is alive
                     self.lw_marks.append((sid, "successor:" + c["successor"], 0, 0, 1))
+                elif "at_rebirth" in c:
+                    self.lw_marks.append((sid, "atrebirth", 0, 0, int(c["at_rebirth"])))
                 elif "near_place" in c:              # {"near_place": town}: the speaker is near that town (talk about a boss, Atlas homes)
                     self.lw_marks.append((sid, "nearplace:" + c["near_place"], 0, 0, 1))
                     self.stats["near_place"] = self.stats.get("near_place", 0) + 1
@@ -1149,6 +1151,10 @@ class Compiler:
             if not target or difficulty and difficulty not in CONTRACT_DIFFICULTY:
                 self.errors.append(f"{ctx}: a named contract needs its outlaw record and any difficulty must be supported")
                 return
+        if meitou and not target and target_outlaw:
+            # A contract on a named character with no roaming camp (the cannibal leaders): the hand-in must still check the carried
+            # body is that character, or any carried bounty closes the contract at the desk (found in the 1.35 hand-in sweep).
+            target = getattr(self, "created", {}).get(("character", target_outlaw))
         if difficulty:
             band, risk = CONTRACT_DIFFICULTY[difficulty]
         state = self.state_sid(c["state"], ctx)

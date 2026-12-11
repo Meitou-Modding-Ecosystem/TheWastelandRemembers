@@ -239,7 +239,7 @@ public sealed partial class RivalsSystem
     {
         fatalRivals.Clear();
         unkeyedKillers.Clear();
-        if (r.BaseStream.Length - r.BaseStream.Position < sizeof(int) || r.ReadInt32() != OffersTag) return;
+        if (!ReadTag(r, OffersTag, sizeof(int))) return;
         for (int n = r.ReadInt32(); n > 0; n--) fatalRivals.Add(r.ReadString());
         foreach (var rival in rivals)
         {

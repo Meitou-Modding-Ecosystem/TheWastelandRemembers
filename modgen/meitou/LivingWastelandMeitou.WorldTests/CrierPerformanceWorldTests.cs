@@ -34,6 +34,20 @@ public class CrierPerformanceWorldTests
     }
 
     [Fact]
+    public void Criers_choose_a_free_speaker_over_an_enslaved_local()
+    {
+        using var world = W.World();
+        var market = new Vector3(14000, 150, 14000);
+        var listener = W.Spawn(world, "Leaf", W.Player, market);
+        var worker = W.Spawn(world, "Worker", W.Bandits, market + new Vector3(120, 0, 0));
+        var free = W.Spawn(world, "Free local", W.Bandits, market + new Vector3(160, 0, 0));
+        world.Characters.Cold(worker.Slot)!.SlaveState = 1;
+        world.RunTicks(1);
+
+        Assert.Equal(free, Criers.FindCrier(world, W.Bandits, [(listener, market)])!.Value.Crier);
+    }
+
+    [Fact]
     public void Criers_keep_the_same_order_for_ties_and_choose_the_nearest_awake_speaker()
     {
         using var world = W.World();

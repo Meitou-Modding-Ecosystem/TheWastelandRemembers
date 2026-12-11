@@ -58,7 +58,8 @@ public static class Criers
         for (int s = 0; s < hot.Length; s++)
         {
             if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: false, Animal: null } c || c.Faction != owner) continue;
-            if (c.InCombat || c.IsImprisoned || !c.CarriedBy.IsNone || c.Medical is { Incapacitated: true }) continue;
+            if (!WorldKinds.CanCryNews(c.InCombat, c.IsImprisoned, c.SlaveState == 1, !c.CarriedBy.IsNone,
+                c.Medical is { Incapacitated: true })) continue;
             var at = hot[s].Position;
             var listener = CharacterId.None;
             float distance = best?.D ?? float.PositiveInfinity;

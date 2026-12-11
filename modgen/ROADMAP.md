@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-06 (Steam build cm, Meitou 0.17.3 to 0.26).
+Updated 2026-12-11 (Steam build cu, Meitou 0.17.3 through 0.27.x).
 
 
 Bug reports with a log are welcome: in game, Meitou's Feedback button sends one.
@@ -42,6 +42,9 @@ Players asked for the existing features to work properly before more are added, 
 - War news from other mods' wars.
 
 ## Recently done
+- The new Squad Record adds a sortable member table, History filters and an Atlas with pins, cross-links and a camera-based Near you filter (cu).
+- Former squadmates who settle in a Fiefdom town keep their records and are remembered if they die (cu).
+- Paid live captures count toward bounty titles, and news follows named outlaws through capture, jail and release (cu).
 - A Jobs tab in Squad Record: every open job, what to do next, where, and the pay; Dismiss frees a slot (cm).
 - Outlaw jobs pay for a capture too, and nobody asks you to kill an outlaw who is already in chains (cm).
 - Ruins and empty sites no longer build town heat or hire bounty crews (cm).

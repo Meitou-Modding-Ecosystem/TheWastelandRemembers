@@ -140,7 +140,7 @@ public sealed class LwSettings
     [Setting("Marks on the world map (test)", Hint = "Meitou v0.20.2-nightly.20261117 and later: the world map marks rivals still about, outlaw camps the Atlas knows and places of news your squad heard this week.")]
     public bool MapMarks { get; set; } = PlayTest.On;
     [Setting("Heat on the world map (test)", Hint = "On Meitou 0.24.4 and later, tint towns with heat and known outlaw camps. Amber is noticed, orange is wanted, and red is hunted.")]
-    public bool MapHeat { get; set; }
+    public bool MapHeat { get; set; } = PlayTest.On;   // on in play test builds (play test cr, 2026-12-09)
     [Setting("Last known whereabouts (test)", Hint = "Keep the last place a rival or camp was seen or reported. Seen locations and rumours can go stale.")]
     public bool LastKnownPlaces { get; set; } = PlayTest.On;
     [Setting("Squadmate chronicle chapters", Hint = "The saved chronicle gives each squadmate a chapter and shows titles within reach.")]
@@ -238,6 +238,10 @@ public sealed class LwSettings
     [Setting("TWR button above the build button", Hint = "A square TWR button just above the build (hammer) button that opens and closes the Squad record window.")]
     public bool HudButton { get => StatsUi.ShowHudButton; set => StatsUi.ShowHudButton = value; }
 
+    [Setting("Squad record window look", Hint = "Vanilla: the window and the TWR button in the game's own rusted plates, buttons and paper boxes. Plain: flat colours (try it if a UI mod's skins make the window hard to read).",
+        Options = ["Vanilla", "Plain"])]
+    public string RecordLook { get => StatsUi.Look; set => StatsUi.Look = value; }
+
     [Setting("Squad record hotkey", Hint = "The key that opens and closes the Squad record window. None of these is bound by Kenshi; Off for no key.",
         Options = ["U", "N", "O", "Off"])]
     public string RecordHotkey { get => LivingWasteland.MeitouMod.RecordHotkey.Key; set => LivingWasteland.MeitouMod.RecordHotkey.Key = value; }
@@ -273,7 +277,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261208cq";
+    public const string HelperBuild = "20261211cu";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -347,6 +351,8 @@ public sealed class LwMod : IMod
         RegisterCamps(c, table.Camps ?? [], table.CampNews);
         RegisterTemperaments(c, table.Temperaments);
         RegisterMemorials(c, table.Memorials);
+        if (table.AtRebirth > 0)
+            c.AddDialogueCondition(table.AtRebirth, check => check.Matches(AtRebirth(check.World, check.Speaker)));
         foreach (var np in table.NearPlaces ?? [])
         {
             string town = np.Town;
@@ -440,6 +446,7 @@ public sealed class LwMod : IMod
         PrisonerRecovery.Register(c, table.Camps ?? []);
         PrisonerEscorts.Register(c);
         TestCaptive.Register(c, table.Camps ?? []);
+        if (PlayTest.On) PlayTestShortcuts.Register(c, table.Camps ?? []);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: news from other mods"), _ => NewsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         if (PlayTest.On)
             c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: test news (type a town)"), d =>
@@ -600,7 +607,7 @@ public sealed class LwMod : IMod
             return check.Matches(Settings.TitleReactions && hated);
         });
         if (t.Giver > 0)
-            c.AddDialogueCondition(t.Giver, check => check.Matches(GiverRules.MayOffer(RecordNameOf(check.World, check.Speaker))));
+            c.AddDialogueCondition(t.Giver, check => check.Matches(WorldKinds.CanOfferWork(RecordNameOf(check.World, check.Speaker))));
         foreach (var g in t.Gifts ?? [])
         {
             string item = g.Item;
@@ -793,6 +800,13 @@ public sealed class LwMod : IMod
         return CampRules.NewsRing(best, km);
     }
 
+    internal static bool AtRebirth(World world, CharacterId speaker)
+    {
+        if (LwState.RegisteredIn(world)?.Data is not { } data || !world.Characters.TryResolveNext(speaker, out int slot)) return false;
+        int site = data.TownAt(world.Characters.Next[slot].Position);
+        return site >= 0 && data.Sites[site].Record.Id == "18921-Newwworld.mod";
+    }
+
     static float GroundDistance(World world, CharacterId who, int outlaw)
     {
         var table = world.Characters;
@@ -919,9 +933,10 @@ public sealed class LwMod : IMod
         c.AddDialogueCondition(n.HeatCondition, check => check.Compare(Settings.Heat ? LwDeeds.For(check.World)?.HeatFor(check.World, check.Speaker) ?? 0 : 0));
         c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value); });
         c.AddUi(new StatsUi());
-        NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", () => StatsUi.open,
+        NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
             () => { if (!RecordHost.Off) StatsUi.open = !StatsUi.open; }, Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log, Settings.NativeRecordHotkey);
+        CameraWatch.Register(c, Log);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
         {
             StatsUi.open = !StatsUi.open;
@@ -1086,7 +1101,7 @@ public sealed class LwMod : IMod
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
-        List<CarriedCode>? Carried = null);
+        List<CarriedCode>? Carried = null, int AtRebirth = 0);
     sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
     sealed record NearPlaceCode(string Town, int Code);
     sealed record MarchTable(int Marching);
@@ -1266,7 +1281,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         if (world.Tick % 60 == 10 && LogTally.Day(world.GameHours) is { } summary) LwMod.Log(summary);
         if (world.Tick % 60 == 19 && (LwMod.Settings.Anniversaries || LwMod.Settings.SquadMemories) && LwDeeds.For(world) is { } deeds)
         {
-            int day = (int)(world.GameHours / 24);
+            int day = GameDay.FromHours(world.GameHours);
             if (day != lastAnniversaryDay)
             {
                 lastAnniversaryDay = day;
@@ -1332,7 +1347,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (world.Sight.BuildingOf(s) is not { } building) continue;
             if (cold.IsPlayer)
             {
-                if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned)) players.TryAdd(building, table.IdOf(s));
+                if (cold.Animal is null && !OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned)) players.TryAdd(building, table.IdOf(s));
             }
             else if (!BarTalkRules.Speaks(cold.IsImprisoned)) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
@@ -1377,8 +1392,10 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         }
         Speech.Flush(world);
         TestCaptive.Tick(world);
+        if (PlayTest.On) PlayTestShortcuts.SnapshotHighlights(world);
         foreach (var c in commands)
         {
+            if (PlayTest.On && c is PlayTestShortcuts.Shortcut shortcut) { PlayTestShortcuts.Apply(world, shortcut); continue; }
             if (c is DismissJob job) { JobsPage.Dismiss(world, state, job); continue; }
             if (c is HearRumour heard && GossipLink.Preview)
                 GossipLink.Delivered(world, talk, data, heard.Speaker, heard.Topic);

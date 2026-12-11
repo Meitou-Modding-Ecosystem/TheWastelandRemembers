@@ -82,6 +82,7 @@ GOSSIP_ROAD, GOSSIP_CIVIC, GOSSIP_UNCOUNTED, GOSSIP_DELIVERY, GOSSIP_RIVAL = ran
 CAMP_REPORT = 19109
 TALK_CODE = 19103             # condition: passes with the chance set by the helper's "Living Wasteland talk" slider (every dialogue of ours that is
                               # only ever said unprompted: not one the player starts by talking to someone)
+AT_REBIRTH_CODE = 19115       # condition: the speaker is at the vanilla Rebirth site
 VICTORY_TALK_CODE = 19114      # pure event-15 dialogue respects the switch for the side that won
 FEATURE_CODES = {"jobs": 19110, "titles": 19111, "memorials": 19112, "alms": 19113}   # condition: the helper's switch for that feature is on
 FEATURE_GATES = (("jobs", lambda n: n.endswith(" - offer") or n.endswith("_offer")),       # new quest and contract offers (not reports)
@@ -147,6 +148,10 @@ def _reputation_to_heat(builders):
                 lst[i] = (e[0], -e[1]) + tuple(e[2:])
                 n[key] += 1
     return n
+
+
+HANDIN_ACTIONS = {B.DA[name] for name in (
+    "DA_PAY_BOUNTY", "DA_ARREST_TARGETS_CARRIED_PERSON", "DA_ENSLAVE_TARGETS_CARRIED_PERSON")}
 
 
 def _performs_action(root, records, actions):
@@ -280,8 +285,7 @@ def _add_alms_quotes(by_sid_builder, prices):
 def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effects=(), temperaments=None, hunters=None, trophies=None, var_moments=None, atlas=None, raids=None, title_views=None, base_records=None, job_details=None):
     """Rewrite every builder's records in place; returns the manifest dict for lw_codes.json."""
     talk_to_me = B.EV["EV_PLAYER_TALK_TO_ME"]
-    handin_actions = {B.DA[name] for name in (
-        "DA_PAY_BOUNTY", "DA_ARREST_TARGETS_CARRIED_PERSON", "DA_ENSLAVE_TARGETS_CARRIED_PERSON")}
+    handin_actions = HANDIN_ACTIONS
     cargo_followups = {sid for sid, key, _, _, operation in lw_marks if key.startswith("cargo:") and operation != 1}
     protected, skipped, suppressed_roots = _protect_business_packages(
         builders, base_records or {}, talk_to_me, handin_actions, cargo_followups)
@@ -471,6 +475,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             rival_slots.add(int(key[6:]))
         elif key.startswith("successor:"):
             code = SUCCESSOR_BASE + camp_outlaws.setdefault(key[10:], len(camp_outlaws))
+        elif key == "atrebirth":
+            code = AT_REBIRTH_CODE
         elif key.startswith("nearplace:"):
             code = NEARPLACE_BASE + near_places.setdefault(key[10:], len(near_places))
             assert len(near_places) <= FARPLACE_BASE - NEARPLACE_BASE, "near-place codes ran into the far-place range"
@@ -620,10 +626,13 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             if r["type"] != B.T_DIALOGUE or talk_to_me not in events.get(r["sid"], ()):
                 continue
             if conditions is None:
-                conditions = b.condition("DC_IS_IMPRISONED", who=0), b.condition("DC_CARRYING_SOMEONE_TO_ENSLAVE", who=1)
-            free_speaker, empty_hands = conditions
+                conditions = (b.condition("DC_IS_IMPRISONED", who=0), b.condition("DC_IN_COMBAT", who=0),
+                              b.condition("DC_CARRYING_SOMEONE_TO_ENSLAVE", who=1))
+            free_speaker, out_of_combat, empty_hands = conditions
             guards = r["ref"].setdefault("conditions", [])
-            guards.append((free_speaker, 0, 0, 0))
+            for condition in (free_speaker, out_of_combat):
+                if (condition, 0, 0, 0) not in guards:
+                    guards.append((condition, 0, 0, 0))
             if not _performs_action(r, records, handin_actions):
                 guards.append((empty_hands, 0, 0, 0))
             guarded += 1
@@ -671,6 +680,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "marches": {"marching": MARCH_CODE},
         "news": {"codes": [NEWS_BASE + k for k in range(max(news_slots) + 1)], "tokens": [f"LWNEWS_{k}" for k in range(max(news_slots) + 1)]} if news_slots else None,
         "rivals": {"codes": [RIVAL_BASE + k for k in range(max(rival_slots) + 1)], "tokens": [f"LWRIVAL_{k}" for k in range(max(rival_slots) + 1)]} if rival_slots else None,
+        "atRebirth": AT_REBIRTH_CODE,
         "nearPlaces": [{"town": t, "code": NEARPLACE_BASE + i} for t, i in near_places.items()],
         "farPlaces": [{"town": t, "code": FARPLACE_BASE + i} for t, i in far_places.items()],
         "favours": {"code": FAVOUR_CODE, "cap": 40, "alms": ALMS_CODE, "almsQuote": ALMS_QUOTE_CODE},

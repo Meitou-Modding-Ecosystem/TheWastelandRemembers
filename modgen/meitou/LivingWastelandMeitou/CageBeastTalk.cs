@@ -120,7 +120,7 @@ public sealed class CageBeastTalk(PopulationData? data) : ITickSystem
     }
 
     bool Silent(int faction) => data is not null && faction >= 0 && faction < data.Factions.Count &&
-        NewsAskRules.NoConversationNews(data.Factions[faction].Name, data.Factions[faction].Id);
+        !WorldKinds.CanShareNews(data.Factions[faction].Name, data.Factions[faction].Id);
 
     static void Say(World world, CharacterId who, CageBeastRules.Kind kind, int roll)
     {

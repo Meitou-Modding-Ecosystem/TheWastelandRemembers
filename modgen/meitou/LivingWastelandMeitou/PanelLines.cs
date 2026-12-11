@@ -50,7 +50,7 @@ public static class PanelLines
     /// <summary>A keepsake's rows: how and where its owner fell, and whether they were avenged.</summary>
     public static List<Row> FallenRows(Fallen f, Func<string, string> display)
     {
-        int day = (int)(f.Hours / 24);
+        int day = GameDay.FromHours(f.Hours);
         var rows = new List<Row>
         {
             new(f.Killer is null && f.Cause is { } how ? how : "Fell", $"day {day} {PlaceWords.At(f.Place)}"),

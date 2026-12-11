@@ -43,7 +43,7 @@ public static class MapMarkRules
             marks.Add(new MapMark(MarkKind.Outlaw, o.X, o.Z, o.Name, $"\tOutlaw's camp, {o.Doing}", 1));
         foreach (var n in news.Where(n => hoursNow - n.HeardHours <= NewsBoard.LiveDays * 24 && hoursNow >= n.HeardHours - 1)
                      .OrderByDescending(n => n.HeardHours).Take(MaxNews))
-            marks.Add(new MapMark(MarkKind.News, n.X, n.Z, "", $"\tNews from {n.Place}, day {(int)(n.HeardHours / 24) + 1}\n\t{n.Text}", 1));
+            marks.Add(new MapMark(MarkKind.News, n.X, n.Z, "", $"\tNews from {n.Place}, day {GameDay.FromHours(n.HeardHours)}\n\t{n.Text}", 1));
         return marks;
     }
 
@@ -70,23 +70,10 @@ public static class NewsAskRules
 
     public const string Caption = "Ask for news";
 
-    // Preserve the groups that faction_voices.json intentionally leaves without TWR lines.
-    /// <summary>Whether someone can be asked for news from the right-click menu at all: not an animal, nor knocked out, dead or playing dead,
-    /// nor carried, nor lying in a bed (asleep, or on an operating table). Caged captives can: they answer in their own sullen way
-    /// (CaptiveTalk).</summary>
     public static bool CanBeAsked(bool hasBody, bool unconscious, bool dead, bool playingDead, bool carried, bool inBed) =>
-        hasBody && !unconscious && !dead && !playingDead && !carried && !inBed;
+        WorldKinds.CanSpeak(hasBody, unconscious, dead, playingDead, carried, inBed);
 
-    internal static bool NoConversationNews(string faction, string? record = null) => faction is "Thrall Masters" or "Skeleton Legion"
-        or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Cannibals" or "Fogmen"
-        // Kenshi Ultimate Overhaul (through Kaizo) splits the cannibals into tribes and renames the vanilla faction "Painted Tribe"; the
-        // player can be their ally there, so they would otherwise be asked for news
-        or "Painted Tribe" or "Blood Butcher Tribe" or "Charred Skull Tribe" or "Gnawed Bone Tribe"
-        || record is not null && SilentRecords.Contains(record);
-
-    /// <summary>The vanilla records of the factions above, so a mod that renames one keeps it silent.</summary>
-    static readonly HashSet<string> SilentRecords = ["97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod",
-        "56098-rebirth.mod", "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", "18893-rebirth.mod"];
+    internal static bool NoConversationNews(string faction, string? record = null) => !WorldKinds.CanShareNews(faction, record);
 
     static readonly string[] Leads = ["Heard this: {0}", "Word is, {0}", "They're saying {0}", "Not long ago: {0}"];
     static readonly string[] Nothing = ["Nothing much, these days.", "Quiet, lately.", "Haven't heard a thing.", "Same as ever."];
@@ -147,9 +134,24 @@ public static class NewsAskRules
     public static string? Fallback(string? ownLine, string? townLine, ulong roll, Func<string, object?[], string>? format = null)
     {
         format ??= (source, arguments) => string.Format(source, arguments);
-        if (ownLine is { Length: > 0 } own) return format(Again[(int)(roll % (ulong)Again.Length)], [Uncap(Plain(own))]);
+        if (ownLine is { Length: > 0 } own && !Unanchored(own)) return format(Again[(int)(roll % (ulong)Again.Length)], [Uncap(Plain(own))]);
         if (townLine is { Length: > 0 } town) return format(AboutTown[(int)(roll % (ulong)AboutTown.Length)], [Uncap(Plain(town))]);
         return null;
+    }
+
+    // play test cr (2026-12-09): "Like I said, the clicking stops when he's about to strike": a bar line about an outlaw, its "he" clear
+    // only beside the lines before it. Repeated alone, a line needs a name for its he or she to point at.
+    static readonly HashSet<string> Pronouns = new(["he", "he's", "she", "she's", "him", "his", "her", "hers", "he'll", "she'll", "he'd", "she'd"],
+        StringComparer.OrdinalIgnoreCase);
+    static readonly HashSet<string> NotNames = new(["I", "I'm", "I've", "I'd", "I'll", "A", "An", "The", "It", "It's", "They", "They're", "We",
+        "You", "That", "That's", "This", "There", "There's", "Now", "Each", "Some", "And", "But", "So", "If", "When", "One", "No", "Not",
+        "Like", "Same", "As", "What", "Folk", "Word"], StringComparer.Ordinal);
+
+    /// <summary>A line whose he or she has no name in it to point at.</summary>
+    public static bool Unanchored(string line)
+    {
+        var words = line.Split([' ', ',', '.', '!', '?', ';', ':', '"'], StringSplitOptions.RemoveEmptyEntries);
+        return words.Any(Pronouns.Contains) && !words.Any(w => char.IsUpper(w[0]) && !Pronouns.Contains(w) && !NotNames.Contains(w));
     }
 
     // A rumour's own hearsay ("..., I heard.", "Word is, ...") read twice inside the fallback's own (seen in the bx play test: "Folk round
@@ -200,6 +202,17 @@ public static class RelationRules
         if (why is null || faction.Length == 0) return null;
         string who = Cap(KeepsakeText.Faction(faction));
         return worse ? $"{who} turned against the squad, {why}." : $"{who} warmed to the squad, {why}.";
+    }
+
+    /// <summary>
+    /// "before to after" for the log, whole numbers unless they would read the same (play test cr, 2026-12-09: "-30 to -30" for a change
+    /// from -29.6 across the -30 threshold); then one decimal.
+    /// </summary>
+    public static string Span(float before, float after)
+    {
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        string b = before.ToString("0", c), a = after.ToString("0", c);
+        return b != a ? $"{b} to {a}" : $"{before.ToString("0.0", c)} to {after.ToString("0.0", c)}";
     }
 
     /// <summary>Why, from the engine's cause type and deed kind (as their names).</summary>

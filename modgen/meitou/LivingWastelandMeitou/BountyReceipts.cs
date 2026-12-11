@@ -61,6 +61,8 @@ internal static class BountyReceipts
         if (!table.TryResolveNext(carrier, out int from) || table.Cold(from) is not { } claimant ||
             !(claimant.IsPlayer || world.Player.Faction >= 0 && claimant.Faction == world.Player.Faction) ||
             OtherModsPeople.Runs(world, claimant) || !table.TryResolveNext(target, out int slot) || table.Cold(slot) is not { } captive) return;
+        if (amount > 0)
+            LwDeeds.For(world)?.Tracker?.PaidCapture(world, from, target, claimant, captive);
         var state = LwState.For(world);
         var factions = state.Data?.Factions;
         string faction = factions is not null && payer >= 0 && payer < factions.Count ? factions[payer].Name : $"faction {payer}";

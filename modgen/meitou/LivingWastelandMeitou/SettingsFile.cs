@@ -89,7 +89,7 @@ public static class SettingsFile
     /// </summary>
     public static void RecordOnly()
     {
-        string[] keep = ["RecordButton", "HudButton", "RecordHotkey", "NativeRecordHotkey", "NoticesPlace", "RecapMoments", "LogChanges", "PlaytestDiagnostics", "TitleMessages", "JobCap", "BarTalkPause", "NeckSlotX", "NeckSlotY", "ContractReach", "NewsReach"];
+        string[] keep = ["RecordButton", "HudButton", "RecordLook", "RecordHotkey", "NativeRecordHotkey", "NoticesPlace", "RecapMoments", "LogChanges", "PlaytestDiagnostics", "TitleMessages", "JobCap", "BarTalkPause", "NeckSlotX", "NeckSlotY", "ContractReach", "NewsReach"];
         foreach (var s in Group?.Settings ?? [])
         {
             if (keep.Contains(s.Key)) continue;
@@ -118,6 +118,24 @@ public static class SettingsFile
         nameof(LwSettings.GuestBeds),   // review 2026-12-04: Light and Standard left it as it was; on only in Full. Entrusted cargo stays opt-in
     ];
 
+    /// <summary>What a profile sets a switch to; null for a switch profiles leave alone.</summary>
+    static bool? ProfileWants(string key, string name) => key switch
+    {
+        nameof(LwSettings.BarTalk) or nameof(LwSettings.TownCriers) or nameof(LwSettings.LookoutCalls)
+            or nameof(LwSettings.RecordInPanels) => name != "light",
+        nameof(LwSettings.LighterChecks) => name == "light",
+        _ => PreviewSwitches.Contains(key) ? name == "full" : null,
+    };
+
+    /// <summary>The profile the switches match now ("light", "standard" or "full"), or null once the player has changed one by hand.</summary>
+    internal static string? ProfileIn(ModSettingsGroup group)
+    {
+        foreach (string name in (string[])["light", "standard", "full"])
+            if (group.Settings.All(st => st.Kind != ModSettingKind.Switch || ProfileWants(st.Key, name) is not { } want || st.Get() is bool on && on == want))
+                return name;
+        return null;
+    }
+
     internal static void ApplyProfile(ModSettingsGroup group, string name)
     {
         if (name is not ("light" or "standard" or "full")) return;
@@ -128,13 +146,7 @@ public static class SettingsFile
             foreach (var setting in group.Settings)
             {
                 if (setting.Kind != ModSettingKind.Switch) continue;
-                bool? value = setting.Key switch
-                {
-                    nameof(LwSettings.BarTalk) or nameof(LwSettings.TownCriers) or nameof(LwSettings.LookoutCalls)
-                        or nameof(LwSettings.RecordInPanels) => name != "light",
-                    nameof(LwSettings.LighterChecks) => name == "light",
-                    _ => PreviewSwitches.Contains(setting.Key) ? name == "full" : null,
-                };
+                bool? value = ProfileWants(setting.Key, name);
                 if (value is { } desired && setting.Get() is bool current && current != desired) setting.Set(desired);
             }
         }

@@ -145,7 +145,7 @@ public static class NightlyHooks
         log("ask for news: added to townsfolk's right-click menu (setting \"Ask townsfolk for news\")");
     }
 
-    /// <summary>NewsAskRules.CanBeAsked from the menu's character snapshot. Each part is read only where this Meitou's snapshot has it (else it
+    /// <summary>WorldKinds.CanSpeak from the menu's character snapshot. Each part is read only where this Meitou's snapshot has it (else it
     /// doesn't rule anyone out): Body (null for an animal; Unconscious, Dead, PlayingDead), CarriedBy, InBed.</summary>
     internal static Expression CanBeAsked(Type snap, Expression target)
     {
@@ -163,7 +163,7 @@ public static class NightlyHooks
         if (snap.GetProperty("CarriedBy") is { PropertyType: var c } carriedBy && c == typeof(CharacterId))
             carried = Expression.Not(Expression.Property(Expression.Property(target, carriedBy), nameof(CharacterId.IsNone)));
         if (snap.GetProperty("InBed") is { PropertyType: var b } bed && b == typeof(bool)) inBed = Expression.Property(target, bed);
-        return Expression.Call(typeof(NewsAskRules).GetMethod(nameof(NewsAskRules.CanBeAsked))!, hasBody, unconscious, dead, playingDead, carried, inBed);
+        return Expression.Call(typeof(WorldKinds).GetMethod(nameof(WorldKinds.CanSpeak))!, hasBody, unconscious, dead, playingDead, carried, inBed);
     }
 
     static void AddAskSource(object registration, MethodInfo add, ParameterExpression ctx, Expression prepare, ConstructorInfo ctor, string caption)
@@ -281,7 +281,7 @@ public static class RelationWatch
             if (RelationRules.Line(name, a < b, type, what) is not { } line) return;
             deeds.Record.Note(line);
             RecapLink.Moment(line, "the wastes", 55);
-            LwMod.Log($"relation turns: {line} ({b:0} to {a:0}, {type} {what})");
+            LwMod.Log($"relation turns: {line} ({RelationRules.Span(b, a)}, {type} {what})");
             LogTally.Add("relation turns");
         }
         catch (Exception e) { LwMod.Log($"relation turns: skipped a change ({e.GetBaseException().Message})"); }

@@ -1,5 +1,7 @@
 using System.Numerics;
 using LivingWasteland.MeitouMod;
+using Meitou.Simulation;
+using Meitou.Simulation.Locks;
 using Meitou.Simulation.Dialogue;
 using Meitou.Simulation.Factions;
 using Meitou.Data.Fcs;
@@ -83,12 +85,50 @@ public sealed class LookoutWorldTests
         finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
     }
 
-    [Fact]
-    public void Fogmen_are_called_only_once_they_are_close()
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public void Held_people_do_not_use_up_a_lookout_warning(bool heldCaller, bool caged)
     {
-        var fog = W.Rec("fog", FcsRecordType.Faction, "Fogmen");
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var bandit = W.Spawn(world, "Bandit", W.Bandits, new Vector3(500, 150, 0));
+        var held = world.Characters.Cold((heldCaller ? leaf : bandit).Slot)!;
+        if (caged) held.InSomething = HeldState.Imprisoned;
+        else held.CarriedBy = heldCaller ? bandit : leaf;
+        world.RunTicks(1);
+
+        var previous = (LwMod.Log, LwMod.Settings.LogChanges);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges) = (lines.Add, true);
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+
+            held.InSomething = default;
+            held.CarriedBy = CharacterId.None;
+            world.RunTicks(1);
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges) = previous; }
+    }
+
+    [Theory]
+    [InlineData("Fogmen")]
+    [InlineData("Renamed Fogmen")]
+    public void Fogmen_are_called_only_once_they_are_close(string name)
+    {
+        var fog = W.Rec("18893-rebirth.mod", FcsRecordType.Faction, name);
         var data = W.Data([fog]);
-        int fogmen = data.FactionIndex("fog");
+        int fogmen = data.FactionIndex(fog.StringId);
         data.Relations.Add(fogmen, W.Player, -100);
         var talk = new DialogueSystem(data);
         var world = W.World(talk);

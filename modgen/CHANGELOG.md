@@ -1,17 +1,48 @@
 # The Wasteland Remembers: changelog
 
-## Next build
-Held back from 20261207cn2, 20261207co, 20261208cp and 20261208cq until the user has seen them in game (development branch only):
-- **Squad record window, for long games:** the Atlas groups its entries into sections that fold open and shut (big ones start shut),
-  with a "Near you" filter, three sort orders, pins that keep an entry at the top, a "new" mark on entries changed since you last
-  read them ("Mark all read" clears them), "See also" links on each entry and a Back button that walks back along what you opened.
-  Search remembers itself per tab. History is grouped by day, repeats fold into "(3 times)", and it filters by kind (fights, deaths,
-  titles, jobs, towns) and by squad member. The Fallen are shown as cards; Titles can show only those earned. The Record tab has a
-  sortable table of members (kills, knockouts, fights won, times downed, damage, distance). Pages: First and Last buttons, click the
-  page number to jump, PgUp/PgDn/Home/End, Esc steps back then closes, and the mouse wheel turns pages on Meitou 0.23 and later. A
-  "Since you last looked" note opens the window when there is news.
-- **A vanilla look for the window** (setting "Squad record window look", Vanilla or Plain): the game's own rusted panels, paper text
-  boxes, buttons and painted title font, and the TWR button sits on the same rust plate as the build button.
+## Build 20261211cu (Steam release)
+
+### Squad Record
+
+- Press U or use the HUD button to open the new Squad Record. Choose the vanilla or plain window style. On the Faithful HUD, the
+  button sits above the hammer and the top-right launcher takes over when the outpost panel is open.
+- The Atlas has collapsible sections, pins, unread markers, See also links, and a Back button. Near you follows the camera on
+  Meitou 0.23 and later. Outposts have their own pages with their founding, building, and defense history.
+- History groups events by day and filters by squadmate or event type. The Record sorts members by stats, the Fallen have individual
+  cards, and Titles can show just the titles you've earned.
+
+### Bounties, outlaws, and town life
+
+- Paid live captures count toward Bounty Takers and Wanted-Enders. Some named bosses have titles of their own, including Bug-Catcher.
+- News follows a named outlaw when they're taken in chains, jailed, or freed. Their Atlas entry reflects it, as does their camp when
+  Outlaw Camps is enabled. The squad's own capture appears once in History.
+- Alder Quill and Mother Brine contracts require the right captive. Rebirth's slave buyer still buys a prisoner with a Holy Nation bounty.
+- A foe your squad fought can count as defeated when someone else brings them down. Guard remarks about your reputation no longer add
+  a bounty or lower relations on their own. Looting downed or carried characters no longer counts as theft from town stores.
+- Criers choose free locals. Ordinary talk stops in a fight, carried NPCs stay quiet when asked for news, and animals no longer
+  trigger bar rumors by themselves. Lookouts warn about Fogmen only at close range. Contraband checks run less often and check
+  the player squad. Thanks to the player who sent Meitou report #2274.
+- Outpost, prisoner, and news dates agree with the game clock. New rivals use unused names while they're available.
+
+### Compatibility
+
+- **Fiefdom.** Former squadmates who settle in town keep their record on return, including after a save import. A death while settled
+  gets a notice and goes into History and Fallen, with eligibility for mourning and a keepsake. Thanks to Jame.
+- **Living Voices.** TWR can share confirmed rescues and squad deaths. Where Living Voices accepts a shared remembrance, it handles the
+  spoken line. TWR retains the Squad Record entry, notice, and keepsake.
+- **PZA's Minigames.** Different qualifying results from one town can become local rumors within the same 12 game hours. Identical reports
+  are still throttled.
+- **Kenshi Ultimate Overhaul.** TWR leaves harassment raids to the war layer in both the standalone and UWE editions.
+- **Modder API v7.** [TownImpacts](interop/MODDER_API.md#versions-1-to-7) lets economy mods read town shop and store losses and
+  which townsfolk the squad knocked out or killed.
+
+Thanks to Bric3d and NopeGuy072 for the reports and logs that helped shape this update.
+
+The Steam build passed automated checks on seven Meitou versions, including rollback against the previous Workshop build.
+Meitou 0.27.0 is the recommended stable version. Joint Kenshi play tests for the new optional integrations remain open.
+
+If Meitou says “Script mod not loaded: built for Meitou ...” after an update, open Steam and let Workshop downloads finish. If the error
+persists, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again.
 
 ## Build 20261208cq (public beta on GitHub; not on Steam)
 Checked on Meitou 0.27.0, the 0.27.1 nightly and 0.17.3 to 0.26.0 by building, unit and world tests (not a play test). For mod
@@ -19,7 +50,7 @@ authors to try `WastelandApi` 7 before the next Steam build.
 - **KUO Standalone:** TWR's harassment raids now stand aside for the new base-game edition of Kenshi Ultimate Overhaul too, as they
   already did for the UWE edition (its wars run the raids and ambushes).
 - **For mod authors: what the squad does to towns.** `WastelandApi` version 7 lists goods the squad takes from a town's shops and stores
-  and townsfolk it knocks out or kills (`TownImpacts(sinceSeq)`), so an economy mod (PZA's Supply Lines) can make a robbed town short
+  and townsfolk it knocks out or kills (`TownImpacts(sinceSeq)`), so an economy mod can make a robbed town short
   and a beaten one slower. TWR changes nothing in towns by it. MODDER_API.md has the rows.
 - **Taking gear from a captive you're carrying is no longer theft.** Meitou (nightly 20261208) counts a carried character as down, awake
   or not, so taking from one isn't a crime. TWR counted only dead or knocked-out owners as bodies, so stripping an awake captive over

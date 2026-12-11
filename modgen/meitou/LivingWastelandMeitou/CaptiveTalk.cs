@@ -5,7 +5,7 @@ namespace LivingWasteland.MeitouMod;
 public static class CaptiveTalk
 {
     /// <summary>The two Hive Queens' records (Western, the one TWR's cases follow; and the south's).</summary>
-    public static readonly string[] Queens = ["96351-Dialogue.mod", "57334-Newwworld.mod"];
+    public static readonly string[] Queens = WorldKinds.HiveQueens;
 
     static readonly (string[] Factions, string[] Lines)[] voices =
     [
@@ -37,7 +37,7 @@ public static class CaptiveTalk
     /// <summary>The line for a captive of <paramref name="faction"/> (the record decides for the Queens); <paramref name="roll"/> picks one.</summary>
     public static string Line(string? record, string? faction, ulong roll)
     {
-        if (record is not null && Queens.Contains(record)) return "EEEEEH!";
+        if (!WorldKinds.CanBargainInWords(record)) return "EEEEEH!";
         foreach (var (factions, lines) in voices)
             if (faction is not null && factions.Contains(faction, StringComparer.OrdinalIgnoreCase)) return lines[(int)(roll % (ulong)lines.Length)];
         return Default;

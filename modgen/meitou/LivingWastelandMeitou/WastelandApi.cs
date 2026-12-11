@@ -200,7 +200,7 @@ public static class WastelandApi
 
     /// <summary>
     /// <b>Version 4.</b> TWR's named outlaws, one row each: <c>Name</c>; <c>Faction</c>; <c>Status</c> ("alive", "succeeded" (dead or jailed,
-    /// and one of the gang has taken over), "dead", "jailed", "joined" (the player's now)); <c>Successor</c> (the name now running the gang, or
+    /// and one of the gang has taken over), "dead", "jailed", "enslaved", "joined" (the player's now)); <c>Successor</c> (the name now running the gang, or
     /// ""); <c>Mood</c> ("raiding", "lying-low", "gathering", "wounded", or "" when nobody runs the gang); <c>Bounty</c> (cats, grown);
     /// <c>Regions</c> (their home regions' BIOME_GROUP ids, comma-separated); <c>HasCamp</c>, <c>CampX</c>, <c>CampZ</c> (a live camp, with
     /// the "Moving outlaw camps" setting on); <c>Known</c> (the squad has heard of them). Empty before a game loads.

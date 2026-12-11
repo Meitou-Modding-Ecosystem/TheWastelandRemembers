@@ -4,6 +4,7 @@ using LivingWasteland.MeitouMod;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Data.World;
+using Meitou.Simulation;
 using Xunit;
 using SimWorld = Meitou.Simulation.World;
 
@@ -97,6 +98,26 @@ public class NewsHeardOnceWorldTests
     }
 
     [Fact]
+    public void A_speaker_picked_up_before_the_answer_stays_quiet()
+    {
+        using var world = Town();
+        var speaker = W.Spawn(world, "Local", W.Bandits, Scratch);
+        var carrier = W.Spawn(world, "Carrier", W.Player, Scratch);
+        world.RunTicks(2);
+        var news = NewsSystem.For(world)!;
+        var oldLog = LwMod.Log;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            typeof(CharacterCold).GetProperty(nameof(CharacterCold.CarriedBy))!.SetValue(world.Characters.Cold(speaker.Slot), carrier);
+            news.AnswerAsk(world, speaker);
+            Assert.DoesNotContain(lines, line => line.StartsWith("ask for news: Local said", StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = oldLog; }
+    }
+
+    [Fact]
     public void News_the_squads_record_already_has_is_not_noted_twice()
     {
         var world = Town();
@@ -109,6 +130,36 @@ public class NewsHeardOnceWorldTests
         Assert.Equal(1, Lines(world, won));
         Assert.Equal(1, Lines(world, other));                                                 // control: news it didn't have is noted
     }
+    [Fact]
+    public void Two_different_minigame_results_reach_town_talk_and_a_repeated_result_is_ignored()
+    {
+        using var world = Town();
+        var speaker = W.Spawn(world, "Publican", W.Bandits, Scratch);
+        world.RunTicks(2);
+        const string source = "pza.catcrawlers";
+        const string pot = "someone took the Cat Crawlers dealer for 2,000 cats";
+        const string shift = "someone hit it big on the Overcharge machine, 2,000 cats";
+        const string history = "Knife took a 2,000-cat pot off the Cat Crawlers dealer.";
+        Assert.True(WastelandApi.Note(history));
+        Assert.True(WastelandApi.Report("bar-game", "Scratch", "", pot, 45, source));
+        Assert.True(WastelandApi.Report("bar-game", "Scratch", "", shift, 50, source));
+        Assert.False(WastelandApi.Report("bar-game", "Scratch", "", pot, 45, source));
+        Assert.Equal(1, Lines(world, history));
+
+        var oldLog = LwMod.Log;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            var news = NewsSystem.For(world)!;
+            news.AnswerAsk(world, speaker);
+            news.AnswerAsk(world, speaker);
+            Assert.Contains(lines, line => line.StartsWith("ask for news: Publican said") && line.Contains(pot, StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(lines, line => line.StartsWith("ask for news: Publican said") && line.Contains(shift, StringComparison.OrdinalIgnoreCase));
+        }
+        finally { LwMod.Log = oldLog; }
+    }
+
     [Fact]
     public void Asked_news_records_the_time_it_was_heard_and_the_place_in_the_report()
     {

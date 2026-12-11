@@ -114,6 +114,9 @@ public sealed class NewsBoard
             : !string.Equals(item.Place, place, StringComparison.OrdinalIgnoreCase)) return false;
         if (source == TownSource || item.Source == TownSource)
             return source == item.Source && item.Hours == hours && item.Faction == faction && item.Text == line;
+        // PZA limits big moments at the source, and all its games share this one kind.
+        if (kind == "bar-game" && source == "pza.catcrawlers" && item.Source == source && item.Text != line)
+            return false;
         return Math.Abs(hours - item.Hours) < SameNewsHours;
     }
 

@@ -303,9 +303,10 @@ public class TheftsWorldTests
             Assert.Empty(thefts.Waiting);
             Assert.Equal(0, Heat(world));
 
-            var stranger = W.Spawn(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));   // not wanted here: theft, as before
+            var stranger = W.Spawn(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));   // not wanted here: picking over the helpless
             Thefts.Taken(world, new FakeTake(leaf, Reavers, stranger, "", "sword-t", 1, Caught: false));
-            Assert.Single(thefts.Waiting);
+            Assert.Empty(thefts.Waiting);
+            Assert.Equal(TheftRules.ScavengeHeat(3000, 0), Heat(world), 3);
         }
         finally { LwMod.Settings.TheftHeat = true; }
     }
@@ -325,9 +326,9 @@ public class TheftsWorldTests
             Assert.Empty(thefts.Waiting);
             Assert.Equal(TheftRules.ScavengeHeat(3000, 0), Heat(world), 3);
 
-            world.Characters.Cold(captive.Slot)!.CarriedBy = CharacterId.None;                   // set down and awake: theft, as before
-            Thefts.Taken(world, new FakeTake(leaf, Reavers, captive, "", "sword-t", 1, Caught: false));
-            Assert.Single(thefts.Waiting);
+            world.Characters.Cold(captive.Slot)!.CarriedBy = CharacterId.None;                   // set down and awake: still a body
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, captive, "", "sword-t", 1, Caught: false));   // (Discord 2026-12-08)
+            Assert.Empty(thefts.Waiting);
         }
         finally { LwMod.Settings.TheftHeat = true; }
     }
@@ -358,6 +359,28 @@ public class TheftsWorldTests
         state.GetType().GetField("HitFrom")!.SetValue(state, hitter.Slot);
         state.GetType().GetField("Generation")!.SetValue(state, victim.Generation);
         read.SetValue(state, victim.Slot);
+    }
+
+    [Fact]
+    public void Gear_taken_from_someone_who_came_round_while_being_stripped_is_still_off_a_body()
+    {
+        // Discord 2026-12-08 (Bric3d's log): Sho-Battai's noble guards knocked a Sand Ninja out, Takao stripped him, the ninja came round
+        // mid-way, and the rest of his gear (950 cats) went down as theft from the town, taking it from noticed to wanted
+        var (world, thefts, leaf) = Town(combat: true);
+        try
+        {
+            LwMod.Settings.TheftHeat = true;
+            var guard = W.Spawn(world, "Noble guard", W.Bandits, Squin + new Vector3(140, 0, 0));
+            var ninja = W.Spawn(world, "Sand Ninja", Reavers, Squin + new Vector3(150, 0, 0));     // awake again
+            world.RunTicks(2);
+            LastHitBy(world, ninja, guard);
+            long before = TownImpactLog.Shared.Latest;
+            Thefts.Taken(world, new FakeTake(leaf, Reavers, ninja, "", "sword-t", 1, Caught: false));
+            Assert.Empty(thefts.Waiting);
+            Assert.Equal(0, Heat(world));
+            Assert.Empty(TownImpactLog.Shared.Since(before, LwDeeds.For(world)));             // a man's gear is not the town's stock
+        }
+        finally { LwMod.Settings.TheftHeat = true; }
     }
 
     [Fact]

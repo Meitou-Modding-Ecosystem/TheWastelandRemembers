@@ -29,10 +29,20 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         context.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: Hive envoy"), _ => LwMod.Settings.HiveEnvoys ? Volatile.Read(ref shown) : "off", hasField: false);
     }
 
+    internal string RetryNow(World world)
+    {
+        if (!PlayTest.On) return "The shortcut is available in play-test builds.";
+        if (!Enabled) return "Turn on prisoner cases, outpost history and Hive envoys first.";
+        if (active is not null) return "An envoy is already underway.";
+        retry = world.GameHours;
+        PlayTestShortcuts.RequestEnvoyPass(world);
+        return "Checking the Queen’s envoy now. The Hive envoy row shows its status.";
+    }
+
     public void SlowWorld(World world)
     {
         BeginRansomWorld(world);
-        if (!Couriers.Available || world.Tick % 60 != 53) return;
+        if (!Couriers.Available || !PlayTestShortcuts.TakeEnvoyPass(world) && world.Tick % 60 != 53) return;
         if (active is { } visit)
         {
             var parties = world.Platoons.All.Where(p => p is not null && Pursuit.ReadTag(p) == visit.Tag).Take(2).ToArray();

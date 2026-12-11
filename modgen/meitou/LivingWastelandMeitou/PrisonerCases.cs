@@ -288,7 +288,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
     }
 
     internal IEnumerable<(string Key, string Name, string Page)> AtlasRows() => LwMod.Settings.PrisonerCases
-        ? foreground.Select(c => (c.Record, c.Name, $"{c.Name}\n{c.Faction}{(IsLeader(c.Record) ? " ruler" : "")}\nHeld since day {(int)(c.Since / 24) + 1}."
+        ? foreground.Select(c => (c.Record, c.Name, $"{c.Name}\n{c.Faction}{(IsLeader(c.Record) ? " ruler" : "")}\nHeld since day {GameDay.FromHours(c.Since)}."
             + (c.Warrant.Length > 0 ? $"\nWarrant from {KeepsakeText.Faction(c.Warrant)}." : "") + DealNote(c)))
         : [];
 

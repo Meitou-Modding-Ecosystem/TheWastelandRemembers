@@ -98,6 +98,8 @@ def handlers(build):
     conds |= ({m["talk"]["code"]} | set(m["talk"]["features"].values())) if m.get("talk") else set()
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())
+    if code := m.get("atRebirth"):
+        conds.add(code)
     conds |= {n["code"] for n in m.get("nearPlaces", [])}
     conds |= {n["code"] for n in m.get("farPlaces", [])}       # LwMod: the far ring (garbled news)
     conds |= {n["code"] for n in m.get("carried", [])}         # LwMod.RegisterCarried: what the target has on them
@@ -107,6 +109,28 @@ def handlers(build):
         conds |= {t["once"], t["despised"]} | ({t["giver"]} if t.get("giver") else set())
         effects |= {t["mark"]} | {g["code"] for g in t.get("gifts", [])}
     return m, conds, effects
+
+
+def missing_talk_guards(records):
+    """Checks attached Talk To roots from the output records, including hand-ins."""
+    import builder as B
+    from meitou_target import HANDIN_ACTIONS, _performs_action
+
+    talk = B.EV["EV_PLAYER_TALK_TO_ME"]
+    roots = {sid for r in records.values() if r["type"] == B.T_PACKAGE
+             for sid, event, *_ in r["ref"].get("dialogs", []) if event == talk and sid in records}
+    missing = collections.defaultdict(list)
+    for sid in sorted(roots):
+        root = records[sid]
+        guards = {(records[key]["int"].get("condition name"), records[key]["int"].get("who"), value)
+                  for key, value, *_ in root["ref"].get("conditions", []) if key in records}
+        required = [("DC_IS_IMPRISONED", 0), ("DC_IN_COMBAT", 0)]
+        if not _performs_action(root, records, HANDIN_ACTIONS):
+            required.append(("DC_CARRYING_SOMEONE_TO_ENSLAVE", 1))
+        for name, who in required:
+            if (B.DC[name], who, 0) not in guards:
+                missing[name].append(root["name"])
+    return missing
 
 
 def check(build):
@@ -158,7 +182,9 @@ def check(build):
     section("Effects Meitou does not run", da_bad, "do nothing")
     section("Mod codes with no handler", code_bad, "BREAKS quests")
     section("Kenshi-only records left in the Meitou build", kenshi_only, "should be none")
-    broken = bool(code_bad) or bool(kenshi_only) or manifest is None
+    missing = missing_talk_guards(by_sid)
+    section("Talk To roots missing dialogue guards", missing, None)
+    broken = bool(code_bad or kenshi_only or missing) or manifest is None
     import builder as B
     names = {v: k for k, v in B.EV.items()}
     used = collections.Counter()

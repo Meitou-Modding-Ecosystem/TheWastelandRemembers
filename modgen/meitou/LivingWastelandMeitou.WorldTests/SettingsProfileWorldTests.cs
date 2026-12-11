@@ -53,4 +53,30 @@ public sealed class SettingsProfileWorldTests
         Assert.False(settings.LighterChecks || settings.OutpostCouriers || settings.PrisonerRecovery);
         Assert.Equal((11, 9, 20, true), (settings.JobCap, settings.NewsReach, settings.Talk, settings.PlaytestDiagnostics));
     }
+
+    [Fact]
+    public void The_profile_in_use_is_the_one_every_switch_matches()
+    {
+        const BindingFlags instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        var data = W.Data([]);
+        var ctor = Assert.Single(typeof(ModContext).GetConstructors(instance));
+        var args = ctor.GetParameters();
+        var manifest = new CodeModManifest("twr-profile-test2", 2, ["LivingWastelandMeitou.dll"], typeof(LwMod).FullName!);
+        var info = new ModInfo("twr-profile-test2", "profile-fixture2.mod", default);
+        var mod = Assert.Single(args[0].ParameterType.GetConstructors(instance)).Invoke([info, manifest]);
+        var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
+        var ctx = (ModContext)ctor.Invoke([mod, registry, data.Db, data, (Func<World?>)(() => null), null]);
+        var group = ctx.AddSettings(new LwSettings());
+        var apply = typeof(SettingsFile).GetMethod("ApplyProfile", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var inUse = typeof(SettingsFile).GetMethod("ProfileIn", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(inUse);
+
+        foreach (string name in new[] { "light", "full", "standard" })
+        {
+            apply.Invoke(null, [group, name]);
+            Assert.Equal(name, inUse.Invoke(null, [group]));
+        }
+        Assert.Single(group.Settings, s => s.Key == nameof(LwSettings.OutpostCouriers)).Set(true);   // one switch by hand: no profile
+        Assert.Null(inUse.Invoke(null, [group]));
+    }
 }
