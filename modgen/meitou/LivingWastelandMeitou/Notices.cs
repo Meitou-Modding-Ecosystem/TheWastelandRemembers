@@ -8,12 +8,22 @@
 using System.Diagnostics;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
 
 public static class Notices
 {
+    // CharacterStats.Stored (the trained level, without other mods' modifiers) is newer than this build's 0.17.3 floor: bound by
+    // reflection, so an older Meitou keeps the indexer (no modifiers there to leave out).
+    static readonly Func<CharacterStats, StatsEnumerated, float>? stored =
+        typeof(CharacterStats).GetMethod("Stored", [typeof(StatsEnumerated)]) is { ReturnType: var rt } m && rt == typeof(float)
+            ? m.CreateDelegate<Func<CharacterStats, StatsEnumerated, float>>() : null;
+
+    /// <summary>A skill's trained level where Meitou can tell it apart from modifiers; the shown level otherwise.</summary>
+    internal static float Trained(CharacterStats stats, StatsEnumerated stat) => stored is { } f ? f(stats, stat) : stats[stat];
+
     public enum Kind { Skill, Up, Down, Controls }
     public sealed record Notice(string Text, Kind Kind, long At);
 
@@ -126,7 +136,9 @@ public static class Notices
             int[] was = got ?? (levels[key] = new int[(int)StatsEnumerated.End + 1]);
             foreach (var (stat, name) in SkillNames)
             {
-                int now = (int)MathF.Floor(stats[stat]);
+                // the trained level: the indexer adds other mods' modifiers (KenZzz's Tired / Well rested scale every skill), and a
+                // modifier coming off would read as a level gained in every skill at once
+                int now = (int)MathF.Floor(Trained(stats, stat));
                 int i = (int)stat;
                 if (first || now <= was[i] || now > 100) { if (first || now < was[i]) was[i] = now; continue; }
                 // a skill still climbing (several levels in one fight) shows once, at the level it reached, after holding 5 seconds

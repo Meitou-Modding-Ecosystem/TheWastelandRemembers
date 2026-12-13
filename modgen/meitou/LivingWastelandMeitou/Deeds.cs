@@ -129,11 +129,102 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 
     public void Note(string text) => Note(text, Hours, Place);
 
-    public void Note(string text, double hours, string place)
+    public void Note(string text, double hours, string place) => Note(text, hours, place, null);
+
+    /// <summary>
+    /// A History entry about the members keyed <paramref name="about"/>; null works them out from the text (<see cref="KeysIn"/>). The keys
+    /// let History's member filter tell two squadmates of one name apart (roadmap 2.90, Bric3d's two Takaos).
+    /// </summary>
+    public void Note(string text, double hours, string place, IEnumerable<string>? about)
     {
         history.Add((hours, place, text));
-        if (history.Count > MaxHistory) history.RemoveAt(0);
+        historyKeys.Add(about is null ? KeysIn(text) : [.. about.Distinct(StringComparer.Ordinal)]);
+        if (history.Count > MaxHistory) { history.RemoveAt(0); historyKeys.RemoveAt(0); }
     }
+
+    void NoteAbout(IEnumerable<string> about, string text) => Note(text, Hours, Place, about);
+
+    readonly List<string[]> historyKeys = [];
+
+    /// <summary>The member keys each <see cref="History"/> entry is about, in the same order; empty: not known (an entry from before keys,
+    /// or one naming a name two members share), so the filter goes by the name in the text.</summary>
+    public IReadOnlyList<string[]> HistoryKeys => historyKeys;
+
+    /// <summary>
+    /// The keys of the members a line names, when each name it mentions belongs to one member only; none when it mentions a name two
+    /// members share (it can't say which), so such a line is filtered by name.
+    /// </summary>
+    internal string[] KeysIn(string text)
+    {
+        var keys = new List<string>();
+        foreach (var group in members.Keys.Concat(shown.Keys).Distinct(StringComparer.Ordinal).GroupBy(Display, StringComparer.Ordinal))
+        {
+            if (!Mentions(text, group.Key)) continue;
+            if (group.Count() > 1) return [];
+            keys.Add(group.First());
+        }
+        return [.. keys];
+    }
+
+    /// <summary>Whether <paramref name="text"/> has <paramref name="name"/> as a whole word or words ("Al" is not in "Also").</summary>
+    public static bool Mentions(string text, string name)
+    {
+        if (name.Length == 0) return false;
+        for (int at = text.IndexOf(name, StringComparison.Ordinal); at >= 0; at = text.IndexOf(name, at + 1, StringComparison.Ordinal))
+        {
+            bool before = at == 0 || !char.IsLetterOrDigit(text[at - 1]);
+            int end = at + name.Length;
+            bool after = end == text.Length || !char.IsLetterOrDigit(text[end]);
+            if (before && after) return true;
+        }
+        return false;
+    }
+
+    // The History keys are saved as entries of the events set ("hk:<hours>|<text hash>|<n>|<keys>"), which every earlier build reads and
+    // writes back unchanged: a save opened in the last Steam build and saved again keeps them (SteamRollbackWorldTests). Made at save time
+    // from the History, so entries an earlier build pruned leave no stale rows; read back by matching each entry's hours, place and text.
+    const string HistoryKeysPrefix = "hk:";
+    const char KeySeparator = '\u001f';
+
+    IEnumerable<string> HistoryKeyEvents()
+    {
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < history.Count; i++)
+        {
+            string id = HistoryEntryId(history[i], seen);
+            if (historyKeys[i].Length > 0) yield return $"{HistoryKeysPrefix}{id}|{string.Join(KeySeparator, historyKeys[i])}";
+        }
+    }
+
+    // hours, a hash of place and text, and which of identical entries it is (two Takaos' first kills in the same hour)
+    static string HistoryEntryId((double Hours, string Place, string Text) entry, Dictionary<string, int> seen)
+    {
+        uint hash = 2166136261;
+        foreach (char c in entry.Place + "\n" + entry.Text) hash = (hash ^ c) * 16777619;
+        string id = $"{entry.Hours.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}|{hash:x8}";
+        int n = seen.GetValueOrDefault(id);
+        seen[id] = n + 1;
+        return $"{id}|{n}";
+    }
+
+    void ReadHistoryKeys()
+    {
+        var saved = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (string e in events.Where(e => e.StartsWith(HistoryKeysPrefix, StringComparison.Ordinal)).ToArray())
+        {
+            events.Remove(e);
+            int bar = e.IndexOf('|', e.IndexOf('|', e.IndexOf('|') + 1) + 1);
+            if (bar < 0) continue;
+            saved[e[HistoryKeysPrefix.Length..bar]] = e[(bar + 1)..].Split(KeySeparator, StringSplitOptions.RemoveEmptyEntries);
+        }
+        if (saved.Count == 0) return;
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < history.Count; i++)
+            if (saved.TryGetValue(HistoryEntryId(history[i], seen), out var keys)) historyKeys[i] = keys;
+    }
+
+    /// <summary>The History keys newest first, as <see cref="HistoryLines"/> lists the entries; empty when there are none.</summary>
+    public List<string[]> HistoryKeysNewestFirst() => history.Count == 0 ? [] : [.. historyKeys.AsEnumerable().Reverse()];
     readonly List<string> crewTitles = [];
 
     /// <summary>Numbers that belong to the squad as a whole, fed by other mods (CompanionLink.cs: Guild &amp; Quests' rank, jobs and seals, raids
@@ -188,7 +279,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         if (!captures.TryAdd(record, (name, member))) return [];
         events.Add(CapturePrefix + record + CaptureSeparator + name + CaptureSeparator + member);
         Member(member).NamedCaptures.Add(name);
-        Note($"The squad brought in {name} alive for a bounty. {D(member)} earned the credit.");
+        NoteAbout([member], $"The squad brought in {name} alive for a bounty. {D(member)} earned the credit.");
         return Award(member);
     }
 
@@ -255,7 +346,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 // a name given within the first game hour of meeting them (character creation, where Meitou's world already runs, or a
                 // fresh recruit renamed at once) is their name, not news (a play test of cb: "Day 1, The Hub: Maggie goes by Al now")
                 bool fresh = keyMet.TryGetValue(key, out double met) && Hours - met < QuietRenameHours && Hours >= met;
-                if (shown.ContainsKey(key) && !fresh) Note($"{shown[key]} goes by {name} now.");
+                if (shown.ContainsKey(key) && !fresh) NoteAbout([key], $"{shown[key]} goes by {name} now.");
                 shown[key] = name;
             }
             return key;
@@ -324,7 +415,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         fallen.Add(new Fallen(name, hours, place, killer, killerFaction, killerRecord, m.Kills, served, titles, null, cause, atHome));
         string by = killer is null ? "" : killerFaction is null or "" ? $", killed by {killer}" : $", killed by {killer} of {killerFaction}";
         string death = atHome ? $"died at home in {place}" : $"fell {PlaceWords.At(place)}";
-        Note($"{D(name)} {death}{by}.");
+        NoteAbout([name], $"{D(name)} {death}{by}.");
         // no Recap moment: Recap shows a squadmate's death itself, with a picture (seen in play: both "Knife died in the wild" and ours)
         if (!string.IsNullOrEmpty(killerFaction)) feuds[killerFaction] = hours;
     }
@@ -343,7 +434,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             if (!same) continue;
             fallen[i] = f with { AvengedBy = avenger };
             Member(avenger).Avenged++;
-            Note($"{D(avenger)} avenged {D(f.Name)}.");
+            NoteAbout([avenger, f.Name], $"{D(avenger)} avenged {D(f.Name)}.");
             OnMoment?.Invoke($"{D(avenger)} avenged {D(f.Name)}.", 85);
             done.Add(f.Name);
         }
@@ -458,8 +549,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(killer);
         m.Kills++;
-        if (m.Kills == 1) Note($"{D(killer)}'s first kill.");
-        if (named is not null) Note($"{D(killer)} killed {named}.");
+        if (m.Kills == 1) NoteAbout([killer], $"{D(killer)}'s first kill.");
+        if (named is not null) NoteAbout([killer], $"{D(killer)} killed {named}.");
         OpponentDown();
         m.KillsBy[faction] = m.KillsOf(faction) + 1;
         if (leader) m.LeadersKilled++;
@@ -510,7 +601,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(killer);
         m.Executions++;
-        if (m.Executions == 1) Note($"{D(killer)} finished off one of the fallen for the first time.");
+        if (m.Executions == 1) NoteAbout([killer], $"{D(killer)} finished off one of the fallen for the first time.");
         return Award(killer);
     }
 
@@ -574,7 +665,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} lost a{(kind == "arm" ? "n" : "")} {kind}{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}.", hours, place);
+        Note($"{D(name)} lost a{(kind == "arm" ? "n" : "")} {kind}{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
         if (town is not null && kind is "arm" or "leg") AddScar(m, new Scar(kind, town, hours));
     }
 
@@ -585,7 +676,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} had a{(kind == "arm" ? "n" : "")} {kind} amputated{(town is null ? "" : $" at {town}")}.", hours, place);
+        Note($"{D(name)} had a{(kind == "arm" ? "n" : "")} {kind} amputated{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
     }
 
     /// <summary>A member was knocked down in a town: remembered there (once per town).</summary>
@@ -635,19 +726,20 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         if (won && fight.Fought.Count >= 3 && standing.Count == 1)
         {
             Member(standing[0]).LastStands++;
-            Note($"{D(standing[0])} was the last one standing.");
+            NoteAbout([standing[0]], $"{D(standing[0])} was the last one standing.");
             OnMoment?.Invoke($"{D(standing[0])} was the last one standing.", 80);
         }
         if (!won)
         {
-            var fallenInFight = fight.Fought.Where(fight.Down.Contains).OrderBy(x => x, StringComparer.Ordinal).Select(D).ToList();
-            Note(fallenInFight.Count > 0
+            var downKeys = fight.Fought.Where(fight.Down.Contains).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            var fallenInFight = downKeys.Select(D).ToList();
+            NoteAbout(downKeys, fallenInFight.Count > 0
                 ? $"A fight went badly: {Names(fallenInFight)} went down."
                 : "The squad traded blows and came away without a win.");
         }
-        else if (fight.EnemiesDown >= 4) Note($"A fight with {fight.EnemiesDown} down. {Names(standing.Select(D).ToList())} came through it.");
+        else if (fight.EnemiesDown >= 4) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {Names(standing.Select(D).ToList())} came through it.");
         foreach (var n in fight.Fought) said.AddRange(Award(n));
-        LastFightEnd = (won, standing);
+        LastFightEnd = (won, standing, fight.Down.Count);
         return said;
     }
 
@@ -664,10 +756,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     public IReadOnlyCollection<string> Fighters => fight.Fought;
 
     /// <summary>Set when a fight ends: whether it was won and who was still standing (for the squad's victory lines).</summary>
-    public (bool Won, List<string> Standing)? LastFightEnd { get; private set; }
+    public (bool Won, List<string> Standing, int Down)? LastFightEnd { get; private set; }
 
     /// <summary>The engine side takes the last fight's end once (null afterwards).</summary>
-    public (bool Won, List<string> Standing)? TakeFightEnd()
+    public (bool Won, List<string> Standing, int Down)? TakeFightEnd()
     {
         var end = LastFightEnd;
         LastFightEnd = null;
@@ -679,6 +771,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     internal bool HasResumedFight => sinceLoad is not null;
     internal bool? FightLookSinceLoad(IReadOnlyCollection<string> fighting, IReadOnlyCollection<string> down, int foesUp) =>
         sinceLoad?.Look(fighting, down, foesUp) == true ? (sinceLoad.EnemiesDown > 0 || sinceLoad.FoesFell) && sinceLoad.Standing().Any() : null;
+    internal bool SquadDownSinceLoad => sinceLoad is { Down.Count: > 0 };
     internal void FinishResumedFight() => sinceLoad = null;
 
     /// <summary>
@@ -819,7 +912,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 if (m.Titles.Contains(r.Id) || !Earned(r, m)) continue;
                 m.Titles.Add(r.Id);
                 said.Add($"{D(name)} is now known as {r.Name}.");
-                Note($"{D(name)} became known as {r.Name}.");
+                NoteAbout([name], $"{D(name)} became known as {r.Name}.");
                 OnMoment?.Invoke($"{D(name)} is now known as {r.Name}.", r.Legendary ? 95 : 70);
             }
         }
@@ -1047,8 +1140,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var (k, v) in crewStats) { w.Write(k); w.Write(v); }
         foreach (var (name, member) in members)
             if (member.SparWins > 0) { w.Write(SparWinsPrefix + name); w.Write((double)member.SparWins); }
-        w.Write(events.Count);
-        foreach (var e in events) w.Write(e);
+        var saving = new SortedSet<string>(events, StringComparer.Ordinal);
+        saving.UnionWith(HistoryKeyEvents());
+        w.Write(saving.Count);
+        foreach (var e in saving) w.Write(e);
         var causes = fallen.Where(f => f.AtHome || f.Cause is not null).ToList();
         w.Write(causes.Count);
         foreach (var f in causes)
@@ -1091,9 +1186,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             if (version >= 11) { m.Ridden = r.ReadDouble(); m.Sailed = r.ReadDouble(); }
             if (version >= 13) { m.AidCharges = r.ReadDouble(); m.AidKitsFinished = r.ReadInt32(); }
         }
-        history.Clear();
+        history.Clear(); historyKeys.Clear();
         if (version >= 5)
-            for (int n = r.ReadInt32(); n > 0; n--) history.Add((r.ReadDouble(), r.ReadString(), r.ReadString()));
+            for (int n = r.ReadInt32(); n > 0; n--) { history.Add((r.ReadDouble(), r.ReadString(), r.ReadString())); historyKeys.Add([]); }
         fallen.Clear(); feuds.Clear(); firstSeen.Clear();
         if (version >= 8)
         {
@@ -1134,6 +1229,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 events.Add(entry);
                 ReadCaptureEvent(entry);
             }
+            ReadHistoryKeys();
         }
         noted.Clear();
         if (version >= 14)
@@ -1229,6 +1325,8 @@ public static class RecordHost
 
     /// <summary>The History page's text (newest first), rebuilt with <see cref="Panel"/>.</summary>
     public static volatile string HistoryText = "No world yet.";
+    /// <summary>The member keys of each History line, newest first as <see cref="HistoryText"/> (SquadRecord.HistoryKeys).</summary>
+    public static volatile IReadOnlyList<string[]> HistoryKeys = [];
     /// <summary>The Atlas tab (Living Wasteland only, Atlas.cs): the list ("@@key|label" lines are buttons) and each entry's page by key.</summary>
     public static volatile string AtlasList = "Nothing here yet.";
     public static volatile IReadOnlyDictionary<string, string> AtlasPages = new Dictionary<string, string>();
@@ -1260,10 +1358,6 @@ public static class RecordHost
     /// <summary>What the window asks of the Atlas in the tick: ("pin", key, 0) toggles a pin, ("seen", key, fingerprint) marks a row
     /// read, ("seen-all", "", 0) marks every row read.</summary>
     public static readonly System.Collections.Concurrent.ConcurrentQueue<(string Ask, string Key, int Value)> AtlasAsks = new();
-
-    /// <summary>Set by the stand-alone Squad Record when it finds the Living Wasteland helper loaded after all: it records nothing and its
-    /// button is hidden (the helper has the record built in).</summary>
-    public static volatile bool Off;
 }
 
 /// <summary>
@@ -1292,7 +1386,7 @@ public static class Activities
     };
 }
 
-/// <summary>Faction names that other mods give a vanilla people (pure; for title counts). Each name belongs to one people only.</summary>
+/// <summary>Faction names that other mods give a vanilla people. Each name belongs to one people only.</summary>
 public static class FactionAliases
 {
     static readonly Dictionary<string, string[]> aliases = new(StringComparer.Ordinal)

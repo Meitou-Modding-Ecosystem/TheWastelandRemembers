@@ -6,7 +6,10 @@ namespace LivingWasteland.MeitouMod;
 /// again" over and over, pushed their return back each time and made them stronger each time. So:
 /// * only a rival who came hunting the squad (Hunting) can lose and get away; a fight while they are still licking their wounds changes nothing;
 /// * a rival who beats the squad counts a win, and goes back to recovering if they were hunting (their return is not pushed back otherwise);
-/// * one fight counts once: ends within <see cref="SameFight"/> game hours of the last counted one are the same fight.
+/// * one fight counts once: ends within <see cref="SameFight"/> game hours of the last counted one are the same fight;
+/// * a fight the squad didn't win is the rival's win only if someone of the squad went down and the rival is still on their feet at the end
+///   (Bric3d's log, Meitou #2380: gate guards knocked Wick the Unbowed out while he was still closing in, the squad never went down, and the
+///   news said he "beat your squad and walked away laughing").
 /// </summary>
 public static class RivalRules
 {
@@ -22,11 +25,11 @@ public static class RivalRules
 
     public enum Outcome { None, GotAway, BeatSquad }
 
-    public static Outcome OnFightEnd(bool hunting, bool won, double now, double lastCounted)
+    public static Outcome OnFightEnd(bool hunting, bool won, double now, double lastCounted, bool squadDown = true, bool rivalUp = true)
     {
         if (now - lastCounted < SameFight) return Outcome.None;
         if (won) return hunting ? Outcome.GotAway : Outcome.None;
-        return Outcome.BeatSquad;
+        return squadDown && rivalUp ? Outcome.BeatSquad : Outcome.None;
     }
 }
 

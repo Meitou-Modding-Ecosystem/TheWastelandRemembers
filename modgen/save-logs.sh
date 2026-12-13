@@ -39,6 +39,7 @@ collect_meitou() {
   for version in "$root"/versions/*; do
     [[ -d "$version" && ! -L "$version" ]] || continue
     copy_file "$version/log.txt" "$target/versions/${version##*/}/log.txt"
+    copy_file "$version/log_dialogue.txt" "$target/versions/${version##*/}/log_dialogue.txt"
   done
   for file in "$root"/mods/*.settings.txt; do
     copy_file "$file" "$target/mods/${file##*/}"

@@ -20,6 +20,8 @@ public static class WastelandApi
     /// column in HeatTowns. 5: Titles (one squad member's titles, with their names). 6: LeaveAloneId (by Meitou's lasting id),
     /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw). 7: TownImpacts and TownImpactsLatest (what the squad did
     /// to towns, for economy mods).</summary>
+    // Read by other mods by reflection (keep names and shapes): Living Voices 0.6.4 reads Ready, HeatTier, Hunts (Kind, Name) and Rivals
+    // (Name, Phase); PZA's Minigames calls Note and Report; Proving Grounds calls Report and LeaveAlone. COMPATIBILITY.md has each.
     public const int Version = 7;
 
     /// <summary>The mod's build id, e.g. "20261115ai".</summary>

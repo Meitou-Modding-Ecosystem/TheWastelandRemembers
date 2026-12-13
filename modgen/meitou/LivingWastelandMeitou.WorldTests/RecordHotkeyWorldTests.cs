@@ -20,7 +20,7 @@ public sealed class RecordHotkeyWorldTests
         var manifest = new CodeModManifest("livingwasteland", 2, ["LivingWastelandMeitou.dll"], "LivingWasteland.MeitouMod.LwMod");
         var mod = args[0].ParameterType.GetConstructors(Instance).Single().Invoke([info, manifest]);
         var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
-        return (ModContext)ctor.Invoke([mod, registry, new GameDatabase(), W.Data([]), (Func<World?>)(() => null), null]);
+        return W.NewContext(ctor, mod, registry, new GameDatabase(), W.Data([]), (Func<World?>)(() => null), null);
     }
 
     [Fact]
@@ -93,11 +93,11 @@ public sealed class RecordHotkeyWorldTests
         }
 
         var ctx = Context();
-        var prior = (RecordHotkey.Key, StatsUi.open, UiInput.Typing, RecordHost.Off);
+        var prior = (RecordHotkey.Key, StatsUi.open, UiInput.Typing);
         try
         {
             RecordHotkey.Key = key;
-            StatsUi.open = UiInput.Typing = RecordHost.Off = false;
+            StatsUi.open = UiInput.Typing = false;
             Assert.True(RecordHotkey.TryRegisterNative(ctx, logs.Add), string.Join(", ", logs));
             var pending = typeof(ModContext).GetProperty("Pending", Instance)!.GetValue(ctx)!;
             var actions = (IEnumerable)pending.GetType().GetProperty("KeyActions", Instance)!.GetValue(pending)!;
@@ -122,11 +122,8 @@ public sealed class RecordHotkeyWorldTests
             UiInput.Typing = false;
             press.Invoke(action, [input]);
             Assert.False(StatsUi.open);
-            RecordHost.Off = true;
-            press.Invoke(action, [input]);
-            Assert.False(StatsUi.open);
             Assert.False((bool)action.GetType().GetProperty("Faulted", Instance)!.GetValue(action)!);
         }
-        finally { (RecordHotkey.Key, StatsUi.open, UiInput.Typing, RecordHost.Off) = prior; }
+        finally { (RecordHotkey.Key, StatsUi.open, UiInput.Typing) = prior; }
     }
 }

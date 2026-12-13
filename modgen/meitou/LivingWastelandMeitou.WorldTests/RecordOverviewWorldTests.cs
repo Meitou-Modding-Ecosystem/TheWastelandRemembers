@@ -39,10 +39,8 @@ public sealed class RecordOverviewWorldTests
         var narrow = new UiRect(60, 50, 700, 620);
         var wide = new UiRect(100, 50, 1130, 620);
         bool wasOpen = StatsUi.open;
-        var wasOff = RecordHost.Off;
         try
         {
-            RecordHost.Off = false;
             StatsUi.open = false;
             var button = Assert.IsType<UiNode>(Button(narrow));
             Assert.Equal("Squad record", button.Text);
@@ -58,10 +56,8 @@ public sealed class RecordOverviewWorldTests
             handler(new(frame, ""));
             handler(new(frame, ""));
             Assert.True(StatsUi.open);
-            RecordHost.Off = true;
-            Assert.Null(Button(narrow));
         }
-        finally { (StatsUi.open, RecordHost.Off) = (wasOpen, wasOff); }
+        finally { StatsUi.open = wasOpen; }
     }
 
     [Fact]
@@ -91,11 +87,9 @@ public sealed class RecordOverviewWorldTests
             null, "BuildButton", anchor, null, frame, .. contextCtor.GetParameters().Skip(5).Select(_ => (object?)null)]));
 
         var hammer = new UiRect(1220, 450, 50, 50);
-        var wasOff = RecordHost.Off;
         string look = StatsUi.Look;
         try
         {
-            RecordHost.Off = false;
             OutpostMemories.LineShownAt = long.MinValue / 2;   // another test may have shown the outpost panel's row just now
             // the vanilla look: the button sits on the build button's rusted plate, wider and taller than it and centred on it
             StatsUi.Look = "Vanilla";
@@ -130,9 +124,7 @@ public sealed class RecordOverviewWorldTests
             StatsUi.ShowHudButton = false;                              // the setting hides it
             Assert.Null(Button(hammer));
             StatsUi.ShowHudButton = true;
-            RecordHost.Off = true;
-            Assert.Null(Button(hammer));
         }
-        finally { RecordHost.Off = wasOff; StatsUi.ShowHudButton = true; StatsUi.Look = look; }
+        finally { StatsUi.ShowHudButton = true; StatsUi.Look = look; }
     }
 }

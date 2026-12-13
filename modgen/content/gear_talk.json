@@ -1,0 +1,124 @@
+{
+  "pack": "gear_talk",
+  "mod": "LivingWasteland",
+  "meitou_only": true,
+  "note": "Roadmap 2.52: what people who'd know make of the blade and armour a traveller has on. lw_if gear_level reads the best equipped blade or worn armour piece's item level (LwMod.GearLevelOn): blades Rusted Junk 5, Rusting Blade 10 .. Edge Type 1 to 3 70 to 80; armour Prototype 5, Shoddy 20, Standard 40, High 60, Specialist 80, Masterwork 95 (Fandom 'Homemade' and 'Armor Stats' tables). The Shek judge the steel (honour, flatskins), the United Cities price it, traders size up poor armour.",
+  "dialogues": [
+    {
+      "id": "gq_shek_junk",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["Shek Kingdom"],
+      "player_only": true,
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_TARGET_IN_TALKING_RANGE", "who": "target", "cmp": "==", "value": 1}
+      ],
+      "lw_if": [{"gear_level": "weapon", "cmp": ">", "value": 0}, {"gear_level": "weapon", "cmp": "<", "value": 15}],
+      "chance": 20,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "That blade is more rust than iron, /FLATSKIN/. A Shek would be ashamed to die holding it.",
+            "Rust on the edge. Buy real steel before you need it, not after.",
+            "A warrior is judged by the fight, not the steel. Still, that steel is a joke.",
+            "Swing that at a beak thing and the blade breaks before the beak does.",
+            "You carry scrap and call it a sword. Honour asks more of you than that."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gq_shek_edge",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["Shek Kingdom"],
+      "player_only": true,
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_TARGET_IN_TALKING_RANGE", "who": "target", "cmp": "==", "value": 1}
+      ],
+      "lw_if": [{"gear_level": "weapon", "cmp": ">", "value": 65}],
+      "chance": 20,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "Edge steel. Whoever forged that knew the craft. See that you earn it.",
+            "Fine blade, /FLATSKIN/. Steel like that wants a worthy fight.",
+            "Edge work. I have seen champions carry worse.",
+            "Keep that blade clean. Good steel remembers neglect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gq_uc_edge",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["United Cities"],
+      "player_only": true,
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_TARGET_IN_TALKING_RANGE", "who": "target", "cmp": "==", "value": 1}
+      ],
+      "lw_if": [{"gear_level": "weapon", "cmp": ">", "value": 65}],
+      "chance": 20,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "That's an Edge blade. Worth more than my house, and I've a good house.",
+            "Fine steel for a drifter. Bought, I hope. Magistrates ask about blades like that.",
+            "An Edge weapon on a stranger. Either you're very good or you robbed someone who was.",
+            "Keep it sheathed in the market. A thief can price that blade from across the street."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gq_uc_masterwork",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["United Cities"],
+      "player_only": true,
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_TARGET_IN_TALKING_RANGE", "who": "target", "cmp": "==", "value": 1}
+      ],
+      "lw_if": [{"gear_level": "armour", "cmp": ">", "value": 90}],
+      "chance": 20,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "Masterwork armour. You'd pass for a noble's guard, if you washed.",
+            "That armour cost someone a fortune. I hope it was you.",
+            "Good armour. Some of the Emperor's own samurai wear worse.",
+            "Armour like that turns heads, stranger. Mostly the wrong ones."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gq_trader_shoddy",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["Traders Guild", "Free Traders"],
+      "player_only": true,
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_TARGET_IN_TALKING_RANGE", "who": "target", "cmp": "==", "value": 1}
+      ],
+      "lw_if": [{"gear_level": "armour", "cmp": ">", "value": 0}, {"gear_level": "armour", "cmp": "<", "value": 25}],
+      "chance": 20,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "That armour is more patch than armour. I wouldn't trust it in a stiff wind.",
+            "I could sell you better armour than that. Nearly anything is better than that.",
+            "Prototype work, is it? Somebody tested it on you, I'd guess.",
+            "Stand behind that if you like. A blade will go straight through it."
+          ]
+        }
+      ]
+    }
+  ]
+}

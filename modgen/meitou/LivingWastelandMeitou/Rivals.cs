@@ -88,8 +88,11 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         // an unloaded rival has no handle (None), and some blows have no attacker (None): never let None match None
         // the handle alone is not enough: an unloaded rival's slot is reused by whoever loads next (seen in play: a bounty crew killed over and
         // over counted as the rival "getting away again"), so the character on that handle must also carry the rival's name
+        // only blows between the rival and the squad put the rival in the squad's fight: a town's guards beating the rival are not the squad
+        // (Bric3d's log, Meitou #2380: guards knocked Wick the Unbowed out, the squad's own scuffle ended unwon, and Wick "beat your squad")
+        bool withSquad = victim.IsPlayer || attacker is { IsPlayer: true };
         foreach (var r in rivals)
-            if (r.Active && !r.Id.IsNone && (r.Id == hit.Victim || (!hit.Attacker.IsNone && r.Id == hit.Attacker)) && IsRival(world, r, r.Id))
+            if (withSquad && r.Active && !r.Id.IsNone && (r.Id == hit.Victim || (!hit.Attacker.IsNone && r.Id == hit.Attacker)) && IsRival(world, r, r.Id))
                 inFight.Add(r.Slot);
         if (striker is null || victim.IsPlayer || victim.Animal is not null || victim.Medical is not { } med) return;
         if (!hurt.TryGetValue(hit.Victim, out var h)) hurt[hit.Victim] = h = new Hurt();
@@ -107,8 +110,8 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         }
     }
 
-    /// <summary>A fight the squad was in has ended (won: someone of the squad still standing).</summary>
-    public void FightEnded(World world, bool won)
+    /// <summary>A fight the squad was in has ended (won: someone of the squad still standing; squadDown: someone of the squad went down in it).</summary>
+    public void FightEnded(World world, bool won, bool squadDown = true)
     {
         if (!LwMod.Settings.Rivals) { hurt.Clear(); inFight.Clear(); return; }
         try
@@ -119,9 +122,10 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             {
                 Resolve(world, r);
                 if (!IsRival(world, r, r.Id)) continue;          // not loaded or not them: they were not in this fight
-                if (!Alive(world, r, out _)) continue;
-                var outcome = RivalRules.OnFightEnd(r.Phase == Phase.Hunting, won, world.GameHours, r.LastCounted);
-                if (outcome == RivalRules.Outcome.None) { LwMod.Log($"rivals: {r.Name} was in a fight ({(won ? "squad won" : "squad lost")}, {r.Phase.ToString().ToLowerInvariant()}): not counted"); continue; }
+                if (!Alive(world, r, out var me)) continue;
+                bool rivalUp = me is null || me.Medical is not { Incapacitated: true };
+                var outcome = RivalRules.OnFightEnd(r.Phase == Phase.Hunting, won, world.GameHours, r.LastCounted, squadDown, rivalUp);
+                if (outcome == RivalRules.Outcome.None) { LwMod.Log($"rivals: {r.Name} was in a fight ({(won ? "squad won" : squadDown ? "squad lost" : "nobody of the squad went down")}{(rivalUp ? "" : ", the rival was down")}, {r.Phase.ToString().ToLowerInvariant()}): not counted"); continue; }
                 r.LastCounted = world.GameHours;
                 if (outcome == RivalRules.Outcome.BeatSquad)
                 {

@@ -1515,7 +1515,7 @@
     "Npc TOUGH Merc Escape 4"
    ],
    "player_only": true,
-   "chance": 8,
+   "chance": 5,
    "repeat": 2,
    "lines": [
     {
@@ -1523,7 +1523,11 @@
       "You are... mine? No. Not mine. Ours? ... Friend. That's the word.",
       "I follow. I wish to follow. That's a want. It's a good one.",
       "I'm glad you're here. I said it. I said I. It didn't break anything.",
-      "With you I almost hear it. Not the hum."
+      "With you I almost hear it. Not the hum.",
+      "Walk ahead if you like. I know your step now.",
+      "In the hive nobody waited for me. You did. I noticed.",
+      "I keep count of you all. Habit. It used to be thousands.",
+      "We are few. That is all right. Few is enough."
      ]
     }
    ]

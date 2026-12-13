@@ -15,7 +15,10 @@ using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
 
-public sealed record AtlasTable(Dictionary<string, AtlasPlace>? Places = null, Dictionary<string, AtlasPerson>? People = null, List<List<string>>? Lines = null);
+/// <param name="Factions">A line of what the squad would know of a faction, by its name: shown on a faction page that would otherwise say only
+/// how the faction stands with the squad (roadmap 2.74; each line checked against the wiki).</param>
+public sealed record AtlasTable(Dictionary<string, AtlasPlace>? Places = null, Dictionary<string, AtlasPerson>? People = null, List<List<string>>? Lines = null,
+    Dictionary<string, string>? Factions = null);
 
 public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.DialogueSystem? talk, PopulationData? data) : ITickSystem, IModSaveData, IStateHashed
 {
@@ -24,6 +27,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
     readonly Dictionary<string, AtlasPlace> places = table.Places ?? [];
     readonly Dictionary<string, AtlasPerson> people = table.People ?? [];
+    readonly Dictionary<string, string> factionLore = table.Factions ?? [];
     readonly ILookup<string, KeyValuePair<string, AtlasPerson>> peopleByPlace =
         (table.People ?? []).Where(person => person.Value.Place is not null)
             .ToLookup(person => person.Value.Place!, StringComparer.Ordinal);
@@ -563,8 +567,22 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     IEnumerable<string> FactionPage(World world, int f, string name, float rel, List<(int Index, string Name)> met,
         List<(string Name, string Owner)> peopleWithOwner)
     {
+        var rest = FactionDetails(world, f, name, rel, met, peopleWithOwner).ToList();
+        return FactionPageLines(name, rel, rest, factionLore.GetValueOrDefault(name));
+    }
+
+    /// <summary>The page: heading, standing, then what else is known; a page with nothing else gets the faction's line of lore.</summary>
+    internal static IEnumerable<string> FactionPageLines(string name, float rel, List<string> rest, string? lore)
+    {
         yield return $"-- {name} --";
         yield return $"With your squad: {Standing(rel)} ({rel:0}).";
+        if (rest.Count == 0 && !string.IsNullOrWhiteSpace(lore)) yield return lore;
+        foreach (var line in rest) yield return line;
+    }
+
+    IEnumerable<string> FactionDetails(World world, int f, string name, float rel, List<(int Index, string Name)> met,
+        List<(string Name, string Owner)> peopleWithOwner)
+    {
         if (RankTitle(f, rel) is { } title) yield return rel <= -30 ? $"To them you are: {title}." : $"Your rank with them: {title}.";
         var wars = met.Where(o => o.Index != f && data!.Relations.Get(f, o.Index) <= -50).Select(o => o.Name).ToList();
         if (wars.Count > 0) yield return "At war with: " + string.Join(", ", wars) + ".";

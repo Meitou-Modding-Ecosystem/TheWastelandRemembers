@@ -1,4 +1,4 @@
-// The engine side of Deeds.cs (shared by the Living Wasteland helper and the stand-alone Squad Record mod, which builds it with SQUAD_RECORD_ONLY):
+// The engine side of Deeds.cs:
 // Meitou's combat-hit observer (every landed blow, after the engine has applied it) feeds the squad record; a once-a-second look at the player
 // characters adds time per activity, distance walked, times downed, limbs lost, food eaten and items finished at the benches they worked last.
 // Living Wasteland only: town heat (fades every game minute) and the dialogue codes (lw_codes.json "notoriety"): a title condition per title,
@@ -21,12 +21,10 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
 
     public SquadRecord Record { get; internal set; } = new(rules);
 
-#if !SQUAD_RECORD_ONLY
     public HeatMap Heat { get; } = new();
     internal KindnessBook Kindness { get; } = new();
     internal KindnessHomes KindnessWhere { get; } = new();
     internal LwDeedsSystem? Tracker { get; set; }
-#endif
 
     public PopulationData? Data => data;
 
@@ -58,7 +56,6 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
     /// <summary>A placed town's name by its site index (null when there is none).</summary>
     public string? SiteName(int site) => data is not null && site >= 0 && site < data.Sites.Count ? data.Sites[site].Town.Name : null;
 
-#if !SQUAD_RECORD_ONLY
     internal string PriceNode(int site) => data is not null && site >= 0 && site < data.Sites.Count ? NewsSystem.NodeOf(data.Sites[site]) : "";
 
     /// <summary>The heat a speaker feels: its town's, or the echo of its faction's hottest town.</summary>
@@ -89,7 +86,6 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
         Heat.AddCrime(town, faction, value, PriceNode(site));
         if (RecordHost.LogChanges()) RecordHost.Log($"heat: +{value} in {town} ({Heat.Here(town):0.0})");
     }
-#endif
 
     /// <summary>Whether a player character holds a title and no higher rung of it (what the world reacts to).</summary>
     public bool Holds(World world, CharacterId who, string title)
@@ -121,9 +117,7 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
 
     static string? LastingIdentity(CharacterCold c)
     {
-#if !SQUAD_RECORD_ONLY
         if (LastingActors.Of(c) is > 0 and var id) return $"{SquadRecord.LastingKeyPrefix}{id}";
-#endif
         return null;
     }
 
@@ -143,7 +137,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     readonly LwDeeds deeds = Linked(new LwDeeds(rules, data));
     internal LwDeeds Deeds => deeds;
 
-#if !SQUAD_RECORD_ONLY
     internal bool ImportRecord(byte[] saved, double hours)
     {
         using var reader = new BinaryReader(new MemoryStream(saved, writable: false));
@@ -158,13 +151,10 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
 
     /// <summary>The dialogue system for fallback event 15 and memorial lines. Set by the helper.</summary>
     public Meitou.Simulation.Dialogue.DialogueSystem? Talk { get; init; }
-#endif
 
     /// <summary>The last enemy a player character struck (the target of the squad's victory line).</summary>
     CharacterId lastEnemy = CharacterId.None;
-#if !SQUAD_RECORD_ONLY
     bool wipeTold;
-#endif
 
     /// <summary>Titles and last stands go to Recap too, when it is installed (RecapLink.cs).</summary>
     static LwDeeds Linked(LwDeeds d)
@@ -173,9 +163,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         return d;
     }
     readonly HashSet<(CharacterId, int)> cutParts = [];
-#if !SQUAD_RECORD_ONLY
     readonly Lookout lookout = new();
-#endif
 
     /// <summary>Each struck character's stumps as of the last blow anyone landed (bit per part), so a limb severed beside the one struck
     /// (Brutality's paired arm or leg cuts) is credited too, and one lost before is not.</summary>
@@ -194,17 +182,11 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     readonly List<int> panelSlots = [];
     readonly HashSet<string> presentInRecord = new(StringComparer.Ordinal);
     bool publishedOnce;
-#if !SQUAD_RECORD_ONLY
     long nextChronicle;
-#endif
-#if !SQUAD_RECORD_ONLY
     readonly List<(CharacterId Id, string Key)> nativePanelMembers = [];
     bool observeLimbs;
-#endif
-#if !SQUAD_RECORD_ONLY
     double lastFadeHours = double.NaN;
     readonly HashSet<string> occupiedPriceNodes = new(StringComparer.Ordinal);
-#endif
 
     #region hits
 
@@ -214,9 +196,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         /// <summary>Struck in an arena bout (saved with named victims: one can bleed out after a reload).</summary>
         public bool Sport { get; init; }
-#if !SQUAD_RECORD_ONLY
         public string PriceNode { get; init; } = "";
-#endif
     }
 
     readonly Dictionary<CharacterId, Struck> struck = [];
@@ -250,25 +230,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     /// </summary>
     static bool StandDown()
     {
-#if SQUAD_RECORD_ONLY
-        if (standDown is null)
-        {
-            standDown = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "LivingWastelandMeitou");
-            if (standDown == true)
-            {
-                RecordHost.Off = true;
-                RecordHost.Log("the Wasteland Remembers helper is loaded and has the squad record built in: Squad Record stays off");
-            }
-        }
-        return standDown == true;
-#else
         return false;
-#endif
     }
 
-#if SQUAD_RECORD_ONLY
-    static bool? standDown;
-#endif
 
     void Fail(string where, Exception e)
     {
@@ -277,7 +241,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     }
 
     readonly Dictionary<CharacterId, FightFoe> foes = [];
-#if !SQUAD_RECORD_ONLY
     readonly HashSet<CharacterId> wakingFoes = [];
 
     internal void FoeKnockout(CharacterId id, bool temporary)
@@ -285,7 +248,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (temporary && (foes.ContainsKey(id) || restoredFoes.ContainsKey(id))) wakingFoes.Add(id);
         else wakingFoes.Remove(id);
     }
-#endif
 
     /// <summary>How many of the squad's foes in this fight are on their feet within 50 m of a standing squad member (the fight is not over
     /// while any are: Deeds.FightLook). The dead, the gone and the taken drop out.</summary>
@@ -302,19 +264,13 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 if (table.TryResolveNext(id, out _)) deeds.Record.FoeFell();       // dead (by anyone's hand), not merely gone
 
                 opponents.Remove(id);
-#if !SQUAD_RECORD_ONLY
                 wakingFoes.Remove(id);
-#endif
                 continue;
             }
             if (restored && foes.ContainsKey(id)) continue;
             if (c.IsImprisoned || !c.CarriedBy.IsNone) { deeds.Record.FoeFell(); continue; }    // taken: carried off or caged (the log: the police lifted the rival a second after the knockout)
-#if !SQUAD_RECORD_ONLY
             bool temporarilyDown = wakingFoes.Contains(id) && med.Unconscious && !med.Coma && med.KoTimer > 0f;
             if (med.Incapacitated && !temporarilyDown) { deeds.Record.FoeFell(); continue; }
-#else
-            if (med.Incapacitated) { deeds.Record.FoeFell(); continue; }
-#endif
             var at = table.Next[s].Position;
             if (squad.Any(m => !m.Down && System.Numerics.Vector3.DistanceSquared(m.At, at) < 500f * 500f)) up++;
         }
@@ -338,7 +294,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         // a blow in one of Proving Grounds' arena bouts (striker and victim both in it) is sport: the record keeps it, but it is no fight the
         // squad is in, heats no town and makes no rival (ArenaLink.cs)
         bool sport = ArenaLink.Sport(hit.Attacker, hit.Victim);
-#if !SQUAD_RECORD_ONLY
         if (!sport && !victim.IsPlayer && !hit.VictimWasIncapacitated &&
             world.Uniques.RecordOf(hit.Victim) is { } captureRecord && victim.Medical is { } health)
             deeds.Record.CaptureKnockout(captureRecord, health is { Dead: false, Incapacitated: true } ? striker : null);
@@ -346,24 +301,19 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         else if (striker is not null && !victim.IsPlayer && victim.Animal is null && !hit.VictimWasIncapacitated &&
                  victim.Medical is { Incapacitated: true, Dead: false } && KindnessWatch.Enabled)
             deeds.Kindness.NoteSquadDown(LastingActors.Grant(world, hit.Victim), world.GameHours);
-#endif
         // the squad's foes in this fight (FoesUp): whoever it struck, and whoever struck it
         if (sport) { }
         else if (attacker is { IsPlayer: true } && !victim.IsPlayer) RememberFoe(world, hit.Victim, victim);
         else if (victim.IsPlayer && attacker is { IsPlayer: false }) RememberFoe(world, hit.Attacker, attacker);
-#if !SQUAD_RECORD_ONLY
         // A later knockdown of the same actor is a fresh defeat. Any new native event follows in Inputs.
         if (nativeDefeats is not null && !hit.VictimWasIncapacitated && victim.Medical is { Incapacitated: true })
             nativeDefeats.Remove(hit.Victim);
-#endif
         double amount = (hit.Damage.Cut + hit.Damage.Blunt + hit.Damage.Pierce) * hit.Damage.Scale;
 
         deeds.Record.Damage(striker, victim.IsPlayer ? deeds.Who(victim) : null, amount);
         // The hit observer can name a killer only when this blow took a living squadmate to dead.
-#if !SQUAD_RECORD_ONLY
         if (victim.IsPlayer && attacker is { IsPlayer: false } && hit.VictimWasAlive && victim.Medical is { Dead: true })
             RivalsSystem.For(world)?.ConfirmedSquadmateKill(hit.Attacker, attacker);
-#endif
         if (!sport && victim.IsPlayer && attacker is { IsPlayer: false } && hit.VictimWasAlive && victim.Medical is { Dead: true })
             RecordFallen(world, hit.Victim, victim, deeds.TownAt(table.Next[v].Position).Town,
                 attacker.Name, deeds.FactionName(attacker.Faction), world.Uniques.RecordOf(hit.Attacker));
@@ -384,10 +334,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         // The last blow decides the credit (Recap's rule): anyone else hitting the victim after the squad takes the squad's claim away.
         if (striker is null && struck.Remove(hit.Victim) && RecordHost.LogChanges())
             RecordHost.Log($"kill credit: someone else struck {victim.Name} after your squad; no later kill credit");
-#if !SQUAD_RECORD_ONLY
         bool leads = victim.SquadId >= 0 && world.Squads.Find(victim.SquadId) is { } vsq && vsq.Leader == hit.Victim;
         if (!sport) RivalsSystem.For(world)?.Hit(world, hit, victim, attacker, striker, leads);
-#endif
         if (striker is null || victim.IsPlayer || victim.Medical is not { } med) return;
 
         lastEnemy = hit.Victim;
@@ -398,9 +346,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         {
             struck.Remove(hit.Victim);
             Killed(world, info, hit.Victim);
-#if !SQUAD_RECORD_ONLY
             if (!sport) LeaderStories.Confirm(world, deeds, info.UniqueRecord, captured: false, info.At);
-#endif
             // a blow that kills someone already down: the Execution mod's blows, or finishing a downed enemy in a fight
             if (hit.VictimWasIncapacitated || hit.Source == CombatHitSource.Execution) Say(deeds.Record.Executed(striker));
         }
@@ -428,9 +374,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         if (world.Player.Faction < 0 || c.SquadId < 0 || world.Squads.Find(c.SquadId) is not { Ai: { Contract: { } job } board } squad)
             return false;
-#if !SQUAD_RECORD_ONLY
         if (job.Signal is 12 or 15 && Pursuit.HuntsPlayer(world, c.SquadId)) return false;
-#endif
 
         if (job.Signal == 12)
         {
@@ -470,13 +414,10 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             && s.Town < data.Sites.Count && data.Sites[s.Town].Town.Name == town;
         bool local = town is not null && owner is not null && (faction == owner || lives);
         var result = new Struck(striker, victim.Name, faction, leader, named, town, owner, local, world.GameHours, unique, at);
-#if !SQUAD_RECORD_ONLY
         result = result with { PriceNode = deeds.PriceNode(site) };
-#endif
         return result;
     }
 
-#if !SQUAD_RECORD_ONLY
     internal void PaidCapture(World world, int from, CharacterId target, CharacterCold claimant, CharacterCold captive)
     {
         if (!claimant.IsPlayer || captive.IsPlayer || captive.Animal is not null || captive.Medical is not { Dead: false }) return;
@@ -503,7 +444,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 deeds.Record.CaptureKnockout(record, null);
         }
     }
-#endif
 
     /// <summary>A victim the engine does not register as unique still counts as named when its record is a title's target (the bosses).</summary>
     string? TitleTarget(CharacterCold victim)
@@ -530,11 +470,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         }
         Say(deeds.Record.Kill(k.Striker, k.Faction, k.Leader, k.Named));
         if (deeds.Record.Avenge(k.Striker, k.Name, k.Faction, k.UniqueRecord).Count > 0) Say(deeds.Record.Award(k.Striker));
-#if !SQUAD_RECORD_ONLY
         RivalsSystem.Latest?.SquadKilled(k.Name);
         if (!k.Sport && observedVictim is { } id) RivalsSystem.For(world)?.RecordSettlement(world, id, deeds);
         if (k.UniqueRecord is { } killedUnique) OutlawCampsSystem.SquadKilled.Add(killedUnique);
-#endif
         if (RecordHost.LogChanges())
             RecordHost.Log($"kill: {k.Striker} killed {k.Name} ({k.Faction}{(k.Leader ? ", leader" : "")}{(k.Named is null ? "" : ", named")})");
         TownHeat(k, KillBlood, blood: true);
@@ -560,7 +498,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     /// <summary>Violence against a town's own people (its owner's faction, or a squad that lives there) heats that town.</summary>
     void TownHeat(Struck k, double amount, bool blood)
     {
-#if !SQUAD_RECORD_ONLY
         if (!k.Local || k.Sport || TownHeatSite.Closed(data, k.Town!, k.PriceNode)) return;
         // For economy mods (roadmap 2.71): one of the town's workers down or dead.
         TownImpactLog.Shared.Add(deeds, k.Hours, blood ? TownImpactLog.TownsfolkKilled : TownImpactLog.TownsfolkDowned, k.PriceNode, k.Town!,
@@ -580,10 +517,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             }
         }
         if (tierNow != tierBefore && RecordHost.LogChanges()) RecordHost.Log($"heat: {k.Town} now {deeds.Heat.Here(k.Town!):0.0} ({tierNow})");   // only when the level changes
-#endif
     }
 
-#if !SQUAD_RECORD_ONLY
     internal void LimbLost(World world, CharacterId id, CharacterCold cold, string kind, string? cause, CharacterId by)
     {
         if (!observeLimbs) return;
@@ -631,7 +566,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         foreach (var (id, claim) in struck)
             if (claim.UniqueRecord == unique) struck.Remove(id);
     }
-#endif
 
     /// <summary>Victims the squad struck last that have died since (bled out, off screen too for named ones): the last player striker gets the
     /// kill. A later blow by anyone else has already removed the victim from <see cref="struck"/>.</summary>
@@ -692,7 +626,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         }
     }
 
-#if !SQUAD_RECORD_ONLY
     internal void RecordSparWin(World world, CharacterId winner, CharacterId opponent)
     {
         if (failed || StandDown() || !deeds.Record.Rules.Any(rule => rule.Stat == "spar_wins")) return;
@@ -710,7 +643,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         try { Say(deeds.Record.WonSpar(deeds.Who(member))); }
         finally { (deeds.Record.Hours, deeds.Record.Place) = (hours, place); }
     }
-#endif
 
     #endregion
 
@@ -732,9 +664,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     void Slow(World world)
     {
         Register(world);
-#if !SQUAD_RECORD_ONLY
         LivingVoicesLink.FlushLosses(world, deeds.Record);
-#endif
         if (heatMoment is { } hm && (world.GameHours - hm.Hours > 1 || world.GameHours < hm.Hours)) SendHeatMoment();
         if (RecordHost.Announce())
         {
@@ -743,28 +673,20 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         deeds.Pending.Clear();
         if (world.Tick % 150 == 75) Say(CompanionLink.Poll(world, deeds));      // Guild & Quests and Raid Commander, when installed
         if (world.Tick % 30 == 20) Notices.Watch(world, data);                 // floating notices: skill levels, faction standing
-#if !SQUAD_RECORD_ONLY
         if (world.Tick % 90 == 45 && LwMod.Settings.LookoutCalls) lookout.Look(world, Talk, data);
         if (world.Tick % 90 == 15 && data is not null) FallenName.Set(data, deeds.Record.FallenMembers.Count > 0 ? deeds.Record.FallenMembers[^1].Name : null);
-#endif
         if (world.Tick % LookEvery != 0) return;
 
         int panelEvery = PanelEvery;
-#if !SQUAD_RECORD_ONLY
         if (LwMod.Settings.LighterChecks) panelEvery *= 2;
-#endif
         List<int>? panelPlayers = world.Tick % panelEvery == 0 ? panelSlots : null;
         panelPlayers?.Clear();
 
         LaterDeaths(world);
-#if !SQUAD_RECORD_ONLY
         ForgetRecoveredCaptureTargets(world);
-#endif
         var occupied = Look(world, panelPlayers);
         Benches(world);
-#if !SQUAD_RECORD_ONLY
         Fade(world, occupied);
-#endif
         if (panelPlayers is not null)
         {
             PublishPanelPlayers(world, panelPlayers);
@@ -773,7 +695,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             RecordHost.Members = StatsPanel.Table(deeds.Record, presentInRecord);
             var catalog = deeds.Record.Catalog();
             var fallen = deeds.Record.FallenLines();
-#if !SQUAD_RECORD_ONLY
             if (LwMod.Settings.AnimalCompanions)
                 catalog.Add($"-- Animal companions --\n{SquadRecord.CompanionTitleName}: survive {CompanionMemorials.Battles} fights with the squad");
             var companions = LwState.RegisteredIn(world)?.Companions;
@@ -794,15 +715,14 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 nextChronicle = 0;
                 RecordHost.Chronicle = [];
             }
-#endif
             RecordHost.CatalogText = string.Join("\n", catalog);
+            RecordHost.HistoryKeys = deeds.Record.HistoryKeysNewestFirst();
             RecordHost.HistoryText = string.Join("\n", deeds.Record.HistoryLines());
             RecordHost.FallenText = string.Join("\n", fallen);
         }
         if (world.Tick % (LookEvery * 600) == 0) Prune(world);
     }
 
-#if !SQUAD_RECORD_ONLY
     void AppendRememberedChapters(World world, List<(string Title, string Body)> chapters)
     {
         if (LwMod.Settings.KindnessRemembered && deeds.Kindness.People.Count > 0)
@@ -830,15 +750,12 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 chapters.Add((UiLanguage.Text("Named outlaws"), string.Join("\n", names.Select(name => UiLanguage.Format("{0} was killed.", name)))));
         }
     }
-#endif
 
     void PublishPanelPlayers(World world, List<int> slots)
     {
         presentInRecord.Clear();
-#if !SQUAD_RECORD_ONLY
         nativePanelMembers.Clear();
         bool nativePanels = LwMod.Settings.RecordInPanels || CharacterTitleDisplay.Enabled;
-#endif
         var table = world.Characters;
         var hot = table.Previous;
         foreach (int slot in slots)
@@ -846,20 +763,14 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             if (table.Cold(slot) is not { IsPlayer: true } cold || cold.Medical is { Dead: true }
                 || OtherModsPeople.Runs(world, cold)) continue;
             bool inRecord = hot[slot].Alive && cold.Medical is not null;
-#if !SQUAD_RECORD_ONLY
             bool inNativePanel = nativePanels && cold.Animal is null;
             if (!inRecord && !inNativePanel) continue;
             string key = deeds.Who(cold);
             if (inNativePanel) nativePanelMembers.Add((table.IdOf(slot), key));
             if (inRecord) presentInRecord.Add(key);
-#else
-            if (inRecord) presentInRecord.Add(deeds.Who(cold));
-#endif
         }
-#if !SQUAD_RECORD_ONLY
         PanelLines.Publish(deeds.Record, nativePanelMembers, world);
         CharacterTitleDisplay.Publish(deeds.Record, nativePanelMembers, world);
-#endif
     }
 
     internal void RecordSettledDeath(World world, CharacterId id, CharacterCold member, System.Numerics.Vector3 at,
@@ -887,9 +798,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         if (member.Animal is not null)
         {
-#if !SQUAD_RECORD_ONLY
             CompanionMemorials.Died(world, deeds.Record, member, town);
-#endif
             return;
         }
         string name = settledKey ?? deeds.Who(member);
@@ -898,9 +807,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         deeds.Record.Hours = world.GameHours;
         deeds.Record.Place = place;
         deeds.Record.Died(name, world.GameHours, place, killer, faction, killerRecord, atHome);
-#if !SQUAD_RECORD_ONLY
         LivingVoicesLink.QueueLoss(world, name, member.Name);
-#endif
         if (settledKey is not null)
             deeds.Pending.Add(atHome ? $"{member.Name} died at home in {place}." : $"{member.Name} died {PlaceWords.At(place)}.");
         RecordHost.Log($"memorial: {member.Name} fell {PlaceWords.At(place)}{(killer is null ? "" : $", killed by {killer} ({faction})")}");
@@ -913,12 +820,10 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         var table = world.Characters;
         var hot = table.Previous;
         var occupied = new HashSet<string>(StringComparer.Ordinal);
-#if !SQUAD_RECORD_ONLY
         occupiedPriceNodes.Clear();
         bool trackNodes = deeds.Heat.HasOwnedHeat;
         List<string>? survivingCompanions = null;
         bool companions = LwMod.Settings.AnimalCompanions && deeds.Record.InFight;
-#endif
         var fighting = new List<string>();
         var downNow = new List<string>();
         var squad = new List<(string Name, CharacterId Id, System.Numerics.Vector3 At, bool Down)>();
@@ -947,16 +852,12 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 continue;
             }
             if (cold.Animal is null) deeds.Record.Seen(me, world.GameHours);
-#if !SQUAD_RECORD_ONLY
             else if (companions && cold.PortraitSerial is not null && cold.Medical is { Dead: false } && !hot[s].Dormant)
                 (survivingCompanions ??= []).Add(me);
-#endif
             if (townHere is not null)
             {
                 occupied.Add(townHere);
-#if !SQUAD_RECORD_ONLY
                 if (trackNodes) occupiedPriceNodes.Add(deeds.PriceNode(site));
-#endif
             }
             deeds.Record.Hours = world.GameHours;
             deeds.Record.Place = townHere ?? "the wilds";
@@ -964,11 +865,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             // a spar (Sparring for Meitou) is training: one knocked out in it isn't downed, and it starts no fight
             bool spar = SparringLink.IsSparring(id);
             bool down = cold.Medical?.Incapacitated == true;
-#if !SQUAD_RECORD_ONLY
             bool sampleLimbs = !observeLimbs;
-#else
-            const bool sampleLimbs = true;
-#endif
             int arms = sampleLimbs ? cold.Medical?.Parts.Count(p => p.Limb == LimbState.Stump && p.Template.Type == Meitou.Data.Gameplay.Bodies.BodyPartType.Arm) ?? 0 : 0;
             int legs = sampleLimbs ? cold.Medical?.Parts.Count(p => p.Limb == LimbState.Stump && p.Template.Type == Meitou.Data.Gameplay.Bodies.BodyPartType.Leg) ?? 0 : 0;
             float fed = cold.Medical?.Fed ?? 0;
@@ -1013,48 +910,37 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             deeds.Record.Hours = world.GameHours;
             if (fightPlace is not null) lastFightPlace = fightPlace;
             deeds.Record.Place = lastFightPlace;
-#if !SQUAD_RECORD_ONLY
             DefeatLines(world, squad);
-#endif
             int freshFoesUp = FoesUp(world, squad, foes);
             if (resumedFight) BindSavedFoes(world);
             int savedFoesUp = resumedFight ? FoesUp(world, squad, restoredFoes, restored: true) : 0;
             Say(deeds.Record.FightLook(fighting, downNow, freshFoesUp + savedFoesUp));
-#if !SQUAD_RECORD_ONLY
             if (resumedFight && deeds.Record.FightLookSinceLoad(fighting, downNow, freshFoesUp) is { } wonAfterLoad)
             {
-                RivalsSystem.For(world)?.FightEnded(world, wonAfterLoad);
+                RivalsSystem.For(world)?.FightEnded(world, wonAfterLoad, deeds.Record.SquadDownSinceLoad);
                 // These opponents remain part of the saved record's fight if it is still open.
                 foreach (var (id, foe) in foes) restoredFoes[id] = foe;
                 foes.Clear();
             }
-#endif
             if (!deeds.Record.InFight)
             {
-#if !SQUAD_RECORD_ONLY
                 if (survivingCompanions is not null)
                     foreach (string key in survivingCompanions)
                         if (deeds.Record.Fighters.Contains(key)) CompanionMemorials.Survived(world, deeds.Record, key);
-#endif
                 foes.Clear();
                 restoredFoes.Clear();
                 savedFoes = null;
                 deeds.Record.FinishResumedFight();
-#if !SQUAD_RECORD_ONLY
                 wakingFoes.Clear();
-#endif
             }
         }
-#if !SQUAD_RECORD_ONLY
         VictoryLine(world, squad, resumedFight);
         Mourn(world, squad);
         if (world.Tick % 150 == 0 && deeds.Kindness.People.Count > 0 && KindnessWatch.Enabled)
             deeds.KindnessWhere.Look(world, deeds, squad);
-#endif
         return occupied;
     }
 
-#if !SQUAD_RECORD_ONLY
     StoryTaskBar? mourningBar;
     (CharacterId Body, string Name, double Hours)? shownMourning;
 
@@ -1093,10 +979,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                     continue;
                 }
                 toMourn.Remove((body, name, hours));
-#if !SQUAD_RECORD_ONLY
                 Trophies.GiveKeepsake(world, heir.Id, deeds.Record.Display(heir.Name), deeds.Record.Display(name), name);
                 RecordHost.Log($"memorial: nobody came to {name}'s body; {heir.Name} has the keepsake");
-#endif
                 continue;
             }
             var at = table.Next[b].Position;
@@ -1114,12 +998,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 continue;
             }
             toMourn.Remove(memorial);
-#if !SQUAD_RECORD_ONLY
             Trophies.GiveKeepsake(world, near.Id, deeds.Record.Display(near.Name), deeds.Record.Display(name), name);
-#endif
-#if !SQUAD_RECORD_ONLY
             if (LivingVoicesLink.Shared(world, deeds.Record, name)) continue;
-#endif
             if (Talk is null || !LwMod.Settings.VictoryLines) continue;
             bool said = TalkPacer.Exempt(() => Talk.FireEvent(world, near.Id, body, SeeRagdollEvent));
             if (RecordHost.LogChanges()) RecordHost.Log($"memorial: {near.Name} {(said ? "spoke over" : "stood by")} {name}");
@@ -1137,7 +1017,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (deeds.Record.TakeFightEnd() is not { } end) return;
         bool covered = WasNativeDefeat(world, lastEnemy);
         ResetDefeatDialogue();
-        if (!resumedFight) RivalsSystem.For(world)?.FightEnded(world, end.Won);
+        if (!resumedFight) RivalsSystem.For(world)?.FightEnded(world, end.Won, end.Down > 0);
         if (Talk is null || !LwMod.Settings.VictoryLines || !end.Won || end.Standing.Count == 0 || covered) return;
         var table = world.Characters;
         if (!table.TryResolveNext(lastEnemy, out _)) return;
@@ -1200,7 +1080,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             if (RecordHost.LogChanges()) RecordHost.Log($"defeat line: an enemy {(said ? "spoke" : "had nothing to say")} over your downed squad");
         }
     }
-#endif
 
     string lastFightPlace = "the wilds";
 
@@ -1243,7 +1122,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             _ => "items",
         };
 
-#if !SQUAD_RECORD_ONLY
     void Fade(World world, HashSet<string> occupied)
     {
         if (double.IsNaN(lastFadeHours) || world.GameHours < lastFadeHours) lastFadeHours = world.GameHours;
@@ -1263,7 +1141,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         deeds.Heat.Fade(hours, occupied, occupiedPriceNodes);
         lastFadeHours = world.GameHours;
     }
-#endif
 
     void Prune(World world)
     {
@@ -1278,11 +1155,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         if (registered) return;
         RecapLink.ForgetSquadPlace();
-#if !SQUAD_RECORD_ONLY
         deeds.Tracker = this;
         observeLimbs = LifecycleWatch.TracksLimbs(world);
         RecordHost.Chronicle = [];
-#endif
         LwDeeds.Register(world, deeds);
         registered = true;
     }
@@ -1295,19 +1170,15 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         deeds.Record.Write(w);
-#if !SQUAD_RECORD_ONLY
         deeds.Heat.Write(w);
-#endif
         WriteStruck(w);
         // keepsakes still to be given (after the struck list, so older builds stop reading before it): the body's handle doesn't survive a
         // load, the fallen's name does (from a review of the code: a save before the fight ended lost the keepsake)
         w.Write(MournTag);
         w.Write(toMourn.Count);
         foreach (var (_, name, hours) in toMourn) { w.Write(name); w.Write(hours); }
-#if !SQUAD_RECORD_ONLY
         deeds.Heat.WriteOwners(w);
         deeds.Kindness.Write(w);
-#endif
         WriteFightTrailer(w);
     }
 
@@ -1318,19 +1189,13 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         var named = struck.Values.Where(k => k.UniqueRecord is not null).GroupBy(k => k.UniqueRecord!).Select(g => g.Last())
             .Concat(pendingNamed.Values).GroupBy(k => k.UniqueRecord!).Select(g => g.First()).OrderBy(k => k.UniqueRecord, StringComparer.Ordinal).ToList();
-#if SQUAD_RECORD_ONLY
-        w.Write(2);
-#else
         w.Write(3);                                     // 3: placed town identity at the time of the hit
-#endif
         w.Write(named.Count);
         foreach (var k in named)
         {
             w.Write(k.UniqueRecord!); w.Write(k.Striker); w.Write(k.Name); w.Write(k.Faction); w.Write(k.Leader); w.Write(k.Named ?? "");
             w.Write(k.Town ?? ""); w.Write(k.Owner ?? ""); w.Write(k.Local); w.Write(k.Hours); w.Write(k.Sport);
-#if !SQUAD_RECORD_ONLY
             w.Write(k.PriceNode);
-#endif
         }
     }
 
@@ -1350,9 +1215,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             if (format >= 3)
             {
                 string node = r.ReadString();
-#if !SQUAD_RECORD_ONLY
                 k = k with { PriceNode = node };
-#endif
             }
             pendingNamed[rec] = k;
         }
@@ -1363,11 +1226,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     public void Read(Stream stream)
     {
         ResetFightTrailer();
-#if !SQUAD_RECORD_ONLY
         ClearMourningBar();
         deeds.Kindness.Clear();
         deeds.KindnessWhere.Clear();
-#endif
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         try
         {
@@ -1376,18 +1237,14 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 RecordHost.Log("the saved squad record is from a newer version of the mod; this one starts a fresh record");
                 return;
             }
-#if !SQUAD_RECORD_ONLY
             deeds.Heat.Read(r);
-#endif
             ReadStruck(r);
             toMourn.Clear();
             if (r.BaseStream.Length - r.BaseStream.Position >= 8 && r.ReadInt32() == MournTag)
             {
                 for (int n = r.ReadInt32(); n > 0; n--) toMourn.Add((CharacterId.None, r.ReadString(), r.ReadDouble()));
-#if !SQUAD_RECORD_ONLY
                 deeds.Heat.ReadOwners(r);
                 deeds.Kindness.Read(r);
-#endif
             }
             ReadFightTrailer(r);
         }
@@ -1400,12 +1257,10 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     public void Hash(ref StateHasher hasher)
     {
         foreach (long v in deeds.Record.HashParts()) hasher.Add(v);
-#if !SQUAD_RECORD_ONLY
         foreach (long v in deeds.Heat.HashParts()) hasher.Add(v);
         foreach (long v in deeds.Heat.OwnerHashParts()) hasher.Add(v);
         foreach (long v in deeds.Kindness.HashParts()) hasher.Add(v);
         deeds.KindnessWhere.Hash(ref hasher);
-#endif
     }
 
     #endregion

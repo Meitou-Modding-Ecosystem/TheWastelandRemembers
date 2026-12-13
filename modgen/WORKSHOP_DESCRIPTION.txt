@@ -20,7 +20,7 @@
 [h2]A world that talks[/h2]
 [list]
 [*]Thousands of new lines, checked against the lore, for townsfolk, bosses and factions vanilla barely voices.
-[*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumors[/b] about what actually happened. News blurs with distance.
+[*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumors[/b] about what actually happened.
 [*][b]People notice what you carry:[/b] a boss's head, the Holy Seal, a boss's Meitou blade.
 [*][b]Lookouts[/b] call out hostiles by name; squads grieve after a death.
 [*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you overhear, with how every faction you've met stands with you.
@@ -46,7 +46,7 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.27 (0.27.0 recommended).[/b] Some features need 0.19 or newer.
+[*][b]MeitouClient 0.17.3 to 0.28 (0.27.0 recommended).[/b] Some features need 0.19 or newer.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]
@@ -56,7 +56,7 @@ Works alongside: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=383
 Recap shows TWR's titles and bounty hunters; arena bouts aren't crimes; Rivalry Core mods share one hostile party at a time.
 
 [h2]Reporting a bug[/h2]
-Quit Meitou and, before starting it again, run [b]Save logs for a bug report.bat[/b] from the download. Post the zip in the comments or on Discord.
+Quit Meitou, then (before restarting) run [b]Save logs for a bug report.bat[/b] in TWR's Workshop folder (see Troubleshooting). Post the zip here or on Discord.
 
 [h2]Known in this version[/h2]
 [list]

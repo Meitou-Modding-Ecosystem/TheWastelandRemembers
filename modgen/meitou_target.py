@@ -50,6 +50,11 @@ CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
                               # seen in play, bv: a Starving Vagrant offered a 4,400-cat contract). Value 1 = may offer.
 ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
 TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the target (who = target; lookout calls held until close)
+NIGHT_CODE = 27921           # condition: night by the game clock (value 1) or day (value 0)
+GEAR_WEAPON_CODE = 27923     # condition: level of the best blade the condition's character has equipped (0: none; 2.52)
+GEAR_ARMOUR_CODE = 27924     # condition: level of the best armour piece the condition's character wears (0: none; 2.52)
+BUSINESS_OPEN_CODE = 27925   # condition: how many of the listed locked-at-start business lines (a bust bribe, a rescue's thanks) are unlocked for the speaker
+SAID_CODE = 27922            # effect: logs "said <root>" (value = the Talk To root's index in "said.roots"); does nothing else (2.81)
 SQUAD_NEAR_CODE = 27918        # condition: how many other standing squad members are within 50 m of the speaker (solo victory lines)
 MOURN_CODE, LOSS_DAYS_CODE, LOSS_TOWN_CODE, FEUD_CODE, SCAR_CODE = 27910, 27911, 27912, 27913, 27914   # memorials: the target is a dead squadmate
                               # (who = target); days since the last loss; the last loss's town (1 + its place in campNews.towns); the
@@ -154,6 +159,40 @@ HANDIN_ACTIONS = {B.DA[name] for name in (
     "DA_PAY_BOUNTY", "DA_ARREST_TARGETS_CARRIED_PERSON", "DA_ENSLAVE_TARGETS_CARRIED_PERSON")}
 
 
+def _mark_said(builders, by_sid_builder, talk_to_me):
+    """Roadmap 2.81: players can't tell our conversations from the game's. Every Talk To root of ours gets a no-op "said" effect on its
+    opening lines (one shared action record per builder; the value is the root's index), so the helper can log each conversation we
+    start. Effects aren't part of Meitou's dialogue score (DialogueDatabase.Score), so this changes no pick. Returns the root names."""
+    roots, seen = [], set()
+    for b in builders:
+        attached = [(sid, event) for r in b.records if r["type"] == B.T_PACKAGE for sid, event, *_ in r["ref"].get("dialogs", [])]
+        attached += [(sid, event) for adds in b._package_adds.values() for sid, event in adds]
+        for sid, event in attached:
+            if event == talk_to_me and sid in by_sid_builder and sid not in seen and by_sid_builder[sid][1]["type"] == B.T_DIALOGUE:
+                seen.add(sid)
+                roots.append(sid)
+    names, actions = [], {}
+    for sid in roots:
+        root = by_sid_builder[sid][1]
+        index = len(names)
+        marked = False
+        for line_sid, *_ in root["ref"].get("lines", []):
+            if line_sid not in by_sid_builder:
+                continue
+            lb, line = by_sid_builder[line_sid]
+            if id(lb) not in actions:
+                actions[id(lb)] = _action_record(lb, SAID_CODE)
+            line["ref"]["effects"] = list(line["ref"].get("effects", [])) + [(actions[id(lb)], index, 0, 0)]
+            marked = True
+        if marked:
+            names.append(root["name"])
+        else:
+            names.append("")
+    while names and not names[-1]:
+        names.pop()
+    return names
+
+
 def _performs_action(root, records, actions):
     pending = [root["sid"]]
     seen = set()
@@ -171,15 +210,27 @@ def _performs_action(root, records, actions):
 
 
 def _protect_business_packages(builders, base_records, talk_to_me, handin_actions, cargo_followups):
-    """Keep casual Talk To out of packages with recorded trade, recruitment or payment paths."""
+    """Keep casual Talk To out of packages with recorded trade, recruitment or payment paths.
+
+    A business line that starts locked (the gate guards' drug-bust bribe, "You saved me!", a slave's escape offer) is said only once
+    something unlocks it for that character. Counting it as business left gate guards, scouts and townsfolk with nothing of ours to say
+    (a play test, 20261213cv: no Samurai Gate Guard in Stoat would talk, so none offered a contract). Packages whose business is all
+    locked keep our casual lines, and each such line gets a condition that steps aside while any of those lines is unlocked for the
+    speaker (BUSINESS_OPEN_CODE). Returns (protected packages, skipped attachments, suppressed roots, gated roots, unlockable roots)."""
     business_actions = handin_actions | {B.DA[name] for name in (
         "DA_TRADE", "DA_JOIN_SQUAD_WITH_EDIT", "DA_JOIN_SQUAD_FAST", "DA_TAKE_MONEY", "DA_GIVE_MONEY")}
 
     @cache
-    def is_business(root):
+    def any_business(root):
         record = base_records.get(root)
         return (record is not None and "Unfinished" not in record.get("name", "")
                 and _performs_action(record, base_records, business_actions))
+
+    def is_business(root):
+        return any_business(root) and not base_records[root].get("bool", {}).get("locked")
+
+    def is_unlockable(root):
+        return any_business(root) and bool(base_records[root].get("bool", {}).get("locked"))
 
     @cache
     def package_family(package):
@@ -200,10 +251,17 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
                    for sid in package_family(package)
                    for root, *events in base_records[sid]["ref"].get("dialogs", ()))
 
+    @cache
+    def unlockable_in(package):
+        return frozenset(root for sid in package_family(package)
+                         for root, *events in base_records[sid]["ref"].get("dialogs", ())
+                         if talk_to_me in events and is_unlockable(root))
+
     # Meitou combines all of a character's active packages with their direct Talk To roots.
     # A package attachment applies to every speaker who uses it, so protect a shared package
     # when even one of its speakers has existing business alongside it.
     shared_business = set()
+    shared_unlockable = {}
     for character in base_records.values():
         if character.get("type") != T["character"]:
             continue
@@ -212,27 +270,39 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
         if any(has_business(sid) for sid in packages) or any(is_business(sid) for sid, *_ in refs.get("dialogue", ())):
             for sid in packages:
                 shared_business.update(package_family(sid))
+        locked = set().union(*(unlockable_in(sid) for sid in packages)) | {sid for sid, *_ in refs.get("dialogue", ()) if is_unlockable(sid)}
+        if locked:
+            for sid in packages:
+                for member in package_family(sid):
+                    shared_unlockable.setdefault(member, set()).update(locked)
 
     protected = set()
     skipped = 0
     suppressed_roots = set()
+    gated_roots = set()
+    unlockable = set()
     for b in builders:
         records = {r["sid"]: r for r in b.records}
+
+        def keep(sid, event):
+            if event != talk_to_me or sid not in records:
+                return True
+            root = records[sid]
+            # Active jobs still need their reports, follow-ups and body hand-ins.
+            return (sid in cargo_followups
+                    or any(value > 0 for _, value, *_ in root["ref"].get("variable equals", ()))
+                    or _performs_action(root, records, handin_actions))
+
         for package, adds in list(b._package_adds.items()):
             if not any(ev == talk_to_me for _, ev in adds):
                 continue
             if package not in shared_business and not has_business(package):
+                locked = unlockable_in(package) | shared_unlockable.get(package, set())
+                if locked:
+                    unlockable.update(locked)
+                    gated_roots.update(sid for sid, event in adds if not keep(sid, event))
                 continue
             protected.add(package)
-
-            def keep(sid, event):
-                if event != talk_to_me or sid not in records:
-                    return True
-                root = records[sid]
-                # Active jobs still need their reports, follow-ups and body hand-ins.
-                return (sid in cargo_followups
-                        or any(value > 0 for _, value, *_ in root["ref"].get("variable equals", ()))
-                        or _performs_action(root, records, handin_actions))
 
             kept = []
             for sid, event in adds:
@@ -245,7 +315,7 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
                 b._package_adds[package] = kept
             else:
                 del b._package_adds[package]
-    return len(protected), skipped, suppressed_roots
+    return len(protected), skipped, suppressed_roots, gated_roots, unlockable
 
 
 def _add_alms_quotes(by_sid_builder, prices):
@@ -287,8 +357,15 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     talk_to_me = B.EV["EV_PLAYER_TALK_TO_ME"]
     handin_actions = HANDIN_ACTIONS
     cargo_followups = {sid for sid, key, _, _, operation in lw_marks if key.startswith("cargo:") and operation != 1}
-    protected, skipped, suppressed_roots = _protect_business_packages(
+    protected, skipped, suppressed_roots, gated_roots, unlockable = _protect_business_packages(
         builders, base_records or {}, talk_to_me, handin_actions, cargo_followups)
+    for b in builders:
+        gate = None
+        for r in b.records:
+            if r["sid"] in gated_roots:
+                if gate is None:
+                    gate = _condition_record(b, BUSINESS_OPEN_CODE, 0)
+                r["ref"].setdefault("conditions", []).append((gate, 0, 0, 0))
     variables, order = {}, []                      # sid -> (index, name, initial)
     for b in builders:
         for r in b.records:
@@ -455,6 +532,10 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = SQUAD_NEAR_CODE
         elif key == "targetnear":
             code = TARGET_NEAR_CODE
+        elif key == "gear:weapon":
+            code = GEAR_WEAPON_CODE
+        elif key == "gear:armour":
+            code = GEAR_ARMOUR_CODE
         elif key.startswith("losstownline:"):
             town = key[13:]
             code = LOSS_TOWN_CODE
@@ -477,6 +558,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = SUCCESSOR_BASE + camp_outlaws.setdefault(key[10:], len(camp_outlaws))
         elif key == "atrebirth":
             code = AT_REBIRTH_CODE
+        elif key == "night":
+            code = NIGHT_CODE
         elif key.startswith("nearplace:"):
             code = NEARPLACE_BASE + near_places.setdefault(key[10:], len(near_places))
             assert len(near_places) <= FARPLACE_BASE - NEARPLACE_BASE, "near-place codes ran into the far-place range"
@@ -639,6 +722,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     stats["talk_business_guards"] = guarded
     stats["talk_business_packages"] = protected
     stats["talk_business_attachments_skipped"] = skipped
+    stats["talk_unlockable_business_gated"] = len(gated_roots)
     defeat = B.EV["EV_I_DEFEATED_SQUAD"]
     for b in builders:
         records = {r["sid"]: r for r in b.records}
@@ -652,6 +736,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             r["ref"].setdefault("conditions", []).append((gate, 1, 0, 0))
     if alms_replies:
         _add_alms_quotes(by_sid_builder, alms_replies)
+    said_roots = _mark_said(builders, by_sid_builder, talk_to_me)
+    stats["said_roots"] = sum(1 for n in said_roots if n)
 
     manifest = {
         "format": 1,
@@ -681,6 +767,10 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "news": {"codes": [NEWS_BASE + k for k in range(max(news_slots) + 1)], "tokens": [f"LWNEWS_{k}" for k in range(max(news_slots) + 1)]} if news_slots else None,
         "rivals": {"codes": [RIVAL_BASE + k for k in range(max(rival_slots) + 1)], "tokens": [f"LWRIVAL_{k}" for k in range(max(rival_slots) + 1)]} if rival_slots else None,
         "atRebirth": AT_REBIRTH_CODE,
+        "night": NIGHT_CODE,
+        "business": {"code": BUSINESS_OPEN_CODE, "roots": sorted(unlockable)},
+        "gear": {"weapon": GEAR_WEAPON_CODE, "armour": GEAR_ARMOUR_CODE},
+        "said": {"code": SAID_CODE, "roots": said_roots} if said_roots else None,
         "nearPlaces": [{"town": t, "code": NEARPLACE_BASE + i} for t, i in near_places.items()],
         "farPlaces": [{"town": t, "code": FARPLACE_BASE + i} for t, i in far_places.items()],
         "favours": {"code": FAVOUR_CODE, "cap": 40, "alms": ALMS_CODE, "almsQuote": ALMS_QUOTE_CODE},
@@ -703,7 +793,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                                                             "region": p.get("region"), "about": p.get("about", ""), "wantedFor": p.get("wanted_for"),
                                                             "hidden": bool(p.get("hidden")), "vague": p.get("vague"), "outlaw": bool(p.get("outlaw"))}
                                                         for n, p in atlas["people"].items()},
-                  "lines": atlas["lines"]} if atlas else None,
+                  "lines": atlas["lines"], "factions": atlas.get("factions", {})} if atlas else None,
         # where outlaw camps are and who the squad has struck (OutlawCamps.cs): codes CAMPTOWN/CAMPDIR/STRUCK + k
         "campNews": {"towns": camp_towns, "report": CAMP_REPORT if camp_reports else 0, "outlaws": [{"name": n, "town": CAMPTOWN_BASE + k, "dir": CAMPDIR_BASE + k, "struck": STRUCK_BASE + k,
                                                        "pay": DISTPAY_BASE + k, "reach": REACH_BASE + k, "newsReach": NEWSREACH_BASE + k, "successor": SUCCESSOR_BASE + k, "tier": TIER_BASE + k, "reprisal": REPRISAL_BASE + k}

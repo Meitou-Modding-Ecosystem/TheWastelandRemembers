@@ -236,4 +236,28 @@ public sealed class RecordViewTests
         Assert.Equal("8 of 9", RecordView.Cell(rows[0], 3));
         Assert.Equal("41.5 km", RecordView.Cell(rows[0], 6));
     }
+
+    [Fact]
+    public void MemberChoicesTellTwoSquadmatesOfOneNameApart()
+    {
+        static RecordView.MemberRow M(string name, string key) => new(name, 0, 0, 0, 0, 0, 0, 0, key);
+        var choices = RecordView.MemberChoices([M("Takao", "Takao (2)"), M("Hungry", "Hungry"), M("Takao", "Takao"), M("Bark", "Bark")]);
+        Assert.Equal(["Bark", "Hungry", "Takao (1)", "Takao (2)"], choices.Select(c => c.Label));
+        Assert.Equal(["Bark", "Hungry", "Takao", "Takao (2)"], choices.Select(c => c.Key));   // the first to join is (1)
+        Assert.Empty(RecordView.MemberChoices([]));
+    }
+
+    [Fact]
+    public void HistoryFiltersByKeysWhereLinesHaveThemAndByNameWhereNot()
+    {
+        string[] lines = ["Day 9, Squin: Takao's first kill.", "Day 8, Squin: Takao's first kill.", "Day 7, Squin: Takao and Bark found a cat.",
+            "Day 6, Squin: Bark found a cat."];
+        string[][] keys = [["Takao (2)"], ["Takao"], [], ["Bark"]];
+        var first = new RecordView.MemberChoice("Takao", "Takao (1)", "Takao");
+        var second = new RecordView.MemberChoice("Takao (2)", "Takao (2)", "Takao");
+        Assert.Equal([lines[1], lines[2]], RecordView.FilterHistory(lines, keys, first, null));
+        Assert.Equal([lines[0], lines[2]], RecordView.FilterHistory(lines, keys, second, null));
+        Assert.Equal(lines, RecordView.FilterHistory(lines, keys, null, null));
+        Assert.Equal(3, RecordView.FilterHistory(lines, [], first, null).Count());   // no keys (an older build's list): by name
+    }
 }

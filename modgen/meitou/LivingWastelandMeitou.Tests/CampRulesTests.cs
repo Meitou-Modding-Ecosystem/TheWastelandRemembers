@@ -186,6 +186,14 @@ public class CampRulesTests
     [InlineData(300, 200, 9)]      // within 150 m: right outside
     public void Directions_from_a_town(float x, float z, int expected) => Assert.Equal(expected, CampRules.Direction(0, 0, x, z));
 
+    [Theory]
+    [InlineData(300, 200, "right by Bast")]
+    [InlineData(5000, -5000, "north-east of Bast")]
+    [InlineData(0, 40000, "south of Bast")]
+    [InlineData(-60000, 0, "well west of Bast")]   // beyond 5 km
+    public void Where_a_contract_target_was_seen(float x, float z, string expected) =>
+        Assert.Equal(expected, CampRules.TargetWhere("Bast", 0, 0, x, z));
+
     [Fact]
     public void Nearest_town()
     {

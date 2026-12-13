@@ -156,4 +156,45 @@ public sealed class LookoutWorldTests
         Assert.Equal(1500, Lookout.RangeFor("Dust Bandits"));
         Assert.Equal(300, Lookout.RangeFor("Fogmen"));
     }
+
+    // Roadmap 2.51: cannibals and Skin Bandits get one more call when the squad already called closes to 30 m before a fight; others don't.
+    [Theory]
+    [InlineData("Cannibals", 2)]
+    [InlineData("Skin Bandits", 2)]
+    [InlineData("Dust Bandits", 1)]
+    public void Some_enemies_are_called_again_up_close_once(string name, int calls)
+    {
+        var rec = W.Rec("close-" + name, FcsRecordType.Faction, name);
+        var data = W.Data([rec]);
+        int faction = data.FactionIndex(rec.StringId);
+        data.Relations.Add(faction, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        W.Spawn(world, "Raider", faction, new Vector3(1000, 150, 0));                 // 100 m
+        world.RunTicks(1);
+
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);                                            // the far call
+            W.Spawn(world, "Raider", faction, new Vector3(200, 150, 0));                 // the same squad closes to 20 m
+            world.RunTicks(30 * 5);
+            lookout.Look(world, talk, data);                                            // under 10 s since: nothing yet
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+            world.RunTicks(30 * 6);
+            lookout.Look(world, talk, data);                                            // the close call (cannibals, Skin Bandits)
+            world.RunTicks(30 * 150);
+            lookout.Look(world, talk, data);                                            // never a third
+            var said = lines.Where(line => line.StartsWith("lookout: ", StringComparison.Ordinal)).ToList();
+            Assert.True(calls == said.Count, string.Join(" | ", said));
+            if (calls == 2) Assert.Contains("again, up close, at 20 m", said[1]);
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+    }
 }

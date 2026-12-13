@@ -1,0 +1,104 @@
+{
+  "pack": "night",
+  "mod": "LivingWasteland",
+  "meitou_only": true,
+  "note": "Roadmap 2.53: night-time lines. lw_if night is the game clock (sunset 23:00 to sunrise 05:00, WorldKinds.IsNight). Lore (kenshi.wiki /okran, /narko): Okran is the Lord of Light; the scripture says woman was made in the image of Narko, Demoness of Darkness, the Deceiver. Each night dialogue has one more condition than its day counterpart, so it scores above it after dark.",
+  "dialogues": [
+    {
+      "id": "nt_hn_f_alone",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "packages": ["Holy Nation Civilian", "Holy Nation Shopkeep", "Holy farmer peasant"],
+      "player_only": true,
+      "target_races": ["Greenlander", "Scorchlander"],
+      "if": [
+        {"cond": "DC_IS_FEMALE", "who": "me", "value": 1},
+        {"cond": "DC_IS_FEMALE", "who": "target", "value": 1}
+      ],
+      "lw_if": [{"night": 1}],
+      "chance": 25,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "Out after dark, sister? The night is Narko's, they say. Don't give them a woman to point at.",
+            "The lamps are out. A woman on the road at this hour is a sermon waiting to be preached. Get indoors.",
+            "Made in the Demoness's image, and walking in her hour. Hurry, sister, before someone says it aloud.",
+            "In the dark they can't tell a woman from her shadow. They won't try. Go quickly.",
+            "Lord of Light, keep her. That's for you, sister. I said it loud so they'd hear I said it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nt_hn_guard",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["The Holy Nation"],
+      "player_only": true,
+      "in_town_of": ["The Holy Nation"],
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_IS_IMPRISONED", "who": "target", "cmp": "==", "value": 0}
+      ],
+      "lw_if": [{"night": 1}],
+      "chance": 15,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "Abroad after dark? State your business, and let it be a holy one.",
+            "This is the Deceiver's hour. The faithful are at their prayers. Why aren't you?",
+            "Keep to the lamps, outlander. Okran's light is thin at night, and so is my patience.",
+            "The dark hides heresy. You'll forgive me if I look at you twice.",
+            "Walk on. Pray as you walk. Narko listens for the silent ones."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nt_uc_guard",
+      "event": "EV_I_SEE_NEUTRAL_SQUAD",
+      "factions": ["United Cities", "Police", "Mercenary Police"],
+      "player_only": true,
+      "in_town_of": ["United Cities"],
+      "if": [
+        {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},
+        {"cond": "DC_IS_IMPRISONED", "who": "target", "cmp": "==", "value": 0}
+      ],
+      "lw_if": [{"night": 1}],
+      "chance": 15,
+      "repeat": 2,
+      "lines": [
+        {
+          "say": [
+            "Late to be walking, stranger. Honest folk are abed, and the rest pay me to forget them.",
+            "Night watch. Everything looks like a thief at this hour, so try not to.",
+            "Keep to the lit streets. What happens in the dark ones, I'm not paid to see.",
+            "Out at this hour? Either you've coin to spend or you're after somebody else's.",
+            "Quiet night so far. Let's keep it that way, you and I."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nt_bar",
+      "event": "EV_BAR_TALK",
+      "packages": ["bar:all"],
+      "lw_if": [{"night": 1}],
+      "chance": 20,
+      "repeat": 3,
+      "one_at_a_time": true,
+      "lines": [
+        {
+          "say": [
+            "Nobody walks the roads at night who can help it. The ones who can't help it end up in here.",
+            "Hear that out there? Nothing. That's the worst sound there is.",
+            "The lamp stays lit all night. Barman says it's for custom. It's for what's outside.",
+            "Sleep is for people with walls. I'll have another.",
+            "Whoever's still on the road tonight, I hope they've got a good blade and a better reason.",
+            "Dark already. I told myself I'd be home by now. I tell myself that most nights."
+          ]
+        }
+      ]
+    }
+  ]
+}

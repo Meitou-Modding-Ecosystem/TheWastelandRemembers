@@ -70,7 +70,6 @@ should not be. Make it match this:
 | **LivingWastelandHeat** | ✅ Yes |
 | **LivingWastelandMeitou** (our code helper) | ✅ Yes |
 | LivingWastelandTest (only if left from an older install) | ❌ No (it is retired; you can delete its folder) |
-| SquadRecord (only if you see it) | ❌ No |
 | KenshiLua, BFrizz's Extra Extensions, CheatMenu, anything RE_Kenshi | ❌ No (Meitou cannot run these) |
 | Your other data mods (Nice Map and so on) | Up to you. For the cleanest test, untick them. |
 

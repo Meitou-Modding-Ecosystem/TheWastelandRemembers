@@ -49,6 +49,15 @@ public class RivalRulesTests
         Assert.Equal(O.BeatSquad, RivalRules.OnFightEnd(true, false, 50, double.MinValue));
         Assert.Equal(O.None, RivalRules.OnFightEnd(true, false, 51, 50));
     }
+
+    // Bric3d's log (Meitou #2380): the squad never went down and gate guards had the rival out cold, yet he "beat your squad".
+    [Fact]
+    public void An_unwon_fight_is_the_rivals_win_only_with_the_squad_down_and_the_rival_up()
+    {
+        Assert.Equal(O.BeatSquad, RivalRules.OnFightEnd(true, false, 50, double.MinValue, squadDown: true, rivalUp: true));
+        Assert.Equal(O.None, RivalRules.OnFightEnd(true, false, 50, double.MinValue, squadDown: false, rivalUp: true));
+        Assert.Equal(O.None, RivalRules.OnFightEnd(true, false, 50, double.MinValue, squadDown: true, rivalUp: false));
+    }
 }
 
 public class LeftAloneTests

@@ -1,48 +1,142 @@
 # The Wasteland Remembers: changelog
 
+## Next build
+
+
+## Build 20261213cv (Steam release)
+
+- **Ready for the next Meitou release.** TWR now loads on Meitou 0.28 too, so if the next stable Meitou is numbered 0.28.0, TWR keeps
+  working without waiting for an update. Checked against every recent Meitou nightly (a build and tests, not a play test).
+- **Bounty targets are easier to find.** Named outlaws only reached the world through the random wandering-squad spawns, a few per
+  cent of new squads in their regions, so a contract could leave you searching for days. Now, when you take a contract on a named
+  outlaw, word comes of which town they were seen near ("Word on the road: Hask Morrow was seen north-east of Bast."), and with the
+  Atlas on, the Jobs page shows it too. If they aren't out in the world at all, their band is placed once in their own regions, near
+  a town and never in sight of your squad. A new setting, "Find contract targets" (Jobs and outlaws, on by default), turns it off.
+  Moving outlaw camps, when on, already does this. Thanks to Geotanasy.
+- The four starter bounties (Ned Potlid, Mara Crust, Nessa Reedfoot, Tobin Greycap) said "{reward}" instead of the pay, then named
+  the pay again ("We've put up {reward} for her. It pays 1100 cats."). They now say it once, in place.
+- The recruits' job "Mara's Missing Caravan" is now "Mara Tull's Missing Caravan", so it isn't mistaken for the bounty on Mara Crust.
+- When someone could offer a contract but doesn't because the outlaw's ground is too far off or the squad isn't strong enough yet,
+  log.txt says so once ("contract offer: ... offers nothing on ...").
+- **More people offer contracts.** Each contract was offered only by people of one personality type, about 1 in 6 of those who could,
+  so a whole town's guards could have nothing for you. Starter contracts are now offered by anyone eligible (a United Cities guard,
+  say, for a United Cities bounty), and the others by about half. Everyone who offered a contract before still does.
+- **Gate guards and police talk again.** None of a town's gate guards would talk (no speech bubble), so none offered a contract or a
+  job step. Their only business line, the drug-bust bribe, stays locked until a guard busts you, but the build counted it as business
+  and took all of TWR's talk off their dialogue package. Now TWR's lines stay and wait only while a bust is open with that guard. The
+  same applied to scouts, bounty hunters, Shek gate guards and others whose business lines start locked. Samurai Police and Police
+  Sergeants also offer United Cities contracts now; the Police Chief keeps the bounty desk.
+- **Steam copies now include "Save logs for a bug report".** The log collectors (`.bat` for Windows, `save-logs.sh` for Linux,
+  macOS and Proton) were only in the zip, beside the mod folder, and Steam uploads only the mod folder. Both are now inside it too.
+- "Ask for news" with nothing new no longer passes on the same rumor again and again. Early in a game a town may have heard only one,
+  so everyone you asked repeated it, and asking the same person twice gave "As I told you" with it. Now a line passed on is told once
+  per town every half a day.
+- Bar patrons wait for an awake squadmate who can listen. They no longer tell rumors to someone asleep, unconscious, or being carried.
+- Cannibal tribes added by overhauls no longer build up town heat or send bounty hunters. Renaming the Western or Southern Hive no longer lets their drones become rivals.
+- The Gate has been retired from new worlds. Existing saves can keep Gate camps they already saved and any Gate keepsakes.
+- Skill-up notices count only trained levels, so a buff or debuff (KenZzz's Tired / Well rested, for example) no longer reads as a
+  skill gained or lost, and the notice plate is sized to its text. Thanks to TheIvoryDisaster.
+- History's name filter is a drop-down now: Everyone, then each squadmate by name, scrolling for a big squad. Two squadmates with the
+  same name are listed apart ("Takao (1)", "Takao (2)") and each shows only their own lines. The old button cycled through names and got
+  stuck when two squadmates shared one. Thanks to Bric3d.
+  - Lines written before this update only have the name, so they show under both namesakes.
+- The TWR button above the build button steps aside while the town panel is on screen (the panel covered it); the top "Squad record"
+  button stands in. Thanks to Bric3d.
+- If a page of the TWR window fails to draw, the window shows a short note and the error goes to log.txt. Before, the window and the top
+  button vanished until Esc. Thanks to NopeGuy072.
+- A rival no longer "beat your squad and walked away laughing" when town guards knocked him out before he reached you. Only a fight
+  between the rival and the squad counts, and it's his win only if one of yours went down and he's still standing. Found in Bric3d's log.
+- Squadmates talk a little less in two spots that came up too often in players' logs. A Hive ronin in the squad has more to say
+  and says it less often (Bric3d's log). The angry lines after losing a squadmate come up about half as often and have more variety
+  (koronevirusz's log).
+- The Atlas has a line of lore for 18 factions whose pages had nothing to show but their standing with you (Vagrants, Nomads, the
+  Hounds, Fogmen and others).
+- The lookout calls cannibals and Skin Bandits a second time when they get within about 30 meters before a fight starts, with its own
+  short lines ("They're on us!"). Other enemies are still called once.
+- A few night-time lines: Holy Nation women warning a woman out alone after dark, Holy Nation and United Cities guards on night watch,
+  and late bar talk. They only play between sunset and sunrise on the game clock.
+- The Atlas data is rebuilt from its sources: it catches more of the gossip you overhear (about 280 lines it was missing, including
+  lines about Bugmaster, the Grand Wizard, the Dust King, Esata, the Fog Prince and the Preacher), and drops lines from the retired Gate.
+- Every conversation TWR starts now writes one line to log.txt ("said <dialogue> by <speaker> to <listener>"), and the daily summary
+  counts them. When a line seems odd, a log shows whether it came from TWR or the base game. Nothing changes in game. Thanks to
+  NopeGuy072 for asking.
+- With PZA's Minigames installed, TWR leaves anyone at a card table alone: no barks or bar talk to or from the dealer and the player,
+  and the lookout calls through someone else.
+- People who would know notice your gear: the Shek scorn a rusty blade and respect Edge steel, United Cities folk price an Edge blade
+  or Masterwork armor, and traders make fun of patched-up armor.
+
+
 ## Build 20261211cu (Steam release)
 
-### Squad Record
-
-- Press U or use the HUD button to open the new Squad Record. Choose the vanilla or plain window style. On the Faithful HUD, the
-  button sits above the hammer and the top-right launcher takes over when the outpost panel is open.
-- The Atlas has collapsible sections, pins, unread markers, See also links, and a Back button. Near you follows the camera on
-  Meitou 0.23 and later. Outposts have their own pages with their founding, building, and defense history.
-- History groups events by day and filters by squadmate or event type. The Record sorts members by stats, the Fallen have individual
-  cards, and Titles can show just the titles you've earned.
-
-### Bounties, outlaws, and town life
-
-- Paid live captures count toward Bounty Takers and Wanted-Enders. Some named bosses have titles of their own, including Bug-Catcher.
-- News follows a named outlaw when they're taken in chains, jailed, or freed. Their Atlas entry reflects it, as does their camp when
-  Outlaw Camps is enabled. The squad's own capture appears once in History.
-- Alder Quill and Mother Brine contracts require the right captive. Rebirth's slave buyer still buys a prisoner with a Holy Nation bounty.
-- A foe your squad fought can count as defeated when someone else brings them down. Guard remarks about your reputation no longer add
-  a bounty or lower relations on their own. Looting downed or carried characters no longer counts as theft from town stores.
-- Criers choose free locals. Ordinary talk stops in a fight, carried NPCs stay quiet when asked for news, and animals no longer
-  trigger bar rumors by themselves. Lookouts warn about Fogmen only at close range. Contraband checks run less often and check
-  the player squad. Thanks to the player who sent Meitou report #2274.
-- Outpost, prisoner, and news dates agree with the game clock. New rivals use unused names while they're available.
-
-### Compatibility
-
-- **Fiefdom.** Former squadmates who settle in town keep their record on return, including after a save import. A death while settled
-  gets a notice and goes into History and Fallen, with eligibility for mourning and a keepsake. Thanks to Jame.
-- **Living Voices.** TWR can share confirmed rescues and squad deaths. Where Living Voices accepts a shared remembrance, it handles the
-  spoken line. TWR retains the Squad Record entry, notice, and keepsake.
-- **PZA's Minigames.** Different qualifying results from one town can become local rumors within the same 12 game hours. Identical reports
-  are still throttled.
-- **Kenshi Ultimate Overhaul.** TWR leaves harassment raids to the war layer in both the standalone and UWE editions.
-- **Modder API v7.** [TownImpacts](interop/MODDER_API.md#versions-1-to-7) lets economy mods read town shop and store losses and
-  which townsfolk the squad knocked out or killed.
+- **A new Squad Record for long games.** The Atlas has collapsible sections, pins, unread markers, cross-links and a Back button. Near you follows the camera on Meitou 0.23 and later. Outposts have their own short histories. History groups events by day and filters by squadmate or event type. The Record can sort squadmates by their stats, and the Fallen have individual cards. The window has vanilla and plain looks. One HUD button opens it, with a top-right button when the Faithful outpost panel occupies its usual spot.
+- **Settled squadmates are still remembered.** People who served in your squad keep their record when they move to a Fiefdom town and return. If they die while settled, you get a notice and the death goes into the Squad Record. Thanks to Jame for the report.
+- **Living Voices shares memories with TWR.** With both mods loaded, confirmed rescues and squad deaths can become Living Voices memories. TWR keeps the Squad Record, death notices and keepsakes, and lets Living Voices voice a shared remembrance.
+- **News from PZA's Minigames.** Different qualifying results from the same town can all become local rumors, even within 12 game hours. Repeating the exact result is still throttled.
+- **More credit for live bounties.** Paid captures count towards Bounty Takers and Wanted-Enders. Catching a named boss alive can earn a title like Bug-Catcher.
+- **Outlaw captures make the news.** Word gets around when a named outlaw is taken in chains, jailed, or gets free. Their Atlas entry reflects the news, and their camp reflects it when Outlaw Camps is enabled. History keeps your own capture once.
+- **Fewer false crimes and losses.** A foe your squad fights still counts as defeated when someone else takes them down. A guard's remark about your reputation can no longer add a bounty or lower relations by itself. Gear taken from downed or carried characters no longer counts as theft from a town's stores.
+- **Town talk makes more sense.** Criers choose free locals. Ordinary talk stops in a fight, and NPCs stay quiet when they're picked up or only an animal is listening. Fogmen only draw lookout calls up close. The United Cities and Holy Nation contraband checks run less often and check the player squad. Thanks to the player who sent Meitou report #2274.
+- **Other fixes.** Dates agree with the game clock, new rivals use unused names while available, and Rebirth's slaver will still buy a prisoner who carries a Holy Nation bounty.
+- **Mod compatibility.** TWR leaves raids to the war layer in both editions of Kenshi Ultimate Overhaul. The optional Town Impacts API lets economy mods read what was taken from town stores and which townsfolk were knocked out or killed.
 
 Thanks to Bric3d and NopeGuy072 for the reports and logs that helped shape this update.
 
-The Steam build passed automated checks on seven Meitou versions, including rollback against the previous Workshop build.
-Meitou 0.27.0 is the recommended stable version. Joint Kenshi play tests for the new optional integrations remain open.
+## Build 20261209cs (play test build for the user, not on Steam; from the cr play test, 2026-12-09)
+Squad record window:
+- **The Atlas's section bars show their names.** In the vanilla look the folding bars drew no text, so a shut Atlas looked empty. The
+  name and count now sit on top of the bar.
+- **Light / Standard / Full lights the profile in use** in yellow, like other chosen options; none once a switch is changed by hand
+  (`SettingsFile.ProfileIn`).
+- **The TWR button above the build button** is now the build button's size and centred on its rust plate, which rests on the build
+  button's plate instead of overlapping it. While the outpost panel shows its "Outpost history" row (the panel grows a row upward,
+  over that spot) the TWR button steps aside.
+- **One button at a time:** the old top-right "Squad record" button hides while the TWR button (above the build button, or on Meitou's
+  own HUD) is on screen.
+- **Outpost pages in the Atlas** open with a heading and one line from their story ("Held through 3 raids.", "Your squad built this
+  from nothing.").
+- **"Near you" measures from the squad member the camera is on** (Meitou 0.23+), not from every member: with one member in The Hub and
+  one in Shark it listed both regions. Older Meitou keeps the old rule.
 
-If Meitou says “Script mod not loaded: built for Meitou ...” after an update, open Steam and let Workshop downloads finish. If the error
-persists, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again.
+Fixes:
+- **History said a capture twice** ("Rennik Salt has been taken alive." and "The squad took Rennik Salt alive."): the rumour of the
+  squad's own capture is still news, but stays out of History.
+- **Asking for news no longer repeats a line whose "he" names no one** ("Like I said, the clicking stops when he's about to strike").
+  That Tchik of Seven Voices line names him now.
+- The log line for a relation change across a threshold no longer reads "from -30 to -30" (a decimal when the whole numbers match).
+- Play test builds: heat on the world map is on by default.
+- **The cannibal contracts on Alder Quill and Mother Brine took any captive.** With one of those jobs open, carrying any wanted
+  person to a Holy Nation or United Cities speaker paid that bounty and closed the contract. Now only Quill or Brine closes it.
+  Found in a sweep of every bounty hand-in after NopeGuy's report.
+- Play test builds only: F10 "spawn a test captive" also sets the captive's faction to -30 with the squad if it was friendlier, so a
+  recovery party can come (the Dust Bandits start at -10).
+
+## Build 20261208cr (play test build for the user, not on Steam)
+Held back from 20261207cn2, 20261207co, 20261208cp and 20261208cq until the user has seen them in game; in this play test build:
+- **Squad record window, for long games:** the Atlas groups its entries into sections that fold open and shut (big ones start shut),
+  with a "Near you" filter, three sort orders, pins that keep an entry at the top, a "new" mark on entries changed since you last
+  read them ("Mark all read" clears them), "See also" links on each entry and a Back button that walks back along what you opened.
+  Search remembers itself per tab. History is grouped by day, repeats fold into "(3 times)", and it filters by kind (fights, deaths,
+  titles, jobs, towns) and by squad member. The Fallen are shown as cards; Titles can show only those earned. The Record tab has a
+  sortable table of members (kills, knockouts, fights won, times downed, damage, distance). Pages: First and Last buttons, click the
+  page number to jump, PgUp/PgDn/Home/End, Esc steps back then closes, and the mouse wheel turns pages on Meitou 0.23 and later. A
+  "Since you last looked" note opens the window when there is news.
+- **A vanilla look for the window** (setting "Squad record window look", Vanilla or Plain): the game's own rusted panels, paper text
+  boxes, buttons and painted title font, and the TWR button sits on the same rust plate as the build button.
+
+Fixes from Bric3d's report and log (Discord, 2026-12-08), for the next build. The change note thanks Bric3d by name, and NopeGuy for
+the cp fixes found in his log (Tora's duel lines, Esata), which shipped without his name:
+- **A fight the town's guards finish is still the squad's win.** TWR counted a fight as won only when someone in the squad landed a
+  knockout or kill, so when two samurai knocked out the rival the squad was fighting, History said the squad "traded blows and came away
+  without a win" and the rival "beat your squad". A foe of the squad that goes down, dies, or is carried off or caged, by anyone, now
+  counts towards the win (`Deeds.FoeFell`; world test `A_foe_someone_else_puts_down_is_still_a_fight_the_squad_won`).
+- **Remarks on sight no longer post bounties or cut relations.** Where a town had the squad marked as wanted or hunted, guards who only
+  saw the squad could put a bounty on whoever they looked at (United Cities: 1500 "for None", twice on the same man) and take 2 or 3 off
+  the faction's relations each time, with no new crime. The remarks stay (the ones that named a new bounty are reworded or gone); bounties
+  still come from the law seeing an assault (`content/heat.json`; test `HeatRemarksOnSightCostNothing`).
+- **Gear from someone who comes round while being stripped isn't theft.** A Sand Ninja the town's guards knocked out woke while Takao
+  was stripping him, and the rest of his gear (950 cats) went down as theft from Sho-Battai, taking it from noticed to wanted. Taking from
+  any character is now picking over a body (only someone dead, down, held or carried can be looted), so the town's own kills stay free
+  to strip; only containers are theft, and only containers go to `TownImpacts` (`Thefts.FromBody`).
 
 ## Build 20261208cq (public beta on GitHub; not on Steam)
 Checked on Meitou 0.27.0, the 0.27.1 nightly and 0.17.3 to 0.26.0 by building, unit and world tests (not a play test). For mod

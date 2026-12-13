@@ -21,10 +21,8 @@ public static class WorldKinds
         !fighting && !enslaved && !incapacitated && FreeToMove(imprisoned, carried);
 
     public static bool CanShareNews(string faction, string? record = null) => !(faction is "Thrall Masters" or "Skeleton Legion"
-        or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Cannibals" or "Fogmen"
-        // Kenshi Ultimate Overhaul (through Kaizo) splits the cannibals into tribes and renames the vanilla faction "Painted Tribe"; the
-        // player can be their ally there, so they would otherwise be asked for news
-        or "Painted Tribe" or "Blood Butcher Tribe" or "Charred Skull Tribe" or "Gnawed Bone Tribe"
+        or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Fogmen"
+        || FactionAliases.Of("Cannibals").Contains(faction)
         || record is not null && SilentRecords.Contains(record));
 
     /// <summary>The vanilla records of the factions above, so a mod that renames one keeps it silent.</summary>
@@ -42,7 +40,8 @@ public static class WorldKinds
     /// drones serve their prince and hold no grudge of their own (princes can); a hiver who has left the hive is a person and still can.</summary>
     public static bool HoldsGrudges(string faction, string? factionRecord, string? race, string characterRecord) =>
         !(faction is "Fogmen" or "Fishmen" or "Thrall Masters" ||
-        faction is "Southern Hive" or "Western Hive" && race?.Contains("Drone") == true ||
+        (faction is "Southern Hive" or "Western Hive" || factionRecord is "56777-Dialogue.mod" or "18000-gamedata.base")
+            && race?.Contains("Drone") == true ||
         factionRecord is FogmenRecord or "96359-rebirth.mod" or "97613-rebirth.mod" ||
         race is "Deadhive Worker" or "Deadhive Soldier" or "Deadhive Prince" or "Fishman" or "Alpha Fishman" or "Skeleton No-Head MkII" ||
         characterRecord is "95998-rebirth.mod" or "96399-rebirth.mod" or "96411-rebirth.mod");
@@ -57,12 +56,27 @@ public static class WorldKinds
     /// may (the game's own giver rules still apply).</summary>
     public static bool CanOfferWork(string? recordName) => recordName is null || !Destitute.IsMatch(recordName);
 
-    public static bool KeepsLaw(string? faction) => !(faction is "Fishmen" or "Fogmen" or "Cannibals" or "Skin Bandits" or "Berserkers"
-        or "Southern Hive" or "Thrall Masters");
+    public static bool KeepsLaw(string? faction) => !(faction is "Fishmen" or "Fogmen" or "Skin Bandits" or "Berserkers"
+        or "Southern Hive" or "Thrall Masters" || faction is not null && FactionAliases.Of("Cannibals").Contains(faction));
 
     /// <summary>Lookout distance in world units. Fogmen need to be close enough to see through the fog.</summary>
     public static float LookoutRange(string faction, string? record = null) =>
         faction == "Fogmen" || record == FogmenRecord ? 300 : 1500;
+
+    /// <summary>Roadmap 2.51: the few enemies called a second time when they close to <see cref="CloseCallRange"/> (30 m) before a fight
+    /// starts, because being dragged off is the danger: cannibals (and their renamed overhauls) and Skin Bandits. Kept rare on purpose.</summary>
+    public static bool CallsAgainClose(string faction) => faction == "Skin Bandits" || FactionAliases.Of("Cannibals").Contains(faction);
+    public const float CloseCallRange = 300;
+
+    /// <summary>Roadmap 2.53: night by the game clock. The game's sunrise and sunset constants are 5 and 23, and a game day is 24 game
+    /// hours (a new game starts at 34 hours, 10:00 on day 1), so night runs from 23:00 to 05:00.</summary>
+    public static bool IsNight(double gameHours)
+    {
+        double hour = gameHours % 24;
+        if (hour < 0) hour += 24;
+        return hour >= Sunset || hour < Sunrise;
+    }
+    public const double Sunrise = 5, Sunset = 23;
 
     public static readonly string[] HiveQueens = ["96351-Dialogue.mod", "57334-Newwworld.mod"];
 

@@ -138,4 +138,21 @@ public sealed class UnanchoredLineTests
         Assert.StartsWith("Folk round here say",
             LivingWasteland.MeitouMod.NewsAskRules.Fallback("The clicking stops when he's about to strike.", "The caravan never reached the gate.", 0));
     }
+
+    [Fact]
+    public void A_line_passed_on_is_not_passed_on_again_in_that_town_for_half_a_day()
+    {
+        // the cv test: one rumour heard in Stoat, so everyone asked passed on the Tchik line, and the same citizen then said "As I told you"
+        var g = new GossipMemory();
+        const string tchik = "The clicking stops when Tchik's about to strike.";
+        g.Told("patron", "Stoat", tchik, 10);
+        Assert.Equal(tchik, g.FromTown("Stoat", 11, 0, RumourTopic.Any, t => g.RelayedLately("town:Stoat", t, 11)));
+        g.Relayed("citizen", "Stoat", tchik, 11);
+        Assert.True(g.RelayedLately("citizen", tchik, 12));
+        Assert.Null(g.FromTown("Stoat", 12, 0, RumourTopic.Any, t => g.RelayedLately("town:Stoat", t, 12)));   // the next person asked
+        g.Told("patron", "Stoat", "The caravan never reached the gate.", 12);
+        Assert.Equal("The caravan never reached the gate.",
+            g.FromTown("Stoat", 12, 0, RumourTopic.Any, t => g.RelayedLately("town:Stoat", t, 12)));             // a new rumour still goes round
+        Assert.False(g.RelayedLately("town:Stoat", tchik, 11 + GossipMemory.RelayAgainHours));                 // and half a day later, the old one
+    }
 }

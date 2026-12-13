@@ -1057,5 +1057,25 @@
    "about": "An official of the old empire, still in his dome in the Ashlands with his thralls.",
    "rumours": []
   }
+ },
+ "factions": {
+  "Vagrants": "The poor and the starving of the United Cities. Plenty of them end up as bandits in Heng and the Great Desert.",
+  "Trade Ninjas": "Keep the bars in the Hub, Mourn and the rebel base, and see off bandits who come too near them.",
+  "Holy Nation Outlaws": "Criminals on the run from the Holy Nation. Hunger makes them bold, but they leave strangers be unless crossed.",
+  "Drifters": "Not a faction so much as a word for those who belong to none: wanderers, treasure hunters, the odd lost soul.",
+  "Nomads": "Herders who move their goats and pack beasts across the desert. Their camps are open to travellers.",
+  "Hounds": "The strongest gang in the Swamp, run from Shark by Big Grim. They grow the hemp that becomes hashish.",
+  "Free Traders": "Run the farm shops in United Cities towns, and want nothing to do with hemp, hashish or bloodrum.",
+  "Starving Bandits": "Hungry men who prowl the edges of Holy Nation land in packs, with no leader beyond whoever shouts loudest.",
+  "Dust Bandits": "The Dust King's men, better armed than the starving sort. They work the Border Zone and Shem and take tribute.",
+  "Rebel Farmers": "The poorest farmers of the United Cities, up in arms under Boss Simion and his fort.",
+  "Slave Hunters": "Recapture runaway slaves for money, and take anyone they find knocked down and alone.",
+  "Manhunters": "The better-armed cousins of the slave hunters. They keep their distance from towns and police.",
+  "Fishmen": "Gurglers from the island south of Catun. They drag the wounded back to their nests and never say a word.",
+  "Fogmen": "Deadhive of the Fog Islands. Whatever they catch is carried off to their princes and eaten alive.",
+  "Skin Bandits": "Skeletons of the Sonorous Dark who take humans for their skin and turn it into clothing.",
+  "Red Sabres": "Swamp bandits in red with sabres, forever squabbling with the Swamp Ninjas.",
+  "Crab Raiders": "Scorchlanders out of Crab Town who worship crabs, wear their shells and fight hard.",
+  "Swampers": "The Swamp's own people, ruled by whichever gang is strongest. For now that's Big Grim's Hounds."
  }
 }

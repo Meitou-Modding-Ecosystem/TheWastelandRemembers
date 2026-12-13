@@ -17,6 +17,9 @@ public sealed class SystemRegistrationWorldTests
     const int ContractGiver = 19421;
     const int Mourn = 27910;
     const int SquadNear = 27918;
+    const int Night = 27921;
+    const int Said = 27922;
+    static IReadOnlyDictionary<int, DialogueEffectHandler> LastEffects = new Dictionary<int, DialogueEffectHandler>();
     static readonly string[] Common =
     [
         "lw-atlas", "lw-cage-beast", "lw-camps", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
@@ -125,6 +128,43 @@ public sealed class SystemRegistrationWorldTests
     }
 
     [Fact]
+    public void Night_lines_wait_for_night_on_the_game_clock()
+    {
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
+        var speaker = W.Spawn(world, "Leaf", W.Player, default);
+        world.RunTicks(1);
+        var night = new DialogueCondition(Night, 0, 0, 1);
+
+        world.GameHours = 10 * 24 + 12;   // noon
+        Assert.False(conditions[Night](new DialogueCheck(world, speaker, speaker, night)));
+        world.GameHours = 11 * 24;        // midnight
+        Assert.True(conditions[Night](new DialogueCheck(world, speaker, speaker, night)));
+        world.GameHours = 11 * 24 + 6;    // after sunrise
+        Assert.False(conditions[Night](new DialogueCheck(world, speaker, speaker, night)));
+    }
+
+    [Fact]
+    public void Our_conversations_are_logged_by_root_speaker_and_listener()
+    {
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out _);
+        var speaker = W.Spawn(world, "Barman", W.Bandits, default);
+        var listener = W.Spawn(world, "Leaf", W.Player, default);
+        world.RunTicks(1);
+        var said = new List<string>();
+        // the helper runs in its own load context here: set the log of that copy
+        var handler = LastEffects[Said];
+        var logField = handler.Method.DeclaringType!.Assembly.GetType("LivingWasteland.MeitouMod.LwMod")!
+            .GetField("Log", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var log = logField.GetValue(null);
+        logField.SetValue(null, (Action<string>)said.Add);
+        try { handler(new DialogueAct(world, speaker, listener, new DialogueEffect(Said, 0))); }
+        finally { logField.SetValue(null, log); }
+
+        string line = Assert.Single(said, l => l.StartsWith("said ", StringComparison.Ordinal));
+        Assert.StartsWith("said lw_fixture_talk by Barman to ", line);
+    }
+
+    [Fact]
     public void Mourning_lines_require_a_fallen_squadmate()
     {
         if (typeof(Squad).GetProperty("ModTags") is null) return;
@@ -170,7 +210,7 @@ public sealed class SystemRegistrationWorldTests
             // Exercise the same data-gated registrations as a full TWR installation, without any game files.
             File.WriteAllText(Path.Combine(folder.FullName, "lw_codes.json"), """
                 {
-                  "variables": [], "takeItems": [], "build": "fixture",
+                  "variables": [], "takeItems": [], "build": "fixture", "night": 27921, "said": { "code": 27922, "roots": ["lw_fixture_talk"] },
                   "camps": [{ "index": 0, "name": "Fixture outlaw", "character": "camp-leader", "squad": "camp-squad", "biomes": [] }],
                   "atlas": {}, "hunters": { "squad": "hunt-fixture" },
                   "notoriety": { "titles": [
@@ -197,11 +237,12 @@ public sealed class SystemRegistrationWorldTests
             var manifest = new CodeModManifest("LivingWastelandMeitou", 2, ["LivingWastelandMeitou.dll"], typeof(LwMod).FullName!);
             var mod = Assert.Single(args[0].ParameterType.GetConstructors(Instance)).Invoke([info, manifest]);
             var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
-            var context = (ModContext)ctor.Invoke([mod, registry, data.Db, data, (Func<World?>)(() => null), null]);
+            var context = W.NewContext(ctor, mod, registry, data.Db, data, (Func<World?>)(() => null), null);
 
             new RegistrationContext(helperPath).Create().Initialize(context);
             var pending = typeof(ModContext).GetProperty("Pending", Instance)!.GetValue(context)!;
             conditions = (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType().GetProperty("Conditions", Instance)!.GetValue(pending)!;
+            LastEffects = (IReadOnlyDictionary<int, DialogueEffectHandler>)pending.GetType().GetProperty("Effects", Instance)!.GetValue(pending)!;
             var factories = (IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", Instance)!.GetValue(pending)!;
             // Use the real engine build context with the native population system. A physics/rendering
             // installation is unnecessary here. Match the engine's behaviour of leaving out null factories.

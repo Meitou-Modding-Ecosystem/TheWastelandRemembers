@@ -99,6 +99,9 @@ public sealed class LwSettings
     [Setting("Moving outlaw camps", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low.")]
     public bool OutlawCamps { get; set; } = PlayTest.On;
 
+    [Setting("Find contract targets", Hint = "When you take a contract on a named outlaw, word says which town they were seen near. If they aren't out in the world, they're placed once in their own regions. Moving outlaw camps does this itself when it's on.")]
+    public bool ContractTargets { get; set; } = true;
+
     [Setting("Outlaws send men after you", Hint = "An outlaw whose people your squad bloodied, and who lived, sends men after you two to four days later.")]
     public bool OutlawReprisals { get; set; } = true;
 
@@ -277,7 +280,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261211cu";
+    public const string HelperBuild = "20261213cv";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -335,7 +338,12 @@ public sealed class LwMod : IMod
             c.AddDialogueCondition(j.CapCondition, check => check.Matches(LwState.For(check.World).Get(JobVariable) < Settings.JobCap));
         if (table.ContractOffers is { } contracts)
         {
-            c.AddDialogueCondition(contracts.Offer, check => check.Matches(ContractOffers.Allows(check.World, check.Subject, check.Condition.Value)));
+            c.AddDialogueCondition(contracts.Offer, check =>
+            {
+                bool ok = ContractOffers.Allows(check.World, check.Subject, check.Condition.Value);
+                if (!ok) OfferWhy(check.World, check.Speaker, $"band {check.Condition.Value}", $"the squad isn't ready for band {check.Condition.Value} work (or is carrying someone)");
+                return check.Matches(ok);
+            });
             c.AddDialogueCondition(contracts.Handin, check =>
             {
                 int index = check.Condition.Value - 1;
@@ -353,6 +361,21 @@ public sealed class LwMod : IMod
         RegisterMemorials(c, table.Memorials);
         if (table.AtRebirth > 0)
             c.AddDialogueCondition(table.AtRebirth, check => check.Matches(AtRebirth(check.World, check.Speaker)));
+        if (table.Night > 0)
+            c.AddDialogueCondition(table.Night, check => check.Matches(WorldKinds.IsNight(check.World.GameHours)));
+        if (table.Business is { Code: > 0 } business)
+        {
+            var unlockable = new HashSet<string>(business.Roots ?? [], StringComparer.Ordinal);
+            c.AddDialogueCondition(business.Code, check => check.Compare(UnlockedBusiness(check.World, check.Speaker, unlockable)));
+        }
+        if (table.Gear is { } gear)
+        {
+            if (gear.Weapon > 0) c.AddDialogueCondition(gear.Weapon, check => check.Compare(GearLevelOn(check.World, check.Subject, armour: false)));
+            if (gear.Armour > 0) c.AddDialogueCondition(gear.Armour, check => check.Compare(GearLevelOn(check.World, check.Subject, armour: true)));
+        }
+        if (table.Said is { Code: > 0 } said)
+            c.AddDialogueEffect(said.Code, act => Log(LogTally.SaidLine(said.Roots ?? [], act.Effect.Value,
+                SaidName(act.World, act.Speaker), SaidName(act.World, act.Target))));
         foreach (var np in table.NearPlaces ?? [])
         {
             string town = np.Town;
@@ -489,6 +512,8 @@ public sealed class LwMod : IMod
             if (t.Victory > 0)
                 c.AddDialogueCondition(t.Victory, check => check.Matches(VictoryTalkAllowed(check.World, check.Speaker, check.Subject)));
             c.AddDialogueCondition(t.Code, check => check.Matches(TalkPacer.Allow(check.World, check.Speaker)
+                // 2.88: nobody at a card table of PZA's Minigames speaks or is spoken to (CardTable)
+                && !CardTable.Busy(check.World, check.Speaker) && !CardTable.Busy(check.World, check.Subject)
                 // lines fired on purpose (victory, mourning, criers) play unless the amount is 0; the amount thins the rest (play test of
                 // bg: at the default 40% a lone fighter's victory lines were mostly lost to the roll)
                 && (Settings.Talk >= 100 || (TalkPacer.Exempting && Settings.Talk > 0) || GossipRoll(check, 0x5A17) < Settings.Talk / 100.0)));
@@ -714,6 +739,13 @@ public sealed class LwMod : IMod
 
     static string FactionInSentence(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
 
+    /// <summary>A name for the "said" log line: the squad's own name for a squadmate (<see cref="LwDeeds.Who"/>), else the character's.</summary>
+    internal static string? SaidName(World world, CharacterId id)
+    {
+        if (!world.Characters.TryResolveNext(id, out int slot) || world.Characters.Cold(slot) is not { } cold) return null;
+        return cold.IsPlayer && LwDeeds.For(world) is { } deeds ? deeds.Who(cold) : cold.Name;
+    }
+
     internal static void Favour(World world, CharacterId speaker, int amount, int cap) =>
         ApplyFavour(world, speaker, amount, cap, donation: false);
 
@@ -800,11 +832,38 @@ public sealed class LwMod : IMod
         return CampRules.NewsRing(best, km);
     }
 
+    /// <summary>
+    /// How many of <paramref name="lines"/> (game business lines that start locked: the gate guards' drug-bust bribe, a rescued
+    /// character's thanks) are unlocked for <paramref name="speaker"/> now. Our casual Talk To on their packages waits while one is open.
+    /// </summary>
+    internal static int UnlockedBusiness(World world, CharacterId speaker, IReadOnlySet<string> lines)
+    {
+        if (lines.Count == 0 || !world.Characters.TryResolveNext(speaker, out int slot)
+            || world.Characters.Cold(slot)?.DialogueLocks is not { Count: > 0 } locks) return 0;
+        int open = 0;
+        foreach (var (line, locked) in locks)
+            if (!locked && lines.Contains(line)) open++;
+        return open;
+    }
+
     internal static bool AtRebirth(World world, CharacterId speaker)
     {
         if (LwState.RegisteredIn(world)?.Data is not { } data || !world.Characters.TryResolveNext(speaker, out int slot)) return false;
         int site = data.TownAt(world.Characters.Next[slot].Position);
         return site >= 0 && data.Sites[site].Record.Id == "18921-Newwworld.mod";
+    }
+
+    static readonly HashSet<string> offerWhy = new(StringComparer.Ordinal);
+
+    /// <summary>Why a contract wasn't offered, to log.txt once per giver and reason (dialogue checks run every frame while hovering).</summary>
+    static void OfferWhy(World world, CharacterId speaker, string topic, string why)
+    {
+        string who = world.Characters.TryResolveNext(speaker, out int s) && world.Characters.Cold(s) is { } cold ? cold.Name : speaker.ToString();
+        lock (offerWhy)
+        {
+            if (offerWhy.Count > 300 || !offerWhy.Add(who + "|" + topic)) return;
+        }
+        Log($"contract offer: {who} offers nothing on {topic}: {why}");
     }
 
     static float GroundDistance(World world, CharacterId who, int outlaw)
@@ -850,7 +909,10 @@ public sealed class LwMod : IMod
                     c.AddDialogueCondition(n.Reach, check =>
                     {
                         float d = GroundDistance(check.World, check.Speaker, index);
-                        return check.Matches(d == float.MaxValue || CampRules.InReach(d, Settings.ContractReach));
+                        bool near = d == float.MaxValue || CampRules.InReach(d, Settings.ContractReach);
+                        // cv test (2026-12-13): no guard in Stoat offered a contract and nothing said why; once per giver and outlaw
+                        if (!near) OfferWhy(check.World, check.Speaker, n.Name, $"{n.Name}'s ground is {d / CampRules.Km:0.0} km away (reach {Settings.ContractReach} km)");
+                        return check.Matches(near);
                     });
                 if (n.NewsReach > 0)
                     c.AddDialogueCondition(n.NewsReach, check =>
@@ -934,7 +996,7 @@ public sealed class LwMod : IMod
         c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value); });
         c.AddUi(new StatsUi());
         NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
-            () => { if (!RecordHost.Off) StatsUi.open = !StatsUi.open; }, Log);
+            () => StatsUi.open = !StatsUi.open, Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log, Settings.NativeRecordHotkey);
         CameraWatch.Register(c, Log);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
@@ -1066,6 +1128,20 @@ public sealed class LwMod : IMod
     internal static long CarriedOn(World world, CharacterId who, IReadOnlySet<string> records, string? company = null) =>
         BagOf(world, who)?.All().Where(i => records.Contains(i.Record) && (company is null || i.CompanyId == company)).Sum(i => (long)i.Quantity) ?? 0;
 
+    /// <summary>Roadmap 2.52: the level of the best blade <paramref name="who"/> has equipped, or of the best armour piece they wear (0:
+    /// none). The item level is the grade: blades Rusted Junk 5, Rusting Blade 10, Mid-Grade Salvage 15, Old Refitted 20, Refitted 25,
+    /// Catun No.1 to 3 30 to 40, Mk I to III 50 to 60, Edge Type 1 to 3 70 to 80; armour Prototype 5, Shoddy 20, Standard 40, High 60,
+    /// Specialist 80, Masterwork 95. Crossbows and items in the bag don't count.</summary>
+    internal static long GearLevelOn(World world, CharacterId who, bool armour)
+    {
+        if (BagOf(world, who) is not { } bag) return 0;
+        var kind = armour ? Meitou.Data.Fcs.FcsRecordType.Armour : Meitou.Data.Fcs.FcsRecordType.Weapon;
+        long best = 0;
+        foreach (var item in bag.All())
+            if (item.Type == kind && Meitou.Simulation.Items.InventoryCommands.IsEquipmentSection(item.Section) && item.Level > best) best = item.Level;
+        return best;
+    }
+
     internal static long SquadCarries(World world, string itemRecord)
     {
         var table = world.Characters;
@@ -1101,11 +1177,18 @@ public sealed class LwMod : IMod
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
-        List<CarriedCode>? Carried = null, int AtRebirth = 0);
+        List<CarriedCode>? Carried = null, int AtRebirth = 0, int Night = 0, SaidTable? Said = null, GearTable? Gear = null,
+        BusinessTable? Business = null);
+    /// <summary>Game business lines that start locked, and the condition that counts how many are unlocked for the speaker.</summary>
+    sealed record BusinessTable(int Code, List<string>? Roots = null);
     sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
     sealed record NearPlaceCode(string Town, int Code);
     sealed record MarchTable(int Marching);
     sealed record FavourTable(int Code, int Cap, int Alms = 0, int AlmsQuote = 0);
+    /// <summary>Roadmap 2.81: the "said" effect on our Talk To roots' opening lines; its value indexes <see cref="Roots"/>.</summary>
+    sealed record SaidTable(int Code, List<string>? Roots = null);
+    /// <summary>Roadmap 2.52: the codes of the best equipped blade's and armour piece's level.</summary>
+    sealed record GearTable(int Weapon = 0, int Armour = 0);
     sealed record TalkTable(int Code, Dictionary<string, int>? Features, int Victory = 0);
     sealed record QuestRouteCode(string Quest, int Leg, int Pay);
     sealed record MomentCode(string Caption, string Place, int Weight);
@@ -1347,9 +1430,14 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (world.Sight.BuildingOf(s) is not { } building) continue;
             if (cold.IsPlayer)
             {
-                if (cold.Animal is null && !OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned)) players.TryAdd(building, table.IdOf(s));
+                var listener = table.IdOf(s);
+                if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned) &&
+                    WorldKinds.CanSpeak(hasBody: cold.Animal is null, unconscious: cold.Medical?.Incapacitated == true,
+                        dead: cold.Medical?.Dead == true, playingDead: cold.Medical?.PlayingDead == true,
+                        carried: !cold.CarriedBy.IsNone, inBed: Sleep.Is(world, listener)) && !CardTable.Busy(world, listener))
+                    players.TryAdd(building, listener);
             }
-            else if (!BarTalkRules.Speaks(cold.IsImprisoned)) continue;
+            else if (!BarTalkRules.Speaks(cold.IsImprisoned) || CardTable.Busy(world, table.IdOf(s))) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
             else patrons[building] = [table.IdOf(s)];
         }

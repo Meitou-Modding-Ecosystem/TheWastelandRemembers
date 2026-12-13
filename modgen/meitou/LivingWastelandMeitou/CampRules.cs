@@ -193,6 +193,18 @@ public static class CampRules
         return (int)Math.Round(((compass % 360) + 360) % 360 / 45) % 8 + 1;
     }
 
+    static readonly string[] DirectionWords = ["", "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+
+    /// <summary>Where a contract's target was seen, from the nearest town (OutlawCamps.Contracts.cs): "right by Bast", "north-east of Bast",
+    /// or "well north-east of Bast" beyond 5 km.</summary>
+    public static string TargetWhere(string town, float townX, float townZ, float x, float z)
+    {
+        int dir = Direction(townX, townZ, x, z);
+        if (dir == 9) return "right by " + town;
+        float dx = x - townX, dz = z - townZ;
+        return (dx * dx + dz * dz > 50000f * 50000f ? "well " : "") + DirectionWords[dir] + " of " + town;
+    }
+
     /// <summary>The place in <paramref name="towns"/> nearest a point (-1 when the list is empty).</summary>
     public static int NearestIndex(float x, float z, IReadOnlyList<(float X, float Z)> towns)
     {

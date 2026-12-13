@@ -1416,11 +1416,11 @@
   "lines": [
    [
     "",
-    "The old empire starved. Not from war. From a bad harvest and a worse answer to it."
+    "The old empire starved, they say. Famine first, and the fall after it."
    ],
    [
     "",
-    "The old records say the fields turned to ash in a single season. Then the people followed."
+    "The old records talk of a famine nobody saw coming. Then the people followed."
    ],
    [
     "Head of Agriculture",
@@ -4376,7 +4376,7 @@
    ],
    [
     "",
-    "Bayan the advisor, dead. The Shek peace was his doing, I heard. We will see how long it lasts without him."
+    "Bayan the adviser, dead. The Shek peace was his doing, I heard. We will see how long it lasts without him."
    ],
    [
     "",
@@ -7852,7 +7852,7 @@
    ],
    [
     "Big Gray",
-    "Gray in chains. The Swampers will take Grayflayer Village by the end of the season."
+    "Gray in chains. Somebody will move in on Grayflayer Village, and soon."
    ],
    [
     "Big Gray",
@@ -15004,86 +15004,6 @@
    ],
    [
     "",
-    "Hush. Hush left. Hush hold Chief's knife and put it down. Chiefs spit when dhey say dhe name. Dhen look to see who hear."
-   ],
-   [
-    "",
-    "Dhe Gate Folk eat beast. Dhey say people taste like regret. We say regret taste like nodhing. We try."
-   ],
-   [
-    "Cannibal Grand Wizard",
-    "Hush walk out, took mouths with her. Dhe little ones follow her like ducks. Dhe Wizard let her go. Dhat is dhe strange part."
-   ],
-   [
-    "",
-    "Gate Folk not our kin now. But I leave meat at dhe gate sometimes. Do not tell Chief."
-   ],
-   [
-    "",
-    "Word is there are cannibals on the Plains who have repented. A woman leads them. The Book would call that a miracle, and the Inquisition would call it a lie."
-   ],
-   [
-    "",
-    "She was a war-chief. Now she asks for beast meat and nothing else. Take her at her word if you wish. The Fist will not."
-   ],
-   [
-    "",
-    "A brother returning from the north swore they gave him water at their gate and not a hand was raised. He wept. We did not ask why."
-   ],
-   [
-    "",
-    "The Fist would burn her camp, if the Plains were not between. The Plains protect her better than any wall."
-   ],
-   [
-    "",
-    "There is a toll on the northern road. Raw beast meat. Three pieces. A civilised toll, honestly; the Cities have charged worse."
-   ],
-   [
-    "",
-    "Cannibals who tax in meat. I find that almost reasonable. I mean no offence to the Empire, but at least they ask politely."
-   ],
-   [
-    "",
-    "A reformed cannibal gatekeeper, they say. I've heard the story told as good news. I've heard it told as a trap."
-   ],
-   [
-    "",
-    "A frontier toll to feed the famished. I've seen the Cities legislate worse."
-   ],
-   [
-    "",
-    "Some of us do not shoot the Gate Folk. Most of us. She earned that, the woman at the gate. Give her meat; she does not forget."
-   ],
-   [
-    "",
-    "Be careful. A cannibal who gave it up is still a cannibal. The question is only how hard she is fighting herself."
-   ],
-   [
-    "",
-    "I left a haunch at their fence last spring. Next morning there was a wreath of bone hung on my door. Unnerving. I took it as thanks."
-   ],
-   [
-    "",
-    "Is it a trick? Maybe. But the gate children do not look like tricks."
-   ],
-   [
-    "",
-    "Up north there's a camp of cannibals who stopped eating people. I'm told they ask you for deer instead."
-   ],
-   [
-    "",
-    "A cannibal woman guards a gate for peace, and if you bring her raw meat she lets you through. That's all I know. Possibly all there is."
-   ],
-   [
-    "",
-    "I'd not trust a gate run by hungry folk. But I'd not shoot them either."
-   ],
-   [
-    "",
-    "Traders swear by the Gate. You pay the toll in meat, you sleep without a knife at your throat."
-   ],
-   [
-    "",
     "Hush was Chief's right hand. She held the knife. She says it was heavy. She says the little ones' faces were heavier."
    ],
    [
@@ -15097,38 +15017,6 @@
    [
     "",
     "Warden Hush says gate is a place, not a wall. Gate is a place you choose to stand."
-   ],
-   [
-    "",
-    "Can you trust her? Bring beast meat three times and ask her again."
-   ],
-   [
-    "",
-    "A gatekeeper who was once the Chief's knife. I trust her about as far as I can see her. And I can see her, which is something."
-   ],
-   [
-    "",
-    "Hush counts every piece, they say. Not out of greed. Out of ledger. She wants to know what the gate owes the world."
-   ],
-   [
-    "",
-    "I watched her turn away a starving man with a bag of meat that smelled wrong. Said it was not beast. She was right. Strange to feel grateful to that."
-   ],
-   [
-    "",
-    "Flatskin cannibals who stopped eating flatskins. We watched. A hard thing, to stop a hunger. The Shek respect it, if not the hunger."
-   ],
-   [
-    "",
-    "The Gate Folk will take our dead cattle, if we leave them at their fence. They do not ask questions. This is honour of a kind."
-   ],
-   [
-    "",
-    "Hush has a warrior's walk. She keeps the gate as a Shek would keep a bridge. She would be a fine ally in a good war."
-   ],
-   [
-    "",
-    "She keeps no slaves, they say. A rare thing in the north."
    ],
    [
     "Alder Quill",
@@ -19484,6 +19372,90 @@
    ],
    [
     "",
+    "Heard the latest? /LWNEWS_0/"
+   ],
+   [
+    "",
+    "/LWNEWS_0/ Everyone in here's talking about it."
+   ],
+   [
+    "",
+    "A trader came through this morning with news. /LWNEWS_0/"
+   ],
+   [
+    "",
+    "/LWNEWS_0/ Mark my words, there's more of that to come."
+   ],
+   [
+    "",
+    "You'll not have heard, then. /LWNEWS_0/"
+   ],
+   [
+    "",
+    "Heard the latest? /LWNEWS_1/"
+   ],
+   [
+    "",
+    "/LWNEWS_1/ Everyone in here's talking about it."
+   ],
+   [
+    "",
+    "A trader came through this morning with news. /LWNEWS_1/"
+   ],
+   [
+    "",
+    "/LWNEWS_1/ Mark my words, there's more of that to come."
+   ],
+   [
+    "",
+    "You'll not have heard, then. /LWNEWS_1/"
+   ],
+   [
+    "",
+    "Heard the latest? /LWNEWS_2/"
+   ],
+   [
+    "",
+    "/LWNEWS_2/ Everyone in here's talking about it."
+   ],
+   [
+    "",
+    "A trader came through this morning with news. /LWNEWS_2/"
+   ],
+   [
+    "",
+    "/LWNEWS_2/ Mark my words, there's more of that to come."
+   ],
+   [
+    "",
+    "You'll not have heard, then. /LWNEWS_2/"
+   ],
+   [
+    "",
+    "Nobody walks the roads at night who can help it. The ones who can't help it end up in here."
+   ],
+   [
+    "",
+    "Hear that out there? Nothing. That's the worst sound there is."
+   ],
+   [
+    "",
+    "The lamp stays lit all night. Barman says it's for custom. It's for what's outside."
+   ],
+   [
+    "",
+    "Sleep is for people with walls. I'll have another."
+   ],
+   [
+    "",
+    "Whoever's still on the road tonight, I hope they've got a good blade and a better reason."
+   ],
+   [
+    "",
+    "Dark already. I told myself I'd be home by now. I tell myself that most nights."
+   ],
+   [
+    "",
     "The hivers out west trade fair. Fairer than most Townies."
    ],
    [
@@ -19608,7 +19580,7 @@
    ],
    [
     "",
-    "The Wanted-Enders. Fifteen named heads. The poster wall's getting bare."
+    "The Wanted-Enders. Fifteen names off the posters. The wall's getting bare."
    ],
    [
     "",
@@ -25395,6 +25367,18 @@
     "A hundred leaders down. A hundred! Bandit gangs fall apart when they hear that squad's coming."
    ],
    [
+    "",
+    "Five collectors went to settle the account. None of them came back to report it."
+   ],
+   [
+    "",
+    "You hear about the champions sent to avenge their rulers? The same blade put three of them in the ground."
+   ],
+   [
+    "",
+    "Ten bouts won in practice, they say. Their squadmates keep coming back for another go."
+   ],
+   [
     "Esata the Stone Golem",
     "Flatskin. You're tolerated. Don't mistake that for welcome."
    ],
@@ -28601,6 +28585,870 @@
    [
     "",
     "Somebody finally sent that note. It took long enough."
+   ],
+   [
+    "Esata the Stone Golem",
+    "Word from the Stenn Desert is that Esata's daughter is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "Esata the Stone Golem",
+    "Somebody big died over in the Stenn Desert. Esata's daughter, I think. Could be wrong."
+   ],
+   [
+    "Esata the Stone Golem",
+    "A trader swore Esata's daughter was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "Esata the Stone Golem",
+    "I heard Esata's daughter is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "Esata the Stone Golem",
+    "I heard Esata's daughter was taken. Or killed. Somewhere over in the Stenn Desert, anyway."
+   ],
+   [
+    "Esata the Stone Golem",
+    "Story going round that Esata's daughter is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "Esata the Stone Golem",
+    "Someone caught Esata's daughter, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "Esata the Stone Golem",
+    "Is Esata's daughter dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from Stobe's Gamble is that the leader of the Anti-Slavers is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in Stobe's Gamble. The leader of the Anti-Slavers, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Anti-Slavers was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Anti-Slavers is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Anti-Slavers was taken. Or killed. Somewhere over in Stobe's Gamble, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Anti-Slavers is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Anti-Slavers, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Anti-Slavers dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Hidden Forest is that the leader of the Flotsam Ninjas is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Hidden Forest. The leader of the Flotsam Ninjas, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Flotsam Ninjas was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Flotsam Ninjas is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Flotsam Ninjas was taken. Or killed. Somewhere over in the Hidden Forest, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Flotsam Ninjas is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Flotsam Ninjas, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Flotsam Ninjas dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Great Desert is that a noble of Heft is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Great Desert. A noble of Heft, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore a noble of Heft was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard a noble of Heft is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard a noble of Heft was taken. Or killed. Somewhere over in the Great Desert, anyway."
+   ],
+   [
+    "",
+    "Story going round that a noble of Heft is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught a noble of Heft, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is a noble of Heft dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Great Desert is that the lord of Sho-Battai is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Great Desert. The lord of Sho-Battai, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the lord of Sho-Battai was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the lord of Sho-Battai is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the lord of Sho-Battai was taken. Or killed. Somewhere over in the Great Desert, anyway."
+   ],
+   [
+    "",
+    "Story going round that the lord of Sho-Battai is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the lord of Sho-Battai, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the lord of Sho-Battai dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Stormgap Coast is that the lady of Brink is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Stormgap Coast. The lady of Brink, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the lady of Brink was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the lady of Brink is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the lady of Brink was taken. Or killed. Somewhere over in the Stormgap Coast, anyway."
+   ],
+   [
+    "",
+    "Story going round that the lady of Brink is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the lady of Brink, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the lady of Brink dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Great Desert is that the lord of Stoat is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Great Desert. The lord of Stoat, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the lord of Stoat was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the lord of Stoat is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the lord of Stoat was taken. Or killed. Somewhere over in the Great Desert, anyway."
+   ],
+   [
+    "",
+    "Story going round that the lord of Stoat is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the lord of Stoat, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the lord of Stoat dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "Word from the Cannibal Plains is that the Gran' Wizard is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "Somebody big died over in the Cannibal Plains. The Gran' Wizard, I think. Could be wrong."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "A trader swore the Gran' Wizard was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "I heard the Gran' Wizard is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "I heard the Gran' Wizard was taken. Or killed. Somewhere over in the Cannibal Plains, anyway."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "Story going round that the Gran' Wizard is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "Someone caught the Gran' Wizard, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "Cannibal Grand Wizard",
+    "Is the Gran' Wizard dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from Darkfinger is that the host of the First Village is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in Darkfinger. The host of the First Village, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the host of the First Village was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the host of the First Village is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the host of the First Village was taken. Or killed. Somewhere over in Darkfinger, anyway."
+   ],
+   [
+    "",
+    "Story going round that the host of the First Village is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the host of the First Village, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the host of the First Village dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Cannibal Plains is that the Quiet Cook is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Cannibal Plains. The Quiet Cook, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the Quiet Cook was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the Quiet Cook is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the Quiet Cook was taken. Or killed. Somewhere over in the Cannibal Plains, anyway."
+   ],
+   [
+    "",
+    "Story going round that the Quiet Cook is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the Quiet Cook, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the Quiet Cook dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Cannibal Plains is that the Salt Mother is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Cannibal Plains. The Salt Mother, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the Salt Mother was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the Salt Mother is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the Salt Mother was taken. Or killed. Somewhere over in the Cannibal Plains, anyway."
+   ],
+   [
+    "",
+    "Story going round that the Salt Mother is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the Salt Mother, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the Salt Mother dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "Bugmaster",
+    "Word from Arach is that the Bugmaster is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "Bugmaster",
+    "Somebody big died over in Arach. The Bugmaster, I think. Could be wrong."
+   ],
+   [
+    "Bugmaster",
+    "A trader swore the Bugmaster was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "Bugmaster",
+    "I heard the Bugmaster is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "Bugmaster",
+    "I heard the Bugmaster was taken. Or killed. Somewhere over in Arach, anyway."
+   ],
+   [
+    "Bugmaster",
+    "Story going round that the Bugmaster is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "Bugmaster",
+    "Someone caught the Bugmaster, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "Bugmaster",
+    "Is the Bugmaster dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Ashlands is that the Exile is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Ashlands. The Exile, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the Exile was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the Exile is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the Exile was taken. Or killed. Somewhere over in the Ashlands, anyway."
+   ],
+   [
+    "",
+    "Story going round that the Exile is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the Exile, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the Exile dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "Fog Prince",
+    "Word from off the coast of Vain is that a Fog Prince is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "Fog Prince",
+    "Somebody big died off the coast of Vain. A Fog Prince, I think. Could be wrong."
+   ],
+   [
+    "Fog Prince",
+    "A trader swore a Fog Prince was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "Fog Prince",
+    "I heard a Fog Prince is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "Fog Prince",
+    "I heard a Fog Prince was taken. Or killed. Somewhere off the coast of Vain, anyway."
+   ],
+   [
+    "Fog Prince",
+    "Story going round that a Fog Prince is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "Fog Prince",
+    "Someone caught a Fog Prince, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "Fog Prince",
+    "Is a Fog Prince dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Sonorous Dark is that the lord of the Skin Bandits is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Sonorous Dark. The lord of the Skin Bandits, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the lord of the Skin Bandits was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the lord of the Skin Bandits is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the lord of the Skin Bandits was taken. Or killed. Somewhere over in the Sonorous Dark, anyway."
+   ],
+   [
+    "",
+    "Story going round that the lord of the Skin Bandits is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the lord of the Skin Bandits, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the lord of the Skin Bandits dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the South Wetlands is that the leader of the Swamp Ninjas is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the South Wetlands. The leader of the Swamp Ninjas, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Swamp Ninjas was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Swamp Ninjas is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Swamp Ninjas was taken. Or killed. Somewhere over in the South Wetlands, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Swamp Ninjas is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Swamp Ninjas, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Swamp Ninjas dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from Spine Canyon is that the leader of the Sand Ninjas is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in Spine Canyon. The leader of the Sand Ninjas, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Sand Ninjas was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Sand Ninjas is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Sand Ninjas was taken. Or killed. Somewhere over in Spine Canyon, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Sand Ninjas is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Sand Ninjas, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Sand Ninjas dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Swamp is that the boss of the Red Sabres is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Swamp. The boss of the Red Sabres, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the boss of the Red Sabres was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the boss of the Red Sabres is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the boss of the Red Sabres was taken. Or killed. Somewhere over in the Swamp, anyway."
+   ],
+   [
+    "",
+    "Story going round that the boss of the Red Sabres is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the boss of the Red Sabres, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the boss of the Red Sabres dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "Dust King",
+    "Word from the Border Zone is that the Dust King is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "Dust King",
+    "Somebody big died over in the Border Zone. The Dust King, I think. Could be wrong."
+   ],
+   [
+    "Dust King",
+    "A trader swore the Dust King was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "Dust King",
+    "I heard the Dust King is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "Dust King",
+    "I heard the Dust King was taken. Or killed. Somewhere over in the Border Zone, anyway."
+   ],
+   [
+    "Dust King",
+    "Story going round that the Dust King is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "Dust King",
+    "Someone caught the Dust King, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "Dust King",
+    "Is the Dust King dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from Sinkuun is that the boss of the Rebel Farmers is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in Sinkuun. The boss of the Rebel Farmers, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the boss of the Rebel Farmers was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the boss of the Rebel Farmers is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the boss of the Rebel Farmers was taken. Or killed. Somewhere over in Sinkuun, anyway."
+   ],
+   [
+    "",
+    "Story going round that the boss of the Rebel Farmers is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the boss of the Rebel Farmers, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the boss of the Rebel Farmers dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "The Preacher",
+    "Word from the Stormgap Coast is that the Preacher is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "The Preacher",
+    "Somebody big died over in the Stormgap Coast. The Preacher, I think. Could be wrong."
+   ],
+   [
+    "The Preacher",
+    "A trader swore the Preacher was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "The Preacher",
+    "I heard the Preacher is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "The Preacher",
+    "I heard the Preacher was taken. Or killed. Somewhere over in the Stormgap Coast, anyway."
+   ],
+   [
+    "The Preacher",
+    "Story going round that the Preacher is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "The Preacher",
+    "Someone caught the Preacher, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "The Preacher",
+    "Is the Preacher dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from Stobe's Garden is that the leader of the Reavers is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in Stobe's Garden. The leader of the Reavers, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Reavers was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Reavers is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Reavers was taken. Or killed. Somewhere over in Stobe's Garden, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Reavers is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Reavers, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Reavers dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Crags is that the leader of the Skeleton Bandits is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Crags. The leader of the Skeleton Bandits, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Skeleton Bandits was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Skeleton Bandits is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Skeleton Bandits was taken. Or killed. Somewhere over in the Crags, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Skeleton Bandits is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Skeleton Bandits, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Skeleton Bandits dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Swamp is that the boss of the Grayflayers is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Swamp. The boss of the Grayflayers, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the boss of the Grayflayers was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the boss of the Grayflayers is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the boss of the Grayflayers was taken. Or killed. Somewhere over in the Swamp, anyway."
+   ],
+   [
+    "",
+    "Story going round that the boss of the Grayflayers is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the boss of the Grayflayers, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the boss of the Grayflayers dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Bonefields is that a bandit boss is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Bonefields. A bandit boss, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore a bandit boss was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard a bandit boss is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard a bandit boss was taken. Or killed. Somewhere over in the Bonefields, anyway."
+   ],
+   [
+    "",
+    "Story going round that a bandit boss is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught a bandit boss, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is a bandit boss dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Pits East is that the queen of the Crab Raiders is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Pits East. The queen of the Crab Raiders, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the queen of the Crab Raiders was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the queen of the Crab Raiders is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the queen of the Crab Raiders was taken. Or killed. Somewhere over in the Pits East, anyway."
+   ],
+   [
+    "",
+    "Story going round that the queen of the Crab Raiders is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the queen of the Crab Raiders, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the queen of the Crab Raiders dead or just caught? Depends which bar you drink in."
+   ],
+   [
+    "",
+    "Word from the Swamp is that the leader of the Hounds is dead. Or gone. It changes every time it's told."
+   ],
+   [
+    "",
+    "Somebody big died over in the Swamp. The leader of the Hounds, I think. Could be wrong."
+   ],
+   [
+    "",
+    "A trader swore the leader of the Hounds was killed. Said an army did it. Probably a handful of drifters with luck."
+   ],
+   [
+    "",
+    "I heard the leader of the Hounds is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+   ],
+   [
+    "",
+    "I heard the leader of the Hounds was taken. Or killed. Somewhere over in the Swamp, anyway."
+   ],
+   [
+    "",
+    "Story going round that the leader of the Hounds is in someone's chains. Nobody agrees whose."
+   ],
+   [
+    "",
+    "Someone caught the leader of the Hounds, or so a caravan guard told me. Caravan guards lie."
+   ],
+   [
+    "",
+    "Is the leader of the Hounds dead or just caught? Depends which bar you drink in."
    ],
    [
     "",
@@ -37419,6 +38267,154 @@
     "The Nation is thinner at the Fist now. Someone will notice, and that someone won't be friendly."
    ],
    [
+    "",
+    "The Western Hive's queen is gone. The villages went quiet, and then the Fogmen came to fill them."
+   ],
+   [
+    "",
+    "No queen, no hive. The drones wandered off and the Fogmen moved into their huts."
+   ],
+   [
+    "",
+    "The hive villages out west are Fogmen country now. Don't go there looking for a cheap arm."
+   ],
+   [
+    "",
+    "Somebody did for the Western Hive's queen. Fogmen in the villages since. Some say that's what a hive becomes with no one to answer to."
+   ],
+   [
+    "",
+    "The Queen of the South is gone. Her drones aren't marching any more. The Fogmen took the nests."
+   ],
+   [
+    "",
+    "Fogmen down south now, in the pink hive's villages. Never thought I'd miss the pink ones."
+   ],
+   [
+    "",
+    "No more Droneguard on the southern roads. Fogmen instead. I wouldn't call it an improvement."
+   ],
+   [
+    "",
+    "The southern hive fed outsiders to their King. The Fogmen do the same, only with less ceremony."
+   ],
+   [
+    "",
+    "The skeleton bandits lost Iron HQ. The pink hive holds it now, and they don't trade. They eat."
+   ],
+   [
+    "",
+    "Hivers in a skeleton fort. The Crags get stranger every year."
+   ],
+   [
+    "",
+    "The bone-men's king is gone and the southern hive walked straight into his fort. Nobody in the Crags is weeping."
+   ],
+   [
+    "",
+    "Iron HQ belongs to the Queen of the South now. Give it a wide berth."
+   ],
+   [
+    "",
+    "The Skin Bandits lost their houses to the southern hive. I'd not have picked a side in that one, but I'm glad it's done."
+   ],
+   [
+    "",
+    "Pink hivers in the skinning houses now. The dark's no friendlier for it."
+   ],
+   [
+    "",
+    "No more peelers in the Sonorous Dark. The southern hive took the houses and broke the machines, or so I'm told."
+   ],
+   [
+    "",
+    "Tengu's dead, Longen's dead, and Heng's ours. Nobody's quite sure what to do with a city."
+   ],
+   [
+    "",
+    "Heng was the richest town in the Empire. It's ours now, which mostly means the debts are ours too."
+   ],
+   [
+    "",
+    "The merchants in Heng are still deciding whether to be offended that farmhands run the place."
+   ],
+   [
+    "",
+    "No lord in the noble house. Heng goes on anyway. Turns out the lords weren't the ones doing the work."
+   ],
+   [
+    "",
+    "Heng's gone to the peasants. The biggest market in the Empire, and nobody collecting the tax."
+   ],
+   [
+    "",
+    "Farmers run Heng now. I sold there last week and nobody asked for a bribe. Unsettling."
+   ],
+   [
+    "",
+    "With Tengu and Longen dead, Heng fell without much noise. Cities do, when the lords are gone."
+   ],
+   [
+    "",
+    "Port North was Lady Kana's slave farm. Now the slaves own the quarry."
+   ],
+   [
+    "",
+    "We broke the cages at Port North and kept the mines. Stone sells just as well when you dig it free."
+   ],
+   [
+    "",
+    "No more Kana. No more chains. Port North's a free town, and we'd like to keep it that way."
+   ],
+   [
+    "Slave Master Wada",
+    "Wada's dead and Port South's ours. The skimmers still come, but at least we fight them for ourselves."
+   ],
+   [
+    "",
+    "Port South was a stone camp full of slaves. Now it's a stone camp full of farmers. Same work, no whip."
+   ],
+   [
+    "",
+    "Nobody sells people at Port South any more. We sold the cages for scrap."
+   ],
+   [
+    "",
+    "The Manhunters are finished. Mercenaries hold their base in the Hook now."
+   ],
+   [
+    "",
+    "With the slave markets gone, the Manhunters had nobody to hunt for. The Guild bought the place, or took it."
+   ],
+   [
+    "",
+    "Manhunter Base is a Guild post. Same walls, different flag, and nobody in chains."
+   ],
+   [
+    "Tinfist",
+    "The Settled Nomads are gone. With Tinfist dead the slavers came up through Shem, and the village emptied."
+   ],
+   [
+    "",
+    "Nobody sells pack beasts at the nomad village any more. The houses are wrecked and the slavers took whoever stayed."
+   ],
+   [
+    "Tinfist",
+    "Shem's worse since Tinfist fell. The little nomad village south of Skinner's Roam is a ruin now."
+   ],
+   [
+    "",
+    "Rot's gone to the spiders. With the Bigs dead nobody was left to burn the nests."
+   ],
+   [
+    "",
+    "Blood spiders in Rot. The Hounds' village is a nest now. Go round."
+   ],
+   [
+    "",
+    "Big Grim, Darkbrow, Gray. All gone, and Rot with them. The spiders don't pay rent."
+   ],
+   [
     "Orsa Quillon",
     "Orsa Quillon hit a caravan in the Great Desert this week. Nobody got their goods back."
    ],
@@ -38750,6 +39746,26 @@
     "",
     "War season. Word is it's /LWWAR_SLAVERS/ this time."
    ]
-  ]
+  ],
+  "factions": {
+   "Vagrants": "The poor and the starving of the United Cities. Plenty of them end up as bandits in Heng and the Great Desert.",
+   "Trade Ninjas": "Keep the bars in the Hub, Mourn and the rebel base, and see off bandits who come too near them.",
+   "Holy Nation Outlaws": "Criminals on the run from the Holy Nation. Hunger makes them bold, but they leave strangers be unless crossed.",
+   "Drifters": "Not a faction so much as a word for those who belong to none: wanderers, treasure hunters, the odd lost soul.",
+   "Nomads": "Herders who move their goats and pack beasts across the desert. Their camps are open to travellers.",
+   "Hounds": "The strongest gang in the Swamp, run from Shark by Big Grim. They grow the hemp that becomes hashish.",
+   "Free Traders": "Run the farm shops in United Cities towns, and want nothing to do with hemp, hashish or bloodrum.",
+   "Starving Bandits": "Hungry men who prowl the edges of Holy Nation land in packs, with no leader beyond whoever shouts loudest.",
+   "Dust Bandits": "The Dust King's men, better armed than the starving sort. They work the Border Zone and Shem and take tribute.",
+   "Rebel Farmers": "The poorest farmers of the United Cities, up in arms under Boss Simion and his fort.",
+   "Slave Hunters": "Recapture runaway slaves for money, and take anyone they find knocked down and alone.",
+   "Manhunters": "The better-armed cousins of the slave hunters. They keep their distance from towns and police.",
+   "Fishmen": "Gurglers from the island south of Catun. They drag the wounded back to their nests and never say a word.",
+   "Fogmen": "Deadhive of the Fog Islands. Whatever they catch is carried off to their princes and eaten alive.",
+   "Skin Bandits": "Skeletons of the Sonorous Dark who take humans for their skin and turn it into clothing.",
+   "Red Sabres": "Swamp bandits in red with sabres, forever squabbling with the Swamp Ninjas.",
+   "Crab Raiders": "Scorchlanders out of Crab Town who worship crabs, wear their shells and fight hard.",
+   "Swampers": "The Swamp's own people, ruled by whichever gang is strongest. For now that's Big Grim's Hounds."
+  }
  }
 }

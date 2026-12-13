@@ -40,6 +40,31 @@ public sealed class RecordWindowWorldTests
 
         public void Draw() => Root = (UiNode)build.Invoke(ui, [frame])!;
 
+        /// <summary>Forgets the rows the open tab keeps (What's active keeps them a second).</summary>
+        public void Forget() => typeof(StatsUi).GetField("viewKey", Members)!.SetValue(ui, null);
+
+        /// <summary>Meitou's own layout of every contribution, as the game does each frame after our build; the errors it reports
+        /// (a failing contribution is left out whole, which a throw inside our build can't show).</summary>
+        public List<string> Arrange()
+        {
+            var errors = new List<string>();
+            var hostType = host.GetType();
+            var diagnostic = hostType.GetEvent("Diagnostic")!;
+            var handler = Delegate.CreateDelegate(diagnostic.EventHandlerType!, errors,
+                typeof(RecordWindowWorldTests).GetMethod(nameof(Collect), BindingFlags.Static | BindingFlags.NonPublic)!
+                    .MakeGenericMethod(diagnostic.EventHandlerType!.GetMethod("Invoke")!.GetParameters()[0].ParameterType));
+            diagnostic.AddEventHandler(host, handler);
+            try
+            {
+                var slots = new Dictionary<string, UiRect> { [UiSlots.Overlay] = new(0, 0, 1280, 720) };
+                var laid = (ICollection)hostType.GetMethod("Arrange", [typeof(UiMode), typeof(int), typeof(int), typeof(UiBindings), typeof(IReadOnlyDictionary<string, UiRect>)])!
+                    .Invoke(host, [default(UiMode), 1280, 720, new UiBindings(), slots])!;
+                if (laid.Count < 10) errors.Add($"only {laid.Count} controls laid out");
+            }
+            finally { diagnostic.RemoveEventHandler(host, handler); }
+            return errors;
+        }
+
         public UiNode? DrawBuildShortcut(UiRect anchor)
         {
             var contextType = typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiScreenContext");
@@ -89,7 +114,7 @@ public sealed class RecordWindowWorldTests
     static IDisposable LongGame()
     {
         var before = (RecordHost.AtlasList, RecordHost.AtlasPages, RecordHost.HistoryText, RecordHost.Panel, RecordHost.FallenText,
-            RecordHost.Members, RecordHost.AtlasPins, RecordHost.AtlasSeen, RecordHost.AtlasNear, RecordHost.Off);
+            RecordHost.Members, RecordHost.AtlasPins, RecordHost.AtlasSeen, RecordHost.AtlasNear);
         var places = Enumerable.Range(0, 40).Select(i => $"Town {i:00}").ToList();
         var people = Enumerable.Range(0, 30).Select(i => $"Drifter {i:00}").ToList();
         RecordHost.AtlasList = string.Join("\n", ["-- Places --", .. places.Select(p => $"@@p:{p}|{p}  (visited, Border Zone)"), "",
@@ -104,10 +129,11 @@ public sealed class RecordWindowWorldTests
         RecordHost.AtlasPins = new HashSet<string>();
         RecordHost.AtlasSeen = null;
         RecordHost.AtlasNear = new HashSet<string> { "p:Town 07" };
-        RecordHost.Off = false;
         return new Restore(() => (RecordHost.AtlasList, RecordHost.AtlasPages, RecordHost.HistoryText, RecordHost.Panel, RecordHost.FallenText,
-            RecordHost.Members, RecordHost.AtlasPins, RecordHost.AtlasSeen, RecordHost.AtlasNear, RecordHost.Off) = before);
+            RecordHost.Members, RecordHost.AtlasPins, RecordHost.AtlasSeen, RecordHost.AtlasNear) = before);
     }
+
+    static void Collect<T>(List<string> errors, T diagnostic) => errors.Add(diagnostic?.ToString() ?? "");
 
     sealed class Restore(Action undo) : IDisposable { public void Dispose() => undo(); }
 
@@ -224,12 +250,26 @@ public sealed class RecordWindowWorldTests
         Assert.True(w.Has("–  Day 60 (2)"));
         Assert.True(w.Has("+  Day 57 (2)"));                            // the newest three days open, older ones shut
         Assert.True(w.Has("Squin: Ruka's 60th fight."));
-        w.Click("Everyone");
-        Assert.True(w.Has("Leaf"));
+        // the member drop-down (roadmap 2.89): Everyone, then each squadmate; a pick closes it and filters
+        w.Click("Everyone  v");
+        Assert.True(w.Has("Everyone  ^"));
+        Assert.True(w.Has("Leaf") && w.Has("Ruka") && w.Has("Everyone"));
+        w.Click("Leaf");
+        Assert.True(w.Has("Leaf  v"));
+        Assert.False(w.Has("Ruka"));                                    // closed
         Assert.False(w.Has("Squin: Ruka's 60th fight."));
         Assert.True(w.Has("Squin: Leaf walked a long way."));
         Assert.True(w.Has("–  Day 1 (1)") || w.All().Any(n => n.Text.StartsWith("page ", StringComparison.Ordinal)));
-        w.Click("Leaf");
+        w.Click("Leaf  v");
+        w.Click("Everyone");                                            // back to everyone
+        Assert.True(w.Has("Everyone  v"));
+        Assert.True(w.Has("Squin: Ruka's 60th fight."));
+        w.Click("Everyone  v");
+        StatsUi.Key("Escape");                                          // Esc closes the list, not the window
+        w.Draw();
+        Assert.True(w.Has("Everyone  v"));
+        Assert.True(StatsUi.open);
+        w.Click("Everyone  v");
         w.Click("Ruka");
         w.Click("All kinds");
         Assert.True(w.Has("Fights"));
@@ -268,5 +308,64 @@ public sealed class RecordWindowWorldTests
         w.Draw();
         Assert.True(w.Has("Since you last looked: 1 new line in History."));
         Assert.True(w.Has("   Day 61, Squin: Leaf earned a title."));
+    }
+
+    // NopeGuy072 (Discord, 2026-12-12/13): opening the rightmost tab, What's active, left the window invisible and the top button gone
+    // until Esc. Every tab must draw its own page, with the panel icons on, never the failure note.
+    [Fact]
+    public void Every_tab_draws_its_page_with_the_panel_icons_on()
+    {
+        using var game = LongGame();
+        var field = typeof(PanelLines).GetField("statusIcon", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var icon = field.GetValue(null);
+        bool icons = LwMod.Settings.PanelIcons;
+        var png = Path.Combine(AppContext.BaseDirectory, "twr-active-test.png");
+        File.WriteAllBytes(png, Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
+        field.SetValue(null, png);
+        LwMod.Settings.PanelIcons = true;
+        try
+        {
+            using var w = new Window();
+            foreach (var tab in new[] { "Record", "Titles", "History", "Fallen", "Atlas", "Jobs", "Squads", "Settings", "What’s active" })
+            {
+                w.Tab(tab);
+                Assert.False(w.All().Any(n => n.Text.EndsWith("page couldn't be drawn.", StringComparison.Ordinal)),
+                    $"{tab}: {string.Join(" | ", w.All().Select(n => n.Text).Where(t => t.Length > 0).Take(8))}");
+                Assert.Empty(w.Arrange().Select(e => $"{tab}: {e}"));
+            }
+            // What's active as a real game shows it: every feature's system started, then none (all "unavailable")
+            var systemsField = typeof(ActiveFeatures).GetField("systems", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var features = (Array)typeof(ActiveFeatures).GetField("Features", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+            var names = features.Cast<object>().SelectMany(f => f.GetType().GetProperties().Where(p => p.PropertyType == typeof(string))
+                .Select(p => p.GetValue(f) as string)).OfType<string>().Where(n => n.StartsWith("lw-", StringComparison.Ordinal)).ToHashSet();
+            try
+            {
+                foreach (var started in new[] { names, new HashSet<string>() })
+                {
+                    systemsField.SetValue(null, started);
+                    StatsUi.open = false;
+                    w.Draw();
+                    StatsUi.open = true;
+                    w.Draw();
+                    Assert.True(w.All().Any(n => n.Text == "What’s active"), $"{started.Count}: " + string.Join(" | ", w.All().Select(n => n.Text).Where(t => t.Length > 0).Take(12)));
+                    w.Tab("What’s active");
+                    w.Forget();
+                    w.Draw();
+                    Assert.True(w.All().Any(n => n.Text.Contains(" · ", StringComparison.Ordinal)),
+                        string.Join(" | ", w.All().Select(n => n.Text).Where(t => t.Length > 0).Take(40)));
+                    Assert.False(w.All().Any(n => n.Text.EndsWith("page couldn't be drawn.", StringComparison.Ordinal)));
+                    Assert.Empty(w.Arrange());
+                    if (started.Count > 0 && Enum.TryParse<UiNodeKind>("Image", out var image))
+                        Assert.Contains(w.All(), n => n.Kind == image);   // the "on" icon beside each running feature
+                }
+            }
+            finally { ActiveFeatures.Clear(); }
+        }
+        finally
+        {
+            field.SetValue(null, icon);
+            LwMod.Settings.PanelIcons = icons;
+        }
     }
 }

@@ -85,7 +85,10 @@ def with_reward(say, reward):
     """Offer variants that name the pay, so the player knows the price before accepting."""
     out = []
     for i, t in enumerate(say):
-        t = str(t)
+        # "{reward}" in the text names the pay in place (the starter bounties); it went out raw in 20261213cv ("We've put up {reward}")
+        t = str(t).replace("{reward}", f"{reward} cats")
+        if "{" in t or "}" in t:
+            raise ValueError(f"unfilled placeholder in offer text: {t!r}")
         out.append(t if (str(reward) in t or "cats" in t.lower()) else t.rstrip() + " " + REWARD_TAILS[i % len(REWARD_TAILS)].format(r=reward))
     return out
 
@@ -122,6 +125,24 @@ def offer_tag(key):
     h = sum(ord(c) for c in str(key))
     tag = OFFER_TAGS[h % len(OFFER_TAGS)]
     return tag if tag in MEITOU_OFFER_TAGS else MEITOU_OFFER_TAGS[h % len(MEITOU_OFFER_TAGS)]
+
+
+# Contracts are offered by half the personality pool, not one tag of it (cv test, 2026-12-13: no guard in Stoat offered the starter
+# contract; most people roll one of six tags evenly, so a single tag reached about 1 in 6 of the givers). Meitou reads several
+# DC_PERSONALITY_TAG conditions as "one of" (DialogueDatabase PersonalityRequired, Meitou 0.17.3 on). The contract's old tag comes
+# first, so everyone who offered it before still does. Starter contracts have no tag at all: every eligible giver offers them.
+CONTRACT_OFFER_SPREAD = 3
+# The law who offer the contracts a faction pays (Meitou). A squad member speaks from the squad's "dialog squad" package, or, when it has
+# none, from the character's own "dialogue package"; faction lookups only see the squad packages, so the UC police offered no bounties
+# (20261213cv play test in Stoat). Their own package "police" is shared with the Police Chief, whose bounty desk (bail, confiscated goods)
+# must keep the first word, so these characters get a package of ours beside it that only contract lines go to.
+CONTRACT_LAW_CHARACTERS = {"United Cities": ("Samurai Police", "Police Sergeant")}
+
+
+def contract_offer_tags(key):
+    first = offer_tag(key)
+    i = MEITOU_OFFER_TAGS.index(first)
+    return [MEITOU_OFFER_TAGS[(i + k) % len(MEITOU_OFFER_TAGS)] for k in range(CONTRACT_OFFER_SPREAD)]
 
 
 class Compiler:
@@ -288,6 +309,32 @@ class Compiler:
         if not out:
             self.errors.append(f"{ctx}: no dialogue packages found to attach to (factions {spec.get('factions')})")
         return sorted(out)
+
+    def law_package(self, faction):
+        """Our package for the faction's law who speak from their own "dialogue package" (CONTRACT_LAW_CHARACTERS), made once and added
+        beside their packages; None when the faction has none listed."""
+        names = CONTRACT_LAW_CHARACTERS.get(faction)
+        if not names:
+            return None
+        made = getattr(self, "_law", None) or {}
+        self._law = made
+        if faction in made:
+            return made[faction]
+        cur = self.b
+        self.b = getattr(self, "base_builder", None) or cur
+        try:
+            pkg = B._rec(73, self.b.sid(), f"LW law: {faction}")
+            self.b.add(pkg)
+            self.b.known_names[pkg["sid"]] = pkg["name"]
+            users = [r for r in self.db.recs.values() if r["type"] == 1 and r["name"] in names]
+            for r in users:
+                self.b.add_ref_change(r, "dialogue package", [(pkg["sid"], 0, 0, 0)])
+            if len({r["name"] for r in users}) != len(names):
+                self.warnings.append(f"law package for {faction}: found {sorted({r['name'] for r in users})} of {list(names)}")
+            made[faction] = pkg["sid"]
+            return pkg["sid"]
+        finally:
+            self.b = cur
 
     # ---- packages the game never reads -------------------------------------------------------------
     # Both Kenshi (FUN_14067e220, Verified in Meitou's decompile notes) and Meitou skip a DIALOGUE_PACKAGE whose name contains "Unfinished",
@@ -747,6 +794,15 @@ class Compiler:
                     self.lw_marks.append((sid, f"rival:{int(c['rival'])}", 0, {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c.get("value", 0))))
                 elif "successor" in c:              # {"successor": outlaw}: that outlaw's successor has taken over and is alive
                     self.lw_marks.append((sid, "successor:" + c["successor"], 0, 0, 1))
+                elif "gear_level" in c:              # {"gear_level": "weapon"|"armour", "who": "target"|"me", "cmp", "value"}: the level of the best
+                    kind = c["gear_level"]            # blade (Rusted Junk 5 .. Edge Type 3 80) or armour piece (Prototype 5 .. Masterwork 95) worn
+                    if kind not in ("weapon", "armour"):
+                        self.errors.append(f"{ctx}: gear_level must be weapon or armour, not {kind!r}")
+                    else:
+                        self.lw_marks.append((sid, "gear:" + kind, 0 if c.get("who") == "me" else 1,
+                                              {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c["value"])))
+                elif "night" in c:                   # {"night": 1}: it is night by the game clock (sunset 23 to sunrise 5); {"night": 0}: day
+                    self.lw_marks.append((sid, "night", 0, 0, int(c["night"])))
                 elif "at_rebirth" in c:
                     self.lw_marks.append((sid, "atrebirth", 0, 0, int(c["at_rebirth"])))
                 elif "near_place" in c:              # {"near_place": town}: the speaker is near that town (talk about a boss, Atlas homes)
@@ -1189,11 +1245,16 @@ class Compiler:
             sids = self.looks(kind, c.get(field), ctx)
             if sids:
                 refs[k] = [(x, 1) for x in sids]
-        tagc = self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(c["id"]), "value": 1}, f"contract '{c['id']}'")
+        if not meitou:
+            tagcs = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(c["id"]), "value": 1}, ctx)]
+        elif difficulty == "starter":
+            tagcs = []
+        else:
+            tagcs = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": t, "value": 1}, ctx) for t in contract_offer_tags(c["id"])]
         notrader = self.condition({"cond": "DC_IS_A_TRADER", "who": "me", "value": 0}, f"contract '{c['id']}'")   # barmen and shopkeepers never offer work
         # Faction rank (native DC 10 / DA 35, vanilla uses it only for the Shinobi Thieves): every paid contract raises the player's rank with
         # the giver's faction, up to RANK_CAP, and the dangerous contracts are only offered once the player has a rank there.
-        conds = [x for x in (tagc, notrader) if x]
+        conds = [x for x in (*tagcs, notrader) if x]
         roots = [(offer_line, 0)]
         if need:
             # the gate lives on the lines, not the dialogue, so the same talk slot shows a refusal instead of silently vanishing
@@ -1222,7 +1283,10 @@ class Compiler:
             self.lw_marks.append((refuse, "despised", 1, 0, 1))
             roots.append((refuse, 0))
             self.stats["lines"] += 1
-        offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds)
+        # Meitou scores each required tag +2 (docs/game/dialogue.md "Score"): keep every contract offer at the one-tag score it always had,
+        # so it neither wins nor loses more often against the other talk the giver has
+        offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds,
+                                score_bonus=2 - 2 * len([t for t in tagcs if t]) if meitou else 0)
         if getattr(self, "target", "kenshi") == "meitou":    # only someone with standing offers work (Meitou helper, GiverRules.cs)
             self.lw_marks.append((offer, "giver", 0, 0, 1))
         if difficulty:
@@ -1262,6 +1326,8 @@ class Compiler:
         self.stats["lines"] += 1
         self.stats["dialogues"] += 2
         cpk = self.packages_for({"factions": c.get("factions"), "packages": c.get("packages", []), "event": "EV_PLAYER_TALK_TO_ME"}, facs, ctx)
+        if meitou:
+            cpk = sorted(set(cpk) | {sid for f in (c.get("factions") or []) if (sid := self.law_package(f))})
         offer_pk = set(self.not_trade(cpk))
         for pkg in cpk:
             if pkg in offer_pk:                       # offers never go to shop and bar staff (they keep their trade menu)

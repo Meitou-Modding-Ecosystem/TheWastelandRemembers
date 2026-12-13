@@ -17,7 +17,13 @@ public static class LogTally
         ("crier silent", "crier: had nothing", null), ("victory lines", "victory line:", "spoke"), ("rivals", "rivals:", null),
         ("bounty crews", "bounty hunters:", null), ("reprisals", "outlaw reprisal:", null), ("successors", "outlaw successors:", null),
         ("heat", "heat:", null), ("memorials", "memorial:", null), ("outlaw grace", "outlaw grace:", null), ("news", "news:", "reports"),
+        ("conversations", "said ", null),
     ];
+
+    /// <summary>Roadmap 2.81: one log line per conversation TWR starts, so a report can be checked for "was that the mod?"
+    /// ("said ds_ronin_talk by Takao to Wick"). An index outside the table shows as "#n".</summary>
+    public static string SaidLine(IReadOnlyList<string> roots, int index, string? speaker, string? target) =>
+        $"said {(index >= 0 && index < roots.Count && roots[index].Length > 0 ? roots[index] : "#" + index)} by {speaker ?? "someone"} to {target ?? "someone"}";
 
     static readonly Dictionary<string, int> counts = [];
     static int day = -1;

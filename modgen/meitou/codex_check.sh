@@ -42,7 +42,7 @@ fi
 echo "== 1. the mod DLL, built against Meitou 0.17.3"
 if [ ! -f "$CACHE/0.17.3/MeitouClient.dll" ]; then echo "FAIL: no Meitou 0.17.3 DLLs in $CACHE/0.17.3"; exit 2; fi
 OUT="$(mktemp -d)"
-for p in LivingWastelandMeitou SquadRecord; do                        # the settings check loads both built DLLs
+for p in LivingWastelandMeitou; do                                    # the settings check loads the built DLL
   if "$DOTNET" build "$HERE/$p/$p.csproj" -c Release --no-incremental -p:MeitouDir="$CACHE/0.17.3" -o "$OUT/$p" >"$OUT/$p.log" 2>&1; then
     cp "$OUT/$p/$p.dll" "$HERE/$p/$p.dll"
     echo "   $p built ($(grep -cE ': warning CS' "$OUT/$p.log") warning lines)"
@@ -61,7 +61,7 @@ echo "== 2b. RefCheck's engine-version check on a real DLL (RefCheck/check_versi
 "$HERE/RefCheck/check_versions.sh" 0.24.0 0.23.2 || fail=1
 
 echo "== 3. data compiler, packaging and log collector tests (python, no game files needed)"
-if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_record_ids test_meitou_check test_make_release test_save_logs >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
+if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_record_ids test_meitou_check test_make_release test_save_logs test_gen_atlas >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
 
 echo "== 4. text checks (content/*.json)"
 bad=0

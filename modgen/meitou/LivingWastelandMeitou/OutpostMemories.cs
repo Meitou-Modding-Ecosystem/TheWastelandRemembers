@@ -72,15 +72,17 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
 
     internal static PanelStatus StatusInPanel(bool owned, int town, string name, int owner)
     {
+        LineShownAt = Environment.TickCount64;   // the panel is showing, whether or not it has our row
         if (!owned || !LwMod.Settings.RememberOutposts || Volatile.Read(ref latest) is not { } memories ||
             !memories.panel.TryGetValue(town, out var status) || status.Owner != owner || status.Name != name) return PanelStatus.None;
-        if (status.Status != PanelStatus.None) LineShownAt = Environment.TickCount64;
         return status.Status;
     }
 
     /// <summary>
-    /// When the outpost panel last asked for our line (it asks while it shows). The line makes the panel a row taller, upward, over the
-    /// TWR button above the build button (play test cr, 2026-12-09), so that button steps aside meanwhile (<c>StatsUi.BuildShortcut</c>).
+    /// When the town panel last asked for our line (it asks every frame it shows, for any town). The panel sits over the TWR button above
+    /// the build button: a row taller with our line (play test cr, 2026-12-09), and at some scales even without it (Bric3d, Discord,
+    /// 2026-12-11, at their own outpost with the battery meter). So that button steps aside while the panel shows (<c>StatsUi.BuildShortcut</c>)
+    /// and the top "Squad record" button takes its place.
     /// </summary>
     internal static long LineShownAt = long.MinValue / 2;
 

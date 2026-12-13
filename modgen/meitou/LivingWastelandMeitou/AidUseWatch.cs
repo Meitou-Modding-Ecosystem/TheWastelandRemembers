@@ -32,8 +32,6 @@ public static class AidUseWatch
         var deeds = LwDeeds.For(world) ?? world.Systems.OfType<LwDeedsSystem>().FirstOrDefault()?.Deeds;
         if (deeds is null) return;
         deeds.Record.UsedAid(deeds.Who(medic), charges, finished!.GetValue(use) is true);
-#if !SQUAD_RECORD_ONLY
         KindnessWatch.Aid(world, deeds, id, medic);
-#endif
     }
 }

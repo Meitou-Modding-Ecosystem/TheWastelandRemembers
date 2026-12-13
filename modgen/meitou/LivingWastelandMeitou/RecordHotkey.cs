@@ -167,7 +167,7 @@ public static class RecordHotkey
 
     static void NativePress<T>(T _)
     {
-        if (RecordHost.Off || StatsUi.open && UiInput.Typing) return;
+        if (StatsUi.open && UiInput.Typing) return;
         StatsUi.open = !StatsUi.open;
     }
 
