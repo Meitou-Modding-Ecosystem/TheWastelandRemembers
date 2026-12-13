@@ -409,6 +409,40 @@ public class MemorialTests
 
 public class IdentityTests
 {
+    // roadmap 2.90 (Bric3d's two squadmates named Takao): each History line keeps the keys of the squadmates it is about
+    [Fact]
+    public void History_lines_keep_which_of_two_namesakes_they_are_about()
+    {
+        var r = new SquadRecord([]);
+        string first = r.KeyFor("17:char-a", "Takao"), second = r.KeyFor("17:char-b", "Takao"), bark = r.KeyFor("17:char-c", "Bark");
+        Assert.NotEqual(first, second);
+        r.Kill(second, "Dust Bandits", false, null);                    // "Takao's first kill." about the second Takao only
+        Assert.Equal([second], r.HistoryKeys[^1]);
+        r.Note("Bark found a cat.");                                    // a unique name: worked out from the text
+        Assert.Equal([bark], r.HistoryKeys[^1]);
+        r.Note("Takao and Bark found a cat.");                          // a shared name: not known, so filtered by name
+        Assert.Empty(r.HistoryKeys[^1]);
+        r.Note("Barking dogs at night.");                                // a whole word only
+        Assert.Empty(r.HistoryKeys[^1]);
+
+        r.Kill(first, "Dust Bandits", false, null);                     // the same line in the same hour, about the other Takao
+        Assert.Equal([first], r.HistoryKeys[^1]);
+
+        // saved with the record (as events entries an earlier build keeps) and read back exactly
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true)) r.Write(w);
+        var back = new SquadRecord([]);
+        ms.Position = 0;
+        using (var rd = new BinaryReader(ms, System.Text.Encoding.UTF8, true)) Assert.True(back.Read(rd));
+        Assert.Equal(r.HistoryKeys, back.HistoryKeys);
+        var again = new MemoryStream();
+        using (var w = new BinaryWriter(again, System.Text.Encoding.UTF8, true)) back.Write(w);
+        Assert.Equal(ms.ToArray(), again.ToArray());                  // a load and save changes nothing
+        Assert.False(back.HasEvent("hk:"));
+        Assert.Equal(back.HistoryLines().Count, back.HistoryKeysNewestFirst().Count);
+        Assert.Equal([second], back.HistoryKeysNewestFirst()[4]);
+    }
+
     [Fact]
     public void A_name_given_in_the_first_game_hour_is_adopted_without_a_History_line()
     {

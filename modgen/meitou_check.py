@@ -16,6 +16,7 @@ Exit code 1 when a mod code has no handler or a BFrizz record is left: those bre
 import collections
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,8 +59,14 @@ def load(build):
 def handlers(build):
     path = os.path.join(build, "LivingWastelandMeitou", "lw_codes.json")
     if not os.path.isfile(path):
-        return None, set(), set()
-    m = json.load(open(path, encoding="utf-8"))
+        packed = [os.path.join(build, name, "lw_codes.json") for name in os.listdir(build)
+                  if os.path.isfile(os.path.join(build, name, name + ".mod"))
+                  and os.path.isfile(os.path.join(build, name, "lw_codes.json"))]
+        if len(packed) != 1:
+            return None, set(), set()
+        path, = packed
+    with open(path, encoding="utf-8") as source:
+        m = json.load(source)
     conds = {v["condition"] for v in m["variables"]}
     if m.get("jobs", {}).get("capCondition"):
         conds.add(m["jobs"]["capCondition"])
@@ -100,6 +107,13 @@ def handlers(build):
     conds |= set(m.get("marches", {}).values())
     if code := m.get("atRebirth"):
         conds.add(code)
+    if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
+        conds.add(code)
+    conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)
+    if code := (m.get("business") or {}).get("code"):          # LwMod: locked-at-start business lines unlocked for the speaker
+        conds.add(code)
+    if m.get("said"):                                          # LwMod: logs each of our conversations (2.81)
+        effects.add(m["said"]["code"])
     conds |= {n["code"] for n in m.get("nearPlaces", [])}
     conds |= {n["code"] for n in m.get("farPlaces", [])}       # LwMod: the far ring (garbled news)
     conds |= {n["code"] for n in m.get("carried", [])}         # LwMod.RegisterCarried: what the target has on them
@@ -131,6 +145,54 @@ def missing_talk_guards(records):
             if (B.DC[name], who, 0) not in guards:
                 missing[name].append(root["name"])
     return missing
+
+
+# Advisory only. An attachment can be a combat sound, and words such as "today" can be part of a refusal.
+CONTEXT_WORDS = {
+    "stranger": r"\bstranger\b",
+    "your outpost": r"\byour (?:own )?outpost\b",
+    "your lot": r"\byour lot\b",
+    "opening pronoun": r"^\s*(?:he|she|they|his|her|their)\b",
+    "recent time": r"\b(?:today|last night)\b",
+}
+SILENT_NEWS_FACTIONS = {
+    "97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod", "56098-rebirth.mod",
+    "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", "18893-rebirth.mod",
+}
+
+
+def review_context(records, manifest):
+    """Flag built text and attachments for manual review alongside the speaker and state checks."""
+    import builder as B
+
+    patterns = dict(CONTEXT_WORDS)
+    names = [re.escape(camp["name"]) for camp in (manifest or {}).get("camps", [])]
+    if names:
+        patterns["named outlaw"] = r"\b(?:" + "|".join(names) + r")\b"
+    patterns = {label: re.compile(pattern, re.I) for label, pattern in patterns.items()}
+    report = collections.defaultdict(list)
+    quiet_packages = {e[0] for sid, r in records.items() if sid in SILENT_NEWS_FACTIONS
+                      for e in r["ref"].get("dialog default", [])}
+    for r in records.values():
+        if SILENT_NEWS_FACTIONS.intersection(e[0] for e in r["ref"].get("faction", [])):
+            quiet_packages.update(e[0] for key in ("dialog leader", "dialog squad", "dialogue package") for e in r["ref"].get(key, []))
+    quiet_roots = {e[0] for sid in quiet_packages if sid in records for e in records[sid]["ref"].get("dialogs", [])}
+    for sid, r in records.items():
+        if r["type"] not in (18, 19):
+            continue
+        if sid in quiet_roots or SILENT_NEWS_FACTIONS.intersection(e[0] for e in r["ref"].get("my faction", [])):
+            report["silent-news faction attachment"].append(r["name"])
+        for action, *_ in r["ref"].get("conditions", []):
+            condition = records.get(action, {}).get("int", {})
+            if condition.get("condition name") == B.DC["DC_RELATIONS"] and condition.get("who", 0) == 0:
+                report["relation compares speaker to their own faction"].append(r["name"])
+                break
+        for key, value in r.get("str", {}).items():
+            if key.startswith("text"):
+                for label, pattern in patterns.items():
+                    if pattern.search(value):
+                        report[label].append(f"{sid}: {value}")
+    return report
 
 
 def check(build):
@@ -184,6 +246,7 @@ def check(build):
     section("Kenshi-only records left in the Meitou build", kenshi_only, "should be none")
     missing = missing_talk_guards(by_sid)
     section("Talk To roots missing dialogue guards", missing, None)
+    section("Common-sense dialogue review", review_context(by_sid, manifest), "manual review leads")
     broken = bool(code_bad or kenshi_only or missing) or manifest is None
     import builder as B
     names = {v: k for k, v in B.EV.items()}

@@ -112,12 +112,10 @@ Meitou's `DialogueDatabase` follows the original's rules (each cited to the exe 
 * **Town heat:** `HeatMap` per town name, two parts: crime (halves every 72 game hours) and blood (every 288), capped at 40, fading only while none of the player's people is in that town. A town's own people (its owner's faction or a squad living there) knocked out add 2 crime, killed add 6 blood. A speaker outside its town (or in a sister town) feels half its faction's hottest town. `meitou_target` rewrites our DC_REPUTATION / DA_AFFECT_REPUTATION references into heat codes 19100 / 19101 (values negated, comparison flipped), so the Heat pack's tiers, bounties and pardons work unchanged on the new scale; a pardon forgives the whole faction.
 * **Window:** `StatsUi` (`IUiExtension`, provisional UI API v1): a HUD button toggles a panel of labels; the text is rebuilt in the tick every 3 s (`LwDeeds.Panel`). Never seen drawn: placement and fonts are guesses.
 
-## Squad Record (stand-alone)
+## Squad Record (built in)
 
-* The squad record window as its own Meitou code mod, for players without Living Wasteland: `meitou/SquadRecord` (its project links the helper's `Deeds.cs`, `Notoriety.cs`, `StatsPanel.cs` and builds them with `SQUAD_RECORD_ONLY`, which leaves out heat, dialogue codes and quests). Titles come from `titles.json`, written from `content/notoriety.json` by `make_squad_record.py --zip` (output in `modgen/release/`, git-ignored).
-* It turns itself off when the Living Wasteland helper's assembly is loaded (0.17.2 does not know the manifest's `incompatible` key yet, so the check is at runtime).
-* Shared stats added for both: food eaten (a bite sets `MedicalState.Fed` to a hundredth of its hunger points, so a rise between looks is a bite) and items crafted (a bench's `CraftState.Done` grows; credited to `Machine.Smith`, its last operator, when that is a player character; output already there when a bench is first seen is not counted). Kinds come from the bench's craft options: weapons, armour, crossbows, robotics, items. Titles can count them (`"stat": "crafted", "kind": "weapons"`).
-* Not published: wait for the in-game test of the window.
+* The squad record window is part of the helper only. A stand-alone build (`meitou/SquadRecord`, `SQUAD_RECORD_ONLY`) was never published and was removed on 2026-12-12.
+* Shared stats: food eaten (a bite sets `MedicalState.Fed` to a hundredth of its hunger points, so a rise between looks is a bite) and items crafted (a bench's `CraftState.Done` grows; credited to `Machine.Smith`, its last operator, when that is a player character; output already there when a bench is first seen is not counted). Kinds come from the bench's craft options: weapons, armour, crossbows, robotics, items. Titles can count them (`"stat": "crafted", "kind": "weapons"`).
 
 ## Outlaw news and war talk (Meitou only)
 
@@ -318,7 +316,7 @@ Meitou's `DialogueDatabase` follows the original's rules (each cited to the exe 
   them cut down (70), an outlaw's price reaching tier 2 / 3 (50 / 60; the first pass after a load only notes the tier). Recap keeps 24
   moments a session from other mods, each caption once.
 * **Squad Record 0.2.0:** Fallen page, avenging and the Avenger, the Headsman, executions, hired mercenaries' kills, identity keying
-  (renames keep the record). `python3 modgen/make_squad_record.py --zip`. Untested in game like everything else.
+  (renames keep the record). Untested in game like everything else.
 * **Meitou 0.18.0 (2026-11-13):** `release_check.sh v0.18.0` PASS (both mods compile, shipped DLLs load, settings build, 107 tests).
   Mod API still 2; the changelog's only mod item is "Code mods can add equipment slots". DA 43 CHOOSE_PRISONER_BAIL is built now
   (DialogueSystem.Law.cs), so our 4 uses work there. Manifests widened to `>=0.17.3 <0.19.0`; the DLLs stay built against 0.17.3.

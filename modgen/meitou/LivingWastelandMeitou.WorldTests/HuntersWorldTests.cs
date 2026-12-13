@@ -230,6 +230,8 @@ public class HuntersWorldTests
     [Theory]
     [InlineData("Fishmen", false)]
     [InlineData("Cannibals", false)]
+    [InlineData("Painted Tribe", false)]
+    [InlineData("Blood Butcher Tribe", false)]
     [InlineData("Shek Kingdom", true)]
     public void Fishmen_and_cannibals_hire_no_bounty_crews(string faction, bool hires)
     {
@@ -240,6 +242,12 @@ public class HuntersWorldTests
         world.RunTicks(301);
         Assert.Equal(hires, hunters.Crews.Count > 0);
         Assert.Equal(hires, Crews(world).Count > 0);
+        if (!hires)
+        {
+            var heat = new HeatMap();
+            heat.AddBlood(Town, faction, 30);
+            Assert.Equal(0, heat.Here(Town));
+        }
     }
 
     [Fact]

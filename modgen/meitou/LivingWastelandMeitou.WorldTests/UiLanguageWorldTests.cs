@@ -47,7 +47,7 @@ public sealed class UiLanguageWorldTests
         var manifest = new CodeModManifest("twr-locale-test", 2, ["test.dll"], typeof(LwMod).FullName!);
         var loaded = load.Invoke([info, manifest]);
         var registry = Activator.CreateInstance(parameters[1].ParameterType, nonPublic: true);
-        var context = (ModContext)create.Invoke([loaded, registry, data.Db, data, (Func<World?>)(() => null), null]);
+        var context = W.NewContext(create, loaded, registry, data.Db, data, (Func<World?>)(() => null), null);
         var catalogue = new Dictionary<string, Dictionary<string, string>>
         {
             [(string)locale.GetValue(context)!] = new()

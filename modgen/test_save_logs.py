@@ -105,6 +105,10 @@ class SaveLogsTests(unittest.TestCase):
             self.assertEqual(archive.read("save-logs.sh"), SCRIPT.read_bytes())
             self.assertIn("Save logs for a bug report.bat", archive.namelist())
             self.assertIn(b"bash save-logs.sh", archive.read("README.txt"))
+            # Steam uploads only mods/LivingWasteland (twr.vdf contentfolder): subscribers need both collectors there too
+            self.assertEqual(archive.read("mods/LivingWasteland/save-logs.sh"), SCRIPT.read_bytes())
+            self.assertEqual(archive.read("mods/LivingWasteland/Save logs for a bug report.bat"),
+                             archive.read("Save logs for a bug report.bat"))
 
     def test_home_output_and_a_nondefault_proton_prefix(self):
         compat = self.home / "Selected prefix"

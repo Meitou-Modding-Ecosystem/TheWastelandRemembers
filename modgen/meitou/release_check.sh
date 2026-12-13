@@ -48,7 +48,7 @@ if strings "$DIR/MeitouClient.dll" | grep -q "NETCoreApp,Version=v11"; then TFM=
 echo "   its runtime: $TFM"
 # the manifests' gameVersion range must let this release load (Meitou refuses a mod outside it, whatever its code)
 blocked=0
-for m in LivingWastelandMeitou SquadRecord; do
+for m in LivingWastelandMeitou; do
   range=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('gameVersion',''))" "$HERE/$m/meitou.json")
   if ! python3 - "$range" "${VER%%-*}" <<'PY'
 import sys, re
@@ -73,7 +73,7 @@ done
 
 fail=0
 OUT="$(mktemp -d)"
-for p in LivingWastelandMeitou SquadRecord; do
+for p in LivingWastelandMeitou; do
   log="$OUT/$p.log"
   "$DOTNET" build "$HERE/$p/$p.csproj" -c Release --no-incremental -p:MeitouDir="$DIR" -p:MeitouTfm="$TFM" -o "$OUT/$p" >"$log" 2>&1
   errs=$(grep -cE ": error CS" "$log"); warns=$(grep -E ": warning CS" "$log" | sort -u | wc -l)
@@ -98,7 +98,7 @@ fi
 
 # The shipped DLL's engine calls, by name and parameter types (RefCheck): a signature this release changed breaks only the built DLL, at
 # run time, and compiling cannot see it (seen in play: 0.21's Inventory.Add gained an optional parameter; keepsakes failed).
-for p in LivingWastelandMeitou SquadRecord; do
+for p in LivingWastelandMeitou; do
   log="$OUT/$p-refs.log"
   if "$DOTNET" run --project "$HERE/RefCheck/RefCheck.csproj" -c Release -- "$HERE/$p/$p.dll" "$DIR" >"$log" 2>&1; then
     echo "   shipped $p: $(tail -1 "$log")"

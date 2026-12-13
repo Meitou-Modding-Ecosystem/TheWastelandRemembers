@@ -16,6 +16,13 @@ using SimWorld = Meitou.Simulation.World;
 /// <summary>Small synthetic worlds: a few records made in memory, open ground, the systems under test. No game files.</summary>
 static class W
 {
+    /// <summary>
+    /// Makes a ModContext through its internal constructor with the arguments every Meitou release takes, later optional ones left null
+    /// (nightly 20261212 added a session parameter; the tests passed six arguments and threw on it).
+    /// </summary>
+    internal static Meitou.Modding.ModContext NewContext(ConstructorInfo ctor, params object?[] args) =>
+        (Meitou.Modding.ModContext)ctor.Invoke([.. args, .. Enumerable.Repeat<object?>(null, Math.Max(0, ctor.GetParameters().Length - args.Length))]);
+
     public const int Player = 0, Bandits = 1;
 
     public static FcsRecord Rec(string id, FcsRecordType type, string name) => new() { StringId = id, Flags = 0x10, Name = name, Type = (int)type };

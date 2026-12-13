@@ -51,12 +51,32 @@ public sealed class GossipMemory
     /// <summary>One of the rumours told in <paramref name="town"/> within <see cref="TownLineHours"/> (the roll picks), or null.</summary>
     public string? FromTown(string? town, double hours, ulong roll) => FromTown(town, hours, roll, RumourTopic.Any);
 
-    internal string? FromTown(string? town, double hours, ulong roll, RumourTopic topic)
+    internal string? FromTown(string? town, double hours, ulong roll, RumourTopic topic, Func<string, bool>? skip = null)
     {
         if (town is null || !byTown.TryGetValue(town, out var talk)) return null;
         var live = talk.Where(t => hours - t.Hours <= TownLineHours && hours >= t.Hours
-            && (topic == RumourTopic.Any || t.Topic == topic)).ToList();
+            && (topic == RumourTopic.Any || t.Topic == topic) && skip?.Invoke(t.Text) != true).ToList();
         return live.Count == 0 ? null : live[(int)(roll % (ulong)live.Count)].Text;
     }
-}
 
+    // ---- what "Ask for news" passed on (seen in play, cv test: early in a game a town has heard one rumour, so everyone asked passed on
+    // the same Tchik line, and asking the same person again gave "As I told you" with it) ----
+
+    /// <summary>Game hours before a line passed on by "Ask for news" is passed on again by the same person, or anyone in the same town.</summary>
+    public const double RelayAgainHours = 12;
+
+    readonly Dictionary<(string Key, string Text), double> relayed = [];
+
+    /// <summary>Whether <paramref name="text"/> was passed on lately by <paramref name="key"/> (a speaker, or "town:" and a town).</summary>
+    public bool RelayedLately(string key, string text, double hours) =>
+        relayed.TryGetValue((key, text), out double at) && hours >= at && hours - at < RelayAgainHours;
+
+    /// <summary>A line passed on by "Ask for news", for the speaker and their town.</summary>
+    public void Relayed(string speaker, string? town, string text, double hours)
+    {
+        if (relayed.Count > 400)
+            foreach (var k in relayed.Where(p => hours - p.Value >= RelayAgainHours).Select(p => p.Key).ToList()) relayed.Remove(k);
+        relayed[(speaker, text)] = hours;
+        if (town is not null) relayed[("town:" + town, text)] = hours;
+    }
+}

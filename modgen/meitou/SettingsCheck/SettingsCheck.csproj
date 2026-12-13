@@ -18,6 +18,5 @@
     <Reference Include="Silk.NET.Core" Condition="Exists('$(MeitouDir)/Silk.NET.Core.dll')"><HintPath>$(MeitouDir)/Silk.NET.Core.dll</HintPath></Reference>
     <Reference Include="Silk.NET.Maths" Condition="Exists('$(MeitouDir)/Silk.NET.Maths.dll')"><HintPath>$(MeitouDir)/Silk.NET.Maths.dll</HintPath></Reference>
     <Reference Include="LivingWastelandMeitou"><HintPath>../LivingWastelandMeitou/LivingWastelandMeitou.dll</HintPath></Reference>
-    <Reference Include="SquadRecord"><HintPath>../SquadRecord/SquadRecord.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

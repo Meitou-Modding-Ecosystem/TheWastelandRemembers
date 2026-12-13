@@ -25,6 +25,19 @@ class HandlersTest(unittest.TestCase):
         self.assertTrue({27919, 19114, 19422, 19423, 30800} <= conditions)
         self.assertIn(30800, effects)
 
+    def test_handlers_work_after_single_folder_packaging(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "LivingWasteland"
+            path.mkdir()
+            (path / "LivingWasteland.mod").touch()
+            (path / "lw_codes.json").write_text(json.dumps({
+                "variables": [{"condition": 12000, "add": 12001, "set": 12002}],
+                "takeItems": [],
+            }))
+            _, conditions, effects = meitou_check.handlers(directory)
+        self.assertIn(12000, conditions)
+        self.assertIn(12001, effects)
+
     def test_take_item_codes_count_as_conditions_too(self):
         # meitou_target adds a quantity gate (a condition on the take code) to each line that takes items; the helper answers it
         # (LwMod.RegisterTakes), so the check must not call it unhandled. It did, and failed every release build.
@@ -35,6 +48,24 @@ class HandlersTest(unittest.TestCase):
             _, conds, effects = meitou_check.handlers(d)
         self.assertIn(18000, conds)
         self.assertIn(18000, effects)
+
+
+class DialogueReviewTest(unittest.TestCase):
+    def test_flags_built_conditions_and_relevant_words_without_making_them_errors(self):
+        records = {
+            "root": {"type": 18, "name": "fixture", "ref": {
+                "conditions": [("condition", 10, 0, 0)],
+                "my faction": [("96359-rebirth.mod", 0, 0, 0)],
+            }},
+            "condition": {"type": 31, "name": "", "ref": {}, "int": {"condition name": 1, "who": 0}},
+            "line": {"type": 19, "name": "", "ref": {}, "str": {"text0": "Last night, stranger, I saw Aldric Roane."}},
+        }
+        report = meitou_check.review_context(records, {"camps": [{"name": "Aldric Roane"}]})
+        self.assertEqual(["fixture"], report["relation compares speaker to their own faction"])
+        self.assertEqual(["fixture"], report["silent-news faction attachment"])
+        for label in ("stranger", "recent time", "named outlaw"):
+            self.assertEqual(1, len(report[label]))
+        self.assertNotIn("your outpost", report)
 
 
 class CheckMatrixTest(unittest.TestCase):
@@ -57,13 +88,13 @@ class CheckMatrixTest(unittest.TestCase):
                 path = meitou / file
                 path.write_text(f"#!/usr/bin/env bash\n{code}\n")
                 path.chmod(0o755)
-            for name in ("LivingWastelandMeitou", "SquadRecord", "cache/0.17.3"):
+            for name in ("LivingWastelandMeitou", "cache/0.17.3"):
                 (meitou / name).mkdir(parents=True)
             (meitou / "cache/0.17.3/MeitouClient.dll").touch()
             previous = meitou / "cache/twr-steam-20261203cd3/LivingWastelandMeitou.dll"
             previous.parent.mkdir()
             previous.touch()
-            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs"):
+            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs", "gen_atlas"):
                 (root / f"test_{name}.py").touch()
             (root / "test_meitou_target.py").write_text(
                 "from unittest import TestCase\nclass Fixture(TestCase):\n    def test_compiler(self): pass\n")

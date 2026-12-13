@@ -70,7 +70,7 @@ public sealed class CharacterTitleDisplayWorldTests
             var manifest = new CodeModManifest("title.test", 2, ["LivingWastelandMeitou.dll"], typeof(LwMod).FullName!);
             var mod = Assert.Single(args[0].ParameterType.GetConstructors(flags)).Invoke([info, manifest]);
             var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
-            var modContext = (ModContext)makeContext.Invoke([mod, registry, data.Db, data, (Func<World?>)(() => world), null]);
+            var modContext = W.NewContext(makeContext, mod, registry, data.Db, data, (Func<World?>)(() => world), null);
             var group = modContext.AddSettings(settings);
             display.GetMethod("WatchSettings", BindingFlags.Static | BindingFlags.NonPublic)?.Invoke(null, [group]);
             long pausedTick = world.Tick;

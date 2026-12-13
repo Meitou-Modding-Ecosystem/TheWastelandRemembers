@@ -1777,7 +1777,7 @@
   },
   {
    "id": "rc_mara_q",
-   "job_title": "Mara's Missing Caravan",
+   "job_title": "Mara Tull's Missing Caravan",
    "job_steps": [["Ask someone of the United Cities about Rennik Salt"]],
    "job_payers": ["Traders Guild"],
    "offer": {

@@ -71,6 +71,10 @@ public sealed class RivalEligibilityWorldTests
     [InlineData("Thrall Masters", "thrall-fixture", "", false)]
     [InlineData("Dust Bandit Chapter", "another-faction", "Deadhive Soldier", false)]
     [InlineData("Cannibals", "518-gamedata.base", "", true)]
+    [InlineData("Hive Colony", "18000-gamedata.base", "Hive Worker Drone", false)]
+    [InlineData("Hive Colony", "56777-Dialogue.mod", "Hive Soldier Drone", false)]
+    [InlineData("Hive Colony", "18000-gamedata.base", "Hive Prince", true)]
+    [InlineData("Hive Diaspora", "fixture-hive", "Hive Worker Drone", true)]
     public void Only_people_who_can_hold_a_grudge_become_rivals(string factionName, string factionId, string race, bool eligible)
     {
         var data = W.Data([W.Rec(factionId, FcsRecordType.Faction, factionName)]);

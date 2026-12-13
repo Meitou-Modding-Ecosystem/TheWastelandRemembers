@@ -397,9 +397,13 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         else if (RumourReply(world, who, at, s) is { } heard) line = heard;
         else if (data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
                  !TownHeatSite.Closed(data, site) && OutlawCampsSystem.For(world) is { } camps &&
-                 camps.LocalReport(world, data.Sites[site].Town.Name, cold, at) is { } camp)
+                 camps.LocalReport(world, data.Sites[site].Town.Name, cold, at) is { } camp &&
+                 UiLanguage.Format("Word is, {0} has a camp near {1}.", camp.Name, TownNames.Clean(data.Sites[site].Town.Name)) is var campLine &&
+                 !GossipLink.For(world).RelayedLately("town:" + data.Sites[site].Town.Name, campLine, world.GameHours))
         {
-            line = UiLanguage.Format("Word is, {0} has a camp near {1}.", camp.Name, TownNames.Clean(data.Sites[site].Town.Name));
+            // cv test (2026-12-13): four guards at Stoat's gate said the same camp line in a row; once per town every 12 game hours
+            line = campLine;
+            GossipLink.For(world).Relayed(GossipLink.Key(world, who), data.Sites[site].Town.Name, campLine, world.GameHours);
             if (AtlasSystem.TrackPlaces) camps.HeardCamp(world, camp.Index, who);
         }
         foreach (var gone in toldAt.Keys.Where(k => !board.Items.Contains(k)).ToList()) toldAt.Remove(gone);
@@ -416,8 +420,14 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var topic = GossipLink.Preview ? GiverRules.SpeakerTopic(LwMod.RecordNameOf(world, who)) : RumourTopic.Any;
         string? town = data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
             !TownHeatSite.Closed(data, site) ? data.Sites[site].Town.Name : null;
-        return NewsAskRules.Fallback(gossip.LastBy(GossipLink.Key(world, who), world.GameHours),
-            gossip.FromTown(town, world.GameHours, (ulong)world.Tick, topic), (ulong)world.Tick ^ (ulong)slot, UiLanguage.Format);
+        string key = GossipLink.Key(world, who);
+        double now = world.GameHours;
+        bool Told(string text) => gossip.RelayedLately(key, text, now) || town is not null && gossip.RelayedLately("town:" + town, text, now);
+        string? own = gossip.LastBy(key, now) is { } o && !Told(o) ? o : null;
+        string? heard = gossip.FromTown(town, now, (ulong)world.Tick, topic, Told);
+        string? reply = NewsAskRules.Fallback(own, heard, (ulong)world.Tick ^ (ulong)slot, UiLanguage.Format);
+        if (reply is not null) gossip.Relayed(key, town, own is not null && !NewsAskRules.Unanchored(own) ? own : heard!, now);
+        return reply;
     }
 
     // The squad already knows the deed. Keep this as a local answer, outside the report board and its History.

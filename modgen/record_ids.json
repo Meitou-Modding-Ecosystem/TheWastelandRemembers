@@ -2823,6 +2823,11 @@
 "18|gm_twin_set_won|0": 18275,
 "18|gm_twin_smug|0": 18293,
 "18|gm_twin_wary|0": 18283,
+"18|gq_shek_edge|0": 44191,
+"18|gq_shek_junk|0": 44190,
+"18|gq_trader_shoddy|0": 44194,
+"18|gq_uc_edge|0": 44192,
+"18|gq_uc_masterwork|0": 44193,
 "18|gr_as_a|0": 7245,
 "18|gr_as_b|0": 7247,
 "18|gr_as_c|0": 7249,
@@ -3414,6 +3419,7 @@
 "18|lk_army|0": 9670,
 "18|lk_blackdragon|0": 9718,
 "18|lk_bones|0": 9721,
+"18|lk_cannibals_close|0": 44184,
 "18|lk_cannibals|0": 9682,
 "18|lk_crabs|0": 9715,
 "18|lk_dust|0": 9676,
@@ -3428,6 +3434,7 @@
 "18|lk_reavers|0": 9706,
 "18|lk_sabres|0": 9712,
 "18|lk_shek|0": 9694,
+"18|lk_skin_close|0": 44185,
 "18|lk_skin|0": 9697,
 "18|lk_slavers|0": 9703,
 "18|lk_southhive|0": 9724,
@@ -3482,6 +3489,7 @@
 "18|nt_bar_lordslayer|0": 10372,
 "18|nt_bar_unbroken|0": 10443,
 "18|nt_bar_wantedenders|0": 10404,
+"18|nt_bar|0": 44189,
 "18|nt_drifters_drillmaster|0": 44003,
 "18|nt_hated_cannibalbane_e|0": 9986,
 "18|nt_hated_cannibalbane_n|0": 9981,
@@ -3529,6 +3537,8 @@
 "18|nt_hated_unbeliever_n|0": 9991,
 "18|nt_hated_wizardsend_e|0": 10136,
 "18|nt_hated_wizardsend_n|0": 10131,
+"18|nt_hn_f_alone|0": 44186,
+"18|nt_hn_guard|0": 44187,
 "18|nt_legend_ashtide_e|0": 10382,
 "18|nt_legend_ashtide_n|0": 10377,
 "18|nt_legend_endofkings_e|0": 10394,
@@ -3656,6 +3666,7 @@
 "18|nt_town_wallraiser|0": 10326,
 "18|nt_town_wantedenders|0": 10416,
 "18|nt_town_whatremains|0": 10311,
+"18|nt_uc_guard|0": 44188,
 "18|nv_base_city_anti-slavers|0": 18825,
 "18|nv_base_city_free_traders|0": 18858,
 "18|nv_base_city_holy_nation|0": 18693,
@@ -6944,6 +6955,7 @@
 "73|BD Spider Foreman|0": 3603,
 "73|EV Medics Guild|0": 5802,
 "73|Gate Folk|0": 4065,
+"73|LW law: United Cities|0": 44195,
 "73|LW live: Cannibals|0": 1212,
 "73|LW live: Traders Guild Gate Guard|0": 5958,
 "84|LWDIR_0|0": 19329,
@@ -7046,6 +7058,6 @@
 "84|LWWAR_UC|0": 28219,
 "84|LWWAR_WHIVE|0": 29011
 },
-"next": 44183
+"next": 44195
 }
 }

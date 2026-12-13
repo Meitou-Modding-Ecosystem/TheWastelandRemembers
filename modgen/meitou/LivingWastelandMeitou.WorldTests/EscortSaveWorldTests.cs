@@ -32,8 +32,8 @@ public sealed class EscortSaveWorldTests
         var manifest = new CodeModManifest("EscortFixture", 2, [], typeof(LwMod).FullName!);
         var mod = Assert.Single(args[0].ParameterType.GetConstructors(instance)).Invoke([info, manifest]);
         var data = W.Data([]);
-        return (ModContext)ctor.Invoke([mod, Activator.CreateInstance(args[1].ParameterType, nonPublic: true),
-            data.Db, data, (Func<SimWorld?>)(() => world), null]);
+        return W.NewContext(ctor, mod, Activator.CreateInstance(args[1].ParameterType, nonPublic: true),
+            data.Db, data, (Func<SimWorld?>)(() => world), null);
     }
 
     static Blackboard Contract(Squad escort, CharacterId guarding, double hours)

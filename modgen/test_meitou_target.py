@@ -1,4 +1,5 @@
 """Synthetic record check for the Meitou dialogue converter (no vanilla files needed)."""
+import json
 import sys
 import types
 import unittest
@@ -355,7 +356,8 @@ class RumourDelivery(unittest.TestCase):
                 codes = [records[target]["int"]["condition name"]
                          for target, *_ in records[root]["ref"].get("conditions", [])]
                 effects = [(records[target]["int"]["action name"], value)
-                           for target, value, *_ in records[line]["ref"].get("effects", [])]
+                           for target, value, *_ in records[line]["ref"].get("effects", [])
+                           if records[target]["int"]["action name"] != meitou_target.SAID_CODE]   # 2.81's log marker on Talk To openers
                 self.assertEqual([gossip[gate]] if gate else [],
                                  [code for code in codes if code in (gossip["road"], gossip["civic"], gossip["code"])])
                 self.assertEqual([(gossip["delivery"], topic)] if gate else [], effects)
@@ -461,6 +463,36 @@ class TalkBusinessPriority(unittest.TestCase):
         meitou_target.convert([b], base_records=data)
 
         self.assertEqual({"ordinary package": [(offer, talk)]}, b._package_adds)
+
+    def test_business_that_starts_locked_keeps_casual_talk_behind_a_gate(self):
+        # 20261213cv play test: the gate guards' only business line is the drug-bust bribe, locked until a bust. Counting it as
+        # business stripped every offer and quest line from the package, so no Samurai Gate Guard in Stoat would talk at all.
+        base = builder.ModBuilder("base")
+        b = builder.ModBuilder("fixture")
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        bribe_line = base.line("Paying my respects.", effects=[("DA_TAKE_MONEY", 2000)])
+        bribe = base.dialogue("Drug bust bribe", [(bribe_line, 0)])
+        base.attach("gate guards", bribe, talk)
+        sale = base.dialogue("shop", [(base.line("Let's trade.", effects=[("DA_TRADE", 0)]), 0)])
+        base.attach("shopkeepers", sale, talk)
+        data = {r["sid"]: r for r in base.parsed()["records"]}
+        data[bribe]["bool"]["locked"] = 1
+        for name in ("gate guards", "shopkeepers"):
+            data[name]["name"] = name
+
+        offer = b.dialogue("casual offer", [(b.line("There's a price on a man."), 0)])
+        for package in ("gate guards", "shopkeepers"):
+            b.attach(package, offer, talk)
+
+        manifest = meitou_target.convert([b], base_records=data)
+
+        self.assertEqual({"gate guards": [(offer, talk)]}, b._package_adds)
+        self.assertEqual({"code": meitou_target.BUSINESS_OPEN_CODE, "roots": [bribe]}, manifest["business"])
+        records = {r["sid"]: r for r in b.records}
+        gates = [c for c, *_ in records[offer]["ref"]["conditions"]
+                 if records[c]["int"].get("condition name") == meitou_target.BUSINESS_OPEN_CODE]
+        self.assertEqual(1, len(gates))
+        self.assertIn((gates[0], 0, 0, 0), records[offer]["ref"]["conditions"])
 
     def test_talk_steps_aside_for_carried_people_and_imprisoned_speakers(self):
         b = builder.ModBuilder("fixture")
@@ -885,6 +917,41 @@ class OfferTagTests(unittest.TestCase):
             if before != content.PERSONALITY["Maniacal"]:
                 self.assertEqual(before, content.offer_tag(k))
 
+    def test_a_contract_reaches_half_the_pool_and_keeps_its_old_givers(self):
+        # cv test (2026-12-13): no guard in Stoat offered the starter contract; one tag of six reached about 1 in 6 of the givers
+        import content
+        for k in (f"contract{i}" for i in range(300)):
+            tags = content.contract_offer_tags(k)
+            self.assertEqual(content.CONTRACT_OFFER_SPREAD, len(set(tags)))
+            self.assertEqual(content.offer_tag(k), tags[0])
+            self.assertNotIn(content.PERSONALITY["Maniacal"], tags)
+
+
+class RewardTextTests(unittest.TestCase):
+    def test_a_reward_placeholder_is_filled_and_not_doubled(self):
+        # cv test (2026-12-13): a Samurai Police said "We've put up {reward} for her. It pays 1100 cats."
+        said = content.with_reward(["We've put up {reward} for her."], 1100)
+        self.assertEqual(["We've put up 1100 cats for her."], said)
+        with self.assertRaises(ValueError):
+            content.with_reward(["Bring {rewrad} back."], 1100)
+
+
+class LawPackageTests(unittest.TestCase):
+    def test_uc_police_get_a_package_of_ours_and_the_chief_keeps_his_own(self):
+        # cv test (2026-12-13): Samurai Police speak from the "police" package they share with the Police Chief, whose bounty desk keeps
+        # that package free of our talk, so no policeman offered a contract
+        recs = {sid: builder._rec(T["character"], sid, name) for sid, name in
+                (("p1", "Samurai Police"), ("p2", "Police Sergeant"), ("p3", "Police Chief"))}
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs=recs, find=lambda *_: [], get=recs.get))
+        law = compiler.law_package("United Cities")
+        self.assertEqual(law, compiler.law_package("United Cities"))
+        self.assertIsNone(compiler.law_package("The Holy Nation"))
+        self.assertEqual({"p1", "p2"}, set(b._ref_changes))
+        for change in b._ref_changes.values():
+            self.assertEqual([(law, 0, 0, 0)], change["refs"]["dialogue package"])
+        self.assertEqual(1, sum(1 for r in b.records if r["sid"] == law))
+
 
 class FarNews(unittest.TestCase):
     def test_far_place_gets_its_own_code_range_and_town(self):
@@ -933,3 +1000,43 @@ class FriendlyLinesAndHeat(unittest.TestCase):
         self.assertEqual([], self.compile({"cond": "DC_RELATIONS", "who": "me", "cmp": "<", "value": -30}))
         self.assertEqual([], self.compile({"cond": "DC_RELATIONS", "who": "me", "cmp": ">", "value": 5}))
 
+
+
+class RetiredGateTest(unittest.TestCase):
+    def test_gate_is_not_a_new_encounter(self):
+        content_dir = Path(__file__).parent / "content"
+
+        def pack(name):
+            return json.loads((content_dir / (name + ".json")).read_text(encoding="utf-8"))
+
+        camp = pack("cannibals_data")
+        self.assertFalse(any(ref[0] == "The Gate" for rec in camp["changes"] if rec["kind"] == "zone"
+                             for ref in rec.get("ref_add", {}).get("nests", [])))
+        self.assertNotIn("Play Test Squad - Gate", {r["name"] for r in pack("x_starts")["clones"]})
+        self.assertNotIn("gr_squad_gate_hungry", {r["id"] for r in pack("gate_reactions")["dialogues"]})
+        self.assertFalse(any(r["id"].startswith("cn_wh_r_") and r.get("factions") != ["Gate Folk"]
+                             for r in pack("cannibals_text")["dialogues"]))
+
+
+class SaidMarks(unittest.TestCase):
+    """Roadmap 2.81: each Talk To root of ours logs itself through a no-op effect on its opening lines; bubbles get none."""
+    def test_talk_roots_get_one_said_effect_per_opening_line_and_bubbles_none(self):
+        b = builder.ModBuilder("fixture")
+        first, second = b.line("Well met."), b.line("What do you want?")
+        talk = b.dialogue("lw_fixture_talk", [(first, 50), (second, 50)])
+        bark = b.dialogue("lw_fixture_bark", [(b.line("Move along."), 100)])
+        b.attach("vanilla-package", talk, "EV_PLAYER_TALK_TO_ME")
+        b.attach("vanilla-package", bark, "EV_I_SEE_NEUTRAL_SQUAD")
+        manifest = meitou_target.convert([b])
+        self.assertEqual(["lw_fixture_talk"], manifest["said"]["roots"])
+        records = {r["sid"]: r for r in b.records}
+        code = manifest["said"]["code"]
+        def said(sid):
+            return [value for action, value, *_ in records[sid]["ref"].get("effects", [])
+                    if records[action]["int"].get("action name") == code]
+        self.assertEqual([0], said(first))
+        self.assertEqual([0], said(second))
+        bark_line = records[bark]["ref"]["lines"][0][0]
+        self.assertEqual([], said(bark_line))
+        actions = {a for sid in (first, second) for a, *_ in records[sid]["ref"]["effects"]}
+        self.assertEqual(1, len(actions))   # one shared action record per mod file

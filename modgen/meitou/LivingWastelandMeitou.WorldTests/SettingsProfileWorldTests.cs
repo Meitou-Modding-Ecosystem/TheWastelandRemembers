@@ -28,7 +28,7 @@ public sealed class SettingsProfileWorldTests
         var info = new ModInfo("twr-profile-test", "profile-fixture.mod", default);
         var mod = Assert.Single(args[0].ParameterType.GetConstructors(instance)).Invoke([info, manifest]);
         var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
-        var ctx = (ModContext)ctor.Invoke([mod, registry, data.Db, data, (Func<World?>)(() => null), null]);
+        var ctx = W.NewContext(ctor, mod, registry, data.Db, data, (Func<World?>)(() => null), null);
         var settings = new LwSettings { JobCap = 11, NewsReach = 9, Talk = 20, PlaytestDiagnostics = true };
         var group = ctx.AddSettings(settings);
         var apply = typeof(SettingsFile).GetMethod("ApplyProfile", BindingFlags.NonPublic | BindingFlags.Static);
@@ -65,7 +65,7 @@ public sealed class SettingsProfileWorldTests
         var info = new ModInfo("twr-profile-test2", "profile-fixture2.mod", default);
         var mod = Assert.Single(args[0].ParameterType.GetConstructors(instance)).Invoke([info, manifest]);
         var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
-        var ctx = (ModContext)ctor.Invoke([mod, registry, data.Db, data, (Func<World?>)(() => null), null]);
+        var ctx = W.NewContext(ctor, mod, registry, data.Db, data, (Func<World?>)(() => null), null);
         var group = ctx.AddSettings(new LwSettings());
         var apply = typeof(SettingsFile).GetMethod("ApplyProfile", BindingFlags.NonPublic | BindingFlags.Static)!;
         var inUse = typeof(SettingsFile).GetMethod("ProfileIn", BindingFlags.NonPublic | BindingFlags.Static);

@@ -17,10 +17,8 @@ public sealed partial class LwDeedsSystem
     {
         if (foes.ContainsKey(id)) return;
         ulong lasting = 0;
-#if !SQUAD_RECORD_ONLY
         lasting = LastingActors.Of(actor);
         if (lasting == 0) lasting = LastingActors.Grant(world, id);
-#endif
         foes.Add(id, new(lasting, StableFoe(world, id, actor)));
     }
 
@@ -42,9 +40,7 @@ public sealed partial class LwDeedsSystem
             if (!table.Next[slot].Alive || table.Cold(slot) is not { IsPlayer: false, Medical.Dead: false } actor) continue;
             var id = table.IdOf(slot);
             ulong lasting = 0;
-#if !SQUAD_RECORD_ONLY
             lasting = LastingActors.Of(actor);
-#endif
             if (lasting != 0) Match(new(lasting, ""), id);
             if (needsIdentity)
             {
@@ -57,9 +53,7 @@ public sealed partial class LwDeedsSystem
         {
             if (!matches.TryGetValue(row.Foe, out var id) || id.IsNone) return false;
             restoredFoes[id] = row.Foe;
-#if !SQUAD_RECORD_ONLY
             if (row.Waking) wakingFoes.Add(id);
-#endif
             return true;
         });
         if (pending.Count == 0 || restoreFoeLooks >= RestoreFoeLooks) savedFoes = null;
@@ -79,11 +73,7 @@ public sealed partial class LwDeedsSystem
         writer.Write(lastFightPlace);
         deeds.Record.WriteFight(writer);
         var live = restoredFoes.Concat(foes).Select(pair => (Foe: pair.Value, Waking:
-#if !SQUAD_RECORD_ONLY
             wakingFoes.Contains(pair.Key)
-#else
-            false
-#endif
         ));
         var saved = (savedFoes ?? []).Concat(live)
             .Select(row => (Foe: row.Foe.Lasting != 0 ? new FightFoe(row.Foe.Lasting, "") : row.Foe, row.Waking))
@@ -140,9 +130,7 @@ public sealed partial class LwDeedsSystem
         restoreFoeLooks = 0;
         lastEnemy = CharacterId.None;
         lastFightPlace = "the wilds";
-#if !SQUAD_RECORD_ONLY
         wakingFoes.Clear();
         ResetDefeatDialogue();
-#endif
     }
 }

@@ -203,11 +203,14 @@ public sealed class SquadMembershipWorldTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Bar_talk_waits_for_a_squadmate_who_can_listen(bool animal)
+    [InlineData("settled")]
+    [InlineData("animal")]
+    [InlineData("unconscious")]
+    [InlineData("carried")]
+    [InlineData("asleep")]
+    public void Bar_talk_waits_for_a_squadmate_who_can_listen(string listener)
     {
-        if (!animal && typeof(Squad).GetProperty("ModTags") is null) return;
+        if (listener == "settled" && typeof(Squad).GetProperty("ModTags") is null) return;
         var voice = W.Rec("r-Patron", FcsRecordType.Character, "Patron");
         var pack = W.Rec("bar-pack", (FcsRecordType)73, "Bar talk");
         var root = W.Rec("bar-root", (FcsRecordType)18, "Bar chat");
@@ -224,14 +227,30 @@ public sealed class SquadMembershipWorldTests
         using var world = W.World(dialogue);
         var state = new LwSystem(null, dialogue, data);
         var bar = typeof(LwSystem).GetMethod("BarTalk", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        if (animal)
-        {
-            var dog = W.Spawn(world, "Bone Mutt", W.Player, Vector3.Zero);
-            typeof(CharacterCold).GetProperty(nameof(CharacterCold.Animal))!
-                .SetValue(world.Characters.Cold(dog.Slot), new AnimalData { StringId = "dog-fixture" });
-        }
-        else Resident(world);
         var patron = W.Spawn(world, "Patron", W.Bandits, Vector3.UnitX * 100);
+        if (listener == "settled") Resident(world);
+        else
+        {
+            var onlyListener = W.Spawn(world, "Only listener", W.Player, Vector3.Zero);
+            var cold = world.Characters.Cold(onlyListener.Slot)!;
+            switch (listener)
+            {
+                case "animal":
+                    typeof(CharacterCold).GetProperty(nameof(CharacterCold.Animal))!.SetValue(cold, new AnimalData { StringId = "dog-fixture" });
+                    break;
+                case "unconscious":
+                    typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(cold.Medical, true);
+                    break;
+                case "carried":
+                    typeof(CharacterCold).GetProperty(nameof(CharacterCold.CarriedBy))!.SetValue(cold, patron);
+                    break;
+                case "asleep":
+                    if (typeof(CharacterCold).GetProperty("InSomething") is not { } held) return;
+                    held.SetValue(cold, Enum.Parse(held.PropertyType, "Bed"));
+                    if (!Sleep.Is(world, onlyListener)) return;  // the older clients cannot expose sleep
+                    break;
+            }
+        }
         world.RunTicks(2);
 
         var buildingOf = world.Sight.GetType().GetMethod("BuildingOf", [typeof(int)])!;

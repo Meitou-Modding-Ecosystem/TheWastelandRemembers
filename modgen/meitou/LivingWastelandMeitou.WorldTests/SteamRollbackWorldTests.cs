@@ -129,6 +129,25 @@ public sealed class SteamRollbackWorldTests
     }
 
     [Fact]
+    public void Rollback_preserves_which_namesake_a_History_line_is_about()
+    {
+        // roadmap 2.90: the keys ride in the events set, which the last Steam build writes back unchanged
+        var branch = new LwDeedsSystem([], null);
+        Read(branch, SteamSaveSamples.For(nameof(LwDeedsSystem)));
+        var record = branch.Deeds.Record;
+        record.KeyFor("17:takao-a", "Takao");
+        string second = record.KeyFor("17:takao-b", "Takao");
+        record.Kill(second, "Dust Bandits", false, null);
+        var saved = Write(branch);
+        var current = new LwDeedsSystem([], null);
+        Read(current, saved);
+        Assert.Equal([second], current.Deeds.Record.HistoryKeys[^1]);
+        Assert.Equal(saved, Write(current));
+
+        AssertPreviousPreserves(nameof(LwDeedsSystem), saved);
+    }
+
+    [Fact]
     public void Rollback_preserves_active_fights_and_existing_squad_records()
     {
         var seed = SteamSaveSamples.For(nameof(LwDeedsSystem));
@@ -268,7 +287,8 @@ public sealed class SteamRollbackWorldTests
         {
             Type target = parameter.ParameterType;
             if (target == typeof(string)) return (object?)"rollback-sample";
-            if (target.Name == nameof(AtlasTable)) return Activator.CreateInstance(target, [null, null, null]);
+            if (target.Name == nameof(AtlasTable))       // every build's table, however many parts it has (all optional)
+                return Activator.CreateInstance(target, new object?[Assert.Single(target.GetConstructors()).GetParameters().Length]);
             if (!target.IsGenericType || target.GetGenericTypeDefinition() != typeof(IReadOnlyList<>)) return null;
             var element = target.GetGenericArguments()[0];
             var list = Array.CreateInstance(element, element.Name == nameof(RaidCode) ? 1 : 0);

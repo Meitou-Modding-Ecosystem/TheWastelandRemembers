@@ -774,6 +774,11 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             try { Successors(world, population, data); }
             catch (Exception e) { LwMod.Log($"outlaw successors: skipped a pass after an error: {e.GetBaseException().Message}"); }
         }
+        if (PlacesContractTargets && world.Tick % PassEvery == 200 && population is not null && data?.Biomes is not null)
+        {
+            try { ContractTargets(world, population, data); }
+            catch (Exception e) { LwMod.Log($"contract targets: skipped a pass after an error: {e.GetBaseException().Message}"); }
+        }
         if (!LwMod.Settings.OutlawCamps)
         {
             lastSummary = "camps are off (the Squad record window's Settings tab)";
@@ -1034,7 +1039,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             campLogged[o.Index] = line;
             LwMod.Log(line);
         }
-        string summary = lastSummary + CustodySummary();
+        string summary = lastSummary + (LwMod.Settings.OutlawCamps ? "" : targetSummary) + CustodySummary();
         if (!LwMod.Settings.OutlawReprisals) return summary;
         var senders = book.Reprisals.Select(r => outlaws.FirstOrDefault(o => o.Index == r.Outlaw)?.Name ?? "?").ToList();
         return summary + (senders.Count == 0 ? "; no outlaw has sent men after you" : $"; men out after you from {string.Join(", ", senders)}");

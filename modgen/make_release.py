@@ -107,9 +107,8 @@ def check_dll(dll, build, required):
         if required:
             raise SystemExit(f"Missing {dll}. Build the release DLL first.")
         return
-    entry = "LwMod" if required else "SquadRecordMod"
-    stamp = read_build_stamp(dll, entry)
-    if stamp != build and (required or stamp):
+    stamp = read_build_stamp(dll, "LwMod")
+    if stamp != build:
         raise SystemExit(f"{dll.name} has HelperBuild {stamp or '<missing>'}, expected {build}. Rebuild before packaging.")
 
 
@@ -193,7 +192,6 @@ def main(argv):
     short_note, full_note = workshop_notes((root / "CHANGELOG.md").read_text(encoding="utf-8"), build)
     template = root / "meitou" / "LivingWastelandMeitou"
     check_dll(template / "LivingWastelandMeitou.dll", build, required=True)
-    check_dll(template / "SquadRecord.dll", build, required=False)
     stage = os.path.join(a.out, "stage")
     shutil.rmtree(stage, ignore_errors=True)
     built = os.path.join(stage, "built")
@@ -205,7 +203,6 @@ def main(argv):
     for m in MODS:
         src, dst = os.path.join(built, m), os.path.join(pack, "mods", m)
         check_dll(Path(src) / "LivingWastelandMeitou.dll", build, required=True)
-        check_dll(Path(src) / "SquadRecord.dll", build, required=False)
         os.makedirs(dst)
         for f in os.listdir(src):
             if f.endswith(CODE_KEEP):
@@ -227,6 +224,10 @@ def main(argv):
     with open(os.path.join(pack, "Save logs for a bug report.bat"), "w", encoding="utf-8", newline="\r\n") as fh:
         fh.write(LOG_BAT)
     shutil.copy2(os.path.join(HERE, "save-logs.sh"), os.path.join(pack, "save-logs.sh"))
+    # Steam uploads only mods/LivingWasteland (twr.vdf's contentfolder), so subscribers never saw the copies above (the user, 2026-12-12):
+    # put both collectors in the mod's own folder too. They find the logs by %LOCALAPPDATA% / $HOME, so where they sit doesn't matter.
+    shutil.copy2(os.path.join(pack, "Save logs for a bug report.bat"), os.path.join(pack, "mods", MODS[0]))
+    shutil.copy2(os.path.join(HERE, "save-logs.sh"), os.path.join(pack, "mods", MODS[0]))
     shutil.copy2(os.path.join(HERE, "The_Wasteland_Remembers_features.txt"), os.path.join(pack, "Features.txt"))
     shutil.copy2(os.path.join(HERE, "MODDER_API.md"), os.path.join(pack, "For modders - API.md"))
     zpath = os.path.join(a.out, f"TheWastelandRemembers_{build}{'_playtest' if a.playtest else ''}.zip")

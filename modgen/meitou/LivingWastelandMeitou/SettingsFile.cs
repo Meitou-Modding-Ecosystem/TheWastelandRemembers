@@ -105,7 +105,6 @@ public static class SettingsFile
         }
     }
 
-#if !SQUAD_RECORD_ONLY
     static readonly HashSet<string> PreviewSwitches =
     [
         nameof(LwSettings.SavedCharacterTags), nameof(LwSettings.PanelIcons),
@@ -156,7 +155,6 @@ public static class SettingsFile
             if (ReferenceEquals(Group, group)) Save();
         }
     }
-#endif
 
     /// <summary>One click on a setting's control: a switch flips, a slider moves one step (dir -1 or +1), a list goes to its next choice.</summary>
     public static void Step(string key, int dir)

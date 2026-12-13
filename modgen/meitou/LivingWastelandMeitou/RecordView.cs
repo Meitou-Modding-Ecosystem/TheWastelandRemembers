@@ -203,6 +203,55 @@ public static class RecordView
         lines.Where(l => (string.IsNullOrEmpty(member) || l.Contains(member, StringComparison.OrdinalIgnoreCase)) &&
                          (string.IsNullOrEmpty(kind) || IsKind(l, kind)));
 
+    /// <summary>
+    /// History lines cut to one squadmate and one kind, by the member keys each line was saved with (<paramref name="keys"/>, in the same
+    /// order) where it has them, so two squadmates of one name are apart; a line without keys (older, or naming a shared name) goes by the
+    /// name in its text. Keys that don't line up with the lines (another count) are ignored.
+    /// </summary>
+    public static IEnumerable<string> FilterHistory(IReadOnlyList<string> lines, IReadOnlyList<string[]> keys, MemberChoice? member, string? kind)
+    {
+        bool aligned = keys.Count == lines.Count;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            string line = lines[i];
+            if (!string.IsNullOrEmpty(kind) && !IsKind(line, kind)) continue;
+            if (member is not null)
+            {
+                string[] about = aligned ? keys[i] : [];
+                if (about.Length > 0 ? !about.Contains(member.Key, StringComparer.Ordinal)
+                    : !SquadRecord.Mentions(line, member.Name)) continue;
+            }
+            yield return line;
+        }
+    }
+
+    /// <summary>A squadmate in History's member drop-down: their record key, the label shown and their name as History lines write it.</summary>
+    public sealed record MemberChoice(string Key, string Label, string Name);
+
+    /// <summary>
+    /// The squadmates History's member drop-down lists after Everyone, alphabetical; two of one name are told apart as "Takao (1)" and
+    /// "Takao (2)" in the order they joined the record (roadmap 2.90). Bric3d (Discord, 2026-12-11): the old cycling button bounced
+    /// between his two Takaos and never got back to everyone.
+    /// </summary>
+    public static List<MemberChoice> MemberChoices(IEnumerable<MemberRow> members)
+    {
+        var rows = members.Where(m => !string.IsNullOrEmpty(m.Name))
+            .Select(m => (Key: m.Key.Length > 0 ? m.Key : m.Name, m.Name)).DistinctBy(m => m.Key, StringComparer.Ordinal).ToList();
+        var choices = new List<MemberChoice>();
+        foreach (var group in rows.GroupBy(m => m.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var same = group.OrderBy(m => KeyOrder(m.Key, m.Name)).ThenBy(m => m.Key, StringComparer.Ordinal).ToList();
+            for (int i = 0; i < same.Count; i++)
+                choices.Add(new(same[i].Key, same.Count == 1 ? same[i].Name : $"{same[i].Name} ({i + 1})", same[i].Name));
+        }
+        return [.. choices.OrderBy(c => c.Label, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    // "Takao" joined first, then "Takao (2)", "Takao (3)" (SquadRecord.KeyFor); a renamed member keeps the key of their first name
+    static int KeyOrder(string key, string name) =>
+        key == name ? 1 : key.EndsWith(')') && key.LastIndexOf(" (", StringComparison.Ordinal) is int open and > 0 &&
+        int.TryParse(key.AsSpan(open + 2, key.Length - open - 3), out int n) ? n : int.MaxValue;
+
     /// <summary>History in sections by day ("Day 87"), the place before each entry, and an entry repeated back to back within a day folded
     /// into one ("(3 times)"). Lines that are not dated stay at the top.</summary>
     public static List<ViewSection> HistoryByDay(IEnumerable<string> lines)
@@ -356,7 +405,8 @@ public static class RecordView
 
     // ---- the members' table ----
 
-    public sealed record MemberRow(string Name, int Kills, int Knockouts, int Fights, int FightsWon, int Downed, double Damage, double Km);
+    public sealed record MemberRow(string Name, int Kills, int Knockouts, int Fights, int FightsWon, int Downed, double Damage, double Km,
+        string Key = "");
 
     public static readonly string[] Columns = ["Name", "Kills", "KOs", "Fights won", "Downed", "Damage", "Travelled"];
 
