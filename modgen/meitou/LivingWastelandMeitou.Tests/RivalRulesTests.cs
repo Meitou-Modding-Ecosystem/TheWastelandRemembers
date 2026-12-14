@@ -23,6 +23,19 @@ public class RivalRulesTests
     public void A_rivals_blood_floor_scales_with_their_race(float racialMinimum, float floor)
         => Assert.Equal(floor, RivalRules.BloodFloor(racialMinimum));
 
+    // NopeGuy072 (2026-12-14): a shielded part survives any one blow under three quarters of its health, and always has flesh for a feeding
+    // beast to bite, so a beast's passes never add up to a death (MedicalState: destroyed below Stun - MaxHp; bitten above 1.1 x Stun - MaxHp)
+    [Theory]
+    [InlineData(0f, 100f)]
+    [InlineData(40f, 100f)]
+    [InlineData(200f, 60f)]
+    public void A_shielded_part_survives_a_heavy_blow_and_stays_biteable(float stun, float maxHp)
+    {
+        float flesh = RivalRules.ShieldFloor(stun, maxHp);
+        Assert.False(flesh - 0.74f * maxHp - stun < -maxHp);
+        Assert.True(flesh - 1.1f * stun > -maxHp);
+    }
+
     [Fact]
     public void A_recovering_rival_who_gets_up_and_is_knocked_down_again_is_not_counted()
     {

@@ -36,6 +36,9 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     internal static AtlasSystem? For(World world) => byWorld.TryGetValue(world, out var atlas) ? atlas : null;
     bool registered;
     internal AtlasBook Locations => book;
+
+    /// <summary>A person another mod tells us of (MastersLink.cs: Apprenticeship's masters); someone already known keeps their entry.</summary>
+    internal void AddPerson(string name, AtlasPerson person) => people.TryAdd(name, person);
     internal static bool TrackPlaces => LwMod.Settings.Atlas && LwMod.Settings.LastKnownPlaces;
 
     internal void Locate(World world, string key, string identity, float x, float z, string? reportedTown = null)

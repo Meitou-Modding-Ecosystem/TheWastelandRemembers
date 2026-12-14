@@ -258,6 +258,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         {
             while (TestReports.TryDequeue(out var t)) Report(t.Kind, t.Place, "", "", 70, "F10 test");
             board.Prune(world.GameHours);
+            MastersLink.Gossip(world, this);
             Refresh(world);
             Hear(world);
         }

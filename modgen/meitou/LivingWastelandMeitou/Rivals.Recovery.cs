@@ -11,6 +11,8 @@ public sealed partial class RivalsSystem
         rival.Phase = Phase.Recovering;
         rival.Next = next;
         rival.Prepared = rival.Stabilized = false;
+        rival.Escaping = rival.Exposed = rival.Away = false;
+        rival.HeldLine = rival.HeldHistory = null;
         rival.ReportedSteering = null;
     }
 

@@ -48,6 +48,7 @@ public static class WorldReady
     public static void Ready(World world, object fromSave)
     {
         bool save = fromSave is true;
+        NetBridge.LocalWorld();
         ActiveFeatures.Clear();
         RecapLink.ForgetSquadPlace();
         OutpostMemories.ResetPresentation();

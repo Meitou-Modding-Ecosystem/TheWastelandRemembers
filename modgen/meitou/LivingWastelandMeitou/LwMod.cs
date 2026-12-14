@@ -280,7 +280,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261213cv";
+    public const string HelperBuild = "20261214cw";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -429,6 +429,11 @@ public sealed class LwMod : IMod
         }
         if (table.Trophies is { } trophies)
             ItemUses.Register(c, [.. trophies.Keepsakes ?? [], trophies.Warrant ?? ""]);
+        if (table.Graves is { } graves)
+        {
+            Graves.Register(c, graves, Log);
+            GraveBook.Register(c);
+        }
         AidUseWatch.Register(c);
         if (KindnessWatch.Available) KindnessVoices.Load(c.Folder, c.Log);
         c.Log(KindnessWatch.Available ? "kindness remembered: recording verified deeds"
@@ -999,6 +1004,7 @@ public sealed class LwMod : IMod
             () => StatsUi.open = !StatsUi.open, Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log, Settings.NativeRecordHotkey);
         CameraWatch.Register(c, Log);
+        NetBridge.Register(c, Log);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
         {
             StatsUi.open = !StatsUi.open;
@@ -1178,7 +1184,7 @@ public sealed class LwMod : IMod
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
         List<CarriedCode>? Carried = null, int AtRebirth = 0, int Night = 0, SaidTable? Said = null, GearTable? Gear = null,
-        BusinessTable? Business = null);
+        BusinessTable? Business = null, GraveTable? Graves = null);
     /// <summary>Game business lines that start locked, and the condition that counts how many are unlocked for the speaker.</summary>
     sealed record BusinessTable(int Code, List<string>? Roots = null);
     sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
@@ -1276,7 +1282,7 @@ public sealed class LwState
         var rows = Core.OpenJobs();
         foreach (var id in JobsPage.CargoJobs)
             if (core.Get(id) == EntrustedCargo.Owed) rows.Add((id, EntrustedCargo.Owed));
-        jobRows = rows.Select(job => JobsPage.Row(world, Core, job.Name, job.Step)).ToArray();
+        JobsPage.Rows = jobRows = rows.Select(job => JobsPage.Row(world, Core, job.Name, job.Step)).ToArray();
     }
 
     /// <summary>One line for the F10 row; the full list from that tick goes to log.txt.</summary>
@@ -1485,6 +1491,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         {
             if (PlayTest.On && c is PlayTestShortcuts.Shortcut shortcut) { PlayTestShortcuts.Apply(world, shortcut); continue; }
             if (c is DismissJob job) { JobsPage.Dismiss(world, state, job); continue; }
+            if (c is TwrAsk ask) { NetBridge.Received(world, state, ask); continue; }
             if (c is HearRumour heard && GossipLink.Preview)
                 GossipLink.Delivered(world, talk, data, heard.Speaker, heard.Topic);
             if (c is SetEscort e) { SquadRoles.SetEscortPreference(world, state.Core, e.SquadId, e.Target); continue; }

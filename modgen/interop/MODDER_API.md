@@ -24,11 +24,11 @@ false. Only plain types are used: strings, numbers, bools, and lists of string-k
 
 `Version` goes up when something is added. Nothing is removed and nothing changes meaning, so check `Version >= n` for what you need.
 
-## Versions 1 to 7
+## Versions 1 to 8
 
 | Member | What it does |
 |---|---|
-| `int Version` (const) | 7 (7 on Steam from 20261211cu (first in public beta 20261208cq), 5 from the build after bm, 4 from build 20261117at, 3 from build 20261116ap, 2 from 20261116ak, 1 before) |
+| `int Version` (const) | 8 (8 on Steam from 20261214cw, 7 on Steam from 20261211cu (first in public beta 20261208cq), 5 from the build after bm, 4 from build 20261117at, 3 from build 20261116ap, 2 from 20261116ak, 1 before) |
 | `string Build` | The mod's build id, e.g. `20261115aj` |
 | `bool Ready` | A game is loaded and the mod is running |
 | `double Heat(string town)` | How much a town has it in for the player, 0 to 40. 0 when unknown or the Town heat setting is off |
@@ -58,6 +58,9 @@ Recap owns screenshot and clip capture. See [recovery and Recap integration](REC
 | `string TownNode(string town)` | **Version 4.** A town's stable id `town:<InstanceId>` (unchanged when a town is taken over and renamed), from its name; empty when unknown |
 | `IReadOnlyList<...> TownImpacts(long sinceSeq)` | **Version 7.** What the squad did to towns since `sinceSeq`, oldest first, for economy mods: keep the newest `Seq` you read and pass it next time (0 the first time). Rows: `Seq` (long), `Hours` (game hours), `Kind` (`goods_taken`: goods taken from a town's shop or store, any value, seen or not; `townsfolk_downed` / `townsfolk_killed`: one of the town's own people, by the squad or its hired blades, not in an arena bout), `Node` (`town:<InstanceId>`), `Town`, `Faction` (the goods' owner, or the town's), `Item` (record id; empty for townsfolk), `Units` (int; 1 per townsperson), `Value` (double, base value in cats; 0 for townsfolk), `Seen` (bool). Goods off bodies, the squad's own goods, ruins and the wilds are left out. The feed keeps the newest 512 rows in memory. A loaded game starts with an empty feed, and sequence numbers keep increasing while Meitou is open. After a load, start with `TownImpactsLatest` if you want to read only new events. Count each event once if you also read another economy's ledger |
 | `long TownImpactsLatest` | **Version 7.** The newest `Seq` given out so far (0 before the first): pass it to `TownImpacts` to skip what came before you started reading |
+| `bool Teaching(ulong teacher, ulong learner, string skill, double seconds, string source)` | **Version 8.** One squad member taught another `skill` (as the skills screen names it, e.g. `Weapon Smith`) for `seconds` of game time (more than 0, at most 3600 a call; report as it goes, e.g. once a game second). Both by Meitou lasting id. The record counts hours teaching and learning ("Time spent", titles such as the Teacher). Reports about anyone not in the player's squad are dropped |
+| `bool Graduated(ulong teacher, ulong learner, string skill, string source)` | **Version 8.** The learner has learned all the teacher can give in `skill`: a History line and one more apprentice for the teacher (the Mentor) |
+| `bool MasterLesson(ulong student, string master, string skill, string place, string source)` | **Version 8.** A squad member took a lesson in `skill` from a master (`master` is their name; `place` a town name or empty): a History line (don't also call `Note` for it) and a lesson counted for the student (the Master's Pupil) |
 
 ## Ideas it's meant for
 - A bank or a debt: on a missed payment, `SendHunters(town, "unpaid loan")` sends a crew now; `AddHeat(town, 24, "unpaid loan")` makes

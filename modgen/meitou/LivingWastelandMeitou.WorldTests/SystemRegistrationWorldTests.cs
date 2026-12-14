@@ -61,6 +61,9 @@ public sealed class SystemRegistrationWorldTests
         if (version >= new Version(0, 26) && typeof(World).Assembly.GetType("Meitou.Simulation.Locks.IBedFilter") is not null &&
             typeof(Meitou.Game.Ui.UiRegistration).GetMethod("AddBuildingActions") is not null)
             expected = [..expected, "lw-guest-beds", "lw-guest-bed-filter"];
+        // Meitou 0.28.0 (API 9): the record window's networked extras (NetBridge, roadmap 2.91)
+        if (typeof(World).Assembly.GetType("Meitou.Simulation.Network.ISnapshotExtraCodec`1") is not null)
+            expected = [..expected, "lw-net-record", "lw-net-atlas", "lw-net-settings", "lw-net-notices", "lw-net-panels", "lw-net-map"];
         // Meitou 0.26.3 (VlcekM/MeitouClient#1989, #1987)
         if (typeof(World).Assembly.GetType("Meitou.Simulation.Crime.IBountyPaymentObserver") is not null)
             expected = [..expected, "lw-lifecycle-bountypaid"];

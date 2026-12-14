@@ -240,9 +240,12 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
     /// Any inhabited town the squad is in shelters it: a crew that followed the squad into a town that never hired it fought that town's
     /// people in its streets (Meitou report 2048's log, Mongrel, cd3).
     /// Ruins and nests are no shelter. With `only`, just that town (an employer holds back a new crew while the squad is in it).
-    static (Vector2 Centre, float Radius, string Name)? Shelter(PopulationData data, List<(float X, float Z)> players, string? only = null)
+    static (Vector2 Centre, float Radius, string Name)? Shelter(PopulationData data, List<(float X, float Z)> players, string? only = null) =>
+        LwMod.Settings.BountyCrewsWaitOutside ? TownAround(data, players, only) : null;
+
+    /// <summary>The inhabited town a player character is in (or near its walls), if any.</summary>
+    internal static (Vector2 Centre, float Radius, string Name)? TownAround(PopulationData data, List<(float X, float Z)> players, string? only = null)
     {
-        if (!LwMod.Settings.BountyCrewsWaitOutside) return null;
         foreach (var site in data.Sites)
         {
             if (site.Town.Radius <= 0 || !TownHeatSite.Inhabited(site)) continue;
@@ -652,7 +655,7 @@ public static class Pursuit
     static System.Numerics.Vector3? table0(World world, CharacterId id) =>
         world.Characters.TryResolveNext(id, out int s) ? world.Characters.Next[s].Position : null;
 
-    static CharacterId? NearestPlayer(World world, Vector2 at)
+    static CharacterId? NearestPlayer(World world, Vector2 at, Func<float, float, bool>? skip = null)
     {
         var table = world.Characters;
         CharacterId? best = null;
@@ -663,7 +666,7 @@ public static class Pursuit
                 OtherModsPeople.Runs(world, c)) continue;                // Fiefdom's townsfolk and caravans are not the squad being hunted
             var pos = table.Next[i].Position;
             float d = (pos.X - at.X) * (pos.X - at.X) + (pos.Z - at.Y) * (pos.Z - at.Y);
-            if (d < bestD) { bestD = d; best = table.IdOf(i); }
+            if (d < bestD && skip?.Invoke(pos.X, pos.Z) != true) { bestD = d; best = table.IdOf(i); }
         }
         return best;
     }   // platoon -> where it stood at the last pass (not state: rebuilt after a load)
@@ -678,7 +681,9 @@ public static class Pursuit
 
     internal enum Steering { None, Road, Walk, Attack }
 
-    internal static Steering Steer(World world, Platoon p, List<(float X, float Z)> players, string? bark, string? speakerName, bool rivalCue)
+    /// <param name="skip">Player characters at these spots are left alone (a rival skips those in a town).</param>
+    internal static Steering Steer(World world, Platoon p, List<(float X, float Z)> players, string? bark, string? speakerName, bool rivalCue,
+        Func<float, float, bool>? skip = null)
     {
         var target = Nearest(players, p.Position.X, p.Position.Y);
         if (p.State == PlatoonState.Unloaded)
@@ -742,7 +747,7 @@ public static class Pursuit
             // 375 m off for 13 game hours, so it never got the Assault order. One that has not got nearer for StallPasses passes is ordered
             // to attack from wherever it is (the order walks it over).
             var issued = Steering.None;
-            if (NearestPlayer(world, MembersAt(world, squad) ?? p.Position) is { } prey && table0(world, prey) is { } preyAt)
+            if (NearestPlayer(world, MembersAt(world, squad) ?? p.Position, skip) is { } prey && table0(world, prey) is { } preyAt)
             {
                 var from = MembersAt(world, squad, new Vector2(preyAt.X, preyAt.Z)) ?? p.Position;
                 float d = Vector2.Distance(from, new Vector2(preyAt.X, preyAt.Z));
@@ -815,6 +820,9 @@ public static class Pursuit
         }
         return true;
     }
+
+    /// <summary>Open, level ground a party can stand on.</summary>
+    internal static bool Walkable(World world, float x, float z) => GroundLevel(world.Walkability, x, z);
 
     static bool GroundLevel(IWalkability walk, float x, float z) =>
         walk.IsWalkable(x, z) && walk.GroundHeight(x, z) - walk.TerrainHeight(x, z) < 5f;

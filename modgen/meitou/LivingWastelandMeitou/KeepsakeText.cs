@@ -40,6 +40,10 @@ public static class KeepsakeText
         return ($"Keepsake of {who}", string.Join("\n\n", parts));
     }
 
+    /// <summary>A grave's epitaph (roadmap 2.98): the keepsake's life and death lines, without the keepsake's own.</summary>
+    public static string Epitaph(Fallen f, MemberRecord? m, Func<string, string> display) =>
+        Life(f, m, display(f.Name)) + "\n\n" + Death(f, display);
+
     static string Life(Fallen f, MemberRecord? m, string who, int lostAtTheEnd = 0)
     {
         int days = Math.Max(1, (int)Math.Round(f.DaysServed));

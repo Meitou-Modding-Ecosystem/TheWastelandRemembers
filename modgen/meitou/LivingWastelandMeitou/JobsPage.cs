@@ -21,6 +21,9 @@ internal static class JobsPage
 {
     internal static IReadOnlyDictionary<string, JobDetails> Details = new Dictionary<string, JobDetails>();
     internal static ModContext? Context;
+
+    /// <summary>The Jobs tab's rows (LwState.PublishSummary), so a multiplayer player's window has them too (NetBridge).</summary>
+    internal static volatile JobRow[] Rows = [];
     internal static string[] CargoJobs = [];
 
     internal static void Accepted(World world, LwState state, string id, CharacterId npc)
@@ -101,9 +104,11 @@ internal static class JobsPage
         return null;
     }
 
-    internal static void RequestDismiss(LwState state, JobRow row)
+    /// <summary>The Jobs tab's Dismiss: to this game's own world, or in a multiplayer player's game to the server (NetBridge).</summary>
+    internal static void RequestDismiss(JobRow row)
     {
-        if (Context is { } c) c.Enqueue(new DismissJob(state, row.Id, row.Step, row.Revision) { Tick = c.Tick });
+        if (NetBridge.Replica) NetBridge.Send("job-dismiss", row.Id, row.Step, row.Revision);
+        else if (Context is { } c && LwState.Latest is { } state) c.Enqueue(new DismissJob(state, row.Id, row.Step, row.Revision) { Tick = c.Tick });
     }
 
     internal static bool Dismiss(World world, LwState state, DismissJob job)

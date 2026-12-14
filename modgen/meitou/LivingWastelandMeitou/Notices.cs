@@ -24,14 +24,18 @@ public static class Notices
     /// <summary>A skill's trained level where Meitou can tell it apart from modifiers; the shown level otherwise.</summary>
     internal static float Trained(CharacterStats stats, StatsEnumerated stat) => stored is { } f ? f(stats, stat) : stats[stat];
 
-    public enum Kind { Skill, Up, Down, Controls }
+    public enum Kind { Skill, Up, Down, Controls, Grave }
     public sealed record Notice(string Text, Kind Kind, long At);
 
     public static readonly string[] Modes = ["Skills and standing", "Skills only", "Standing only", "Off"];
     public static volatile string Mode = Modes[0];
     public static readonly string[] Places = ["Top centre", "Left side", "Right side"];
     public static volatile string Place = Places[0];
-    public const double ShowSeconds = 6, FadeSeconds = 1.2;
+    public const double ShowSeconds = 6, FadeSeconds = 1.2, GraveSeconds = 15;
+
+    /// <summary>How long a notice of this kind stays: a grave's suggestion lingers (the player's request, 2026-12-13: a RimWorld-style
+    /// prompt), the rest are brief.</summary>
+    public static double Seconds(Kind kind) => kind == Kind.Grave ? GraveSeconds : ShowSeconds;
     const int Max = 6;
 
     static readonly Stopwatch clock = Stopwatch.StartNew();
@@ -44,7 +48,7 @@ public static class Notices
         double now = Now;
         lock (shown)
         {
-            shown.RemoveAll(n => now - n.At / 1000.0 > ShowSeconds);
+            shown.RemoveAll(n => now - n.At / 1000.0 > Seconds(n.Kind));
             return shown.AsEnumerable().Reverse().Select(n => (n, now - n.At / 1000.0)).ToList();
         }
     }
@@ -55,8 +59,47 @@ public static class Notices
         {
             shown.Add(new Notice(text, kind, (long)(Now * 1000)));
             if (shown.Count > Max) shown.RemoveAt(0);
+            sent.Add((++serial, text, kind));
+            if (sent.Count > Max) sent.RemoveAt(0);
+            recent = null;
         }
     }
+
+    // ---- multiplayer (NetBridge): a server's notices, numbered, for its players' screens ----
+
+    static readonly List<(long Serial, string Text, Kind Kind)> sent = [];
+    static long serial;
+    static (long Serial, string Text, Kind Kind)[]? recent;
+    static readonly string session = Guid.NewGuid().ToString("N");
+    static string? takenSession;
+    static long taken;
+
+    /// <summary>The newest notices with their numbers, the same array until another is added (a server's world).</summary>
+    internal static (string Session, (long Serial, string Text, Kind Kind)[] Items) Recent()
+    {
+        lock (shown) return (session, recent ??= sent.ToArray());
+    }
+
+    /// <summary>A player's game: shows the server's notices it has not shown yet. A first look (joining, or a new server) only notes
+    /// where the numbers are, so joining never floods the screen.</summary>
+    internal static void Take(string fromSession, IReadOnlyList<(long Serial, string Text, Kind Kind)> items)
+    {
+        bool first = takenSession != fromSession;
+        takenSession = fromSession;
+        if (first) { taken = items.Count == 0 ? 0 : items.Max(i => i.Serial); return; }
+        foreach (var item in items.OrderBy(i => i.Serial))
+        {
+            if (item.Serial <= taken) continue;
+            taken = item.Serial;
+            lock (shown)
+            {
+                shown.Add(new Notice(item.Text, item.Kind, (long)(Now * 1000)));
+                if (shown.Count > Max) shown.RemoveAt(0);
+            }
+        }
+    }
+
+    internal static void ForgetServer() => takenSession = null;
 
     internal static void Controls(string text) => Add(text, Kind.Controls);
 
@@ -70,6 +113,19 @@ public static class Notices
         lastAtlas = Now;
         Add("Atlas updated", Kind.Controls);
     }
+
+    /// <summary>With a keepsake (Trophies.Give): the squad can build a grave for the one who fell, and where to find it. Once per name a
+    /// session, only when this build has graves, and not when notices are off.</summary>
+    internal static void Grave(string fallen)
+    {
+        if (Mode == Modes[^1] || !Graves.Buildable) return;
+        lock (graveNamed) if (!graveNamed.Add(fallen)) return;
+        Add(GraveLine(fallen), Kind.Grave);
+    }
+
+    internal static string GraveLine(string fallen) => UiLanguage.Format("Honour {0} with a grave: build menu, Camping", fallen);
+
+    static readonly HashSet<string> graveNamed = new(StringComparer.Ordinal);
 
     // Kenshi's names for the skills its skill screen shows (the stats that only mirror another, or that it never shows, are left out).
     static readonly Dictionary<StatsEnumerated, string> SkillNames = new()
