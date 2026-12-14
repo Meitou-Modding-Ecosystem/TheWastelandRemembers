@@ -685,6 +685,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         LaterDeaths(world);
         ForgetRecoveredCaptureTargets(world);
         var occupied = Look(world, panelPlayers);
+        TakeTeaching(world);
         Benches(world);
         Fade(world, occupied);
         if (panelPlayers is not null)
@@ -807,6 +808,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         deeds.Record.Hours = world.GameHours;
         deeds.Record.Place = place;
         deeds.Record.Died(name, world.GameHours, place, killer, faction, killerRecord, atHome);
+        GraveBook.NoteRole(world, name, member);
         LivingVoicesLink.QueueLoss(world, name, member.Name);
         if (settledKey is not null)
             deeds.Pending.Add(atHome ? $"{member.Name} died at home in {place}." : $"{member.Name} died {PlaceWords.At(place)}.");

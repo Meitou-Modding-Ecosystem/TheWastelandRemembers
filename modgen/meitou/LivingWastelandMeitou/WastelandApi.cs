@@ -19,10 +19,10 @@ public static class WastelandApi
     /// 3: SendHunters (a crew now), LeaveAlone (another mod's named characters). 4: Outlaws, OutlawAt, HideoutStruck, TownNode, and a Node
     /// column in HeatTowns. 5: Titles (one squad member's titles, with their names). 6: LeaveAloneId (by Meitou's lasting id),
     /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw). 7: TownImpacts and TownImpactsLatest (what the squad did
-    /// to towns, for economy mods).</summary>
+    /// to towns, for economy mods). 8: Teaching, Graduated and MasterLesson (Apprenticeship's teaching, kept in the squad record).</summary>
     // Read by other mods by reflection (keep names and shapes): Living Voices 0.6.4 reads Ready, HeatTier, Hunts (Kind, Name) and Rivals
     // (Name, Phase); PZA's Minigames calls Note and Report; Proving Grounds calls Report and LeaveAlone. COMPATIBILITY.md has each.
-    public const int Version = 7;
+    public const int Version = 8;
 
     /// <summary>The mod's build id, e.g. "20261115ai".</summary>
     public static string Build => LwMod.HelperBuild;
@@ -166,6 +166,28 @@ public static class WastelandApi
             new Dictionary<string, object> { ["Id"] = id, ["Name"] = r.TitleName(id), ["Squad"] = squad };
         return m.Titles.Select(id => Row(id, false)).Concat(r.CrewTitles.Where(id => !m.Titles.Contains(id)).Select(id => Row(id, true))).ToList();
     }
+
+    // ---- teaching (version 8; Apprenticeship) ----
+    // Characters by Meitou lasting id (0.23+). Each call only queues: the squad record writes it down at its next look (within a game
+    // second). False when nothing is loaded or the id is 0; reports about someone not in the player's squad are dropped then.
+
+    /// <summary><b>Version 8.</b> <paramref name="teacher"/> spent <paramref name="seconds"/> game seconds teaching <paramref name="learner"/>
+    /// <paramref name="skill"/> (a skill-screen name). Counts as hours teaching and learning in the squad record (and its titles). Report
+    /// as it happens, a few seconds at a time (at most an hour per call).</summary>
+    public static bool Teaching(ulong teacher, ulong learner, string skill, double seconds, string source) =>
+        learner != 0 && TeachingFeed.Add(new(TeachingFeed.Kind.Taught, teacher, learner, skill ?? "", seconds, "", ""));
+
+    /// <summary><b>Version 8.</b> <paramref name="learner"/> has learned all <paramref name="teacher"/> can teach in <paramref name="skill"/>:
+    /// a History line, and one more apprentice for the teacher (titles).</summary>
+    public static bool Graduated(ulong teacher, ulong learner, string skill, string source) =>
+        learner != 0 && TeachingFeed.Add(new(TeachingFeed.Kind.Graduated, teacher, learner, skill ?? "", 0, "", ""));
+
+    /// <summary><b>Version 8.</b> <paramref name="student"/> took a lesson in <paramref name="skill"/> from the master
+    /// <paramref name="master"/> (their name) at <paramref name="place"/> (a town's name, or empty): a History line (so don't also call
+    /// <see cref="Note"/> for it) and a lesson counted for the student (titles).</summary>
+    public static bool MasterLesson(ulong student, string master, string skill, string place, string source) =>
+        !string.IsNullOrWhiteSpace(master) &&
+        TeachingFeed.Add(new(TeachingFeed.Kind.MasterLesson, student, 0, skill ?? "", 0, master.Trim(), (place ?? "").Trim()));
 
     /// <summary>Writes a line to the squad's History (U > History), e.g. "Stack's bank called in the loan." False when nothing is loaded.</summary>
     public static bool Note(string text)

@@ -863,7 +863,8 @@ class Compiler:
                "nests": "town", "biomes": "zone", "no-go zones": "zone", "homeless spawns": "squad", "AI packages": "ai_package", "dialogs": "dialogue",
                "weapons": "weapon", "clothing": "armour", "inventory": "item", "death items": "item", "campaigns": "campaign",
                "race": "race", "dialogue package player": "package", "dialogue": "dialogue",
-               "town": "town", "faction relations": "faction", "force race": "race", "stats": "stats"}      # keys used by start records
+               "town": "town", "faction relations": "faction", "force race": "race", "stats": "stats",
+               "enable buildings": "building", "parts": "building_part", "construction": "item"}      # keys used by start records
 
     def resolve_entries(self, key, entries, ctx, kinds=None):
         kind = (kinds or {}).get(key) or self.KEYKIND.get(key)
@@ -888,10 +889,12 @@ class Compiler:
             self.errors.append(f"{ctx}: no {spec['kind']} named '{spec['from']}' to copy")
             return
         r = self.clone(src[-1], spec["name"])
-        for sec in ("bool", "int", "float", "str"):
+        for sec in ("bool", "int", "float", "str", "file"):
             r[sec].update(spec.get(sec, {}))
         for k in spec.get("drop", []):
             r["ref"].pop(k, None)
+        if spec.get("drop_instances"):         # a building's placed children (a campfire's light and flames)
+            r["inst"] = []
         kinds = spec.get("ref_kinds")          # per-record override of what a ref key points at (a start's "squad" is a squad, not a character)
         for k, entries in spec.get("ref", {}).items():
             r["ref"][k] = self.resolve_entries(k, entries, ctx, kinds)

@@ -686,6 +686,41 @@
     "Esata the Stone Golem"
    ],
    "legendary": true
+  },
+  {
+   "id": "teacher",
+   "name": "the Teacher",
+   "scope": "member",
+   "stat": "hours:teaching",
+   "at": 10
+  },
+  {
+   "id": "schoolmaster",
+   "name": "the Schoolmaster",
+   "scope": "member",
+   "stat": "hours:teaching",
+   "at": 40
+  },
+  {
+   "id": "mentor",
+   "name": "the Mentor",
+   "scope": "member",
+   "stat": "apprentices",
+   "at": 3
+  },
+  {
+   "id": "quickstudy",
+   "name": "the Quick Study",
+   "scope": "member",
+   "stat": "hours:learning",
+   "at": 10
+  },
+  {
+   "id": "masterspupil",
+   "name": "the Master's Pupil",
+   "scope": "member",
+   "stat": "master_lessons",
+   "at": 1
   }
  ],
  "dialogues": [

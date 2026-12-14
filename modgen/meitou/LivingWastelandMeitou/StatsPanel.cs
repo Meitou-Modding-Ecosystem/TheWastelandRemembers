@@ -10,7 +10,7 @@ namespace LivingWasteland.MeitouMod;
 
 public static class StatsPanel
 {
-    static readonly string[] Shown = ["fighting", "first aid", "working", "building", "hauling", "travelling", "sneak attacks", "looting"];
+    static readonly string[] Shown = ["fighting", "first aid", "working", "building", "hauling", "travelling", "sneak attacks", "looting", "teaching", "learning"];
 
     /// <summary>The panel's lines: one block per member, then the crew, then heat.</summary>
     public static string Text(LwDeeds deeds, World world, ISet<string> occupied)
@@ -102,6 +102,13 @@ public static class StatsPanel
 
         var time = Shown.Where(a => m.SecondsOf(a) >= 60).Select(a => $"{a} {Hours(m.SecondsOf(a))}").ToList();
         if (time.Count > 0) yield return "Time spent:   " + string.Join("   ", time);
+        if (m.Apprentices > 0 || m.MasterLessons > 0)
+        {
+            var parts = new List<string>();
+            if (m.Apprentices > 0) parts.Add($"taught {N(m.Apprentices, "squadmate", "squadmates")} all they know of a trade");
+            if (m.MasterLessons > 0) parts.Add(N(m.MasterLessons, "lesson from a master", "lessons from masters"));
+            yield return "Teaching:   " + string.Join("   ", parts);
+        }
         if (m.AidCharges > 0)
             yield return $"First aid:   {m.AidCharges:0.##} kit charges used   {N(m.AidKitsFinished, "kit finished", "kits finished")}";
 
@@ -192,7 +199,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     string roleAct = "", homeAct = "", pickAct = "";
     string exportPlaytest = "", markPlaytest = "";
     string dismissJob = "", confirmDismiss = "", cancelDismiss = "";
-    (LwState State, JobRow Row)? pendingDismiss;
+    (int World, JobRow Row)? pendingDismiss;
     int? roleMenu;          // the squad whose role drop-down is open
     string lastQuery = "";
     string? exported;       // where the last export went (or why it did not)
@@ -238,6 +245,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         CharacterTitleDisplay.Register(r);
         CustodyStatusPanel.Register(r);
         GuestBedPanel.Register(r);
+        GravePanel.Register(r);
         toggle = r.RegisterAction("toggle", _ => open = !open);
         close = r.RegisterAction("close", _ => open = false);
         view = r.RegisterAction("view", c => ShowTab(Math.Max(0, Array.IndexOf(TabArgs, c.Argument))));
@@ -298,13 +306,17 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         nearAct = r.RegisterAction("atlas-near", _ => { nearOnly = !nearOnly; page = 0; });
         pinAct = r.RegisterAction("atlas-pin", c => RecordHost.AtlasAsks.Enqueue(("pin", c.Argument, 0)));
         markRead = r.RegisterAction("atlas-read", _ => RecordHost.AtlasAsks.Enqueue(("seen-all", "", 0)));
-        preset = r.RegisterAction("preset", c =>
+        // in a multiplayer player's game the presets and the server's settings are asked of the server (NetBridge); the window's own stay here
+        preset = r.RegisterAction("preset", c => { if (!NetBridge.Replica || !NetBridge.Send("preset", c.Argument, 0, 0)) SettingsFile.Preset(c.Argument); });
+        change = r.RegisterAction("set", c =>
         {
-            if (c.Argument == "record") SettingsFile.RecordOnly();
-            else if (c.Argument == "defaults") SettingsFile.Defaults();
-            else if (SettingsFile.Group is { } group) SettingsFile.ApplyProfile(group, c.Argument);
+            int bar = c.Argument.LastIndexOf('|');
+            if (bar <= 0) return;
+            string key = c.Argument[..bar];
+            int dir = c.Argument[(bar + 1)..] == "-" ? -1 : 1;
+            if (NetBridge.Replica && !SettingsFile.PlayersOwn.Contains(key) && NetBridge.Send("setting", key, dir, 0)) return;
+            SettingsFile.Step(key, dir);
         });
-        change = r.RegisterAction("set", c => { int bar = c.Argument.LastIndexOf('|'); if (bar > 0) SettingsFile.Step(c.Argument[..bar], c.Argument[(bar + 1)..] == "-" ? -1 : 1); });
         pick = r.RegisterAction("atlas", c => Open(c.Argument));
         turn = r.RegisterAction("page", c =>
         {
@@ -321,12 +333,12 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         dismissJob = r.RegisterAction("jobs-dismiss", c =>
         {
             pendingDismiss = null;
-            if (LwState.Latest is { } state && state.JobRows.FirstOrDefault(row => JobKey(row) == c.Argument) is { } row)
-                pendingDismiss = (state, row);
+            if (JobsPage.Rows.FirstOrDefault(row => JobKey(row) == c.Argument) is { } row)
+                pendingDismiss = (RecordHost.World, row);
         });
         confirmDismiss = r.RegisterAction("jobs-confirm-dismiss", _ =>
         {
-            if (pendingDismiss is { } choice) JobsPage.RequestDismiss(choice.State, choice.Row);
+            if (pendingDismiss is { } choice && choice.World == RecordHost.World) JobsPage.RequestDismiss(choice.Row);
             pendingDismiss = null;
         });
         cancelDismiss = r.RegisterAction("jobs-cancel-dismiss", _ => pendingDismiss = null);
@@ -599,7 +611,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         {
             float wNotice = NoticeWidth(ctx, n.Text, screen.Width, s);
             float x = place == "Left side" ? 12 * s : place == "Right side" ? screen.Width - wNotice - 12 * s : (screen.Width - wNotice) / 2;
-            double left = Notices.ShowSeconds - age;
+            double left = Notices.Seconds(n.Kind) - age;
             int alpha = left >= Notices.FadeSeconds ? 4 : Math.Max(0, (int)(left / Notices.FadeSeconds * 4));
             root.Children.Add(Node(x, y, wNotice, lineH, NoticeStyle("bg", alpha, s)));
             root.Children.Add(Node(x, y, wNotice, lineH, NoticeStyle(n.Kind.ToString(), alpha, s), UiNodeKind.Label, n.Text));
@@ -634,7 +646,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static float Measure(UiFrameContext ctx, string text, float scale) =>
         measure?.Invoke(ctx, [text, "Kenshi_StandardFont_Medium", scale]) is System.Numerics.Vector2 v ? v.X : 0;
 
-    static readonly System.Numerics.Vector4 SkillInk = new(0.96f, 0.83f, 0.46f, 1f), UpInk = new(0.48f, 0.86f, 0.45f, 1f), DownInk = new(0.92f, 0.42f, 0.36f, 1f);
+    static readonly System.Numerics.Vector4 SkillInk = new(0.96f, 0.83f, 0.46f, 1f), UpInk = new(0.48f, 0.86f, 0.45f, 1f), DownInk = new(0.92f, 0.42f, 0.36f, 1f),
+        GraveInk = new(0.86f, 0.84f, 0.78f, 1f);
 
     /// <summary>A notice style: its background or its text colour (by kind) at an opacity step 0-4.</summary>
     string NoticeStyle(string role, int alpha, float s)
@@ -642,7 +655,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         string key = $"notice-{role}-{alpha}-{(int)MathF.Round(s * 20)}";
         if (styles.TryGetValue(key, out var made)) return made;
         float a = alpha / 4f;
-        var ink = role switch { "Up" => UpInk, "Down" => DownInk, _ => SkillInk };
+        var ink = role switch { "Up" => UpInk, "Down" => DownInk, "Grave" => GraveInk, _ => SkillInk };
         var style = role == "bg"
             ? new UiStyle { Background = WindowBg with { W = 0.82f * a } }
             : new UiStyle { Text = ink with { W = a }, TextScale = NoticeTextScale(s), TextAlign = "Center VCenter" };
@@ -1098,11 +1111,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
     UiNode JobsWindow(UiNode win, float w, float h, float s)
     {
-        var state = LwState.Latest;
-        var rows = state?.JobRows ?? [];
+        var rows = JobsPage.Rows;
         void Text(float y, string text, string style = "muted", float? width = null) =>
             win.Children.Add(Node(12 * s, y, width ?? w - 24 * s, 20 * s, Style(style, s), UiNodeKind.Label, text));
-        if (pendingDismiss is { } pending && ReferenceEquals(state, pending.State) && rows.Any(row => JobKey(row) == JobKey(pending.Row)))
+        if (pendingDismiss is { } pending && pending.World == RecordHost.World && rows.Any(row => JobKey(row) == JobKey(pending.Row)))
         {
             Text(94 * s, UiLanguage.Format("Give up {0}?", pending.Row.Title), "welcomeHead");
             Text(118 * s, JobsPage.Details.GetValueOrDefault(pending.Row.Id)?.Cargo is { } cargo
@@ -1249,7 +1261,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         float sy = 88 * s, sw = w - 20 * s - right - 6 * s - (q.Length > 0 ? 34 * s : 0);
         string boxText = !UiInput.CanType ? "Search is not available on this Meitou version"
             : UiInput.Typing ? $"Search: {q}_   (Enter when done)"
-            : q.Length > 0 ? $"Search: {q}   (click to change)" : "Search settings: click here, then type";
+            : q.Length > 0 ? $"Search: {q}   (click to change)"
+            : NetBridge.Replica ? "Search the server's settings: click here, then type" : "Search settings: click here, then type";
         win.Children.Add(Node(10 * s, sy, sw, 26 * s, Style(UiInput.Typing ? "tabOn" : "search", s), UiNodeKind.Button, boxText, search));
         if (q.Length > 0) win.Children.Add(Node(10 * s + sw + 4 * s, sy, 30 * s, 26 * s, Style("button", s), UiNodeKind.Button, "X", clear));
 
@@ -1310,8 +1323,11 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             win.Children.Add(Node(10 * s, top, w - 20 * s, rowH, Style("muted", s), UiNodeKind.Label, $"No setting matches \"{q}\"."));
 
         // the description box: under the setting (above it near the bottom), drawn last so it sits on top
-        if (box is { } b && b.St.Hint is { Length: > 0 } hint)
+        if (box is { } b && b.St.Hint is { Length: > 0 } baseHint)
         {
+            string hint = NetBridge.Replica
+                ? (SettingsFile.PlayersOwn.Contains(b.St.Key) ? "Yours alone in multiplayer. " : "The server's: a change here applies for everyone. ") + baseHint
+                : baseHint;
             float bw = Math.Min(w - 40 * s, 620 * s), lineH = 22 * s;
             var lines = Wrap(hint, Math.Max(30, (int)(bw / (8.2f * s))), 6);
             float bh = lines.Count * lineH + 12 * s;

@@ -1,7 +1,31 @@
 # The Wasteland Remembers: changelog
 
-## Next build
+## Build 20261214cw (Steam release)
 
+- **Works on Meitou 0.29.** TWR wouldn't load on Meitou 0.29.0 only because its version cap stopped at 0.28. Nothing in 0.29 breaks
+  it (a build and tests against 0.29.0, not a play test). TWR now loads on Meitou 0.17.3 through 0.29.x.
+- **Multiplayer (Meitou co-op and clans): the Squad Record works on every player's game.** In a hosted game the window said "No world
+  yet". Now the server sends the Record, Titles, History, Fallen, Jobs, Squads and Atlas pages to every player, along with the skill and
+  standing pop-ups. Pinning Atlas entries, dismissing a job or setting a squad's role from a player's window reaches the server. The
+  Settings tab shows the server's settings, and a change there applies for everyone. How your own window looks and opens stays yours,
+  and your single-player settings come back when you play alone. Clans all see the one shared record for now. Map marks, titles
+  over heads and the record rows on the character panel show on players' games too. Needs Meitou 0.28 or newer. Tested in test
+  worlds, not yet in a real multiplayer game: please send a log.txt from the host and a player if something looks off. Thanks to EdwardJS.
+- **Rivals who lose really get away.** A rival who "got away again" often died where they fell, finished off by wildlife or passers-by.
+  Now a beaten rival lying down can't be killed by anyone but your squad until they leave; once up they walk off, and when your squad
+  is out of the way their party goes back to a camp or town of their own faction. "Got away again" is said when they actually leave.
+  Thanks to NopeGuy072.
+- **Graves for the fallen: a test feature that shipped in this build by accident** (not play tested yet; feedback and logs welcome). Stone Grave (2 Raw Stone), Cairn (6 Raw
+  Stone) and Memorial (6 Raw Stone, 4 Building Materials) are in the CAMPING build menu, outdoors only. A finished grave takes the newest
+  squadmate who has none yet, and its button picks another of the Fallen. With Meitou 0.25 or newer, TWR lays stones around it, and a
+  Memorial gets a piece for the role they had (fighter, builder, farmer...). When a squadmate falls, a notice says they can have a grave.
+- **Ready for Apprenticeship** (also in this build, left out of the first change note). The modder feed (version 8) takes teaching hours,
+  apprentices who graduate and master lessons from Apprenticeship: the Time spent page shows hours teaching and learning, and five
+  titles (the Teacher, the Schoolmaster, the Mentor, the Quick Study, the Master's Pupil) can be earned. Masters it adds who are alive in
+  the world get town rumours and an Atlas page. Nothing changes until Apprenticeship sends them.
+- **Hunting rivals wait outside town.** A rival hunting your squad no longer walks into the town you're in to be cut down by the gate
+  guards. They go after squad members outside town (at a mine, say) and wait outside only while all of you are in town. Thanks to
+  Bric3d.
 
 ## Build 20261213cv (Steam release)
 

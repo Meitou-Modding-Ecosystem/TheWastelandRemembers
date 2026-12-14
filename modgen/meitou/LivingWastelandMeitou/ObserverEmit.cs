@@ -44,6 +44,33 @@ public static class ObserverEmit
         }, null);
     }
 
+    /// <summary>
+    /// A network codec (NetBridge): a plain type implementing <paramref name="codec"/> (a constructed ISnapshotExtraCodec or ICommandCodec)
+    /// whose Write and Read pass their arguments to the static <paramref name="write"/> and <paramref name="read"/> as they are.
+    /// </summary>
+    internal static Type? BuildCodec(Type codec, MethodInfo write, MethodInfo read, string name)
+    {
+        var w = codec.GetMethod("Write");
+        var r = codec.GetMethod("Read");
+        if (w is null || r is null || !Same(w, write) || !Same(r, read)) return null;
+        lock (gate)
+        {
+            var tb = module.DefineType($"LivingWasteland.MeitouMod.{name}{Guid.NewGuid():N}", TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.Class,
+                typeof(object), [codec]);
+            tb.DefineDefaultConstructor(MethodAttributes.Public);
+            foreach (var (method, target) in new[] { (w, write), (r, read) })
+                DefineForwarder(tb, method, il =>
+                {
+                    for (int i = 1; i <= method.GetParameters().Length; i++) il.Emit(OpCodes.Ldarg, i);
+                    il.Emit(OpCodes.Call, target);
+                });
+            return tb.CreateType();
+        }
+
+        static bool Same(MethodInfo method, MethodInfo target) => method.ReturnType == target.ReturnType &&
+            method.GetParameters().Select(p => p.ParameterType).SequenceEqual(target.GetParameters().Select(p => p.ParameterType));
+    }
+
     internal static Type? BuildBedFilter(Type observer, MethodInfo target)
     {
         var method = observer.GetMethod("Allows");

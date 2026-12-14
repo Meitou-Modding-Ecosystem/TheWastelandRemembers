@@ -130,6 +130,7 @@ public static class Trophies
         }
         else world.GroundItems.Drop(item, table.Next[s].Position, 0);
         world.Post($"{mournerName} keeps something of {fallen}'s.");
+        Notices.Grave(fallen);
         if (LwMod.Settings.LogChanges) LwMod.Log($"trophies: {mournerName} keeps a keepsake of {fallen}");
     }
 }

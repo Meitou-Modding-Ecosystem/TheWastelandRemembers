@@ -21,6 +21,18 @@ public static class RivalRules
 
     public static float BloodFloor(float racialMinimum) => Math.Max(0, racialMinimum) * 0.4f;
 
+    /// <summary>The least a downed, shielded rival's body part may be left at (NopeGuy072, 2026-12-14: rivals who "got away" were finished
+    /// off where they lay). A part is destroyed below Stun - MaxHp (a vital one kills), and wildlife bites a part while it is above
+    /// 1.1 x Stun - MaxHp: kept at Stun - MaxHp / 4, one blow must do three quarters of the part's health to kill, and a feeding beast
+    /// always finds flesh to bite, so its passes never add up to a death.</summary>
+    public static float ShieldFloor(float stun, float maxHp) => stun - 0.25f * Math.Max(0, maxHp);
+
+    /// <summary>How far (world units) a rival who got away is moved from the squad when nowhere of their own is near enough.</summary>
+    public const float EscapeDistance = 3000;
+
+    /// <summary>The farthest of their own faction's towns or camps a rival who got away is moved to.</summary>
+    public const float HomeReach = 40000;
+
     public const double SameFight = 12;
 
     public enum Outcome { None, GotAway, BeatSquad }

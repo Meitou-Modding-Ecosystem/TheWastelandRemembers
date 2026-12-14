@@ -98,6 +98,17 @@ public static class PanelLines
         fallen = dead;
     }
 
+    /// <summary>What a server publishes for its players (NetBridge).</summary>
+    internal static IReadOnlyDictionary<CharacterId, IReadOnlyList<Row>> Squad => squad;
+    internal static IReadOnlyDictionary<string, IReadOnlyList<Row>> FallenRows() => fallen;
+
+    /// <summary>A player's game takes the server's rows (NetBridge): the character ids are the server's, as its snapshots carry them.</summary>
+    internal static void Take(IReadOnlyDictionary<CharacterId, IReadOnlyList<Row>> members, IReadOnlyDictionary<string, IReadOnlyList<Row>> dead)
+    {
+        squad = members;
+        fallen = dead;
+    }
+
     internal static void Reset()
     {
         squadWorld = null;

@@ -44,6 +44,9 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         internal bool CheckedCharacterTag;
         internal bool SettlementCounted;
         internal bool Prepared, Stabilized;
+        // getting away after a lost fight (Rivals.Escape.cs; not saved: a reload while they lie there drops the shield and the held line)
+        internal bool Escaping, Exposed, Away;
+        internal string? HeldLine, HeldHistory;
         internal Pursuit.Steering? ReportedSteering;
         internal string RecruitPortrait = "";
         internal int Defeats, LastOfferDefeats;
@@ -73,6 +76,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     sealed class Hurt { public double Damage; public bool Limb, Arm, Leg, Downed, Defeated, Leader, Rescued; public string By = ""; }
     readonly Dictionary<CharacterId, Hurt> hurt = [];
     readonly HashSet<int> inFight = [];
+    readonly HashSet<int> waitingOutside = [];     // rival slots waiting outside the town the squad is in (logged once each way)
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RivalsSystem> byWorld = new();
     public static RivalsSystem? For(World world) => byWorld.TryGetValue(world, out var s) ? s : null;
@@ -91,6 +95,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         // only blows between the rival and the squad put the rival in the squad's fight: a town's guards beating the rival are not the squad
         // (Bric3d's log, Meitou #2380: guards knocked Wick the Unbowed out, the squad's own scuffle ended unwon, and Wick "beat your squad")
         bool withSquad = victim.IsPlayer || attacker is { IsPlayer: true };
+        if (striker is not null || attacker is { IsPlayer: true }) Struck(world, hit.Victim);
         foreach (var r in rivals)
             if (withSquad && r.Active && !r.Id.IsNone && (r.Id == hit.Victim || (!hit.Attacker.IsNone && r.Id == hit.Attacker)) && IsRival(world, r, r.Id))
                 inFight.Add(r.Slot);
@@ -140,7 +145,15 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     Anniversaries.WonAgainstARival(world);
                     BeginRecovery(r, world.GameHours + 48 + Spread(r.Name, r.Returns, 48));
                     LetGo(world, r);
-                    Tell(world, $"{r.Name} got away again.", $"{r.Name} lost again and got away again.", 55, new Vector3(r.X, 0, r.Z));
+                    // NopeGuy072 (2026-12-14): "got away" was said while the rival lay where they fell, and wildlife or passers-by finished
+                    // them. Now they really get away (Rivals.Escape.cs), and one still down is told of only once they're gone
+                    r.Escaping = true;
+                    if (rivalUp) Tell(world, $"{r.Name} got away again.", $"{r.Name} lost again and got away again.", 55, new Vector3(r.X, 0, r.Z));
+                    else
+                    {
+                        (r.HeldLine, r.HeldHistory) = ($"{r.Name} got away again.", $"{r.Name} lost again and got away again.");
+                        LwMod.Log($"rivals: {r.Name} lost and lies where they fell: shielded until they get away; the news waits till then");
+                    }
                 }
             }
             if (won) MaybeMake(world);
@@ -344,6 +357,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             if (rival.Phase != Phase.Recovering || !table.TryResolveNext(rival.Id, out int slot) || !table.Next[slot].Alive ||
                 table.Cold(slot) is not { IsImprisoned: false, CarriedBy.IsNone: true, Medical: { Dead: false } med } cold) continue;
             float floor = RivalRules.BloodFloor(cold.Race?.MinBlood ?? 100);
+            if (rival.Escaping && !rival.Exposed && !rival.Away && med.Incapacitated && IsRival(world, rival, rival.Id)) Shield(med);
             if ((rival.Stabilized && med.Blood >= floor) || !IsRival(world, rival, rival.Id) || TooFarGone(cold)) continue;
             if (!rival.Stabilized && !cold.InCombat) rival.Stabilized = Treat(cold, 0.01f);
             if (med.Blood < floor) med.Blood = floor;
@@ -446,6 +460,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 r.PlatoonId = resting.Id;
                 PlatoonRetention.Track(world, resting, TagOf(r), PlatoonRetention.Kind.Rival, double.NegativeInfinity, r.Next + 96, r);
             }
+            if (r.Phase == Phase.Recovering && r.Escaping && !r.Away) GetAway(world, r, cold, players);
             if (r.Told) Reported(world, r, fresh: false);
             if (HoldOffer(world, r, cold)) continue;
             if (r.Phase == Phase.Recovering && world.GameHours >= r.Next && RivalryLink.MaySend(world, PartyClaims.Rival(r.Name)))
@@ -520,7 +535,21 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     Tag(p, r, tag);
                     PlatoonRetention.Track(world, p, tag, PlatoonRetention.Kind.Rival, double.NegativeInfinity, r.Next, r);
                     var (faction, tier, arm, leg) = Fitted(cold);
-                    steering = Pursuit.Steer(world, p, players, BarkLines.Rival(r.Grudge, r.Returns, r.Wins, r.Slot + r.Returns, faction, tier, arm, leg), r.Name, rivalCue: true);
+                    // Bric3d (Discord, 2026-12-14): rivals marched into the city after the squad and the gate guards cut them down, going for
+                    // the one member in town while others worked the mines outside. A hunting rival goes for squad members outside any town;
+                    // with all of them in a town it waits outside it, like bounty crews, and comes on once someone leaves
+                    Func<float, float, bool>? inTown = data is null ? null : (x, z) => HuntersSystem.TownAround(data, [(x, z)]) is not null;
+                    var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
+                    if (prey.Count == 0 && HuntersSystem.TownAround(data!, players) is { } town)
+                    {
+                        Pursuit.WaitOutside(world, p, town.Centre, town.Radius);
+                        if (waitingOutside.Add(r.Slot)) LwMod.Log($"rivals: {r.Name} is waiting outside {town.Name} for the squad");
+                    }
+                    else
+                    {
+                        if (waitingOutside.Remove(r.Slot)) LwMod.Log($"rivals: {r.Name} comes on again: the squad is out of town");
+                        steering = Pursuit.Steer(world, p, prey, BarkLines.Rival(r.Grudge, r.Returns, r.Wins, r.Slot + r.Returns, faction, tier, arm, leg), r.Name, rivalCue: true, inTown);
+                    }
                     if (!table.TryResolveNext(r.Id, out _)) (r.X, r.Z) = (p.Position.X, p.Position.Y);   // off screen: where the stand-in is
                     onScreen[r.Slot] = p.State == PlatoonState.Loaded;
                 }

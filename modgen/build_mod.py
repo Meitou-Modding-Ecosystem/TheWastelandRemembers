@@ -7,6 +7,7 @@ every content/*.json (except names starting with _) is compiled. The output is <
 """
 import argparse
 import glob
+import json
 import os
 import sys
 
@@ -75,6 +76,13 @@ def main(argv=None):
                                                  getattr(comp, "var_moments", None), getattr(comp, "atlas", None),
                                                  getattr(comp, "raids", None), getattr(comp, "title_views", None),
                                                  base_records=db.recs, job_details=comp.job_details)
+        # graves (roadmap 2.98, Graves.cs): the three buildable graves, the display-only piece buildings and where TWR draws each piece
+        layout_path = os.path.join(HERE, "content", "_grave_layout.json")
+        tiers = {k: comp.created.get(("building", n)) for k, n in (("t1", "Stone Grave"), ("t2", "Cairn"), ("memorial", "Memorial"))}
+        if all(tiers.values()) and os.path.exists(layout_path):
+            layout = json.load(open(layout_path, encoding="utf-8"))
+            pieces = {m: comp.created.get(("building", f"TWR grave piece {m}")) for m in {p["mesh"] for v in layout.values() for p in v}}
+            meitou_manifest["graves"] = {"tiers": tiers, "pieces": pieces, "layout": layout}
         left = meitou_target.leftover_bfrizz(list(builders.values()))
         for l in left:
             print("ERROR: BFrizz-only data left in the Meitou build:", l)

@@ -5,7 +5,7 @@ static class SteamSaveSamples
 {
     internal static readonly string[] Names =
     [
-        nameof(AtlasSystem), nameof(Couriers), nameof(GuestBeds), nameof(HiveEnvoys), nameof(HuntersSystem), nameof(KeepsakeBook),
+        nameof(AtlasSystem), nameof(Couriers), nameof(GraveBook), nameof(GuestBeds), nameof(HiveEnvoys), nameof(HuntersSystem), nameof(KeepsakeBook),
         nameof(LwDeedsSystem), nameof(LwSystem), nameof(NewsSystem), nameof(OutlawCampsSystem), nameof(OutpostMemories),
         nameof(PrisonerCases), nameof(PrisonerEscorts), nameof(PrisonerRecovery), nameof(RaidsSystem), nameof(RecoveryClues),
         nameof(RivalsSystem), nameof(TheftsSystem),
@@ -25,6 +25,10 @@ static class SteamSaveSamples
                 break;
             case nameof(Couriers):
                 w.Write(1); w.Write(190d); w.Write(true); w.Write(3); w.Write("outpost:house"); w.Write(220d);
+                break;
+            case nameof(GraveBook):
+                w.Write(1); w.Write(1); w.Write("12-zone3.4-INGAME"); w.Write("Kite");
+                w.Write(1); w.Write("Kite"); w.Write("fighter");
                 break;
             case nameof(GuestBeds):
                 w.Write(1); w.Write(2);

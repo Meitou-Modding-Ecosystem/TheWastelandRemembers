@@ -327,6 +327,15 @@ public static class SquadRoles
         var rows = Squads;
         if (!Available || rows.FirstOrDefault(r => r.Id == squadId) is not { } row || row.RunBy is not null) return;
         if (choice >= Roles.Length) return;
+        // a multiplayer player's game: the server runs the squads; the choice goes up and the label says "starting..." here meanwhile
+        if (NetBridge.Replica)
+        {
+            string? label = choice >= 0 ? Roles[choice].Label
+                : rows.FirstOrDefault(r => r.Id != squadId && r.Id == ~choice) is { } escorted ? $"Escort {escorted.Label}" : null;
+            if (label is not null && NetBridge.Send("squad-role", squadId.ToString(System.Globalization.CultureInfo.InvariantCulture), choice, 0))
+                picked[squadId] = (label, DateTime.UtcNow);
+            return;
+        }
         if (choice < 0)
         {
             var target = rows.FirstOrDefault(r => r.Id != squadId && r.Id == ~choice);
@@ -351,6 +360,7 @@ public static class SquadRoles
     public static void ToggleHome(int squadId)
     {
         if (!Available || Squads.FirstOrDefault(r => r.Id == squadId) is not { } row || row.RunBy is not null) return;
+        if (NetBridge.Replica) { NetBridge.Send("squad-home", squadId.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 0); return; }
         Send(Activator.CreateInstance(HomeT!, squadId, row.Home is not null ? null : row.NearId));
     }
 }

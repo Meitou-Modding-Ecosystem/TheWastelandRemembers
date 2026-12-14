@@ -96,6 +96,16 @@ internal static class CharacterTitleDisplay
         return true;
     }
 
+    /// <summary>What a server publishes for its players (NetBridge).</summary>
+    internal static IReadOnlyDictionary<ulong, string> Shown => shown;
+
+    /// <summary>A player's game takes the server's titles (NetBridge).</summary>
+    internal static void Take(IReadOnlyDictionary<ulong, string> titles)
+    {
+        shown = titles;
+        refresh?.Invoke();
+    }
+
     internal static void Clear()
     {
         if (shown.Count == 0) return;

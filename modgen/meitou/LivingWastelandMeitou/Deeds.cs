@@ -12,6 +12,9 @@ public sealed class MemberRecord
     public int Executions;
 
     public int SparWins;
+    /// <summary>Squadmates who learned all this one could teach them in a skill, and lessons taken from a master (Apprenticeship,
+    /// TeachingLink.cs). Saved beside <see cref="SparWins"/> in the format-12 counters.</summary>
+    public int Apprentices, MasterLessons;
 
     /// <summary>Killers of fallen squadmates this member has killed.</summary>
     public int Avenged;
@@ -97,6 +100,8 @@ public sealed record TitleRule(string Id, string Name, string Scope, string Stat
         "alms" => $"{At} cats given as alms or offerings",
         "rivals_settled" => $"{At} known rivals killed by the squad",
         "spar_wins" => $"win {At} training spars against squadmates",
+        "apprentices" => At == 1 ? "teach a squadmate all you know of a trade (with Apprenticeship)" : $"teach {At} squadmates all you know of a trade (with Apprenticeship)",
+        "master_lessons" => At == 1 ? "take a lesson from a master (with Apprenticeship)" : $"take {At} lessons from masters (with Apprenticeship)",
         _ when Stat.StartsWith("hours:", StringComparison.Ordinal) => $"{At} hours {Stat[6..]}",
         _ => Stat,
     } + (Scope == "squad" ? " (whole squad)" : "");
@@ -231,7 +236,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     /// Raid Commander saw beaten off), and the keys of events already noted, so a reload never notes one twice. Saved (record format 12).</summary>
     readonly SortedDictionary<string, double> crewStats = new(StringComparer.Ordinal);
     // Older helpers preserve unfamiliar named counters in the existing format-12 table.
-    const string SparWinsPrefix = "spar-wins:";
+    const string SparWinsPrefix = "spar-wins:", ApprenticesPrefix = "apprentices:", MasterLessonsPrefix = "master-lessons:";
     readonly SortedSet<string> events = new(StringComparer.Ordinal);
     readonly SortedDictionary<string, (string Name, string Member)> captures = new(StringComparer.Ordinal);
     readonly SortedDictionary<string, string> captureKnockouts = new(StringComparer.Ordinal);
@@ -257,6 +262,20 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         Member(name).SparWins++;
         return Award(name);
+    }
+
+    /// <summary>One of the squad learned all <paramref name="teacher"/> could teach them in a skill (Apprenticeship).</summary>
+    internal List<string> Graduated(string teacher)
+    {
+        Member(teacher).Apprentices++;
+        return Award(teacher);
+    }
+
+    /// <summary><paramref name="student"/> took a lesson from a master (Apprenticeship).</summary>
+    internal List<string> TookMasterLesson(string student)
+    {
+        Member(student).MasterLessons++;
+        return Award(student);
     }
 
     /// <summary>True the first time an event key is seen (then remembered).</summary>
@@ -988,6 +1007,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         "knockouts" => m.Knockouts,
         "executions" => m.Executions,
         "spar_wins" => m.SparWins,
+        "apprentices" => m.Apprentices,
+        "master_lessons" => m.MasterLessons,
         "leaders" => m.LeadersKilled,
         "named" when r.Targets is { Count: > 0 } t => AllNamed(t, m.Named) ? r.At : 0,
         "named" => m.NamedKills,
@@ -1136,10 +1157,14 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var (k, v) in keyOf.OrderBy(p => p.Key, StringComparer.Ordinal)) { w.Write(k); w.Write(v); w.Write(shown.GetValueOrDefault(v, v)); }
         w.Write(namedHours.Count);
         foreach (var (name, hours) in namedHours) { w.Write(name); w.Write(hours); }
-        w.Write(crewStats.Count + members.Values.Count(m => m.SparWins > 0));
+        w.Write(crewStats.Count + members.Values.Sum(m => (m.SparWins > 0 ? 1 : 0) + (m.Apprentices > 0 ? 1 : 0) + (m.MasterLessons > 0 ? 1 : 0)));
         foreach (var (k, v) in crewStats) { w.Write(k); w.Write(v); }
         foreach (var (name, member) in members)
+        {
             if (member.SparWins > 0) { w.Write(SparWinsPrefix + name); w.Write((double)member.SparWins); }
+            if (member.Apprentices > 0) { w.Write(ApprenticesPrefix + name); w.Write((double)member.Apprentices); }
+            if (member.MasterLessons > 0) { w.Write(MasterLessonsPrefix + name); w.Write((double)member.MasterLessons); }
+        }
         var saving = new SortedSet<string>(events, StringComparer.Ordinal);
         saving.UnionWith(HistoryKeyEvents());
         w.Write(saving.Count);
@@ -1221,6 +1246,16 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                     if (members.TryGetValue(key[SparWinsPrefix.Length..], out var member) && value is > 0 and <= int.MaxValue)
                         member.SparWins = (int)value;
                 }
+                else if (key.StartsWith(ApprenticesPrefix, StringComparison.Ordinal))
+                {
+                    if (members.TryGetValue(key[ApprenticesPrefix.Length..], out var member) && value is > 0 and <= int.MaxValue)
+                        member.Apprentices = (int)value;
+                }
+                else if (key.StartsWith(MasterLessonsPrefix, StringComparison.Ordinal))
+                {
+                    if (members.TryGetValue(key[MasterLessonsPrefix.Length..], out var member) && value is > 0 and <= int.MaxValue)
+                        member.MasterLessons = (int)value;
+                }
                 else crewStats[key] = value;
             }
             for (int n = r.ReadInt32(); n > 0; n--)
@@ -1275,6 +1310,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             yield return m.AidKitsFinished;
             yield return BitConverter.DoubleToInt64Bits(m.AidCharges);
             if (m.SparWins > 0) yield return m.SparWins;
+            if (m.Apprentices > 0) yield return 1_000_000 + m.Apprentices;
+            if (m.MasterLessons > 0) yield return 2_000_000 + m.MasterLessons;
         }
     }
 
