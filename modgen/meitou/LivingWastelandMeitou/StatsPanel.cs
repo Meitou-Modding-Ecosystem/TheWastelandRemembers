@@ -981,7 +981,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         int width = Math.Max(24, (int)(textW / (8.4f * s)));
         string source = tab switch
         {
-            0 => RecordHost.Panel, 1 => RecordHost.CatalogText, 2 => RecordHost.HistoryText, 3 => RecordHost.FallenText,
+            0 => !NetBridge.Replica && LwMod.Settings.HeardLately ? RecordHost.LocalPanel ?? RecordHost.Panel : RecordHost.Panel,
+            1 => RecordHost.CatalogText, 2 => RecordHost.HistoryText, 3 => RecordHost.FallenText,
             4 => entry is null ? RecordHost.AtlasList : RecordHost.AtlasPages.GetValueOrDefault(entry, "Nothing more is known."),
             _ => "",
         };

@@ -42,6 +42,9 @@ public sealed class NetNotices
 /// <summary>The squad record in the game's own panels (PanelLines) and the titles beside names (CharacterTitleDisplay), from a server.</summary>
 public sealed class NetPanels
 {
+    internal PrisonerCases.CustodyBoard? Custody;
+    internal NetMenus.Row[] Menu = [];
+    internal IReadOnlyDictionary<string, GraveBook.Row> Graves = new Dictionary<string, GraveBook.Row>();
     internal IReadOnlyDictionary<ulong, string> Titles = new Dictionary<ulong, string>();
     internal IReadOnlyDictionary<CharacterId, IReadOnlyList<PanelLines.Row>> Squad = new Dictionary<CharacterId, IReadOnlyList<PanelLines.Row>>();
     internal IReadOnlyDictionary<string, IReadOnlyList<PanelLines.Row>> Fallen = new Dictionary<string, IReadOnlyList<PanelLines.Row>>();
@@ -246,6 +249,8 @@ public static class NetBridge
         return lastNotices is { } last && ReferenceEquals(last.Items, items) ? last : lastNotices = new NetNotices { Session = session, Items = items };
     }
 
+    internal static IReadOnlyDictionary<string, GraveBook.Row>? RemoteGraves => appliedPanels?.Graves;
+    internal static IReadOnlyList<NetMenus.Row> RemoteMenus => appliedPanels?.Menu ?? [];
     static NetPanels? lastPanels;
 
     /// <summary>The panel rows and titles, on a server's world only; the same object while none changed.</summary>
@@ -253,9 +258,12 @@ public static class NetBridge
     {
         if (isServer?.Invoke(world) != true) return null;
         var (titles, squad, fallen) = (CharacterTitleDisplay.Shown, PanelLines.Squad, PanelLines.FallenRows());
-        if (lastPanels is { } last && ReferenceEquals(last.Titles, titles) && ReferenceEquals(last.Squad, squad) && ReferenceEquals(last.Fallen, fallen))
+        var graves = GraveBook.ForServer(world);
+        var custody = CustodyStatusPanel.Publish(world) as PrisonerCases.CustodyBoard;
+        var menu = NetMenus.Publish(world);
+        if (lastPanels is { } last && ReferenceEquals(last.Menu, menu) && ReferenceEquals(last.Custody, custody) && ReferenceEquals(last.Graves, graves) && ReferenceEquals(last.Titles, titles) && ReferenceEquals(last.Squad, squad) && ReferenceEquals(last.Fallen, fallen))
             return last;
-        return lastPanels = new NetPanels { Titles = titles, Squad = squad, Fallen = fallen };
+        return lastPanels = new NetPanels { Menu = menu, Custody = custody, Graves = graves, Titles = titles, Squad = squad, Fallen = fallen };
     }
 
     static NetMap? lastMap;
@@ -274,6 +282,8 @@ public static class NetBridge
     {
         switch (ask.Kind)
         {
+            case "menu": NetMenus.Receive(world, ask); break;
+            case "grave-choose": GraveBook.Choose(world, ask.Key); break;
             case "atlas-pin": RecordHost.AtlasAsks.Enqueue(("pin", ask.Key, 0)); break;
             case "atlas-seen": RecordHost.AtlasAsks.Enqueue(("seen", ask.Key, ask.A)); break;
             case "atlas-seen-all": RecordHost.AtlasAsks.Enqueue(("seen-all", "", 0)); break;
@@ -560,18 +570,42 @@ public static class NetBridge
 
     public static void WritePanels(BinaryWriter writer, NetPanels panels) => Once(writer, panels, w =>
     {
-        w.Write(1);
+        w.Write(4);
         w.Write(panels.Titles.Count);
         foreach (var (id, title) in panels.Titles) { w.Write(id); w.Write(title); }
         w.Write(panels.Squad.Count);
         foreach (var (id, rows) in panels.Squad) { w.Write(id.Slot); w.Write(id.Generation); Rows(w, rows); }
         w.Write(panels.Fallen.Count);
         foreach (var (key, rows) in panels.Fallen) { w.Write(key); Rows(w, rows); }
+        w.Write(panels.Graves.Count);
+        foreach (var (site, row) in panels.Graves)
+        {
+            w.Write(site);
+            w.Write(row.Caption);
+            w.Write(row.Tooltip);
+            Maybe(w, row.Role);
+        }
+        w.Write(panels.Custody?.Rows.Count ?? 0);
+        if (panels.Custody is { } custody)
+            foreach (var (id, row) in custody.Rows)
+            {
+                w.Write(id.Slot);
+                w.Write(id.Generation);
+                w.Write(row.Text);
+            }
+        w.Write(panels.Menu.Length);
+        foreach (var row in panels.Menu)
+        {
+            w.Write(row.Token); w.Write(row.Kind);
+            w.Write(row.Target.Slot); w.Write(row.Target.Generation);
+            w.Write(row.Name); w.Write(row.Building); w.Write(row.Caption);
+        }
     });
 
     public static NetPanels ReadPanels(BinaryReader r)
     {
-        if (r.ReadInt32() != 1) throw new InvalidDataException("unknown panels layout");
+        int version = r.ReadInt32();
+        if (version is not (1 or 2 or 3 or 4)) throw new InvalidDataException("unknown panels layout");
         int n = Count(r);
         var titles = new Dictionary<ulong, string>(n);
         for (int i = 0; i < n; i++) titles[r.ReadUInt64()] = r.ReadString();
@@ -581,7 +615,23 @@ public static class NetBridge
         n = Count(r);
         var fallen = new Dictionary<string, IReadOnlyList<PanelLines.Row>>(n, StringComparer.Ordinal);
         for (int i = 0; i < n; i++) fallen[r.ReadString()] = Rows(r);
-        return new NetPanels { Titles = titles, Squad = squad, Fallen = fallen };
+        n = version >= 2 ? Count(r) : 0;
+        var graves = new Dictionary<string, GraveBook.Row>(n, StringComparer.Ordinal);
+        for (int i = 0; i < n; i++) graves[r.ReadString()] = new GraveBook.Row(r.ReadString(), r.ReadString(), Maybe(r));
+        n = version >= 3 ? Count(r) : 0;
+        PrisonerCases.CustodyBoard? custody = null;
+        if (n > 0)
+        {
+            var rows = new Dictionary<CharacterId, PrisonerCases.CustodyRow>(n);
+            for (int i = 0; i < n; i++)
+                rows[new CharacterId(r.ReadInt32(), r.ReadInt32())] = new(default, "", r.ReadString());
+            custody = new(rows);
+        }
+        var menu = new NetMenus.Row[version >= 4 ? Count(r) : 0];
+        for (int i = 0; i < menu.Length; i++)
+            menu[i] = new(r.ReadString(), r.ReadString(), new CharacterId(r.ReadInt32(), r.ReadInt32()),
+                r.ReadString(), r.ReadString(), r.ReadString());
+        return new NetPanels { Menu = menu, Custody = custody, Graves = graves, Titles = titles, Squad = squad, Fallen = fallen };
     }
 
     static void Rows(BinaryWriter w, IReadOnlyList<PanelLines.Row> rows)

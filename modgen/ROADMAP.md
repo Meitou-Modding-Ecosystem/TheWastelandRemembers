@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-11 (Steam build cu, Meitou 0.17.3 through 0.27.x).
+Updated 2026-12-16 (Steam build cy, Meitou 0.17.3 through 0.36.x).
 
 
 Bug reports with a log are welcome: in game, Meitou's Feedback button sends one.
@@ -42,6 +42,8 @@ Players asked for the existing features to work properly before more are added, 
 - War news from other mods' wars.
 
 ## Recently done
+- Windows bug-report ZIPs include Meitou dialogue logs when available (cy).
+- Multiplayer players can use the grave menus, guest beds, prisoner deals and rival recruitment offers (cx).
 - The new Squad Record adds a sortable member table, History filters and an Atlas with pins, cross-links and a camera-based Near you filter (cu).
 - Former squadmates who settle in a Fiefdom town keep their records and are remembered if they die (cu).
 - Paid live captures count toward bounty titles, and news follows named outlaws through capture, jail and release (cu).

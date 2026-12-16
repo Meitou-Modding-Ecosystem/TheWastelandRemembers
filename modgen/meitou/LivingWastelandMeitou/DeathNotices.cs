@@ -59,7 +59,7 @@ public static class DeathNotices
             if (cold.Animal is not null)
             {
                 if (cold.IsPlayer && !independent && LwMod.Settings.AnimalCompanions)
-                    CompanionMemorials.Died(world, deeds.Record, cold, deeds.TownAt(table.Next[v].Position).Town);
+                    CompanionMemorials.Died(world, deeds, victim, cold, deeds.TownAt(table.Next[v].Position).Town);
                 return;
             }
             if (!cold.IsPlayer)

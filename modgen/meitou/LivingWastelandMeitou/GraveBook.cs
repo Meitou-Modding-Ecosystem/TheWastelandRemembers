@@ -6,6 +6,8 @@ using Meitou.Modding;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation;
+using Meitou.Simulation.Movement;
+using System.Numerics;
 
 namespace LivingWasteland.MeitouMod;
 
@@ -20,25 +22,36 @@ internal sealed record GraveChoice(object Session, string Site) : SimCommand;
 public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
 {
     const int Format = 1;
-    internal readonly record struct Row(string Caption, string Tooltip);
+    internal readonly record struct Row(string Caption, string Tooltip, string? Role = null);
 
     static readonly ConditionalWeakTable<World, GraveBook> worlds = new();
     static IReadOnlyDictionary<string, Row> rows = new Dictionary<string, Row>(StringComparer.Ordinal);
-    static IReadOnlyDictionary<string, string> roles = new Dictionary<string, string>(StringComparer.Ordinal);   // site -> role
     static object session = new();
 
     readonly SortedDictionary<string, string> graves = new(StringComparer.Ordinal);   // site id -> fallen key
     readonly SortedDictionary<string, string> roleOf = new(StringComparer.Ordinal);   // fallen key -> role
     World? seen;
     bool dirty = true;
+    // A cosmetic line. Keep the cooldown per world and leave the save format alone.
+    double nextRemembrance;
 
     internal static void Register(ModContext context)
     {
         context.AddSystem("lw-graves", _ => new GraveBook(), SystemAnchor.End);
-        Graves.RoleOf = site => Volatile.Read(ref roles).GetValueOrDefault(site);
+        Graves.RoleOf = site => Rows.GetValueOrDefault(site).Role;
     }
 
-    internal static IReadOnlyDictionary<string, Row> Rows => Volatile.Read(ref rows);
+    internal static IReadOnlyDictionary<string, Row> Rows => NetBridge.RemoteGraves ?? Volatile.Read(ref rows);
+    internal static IReadOnlyDictionary<string, Row> ForServer(World world) =>
+        worlds.TryGetValue(world, out var book) ? book.published : Empty;
+    static readonly IReadOnlyDictionary<string, Row> Empty = new Dictionary<string, Row>();
+    IReadOnlyDictionary<string, Row> published = Empty;
+
+    internal static void Choose(World world, string site)
+    {
+        if (worlds.TryGetValue(world, out var book))
+            book.Inputs(world, [new GraveChoice(Session, site) { Tick = world.Tick }]);
+    }
     internal static object Session => Volatile.Read(ref session);
 
     /// <summary>A squadmate died: note what their Memorial would show (their best work, or a skeleton's limb).</summary>
@@ -66,7 +79,7 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
     {
         foreach (var command in commands.OfType<GraveChoice>())
         {
-            if (!ReferenceEquals(command.Session, Session) || !ReferenceEquals(world, seen) || world.Buildings.Find(command.Site) is not { } site ||
+            if (!ReferenceEquals(command.Session, Session) || !ReferenceEquals(world, seen) || world.Buildings.Find(command.Site) is not { Complete: true } site ||
                 site.Owner != world.Player.Faction || Graves.TierOf(site.Record) is not { } tier ||
                 LwDeeds.For(world)?.Record is not { } rec || rec.FallenMembers.Count == 0) continue;
             var fallen = rec.FallenMembers;
@@ -88,6 +101,7 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
         {
             worlds.AddOrUpdate(world, this);
             seen = world;
+            nextRemembrance = world.GameHours;
             Volatile.Write(ref session, new object());
             dirty = true;
         }
@@ -97,6 +111,65 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
             graves.Remove(gone);                                            // dismantled or destroyed
         NameNewGraves(world);
         Publish(world);
+        RememberAtGrave(world);
+        ReportMemorials(world);
+    }
+
+    void ReportMemorials(World world)
+    {
+        if (!LwMod.Settings.MemorialTownTalk || NewsSystem.For(world) is not { } news ||
+            LwDeeds.For(world)?.Record is not { } record) return;
+        foreach (var (siteId, key) in graves)
+        {
+            string flag = "@memorial-news:" + key;
+            if (record.HasCrewStat(flag) ||
+                world.Buildings.Find(siteId) is not { Complete: true } site ||
+                site.Owner != world.Player.Faction || Graves.TierOf(site.Record) != "memorial")
+                continue;
+            if (news.ReportMemorial(world, key, record.Display(key), site.Position))
+                record.SetCrewStat(flag, 1);
+        }
+    }
+
+    // Only use a moment when the squadmate is already standing. Grave talk never interrupts orders.
+    void RememberAtGrave(World world)
+    {
+        if (!LwMod.Settings.GraveRemembrance || !LwMod.Settings.Memorials || world.GameHours < nextRemembrance ||
+            graves.Count == 0 || LwDeeds.For(world) is not { } deeds || deeds.Record.InFight)
+            return;
+
+        const float nearGrave = 30f;
+        const double hoursBetweenRemembrances = 72;
+        var record = deeds.Record;
+        var characters = world.Characters;
+        for (int slot = 0; slot < characters.HighWater; slot++)
+            if (characters.Next[slot].Alive && characters.Cold(slot) is { IsPlayer: true, InCombat: true })
+                return;
+
+        foreach (var (siteId, fallenKey) in graves)
+        {
+            if (world.Buildings.Find(siteId) is not { Complete: true } site || site.Owner != world.Player.Faction ||
+                Graves.TierOf(site.Record) is not ("t2" or "memorial") ||
+                record.FallenMembers.LastOrDefault(f => f.Name == fallenKey) is not { } fallen)
+                continue;
+            for (int slot = 0; slot < characters.HighWater; slot++)
+            {
+                var hot = characters.Next[slot];
+                if (!hot.Alive || hot.Dormant || (CharacterTask)hot.Task != CharacterTask.Idle ||
+                    Vector3.DistanceSquared(hot.Position, site.Position) > nearGrave * nearGrave ||
+                    characters.Cold(slot) is not { IsPlayer: true, Animal: null, IsImprisoned: false, CarriedBy.IsNone: true } member ||
+                    member.Faction != site.Owner || member.Medical?.Incapacitated == true || OtherModsPeople.Runs(world, member))
+                    continue;
+                var who = characters.IdOf(slot);
+                string? memberKey = record.ServiceKey(LwDeeds.Identity(member), member.Name);
+                if (memberKey is null || !record.ServedBefore(memberKey, fallen.Hours) || Speech.Speaking(world, who)) continue;
+                var line = KeepsakeText.Remember(fallen, record.Display(memberKey), record.Display, 0).Bark;
+                Speech.Say(world, who, line);
+                nextRemembrance = world.GameHours + hoursBetweenRemembrances;
+                LwMod.Log($"graves: {record.Display(memberKey)} remembered {record.Display(fallenKey)} at {siteId}");
+                return;
+            }
+        }
     }
 
     /// <summary>A grave finished with no name on it takes the most recent of the Fallen who has no grave yet (the player can still choose
@@ -121,7 +194,6 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
     {
         var rec = LwDeeds.For(world)?.Record;
         var shown = new Dictionary<string, Row>(StringComparer.Ordinal);
-        var drawn = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var site in world.Buildings.All)
         {
             if (site.Owner != world.Player.Faction || Graves.TierOf(site.Record) is not { } tier) continue;
@@ -134,13 +206,14 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
             {
                 rec.Members.TryGetValue(key, out var member);
                 shown[site.Id] = new Row($"{rec.Display(key)} (choose another)",
-                    $"Here lies {rec.Display(key)}.\n\n{KeepsakeText.Epitaph(f, member, rec.Display)}");
-                if (roleOf.TryGetValue(key, out var role)) drawn[site.Id] = role;
+                    $"Here lies {rec.Display(key)}.\n\n{KeepsakeText.Epitaph(f, member, rec.Display)}", roleOf.GetValueOrDefault(key));
             }
             else shown[site.Id] = new Row("Choose who it's for", "Puts one of the Fallen on this grave. Press again for the next.");
         }
-        Volatile.Write(ref rows, shown);
-        Volatile.Write(ref roles, drawn);
+        if (shown.Count == published.Count && shown.All(p => published.TryGetValue(p.Key, out var old) && old == p.Value))
+            Volatile.Write(ref rows, published);
+        else
+            Volatile.Write(ref rows, published = shown);
     }
 
     public void Write(Stream stream)
@@ -207,7 +280,14 @@ internal static class GravePanel
                     if (key is null || !shown.TryGetValue(key, out row)) return Array.Empty<object>();
                 }
                 string chosen = key;
-                Action press = () => enqueue.Invoke(panel, [new GraveChoice(GraveBook.Session, chosen) { Tick = (long)tick.GetValue(panel)! }]);
+                var session = GraveBook.Session;
+                bool remote = NetBridge.Replica;
+                Action press = () =>
+                {
+                    if (remote != NetBridge.Replica) return;
+                    if (remote) NetBridge.Send("grave-choose", chosen, 0, 0);
+                    else enqueue.Invoke(panel, [new GraveChoice(session, chosen) { Tick = (long)tick.GetValue(panel)! }]);
+                };
                 return new[] { ctor.Invoke([row.Caption, row.Tooltip, press]) };
             }
 

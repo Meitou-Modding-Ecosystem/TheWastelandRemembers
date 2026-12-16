@@ -37,7 +37,9 @@ internal static class TeachingFeed
     {
         "Weapon Smith" => "weapon smithing",
         "Armour Smith" => "armour smithing",
-        "Bow Smith" => "bow smithing",
+        "Crossbow Smith" => "crossbow smithing",
+        "Bow Smith" => "bow smithing",                  // older Apprenticeship builds
+        "Engineer" or "Engineering" => "engineering",   // "Engineering" from older Apprenticeship builds
         "Field Medic" => "field medicine",
         _ => skill.Trim().ToLowerInvariant(),
     };

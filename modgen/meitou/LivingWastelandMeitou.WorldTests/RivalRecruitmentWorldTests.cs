@@ -29,7 +29,7 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
 
     public void Dispose() => LwMod.Settings.RecruitRivals = previous;
 
-    sealed class Scene
+    internal sealed class Scene
     {
         public readonly SimWorld World;
         public readonly LwDeedsSystem Deeds;
@@ -41,12 +41,12 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
 
         public object? LastingId => typeof(CharacterCold).GetProperty("LastingId")?.GetValue(World.Characters.Cold(Rival.Slot));
 
-        public Scene(Stream save, double hours = 0, bool padding = false, object? lasting = null)
+        public Scene(Stream save, double hours = 0, bool padding = false, object? lasting = null, Func<ITickSystem[], SimWorld>? createWorld = null)
         {
             var data = W.Data([]);
             Deeds = new LwDeedsSystem([], data);
             Rivals = new RivalsSystem(data) { Population = new PopulationSystem(data) };
-            World = W.World(Core, Deeds, Rivals);
+            World = (createWorld ?? W.World)([Core, Deeds, Rivals]);
             World.GameHours = hours;
             Rivals.Read(save);
             PlayerSquad = new Squad { Id = World.Squads.NextId(), TemplateId = "p", Faction = W.Player };
@@ -119,7 +119,7 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
         public void Apply(SimCommand command) => Rivals.Inputs(World, [command]);
     }
 
-    static MemoryStream Legacy(int returns = 0) => W.SavedRival(Name, "lost an arm to your squad", 1, 150, 0, returns);
+    internal static MemoryStream Legacy(int returns = 0) => W.SavedRival(Name, "lost an arm to your squad", 1, 150, 0, returns);
 
     [Fact]
     public void A_jailed_rival_recruited_by_another_mod_is_recorded_once_after_reload()

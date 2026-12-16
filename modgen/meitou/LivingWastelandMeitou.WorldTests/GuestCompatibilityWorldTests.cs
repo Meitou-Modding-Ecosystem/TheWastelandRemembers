@@ -15,6 +15,7 @@ using SimWorld = Meitou.Simulation.World;
 public sealed class GuestCompatibilityWorldTests
 {
     const string GuestTag = "bathhouse.customers.17";
+    const string DinerTag = "house.of.pancakes.guests.4";   // Tin-Fist's House of Pancakes (roadmap 2.97)
     static readonly Vector3 At = new(1000, 150, 2000);
     static readonly PropertyInfo? SharedTag = typeof(Platoon).GetProperty("ModTag");
 
@@ -32,8 +33,10 @@ public sealed class GuestCompatibilityWorldTests
         return (party, visitor);
     }
 
-    [Fact]
-    public void A_hostile_bathhouse_patron_does_not_trigger_a_lookout()
+    [Theory]
+    [InlineData(GuestTag)]
+    [InlineData(DinerTag)]
+    public void A_hostile_bathhouse_patron_does_not_trigger_a_lookout(string tag)
     {
         if (SharedTag is null) return;
         var data = W.Data([]);
@@ -41,7 +44,7 @@ public sealed class GuestCompatibilityWorldTests
         var talk = new DialogueSystem(data);
         using var world = W.World(talk);
         W.Spawn(world, "Leaf", W.Player, At + Vector3.UnitX * 500);
-        var (party, _) = Visitors(world, "customers");
+        var (party, _) = Visitors(world, "customers", tag);
         world.RunTicks(2);
 
         var previous = LwMod.Log;
@@ -61,9 +64,11 @@ public sealed class GuestCompatibilityWorldTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void The_news_menu_excludes_bathhouse_patrons_until_they_leave(bool atLoad)
+    [InlineData(true, GuestTag)]
+    [InlineData(false, GuestTag)]
+    [InlineData(true, DinerTag)]
+    [InlineData(false, DinerTag)]
+    public void The_news_menu_excludes_bathhouse_patrons_until_they_leave(bool atLoad, string tag)
     {
         if (SharedTag is null || PlatoonFates.BuildWatch() is not { } watch) return;
         var data = W.Data([W.Rec("town-stack", FcsRecordType.Town, "Stack")], [new TownPlacement("i-stack", "town-stack", At, null)]);
@@ -77,7 +82,7 @@ public sealed class GuestCompatibilityWorldTests
         {
             LwMod.Settings.AskForNews = true;
             if (!atLoad) world.RunTicks(2);
-            var (party, visitor) = Visitors(world, "customers");
+            var (party, visitor) = Visitors(world, "customers", tag);
             world.RunTicks(61);
             var target = new FakeMenuContext(new FakeSnapshot { Id = visitor, Position = At });
             Assert.Empty(reg.Verbs!(target));
@@ -86,6 +91,24 @@ public sealed class GuestCompatibilityWorldTests
             Assert.Single(reg.Verbs(target));
         }
         finally { LwMod.Settings.AskForNews = wasEnabled; NightlyHooks.CurrentAsks = previousSession; }
+    }
+
+    [Theory]
+    [InlineData(GuestTag, true)]
+    [InlineData(DinerTag, true)]
+    [InlineData("house.of.pancakes.staff.1", false)]
+    [InlineData("", false)]
+    public void A_hosted_guest_is_left_out_of_barks_until_the_party_leaves(string tag, bool hosted)
+    {
+        if (SharedTag is null) return;
+        using var world = W.World();
+        var (party, visitor) = Visitors(world, "customers", tag);
+        var local = W.Spawn(world, "Townsman", W.Bandits, At + Vector3.UnitX * 3);
+        world.RunTicks(2);
+        Assert.Equal(hosted, BathhouseGuests.Visiting(world, visitor));
+        Assert.False(BathhouseGuests.Visiting(world, local));
+        SharedTag.SetValue(party, "");   // House of Pancakes clears the tag when the guests leave
+        Assert.False(BathhouseGuests.Visiting(world, visitor));
     }
 
     [Fact]

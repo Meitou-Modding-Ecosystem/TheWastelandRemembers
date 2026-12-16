@@ -82,6 +82,17 @@ public sealed class GraveRulesTests
     }
 
     [Fact]
+    public void The_skeleton_limb_leans_far_enough_to_read_against_the_pillar()
+    {
+        using var layout = JsonDocument.Parse(File.ReadAllText(Content("_grave_layout.json")));
+        var row = Assert.Single(layout.RootElement.GetProperty("skeleton").EnumerateArray());
+        var local = GraveRules.Local(row.GetProperty("m").EnumerateArray().Select(n => n.GetSingle()).ToArray());
+        var shin = Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitY, local));
+        var lean = new Vector2(shin.X, shin.Z).Length();
+        Assert.InRange(lean, 0.35f, 0.65f);
+    }
+
+    [Fact]
     public void Every_piece_in_the_layout_has_a_display_record_and_twelve_numbers()
     {
         using var layout = JsonDocument.Parse(File.ReadAllText(Content("_grave_layout.json")));

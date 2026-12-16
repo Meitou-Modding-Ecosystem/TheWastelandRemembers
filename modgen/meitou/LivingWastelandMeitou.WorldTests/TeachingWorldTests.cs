@@ -9,6 +9,30 @@ using Xunit;
 [Collection("settings")]
 public class TeachingWorldTests
 {
+    [Theory]
+    [InlineData("Crossbow Smith", "crossbow smithing")]   // Apprenticeship's skill-screen names
+    [InlineData("Engineer", "engineering")]
+    [InlineData("Bow Smith", "bow smithing")]             // older Apprenticeship builds
+    [InlineData("Engineering", "engineering")]
+    [InlineData("Weapon Smith", "weapon smithing")]
+    [InlineData("Katanas", "katanas")]
+    public void Skill_names_read_as_subjects(string skill, string subject)
+    {
+        Assert.Equal(subject, TeachingFeed.Subject(skill));
+        Assert.Equal(subject, MastersLink.Subjects([skill], "and"));
+    }
+
+    [Fact]
+    public void Skill_notices_use_the_skill_screen_names()
+    {
+        Assert.Equal("Crossbow Smith", Notices.SkillNames[Meitou.Data.Gameplay.Bodies.StatsEnumerated.SmithingBow]);
+        Assert.Equal("Engineer", Notices.SkillNames[Meitou.Data.Gameplay.Bodies.StatsEnumerated.Engineering]);
+    }
+
+    [Fact]
+    public void A_master_of_several_new_named_skills_reads_as_a_list() =>
+        Assert.Equal("crossbow smithing, engineering and melee defence", MastersLink.Subjects(["Crossbow Smith", "Engineer", "Melee Defence"], "and"));
+
     [Fact]
     public void Teaching_reported_by_lasting_id_fills_the_record_and_its_titles()
     {

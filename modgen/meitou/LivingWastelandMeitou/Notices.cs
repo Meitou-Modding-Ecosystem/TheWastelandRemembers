@@ -128,7 +128,7 @@ public static class Notices
     static readonly HashSet<string> graveNamed = new(StringComparer.Ordinal);
 
     // Kenshi's names for the skills its skill screen shows (the stats that only mirror another, or that it never shows, are left out).
-    static readonly Dictionary<StatsEnumerated, string> SkillNames = new()
+    internal static readonly Dictionary<StatsEnumerated, string> SkillNames = new()
     {
         [StatsEnumerated.Strength] = "Strength", [StatsEnumerated.Dexterity] = "Dexterity", [StatsEnumerated.Toughness] = "Toughness",
         [StatsEnumerated.Perception] = "Perception", [StatsEnumerated.MeleeAttack] = "Melee Attack", [StatsEnumerated.MeleeDefence] = "Melee Defence",
@@ -138,8 +138,8 @@ public static class Notices
         [StatsEnumerated.FriendlyFire] = "Precision Shooting", [StatsEnumerated.Turrets] = "Turrets", [StatsEnumerated.Athletics] = "Athletics",
         [StatsEnumerated.Swimming] = "Swimming", [StatsEnumerated.Stealth] = "Stealth", [StatsEnumerated.Assassination] = "Assassination",
         [StatsEnumerated.Lockpicking] = "Lockpicking", [StatsEnumerated.Thieving] = "Thievery", [StatsEnumerated.Medic] = "Field Medic",
-        [StatsEnumerated.Engineering] = "Engineering", [StatsEnumerated.Robotics] = "Robotics", [StatsEnumerated.Science] = "Science",
-        [StatsEnumerated.SmithingWeapon] = "Weapon Smith", [StatsEnumerated.SmithingArmour] = "Armour Smith", [StatsEnumerated.SmithingBow] = "Bow Smith",
+        [StatsEnumerated.Engineering] = "Engineer", [StatsEnumerated.Robotics] = "Robotics", [StatsEnumerated.Science] = "Science",
+        [StatsEnumerated.SmithingWeapon] = "Weapon Smith", [StatsEnumerated.SmithingArmour] = "Armour Smith", [StatsEnumerated.SmithingBow] = "Crossbow Smith",
         [StatsEnumerated.Labouring] = "Labouring", [StatsEnumerated.Farming] = "Farming", [StatsEnumerated.Cooking] = "Cooking",
     };
 

@@ -415,6 +415,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         return firstSeen.ContainsKey(name) && !keyOf.ContainsValue(name) ? name : null;
     }
 
+    internal bool ServedBefore(string memberKey, double hour) =>
+        firstSeen.TryGetValue(memberKey, out double since) && since < hour;
+
     internal double? FirstService => firstSeen.Count == 0 ? null : firstSeen.Values.Min();
 
     /// <summary>A member died: kept with their deeds; the faction of whoever killed them becomes a feud. Once per name.</summary>
@@ -1356,6 +1359,9 @@ public static class RecordHost
 
     /// <summary>The window's text, rebuilt in the tick every few seconds and read by the interface thread.</summary>
     public static volatile string Panel = "No world yet.";
+
+    // Contains local dialogue when enabled. Multiplayer record snapshots use Panel.
+    internal static volatile string? LocalPanel;
 
     /// <summary>The title catalog's text, rebuilt with <see cref="Panel"/>.</summary>
     public static volatile string CatalogText = "No world yet.";

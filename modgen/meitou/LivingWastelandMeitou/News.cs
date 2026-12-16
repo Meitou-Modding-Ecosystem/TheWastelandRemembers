@@ -7,6 +7,7 @@
 // * the same news reported twice (by two mods, or one mod twice) is one piece of news (NewsBoard).
 using System.Numerics;
 using Meitou.Modding;
+using Meitou.Data.Gameplay;
 using Meitou.Simulation;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Population;
@@ -60,7 +61,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
 
     bool AcceptReport(TownSite site, string place, string kind, string faction, string text, int weight, string source)
     {
-        if (!LwMod.Settings.OtherModsNews || seen is not { } world || source.Trim() is NewsBoard.TownSource or PrisonerSource or OutlawCustodySource or NewsBoard.LeaderSource) return false;
+        if (!LwMod.Settings.OtherModsNews || seen is not { } world || source.Trim() is NewsBoard.TownSource or PrisonerSource or OutlawCustodySource or NewsBoard.LeaderSource or MemorialSource) return false;
         var item = board.Accept(kind, place, faction, text, source, weight, world.GameHours, site.Position.X, site.Position.Z, out var why, NodeOf(site));
         if (item is null)
         {
@@ -74,6 +75,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
 
     const string OutpostSource = "TWR outpost history";
     const string PrisonerSource = "TWR prisoner cases";
+    const string MemorialSource = "TWR memorial";
     const string OutlawCustodySource = "TWR outlaw custody";
 
     static bool Enabled(NewsItem item) => item.Source switch
@@ -83,6 +85,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         PrisonerSource => LwMod.Settings.PrisonerCases,
         NewsBoard.LeaderSource => LwMod.Settings.FallenLeaderStories,
         OutlawCustodySource => true,
+        MemorialSource => LwMod.Settings.MemorialTownTalk,
         _ => LwMod.Settings.OtherModsNews,
     };
 
@@ -138,6 +141,43 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         // The held-state observer can report this before the news system's next pass refreshes its dialogue slots.
         board.Accept($"outlaw-custody:{record}:{hold}", place, "", $"{text} {where}", OutlawCustodySource, 65,
             world.GameHours, at.X, at.Z, out _, site is null ? "" : NodeOf(site));
+    }
+
+    internal bool ReportMemorial(World world, string key, string fallen, Vector3 at)
+    {
+        if (!LwMod.Settings.MemorialTownTalk || data is null || !ReferenceEquals(seen, world)) return false;
+        TownSite? nearest = null;
+        float best = float.PositiveInfinity;
+        var from = new Vector2(at.X, at.Z);
+        for (int i = 0; i < data.Sites.Count && i < data.SiteFactions.Count; i++)
+        {
+            var site = data.Sites[i];
+            int owner = data.SiteFactions[i];
+            if (site.Town.Type is not (TownType.Town or TownType.Village) || NodeOf(site).Length == 0 ||
+                owner < 0 || owner == world.Player.Faction || owner >= data.Factions.Count ||
+                !WorldKinds.CanShareNews(data.Factions[owner].Name, data.Factions[owner].Id))
+                continue;
+            float distance = Vector2.Distance(from, new Vector2(site.Position.X, site.Position.Z));
+            if (distance >= best) continue;
+            best = distance;
+            nearest = site;
+        }
+        if (nearest is not { } town || !CampRules.InReach(best, Math.Max(1, LwMod.Settings.NewsReach))) return false;
+        string place = town.Town.Name;
+        string line = $"They've raised a stone for {fallen} near {TownNames.Clean(place)}.";
+        var item = board.Accept("memorial:" + key, place, "", line, MemorialSource, 45,
+            world.GameHours, town.Position.X, town.Position.Z, out _, NodeOf(town));
+        if (item is null) return false;
+        Refresh(world);
+        LwMod.Log($"news: recorded a Memorial at {NodeOf(town)} for {fallen}");
+        return true;
+    }
+
+    bool MemorialTalkHere(NewsItem item, Vector3 at)
+    {
+        if (item.Source != MemorialSource) return true;
+        return data is not null && data.TownAt(at) is (>= 0 and var index) && index < data.Sites.Count &&
+            NodeOf(data.Sites[index]) == item.Node;
     }
 
     internal void ReportLeader(World world, TownSite site, string record, bool captured, string faction, string text)
@@ -253,7 +293,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         catch (Exception e) { LwMod.Log($"news: skipped asks and map marks after an error: {e.GetBaseException().Message}"); }
         if (!LwMod.Settings.OtherModsNews && !LwMod.Settings.RememberOutposts &&
             !LwMod.Settings.TownHandovers && !LwMod.Settings.PrisonerCases && !LwMod.Settings.FallenLeaderStories &&
-            !board.Items.Any(item => item.Source == OutlawCustodySource)) return;
+            !LwMod.Settings.MemorialTownTalk && !board.Items.Any(item => item.Source == OutlawCustodySource)) return;
         try
         {
             while (TestReports.TryDequeue(out var t)) Report(t.Kind, t.Place, "", "", 70, "F10 test");
@@ -287,7 +327,9 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         int km = Math.Max(1, LwMod.Settings.NewsReach);
         foreach (var n in board.Items.Where(n => Enabled(n) && !n.Heard && NewsBoard.IsLive(n, world.GameHours)))
         {
-            bool heard = n.Source == NewsBoard.TownSource
+            bool heard = n.Source == MemorialSource
+                ? players.Any(p => MemorialTalkHere(n, new Vector3(p.X, 0, p.Z)))
+                : n.Source == NewsBoard.TownSource
                 ? players.Any(p => WitnessesTown(p.X, p.Z, n))
                 : players.Any(p => CampRules.InReach(Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(n.X, n.Z)), km));
             if (!heard) continue;
@@ -377,7 +419,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         }
         var at = table.Next[s].Position;
         // and nobody passes on news about themselves
-        var live = board.Items.Where(n => Enabled(n) && NewsBoard.IsLive(n, world.GameHours)
+        var live = board.Items.Where(n => Enabled(n) && NewsBoard.IsLive(n, world.GameHours) && MemorialTalkHere(n, at)
             && !(cold.Name.Length >= 4 && n.Text.Contains(cold.Name, StringComparison.OrdinalIgnoreCase))).ToList();
         var squad = new List<string>();
         var hot = table.Next;
@@ -499,7 +541,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var marks = MapMarkRules.Build(
             locations is null ? rivals?.Told().Select(r => (r.Name, r.Phase, r.X, r.Z, r.Grudge)) ?? [] : [],
             locations is null ? outlaws?.KnownCamps(world) ?? [] : [],
-            board.Items.Where(n => n.Heard && (n.Source is not (OutpostSource or NewsBoard.TownSource or PrisonerSource or NewsBoard.LeaderSource) || Enabled(n)))
+            board.Items.Where(n => n.Heard && (n.Source is not (OutpostSource or NewsBoard.TownSource or PrisonerSource or NewsBoard.LeaderSource or MemorialSource) || Enabled(n)))
                 .Select(n => (n.Text, n.Place, n.X, n.Z, n.HeardHours)), world.GameHours);
         if (locations is not null)
         {
@@ -517,17 +559,17 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         if (data is not null && world.Characters.Cold(s) is { Faction: >= 0 } cold && cold.Faction < data.Factions.Count)
         {
             var faction = data.Factions[cold.Faction];
-            if (n.Source is NewsBoard.LeaderSource or OutlawCustodySource && !WorldKinds.CanShareNews(faction.Name, faction.Id)) return 0;
+            if (n.Source is NewsBoard.LeaderSource or OutlawCustodySource or MemorialSource && !WorldKinds.CanShareNews(faction.Name, faction.Id)) return 0;
             if (n.Source != OutlawCustodySource && faction.Id == "1084-gamedata.base") return 0;
         }
         var at = world.Characters.Next[s].Position;
-        return CampRules.InReach(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(n.X, n.Z)), Math.Max(1, LwMod.Settings.NewsReach)) ? 1 : 0;
+        return MemorialTalkHere(n, at) && CampRules.InReach(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(n.X, n.Z)), Math.Max(1, LwMod.Settings.NewsReach)) ? 1 : 0;
 
     }
 
     /// <summary>The Atlas's News section: what the squad has heard, newest first (id, row, page).</summary>
     public IEnumerable<(string Id, string Row, List<string> Page)> AtlasRows() =>
-        board.Items.Where(n => n.Heard && (n.Source is not (OutpostSource or NewsBoard.TownSource or PrisonerSource or NewsBoard.LeaderSource) || Enabled(n))).OrderByDescending(n => n.HeardHours).Take(15).Select(n => (n.Id.ToString(), n.Text, new List<string>
+        board.Items.Where(n => n.Heard && (n.Source is not (OutpostSource or NewsBoard.TownSource or PrisonerSource or NewsBoard.LeaderSource or MemorialSource) || Enabled(n))).OrderByDescending(n => n.HeardHours).Take(15).Select(n => (n.Id.ToString(), n.Text, new List<string>
         {
             n.Text,
             "",

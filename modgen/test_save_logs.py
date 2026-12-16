@@ -1,5 +1,6 @@
-"""Exercise the Linux/macOS bug-report collector with fake launcher and Steam folders."""
+"""Exercise the bug-report collectors with fake launcher and Steam folders."""
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -11,6 +12,7 @@ from zipfile import ZipFile
 import make_release
 
 SCRIPT = Path(__file__).with_name("save-logs.sh")
+POWERSHELL = shutil.which("pwsh") or shutil.which("powershell")
 
 
 class SaveLogsTests(unittest.TestCase):
@@ -76,6 +78,38 @@ class SaveLogsTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("No Meitou logs", result.stderr)
         self.assertFalse(list(self.home.rglob("*.zip")))
+
+    @unittest.skipUnless(POWERSHELL, "PowerShell is needed to run the Windows collector commands")
+    def test_windows_archive_includes_available_dialogue_logs(self):
+        local = self.home / "Local data"
+        versions = local / "Meitou" / "versions"
+        for version in ("v0.30.0", "v0.31.1", "v0.32.0"):
+            self.write(versions / version / "log.txt", f"main {version}")
+        for version in ("v0.31.1", "v0.32.0"):
+            self.write(versions / version / "log_dialogue.txt", f"dialogue {version}")
+
+        output = self.home / "Report"
+        self.write(output / "LivingWastelandMeitou.settings.txt", "Rivals=false")
+        commands = [
+            line.split("-Command ", 1)[1][1:-1].replace(r'\"', '"').replace("%OUT%", str(output))
+            for line in make_release.LOG_BAT.splitlines()
+            if line.startswith("powershell ") and ("Meitou\\versions" in line or "Compress-Archive" in line)
+        ]
+        self.assertEqual(len(commands), 2)
+        env = dict(os.environ, LOCALAPPDATA=str(local))
+        subprocess.run(
+            [POWERSHELL, "-NoProfile", "-Command", "$ErrorActionPreference = 'Stop'; " + "; ".join(commands)],
+            env=env, capture_output=True, text=True, check=True,
+        )
+        with ZipFile(output.with_suffix(".zip")) as archive:
+            self.assertEqual({name: archive.read(name).decode() for name in archive.namelist()}, {
+                "log_v0.30.0.txt": "main v0.30.0",
+                "log_v0.31.1.txt": "main v0.31.1",
+                "log_v0.32.0.txt": "main v0.32.0",
+                "log_dialogue_v0.31.1.txt": "dialogue v0.31.1",
+                "log_dialogue_v0.32.0.txt": "dialogue v0.32.0",
+                "LivingWastelandMeitou.settings.txt": "Rivals=false",
+            })
 
     def test_release_packaging_contains_both_collectors(self):
         output = self.home / "Release"

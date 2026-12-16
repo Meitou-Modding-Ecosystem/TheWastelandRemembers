@@ -234,16 +234,7 @@ public sealed class SystemRegistrationWorldTests
             };
             if (includeCompanion) records.Add(W.Rec("rent-fixture", FcsRecordType.Faction, "Debt Collectors"));
             var data = W.Data(records);
-            var ctor = Assert.Single(typeof(ModContext).GetConstructors(Instance));
-            var args = ctor.GetParameters();
-            var info = new ModInfo("LivingWasteland", Path.Combine(folder.FullName, "LivingWasteland.mod"), default);
-            var manifest = new CodeModManifest("LivingWastelandMeitou", 2, ["LivingWastelandMeitou.dll"], typeof(LwMod).FullName!);
-            var mod = Assert.Single(args[0].ParameterType.GetConstructors(Instance)).Invoke([info, manifest]);
-            var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
-            var context = W.NewContext(ctor, mod, registry, data.Db, data, (Func<World?>)(() => null), null);
-
-            new RegistrationContext(helperPath).Create().Initialize(context);
-            var pending = typeof(ModContext).GetProperty("Pending", Instance)!.GetValue(context)!;
+            var pending = Register(helperPath, folder.FullName, data);
             conditions = (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType().GetProperty("Conditions", Instance)!.GetValue(pending)!;
             LastEffects = (IReadOnlyDictionary<int, DialogueEffectHandler>)pending.GetType().GetProperty("Effects", Instance)!.GetValue(pending)!;
             var factories = (IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", Instance)!.GetValue(pending)!;
@@ -262,5 +253,19 @@ public sealed class SystemRegistrationWorldTests
             return W.World([.. systems]);
         }
         finally { folder.Delete(recursive: true); }
+    }
+
+    internal static object Register(string helperPath, string folder, PopulationData data)
+    {
+        var ctor = Assert.Single(typeof(ModContext).GetConstructors(Instance));
+        var args = ctor.GetParameters();
+        var info = new ModInfo("LivingWasteland", Path.Combine(folder, "LivingWasteland.mod"), default);
+        var manifest = new CodeModManifest("LivingWastelandMeitou", 2, ["LivingWastelandMeitou.dll"], typeof(LwMod).FullName!);
+        var mod = Assert.Single(args[0].ParameterType.GetConstructors(Instance)).Invoke([info, manifest]);
+        var registry = Activator.CreateInstance(args[1].ParameterType, nonPublic: true);
+        var context = W.NewContext(ctor, mod, registry, data.Db, data, (Func<World?>)(() => null), null);
+
+        new RegistrationContext(helperPath).Create().Initialize(context);
+        return typeof(ModContext).GetProperty("Pending", Instance)!.GetValue(context)!;
     }
 }

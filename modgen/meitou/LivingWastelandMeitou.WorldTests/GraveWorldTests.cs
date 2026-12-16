@@ -10,12 +10,12 @@ using SimWorld = Meitou.Simulation.World;
 public sealed class GraveWorldTests
 {
     static readonly System.Numerics.Vector3 At = PrisonerDealsWorldTests.At;
-    static readonly GraveTable Table = new(
+    internal static readonly GraveTable Table = new(
         new() { ["t1"] = "grave-stone", ["t2"] = "grave-cairn", ["memorial"] = "grave-memorial" },
         new() { ["Boulder06"] = "piece-boulder" },
         new() { ["t2"] = [new("Boulder06", [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0])] });
 
-    static BuildSite Grave(SimWorld world, string id, string record, int owner)
+    internal static BuildSite Grave(SimWorld world, string id, string record, int owner)
     {
         var site = new BuildSite { Id = id, Record = record, Position = At, Materials = [], Complete = true, Owner = owner };
         world.Buildings.Add(site);
@@ -29,6 +29,84 @@ public sealed class GraveWorldTests
     }
 
     static string Caption(string site) => GraveBook.Rows[site].Caption;
+
+    [Fact]
+    public void A_named_memorial_becomes_news_in_the_nearest_town_once()
+    {
+        var setting = typeof(LwSettings).GetProperty("MemorialTownTalk");
+        var previous = setting?.GetValue(LwMod.Settings);
+        setting?.SetValue(LwMod.Settings, true);
+        Graves.Register(new object(), Table, _ => { });
+        try
+        {
+            var town = W.Rec("town-near", Meitou.Data.Fcs.FcsRecordType.Town, "Scratch");
+            var far = W.Rec("town-far", Meitou.Data.Fcs.FcsRecordType.Town, "Far Town");
+            foreach (var place in new[] { town, far })
+            {
+                place.Ints["type"] = (int)Meitou.Data.Gameplay.TownType.Town;
+                place.References["faction"] = [new Meitou.Data.Fcs.FcsReference("60-t", 0, 0, 0)];
+            }
+            var other = At + new System.Numerics.Vector3(15_000, 0, 0);
+            var data = W.Data([town, far], [new("near", town.StringId, At, null), new("far", far.StringId, other, null)]);
+            var deeds = new LwDeedsSystem([], data);
+            var news = new NewsSystem(data);
+            var book = new GraveBook();
+            using var world = W.World(deeds, news, book);
+            W.Spawn(world, "Leaf", W.Player, At);
+            var local = W.Spawn(world, "Local", W.Bandits, At);
+            var distant = W.Spawn(world, "Distant", W.Bandits, other);
+            var site = Grave(world, "memorial-1", "grave-memorial", W.Player);
+            site.Complete = false;
+            deeds.Deeds.Record.Died("Hollin", 1, "Scratch", null, null, null);
+            world.RunTicks(121);
+            Assert.Empty(news.AtlasRows());
+
+            site.Complete = true;
+            world.RunTicks(241);
+            Assert.Equal("They've raised a stone for Hollin near Scratch.", Assert.Single(news.AtlasRows()).Row);
+            Assert.Equal(1, news.SlotValue(world, 0, local));
+            Assert.Equal(0, news.SlotValue(world, 0, distant));
+
+            Grave(world, "memorial-2", "grave-memorial", W.Player);
+            Press(world, book, "memorial-2");
+            world.RunTicks(121);
+            Assert.Single(news.AtlasRows());
+        }
+        finally { setting?.SetValue(LwMod.Settings, previous); }
+    }
+
+    [Fact]
+    public void Only_squadmates_who_served_with_the_fallen_remember_them_at_a_grave()
+    {
+        Graves.Register(new object(), Table, _ => { });
+        var setting = typeof(LwSettings).GetProperty("GraveRemembrance");
+        var previous = setting?.GetValue(LwMod.Settings);
+        setting?.SetValue(LwMod.Settings, true);
+        try
+        {
+            var deeds = new LwDeedsSystem([], W.Data([]));
+            var book = new GraveBook();
+            using var world = W.World(deeds, book);
+            var recruit = W.Spawn(world, "Newcomer", W.Player, At);
+            var record = deeds.Deeds.Record;
+            record.Died("Tom", 12, "Stack", null, null, null);
+            record.Seen(deeds.Deeds.Who(world.Characters.Cold(recruit.Slot)!), 13);
+            Grave(world, "cairn-1", "grave-cairn", W.Player);
+            world.RunTicks(31);
+            Assert.False(Speech.Speaking(world, recruit));
+
+            var veteran = W.Spawn(world, "Leaf", W.Player, At);
+            record.Seen(deeds.Deeds.Who(world.Characters.Cold(veteran.Slot)!), 1);
+            world.RunTicks(121);
+            Assert.False(Speech.Speaking(world, recruit));
+            Assert.True(Speech.Speaking(world, veteran));
+
+            // A squadmate standing by the same grave should not keep repeating the line.
+            world.RunTicks(601);
+            Assert.False(Speech.Speaking(world, veteran));
+        }
+        finally { setting?.SetValue(LwMod.Settings, previous); }
+    }
 
     [Fact]
     public void A_grave_steps_through_the_fallen_and_a_name_moves_to_the_grave_chosen_last()

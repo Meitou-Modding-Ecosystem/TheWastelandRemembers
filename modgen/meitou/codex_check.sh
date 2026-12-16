@@ -11,8 +11,8 @@
 #   modgen/meitou/codex_check.sh                    # bundled releases (meitou-releases/ beside the snapshot's modgen folder)
 #   CACHE=<dir> modgen/meitou/codex_check.sh v0.22.1 # another folder of release DLLs, or given tags (downloads what's missing)
 #
-# Needs the .NET 10 and 11 SDKs (dotnet on PATH, or DOTNET=<path>), python3, unzip and curl (only for downloads). Building the .mod data
-# file needs the game's own files, which the snapshot doesn't have; content.py and build_mod.py can't be run here.
+# Needs the .NET 10 and 11 SDKs, python3 and unzip. Missing releases are downloaded with curl.
+# TWR_GAME_DATA=<private masters> also checks dialogue in the built mod. Set TWR_TALK_MOD to reuse a scratch build.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODGEN="$(cd "$HERE/.." && pwd)"
@@ -42,6 +42,21 @@ fi
 echo "== 1. the mod DLL, built against Meitou 0.17.3"
 if [ ! -f "$CACHE/0.17.3/MeitouClient.dll" ]; then echo "FAIL: no Meitou 0.17.3 DLLs in $CACHE/0.17.3"; exit 2; fi
 OUT="$(mktemp -d)"
+if [ -n "${TWR_GAME_DATA:-}" ]; then
+  export TWR_GAME_DATA
+  if [ -z "${TWR_TALK_MOD:-}" ]; then
+    echo "== Build the dialogue fixtures from the private game data"
+    if ! python3 "$MODGEN/build_mod.py" "$TWR_GAME_DATA" --target meitou --single --release --out "$OUT/talk" >"$OUT/talk-build.log" 2>&1; then
+      tail -15 "$OUT/talk-build.log"
+      exit 1
+    fi
+    export TWR_TALK_MOD="$OUT/talk/LivingWasteland/LivingWasteland.mod"
+  else
+    export TWR_TALK_MOD
+  fi
+else
+  echo "== Built Talk To checks skipped (TWR_GAME_DATA unset)"
+fi
 for p in LivingWastelandMeitou; do                                    # the settings check loads the built DLL
   if "$DOTNET" build "$HERE/$p/$p.csproj" -c Release --no-incremental -p:MeitouDir="$CACHE/0.17.3" -o "$OUT/$p" >"$OUT/$p.log" 2>&1; then
     cp "$OUT/$p/$p.dll" "$HERE/$p/$p.dll"

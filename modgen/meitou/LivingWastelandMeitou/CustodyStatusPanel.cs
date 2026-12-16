@@ -65,7 +65,15 @@ public static class CustodyStatusPanel
     {
         if (!actor.Imprisoned || !LwMod.Settings.PrisonerCases) return null;
         for (int i = 0; i < extras.Count; i++)
-            if (extras[i] is PrisonerCases.CustodyBoard view && view.Rows.TryGetValue(actor.Id, out var row)) return row.Text;
+        {
+            var view = extras[i] switch
+            {
+                PrisonerCases.CustodyBoard local => local,
+                NetPanels network => network.Custody,
+                _ => null,
+            };
+            if (view is not null && view.Rows.TryGetValue(actor.Id, out var row)) return row.Text;
+        }
         return null;
     }
 }

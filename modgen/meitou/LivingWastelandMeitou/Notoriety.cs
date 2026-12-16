@@ -115,6 +115,28 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
         return key;
     }
 
+    internal string Who(World world, CharacterId actor, CharacterCold c, bool markCompanion = false)
+    {
+        if (c.Animal is null || !LwMod.Settings.AnimalCompanions || c.PortraitSerial is null || !OwnedCharacterTags.Available)
+            return Who(c);
+
+        string identity = Identity(c);
+        string? tag = OwnedCharacterTags.CompanionIdentity(world, actor);
+        if (tag is not null && tag != identity && !Record.HasIdentity(identity))
+        {
+            int separator = tag.IndexOf(':');
+            if (separator > 0 && uint.TryParse(tag.AsSpan(0, separator), out _) &&
+                tag.AsSpan(separator + 1).SequenceEqual(c.RecordId.AsSpan()) && Record.HasIdentity(tag) &&
+                OwnedCharacterTags.HoldsCompanionTag(world, actor, tag))
+                Record.RememberIdentity(identity, Record.PeekKey(tag, c.Name));
+        }
+
+        string key = Who(c);
+        if (markCompanion && (tag is null || Record.PeekKey(tag, "") != key))
+            OwnedCharacterTags.MarkCompanion(world, actor, identity);
+        return key;
+    }
+
     static string? LastingIdentity(CharacterCold c)
     {
         if (LastingActors.Of(c) is > 0 and var id) return $"{SquadRecord.LastingKeyPrefix}{id}";
@@ -290,7 +312,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (victim.Medical is { } vm) stumpsBefore[hit.Victim] = Stumps(vm);
         var attacker = table.TryResolveNext(hit.Attacker, out int a) ? table.Cold(a) : null;
         if (attacker is { IsPlayer: true } && OtherModsPeople.Runs(world, attacker)) attacker = null;    // another mod's people are not the squad
-        string? striker = attacker is { IsPlayer: true } ? deeds.Who(attacker) : null;
+        string? striker = attacker is { IsPlayer: true } ? deeds.Who(world, hit.Attacker, attacker) : null;
         // a blow in one of Proving Grounds' arena bouts (striker and victim both in it) is sport: the record keeps it, but it is no fight the
         // squad is in, heats no town and makes no rival (ArenaLink.cs)
         bool sport = ArenaLink.Sport(hit.Attacker, hit.Victim);
@@ -310,7 +332,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             nativeDefeats.Remove(hit.Victim);
         double amount = (hit.Damage.Cut + hit.Damage.Blunt + hit.Damage.Pierce) * hit.Damage.Scale;
 
-        deeds.Record.Damage(striker, victim.IsPlayer ? deeds.Who(victim) : null, amount);
+        deeds.Record.Damage(striker, victim.IsPlayer ? deeds.Who(world, hit.Victim, victim) : null, amount);
         // The hit observer can name a killer only when this blow took a living squadmate to dead.
         if (victim.IsPlayer && attacker is { IsPlayer: false } && hit.VictimWasAlive && victim.Medical is { Dead: true })
             RivalsSystem.For(world)?.ConfirmedSquadmateKill(hit.Attacker, attacker);
@@ -692,7 +714,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         {
             PublishPanelPlayers(world, panelPlayers);
             if (!publishedOnce) { publishedOnce = true; RecordHost.World++; }
-            RecordHost.Panel = StatsPanel.Text(deeds, occupied, presentInRecord);
+            var panel = StatsPanel.Text(deeds, occupied, presentInRecord);
+            RecordHost.LocalPanel = HeardLately.Append(world, panel);
+            RecordHost.Panel = panel;
             RecordHost.Members = StatsPanel.Table(deeds.Record, presentInRecord);
             var catalog = deeds.Record.Catalog();
             var fallen = deeds.Record.FallenLines();
@@ -799,7 +823,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         if (member.Animal is not null)
         {
-            CompanionMemorials.Died(world, deeds.Record, member, town);
+            CompanionMemorials.Died(world, deeds, id, member, town);
             return;
         }
         string name = settledKey ?? deeds.Who(member);
@@ -847,7 +871,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             }
             int site = data?.TownAt(at) ?? -1;
             string? townHere = deeds.SiteName(site);
-            string me = deeds.Who(cold);
+            string me = deeds.Who(world, id, cold, markCompanion: cold.Medical is { Dead: false });
             if (cold.Medical is { Dead: true })
             {
                 RecordFallen(world, id, cold, townHere);

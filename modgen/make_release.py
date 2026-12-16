@@ -70,7 +70,7 @@ setlocal
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmm"') do set STAMP=%%i
 set OUT=%USERPROFILE%\Desktop\WastelandRemembers_logs_%STAMP%
 mkdir "%OUT%" 2>nul
-powershell -NoProfile -Command "Get-ChildItem \"$env:LOCALAPPDATA\Meitou\versions\" -Directory -ErrorAction SilentlyContinue | ForEach-Object { $l = Join-Path $_.FullName 'log.txt'; if (Test-Path $l) { Copy-Item $l (Join-Path '%OUT%' ('log_' + $_.Name + '.txt')) } }"
+powershell -NoProfile -Command "Get-ChildItem \"$env:LOCALAPPDATA\Meitou\versions\" -Directory -ErrorAction SilentlyContinue | ForEach-Object { foreach ($name in @('log', 'log_dialogue')) { $l = Join-Path $_.FullName ($name + '.txt'); if (Test-Path -LiteralPath $l -PathType Leaf) { Copy-Item -LiteralPath $l -Destination (Join-Path '%OUT%' ($name + '_' + $_.Name + '.txt')) } } }"
 powershell -NoProfile -Command "$d = [Environment]::GetFolderPath('MyDocuments'); foreach ($f in @((Join-Path $d 'The Wasteland Remembers'), (Join-Path $env:LOCALAPPDATA 'The Wasteland Remembers'))) { Get-ChildItem (Join-Path $f '*') -Include 'TWR-playtest-*.txt','Squad chronicle *.html' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-14) } | Copy-Item -Destination '%OUT%' }"
 copy "%LOCALAPPDATA%\Meitou\mods\*.settings.txt" "%OUT%\" >nul 2>&1
 copy "%LOCALAPPDATA%\Meitou\meitou.user.json" "%OUT%\" >nul 2>&1

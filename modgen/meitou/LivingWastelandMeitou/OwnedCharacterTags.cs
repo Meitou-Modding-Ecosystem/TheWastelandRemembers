@@ -11,10 +11,20 @@ internal static class OwnedCharacterTags
     internal const string Outlaw = Owner + ".outlaw";
     internal const string Kindness = Owner + ".kindness";
     internal const string Keepsake = Owner + ".keepsake";
+    const string Companion = Owner + ".companion";
     static readonly System.Reflection.PropertyInfo? registry = typeof(World).GetProperty("CharacterTags");
     static readonly Func<World, CharacterId, string, string?>? read = Bind<Func<World, CharacterId, string, string?>>("Get");
     static readonly Func<World, CharacterId, string, string, bool>? write = Bind<Func<World, CharacterId, string, string, bool>>("Set");
     static readonly Func<World, string, string, ulong>? find = BindUnique();
+
+    static readonly System.Reflection.MethodInfo? findLive = registry?.PropertyType.GetMethod("Find", [typeof(string), typeof(string)]);
+
+    internal static string? CompanionIdentity(World world, CharacterId actor) => read?.Invoke(world, actor, Companion);
+    internal static void MarkCompanion(World world, CharacterId actor, string identity) => write?.Invoke(world, actor, Companion, identity);
+
+    // Husbandry takes the tag off the old body and gives it to the summoned actor. A live duplicate must keep its own record.
+    internal static bool HoldsCompanionTag(World world, CharacterId actor, string identity) =>
+        findLive?.Invoke(registry!.GetValue(world), [Companion, identity]) is CharacterId live && live == actor;
 
     internal static bool Available => read is not null && write is not null;
     internal static bool PreviewAvailable => Available && find is not null && LastingActors.Available;

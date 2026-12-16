@@ -46,7 +46,7 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.29 (0.27.0 recommended).[/b] Some features need 0.19 or newer.
+[*][b]MeitouClient 0.17.3 to 0.36 (0.32.0 tested).[/b] Some features need 0.19 or newer.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [/list]
