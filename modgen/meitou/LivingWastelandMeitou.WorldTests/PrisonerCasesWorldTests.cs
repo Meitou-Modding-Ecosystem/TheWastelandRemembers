@@ -23,14 +23,14 @@ public sealed class PrisonerCasesWorldTests : IDisposable
 
     public void Dispose() => LwMod.Settings.PrisonerCases = previous;
 
-    static PopulationData Data()
+    internal static PopulationData Data()
     {
         var town = W.Rec("t-town", FcsRecordType.Town, "Squin");
         var leader = W.Rec(PrisonerCases.Esata, FcsRecordType.Character, "Esata the Stone Golem");
         return W.Data([town, leader], [new TownPlacement("i-squin", town.StringId, Cell + new Vector3(10000, 0, 0), null)]);
     }
 
-    static Fixture Cage(SimWorld world, string key, CharacterId id, int owner = W.Player)
+    internal static Fixture Cage(SimWorld world, string key, CharacterId id, int owner = W.Player)
     {
         var site = new BuildSite { Id = "building-" + key, Record = "cage-building", Position = Cell, Materials = [], Complete = true, Owner = owner };
         world.Buildings.Add(site);
@@ -44,7 +44,7 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         return cage;
     }
 
-    static CharacterId Arrest(SimWorld world, string record, string name)
+    internal static CharacterId Arrest(SimWorld world, string record, string name)
     {
         var captive = W.Spawn(world, name, W.Bandits, Cell);
         world.Uniques.Bind(record, captive);

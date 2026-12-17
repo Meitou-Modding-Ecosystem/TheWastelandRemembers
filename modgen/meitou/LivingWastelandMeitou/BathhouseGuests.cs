@@ -1,4 +1,6 @@
-// Bathhouse marks visiting parties in the shared tag before it holds or sends them. TWR leaves their orders and tags alone.
+// Bathhouse and Tin-Fist's House of Pancakes mark visiting parties in the shared tag (Platoon.ModTag) before they hold or seat them:
+// "bathhouse.customers.<n>" and "house.of.pancakes.guests.<n>" (roadmap 2.97). TWR leaves their orders and tags alone, keeps them out of
+// Ask for news, lookout calls and guest beds, and keeps its barks and bar talk off them.
 using Meitou.Simulation;
 using Meitou.Simulation.Factions;
 
@@ -6,12 +8,25 @@ namespace LivingWasteland.MeitouMod;
 
 sealed class BathhouseGuests
 {
-    const string TagPrefix = "bathhouse.customers.";
+    static readonly string[] TagPrefixes = ["bathhouse.customers.", "house.of.pancakes.guests."];
     Dictionary<int, Platoon>? visitors;
     List<int>? expired;
     HashSet<CharacterId>? members;
 
-    static bool Marked(Platoon party) => Pursuit.SharedTag(party)?.StartsWith(TagPrefix, StringComparison.Ordinal) == true;
+    internal static bool Marked(string? tag)
+    {
+        if (string.IsNullOrEmpty(tag)) return false;
+        foreach (var prefix in TagPrefixes)
+            if (tag.StartsWith(prefix, StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    static bool Marked(Platoon party) => Marked(Pursuit.SharedTag(party));
+
+    /// <summary>True when <paramref name="id"/> belongs to a visiting party another mod is hosting (a bath or a table at the player's base).</summary>
+    internal static bool Visiting(World world, CharacterId id) =>
+        !id.IsNone && world.Characters.TryResolveNext(id, out int slot) && world.Characters.Cold(slot) is { IsPlayer: false } cold &&
+        Contains(world, cold.SquadId);
 
     internal static bool Contains(World world, int squadId) => squadId >= 0 &&
         world.Squads.Find(squadId) is { PlatoonId: >= 0 } squad &&

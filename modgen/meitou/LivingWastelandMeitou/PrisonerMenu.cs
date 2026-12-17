@@ -14,6 +14,7 @@ internal static class PrisonerMenu
 {
     internal sealed record Row(object Session, int Episode, CharacterId Target, string Name, string Caption, PrisonerAction Action, string Issuer = "");
     static Row[] lawful = [], ransom = [];
+    internal static IEnumerable<Row> NetworkRows() => Volatile.Read(ref lawful).Concat(Volatile.Read(ref ransom));
     internal static bool Available { get; private set; }
 
     internal static void Lawful(Row[] rows) => Volatile.Write(ref lawful, rows);
@@ -44,8 +45,12 @@ internal static class PrisonerMenu
                     selected.GetValue(menu) is not IEnumerable<CharacterId> people) return Array.Empty<object>();
                 var party = people.ToArray();
                 if (party.Length == 0) return Array.Empty<object>();
+                if (NetBridge.Replica)
+                    return NetMenus.ForActor("prisoner", who, shown)
+                        .Select(row => ctor.Invoke([row.Caption, (Action)(() => NetMenus.Send(row, party))])).ToArray();
+
                 long at = (long)tick.GetValue(menu)!;
-                return Volatile.Read(ref lawful).Concat(Volatile.Read(ref ransom))
+                return NetworkRows()
                     .Where(r => r.Target == who && r.Name == shown)
                     .Select(r => ctor.Invoke([r.Caption, (Action)(() => enqueue.Invoke(menu,
                         [new PrisonerChoice(r.Session, r.Episode, who, party, r.Action, r.Issuer) { Tick = at }]))])).ToArray();

@@ -58,8 +58,21 @@ public sealed class StoryStatusWorldTests
             Check("twr.grieving", leaf, "Neutral");
             var wound = Check("twr.old-wound", hollin, "Bad");
 
-            // Bathhouse removes active Bad effects when the bather has not chosen to keep them.
-            Assert.Equal(true, effect.GetMethod("Remove")!.Invoke(wound, [world, hollin]));
+            var bathhouse = Environment.GetEnvironmentVariable("TWR_TEST_BATHHOUSE_DLL");
+            if (string.IsNullOrWhiteSpace(bathhouse))
+            {
+                Assert.Equal(true, effect.GetMethod("Remove")!.Invoke(wound, [world, hollin]));
+            }
+            else
+            {
+                var soothing = Assembly.LoadFrom(Path.GetFullPath(bathhouse)).GetType("Bathhouse.Bathing.Soothing", throwOnError: true)!;
+                tool.GetMethod("Grieve", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [world, hollin]);
+                var clearDebuffs = soothing.GetMethod("Clear")!;
+                Assert.Equal(0, clearDebuffs.Invoke(null, [world, hollin, new HashSet<string> { "twr.old-wound" }]));
+                Check("twr.old-wound", hollin, "Bad");
+                Assert.Equal(1, clearDebuffs.Invoke(null, [world, hollin, new HashSet<string>()]));
+                Check("twr.grieving", hollin, "Neutral");
+            }
             world.RunTicks(300);
             Assert.Null(onActor.Invoke(wound, [world, hollin]));
             Check("twr.grieving", leaf, "Neutral");

@@ -66,6 +66,12 @@ public sealed class LwSettings
     [Setting("Squad mourns its fallen", Hint = "Your squad mourns its fallen by name, remembers where they fell, mutters at the faction that killed them, and remembers its scars.")]
     public bool Memorials { get; set; } = true;
 
+    [Setting("Remember the fallen at graves", Hint = "A squadmate who served with the fallen may say a few words when standing near their cairn or Memorial.")]
+    public bool GraveRemembrance { get; set; } = PlayTest.On;
+
+    [Setting("Town talk about Memorials", Hint = "People in the nearest town may speak of a named Memorial. The squad can hear the story and find it in the Atlas.")]
+    public bool MemorialTownTalk { get; set; } = PlayTest.On;
+
     [Setting("Factions react to your titles", Hint = "Factions admire, fear or despise your squad's titles: lines, a one-time change in relations, refused jobs, a barman's gift.")]
     public bool TitleReactions { get; set; } = true;
 
@@ -148,6 +154,10 @@ public sealed class LwSettings
     public bool LastKnownPlaces { get; set; } = PlayTest.On;
     [Setting("Squadmate chronicle chapters", Hint = "The saved chronicle gives each squadmate a chapter and shows titles within reach.")]
     public bool ChronicleChapters { get; set; } = true;
+    [Setting("Heard lately (test)", Hint = "Show up to 20 recent TWR conversation openings in the Squad Record on supported Meitou versions.")]
+    public bool HeardLately { get; set; } = PlayTest.On;
+    [Setting("Mark TWR's lines (test)", Hint = "Put a small TWR mark on the mod's dialogue and bubbles on supported Meitou versions.")]
+    public bool MarkTwrLines { get; set; } = PlayTest.On;
     [Setting("Keep squad memories on import", Hint = "Keep the squad's record, History and keepsakes when importing a save. The imported towns and factions start with fresh memories.")]
     public bool KeepImportMemory { get; set; } = true;
     [Setting("Ask townsfolk for news", Hint = "Meitou 0.20.2 and later: right-click someone in a town and ask for news. They tell you the biggest news that has reached them, and your squad has heard it.")]
@@ -280,7 +290,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261214cw";
+    public const string HelperBuild = "20261216cy";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -374,8 +384,12 @@ public sealed class LwMod : IMod
             if (gear.Armour > 0) c.AddDialogueCondition(gear.Armour, check => check.Compare(GearLevelOn(check.World, check.Subject, armour: true)));
         }
         if (table.Said is { Code: > 0 } said)
-            c.AddDialogueEffect(said.Code, act => Log(LogTally.SaidLine(said.Roots ?? [], act.Effect.Value,
-                SaidName(act.World, act.Speaker), SaidName(act.World, act.Target))));
+            c.AddDialogueEffect(said.Code, act =>
+            {
+                Log(LogTally.SaidLine(said.Roots ?? [], act.Effect.Value,
+                    SaidName(act.World, act.Speaker), SaidName(act.World, act.Target)));
+                HeardLately.Record(act);
+            });
         foreach (var np in table.NearPlaces ?? [])
         {
             string town = np.Town;
@@ -519,6 +533,8 @@ public sealed class LwMod : IMod
             c.AddDialogueCondition(t.Code, check => check.Matches(TalkPacer.Allow(check.World, check.Speaker)
                 // 2.88: nobody at a card table of PZA's Minigames speaks or is spoken to (CardTable)
                 && !CardTable.Busy(check.World, check.Speaker) && !CardTable.Busy(check.World, check.Subject)
+                // 2.97: nor does a guest another mod is hosting (Bathhouse, House of Pancakes), nor are they spoken to
+                && !BathhouseGuests.Visiting(check.World, check.Speaker) && !BathhouseGuests.Visiting(check.World, check.Subject)
                 // lines fired on purpose (victory, mourning, criers) play unless the amount is 0; the amount thins the rest (play test of
                 // bg: at the default 40% a lone fighter's victory lines were mostly lost to the roll)
                 && (Settings.Talk >= 100 || (TalkPacer.Exempting && Settings.Talk > 0) || GossipRoll(check, 0x5A17) < Settings.Talk / 100.0)));
@@ -1443,7 +1459,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
                         carried: !cold.CarriedBy.IsNone, inBed: Sleep.Is(world, listener)) && !CardTable.Busy(world, listener))
                     players.TryAdd(building, listener);
             }
-            else if (!BarTalkRules.Speaks(cold.IsImprisoned) || CardTable.Busy(world, table.IdOf(s))) continue;
+            else if (!BarTalkRules.Speaks(cold.IsImprisoned) || CardTable.Busy(world, table.IdOf(s)) || BathhouseGuests.Contains(world, cold.SquadId)) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
             else patrons[building] = [table.IdOf(s)];
         }

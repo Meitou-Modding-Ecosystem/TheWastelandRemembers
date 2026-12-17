@@ -159,14 +159,22 @@ fi
 world_project="$HERE/LivingWastelandMeitou.WorldTests/LivingWastelandMeitou.WorldTests.csproj"
 world_args=(-c Release -p:MeitouDir="$DIR" -p:MeitouTfm="$TFM" -o "$OUT/world")
 shipped_helper="$HERE/LivingWastelandMeitou/LivingWastelandMeitou.dll"
+world_logger=()
+if [ -n "${TWR_TALK_MOD:-}" ]; then
+  world_logger=(--logger "console;verbosity=detailed")
+fi
 if "$DOTNET" build "$world_project" "${world_args[@]}" >"$OUT/worldtests.log" 2>&1 &&
   cp "$shipped_helper" "$OUT/world/LivingWastelandMeitou.dll" >>"$OUT/worldtests.log" 2>&1 &&
   TWR_SHIPPED_HELPER_DLL="$shipped_helper" \
-  "$DOTNET" test "$world_project" "${world_args[@]}" --no-build >>"$OUT/worldtests.log" 2>&1; then
+  "$DOTNET" test "$world_project" "${world_args[@]}" --no-build "${world_logger[@]}" >>"$OUT/worldtests.log" 2>&1; then
   echo "   world tests use the shipped floor-built helper"
   grep -oE "Passed: +[0-9]+" "$OUT/worldtests.log" | head -1 | sed 's/^/   world tests: /'
 else
   echo "   world tests FAILED"; grep -E "\[FAIL\]|Failed |error" "$OUT/worldtests.log" | head -5 | sed 's/^/      /'; fail=1
+fi
+
+if [ -n "${TWR_TALK_MOD:-}" ]; then
+  grep -F "TWR Talk To:" "$OUT/worldtests.log" | sed 's/^ */   /'
 fi
 
 rm -rf "$OUT"

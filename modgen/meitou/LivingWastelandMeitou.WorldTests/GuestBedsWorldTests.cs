@@ -152,7 +152,7 @@ public sealed class GuestBedsWorldTests : IDisposable
         Assert.Equal(GuestBeds.Fee, squad.Money);
     }
 
-    static Fixture AddBed(World world, PlayerTown town, string id)
+    internal static Fixture AddBed(World world, PlayerTown town, string id)
     {
         var house = new BuildSite { Id = id + "-house", Record = "house", Position = At, Complete = true, Owner = W.Player, Materials = [], Town = town.Number };
         var site = new BuildSite { Id = id, Record = GuestBeds.StockBed, Parent = house.Id, Position = At, Complete = true, Owner = W.Player, Materials = [] };

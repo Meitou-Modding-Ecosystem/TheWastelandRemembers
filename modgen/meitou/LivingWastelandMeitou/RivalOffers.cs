@@ -20,6 +20,7 @@ internal static class RivalOffers
     static string summary = "no world yet";
     static int barredCount;
 
+    internal static IReadOnlyDictionary<CharacterId, Offer> NetworkRows => Volatile.Read(ref offers);
     internal static bool CanJoin => join?.ReturnType == typeof(bool);
     internal static bool Available => CanJoin && Volatile.Read(ref verb) is not null;
 
@@ -78,10 +79,15 @@ internal static class RivalOffers
     static IEnumerable Menu(object context)
     {
         if (!Available || !LwMod.Settings.Rivals || !LwMod.Settings.RecruitRivals || target!.GetValue(context) is not { } npc ||
-            id!.GetValue(npc) is not CharacterId who || !Volatile.Read(ref offers).TryGetValue(who, out var offer) ||
-            name!.GetValue(npc) as string != offer.Name || selected!.GetValue(context) is not IEnumerable<CharacterId> picked) return Array.Empty<object>();
+            id!.GetValue(npc) is not CharacterId who || name!.GetValue(npc) is not string shown ||
+            selected!.GetValue(context) is not IEnumerable<CharacterId> picked) return Array.Empty<object>();
         var actors = picked.ToArray();
         if (actors.Length == 0) return Array.Empty<object>();
+        if (NetBridge.Replica)
+            return NetMenus.ForActor("rival", who, shown)
+                .Select(row => verb!.Invoke([row.Caption, (Action)(() => NetMenus.Send(row, actors))])).ToArray();
+
+        if (!NetworkRows.TryGetValue(who, out var offer) || shown != offer.Name) return Array.Empty<object>();
         object Row(string caption, bool accept)
         {
             Action choose = () => enqueue!.Invoke(context,

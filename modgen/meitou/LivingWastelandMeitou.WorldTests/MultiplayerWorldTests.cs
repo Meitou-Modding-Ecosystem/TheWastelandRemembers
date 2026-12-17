@@ -12,6 +12,209 @@ using SimWorld = Meitou.Simulation.World;
 [Collection("settings")]
 public class MultiplayerWorldTests
 {
+    [Fact]
+    public void Players_can_reserve_a_lawful_delivery_and_stale_requests_are_rechecked()
+    {
+        if (!Networked) return;
+        var previous = (LwMod.Settings.PrisonerCases, LwMod.Settings.PrisonerDeals);
+        LwMod.Settings.PrisonerCases = LwMod.Settings.PrisonerDeals = true;
+        try
+        {
+            Run(context =>
+            {
+                var data = PrisonerDealsWorldTests.Data();
+                var cases = new PrisonerCases(data, []);
+                using var server = Server(new LwDeedsSystem([], data), cases);
+                var (player, captive) = PrisonerDealsWorldTests.Actors(server, PrisonerCases.WesternQueen);
+                PrisonerDealsWorldTests.Hold(server, captive);
+                var cold = server.Characters.Cold(captive.Slot)!;
+                cold.Bounties = new Meitou.Simulation.Crime.BountyLedger();
+                var bounty = cold.Bounties.Get(data.FactionIndex("empire"), "United Cities");
+                bounty.Amount = 4000;
+                var ui = new RecruitmentRegistration();
+                PrisonerMenu.Register(ui);
+                server.RunTicks(150);
+                NetBridge.Frame(ThroughTheWire(context, NetBridge.PublishPanels(server)!));
+                var row = Assert.Single(ui.Verbs!(new RecruitmentMenu(new(captive, cold.Name), [player], server.Tick,
+                    _ => throw new InvalidOperationException("Replica queued a local command."))));
+                Assert.Equal("Reserve delivery to United Cities", row.Caption);
+                row.Choose();
+                var command = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued), seat: 0));
+
+                bounty.Amount = 0;
+                NetBridge.Received(server, LwState.For(server), command);
+                Assert.Equal(PrisonerCases.Route.Open, cases.RouteOf(PrisonerCases.WesternQueen));
+
+                bounty.Amount = 4000;
+                NetBridge.Received(server, LwState.For(server), command);
+                Assert.Equal(PrisonerCases.Route.Lawful, cases.RouteOf(PrisonerCases.WesternQueen));
+            });
+        }
+        finally { (LwMod.Settings.PrisonerCases, LwMod.Settings.PrisonerDeals) = previous; }
+    }
+
+    [Fact]
+    public void A_players_acceptance_of_a_rival_offer_goes_back_to_the_server()
+    {
+        if (!Networked || !RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        var previous = (LwMod.Settings.RecruitRivals, LwMod.Settings.Rivals);
+        LwMod.Settings.RecruitRivals = LwMod.Settings.Rivals = true;
+        try
+        {
+            Run(context =>
+            {
+                using var seed = RivalRecruitmentWorldTests.Legacy();
+                var scene = new RivalRecruitmentWorldTests.Scene(seed, createWorld: Server);
+                using var server = scene.World;
+                for (int i = 0; i < 2; i++) { scene.Defeat(); scene.NextHunt(); }
+                scene.Defeat();
+                NetBridge.Frame(ThroughTheWire(context, NetBridge.PublishPanels(server)!));
+                var row = Assert.Single(scene.Verbs(_ => throw new InvalidOperationException("Replica queued a local command.")),
+                    v => v.Caption == "Take them in");
+                row.Choose();
+                var command = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued), seat: 0));
+                NetBridge.Received(server, LwState.For(server), command);
+                Assert.Contains(scene.Rival, scene.PlayerSquad.Members);
+            });
+        }
+        finally { (LwMod.Settings.RecruitRivals, LwMod.Settings.Rivals) = previous; }
+    }
+
+    [Fact]
+    public void Guest_bed_button_uses_the_server_menu_and_sends_a_registered_choice()
+    {
+        if (!Networked || !GuestBeds.Available) return;
+        bool previous = LwMod.Settings.GuestBeds;
+        LwMod.Settings.GuestBeds = true;
+        try
+        {
+            Run(context =>
+            {
+                var lodging = new GuestBeds(W.Data([]));
+                using var server = Server(lodging);
+                var town = server.Buildings.AddTown(PrisonerDealsWorldTests.At, W.Player, "Rivergate");
+                town.Public = true;
+                var bed = GuestBedsWorldTests.AddBed(server, town, "network-bed");
+                server.RunTicks(2);
+
+                var ui = typeof(Meitou.Game.Ui.UiRegistration).Assembly;
+                var hostType = ui.GetType("Meitou.Game.Ui.UiHost", true)!;
+                var host = Activator.CreateInstance(hostType, nonPublic: true)!;
+                using var registration = Assert.IsAssignableFrom<IDisposable>(hostType.GetMethod("Register",
+                    [typeof(Meitou.Game.Ui.IUiExtension)])!.Invoke(host, [new StatsUi("guest-bed.network.test")]));
+                var selected = Activator.CreateInstance(ui.GetType("Meitou.Game.Ui.UiSelectedBuilding", true)!,
+                    [bed.Building, GuestBeds.StockBed, bed.Building, "Bed", true]);
+                var localQueue = new List<SimCommand>();
+                var panel = Activator.CreateInstance(ui.GetType("Meitou.Game.Ui.UiBuildingContext", true)!,
+                    [selected, WorldSnapshot.Empty, (Func<long>)(() => server.Tick), (Action<SimCommand>)localQueue.Add]);
+
+                object Button()
+                {
+                    NetBridge.Frame(ThroughTheWire(context, NetBridge.PublishPanels(server)!));
+                    return Assert.Single(((IEnumerable)hostType.GetMethod("BuildingActions")!.Invoke(host, [panel])!).Cast<object>());
+                }
+                var button = Button();
+                Assert.IsType<Action>(button.GetType().GetProperty("Press")!.GetValue(button))();
+                Assert.Empty(localQueue);
+                var order = Assert.Single(context.Queued);
+                var state = LwState.For(server);
+                // There is no seat one in this test server.
+                NetBridge.Received(server, state, Assert.IsType<TwrAsk>(CommandThroughTheWire(context, order)));
+                server.RunTicks(2);
+                var before = Button();
+                Assert.Equal("Offer guest bed (100 cats)", before.GetType().GetProperty("Caption")!.GetValue(before));
+
+                NetBridge.Received(server, state, Assert.IsType<TwrAsk>(CommandThroughTheWire(context, order, seat: 0)));
+                server.RunTicks(2);
+                var after = Button();
+                Assert.Equal("Stop offering guest bed", after.GetType().GetProperty("Caption")!.GetValue(after));
+            });
+        }
+        finally { LwMod.Settings.GuestBeds = previous; }
+    }
+
+    [Fact]
+    public void A_verified_custody_status_reaches_the_client_and_clears_when_the_cage_is_empty()
+    {
+        if (!Networked) return;
+        bool previous = LwMod.Settings.PrisonerCases;
+        LwMod.Settings.PrisonerCases = true;
+        try
+        {
+            Run(context =>
+            {
+                var data = PrisonerCasesWorldTests.Data();
+                var cases = new PrisonerCases(data, []);
+                using var server = Server(new LwDeedsSystem([], data), cases);
+                var captive = PrisonerCasesWorldTests.Arrest(server, PrisonerCases.WesternQueen, "Queen");
+                var cage = PrisonerCasesWorldTests.Cage(server, "network-custody", captive);
+                server.RunTicks(150);
+                Assert.NotNull(CustodyStatusPanel.Publish(server));
+                var value = typeof(CustodyStatusPanel).GetMethod("Value", BindingFlags.NonPublic | BindingFlags.Static)!;
+                var actor = (CharacterSnapshot)Activator.CreateInstance(typeof(CharacterSnapshot), nonPublic: true)!;
+                typeof(CharacterSnapshot).GetProperty(nameof(CharacterSnapshot.Id))!.SetValue(actor, captive);
+                typeof(CharacterSnapshot).GetProperty(nameof(CharacterSnapshot.Imprisoned))!.SetValue(actor, true);
+
+                string? ClientStatus() => value.Invoke(null, [actor, ThroughTheWire(context, NetBridge.PublishPanels(server)!)]) as string;
+                Assert.Equal("Held near Squin", ClientStatus());
+                Assert.True(cases.TryHeld(server, PrisonerCases.WesternQueen, out var held));
+                Assert.True(cases.ReserveRansom(held));
+                Assert.Equal("Ransom reserved", ClientStatus());
+                cage.Occupant = CharacterId.None;
+                Assert.Null(ClientStatus());
+            });
+        }
+        finally { LwMod.Settings.PrisonerCases = previous; }
+    }
+
+    [Fact]
+    public void Grave_choices_reach_the_server_and_each_panel_shows_its_own_snapshot()
+    {
+        if (!Networked) return;
+        Run(context =>
+        {
+            Graves.Register(new object(), GraveWorldTests.Table, _ => { });
+            var book = new GraveBook();
+            using var server = Server(new LwDeedsSystem([], W.Data([])), book);
+            var site = GraveWorldTests.Grave(server, "mem", "grave-memorial", W.Player);
+            server.RunTicks(31);
+            var record = LwDeeds.For(server)!.Record;
+            record.Died("Tom", 2, "Stack", null, null, null);
+            record.Died("Leaf", 3, "Squin", null, null, null);
+            var leaf = W.Spawn(server, "Leaf", W.Player, System.Numerics.Vector3.Zero);
+            var member = server.Characters.Cold(leaf.Slot)!;
+            member.Race = new() { Name = "Skeleton" };
+            GraveBook.NoteRole(server, "Leaf", member);
+            server.RunTicks(121);
+            var first = ThroughTheWire(context, NetBridge.PublishPanels(server)!);
+            Assert.Contains("Here lies Leaf.", GraveBook.Rows[site.Id].Tooltip);
+
+            void Choose()
+            {
+                Assert.True(NetBridge.Send("grave-choose", site.Id, 0, 0));
+                var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued)));
+                context.Queued.Clear();
+                NetBridge.Received(server, LwState.For(server), ask);
+                server.RunTicks(31);
+            }
+
+            site.Complete = false;
+            Choose();
+            Assert.StartsWith("Leaf", GraveBook.Rows[site.Id].Caption);
+            site.Complete = true;
+            Choose();
+            Assert.StartsWith("Tom", GraveBook.Rows[site.Id].Caption);
+            var second = ThroughTheWire(context, NetBridge.PublishPanels(server)!);
+            NetBridge.Frame(first);
+            Assert.Equal("skeleton", GraveBook.Rows[site.Id].Role);
+            Assert.Contains("Here lies Leaf.", GraveBook.Rows[site.Id].Tooltip);
+            NetBridge.Frame(second);
+            Assert.Null(GraveBook.Rows[site.Id].Role);
+            Assert.Contains("Here lies Tom.", GraveBook.Rows[site.Id].Tooltip);
+            Assert.StartsWith("Tom", GraveBook.Rows[site.Id].Caption);
+        });
+    }
+
     /// <summary>A stand-in for ModContext with the members NetBridge looks for.</summary>
     public sealed class FakeContext
     {
@@ -55,12 +258,12 @@ public class MultiplayerWorldTests
         }
     }
 
-    static SimWorld Server()
+    static SimWorld Server(params ITickSystem[] systems)
     {
         var settings = new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false, MinPartitionSize = 1 };
         var server = typeof(WorldSettings).GetProperty("Server")!;
         server.SetValue(settings, Activator.CreateInstance(server.PropertyType));
-        var world = new SimWorld(settings, new OpenGroundWalkability((_, _) => 150));
+        var world = new SimWorld(settings, new OpenGroundWalkability((_, _) => 150), systems);
         world.Player.Faction = W.Player;
         return world;
     }
@@ -97,14 +300,14 @@ public class MultiplayerWorldTests
         return (IReadOnlyList<object>)table.GetType().GetMethod("Decode")!.Invoke(table, [blobs])!;
     }
 
-    static SimCommand CommandThroughTheWire(FakeContext context, SimCommand command)
+    static SimCommand CommandThroughTheWire(FakeContext context, SimCommand command, int seat = 1)
     {
         var table = Activator.CreateInstance(Sim.GetType("Meitou.Simulation.Network.ModCommands")!)!;
         var of = Sim.GetType("Meitou.Simulation.Network.ModCommandType")!.GetMethod("Of")!;
         foreach (var (name, type, codec) in context.Commands)
             table.GetType().GetMethod("Add")!.Invoke(table, [of.MakeGenericMethod(type).Invoke(null, ["LivingWastelandMeitou", name, codec, null])]);
         var bytes = (byte[])table.GetType().GetMethod("Encode")!.Invoke(table, [command])!;
-        object?[] args = [bytes, 1, null];
+        object?[] args = [bytes, seat, null];
         Assert.True((bool)table.GetType().GetMethod("TryDecode")!.Invoke(table, args)!);
         return (SimCommand)args[2]!;
     }

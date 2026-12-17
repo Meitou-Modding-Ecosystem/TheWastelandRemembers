@@ -26,11 +26,12 @@ internal sealed class CompanionMemorials
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "earned title", line);
     }
 
-    internal static void Died(World world, SquadRecord record, CharacterCold animal, string? town)
+    internal static void Died(World world, LwDeeds deeds, CharacterId actor, CharacterCold animal, string? town)
     {
         if (!LwMod.Settings.AnimalCompanions || animal.PortraitSerial is null ||
             OtherModsPeople.Runs(world, animal) || LwState.RegisteredIn(world) is not { } state) return;
-        string key = record.KeyFor(LwDeeds.Identity(animal), animal.Name);
+        var record = deeds.Record;
+        string key = deeds.Who(world, actor, animal);
         if (!record.NewEvent("@companion died " + key)) return;
         var book = state.Companions ??= new();
         string place = town ?? "the wilds";

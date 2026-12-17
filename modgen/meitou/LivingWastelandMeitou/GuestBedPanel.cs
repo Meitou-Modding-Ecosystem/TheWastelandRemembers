@@ -12,6 +12,8 @@ internal static class GuestBedPanel
     static readonly System.Reflection.MethodInfo? add = typeof(UiRegistration).GetMethod("AddBuildingActions");
     static IReadOnlyDictionary<string, Row> rows = new Dictionary<string, Row>(StringComparer.Ordinal);
 
+    internal static IReadOnlyDictionary<string, Row> NetworkRows => Volatile.Read(ref rows);
+    internal static string Caption(bool offered) => offered ? "Stop offering guest bed" : "Offer guest bed (100 cats)";
     internal static bool Available => add is not null;
     internal static void Publish(IReadOnlyDictionary<string, Row> value) => Volatile.Write(ref rows, value);
     internal static void Clear() => Publish(new Dictionary<string, Row>(StringComparer.Ordinal));
@@ -37,6 +39,14 @@ internal static class GuestBedPanel
             {
                 if (!LwMod.Settings.GuestBeds || building.GetValue(panel) is not { } selected ||
                     owned.GetValue(selected) is not true) return Array.Empty<object>();
+                const string tooltip = "Only visiting traders can book this bed. They pay when they lie down.";
+                if (NetBridge.Replica)
+                {
+                    var remote = NetMenus.ForBuilding(instance.GetValue(selected) as string) ?? NetMenus.ForBuilding(site.GetValue(selected) as string);
+                    if (remote is null) return Array.Empty<object>();
+                    return new[] { ctor.Invoke([remote.Caption, tooltip, (Action)(() => NetMenus.Send(remote, []))]) };
+                }
+
                 var available = Volatile.Read(ref rows);
                 var key = instance.GetValue(selected) as string;
                 if (key is null || !available.TryGetValue(key, out var row))
@@ -45,10 +55,10 @@ internal static class GuestBedPanel
                     if (key is null || !available.TryGetValue(key, out row)) return Array.Empty<object>();
                 }
 
-                string caption = row.Offered ? "Stop offering guest bed" : "Offer guest bed (100 cats)";
+                string caption = Caption(row.Offered);
                 Action press = () => enqueue.Invoke(panel,
                     [new GuestBedChoice(row.Session, key, !row.Offered) { Tick = (long)tick.GetValue(panel)! }]);
-                return new[] { ctor.Invoke([caption, "Only visiting traders can book this bed. They pay when they lie down.", press]) };
+                return new[] { ctor.Invoke([caption, tooltip, press]) };
             }
 
             var parameter = Expression.Parameter(context, "panel");

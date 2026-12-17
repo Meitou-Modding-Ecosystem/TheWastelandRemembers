@@ -71,7 +71,7 @@ public sealed class PrisonerDealsWorldTests : IDisposable
         Assert.Equal(archived.Length, archived.Position);
     }
 
-    static PopulationData Data()
+    internal static PopulationData Data()
     {
         var empire = W.Rec("empire", FcsRecordType.Faction, "United Cities");
         empire.Bools["offers bounties"] = true;

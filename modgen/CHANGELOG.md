@@ -1,5 +1,30 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261216cy (Steam release)
+
+- **Meitou compatibility.** TWR loads on Meitou 0.31 and 0.32. The new version cap allows later Meitou releases through 0.36.x.
+- **Windows bug reports.** The log ZIP includes Meitou's dialogue log when it is available. Thanks to Shroomma for the report and save.
+
+## Build 20261215cx (Steam release)
+
+- **Works on Meitou 0.30.** TWR wouldn't load on Meitou 0.30 only because its version cap stopped below it. Nothing in 0.30 breaks it
+  (a build and tests on 0.30.0 to 0.30.2, not a play test). TWR now loads on Meitou 0.17.3 through 0.30.x.
+- **House of Pancakes:** guests seated at your restaurant are left alone, as Bathhouse's customers already were. They don't answer Ask
+  for news, lookouts don't call them out, and TWR's barks and bar talk skip them until they leave.
+- **Apprenticeship's skill names:** "Crossbow Smith" and "Engineer" now read as crossbow smithing and engineering in the Squad Record
+  and in town talk about masters. Older Apprenticeship builds' names still work. TWR's own skill-up notices use the skill screen's
+  names too ("Crossbow Smith", was "Bow Smith"; "Engineer", was "Engineering").
+- **Husbandry:** with companion records on, an animal recalled and summoned through a Beast Capsule keeps its record and fight history.
+- **Multiplayer:** players can use prisoner deals, offer guest beds and answer rival recruitment offers from their own game (the host
+  checks the choice is still open), and see the custody status of verified captives. Graves work for players too: who a grave is for,
+  the epitaph, choosing another name, and the Memorial's piece. Use the same TWR build on the host and every player's game. Tested in
+  test worlds, not in a real multiplayer game yet.
+- **Graves:** the skeleton leg on a Memorial now leans against the pillar's edge, where it's easier to see. Two new test settings, off
+  by default: "Remember the fallen at graves" (a squadmate who served with them may say a few words there) and "Town talk about
+  Memorials" (the nearest town may speak of a named Memorial, with an Atlas page).
+- **Which lines are TWR's?** Two test settings, off by default: "Heard lately" lists TWR's last 20 conversation openings in the Squad
+  Record, and "Mark TWR's lines" puts a small TWR mark on its dialogue. Thanks to NopeGuy072.
+
 ## Build 20261214cw (Steam release)
 
 - **Works on Meitou 0.29.** TWR wouldn't load on Meitou 0.29.0 only because its version cap stopped at 0.28. Nothing in 0.29 breaks

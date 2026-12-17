@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using LivingWasteland.MeitouMod;
 using Meitou.Modding;
@@ -84,6 +85,55 @@ public sealed class CompanionMemorialWorldTests
             string deedsKey(CharacterId id) => tracker.Deeds.Who(world.Characters.Cold(id.Slot)!);
         }
         finally { setting.SetValue(settings, before); }
+    }
+
+    [Fact]
+    public void Capsule_tag_reconnects_a_restored_companion_but_a_namesake_stays_separate()
+    {
+        var tags = typeof(World).GetProperty("CharacterTags");
+        var set = tags?.PropertyType.GetMethod("Set", [typeof(CharacterId), typeof(string), typeof(string)]);
+        var get = tags?.PropertyType.GetMethod("Get", [typeof(CharacterId), typeof(string)]);
+        if (set is null || get is null) return;
+
+        bool previous = LwMod.Settings.AnimalCompanions;
+        LwMod.Settings.AnimalCompanions = true;
+        try
+        {
+            var tracker = new LwDeedsSystem([], null);
+            using var world = W.World(new LwSystem(null, null, null), tracker);
+            const string role = "LivingWastelandMeitou.companion";
+            object registry = tags!.GetValue(world)!;
+            var original = AddAnimal(world, "Hound", 101);
+            world.RunTicks(31);
+            var cold = world.Characters.Cold(original.Slot)!;
+            var record = tracker.Deeds.Record;
+            var key = tracker.Deeds.Who(cold);
+            record.SetCrewStat("@companion fights " + key, 9);
+            string? stamped = get.Invoke(registry, [original, role]) as string;
+            string stored = stamped ?? LwDeeds.Identity(cold);
+            // CI models the documented tag copy. A local run can use the same methods from Husbandry's released DLL.
+            var husbandry = Environment.GetEnvironmentVariable("TWR_TEST_HUSBANDRY_DLL");
+            var capsule = string.IsNullOrWhiteSpace(husbandry) ? null :
+                Assembly.LoadFrom(Path.GetFullPath(husbandry)).GetType("Husbandry.Capsules.StoredBeast", throwOnError: true);
+            var savedBeast = capsule?.GetMethod("Take")!.Invoke(null, [world, original, cold, false]);
+            if (capsule is null) set.Invoke(registry, [original, role, null]);
+            Assert.Null(get.Invoke(registry, [original, role]));
+            Assert.True(world.Characters.Remove(original));
+
+            var namesake = AddAnimal(world, "Hound", 102);
+            var restored = AddAnimal(world, "Hound", 103);
+            if (capsule is null) set.Invoke(registry, [restored, role, stored]);
+            else capsule.GetMethod("Restore", [typeof(World), typeof(CharacterId), typeof(CharacterCold)])!
+                .Invoke(savedBeast, [world, restored, world.Characters.Cold(restored.Slot)!]);
+            world.RunTicks(31);
+            Assert.Equal(key, tracker.Deeds.Who(world.Characters.Cold(restored.Slot)!));
+            Assert.NotEqual(key, tracker.Deeds.Who(world.Characters.Cold(namesake.Slot)!));
+            Assert.NotNull(stamped);
+
+            Fight(world, restored);
+            Assert.Contains(SquadRecord.CompanionTitleId, record.Member(key).Titles);
+        }
+        finally { LwMod.Settings.AnimalCompanions = previous; }
     }
 
     static CharacterId AddAnimal(World world, string name, uint serial)
