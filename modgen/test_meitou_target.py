@@ -251,6 +251,27 @@ class JobsManifest(unittest.TestCase):
 
 
 class ContractOffers(unittest.TestCase):
+    def test_paladin_checks_the_traveller_before_any_contract_reply(self):
+        for faction in ("The Holy Nation", "Holy Nation Outlaws", "United Cities"):
+            b = builder.ModBuilder("fixture")
+            compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+            compiler.target = "meitou"
+            compiler.look = lambda _kind, name, _ctx: name
+            compiler.packages_for = lambda *args: ["guards"]
+            compiler.not_trade = lambda packages: packages
+            compiler.states["Test killed by player"] = "dead"
+            compiler.make_contract({"id": "test", "state": "Test killed by player", "trust_rank": 2,
+                                    "factions": [faction], "offer": ["o"], "accept": ["a"], "accepted": ["d"],
+                                    "decline": ["n"], "report": ["r"]})
+            records = {r["sid"]: r for r in b.records}
+            for r in b.records:
+                if r["type"] != builder.T_DIALOGUE:
+                    continue
+                checks = [(records[sid]["int"]["who"], value) for sid, value, *_ in r["ref"].get("conditions", [])
+                          if records[sid]["int"]["condition name"] == builder.DC["DC_IS_SAME_RACE_AS_ME"]]
+                expected = faction == "The Holy Nation" and r["name"] == "test - offer"
+                self.assertEqual([(1, 1)] if expected else [], checks, r["name"])
+
     def test_successor_uses_its_own_handin_record_without_a_combat_gate(self):
         b = builder.ModBuilder("fixture")
         compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
@@ -420,6 +441,21 @@ class RumourDelivery(unittest.TestCase):
 
 
 class TalkBusinessPriority(unittest.TestCase):
+    def test_paladin_challenge_yields_only_when_open_without_raising_offer_priority(self):
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        challenge = "19085-Dialogue.mod"
+        data = {"guards": {"type": T["package"], "name": "patrol", "ref": {"dialogs": [(challenge, talk, 0, 0)]}},
+                challenge: {"sid": challenge, "type": builder.T_DIALOGUE, "name": "challenge", "bool": {"locked": 1}, "ref": {}}}
+        b = builder.ModBuilder("fixture")
+        offer = b.dialogue("offer", [(b.line("Work?"), 0)], score_bonus=4)
+        b.attach("guards", offer, talk)
+        manifest = meitou_target.convert([b], base_records=data)
+        self.assertEqual([challenge], manifest["business"]["roots"])
+        records = {r["sid"]: r for r in b.records}
+        self.assertEqual(3, records[offer]["int"]["score bonus"])
+        self.assertIn((meitou_target.BUSINESS_OPEN_CODE, 0), [
+            (records[sid]["int"]["condition name"], value) for sid, value, *_ in records[offer]["ref"]["conditions"]])
+
     def test_protected_menus_keep_active_cargo_and_label_suppressed_offers(self):
         base = builder.ModBuilder("base")
         b = builder.ModBuilder("fixture")

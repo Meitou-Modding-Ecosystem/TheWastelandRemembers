@@ -619,7 +619,7 @@ public static class Pursuit
     }
 
     /// <summary>Points the stand-in (or, loaded, each able member) at the nearest player character.</summary>
-    sealed class RoadProgress { public Vector2? Last; public bool Held; }
+    sealed class RoadProgress { public Vector2? Last, Destination; public bool Held; }
     sealed class SquadProgress
     {
         public string? Package;
@@ -640,7 +640,7 @@ public static class Pursuit
         bool any = false;
         foreach (var m in squad.Members)
         {
-            if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c || c.InCombat || c.Medical is { Incapacitated: true }) continue;
+            if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c || Captive(c) || c.InCombat || c.Medical is { Incapacitated: true }) continue;
             any |= AiCompat.OrderAttack(ai, world, m, target);
         }
         if (any) squadProgress.GetOrCreateValue(squad).Package = AssaultPackage;
@@ -679,12 +679,47 @@ public static class Pursuit
     public static void Steer(World world, Platoon p, List<(float X, float Z)> players, string? bark = null, string? speakerName = null) =>
         Steer(world, p, players, bark, speakerName, rivalCue: false);
 
+    // A walking slave can still belong to the original squad. Its owner, not the squad, directs it.
+    // Escaped (2) and former (3) slaves are independent even when the old owner is recorded.
+    internal static bool Captive(CharacterCold c) => c.SlaveState == 1 || c.IsImprisoned || !c.CarriedBy.IsNone;
+
+    // A stand-in moves everyone together. A saved member may have left the world again since
+    // loading, in which case the retained character supersedes the original disk record.
+    internal static bool HasCaptives(World world, Platoon p)
+    {
+        if (p.State == PlatoonState.Loaded)
+            return world.Squads.Find(p.SquadId) is { } squad && squad.Members.Any(id =>
+                world.Characters.TryResolveNext(id, out int s) && world.Characters.Next[s].Alive &&
+                world.Characters.Cold(s) is { Medical: not { Dead: true } } c && Captive(c));
+        if (p.Stored is { } stored)
+            return stored.Members.Any(m => m.Cold.Medical is not { Dead: true } && Captive(m.Cold));
+        return p.Saved?.Members.Any(m => !m.Gone && !m.Dead &&
+            (LastingActors.SavedCold(m) is { } cold ? cold.Medical is not { Dead: true } && Captive(cold)
+                : m.Source.GameState is { } state && (state.Ints.GetValueOrDefault("slavestate") == 1 ||
+                    state.Ints.GetValueOrDefault("in something") == (int)Meitou.Simulation.Locks.HeldState.Imprisoned))) == true;
+    }
+
+    // A captive party can be marched far away. Never resume from the old progress point,
+    // or clear a destination the engine has since replaced.
+    internal static void DropRoute(Platoon party)
+    {
+        if (!roadProgress.TryGetValue(party, out var route)) return;
+        if (party.Job == PlatoonJob.PatrolShortRange && party.Point == route.Destination) party.Point = null;
+        roadProgress.Remove(party);
+    }
+
     internal enum Steering { None, Road, Walk, Attack }
 
     /// <param name="skip">Player characters at these spots are left alone (a rival skips those in a town).</param>
     internal static Steering Steer(World world, Platoon p, List<(float X, float Z)> players, string? bark, string? speakerName, bool rivalCue,
         Func<float, float, bool>? skip = null)
     {
+        bool mixed = HasCaptives(world, p);
+        if (mixed && (rivalCue || p.State == PlatoonState.Unloaded))
+        {
+            DropRoute(p);
+            return Steering.None;
+        }
         var target = Nearest(players, p.Position.X, p.Position.Y);
         if (p.State == PlatoonState.Unloaded)
         {
@@ -701,6 +736,7 @@ public static class Pursuit
             // two game hours (the engine moving the stand-in elsewhere, likely home), and a stand-in that moved at all was never walked on.
             // One that went the wrong way is walked on from where it was.
             var progress = roadProgress.GetOrCreateValue(p);
+            progress.Destination = p.Point;
             // Meitou 0.24 (PopulationSystem.HoldsDead, read in 0.24.0): a stand-in whose people could not be made again waits for the
             // squad to leave before it loads; walked on into the squad's area it never loads (seen in play, bv: a rival 25 m off, nobody
             // there). Not walked on; logged once. Reflection: the property is newer than the 0.17.3 build floor.
@@ -753,7 +789,7 @@ public static class Pursuit
                 float d = Vector2.Distance(from, new Vector2(preyAt.X, preyAt.Z));
                 var progress = squadProgress.GetOrCreateValue(squad);
                 if (rivalCue) EndRivalFollow(world, p, squad);
-                else if (progress.Package is null && SquadRoles.Contract(squad.Id, FollowPackage, 24f, prey)) progress.Package = FollowPackage;
+                else if (!mixed && progress.Package is null && SquadRoles.Contract(squad.Id, FollowPackage, 24f, prey)) progress.Package = FollowPackage;
                 int still = progress.Still = d < progress.Best - 100f ? 0 : progress.Still + 1;
                 progress.Best = Math.Min(progress.Best, d);
                 bool stalled = still >= StallPasses;
@@ -769,7 +805,7 @@ public static class Pursuit
                         var attackers = squad.Members.Where(id => world.Characters.TryResolveNext(id, out int slot)
                             && world.Characters.Next[slot].Alive
                             && world.Characters.Cold(slot) is { InCombat: false, Medical.Incapacitated: false,
-                                IsImprisoned: false, CarriedBy.IsNone: true }).ToArray();
+                                SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true }).ToArray();
                         if (attackers.Length > 0)
                         {
                             world.Defer(AiCompat.WithCause(new AttackOrder(attackers, prey) { Tick = world.Tick + 1 }, AttackCauses.Rival(speakerName)));
@@ -797,7 +833,7 @@ public static class Pursuit
             var table = world.Characters;
             foreach (var m in squad.Members)
             {
-                if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c || c.InCombat || c.Medical is { Incapacitated: true }) continue;
+                if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c || Captive(c) || c.InCombat || c.Medical is { Incapacitated: true }) continue;
                 var at = table.Next[s].Position;
                 var goal = Nearest(players, at.X, at.Z);
                 var point = new Vector2(goal.X, goal.Z);
@@ -842,7 +878,7 @@ public static class Pursuit
         Vector2? best = null;
         foreach (var m in squad.Members)
         {
-            if (!table.TryResolveNext(m, out int s) || !table.Next[s].Alive || table.Cold(s) is not { } c || c.Medical is { Incapacitated: true }) continue;
+            if (!table.TryResolveNext(m, out int s) || !table.Next[s].Alive || table.Cold(s) is not { } c || Captive(c) || c.Medical is { Incapacitated: true }) continue;
             var at = new Vector2(table.Next[s].Position.X, table.Next[s].Position.Z);
             if (to is null) return at;
             if (best is null || Vector2.Distance(at, to.Value) < Vector2.Distance(best.Value, to.Value)) best = at;
@@ -861,7 +897,7 @@ public static class Pursuit
         {
             if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c) continue;
             seen++;
-            if (table.Next[s].Alive && c.Medical is { Dead: false, Incapacitated: false } && !c.IsImprisoned && c.CarriedBy.IsNone) return false;
+            if (table.Next[s].Alive && c.Medical is { Dead: false, Incapacitated: false } && !Captive(c)) return false;
         }
         return seen > 0;
     }
@@ -874,7 +910,7 @@ public static class Pursuit
         foreach (var m in squad.Members)
         {
             if (!table.TryResolveNext(m, out int s) || table.Next[s] is not { Alive: true, Dormant: false } ||
-                table.Cold(s) is not { IsImprisoned: false, CarriedBy.IsNone: true } c ||
+                table.Cold(s) is not { SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true } c ||
                 c.Medical is { Incapacitated: true } or { Dead: true }) continue;
             if (name is not null && c.Name == name) return m;
             if (m == squad.Leader) first = m;
@@ -920,7 +956,7 @@ public static class Pursuit
         squadProgress.Remove(squad);
         foreach (var id in squad.Members)
         {
-            if (world.Characters.TryResolveNext(id, out int slot) && world.Characters.Cold(slot) is { InCombat: false,
+            if (world.Characters.TryResolveNext(id, out int slot) && world.Characters.Cold(slot) is { InCombat: false, SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true,
                     Running: { Source: TaskSource.Order, Row: TaskType.TravelToTargetPackage } })
                 TaskStart.Stand(world.Characters, slot);
         }
@@ -936,6 +972,7 @@ public static class Pursuit
             return centre + (distance > 0 ? offset / distance : Vector2.UnitX) * (radius + 100f);
         }
 
+        if (HasCaptives(world, party)) { DropRoute(party); return; }
         party.Point = Outside(party.Position);
         party.Job = PlatoonJob.PatrolShortRange;
         party.WaitLeft = 0;

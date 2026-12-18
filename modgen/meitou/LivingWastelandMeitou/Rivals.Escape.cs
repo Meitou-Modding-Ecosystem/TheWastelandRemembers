@@ -40,10 +40,9 @@ public sealed partial class RivalsSystem
         }
     }
 
-    void GetAway(World world, Rival r, CharacterCold? cold, List<(float X, float Z)> players)
+    void GetAway(World world, Rival r, CharacterCold? cold, Platoon? platoon, List<(float X, float Z)> players)
     {
         if (r.Exposed) return;            // the squad is finishing them: let it
-        var platoon = (cold is not null ? Platoon(world, cold) : null) ?? (r.PlatoonId >= 0 ? world.Platoons.Find(r.PlatoonId) : null) ?? TaggedPlatoon(world, r);
         if (platoon is not { Dead: false }) return;
         if (platoon.State == PlatoonState.Unloaded)
         {

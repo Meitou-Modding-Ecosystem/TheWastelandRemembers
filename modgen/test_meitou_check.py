@@ -94,7 +94,7 @@ class CheckMatrixTest(unittest.TestCase):
             previous = meitou / "cache/twr-steam-20261203cd3/LivingWastelandMeitou.dll"
             previous.parent.mkdir()
             previous.touch()
-            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs", "gen_atlas"):
+            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs", "gen_atlas", "job_steps"):
                 (root / f"test_{name}.py").touch()
             (root / "test_meitou_target.py").write_text(
                 "from unittest import TestCase\nclass Fixture(TestCase):\n    def test_compiler(self): pass\n")
@@ -106,6 +106,8 @@ class CheckMatrixTest(unittest.TestCase):
                        TWR_REQUIRE_ROLLBACK="1", TMPDIR=directory)
             env.pop("TWR_PREVIOUS_STEAM_BUILD", None)
             env.pop("TWR_PREVIOUS_STEAM_DLL", None)
+            env.pop("TWR_GAME_DATA", None)
+            env.pop("TWR_TALK_MOD", None)
             result = subprocess.run(["bash", str(meitou / "codex_check.sh")], env=env,
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

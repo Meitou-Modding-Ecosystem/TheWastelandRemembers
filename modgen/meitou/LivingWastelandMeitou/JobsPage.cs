@@ -6,7 +6,8 @@ namespace LivingWasteland.MeitouMod;
 
 internal sealed record JobDetails(string? Title, string? Target, int Pay, string[]? Payers,
     string[][]? Steps = null, string[]? RewardItems = null, bool Replacement = false, int StandingLoss = 0, CargoTerms? Cargo = null,
-    string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null, string? ReportHeldState = null);
+    string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null, string? ReportHeldState = null,
+    string? ReportStateId = null, string? ReportHeldStateId = null);
 
 internal sealed record JobItem(string Item, int Count);
 
@@ -21,6 +22,9 @@ internal static class JobsPage
 {
     internal static IReadOnlyDictionary<string, JobDetails> Details = new Dictionary<string, JobDetails>();
     internal static ModContext? Context;
+
+    /// <summary>Whether a world state (record id) is true in this world: the population's states, set where lw-state is made.</summary>
+    internal static Func<string, bool>? StateTrue;
 
     /// <summary>The Jobs tab's rows (LwState.PublishSummary), so a multiplayer player's window has them too (NetBridge).</summary>
     internal static volatile JobRow[] Rows = [];
@@ -65,6 +69,7 @@ internal static class JobsPage
             destination = step <= steps.Length ? Describe(steps[step - 1], UiLanguage.Text("See the giver for the destination"))
                 : UiLanguage.Format("Report to {0}", payee);
             if (step > steps.Length) objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
+            else if (TargetDealtWith(detail) is { } done) objective = UiLanguage.Format("{0}. Do this step first, then report to {1}", done, payee);
             if (detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
             {
                 string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
@@ -89,6 +94,21 @@ internal static class JobsPage
         return new(id, step, core.JobRevision(id), detail?.Title ?? LwCore.Pretty(id), source, destination, pay, payee,
             replacement, giver?.Faction, detail?.Cargo?.StandingLoss ?? (giver?.FactionRecord is null ? 0 : detail?.StandingLoss ?? 0),
             Objective: objective);
+    }
+
+    /// <summary>
+    /// The job's target already dead or held while a step before the report is still open (Geotanasy, roadmap 2.109): the report
+    /// needs the steps done in order, so the row says what is left.
+    /// </summary>
+    internal static string? TargetDealtWith(JobDetails detail)
+    {
+        if (StateTrue is not { } isTrue) return null;
+        const string killed = " killed by player", imprisoned = " imprisoned by player";
+        if (detail.ReportStateId is { } kill && detail.ReportState?.EndsWith(killed, StringComparison.Ordinal) == true && isTrue(kill))
+            return UiLanguage.Format("{0} is dead", detail.ReportState[..^killed.Length]);
+        if (detail.ReportHeldStateId is { } held && detail.ReportHeldState?.EndsWith(imprisoned, StringComparison.Ordinal) == true && isTrue(held))
+            return UiLanguage.Format("{0} is your prisoner", detail.ReportHeldState[..^imprisoned.Length]);
+        return null;
     }
 
     static string Describe(string[]? names, string fallback) => names is { Length: > 0 } ? string.Join(", ", names) : fallback;

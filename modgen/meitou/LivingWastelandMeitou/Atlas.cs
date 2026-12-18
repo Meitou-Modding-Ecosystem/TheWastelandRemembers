@@ -375,7 +375,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             {
                 list.Add($"@@r:{rn}|{row}");
                 string pageKey = "r:" + rn;
-                if (trackPlaces || !ReusePage(pageKey)) pages[pageKey] = string.Join("\n", page);
+                pages[pageKey] = string.Join("\n", page);
                 if (liveFaces is not null && rivals.AtlasPortrait(world, rn) is { } rivalActor)
                     liveFaces[pageKey] = rivalActor;
             }

@@ -30,7 +30,7 @@ public sealed partial class RivalsSystem
 
     void PrepareForHunt(World world, Rival rival, CharacterCold cold, string origin = "loaded")
     {
-        if (rival.Prepared || cold.InCombat || cold.IsImprisoned || !cold.CarriedBy.IsNone || TooFarGone(cold)) return;
+        if (rival.Prepared || cold.InCombat || Pursuit.Captive(cold) || TooFarGone(cold)) return;
         string before = Condition(cold);
         var kitBefore = Loadout(cold);
         bool treated = Treat(cold, 96);

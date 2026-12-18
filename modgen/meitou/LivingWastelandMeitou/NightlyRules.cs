@@ -31,13 +31,13 @@ public static class MapMarkRules
     /// </summary>
     public static List<MapMark> Build(IEnumerable<(string Name, string Phase, float X, float Z, string Grudge)> rivals,
         IEnumerable<(string Name, string Doing, float X, float Z)> outlaws,
-        IEnumerable<(string Text, string Place, float X, float Z, double HeardHours)> news, double hoursNow)
+        IEnumerable<(string Text, string Place, float X, float Z, double HeardHours)> news, double hoursNow, Func<string, string?>? condition = null)
     {
         var marks = new List<MapMark>();
         foreach (var r in rivals)
             if (r.Phase is "recovering" or "hunting")
                 marks.Add(new MapMark(MarkKind.Rival, r.X, r.Z, r.Name,
-                    $"\tRival, {(r.Phase == "hunting" ? "hunting your squad" : "licking their wounds")}\n\t{Cap(r.Grudge)}", 0)
+                    $"\tRival, {(r.Phase == "hunting" ? "hunting your squad" : condition?.Invoke(r.Name) ?? "licking their wounds")}\n\t{Cap(r.Grudge)}", 0)
                 { Hostile = r.Phase == "hunting" });
         foreach (var o in outlaws.Take(MaxOutlaws))
             marks.Add(new MapMark(MarkKind.Outlaw, o.X, o.Z, o.Name, $"\tOutlaw's camp, {o.Doing}", 1));

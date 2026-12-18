@@ -5,7 +5,7 @@
   {
    "id": "qc_caravan",
    "job_title": "The Missing Shek Caravan",
-   "job_steps": [["Deliver the replacement stock to a Shek shopkeeper"]],
+   "job_steps": [["Deliver the replacement stock to a Shek trader's shop (Admag, Squin or Last Stand)"]],
    "job_payers": ["Traders Guild"],
    "offer": {
     "factions": [
@@ -90,7 +90,7 @@
   {
    "id": "qc_hunt",
    "job_title": "The Meat Lord's Table",
-   "job_steps": [["Show a Cannibal Hunter proof you can fight cannibals"]],
+   "job_steps": [["Show a Cannibal Hunter proof you can fight cannibals (The Bastion or World's End)"]],
    "job_payers": ["Cannibal Hunters"],
    "offer": {
     "factions": [
@@ -259,7 +259,7 @@
   {
    "id": "qc_slaver_hire",
    "job_title": "Dressings for the Pens",
-   "job_steps": [["Deliver dressings to a slave shop trader"]],
+   "job_steps": [["Deliver dressings to a slave shop trader (Slave Markets, Eyesocket, Stoat or Heft)"]],
    "job_payers": ["Slave Traders"],
    "offer": {
     "factions": [

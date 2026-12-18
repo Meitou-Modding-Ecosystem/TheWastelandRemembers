@@ -239,6 +239,27 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
     }
 
     [Fact]
+    public void A_recruitment_click_cannot_take_a_rival_enslaved_since_the_menu_opened()
+    {
+        if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        LwMod.Settings.RecruitRivals = true;
+        var scene = new Scene(Legacy());
+        using var world = scene.World;
+        scene.Defeat();
+        scene.NextHunt();
+        scene.Defeat();
+        scene.NextHunt();
+        scene.Defeat();
+        var offer = scene.Verbs(scene.Apply).Single(v => v.Caption == "Take them in");
+        world.Characters.Cold(scene.Rival.Slot)!.SlaveState = 1;
+        offer.Choose();
+        Assert.Contains(scene.Rival, scene.EnemySquad.Members);
+        Assert.DoesNotContain(scene.Rival, scene.PlayerSquad.Members);
+        world.RunTicks(300);
+        Assert.Empty(scene.Verbs(scene.Apply));
+    }
+
+    [Fact]
     public void Declining_an_offer_leaves_the_slot_free_until_the_next_hunt()
     {
         if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;

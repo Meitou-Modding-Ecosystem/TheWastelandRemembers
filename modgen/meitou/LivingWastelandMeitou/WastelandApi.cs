@@ -121,10 +121,11 @@ public static class WastelandApi
     // ---- who is after the player ----
 
     /// <summary>The rivals the player has been told about: Name, Faction, Phase ("recovering", "hunting", "dead", "jailed", "lost"),
-    /// X, Z (last known), Returns (times they came back and got away), Wins (times they beat the squad).</summary>
+    /// X, Z (last known), Returns (times they came back and got away), Wins (times they beat the squad).
+    /// PursuitPaused is true while custody or a party mismatch suspends an active rivalry.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object>> Rivals() =>
         RivalsSystem.Latest?.Told().Select(r => Row(("Name", r.Name), ("Faction", r.Faction), ("Phase", r.Phase), ("X", r.X), ("Z", r.Z),
-            ("Returns", r.Returns), ("Wins", r.Wins))).ToList() ?? [];
+            ("Returns", r.Returns), ("Wins", r.Wins), ("PursuitPaused", r.PursuitPaused))).ToList() ?? [];
 
     /// <summary>Everyone out hunting the squad now: Kind ("bounty crew", "reprisal", "rival"), Name (the town, outlaw or rival), X, Z.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object>> Hunts()

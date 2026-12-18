@@ -74,7 +74,7 @@ public sealed partial class RivalsSystem
     {
         var table = world.Characters;
         if (!table.TryResolveNext(r.Id, out slot) || !table.Next[slot].Alive || !IsRival(world, r, r.Id) ||
-            table.Cold(slot) is not { } cold || !CanTalk(cold) || FactionOf(cold) != r.Faction) return false;
+            table.Cold(slot) is not { } cold || cold.SlaveState == 1 || !CanTalk(cold) || FactionOf(cold) != r.Faction) return false;
         return Platoon(world, cold) is not { } party || Pursuit.IsUntagged(party) || Pursuit.ReadTag(party) == TagOf(r);
     }
 

@@ -290,7 +290,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261216cy";
+    public const string HelperBuild = "20261218cz";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -371,6 +371,15 @@ public sealed class LwMod : IMod
         RegisterMemorials(c, table.Memorials);
         if (table.AtRebirth > 0)
             c.AddDialogueCondition(table.AtRebirth, check => check.Matches(AtRebirth(check.World, check.Speaker)));
+        if (table.Pacifier > 0)
+            c.AddDialogueCondition(table.Pacifier, check =>
+            {
+                var characters = check.World.Characters;
+                bool pacifier = characters.TryResolveNext(check.Speaker, out int slot) &&
+                    characters.Cold(slot)?.RecordId is "58277-Dialogue.mod" or "58278-Dialogue.mod" or "58279-Dialogue.mod"
+                        or "58280-Dialogue.mod" or "58287-Dialogue.mod" or "65061-Dialogue.mod";
+                return check.Matches(pacifier);
+            });
         if (table.Night > 0)
             c.AddDialogueCondition(table.Night, check => check.Matches(WorldKinds.IsNight(check.World.GameHours)));
         if (table.Business is { Code: > 0 } business)
@@ -544,7 +553,12 @@ public sealed class LwMod : IMod
                 c.AddDialogueCondition(code, check => check.Matches(on()));
             }
         }
-        c.AddSystem("lw-state", ctx => new LwSystem(ctx.Find<PopulationSystem>(), ctx.Find<DialogueSystem>(), ctx.Data), SystemAnchor.End);
+        c.AddSystem("lw-state", ctx =>
+        {
+            var population = ctx.Find<PopulationSystem>();
+            JobsPage.StateTrue = population is null ? null : state => population.States.IsTrue(state);
+            return new LwSystem(population, ctx.Find<DialogueSystem>(), ctx.Data);
+        }, SystemAnchor.End);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: quests"), _ => LwState.Latest?.Summary() ?? "no world yet", hasField: false);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: give up job (number or name)"), d =>
         {
@@ -1200,7 +1214,7 @@ public sealed class LwMod : IMod
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
         List<CarriedCode>? Carried = null, int AtRebirth = 0, int Night = 0, SaidTable? Said = null, GearTable? Gear = null,
-        BusinessTable? Business = null, GraveTable? Graves = null);
+        BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0);
     /// <summary>Game business lines that start locked, and the condition that counts how many are unlocked for the speaker.</summary>
     sealed record BusinessTable(int Code, List<string>? Roots = null);
     sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
