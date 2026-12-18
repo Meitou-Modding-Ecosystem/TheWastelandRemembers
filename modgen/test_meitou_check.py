@@ -106,6 +106,8 @@ class CheckMatrixTest(unittest.TestCase):
                        TWR_REQUIRE_ROLLBACK="1", TMPDIR=directory)
             env.pop("TWR_PREVIOUS_STEAM_BUILD", None)
             env.pop("TWR_PREVIOUS_STEAM_DLL", None)
+            env.pop("TWR_GAME_DATA", None)
+            env.pop("TWR_TALK_MOD", None)
             result = subprocess.run(["bash", str(meitou / "codex_check.sh")], env=env,
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

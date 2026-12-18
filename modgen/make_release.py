@@ -28,7 +28,7 @@ README = """THE WASTELAND REMEMBERS  (early version {build})
 A Meitou mod for Kenshi. Early release: things will be rough in places, and feedback and bug reports are very welcome.
 
 REQUIREMENTS
-- MeitouClient 0.17.3 to 0.27 (0.27.0 recommended; 0.21 or later: stolen goods, the right-click uses of keepsakes and warrants and the test features need
+- MeitouClient 0.17.3 through 0.40.x (tested through 0.35.0; 0.21 or later: stolen goods, the right-click uses of keepsakes and warrants and the test features need
   it; Atlas faces and squad roles need 0.19). It does not run on plain Kenshi.
 
 INSTALL
@@ -229,7 +229,10 @@ def main(argv):
     shutil.copy2(os.path.join(pack, "Save logs for a bug report.bat"), os.path.join(pack, "mods", MODS[0]))
     shutil.copy2(os.path.join(HERE, "save-logs.sh"), os.path.join(pack, "mods", MODS[0]))
     shutil.copy2(os.path.join(HERE, "The_Wasteland_Remembers_features.txt"), os.path.join(pack, "Features.txt"))
-    shutil.copy2(os.path.join(HERE, "MODDER_API.md"), os.path.join(pack, "For modders - API.md"))
+    api = root / "MODDER_API.md"
+    if not api.is_file():
+        api = root / "interop" / "MODDER_API.md"
+    shutil.copy2(api, os.path.join(pack, "For modders - API.md"))
     zpath = os.path.join(a.out, f"TheWastelandRemembers_{build}{'_playtest' if a.playtest else ''}.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(pack):
