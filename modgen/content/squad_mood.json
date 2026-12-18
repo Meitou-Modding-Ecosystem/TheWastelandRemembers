@@ -51,7 +51,7 @@
    "packages": [
     "player:all"
    ],
-   "chance": 80,
+   "chance": 40,
    "repeat": 0,
    "score": 25,
    "one_at_a_time": true,
@@ -68,7 +68,10 @@
       "Doesn't bring /LWFALLEN/ back. Felt good anyway.",
       "More. I want more of them down.",
       "Get up. Get up so I can put you down again.",
-      "Not enough. Not nearly enough. Not for /LWFALLEN/."
+      "Not enough. Not nearly enough. Not for /LWFALLEN/.",
+      "Stay down. /LWFALLEN/ never got back up.",
+      "I keep looking round for /LWFALLEN/.",
+      "One more for the list. It's a long list now."
      ],
      "then": [
       {

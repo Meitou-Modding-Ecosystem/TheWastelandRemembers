@@ -4,8 +4,7 @@ using System.Reflection;
 var ctor = typeof(Meitou.Modding.ModSettingsGroup).GetConstructor(BindingFlags.NonPublic | BindingFlags.Instance, [typeof(string), typeof(string), typeof(object)])
     ?? throw new Exception("ModSettingsGroup(string, string, object) not found");
 int bad = 0;
-foreach (var (id, type) in new[] { ("LivingWastelandMeitou", typeof(LivingWasteland.MeitouMod.LwSettings)),
-                                   ("SquadRecord", Type.GetType("LivingWasteland.SquadRecordOnly.SquadRecordSettings, SquadRecord") ?? AppDomain.CurrentDomain.Load("SquadRecord").GetTypes().First(t => t.Name == "SquadRecordSettings")) })
+foreach (var (id, type) in new[] { ("LivingWastelandMeitou", typeof(LivingWasteland.MeitouMod.LwSettings)) })
 {
     try
     {

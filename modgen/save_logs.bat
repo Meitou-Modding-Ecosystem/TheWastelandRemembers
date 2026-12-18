@@ -1,5 +1,5 @@
 @echo off
-rem Collects every log a bug report needs into ONE zip on your Desktop. Run it right after a play session (or a crash), BEFORE relaunching Kenshi:
+rem Collects every log Claude needs into ONE zip on your Desktop. Run it right after a play session (or a crash), BEFORE relaunching Kenshi:
 rem the game and our Lua mod overwrite their logs at launch (ours keeps the previous two as lw_log_prev.txt and lw_log_prev2.txt).
 rem Edit KENSHI below if your game is somewhere else.
 set KENSHI=C:\Program Files (x86)\Steam\steamapps\common\Kenshi

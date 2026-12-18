@@ -5,7 +5,7 @@ does, how to talk to it, what is planned for working together, and what we learn
 stays in its own repo; nothing here needs it.
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189
-- Supports MeitouClient 0.17.3 up to (not including) 0.21.0. Played on 0.20.0; builds and loads checked on 0.20.1.
+- Supports MeitouClient 0.17.3 up to (not including) 0.22.0. Played on 0.20.0; builds and loads checked on 0.17.3 to 0.21.0.
 - Current build: 20261115aj (the API below is in it).
 
 ## What TWR does (and so what other mods shouldn't do twice)
@@ -15,7 +15,7 @@ stays in its own repo; nothing here needs it.
 | Rivals | A survivor your squad beat (the actual character) is renamed for it ("Hollin One-Arm"), recovers a day or two, then hunts the squad across the map, a little stronger each return. At most three. Ends when they die or are jailed. | Personal grudges. Faction-level nemeses (named leaders) are a different thing and can sit beside it. |
 | Town heat | Each town remembers crimes against it (0 to 40; tiers quiet / noticed 6+ / wanted 14+ / hunted 24+). Crime heat halves in about three game days, blood heat in twelve. A faction's other towns feel half. | Readable and writable through the API. A debt, a broken deal or a betrayal can add heat. |
 | Bounty hunters | A hunted town hires a crew (its own faction, "Bounty Crews"), placed 2.5 to 3.5 km from the player, which tracks the player across the map and attacks. At most one crew per town every 3 game days; a crew gives up after 3 days. Beaten when nobody in it is left standing. | Use `AddHeat` to set a town's hunters on the player instead of building another hunter. |
-| Outlaws | 36 named outlaws with contracts, bounties that grow while they raid, news of what they are up to. Hurt their people and they may send a reprisal party. When one dies, someone from their gang takes over a few days later. | Uniques; TWR leaves other mods' named characters alone. |
+| Outlaws | 40 named outlaws with contracts, bounties that grow while they raid, news of what they are up to. Hurt their people and they may send a reprisal party. When one of the 36 big ones dies, someone from their gang takes over a few days later. | Uniques; TWR leaves other mods' named characters alone. |
 | News and talk | Town criers, bar talk, rumours of what really happened (kept near where it happened), lookouts, faction voices. The Atlas lists places, people and factions the squad has heard of. | The natural place to show other mods' events to the player (planned: incoming events, below). |
 | Wars | Reads Kenshi's own campaigns and marches and talks about them. Steps aside when Kenshi Ultimate Overhaul's war layer is loaded. | A mod that simulates war (Dustlife) owns it; TWR will step aside for it the same way and report it. |
 | Raids | Small harassment raids between factions (test feature, off by default); nothing changes hands. | |
@@ -36,7 +36,7 @@ writes return false. `Version` only grows; nothing is removed or changes meaning
 
 ## Planned for working together (issues welcome)
 
-1. **Incoming events.** Another mod reports something that happened (a town fell, a garrison grew, a town is short of food, a siege began,
+1. **Incoming events (built in 20261116ak: `Report`, API version 2).** Another mod reports something that happened (a town fell, a garrison grew, a town is short of food, a siege began,
    surplus squads set out); TWR turns it into town talk, rumours, the Atlas and Recap moments, near where it happened, so the world talks
    about it once.
 2. **One hunter at a time.** A shared rule for who sends squads after the player: check `SendsHunters` / `HuntUnderway()` before sending
@@ -73,3 +73,20 @@ Useful to anyone moving squads or tracking characters. Checked in play, but engi
 ## Contact
 
 The Wasteland Remembers' thread on the Meitou Discord, or issues here.
+
+## Interface translations
+
+Both helpers load `ui_locales.json` beside their DLL on clients with Meitou's language catalogue. The file is shared between the builds. Add one JSON object per Kenshi locale and use the exact English caption, option or hint as its key. For example, a `de` translation can supply common German text and `de_DE` can override particular phrases. Blank or missing entries fall back to the general language and then the game's catalogue or written English.
+The **What’s active** page also reads this catalogue. Use the displayed English feature name or state as its key.
+For warnings that name a missing hook or setting, keep the `{0}` placeholder, for example in `Off, turn on {0}`.
+The load-time feature list in the log uses English so it is easy to search.
+
+Meitou uses the catalogue for authored node captions, menu entries, key actions and native settings. A manually rendered label can use `UiLanguage.Text` before display. Keep option values, IDs, player names, logs and save data as written. "F10" command captions share the catalogue. The skill notice uses the key `{0}   {1} {2}`, with the squad member, skill label and level as its arguments. A translation can reorder those placeholders. An invalid template falls back to the English pattern.
+
+[Meitou code-mod translation API](https://github.com/VlcekM/MeitouClient/blob/v0.23.2/docs/modding.md#settings-and-translations)
+
+## Optional Moonscript readout
+
+Moonscript 0.5 through 0.x can provide the optional dependency `pza.moonscript`. TWR registers the opt-in `twr.read` capability. A pack that declares it and receives the player's grant can call `twr.heat()`, `twr.hunters()`, `twr.news()`, `twr.rivals()` and `twr.titles()`. They return the immutable text already published for F10 or the squad record. The API is suitable for diagnostics and HUD readouts. Titles and news may still be empty while the new world publishes its first copy.
+
+[Moonscript 0.7.3](https://github.com/PZA-Mods/MeitouMoonscript/releases/tag/v0.7.3)

@@ -345,8 +345,8 @@
    "lines": [
     {
      "say": [
-      "Townie. Sit by the fire a while?",
-      "Fire's going. Sit, if you've the time.",
+      "Townie. We make camp at dusk. Share our fire, if you're near.",
+      "Our fire's lit come nightfall. Sit with us, if you've the time.",
       "You look like you've walked far."
      ],
      "then": [

@@ -15,8 +15,14 @@ namespace LivingWasteland.MeitouMod;
 
 public static class WastelandApi
 {
-    /// <summary>1: heat (read, add, forgive), rivals, hunts, squad titles, history notes and Recap moments.</summary>
-    public const int Version = 1;
+    /// <summary>1: heat (read, add, forgive), rivals, hunts, squad titles, history notes and Recap moments. 2: Report (news).
+    /// 3: SendHunters (a crew now), LeaveAlone (another mod's named characters). 4: Outlaws, OutlawAt, HideoutStruck, TownNode, and a Node
+    /// column in HeatTowns. 5: Titles (one squad member's titles, with their names). 6: LeaveAloneId (by Meitou's lasting id),
+    /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw). 7: TownImpacts and TownImpactsLatest (what the squad did
+    /// to towns, for economy mods). 8: Teaching, Graduated and MasterLesson (Apprenticeship's teaching, kept in the squad record).</summary>
+    // Read by other mods by reflection (keep names and shapes): Living Voices 0.6.4 reads Ready, HeatTier, Hunts (Kind, Name) and Rivals
+    // (Name, Phase); PZA's Minigames calls Note and Report; Proving Grounds calls Report and LeaveAlone. COMPATIBILITY.md has each.
+    public const int Version = 8;
 
     /// <summary>The mod's build id, e.g. "20261115ai".</summary>
     public static string Build => LwMod.HelperBuild;
@@ -36,43 +42,90 @@ public static class WastelandApi
     public static IReadOnlyList<IReadOnlyDictionary<string, object>> HeatTowns() =>
         LwMod.Settings.Heat && LwDeeds.Latest is { } d
             ? d.Heat.All().Select(t => Row(("Town", t.Town), ("Faction", t.Faction), ("Heat", Math.Min(HeatMap.Max, t.Crime + t.Blood)),
-                ("Tier", HeatMap.Tier(t.Crime + t.Blood)))).ToList()
+                ("Tier", HeatMap.Tier(t.Crime + t.Blood)), ("Node", TownNode(t.Town)))).ToList()
             : [];
 
     /// <summary>
     /// Adds heat in a town (by its name, as the game shows it) for the player's squad, e.g. an unpaid loan or a broken contract. It fades like
     /// crime heat (half in three game days). <paramref name="amount"/> is clamped to 0-40; 24 makes the town "hunted". The reason is written
-    /// to the log. False when the town is unknown, nothing is loaded, or the Town heat setting is off.
+    /// to the log. False when the amount is NaN, the town is unknown, nothing is loaded, or the Town heat setting is off.
     /// </summary>
     public static bool AddHeat(string town, double amount, string reason)
     {
-        if (!LwMod.Settings.Heat || LwDeeds.Latest is not { Data: { } data } d || string.IsNullOrWhiteSpace(town)) return false;
+        if (double.IsNaN(amount) || !LwMod.Settings.Heat || LwDeeds.Latest is not { Data: { } data } d || string.IsNullOrWhiteSpace(town))
+            return false;
         int site = -1;
+        bool ambiguous = false;
         for (int i = 0; i < data.Sites.Count; i++)
-            if (string.Equals(data.Sites[i].Town.Name, town, StringComparison.OrdinalIgnoreCase)) { site = i; break; }
+        {
+            if (!string.Equals(data.Sites[i].Town.Name, town, StringComparison.OrdinalIgnoreCase)) continue;
+            if (site >= 0) { ambiguous = true; break; }
+            site = i;
+        }
         if (site < 0) return false;
         int f = site < data.SiteFactions.Count ? data.SiteFactions[site] : -1;
-        d.Heat.AddCrime(data.Sites[site].Town.Name, d.FactionName(f), Math.Clamp(amount, 0, HeatMap.Max));
+        d.Heat.AddCrime(data.Sites[site].Town.Name, d.FactionName(f), Math.Clamp(amount, 0, HeatMap.Max), ambiguous ? "" : d.PriceNode(site));
         LwMod.Log($"api: heat +{amount:0.#} in {data.Sites[site].Town.Name} ({reason})");
         return true;
     }
 
-    /// <summary>Takes heat off every town of a faction (a pardon, a paid debt). False when nothing is loaded.</summary>
+    /// <summary>Takes heat off every town of a faction (a pardon, a paid debt). False when the amount is NaN or nothing is loaded.</summary>
     public static bool Forgive(string faction, double amount, string reason)
     {
-        if (LwDeeds.Latest is not { } d) return false;
+        if (double.IsNaN(amount) || LwDeeds.Latest is not { } d) return false;
         d.Heat.Forgive(faction, Math.Max(0, amount));
         LwMod.Log($"api: {faction} forgives {amount:0.#} ({reason})");
+        return true;
+    }
+
+    /// <summary>
+    /// <b>Version 3.</b> A town sends a bounty crew after the squad now, for your mod's reason (an unpaid loan, a broken contract; MeitouMods
+    /// #26), whatever its heat. The crew sets out at the next pass (a few game seconds), tracks the squad wherever it is and is beaten once
+    /// nobody in it is left standing. With Rivalry Core installed it waits its turn for the one hostile-party slot, a game day at most. The
+    /// town's own crews then rest three days as usual. The reason is written to the log. False when the Bounty hunters setting is off, the
+    /// town is unknown, nothing is loaded, or that town already has a crew out or asked for.
+    /// </summary>
+    public static bool SendHunters(string town, string reason)
+    {
+        if (!LwMod.Settings.BountyHunters || LwDeeds.Latest is not { Data: { } data } || HuntersSystem.Latest is not { } hunters
+            || string.IsNullOrWhiteSpace(town)) return false;
+        var site = data.Sites.FirstOrDefault(s => string.Equals(s.Town.Name, town.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (site is null) return false;
+        return hunters.Request(site.Town.Name, string.IsNullOrWhiteSpace(reason) ? "another mod" : reason.Trim());
+    }
+
+    /// <summary>
+    /// <b>Version 3.</b> Marks a character your mod has named (a war leader, a raid captain) so TWR leaves it alone: never made a rival,
+    /// never renamed (MeitouMods #25). By name and faction (as the game shows them), so two mods' identical generated names stay apart; an
+    /// empty faction covers the name in any faction. Saved with the game; call it when you name the character. The game's own named
+    /// characters are always left alone. False when the name is empty, already marked, or nothing is loaded.
+    /// </summary>
+    public static bool LeaveAlone(string name, string faction, string source)
+    {
+        if (RivalsSystem.Latest is not { } rivals || !rivals.LeftAlone.Add(name, faction)) return false;
+        LwMod.Log($"api: {source} asked to leave {name}{(string.IsNullOrWhiteSpace(faction) ? "" : $" ({faction})")} alone");
+        return true;
+    }
+
+    /// <summary>
+    /// <b>Version 6.</b> As <see cref="LeaveAlone"/>, by the character's Meitou lasting id (0.23+: <c>world.LastingIds.GetOrGive(character)</c>,
+    /// its <c>Value</c>), which survives renames, saves and unloads. False for 0, one already marked, or before a game loads.
+    /// </summary>
+    public static bool LeaveAloneId(ulong lastingId, string source)
+    {
+        if (RivalsSystem.Latest is not { } rivals || !rivals.LeftAlone.AddId(lastingId)) return false;
+        LwMod.Log($"api: {source} asked to leave character {lastingId} alone");
         return true;
     }
 
     // ---- who is after the player ----
 
     /// <summary>The rivals the player has been told about: Name, Faction, Phase ("recovering", "hunting", "dead", "jailed", "lost"),
-    /// X, Z (last known), Returns (times they came back and got away), Wins (times they beat the squad).</summary>
+    /// X, Z (last known), Returns (times they came back and got away), Wins (times they beat the squad).
+    /// PursuitPaused is true while custody or a party mismatch suspends an active rivalry.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object>> Rivals() =>
         RivalsSystem.Latest?.Told().Select(r => Row(("Name", r.Name), ("Faction", r.Faction), ("Phase", r.Phase), ("X", r.X), ("Z", r.Z),
-            ("Returns", r.Returns), ("Wins", r.Wins))).ToList() ?? [];
+            ("Returns", r.Returns), ("Wins", r.Wins), ("PursuitPaused", r.PursuitPaused))).ToList() ?? [];
 
     /// <summary>Everyone out hunting the squad now: Kind ("bounty crew", "reprisal", "rival"), Name (the town, outlaw or rival), X, Z.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object>> Hunts()
@@ -100,6 +153,43 @@ public static class WastelandApi
     public static IReadOnlyList<string> SquadTitles() =>
         LwDeeds.Latest is { Record: var r } ? r.CrewTitles.Concat(r.Members.Values.SelectMany(m => m.Titles)).Distinct().ToList() : [];
 
+    /// <summary>
+    /// <b>Version 5.</b> The titles one squad member holds, by their name as the game shows it, one row each: <c>Id</c> (as in
+    /// <see cref="SquadTitles"/>), <c>Name</c> (as the squad record shows it, e.g. "the Hard Hand") and <c>Squad</c> (true for a title the
+    /// whole squad holds, which every member shares). Earned order, the member's own first. Empty for someone TWR doesn't know.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyDictionary<string, object>> Titles(string character)
+    {
+        if (LwDeeds.Latest is not { Record: var r } || string.IsNullOrEmpty(character)) return [];
+        string? key = r.Members.ContainsKey(character) ? character : r.Members.Keys.FirstOrDefault(k => r.Display(k) == character);
+        if (key is null || !r.Members.TryGetValue(key, out var m)) return [];
+        IReadOnlyDictionary<string, object> Row(string id, bool squad) =>
+            new Dictionary<string, object> { ["Id"] = id, ["Name"] = r.TitleName(id), ["Squad"] = squad };
+        return m.Titles.Select(id => Row(id, false)).Concat(r.CrewTitles.Where(id => !m.Titles.Contains(id)).Select(id => Row(id, true))).ToList();
+    }
+
+    // ---- teaching (version 8; Apprenticeship) ----
+    // Characters by Meitou lasting id (0.23+). Each call only queues: the squad record writes it down at its next look (within a game
+    // second). False when nothing is loaded or the id is 0; reports about someone not in the player's squad are dropped then.
+
+    /// <summary><b>Version 8.</b> <paramref name="teacher"/> spent <paramref name="seconds"/> game seconds teaching <paramref name="learner"/>
+    /// <paramref name="skill"/> (a skill-screen name). Counts as hours teaching and learning in the squad record (and its titles). Report
+    /// as it happens, a few seconds at a time (at most an hour per call).</summary>
+    public static bool Teaching(ulong teacher, ulong learner, string skill, double seconds, string source) =>
+        learner != 0 && TeachingFeed.Add(new(TeachingFeed.Kind.Taught, teacher, learner, skill ?? "", seconds, "", ""));
+
+    /// <summary><b>Version 8.</b> <paramref name="learner"/> has learned all <paramref name="teacher"/> can teach in <paramref name="skill"/>:
+    /// a History line, and one more apprentice for the teacher (titles).</summary>
+    public static bool Graduated(ulong teacher, ulong learner, string skill, string source) =>
+        learner != 0 && TeachingFeed.Add(new(TeachingFeed.Kind.Graduated, teacher, learner, skill ?? "", 0, "", ""));
+
+    /// <summary><b>Version 8.</b> <paramref name="student"/> took a lesson in <paramref name="skill"/> from the master
+    /// <paramref name="master"/> (their name) at <paramref name="place"/> (a town's name, or empty): a History line (so don't also call
+    /// <see cref="Note"/> for it) and a lesson counted for the student (titles).</summary>
+    public static bool MasterLesson(ulong student, string master, string skill, string place, string source) =>
+        !string.IsNullOrWhiteSpace(master) &&
+        TeachingFeed.Add(new(TeachingFeed.Kind.MasterLesson, student, 0, skill ?? "", 0, master.Trim(), (place ?? "").Trim()));
+
     /// <summary>Writes a line to the squad's History (U > History), e.g. "Stack's bank called in the loan." False when nothing is loaded.</summary>
     public static bool Note(string text)
     {
@@ -112,6 +202,101 @@ public static class WastelandApi
     /// "the wastes"). False when Recap is not installed.</summary>
     public static bool Moment(string caption, string place, int weight) =>
         !string.IsNullOrWhiteSpace(caption) && RecapLink.Moment(caption.Trim(), string.IsNullOrWhiteSpace(place) ? "the wastes" : place, Math.Clamp(weight, 0, 100));
+
+    // ---- news from other mods (version 2) ----
+
+    /// <summary>
+    /// Reports something that happened in the world, so the towns talk about it (Meitou Worldbuilding issue #23). <paramref name="kind"/>:
+    /// town-fell, siege-began, siege-broken, raid-sent, garrison-grew, town-short, caravan-lost, warlord-fell, warlord-rose (each has a line
+    /// of its own when <paramref name="text"/> is empty), or any other kind with a text. <paramref name="place"/>: a town's name as the game
+    /// shows it (the talk stays near it). <paramref name="faction"/>: a faction's name, or empty. <paramref name="weight"/>: 0 to 100 (the
+    /// weightiest live news is talked about; 60 and up is also posted when the squad hears it). <paramref name="source"/>: your mod's id, for
+    /// the log. The same kind at the same place within 12 game hours is taken once, whoever reports it. False when it is not taken (unknown
+    /// town, nothing to say, already reported, the setting is off, or no game is loaded); the reason is in the log.
+    /// </summary>
+    public static bool Report(string kind, string place, string faction, string text, int weight, string source) =>
+        NewsSystem.Latest?.Report(kind ?? "", place ?? "", faction ?? "", text ?? "", weight, source ?? "") ?? false;
+
+    /// <summary>Reports news at a specific placed town. The node is the exact town:&lt;InstanceId&gt; returned by TownNode.</summary>
+    public static bool ReportAtNode(string node, string kind, string faction, string text, int weight, string source) =>
+        NewsSystem.Latest?.ReportAtNode(node ?? "", kind ?? "", faction ?? "", text ?? "", weight, source ?? "") ?? false;
+
+    // ---- outlaws and places (version 4) ----
+
+    /// <summary>
+    /// <b>Version 4.</b> TWR's named outlaws, one row each: <c>Name</c>; <c>Faction</c>; <c>Status</c> ("alive", "succeeded" (dead or jailed,
+    /// and one of the gang has taken over), "dead", "jailed", "enslaved", "joined" (the player's now)); <c>Successor</c> (the name now running the gang, or
+    /// ""); <c>Mood</c> ("raiding", "lying-low", "gathering", "wounded", or "" when nobody runs the gang); <c>Bounty</c> (cats, grown);
+    /// <c>Regions</c> (their home regions' BIOME_GROUP ids, comma-separated); <c>HasCamp</c>, <c>CampX</c>, <c>CampZ</c> (a live camp, with
+    /// the "Moving outlaw camps" setting on); <c>Known</c> (the squad has heard of them). Empty before a game loads.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyDictionary<string, object>> Outlaws() =>
+        OutlawCampsSystem.Latest is { } c && c.LastWorld is { } w ? c.ApiRows(w) : [];
+
+    /// <summary><b>Version 4.</b> The outlaw (or successor) whose ground a map point is on or nearest, within <paramref name="within"/>
+    /// world units (default 2000, about 200 m); "" when none.</summary>
+    public static string OutlawAt(float x, float z, float within = 2000) =>
+        OutlawCampsSystem.Latest is { } c && c.LastWorld is { } w ? c.OutlawAt(w, x, z, within) : "";
+
+    /// <summary>
+    /// <b>Version 4.</b> Another mod's band struck an outlaw's camp (a garrison, a war band): the outlaw lies low, or licks its wounds when
+    /// <paramref name="bloodied"/>, as after the squad's blows, and no reprisal comes after the squad (it wasn't them). <paramref name="by"/>
+    /// (who did it) and <paramref name="source"/> (your mod's id) go to the log. False for an unknown or dead outlaw, or before a game loads.
+    /// </summary>
+    public static bool HideoutStruck(string name, string by, bool bloodied, string source)
+    {
+        if (OutlawCampsSystem.Latest is not { } c || c.LastWorld is not { } w || !c.StruckByOthers(w, name ?? "", bloodied)) return false;
+        LwMod.Log($"api: {source} reports {name}'s camp struck by {by}{(bloodied ? ", bloodied" : "")}");
+        return true;
+    }
+
+    /// <summary>
+    /// <b>Version 6.</b> From when another mod may strike a named outlaw's camp (<see cref="HideoutStruck"/>), in game hours (the world's
+    /// <c>GameHours</c>): 7 game days after they rose (a successor's takeover, else the game's start) and 30 game days after the last strike
+    /// by another mod, whichever is later. -1 when never (dead, jailed, the player's) or the name is unknown. By the outlaw's or successor's
+    /// name. Time only: ask <see cref="StrikeAnswer"/> for everything else.
+    /// </summary>
+    public static double StrikableAfter(string outlaw) =>
+        OutlawCampsSystem.Latest is { } c && c.LastWorld is { } w ? c.StrikeRules(w, outlaw ?? "").After : -1;
+
+    /// <summary>
+    /// <b>Version 6.</b> Whether another mod may strike a named outlaw now: "yes", or the reason not to: "dead", "jailed", "players" or
+    /// "unknown" (never); "not-known" (the squad hasn't heard of them yet), "too-soon", "cooldown" (see <see cref="StrikableAfter"/>),
+    /// "wounded" (already licking their wounds), "story" (their men are out after the squad). On anything but "yes", don't ask about that
+    /// outlaw again for a game day. "" before a game loads.
+    /// </summary>
+    public static string StrikeAnswer(string outlaw) =>
+        OutlawCampsSystem.Latest is { } c && c.LastWorld is { } w ? c.StrikeRules(w, outlaw ?? "").Answer : "";
+
+    /// <summary><b>Version 4.</b> A town's stable id, <c>town:&lt;InstanceId&gt;</c> (the key shared frameworks use: it doesn't change when a
+    /// town is taken over and renamed), from its name as the game shows it; "" when unknown.</summary>
+    public static string TownNode(string town)
+    {
+        if (LwDeeds.Latest is not { Data: { } data } || string.IsNullOrWhiteSpace(town)) return "";
+        foreach (var s in data.Sites)
+            if (string.Equals(s.Town.Name, town.Trim(), StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(s.InstanceId)) return "town:" + s.InstanceId;
+        return "";
+    }
+
+    /// <summary>
+    /// <b>Version 7.</b> What the squad did to towns since <paramref name="sinceSeq"/>, oldest first, for economy mods: keep the newest
+    /// <c>Seq</c> you have read and pass it next time (0 the first time). One row each: <c>Seq</c> (long, only grows while the game runs);
+    /// <c>Hours</c> (game hours); <c>Kind</c>: "goods_taken" (goods the squad took from a town's shop or store, whatever their value, seen
+    /// or not), "townsfolk_downed" or "townsfolk_killed" (one of the town's own people, by the squad or its hired blades; arena bouts
+    /// don't count); <c>Node</c> (the town's <c>town:&lt;InstanceId&gt;</c>, as <see cref="TownNode"/>); <c>Town</c> (its name as shown);
+    /// <c>Faction</c> (the goods' owner, or the town's faction); <c>Item</c> (the item's record id, "" for townsfolk); <c>Units</c> (int,
+    /// 1 per townsperson); <c>Value</c> (double, the goods' base value in cats, 0 for townsfolk); <c>Seen</c> (bool, whether a take was
+    /// witnessed). Goods taken off bodies and anything outside a town are left out. Not saved: a loaded game starts an empty list, and the
+    /// newest 512 are kept. Empty before a game loads, and with the Squad Record alone.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyDictionary<string, object>> TownImpacts(long sinceSeq) =>
+        TownImpactLog.Shared.Since(sinceSeq, LwDeeds.Latest).Select(i => Row(("Seq", i.Seq), ("Hours", i.Hours), ("Kind", i.Kind),
+            ("Node", i.Node), ("Town", i.Town), ("Faction", i.Faction), ("Item", i.Item), ("Units", i.Units), ("Value", i.Value),
+            ("Seen", i.Seen))).ToList();
+
+    /// <summary><b>Version 7.</b> The newest <c>Seq</c> <see cref="TownImpacts"/> has given out (0 before the first). A reader that starts
+    /// mid-game passes this to skip what came before.</summary>
+    public static long TownImpactsLatest => TownImpactLog.Shared.Latest;
 
     static IReadOnlyDictionary<string, object> Row(params (string Key, object Value)[] cells) => cells.ToDictionary(c => c.Key, c => c.Value);
 }

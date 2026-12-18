@@ -9,8 +9,19 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../LivingWastelandMeitou/LwCore.cs" Link="LwCore.cs" />
+    <Compile Include="../LivingWastelandMeitou/GraveRules.cs" Link="GraveRules.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalk.cs" Link="BarTalk.cs" />
     <Compile Include="../LivingWastelandMeitou/Deeds.cs" Link="Deeds.cs" />
+    <Compile Include="../LivingWastelandMeitou/GameDay.cs" Link="GameDay.cs" />
+    <Compile Include="../LivingWastelandMeitou/WorldKinds.cs" Link="WorldKinds.cs" />
+    <Compile Include="../LivingWastelandMeitou/KindnessRules.cs" Link="KindnessRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/TownRemarkRules.cs" Link="TownRemarkRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/CageBeastRules.cs" Link="CageBeastRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/ChronicleRules.cs" Link="ChronicleRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/RecordView.cs" Link="RecordView.cs" />
+    <Compile Include="../LivingWastelandMeitou/CameraWatch.cs" Link="CameraWatch.cs" />
+    <Compile Include="../LivingWastelandMeitou/GiverRules.cs" Link="GiverRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/GossipMemory.cs" Link="GossipMemory.cs" />
     <Compile Include="../LivingWastelandMeitou/Heat.cs" Link="Heat.cs" />
     <Compile Include="../LivingWastelandMeitou/OutlawNews.cs" Link="OutlawNews.cs" />
     <Compile Include="../LivingWastelandMeitou/RecapLink.cs" Link="RecapLink.cs" />
@@ -21,6 +32,17 @@
     <Compile Include="../LivingWastelandMeitou/RivalRules.cs" Link="RivalRules.cs" />
     <Compile Include="../LivingWastelandMeitou/Presence.cs" Link="Presence.cs" />
     <Compile Include="../LivingWastelandMeitou/LogTally.cs" Link="LogTally.cs" />
+    <Compile Include="../LivingWastelandMeitou/PlaytestJournal.cs" Link="PlaytestJournal.cs" />
+    <Compile Include="../LivingWastelandMeitou/NewsBoard.cs" Link="NewsBoard.cs" />
+    <Compile Include="../LivingWastelandMeitou/KeepsakeText.cs" Link="KeepsakeText.cs" />
+    <Compile Include="../LivingWastelandMeitou/CaptiveTalk.cs" Link="CaptiveTalk.cs" />
+    <Compile Include="../LivingWastelandMeitou/ProstheticRules.cs" Link="ProstheticRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/BarkLines.cs" Link="BarkLines.cs" />
+    <Compile Include="../LivingWastelandMeitou/NightlyRules.cs" Link="NightlyRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/TheftRules.cs" Link="TheftRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/AttackCauses.cs" Link="AttackCauses.cs" />
+    <Compile Include="../LivingWastelandMeitou/BarTalkRules.cs" Link="BarTalkRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/TownImpacts.cs" Link="TownImpacts.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

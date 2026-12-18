@@ -35,6 +35,8 @@ CMP = {"==": "CE_EQUALS", "=": "CE_EQUALS", "<": "CE_LESS_THAN", ">": "CE_MORE_T
 WHO = {"me": 0, "target": 1, "interjector": 2, "0": 0, "1": 1}
 STATE_IS = {"dead": 0, "alive": 1, "imprisoned": 2}
 # personality tag numbers as stored in the game data (only these seven appear in use)
+# Contraband lines from people who aren't the law (Meitou leaves them out: on Meitou the check itself announces the discovery).
+CONTRABAND_WITNESSES = frozenset({"ev_ill_uc_civ", "ev_ill_lawless", "ev_ill_hounds", "ev_ill_bandit", "ev_ill_ally_lawless"})
 PERSONALITY = {"Honorable": 1, "Traitorous": 2, "Smart": 5, "Dumb": 6, "Brave": 9, "Fearful": 10, "Maniacal": 14}
 
 
@@ -73,6 +75,8 @@ def successor_contracts(pack):
                  reward=max(500, int(c.get("reward", 1000) * 0.6) // 100 * 100), successor_of=o["name"],
                  offer=[t.format(**f) for t in SUCC_OFFER], accepted=[t.format(**f) for t in SUCC_ACCEPTED],
                  report=[t.format(**f) for t in SUCC_REPORT])
+        if "trust_rank" in c:
+            n["trust_rank"] = 0
         out.append(n)
     return out
 
@@ -81,7 +85,10 @@ def with_reward(say, reward):
     """Offer variants that name the pay, so the player knows the price before accepting."""
     out = []
     for i, t in enumerate(say):
-        t = str(t)
+        # "{reward}" in the text names the pay in place (the starter bounties); it went out raw in 20261213cv ("We've put up {reward}")
+        t = str(t).replace("{reward}", f"{reward} cats")
+        if "{" in t or "}" in t:
+            raise ValueError(f"unfilled placeholder in offer text: {t!r}")
         out.append(t if (str(reward) in t or "cats" in t.lower()) else t.rstrip() + " " + REWARD_TAILS[i % len(REWARD_TAILS)].format(r=reward))
     return out
 
@@ -89,6 +96,11 @@ def with_reward(say, reward):
 # Contracts and faction rank: a paid contract raises the player's rank with the giver's faction (DA 35, capped), and the dangerous ones
 # need a rank first (DC 10 reads the player's rank in the speaker's faction). Vanilla ranks start at 0.
 RANK_CAP = 3
+CONTRACT_DIFFICULTY = {
+    "starter": (1, "A small gang. A fair job for a crew finding its feet."),
+    "regular": (2, "They travel armed and keep company. Go ready for a fight."),
+    "dangerous": (3, "This is dangerous work. Bring people you trust in a fight."),
+}
 HANDIN_TEXT = ["That is the one. Set it down. The bounty is the pay; the Guild adds nothing, and neither do I.",
                "You brought the body itself. Good. The posted price, then, and the matter is closed.",
                "I know that face. Leave it with me. You will be paid what was posted, no more."]
@@ -104,8 +116,33 @@ def rank_needed(reward):
     return 2 if reward >= 6500 else (1 if reward >= 5000 else 0)
 
 
+# Meitou's default personality pool leaves out Maniacal (the patch 102 census: six of eleven Maniacal offers had no giver), so a job
+# whose spread lands on it moves to another tag. Every other job keeps the tag it had, so its givers stay the same.
+MEITOU_OFFER_TAGS = [t for t in OFFER_TAGS if t != PERSONALITY["Maniacal"]]
+
+
 def offer_tag(key):
-    return OFFER_TAGS[sum(ord(c) for c in str(key)) % len(OFFER_TAGS)]
+    h = sum(ord(c) for c in str(key))
+    tag = OFFER_TAGS[h % len(OFFER_TAGS)]
+    return tag if tag in MEITOU_OFFER_TAGS else MEITOU_OFFER_TAGS[h % len(MEITOU_OFFER_TAGS)]
+
+
+# Contracts are offered by half the personality pool, not one tag of it (cv test, 2026-12-13: no guard in Stoat offered the starter
+# contract; most people roll one of six tags evenly, so a single tag reached about 1 in 6 of the givers). Meitou reads several
+# DC_PERSONALITY_TAG conditions as "one of" (DialogueDatabase PersonalityRequired, Meitou 0.17.3 on). The contract's old tag comes
+# first, so everyone who offered it before still does. Starter contracts have no tag at all: every eligible giver offers them.
+CONTRACT_OFFER_SPREAD = 3
+# The law who offer the contracts a faction pays (Meitou). A squad member speaks from the squad's "dialog squad" package, or, when it has
+# none, from the character's own "dialogue package"; faction lookups only see the squad packages, so the UC police offered no bounties
+# (20261213cv play test in Stoat). Their own package "police" is shared with the Police Chief, whose bounty desk (bail, confiscated goods)
+# must keep the first word, so these characters get a package of ours beside it that only contract lines go to.
+CONTRACT_LAW_CHARACTERS = {"United Cities": ("Samurai Police", "Police Sergeant")}
+
+
+def contract_offer_tags(key):
+    first = offer_tag(key)
+    i = MEITOU_OFFER_TAGS.index(first)
+    return [MEITOU_OFFER_TAGS[(i + k) % len(MEITOU_OFFER_TAGS)] for k in range(CONTRACT_OFFER_SPREAD)]
 
 
 class Compiler:
@@ -114,6 +151,8 @@ class Compiler:
         self.errors, self.warnings = [], []
         self.states = {}                     # name -> sid (ours or the game's)
         self.created = {}                    # (kind, name) -> sid of records this build creates (outlaws, squads)
+        self.job_details = {}                # quest variable -> authored information for the Jobs page
+        self.dialogue_explanations = []
         self.tokens = tokens if tokens is not None else {r["name"] for r in db.recs.values() if r["type"] == 84}
         self._pkg_cache = None
         self.stats = {"dialogues": 0, "lines": 0, "variants": 0, "states": 0, "attached": 0, "outlaws": 0, "contracts": 0, "clones": 0, "changes": 0}
@@ -270,6 +309,32 @@ class Compiler:
         if not out:
             self.errors.append(f"{ctx}: no dialogue packages found to attach to (factions {spec.get('factions')})")
         return sorted(out)
+
+    def law_package(self, faction):
+        """Our package for the faction's law who speak from their own "dialogue package" (CONTRACT_LAW_CHARACTERS), made once and added
+        beside their packages; None when the faction has none listed."""
+        names = CONTRACT_LAW_CHARACTERS.get(faction)
+        if not names:
+            return None
+        made = getattr(self, "_law", None) or {}
+        self._law = made
+        if faction in made:
+            return made[faction]
+        cur = self.b
+        self.b = getattr(self, "base_builder", None) or cur
+        try:
+            pkg = B._rec(73, self.b.sid(), f"LW law: {faction}")
+            self.b.add(pkg)
+            self.b.known_names[pkg["sid"]] = pkg["name"]
+            users = [r for r in self.db.recs.values() if r["type"] == 1 and r["name"] in names]
+            for r in users:
+                self.b.add_ref_change(r, "dialogue package", [(pkg["sid"], 0, 0, 0)])
+            if len({r["name"] for r in users}) != len(names):
+                self.warnings.append(f"law package for {faction}: found {sorted({r['name'] for r in users})} of {list(names)}")
+            made[faction] = pkg["sid"]
+            return pkg["sid"]
+        finally:
+            self.b = cur
 
     # ---- packages the game never reads -------------------------------------------------------------
     # Both Kenshi (FUN_14067e220, Verified in Meitou's decompile notes) and Meitou skip a DIALOGUE_PACKAGE whose name contains "Unfinished",
@@ -454,6 +519,10 @@ class Compiler:
         lsid = self.b.line(say, speaker=ln.get("speaker", "T_ME"), effects=effects, conditions=conds,
                            children=children, chance=ln.get("chance", 100.0), refs=refs or None,
                            repetition=ln.get("repeat", 0))
+        if explanation := ln.get("explain"):
+            for line in (explanation["question"], explanation["answer"]):
+                self.check_text(line, ctx)
+            self.dialogue_explanations.append((self.b, self.b.records[-1], children, explanation))
         # "lw_do": helper effects (Meitou only; meitou_target turns them into effect codes):
         # {"mark": title, "kind": "bump"|"gift"} this speaker's faction has now done that for this title (once per title per faction);
         # {"gift": item name} give one of that item to the line's target
@@ -475,6 +544,14 @@ class Compiler:
                     self.lw_effects.append((lsid, f"gift:{item}", int(e.get("count", 1))))
         return lsid
 
+    def add_dialogue_explanations(self):
+        # Append the new lines after all packs so existing record IDs stay stable.
+        for mod, menu, choices, explanation in self.dialogue_explanations:
+            answer = mod.line(explanation["answer"], children=choices)
+            question = mod.line(explanation["question"], speaker="T_TARGET_IF_PLAYER", children=[(answer, 100)])
+            menu["ref"]["lines"].append((question, 0, 0, 0))
+        self.dialogue_explanations.clear()
+
     def gift_sid(self, name, ctx):
         """An item a line can give: food (ITEM) or a drink or trade good (type 62), by name."""
         if ("item", name) in self.created:            # an item a pack made (trophies.json charms)
@@ -488,6 +565,11 @@ class Compiler:
     # ---- dialogues ---------------------------------------------------------------------------------
     CRIER_OPENERS = ["Hear the news! Hear it!", "News from the roads, for any with ears!", "Listen! Word has come.",
                      "Gather round. Here's what's being said.", "Hear this, travellers!", "News! Fresh news!"]
+
+    # Towns whose own faction has no news lines of its own: their criers pass on what their neighbours hear. The Hub belongs to the Holy
+    # Nation Outlaws (its people talk like the drifters around it), and the United Cities' prosperous towns (Heft, Heng, Bark...) to the
+    # Empire Peasants. Without these their criers had nothing to say (seen in play: the Hub's crier was silent).
+    CRIER_ALIASES = {"United Cities": ["Empire Peasants"], "Drifters": ["Holy Nation Outlaws"]}
 
     NATION_HEADS = ("Holy Lord Phoenix", "Emperor Tengu", "Esata the Stone Golem")
     _anchors = None
@@ -522,6 +604,14 @@ class Compiler:
         return (i.startswith("rm_") and i.endswith("_fresh")) or i.startswith("wn_") or (
             i.startswith("on_") and i.endswith(("_1_sight", "_3_sight", "_out_sight", "_caught_sight")))
 
+    WANTED_HEAT = 14   # Heat.cs HeatMap.Tier: "wanted" from 14
+
+    @staticmethod
+    def friendly(d):
+        """Whether a dialogue is warmth from good standing: gated on relations or reputation above 20."""
+        return any(isinstance(c, dict) and c.get("cond") in ("DC_RELATIONS", "DC_REPUTATION") and c.get("cmp") in (">", ">=")
+                   and isinstance(c.get("value"), (int, float)) and c["value"] >= 20 for c in d.get("if") or [])
+
     def build_dialogue(self, d):
         ctx = f"dialogue '{d.get('id')}'"
         # Town criers (Meitou only, Criers.cs): every piece of news townsfolk pass on (rumours, outlaw news, war news, title talk) also gets a
@@ -532,10 +622,32 @@ class Compiler:
         if (getattr(self, "target", "kenshi") == "meitou" and d.get("event") == "EV_I_SEE_NEUTRAL_SQUAD" and not d.get("_cry")
                 and self.crier_news(str(d.get("id", "")))):
             cry = {k: v for k, v in d.items() if k not in ("lines",)}
+            facs = list(d.get("factions") or [])
+            if facs:
+                cry["factions"] = facs + [a for f in facs for a in self.CRIER_ALIASES.get(f, []) if a not in facs]
             cry.update({"id": f"{d['id']}_cry", "event": "EV_I_SEE_PLAYER_NICE_BUILDING", "chance": 100, "repeat": 24, "score": 10, "_cry": True,
                         "lines": [{"say": self.CRIER_OPENERS, "then": [dict(ln) for ln in d["lines"]]}]})
             self.build_dialogue(cry)
             self.stats["crier_news"] = self.stats.get("crier_news", 0) + 1
+        # On Meitou, EV_I_SEE_PLAYER_NICE_BUILDING is the crier's alone (Criers.CrierEvent): nothing else fires it there, so any other
+        # dialogue on it (the outpost compliments in base_reactions.json) could only come out when a crier calls, at someone with no
+        # outpost (#2207: "That's how a proper outpost should look." at Sho-Battai on day 1). They stay in the Kenshi build.
+        if (getattr(self, "target", "kenshi") == "meitou" and d.get("event") == "EV_I_SEE_PLAYER_NICE_BUILDING"
+                and not d.get("_cry") and not str(d.get("id", "")).startswith("cr_")):
+            self.stats["crier_event_kept_clear"] = self.stats.get("crier_event_kept_clear", 0) + 1
+            return
+        # Contraband (Meitou only): every DC_HAS_ILLEGAL_ITEM check that finds something posts "X has been discovered smuggling Y", so each
+        # of our lines that checks is another public discovery (Discord 2026-12-08: UC nobles caught with their own Bloodrum again and
+        # again). Lines from people who aren't the law ("I didn't see it") are left out, the check goes after every other condition, the added
+        # ones too (the conditions stop at the first that fails, below), and the law's remarks and bribes roll half as often. The heat lines keep their chance.
+        if getattr(self, "target", "kenshi") == "meitou" and any(c.get("cond") == "DC_HAS_ILLEGAL_ITEM" for c in d.get("if") or []):
+            if str(d.get("id", "")) in CONTRABAND_WITNESSES:
+                self.stats["contraband_witnesses_left_out"] = self.stats.get("contraband_witnesses_left_out", 0) + 1
+                return
+            d = dict(d)
+            if str(d.get("id", "")).startswith(("ev_ill_", "gb_")) and d.get("chance"):
+                d["chance"] = max(1, int(d["chance"]) // 2)
+            self.stats["contraband_checks_quieted"] = self.stats.get("contraband_checks_quieted", 0) + 1
         # "lw_if": helper-answered conditions (Meitou only): {"title": id, "who": "target"} the subject holds a notoriety title;
         # {"heat": "<"|">"|"=", "value": n} the heat the speaker's town feels; {"outlaw": name, "doing": 1-4} and {"war": faction, "player": bool}
         # (WorldNews.cs). The Kenshi build has no helper, so it leaves such dialogues out.
@@ -548,6 +660,13 @@ class Compiler:
             if anchor:
                 d = dict(d, lw_if=list(lw_if) + [{"near_place": anchor}])
                 lw_if = d["lw_if"]
+        # Warmth from good relations is not said by a town that has the squad marked wanted or hunted: relations stay high while unseen
+        # burglaries heat a town (a player's log, #2188: a Bark shopkeeper said "You have a talent for this. The Empire could use you."
+        # to a squad Bark was hunting). Added to every dialogue gated on good relations or reputation that has no heat condition of its own.
+        if getattr(self, "target", "kenshi") == "meitou" and self.friendly(d) and not any("heat" in c for c in lw_if):
+            d = dict(d, lw_if=list(lw_if) + [{"heat": "<", "value": self.WANTED_HEAT}])
+            lw_if = d["lw_if"]
+            self.stats["friendly_heat_gated"] = self.stats.get("friendly_heat_gated", 0) + 1
         if (lw_if or d.get("meitou_only")) and getattr(self, "target", "kenshi") != "meitou":
             self.stats["meitou_only_skipped"] = self.stats.get("meitou_only_skipped", 0) + 1
             return
@@ -587,6 +706,8 @@ class Compiler:
                 self.errors.append(f"{ctx}: unknown personality '{d['personality']}'")
             else:
                 extra.append({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": tag, "value": 1})
+        if getattr(self, "target", "kenshi") == "meitou":   # contraband last: on Meitou the check announces what it finds (above)
+            extra = [c for c in extra if c.get("cond") != "DC_HAS_ILLEGAL_ITEM"] + [c for c in extra if c.get("cond") == "DC_HAS_ILLEGAL_ITEM"]
         conds = [x for x in (self.condition(c, ctx) for c in extra) if x]
         lines = [(self.build_line(l, ctx), l.get("pct", 0)) for l in d["lines"]]    # root lines are alternatives (0)
         if not lines:
@@ -604,6 +725,12 @@ class Compiler:
             forced_flag = True
         if score < 0:
             self.errors.append(f"{ctx}: negative score {score} is not allowed (it crashed the game on load)")
+            return
+        if d.get("zones") and score > 0 and chance >= 100 and not d.get("repeat") and not conds and not lw_if \
+                and not any(refs.values()) and not any(l.get("if") for l in d["lines"]):
+            # Arrival banter runs the best-scoring dialogue (Meitou #2028, as the original game): a scored, certain, unlimited and
+            # unconditional one would be said on every arrival in its zones and no other line there would ever be heard.
+            self.errors.append(f"{ctx}: a zone dialogue with score {score} needs a chance below 100, a repeat limit or a condition")
             return
         sid = self.b.dialogue(d["id"], lines, conditions=conds, refs=refs, monologue=d.get("monologue", True),
                               repetition=d.get("repeat", 0), chance=chance,
@@ -657,15 +784,53 @@ class Compiler:
                     self.lw_marks.append((sid, "lossdays", 0, {"=": 0, "<": 1, ">": 2}[c["loss_days"]], int(c["value"])))
                 elif "squad_near" in c:              # {"squad_near": "<"|">"|"=", "value": n}: other standing squad members within 50 m of the speaker
                     self.lw_marks.append((sid, "squadnear", 0, {"=": 0, "<": 1, ">": 2}[c["squad_near"]], int(c["value"])))
+                elif "target_near" in c:             # {"target_near": "<"|">"|"=", "value": m}: metres between the speaker and the target
+                    self.lw_marks.append((sid, "targetnear", 1, {"=": 0, "<": 1, ">": 2}[c["target_near"]], int(c["value"])))
                 elif "raid" in c:                    # {"raid": name, "value": 1 out | 2 caught | 3 got away}: a harassment raid's state (Raids.cs)
                     self.lw_marks.append((sid, "raid:" + c["raid"], 0, 0, int(c["value"])))
+                elif "news" in c:                    # {"news": k}: news slot k (other mods' news, News.cs) is live near the speaker
+                    self.lw_marks.append((sid, f"news:{int(c['news'])}", 0, 0, 1))
                 elif "rival" in c:                  # {"rival": k, "cmp", "value"}: rival slot k (Rivals.cs): 0 none near, 1 about, 2 has beaten the squad
                     self.lw_marks.append((sid, f"rival:{int(c['rival'])}", 0, {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c.get("value", 0))))
                 elif "successor" in c:              # {"successor": outlaw}: that outlaw's successor has taken over and is alive
                     self.lw_marks.append((sid, "successor:" + c["successor"], 0, 0, 1))
+                elif "gear_level" in c:              # {"gear_level": "weapon"|"armour", "who": "target"|"me", "cmp", "value"}: the level of the best
+                    kind = c["gear_level"]            # blade (Rusted Junk 5 .. Edge Type 3 80) or armour piece (Prototype 5 .. Masterwork 95) worn
+                    if kind not in ("weapon", "armour"):
+                        self.errors.append(f"{ctx}: gear_level must be weapon or armour, not {kind!r}")
+                    else:
+                        self.lw_marks.append((sid, "gear:" + kind, 0 if c.get("who") == "me" else 1,
+                                              {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c["value"])))
+                elif "night" in c:                   # {"night": 1}: it is night by the game clock (sunset 23 to sunrise 5); {"night": 0}: day
+                    self.lw_marks.append((sid, "night", 0, 0, int(c["night"])))
+                elif "at_rebirth" in c:
+                    self.lw_marks.append((sid, "atrebirth", 0, 0, int(c["at_rebirth"])))
                 elif "near_place" in c:              # {"near_place": town}: the speaker is near that town (talk about a boss, Atlas homes)
                     self.lw_marks.append((sid, "nearplace:" + c["near_place"], 0, 0, 1))
                     self.stats["near_place"] = self.stats.get("near_place", 0) + 1
+                elif "carries" in c:                 # {"carries": item or [items], "who": "target"|"me", "cmp", "value"}: how many of them that
+                    names = c["carries"] if isinstance(c["carries"], list) else [c["carries"]]   # character has on them (worn gear counts)
+                    sids = []
+                    for n in names:
+                        found = next((s for s in (self.db.find(k, n) for k in ("item", "armour", "weapon")) if s), None)
+                        if found:
+                            sids += [r["sid"] for r in found]        # every record of that name (the base game repeats some)
+                        else:
+                            self.errors.append(f"{ctx}: carries: no item, armour or weapon named '{n}'")
+                    maker = ""
+                    if c.get("maker"):                # {"maker": "Cross"}: only items of that manufacturer (Cross: the bosses' Meitou blades)
+                        found = self.db.find(51, c["maker"])
+                        maker = found[-1]["sid"] if found else ""
+                        if not found:
+                            self.errors.append(f"{ctx}: carries: no manufacturer named '{c['maker']}'")
+                            sids = []
+                    if sids:
+                        self.lw_marks.append((sid, "carried:" + "|".join(sorted(set(sids))) + ("@" + maker if maker else ""), 0 if c.get("who") == "me" else 1,
+                                              {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c.get("value", 0))))
+                        self.stats["carries"] = self.stats.get("carries", 0) + 1
+                elif "far_place" in c:               # {"far_place": town}: the speaker is in that town's far ring (garbled news only)
+                    self.lw_marks.append((sid, "farplace:" + c["far_place"], 0, 0, 1))
+                    self.stats["far_place"] = self.stats.get("far_place", 0) + 1
                 elif "marching" in c:                # {"marching": 1}: the target is in a nation's campaign on its way to a town (Marches.cs)
                     self.lw_marks.append((sid, "marching", 1, 0, int(c["marching"])))
                 elif "tale" in c:                    # {"tale": title id}: someone of the squad (or the squad itself) holds that title (tavern tales)
@@ -698,7 +863,8 @@ class Compiler:
                "nests": "town", "biomes": "zone", "no-go zones": "zone", "homeless spawns": "squad", "AI packages": "ai_package", "dialogs": "dialogue",
                "weapons": "weapon", "clothing": "armour", "inventory": "item", "death items": "item", "campaigns": "campaign",
                "race": "race", "dialogue package player": "package", "dialogue": "dialogue",
-               "town": "town", "faction relations": "faction", "force race": "race", "stats": "stats"}      # keys used by start records
+               "town": "town", "faction relations": "faction", "force race": "race", "stats": "stats",
+               "enable buildings": "building", "parts": "building_part", "construction": "item"}      # keys used by start records
 
     def resolve_entries(self, key, entries, ctx, kinds=None):
         kind = (kinds or {}).get(key) or self.KEYKIND.get(key)
@@ -723,10 +889,12 @@ class Compiler:
             self.errors.append(f"{ctx}: no {spec['kind']} named '{spec['from']}' to copy")
             return
         r = self.clone(src[-1], spec["name"])
-        for sec in ("bool", "int", "float", "str"):
+        for sec in ("bool", "int", "float", "str", "file"):
             r[sec].update(spec.get(sec, {}))
         for k in spec.get("drop", []):
             r["ref"].pop(k, None)
+        if spec.get("drop_instances"):         # a building's placed children (a campfire's light and flames)
+            r["inst"] = []
         kinds = spec.get("ref_kinds")          # per-record override of what a ref key points at (a start's "squad" is a squad, not a character)
         for k, entries in spec.get("ref", {}).items():
             r["ref"][k] = self.resolve_entries(k, entries, ctx, kinds)
@@ -774,7 +942,8 @@ class Compiler:
     # ---- lore items: new books/notes cloned from a vanilla item, placed in vanilla item lists ----------
     def make_lore_item_lw(self, spec):
         """{"id": "li_x", "name": "...", "from": "vanilla item to copy", "description": "...", "int"/"float"/"bool": {...},
-        "place": [["item list name", weight], ...]}. The copy keeps the template's icon, mesh, size and sound.
+        "place": [["item list name", weight], ...]}. The copy keeps the template's icon, mesh, size and sound;
+        "file": {"icon": ...} replaces the icon (a template with none, such as Coin, otherwise leaves the item invisible in the bag).
         A placement adds the item to an existing item list (type 49: shop stock, house contents, loot); the number is its
         weight against that list's other entries (vanilla books use 100; lower is rarer)."""
         name = spec["name"]
@@ -793,6 +962,11 @@ class Compiler:
         r["str"] = dict(r["str"])
         r["str"].update(spec.get("str", {}))
         r["str"]["description"] = desc.replace("\r\n", "\n").replace("\n", "\r\n")
+        if spec.get("file"):                                 # e.g. {"icon": ...}: Coin has no icon, so its copies showed blank
+            r["file"] = dict(r["file"])
+            r["file"].update(spec["file"])
+            if spec["file"].get("icon"):                     # else the game draws the icon from the mesh (Coin's: nothing in Meitou)
+                r["bool"]["auto icon image"] = 0
         self.b.add(r)
         self.created[("item", name)] = r["sid"]
         self.stats["clones"] = self.stats.get("clones", 0) + 1
@@ -846,6 +1020,15 @@ class Compiler:
         r["flags"] = B.NEW
         r["tail"] = 0
         return r
+
+    def _outlaw_token(self, template, holder, name, story, bounty, sid=None):
+        token = self.clone(template, name, sid)
+        token["int"] = dict(token["int"], **{"slot": 11, "stackable": 1, "value": max(50, bounty // 10)})
+        token["str"] = dict(token["str"], description=story + "\r\n\r\nWorn in the neck slot.")
+        self.b.add(token)
+        self.created[("item", name)] = token["sid"]
+        self.b_ref_add(holder, "inventory", (token["sid"], 1, 0, 0))
+        return token["sid"]
 
     def make_outlaw(self, o):
         """A named, unique character with a bounty, its roaming squad, and spawn entries in the zones' ground biomes."""
@@ -923,13 +1106,19 @@ class Compiler:
             # character kills them), worn in the helper's neck slot (FCS slot 11, ATTACH_NECK)
             src = self.db.find("item", "Animal Teeth")
             if src:
-                tok = self.clone(src[-1], f"{name}'s Token")
-                tok["int"] = dict(tok["int"], **{"slot": 11, "stackable": 1, "value": max(50, int(o.get("bounty", 1000)) // 10)})
-                tok["str"] = dict(tok["str"], description=(f"A cord of teeth and stamped brass that {name} wore at the throat. Proof enough "
-                                                           "for any bounty clerk, and a warning to anyone who sees it on you.\r\n\r\nWorn in the neck slot."))
-                self.b.add(tok)
-                self.created[("item", tok["name"])] = tok["sid"]
-                self.b_ref_add(ch, "inventory", (tok["sid"], 1, 0, 0))
+                legacy_name = f"{name}'s Token"
+                details = o.get("token") or {}
+                if not isinstance(details, dict):
+                    self.errors.append(f"{ctx}: token must be an object with a name and description")
+                    details = {}
+                token_name = details.get("name") or legacy_name
+                story = details.get("description") or (
+                    f"A cord of teeth and stamped brass that {name} wore at the throat. Proof enough "
+                    "for any bounty clerk, and a warning to anyone who sees it on you."
+                )
+                # Keep the same allocation point and slot so existing saves still refer to this item.
+                self.created[("item", legacy_name)] = self._outlaw_token(
+                    src[-1], ch, token_name, story, int(o.get("bounty", 1000)))
             else:
                 self.errors.append(f"{ctx}: no item 'Animal Teeth' for the outlaw's token")
             # the men an outlaw sends after the squad (outlaw reprisals, OutlawCamps.cs): the outlaw's own squad without the outlaw, so
@@ -941,6 +1130,24 @@ class Compiler:
                 rep["ref"]["faction"] = list(squad["ref"]["faction"])
             self.b.add(rep)
             camp["reprisal"] = rep["sid"]
+            if name == "Sayo of the Grey Ribbon" and squad["ref"].get("faction"):
+                # Reserved ids leave every previously shipped outlaw, dialogue and equipment id in place.
+                scout = self.clone(tmpl[-1], "Grey Ribbon Infiltrator", f"950000-{self.b.file}")
+                scout["bool"].update({"unique": 0, "named": 0})
+                scout["float"]["faction importance"] = 0.0
+                scout["int"].update({"combat stats": 52, "stealth stats": 65, "bounty amount": 0, "bounty chance": 0})
+                scout["ref"].pop("stats", None)
+                self.b.add(scout)
+                cell = self.clone(sq_t[-1], "Grey Ribbon Recovery Cell", f"950001-{self.b.file}")
+                cell["ref"] = {
+                    "faction": list(squad["ref"]["faction"]),
+                    "leader": [(scout["sid"], 1, 0, 0)],
+                    "squad": [(scout["sid"], 0, 1, 0)],
+                }
+                cell["bool"] = {"dont multiply": 1}
+                cell["int"] = {}
+                self.b.add(cell)
+                camp["infiltrators"] = cell["sid"]
             # the successor (Meitou only, OutlawCamps.cs): some days after the outlaw dies or is jailed, one of the gang takes over the same
             # ground under their own name. A unique character and squad of its own, never in a spawn list: only the helper places it.
             if o.get("successor"):
@@ -959,6 +1166,17 @@ class Compiler:
                         sch["ref"][key] = list(ch["ref"][key])
                 self.b.add(sch)
                 self.created[("character", sc["name"])] = sch["sid"]
+                if src and (token := sc.get("token")) is not None:
+                    number = token.get("id") if isinstance(token, dict) else None
+                    if type(number) is not int or not (951100 <= number < 952000) or not token.get("name"):
+                        self.errors.append(f"{ctx}: successor token requires a name and an id from 951100 to 951999")
+                    else:
+                        sid = f"{number}-{self.b.file}"
+                        if any(record["sid"] == sid for record in self.b.records):
+                            self.errors.append(f"{ctx}: duplicate successor token id '{sid}'")
+                        else:
+                            story = token.get("description") or sc.get("story") or f"{sc['name']} carried it after taking over the gang."
+                            self._outlaw_token(src[-1], sch, token["name"], story, sb, sid)
                 ssq = self.clone(sq_t[-1], f"{sc['name']} squad")
                 ssq["ref"]["leader"] = [(sch["sid"], 1, 0, 0)]
                 for key in ("squad", "faction"):
@@ -974,26 +1192,64 @@ class Compiler:
         self.stats["outlaws"] = self.stats.get("outlaws", 0) + 1
 
     # ---- contracts (a quest chain made of dialogue unlocks) -------------------------------------------
+    def guard_holy_offer(self, spec, conditions, ctx):
+        # Bric3d, cy. The Paladin package includes the dissent errand without a faction filter.
+        # Check the target on the whole opening, including refusals. Never gate a report or hand-in.
+        if getattr(self, "target", "kenshi") != "meitou":
+            return 0
+        if spec.get("factions") != ["The Holy Nation"] and "Holy Nation Paladin" not in spec.get("packages", []):
+            return 0
+        conditions.append(self.condition({"cond": "DC_IS_SAME_RACE_AS_ME", "who": "target", "value": 1}, ctx))
+        return -1  # cancel the condition's extra point for eligible travellers
+
     def make_contract(self, c):
         """An offer the player can accept from a contract giver, and a report-back that pays when the target's
         world state is true. Progress is a persistent variable (BFrizz Extra Extensions): dialogue locks are stored
         per character, so they cannot carry a quest from one NPC to another."""
         ctx = f"contract '{c.get('id')}'"
+        meitou = getattr(self, "target", "kenshi") == "meitou"
+        difficulty = c.get("difficulty") if meitou else None
+        target_outlaw = c["state"].removesuffix(" killed by player") if c["state"].endswith(" killed by player") else None
+        target = None
+        if meitou and (difficulty or c.get("successor_of")):
+            for camp in getattr(self, "camps", []):
+                actual = camp.get("successor", {}) if c.get("successor_of") else camp
+                if actual.get("name") == target_outlaw:
+                    target = actual["character"]
+                    break
+            if not target or difficulty and difficulty not in CONTRACT_DIFFICULTY:
+                self.errors.append(f"{ctx}: a named contract needs its outlaw record and any difficulty must be supported")
+                return
+        if meitou and not target and target_outlaw:
+            # A contract on a named character with no roaming camp (the cannibal leaders): the hand-in must still check the carried
+            # body is that character, or any carried bounty closes the contract at the desk (found in the 1.35 hand-in sweep).
+            target = getattr(self, "created", {}).get(("character", target_outlaw))
+        if difficulty:
+            band, risk = CONTRACT_DIFFICULTY[difficulty]
         state = self.state_sid(c["state"], ctx)
         if not state:
             return
         reward = int(c.get("reward", 1000))
+        need = c.get("trust_rank", rank_needed(reward))
+        if type(need) is not int or not 0 <= need <= RANK_CAP:
+            self.errors.append(f"{ctx}: trust_rank must be an integer from 0 to {RANK_CAP}")
+            return
+        facs = self.looks("faction", c.get("factions"), ctx)
         var = self.new_var(f"Contract {c['id']}")
         jobs = self.jobs_var()
         report_line = self.b.line(c["report"], effects=[("DA_GIVE_MONEY", reward)] + [tuple(e) for e in c.get("report_effects", [])],
                                   refs={"set variable": [(var, 2)], "add to variable": [(jobs, -1)]})
-        report = self.b.dialogue(f"{c['id']} - report", [(report_line, 0)], monologue=True,
-                                 refs={"world state": [(state, 1)], "variable equals": [(var, 1)]}, score_bonus=10)
+        report_refs = {"world state": [(state, 1)], "variable equals": [(var, 1)]}
+        if target and facs:
+            report_refs["my faction"] = [(f, 1) for f in facs]
+        report = self.b.dialogue(f"{c['id']} - report", [(report_line, 0)], monologue=True, refs=report_refs, score_bonus=10)
         accept = self.b.line(c["accept"], speaker="T_TARGET_IF_PLAYER", children=[(self.b.line(c["accepted"]), 100)],
                              refs={"set variable": [(var, 1)], "add to variable": [(jobs, 1)]})
         decline = self.b.line(c.get("decline", ["Not now."]), speaker="T_TARGET_IF_PLAYER")
-        offer_line = self.b.line(with_reward(c["offer"], reward), children=[(accept, 0), (decline, 0)])
-        facs = self.looks("faction", c.get("factions"), ctx)
+        offer_text = with_reward(c["offer"], reward)
+        if difficulty:
+            offer_text = [f"{line} {c.get('risk', risk)}" for line in offer_text]
+        offer_line = self.b.line(offer_text, children=[(accept, 0), (decline, 0)])
         refs = {"my faction": [(f, 1) for f in facs]} if facs else {}
         refs["world state"] = [(state, 0)]
         refs["variable equals"] = [(var, 0)]
@@ -1002,12 +1258,17 @@ class Compiler:
             sids = self.looks(kind, c.get(field), ctx)
             if sids:
                 refs[k] = [(x, 1) for x in sids]
-        tagc = self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(c["id"]), "value": 1}, f"contract '{c['id']}'")
+        if not meitou:
+            tagcs = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(c["id"]), "value": 1}, ctx)]
+        elif difficulty == "starter":
+            tagcs = []
+        else:
+            tagcs = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": t, "value": 1}, ctx) for t in contract_offer_tags(c["id"])]
         notrader = self.condition({"cond": "DC_IS_A_TRADER", "who": "me", "value": 0}, f"contract '{c['id']}'")   # barmen and shopkeepers never offer work
         # Faction rank (native DC 10 / DA 35, vanilla uses it only for the Shinobi Thieves): every paid contract raises the player's rank with
         # the giver's faction, up to RANK_CAP, and the dangerous contracts are only offered once the player has a rank there.
-        need = rank_needed(reward)
-        conds = [x for x in (tagc, notrader) if x]
+        conds = [x for x in (*tagcs, notrader) if x]
+        adjustment = self.guard_holy_offer(c, conds, ctx)
         roots = [(offer_line, 0)]
         if need:
             # the gate lives on the lines, not the dialogue, so the same talk slot shows a refusal instead of silently vanishing
@@ -1019,7 +1280,6 @@ class Compiler:
             gate_line = self.b.line(c.get("rank_gate", RANK_GATE_TEXT), conditions=[rc_no] if rc_no else ())
             roots.append((gate_line, 0))
             self.stats["lines"] += 1
-        target_outlaw = c["state"][:-len(" killed by player")] if c["state"].endswith(" killed by player") else None
         if getattr(self, "target", "kenshi") == "meitou" and target_outlaw:
             # distance (Meitou helper, OutlawCamps.cs): only givers within reach of the outlaw's ground offer the job, and the report pays
             # a bonus that grows with the distance from the giver to it
@@ -1037,19 +1297,27 @@ class Compiler:
             self.lw_marks.append((refuse, "despised", 1, 0, 1))
             roots.append((refuse, 0))
             self.stats["lines"] += 1
-        offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds)
+        # Meitou scores each required tag +2 (docs/game/dialogue.md "Score"): keep every contract offer at the one-tag score it always had,
+        # so it neither wins nor loses more often against the other talk the giver has
+        offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds,
+                                score_bonus=adjustment + 2 - 2 * len([t for t in tagcs if t]) if meitou else 0)
+        if getattr(self, "target", "kenshi") == "meitou":    # only someone with standing offers work (Meitou helper, GiverRules.cs)
+            self.lw_marks.append((offer, "giver", 0, 0, 1))
+        if difficulty:
+            self.lw_marks.append((offer, "contractoffer", 1, 0, band + (4 if c.get("stretch") else 0)))
         if c.get("successor_of"):                  # a successor's contract: only once they have taken over (OutlawCamps.cs)
             self.lw_marks.append((offer, "successor:" + c["successor_of"], 0, 0, 1))
         for o in getattr(self, "pending_reach", []):
             self.lw_marks.append((offer, f"reach:{o}", 0, 0, 1))
         self.pending_reach = []
+        rank_effect = None
         for r in self.b.records:
             if r["sid"] == report_line:
-                r["ref"]["effects"].append((self.b.action("DA_INCREASE_FACTION_RANK"), RANK_CAP, 0, 0))
+                rank_effect = (self.b.action("DA_INCREASE_FACTION_RANK"), RANK_CAP, 0, 0)
+                r["ref"]["effects"].append(rank_effect)
         # Native body hand-in (the vanilla bounty desks' DC 4/5 + DA 10 + DA 30): a contract holder who carries the target, alive or dead,
         # to a giver of a faction that posted the bounty gets the bounty paid (half for a corpse), the body taken, and the contract closed.
         # The giver's faction must be in the outlaw's `bounty_factions`, else the condition never passes and only the report pays.
-        meitou = getattr(self, "target", "kenshi") == "meitou"
         # Meitou: the giver's faction thinks better of the squad through the helper's favour effect, which stops short of alliance (FAVOUR_CAP):
         # +4 for a reported kill, +5 for a body handed in. Kenshi: the hand-in's native +5 as before.
         handin_line = self.b.line(c.get("handin", HANDIN_TEXT), effects=[("DA_PAY_BOUNTY", 0), ("DA_ARREST_TARGETS_CARRIED_PERSON", 0)]
@@ -1065,9 +1333,15 @@ class Compiler:
         hconds2 = [x for x in (self.condition({"cond": "DC_CARRYING_BOUNTY_ALIVE", "who": "target", "value": 1}, ctx),) if x]
         handin_alive = self.b.dialogue(f"{c['id']} - handin alive", [(handin_line, 0)], monologue=True, score_bonus=12, conditions=hconds2,
                                        refs={"variable equals": [(var, 1)], "my faction": [(f, 1) for f in facs]} if facs else {"variable equals": [(var, 1)]})
+        if target:
+            self.lw_marks.extend((root, f"contracttarget:{target}", 1, 0, 1) for root in (handin_dead, handin_alive))
+            if rank_effect is not None:
+                next(r for r in self.b.records if r["sid"] == handin_line)["ref"]["effects"].append(rank_effect)
         self.stats["lines"] += 1
         self.stats["dialogues"] += 2
         cpk = self.packages_for({"factions": c.get("factions"), "packages": c.get("packages", []), "event": "EV_PLAYER_TALK_TO_ME"}, facs, ctx)
+        if meitou:
+            cpk = sorted(set(cpk) | {sid for f in (c.get("factions") or []) if (sid := self.law_package(f))})
         offer_pk = set(self.not_trade(cpk))
         for pkg in cpk:
             if pkg in offer_pk:                       # offers never go to shop and bar staff (they keep their trade menu)
@@ -1076,6 +1350,11 @@ class Compiler:
             self.b.attach(pkg, handin_dead, "EV_PLAYER_TALK_TO_ME")
             self.b.attach(pkg, handin_alive, "EV_PLAYER_TALK_TO_ME")
             self.stats["attached"] += 3
+        if meitou:
+            self.job_details[f"Contract {c['id']}"] = {
+                "title": target_outlaw, "target": target_outlaw, "targetRecord": target, "pay": reward, "payers": c.get("factions", []),
+                "standingLoss": {"regular": 1, "dangerous": 2}.get(difficulty, 0),
+            }
         self.stats["contracts"] = self.stats.get("contracts", 0) + 1
 
     # ---- rumours: talk about what actually happened ------------------------------------------------
@@ -1236,6 +1515,31 @@ class Compiler:
             self.b.attach(pkg, report, ev)
             self.stats["attached"] += 1
         self.stats["dialogues"] += 1
+        # A job on a named outlaw ("X killed by player") also pays when the squad took them alive: the "X imprisoned by player" state
+        # (play test 2026-12-05: the squad brought Rennik Salt in, then was asked to kill him). Its own lines, as the report's speak of a death.
+        held_state = held_sid = None
+        if state and rep["state"].endswith(" killed by player"):
+            held_state = rep["state"].removesuffix(" killed by player") + " imprisoned by player"
+            held_sid = self.states.get(held_state) or (self.db.find("world_state", held_state) or [{}])[-1].get("sid")
+        if held_sid:
+            who = held_state.removesuffix(" imprisoned by player")
+            held_say = rep.get("say_held") or [f"{who} in a cage? That'll do nicely. Here's the coin.",
+                                               f"Taken alive, was {who}? Even better. Here's what we owe you.",
+                                               f"So {who} is in chains now. That settles it. Take the cats."]
+            for t in held_say:
+                self.check_text(t, ctx)
+            hrefs = dlg_refs(rspec, rfacs, extra_states=[(held_state, True), (rep["state"], False)])
+            hrefs["variable equals"] = [(var, len(steps) + 1)]
+            hl = self.b.line(held_say, effects=[("DA_GIVE_MONEY", int(rep.get("reward", 1000)))] + [tuple(e) for e in rep.get("effects", [])],
+                             refs=dict(rline_refs))
+            self.quest_leg(hl, qid, int(rep.get("reward", 1000)), pay=True)
+            held = self.b.dialogue(f"{qid}_report_held", [(hl, 0)], monologue=True, refs=hrefs, score_bonus=10, conditions=conds_of(rep))
+            for pkg in rpk:
+                self.b.attach(pkg, held, ev)
+                self.stats["attached"] += 1
+            self.stats["dialogues"] += 1
+            self.stats["lines"] += 1
+            self.stats["variants"] += len(held_say)
         nxt = report
         for i in range(len(steps) - 1, -1, -1):
             st = steps[i]
@@ -1269,7 +1573,7 @@ class Compiler:
         for t in offer["say"] + offer["accept"] + offer["accepted"] + offer.get("decline", []):
             self.check_text(t, ctx)
         ofacs, opk = targeting(offer)
-        orefs = dlg_refs(offer, ofacs, extra_states=[(rep["state"], False)] if state else [])
+        orefs = dlg_refs(offer, ofacs, extra_states=([(rep["state"], False)] if state else []) + ([(held_state, False)] if held_sid else []))
         accepted = self.b.line(offer["accepted"], refs=self.refs_from({"give_items": offer["give_items"]}, ctx) if offer.get("give_items") else None)
         self.quest_leg(accepted, qid, 1)                           # Meitou: the route starts where the job was taken
         jobs = self.jobs_var()
@@ -1291,11 +1595,14 @@ class Compiler:
             ochance = 100.0
         else:
             ochance = min(float(offer.get("chance", 40.0)), 25.0)
-        od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance, conditions=ocs)
+        adjustment = self.guard_holy_offer(offer, ocs, ctx) if ev == "EV_PLAYER_TALK_TO_ME" else 0
+        od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance,
+                             conditions=ocs, score_bonus=adjustment)
         if getattr(self, "target", "kenshi") == "meitou":       # no offers to a holder of a title the giver's faction despises
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
             self.lw_marks.append((od, "despised", 1, 0, 0))
+            self.lw_marks.append((od, "giver", 0, 0, 1))          # errands too: never from a vagrant (GiverRules.cs)
         for pkg in (self.not_trade(opk) if ev == "EV_PLAYER_TALK_TO_ME" else opk):    # offers never go to shop and bar staff
             self.b.attach(pkg, od, ev)
             self.stats["attached"] += 1
@@ -1311,12 +1618,83 @@ class Compiler:
             rl2 = self.b.line(rtext, refs=self.refs_from({"give_items": offer["give_items"]}, ctx))
             rd = self.b.dialogue(f"{qid}_again", [(rl2, 0)], monologue=True, refs=rrefs2, chance=100.0, score_bonus=10,
                                  conditions=[x for x in (self.condition({"cond": "DC_IS_A_TRADER", "who": "me", "value": 0}, ctx),) if x])
+            if getattr(self, "target", "kenshi") == "meitou":
+                # only when nobody in the squad carries the item any more: this line outranks the speaker's own talk, so without the
+                # check every possible giver opened with it (and handed out another) for as long as the job was open (TWR issue #31)
+                if not hasattr(self, "lw_marks"):
+                    self.lw_marks = []
+                for name, _count in offer["give_items"]:
+                    if (isid := self.look("item", name, ctx)):
+                        self.lw_marks.append((rd, "squaditem:" + isid, 0, 0, 0))
             for pkg in self.not_trade(opk):
                 self.b.attach(pkg, rd, ev)
                 self.stats["attached"] += 1
             self.stats["dialogues"] += 1
             self.stats["lines"] += 1
         self.stats["quests"] = self.stats.get("quests", 0) + 1
+        if getattr(self, "target", "kenshi") == "meitou":
+            def destinations(spec):
+                return spec.get("characters") or spec.get("factions") or spec.get("packages") or []
+
+            self.job_details[f"Quest {qid}"] = {
+                "title": q.get("job_title"), "steps": q.get("job_steps", [destinations(st) for st in steps]),
+                "payers": q.get("job_payers", destinations(rspec)), "pay": int(rep.get("reward", 1000)),
+                "rewardItems": [name for name, _ in rep.get("give_items", [])],
+                "replacement": bool(offer.get("give_items")),
+                "reportState": rep.get("state"),
+                "reportHeldState": held_state if held_sid else None,
+                "reportStateId": self.state_sid(rep["state"], f"quest '{qid}'") if rep.get("state") else None,
+                "reportHeldStateId": held_sid,
+                "requiredItems": [[{"item": name, "count": count} for name, count in step.get("take_items", [])]
+                                  for step in [*steps, rep]],
+            }
+
+    def make_consignment(self, q):
+        """Each choice delegates the entire transaction to the helper."""
+        if getattr(self, "target", "kenshi") != "meitou":
+            return
+        qid = q["id"]
+        ctx = f"consignment '{qid}'"
+        issuer, recipient = q["issuer"], q["recipient"]
+        issuer_id = self.look("faction", issuer, ctx)
+        recipient_id = self.look("faction", recipient, ctx)
+        item = self.look("item", q["item"], ctx)
+        if not (issuer_id and recipient_id and item):
+            return
+        name = f"Quest {qid}"
+        key = f"cargo:{name}"
+        reward, value, standing = q["pay"], q["reimbursement"], q["standing_loss"]
+        self.job_details[name] = {
+            "title": q["title"], "pay": reward, "payers": [recipient], "steps": [[recipient]],
+            "cargo": {"item": item, "issuer": issuer_id, "issuerName": issuer, "recipient": recipient_id,
+                      "reimbursement": value, "standingLoss": standing},
+        }
+        if not hasattr(self, "lw_effects"):
+            self.lw_effects = []
+        if not hasattr(self, "lw_marks"):
+            self.lw_marks = []
+        event = "EV_PLAYER_TALK_TO_ME"
+        for op, label in enumerate(("offer", "deliver", "return", "repay"), 1):
+            who, faction_sid = (recipient, recipient_id) if label == "deliver" else (issuer, issuer_id)
+            text = q[label]
+            self.check_text(text["say"], ctx)
+            self.check_text(text["reply"], ctx)
+            reply = self.b.line([text["reply"]], speaker="T_TARGET_IF_PLAYER")
+            decline = self.b.line(["Another time."], speaker="T_TARGET_IF_PLAYER")
+            line = self.b.line([text["say"]], children=[(reply, 0), (decline, 0)])
+            tag = self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(qid), "value": 1}, ctx) if label == "offer" else None
+            dialogue = self.b.dialogue(f"{qid}_{label}", [(line, 0)], monologue=True,
+                                       refs={"my faction": [(faction_sid, 1)]}, chance=100.0, conditions=[tag] if tag else [],
+                                       score_bonus=0 if label == "offer" else 12 if label != "repay" else 11)
+            for pkg in self.not_trade(self.packages_for({"factions": [who], "event": event}, [faction_sid], ctx)):
+                self.b.attach(pkg, dialogue, event)
+                self.stats["attached"] += 1
+            self.lw_marks.append((dialogue, key, 1, 0, op))
+            if label == "offer":
+                self.lw_marks.append((dialogue, "giver", 0, 0, 1))
+            self.lw_effects.append((reply, key, op))
+            self.stats["lines"] += 3
+            self.stats["dialogues"] += 1
 
     def quest_leg(self, line_sid, qid, value, pay=False):
         """Meitou only: the helper notes where a quest's line was said (value 1 starts the route) or, with pay, pays the route's distance
@@ -1357,7 +1735,13 @@ class Compiler:
                 self.make_clone(spec)
             except Exception as e:
                 self.errors.append(f"clone '{spec.get('name')}': {type(e).__name__}: {e}")
-        for spec in pack.get("lore_items", []):
+        lore_items = list(pack.get("lore_items", []))
+        # keepsake slots (Trophies.cs KeepsakeBook): copies of the keepsake whose name and description the helper rewrites for each fallen
+        if pack.get("keepsake") and int(pack.get("keepsake_slots", 1)) > 1:
+            base = next((x for x in lore_items if x.get("name") == pack["keepsake"]), None)
+            if base is not None:
+                lore_items += [dict(base, name=f"{pack['keepsake']} ({k})") for k in range(2, int(pack["keepsake_slots"]) + 1)]
+        for spec in lore_items:
             try:
                 self.make_lore_item_lw(spec)
             except Exception as e:
@@ -1382,6 +1766,11 @@ class Compiler:
                 self.make_quest(q)
             except Exception as e:
                 self.errors.append(f"quest '{q.get('id')}': {type(e).__name__}: {e}")
+        for q in pack.get("consignments", []):
+            try:
+                self.make_consignment(q)
+            except Exception as e:
+                self.errors.append(f"consignment '{q.get('id')}': {type(e).__name__}: {e}")
         for t in pack.get("titles", []):              # notoriety titles (Meitou helper; lw_titles in lw_codes.json)
             if not hasattr(self, "titles"):
                 self.titles = []
@@ -1391,12 +1780,14 @@ class Compiler:
             if missing or t["scope"] not in ("member", "squad"):
                 self.errors.append(f"title '{t.get('id')}': needs id, name, scope (member|squad), stat, at")
                 continue
-            if t.get("faction") and not self.db.find("faction", t["faction"]):
+            companion = t.get("required_record")
+            companion_missing = companion is not None and companion not in self.db.recs
+            if t.get("faction") and not companion_missing and not self.db.find("faction", t["faction"]):
                 self.errors.append(f"title '{t['id']}': no faction named '{t['faction']}'")
                 continue
             groups = t.get("targets") or ([t["target"]] if t.get("target") else [])
             bad = [x for x in groups if not any(self.db.find("character", n.strip()) for n in x.split("|"))]
-            if bad:                              # the helper matches a named kill by its CHARACTER record's name
+            if bad and not companion_missing:    # the helper matches a named kill by its CHARACTER record's name
                 self.errors.append(f"title '{t['id']}': no character named {bad}")
                 continue
             for txt in (t.get("name", ""),):
@@ -1434,6 +1825,8 @@ class Compiler:
                 self.errors.append(f"keepsake: no item '{pack['keepsake']}' made by this pack")
             else:
                 self.trophies = {"keepsake": sid}
+                slots = [sid] + [self.created.get(("item", f"{pack['keepsake']} ({k})")) for k in range(2, int(pack.get("keepsake_slots", 1)) + 1)]
+                self.trophies["keepsakes"] = [x for x in slots if x]
         if pack.get("warrant"):                      # what a beaten bounty hunters' crew drops (Hunters.cs)
             sid = self.created.get(("item", pack["warrant"]))
             if not sid:

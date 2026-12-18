@@ -1,0 +1,200 @@
+using System.Numerics;
+using LivingWasteland.MeitouMod;
+using Meitou.Simulation;
+using Meitou.Simulation.Locks;
+using Meitou.Simulation.Dialogue;
+using Meitou.Simulation.Factions;
+using Meitou.Data.Fcs;
+using Meitou.Data.World;
+using Xunit;
+
+[Collection("settings")]
+public sealed class LookoutWorldTests
+{
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Fiefdom_residents_do_not_trigger_squad_town_or_lookout_calls(bool crier)
+    {
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        var at = new Vector3(14000, 150, 14000);
+        var locals = W.Rec("locals", FcsRecordType.Faction, "Locals");
+        var market = W.Rec("market", FcsRecordType.Town, "Market");
+        market.Ints["type"] = 2;
+        market.References["faction"] = [new("locals", 0, 0, 0)];
+        var data = W.Data([locals, market], [new TownPlacement("market-placement", "market", at, null)]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        var residents = new Squad { Id = world.Squads.NextId(), TemplateId = "residents", Faction = W.Player };
+        world.Squads.Add(residents);
+        Assert.IsAssignableFrom<IDictionary<string, string>>(tags.GetValue(residents))["fiefdom"] = "town";
+        W.Spawn(world, "Resident", W.Player, at, squad: residents.Id);
+        W.Spawn(world, "Shopkeeper", data.FactionIndex("locals"), at + Vector3.UnitX * 150);
+        W.Spawn(world, "Bandit", W.Bandits, at + Vector3.UnitX * 500);
+        world.RunTicks(1);
+
+        var lookout = new Lookout();
+        void CheckCalls()
+        {
+            if (crier) Criers.Look(world, talk, data);
+            else lookout.Look(world, talk, data);
+        }
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        string prefix = crier ? "crier: " : "lookout: ";
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            CheckCalls();
+            Assert.DoesNotContain(lines, line => line.StartsWith(prefix, StringComparison.Ordinal));
+            W.Spawn(world, "Leaf", W.Player, at);
+            world.RunTicks(1);
+            CheckCalls();
+            Assert.Single(lines, line => line.StartsWith(prefix, StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+    }
+
+    [Fact]
+    public void A_fresh_lookout_notices_its_first_hostile_and_then_waits()
+    {
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        W.Spawn(world, "Bandit", W.Bandits, new Vector3(500, 150, 0));
+        world.RunTicks(1);
+
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public void Held_people_do_not_use_up_a_lookout_warning(bool heldCaller, bool caged)
+    {
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var bandit = W.Spawn(world, "Bandit", W.Bandits, new Vector3(500, 150, 0));
+        var held = world.Characters.Cold((heldCaller ? leaf : bandit).Slot)!;
+        if (caged) held.InSomething = HeldState.Imprisoned;
+        else held.CarriedBy = heldCaller ? bandit : leaf;
+        world.RunTicks(1);
+
+        var previous = (LwMod.Log, LwMod.Settings.LogChanges);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges) = (lines.Add, true);
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+
+            held.InSomething = default;
+            held.CarriedBy = CharacterId.None;
+            world.RunTicks(1);
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges) = previous; }
+    }
+
+    [Theory]
+    [InlineData("Fogmen")]
+    [InlineData("Renamed Fogmen")]
+    public void Fogmen_are_called_only_once_they_are_close(string name)
+    {
+        var fog = W.Rec("18893-rebirth.mod", FcsRecordType.Faction, name);
+        var data = W.Data([fog]);
+        int fogmen = data.FactionIndex(fog.StringId);
+        data.Relations.Add(fogmen, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        W.Spawn(world, "Fogman", fogmen, new Vector3(500, 150, 0));         // 50 m: in the fog, not seen yet
+        world.RunTicks(1);
+
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+
+            W.Spawn(world, "Fogman", fogmen, new Vector3(200, 150, 0));                    // 20 m
+            world.RunTicks(1);
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal) && line.EndsWith(" 20 m", StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+        Assert.Equal(1500, Lookout.RangeFor("Dust Bandits"));
+        Assert.Equal(300, Lookout.RangeFor("Fogmen"));
+    }
+
+    // Roadmap 2.51: cannibals and Skin Bandits get one more call when the squad already called closes to 30 m before a fight; others don't.
+    [Theory]
+    [InlineData("Cannibals", 2)]
+    [InlineData("Skin Bandits", 2)]
+    [InlineData("Dust Bandits", 1)]
+    public void Some_enemies_are_called_again_up_close_once(string name, int calls)
+    {
+        var rec = W.Rec("close-" + name, FcsRecordType.Faction, name);
+        var data = W.Data([rec]);
+        int faction = data.FactionIndex(rec.StringId);
+        data.Relations.Add(faction, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        W.Spawn(world, "Raider", faction, new Vector3(1000, 150, 0));                 // 100 m
+        world.RunTicks(1);
+
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);                                            // the far call
+            W.Spawn(world, "Raider", faction, new Vector3(200, 150, 0));                 // the same squad closes to 20 m
+            world.RunTicks(30 * 5);
+            lookout.Look(world, talk, data);                                            // under 10 s since: nothing yet
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+            world.RunTicks(30 * 6);
+            lookout.Look(world, talk, data);                                            // the close call (cannibals, Skin Bandits)
+            world.RunTicks(30 * 150);
+            lookout.Look(world, talk, data);                                            // never a third
+            var said = lines.Where(line => line.StartsWith("lookout: ", StringComparison.Ordinal)).ToList();
+            Assert.True(calls == said.Count, string.Join(" | ", said));
+            if (calls == 2) Assert.Contains("again, up close, at 20 m", said[1]);
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+    }
+}
