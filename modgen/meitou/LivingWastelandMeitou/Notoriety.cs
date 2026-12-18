@@ -555,7 +555,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             "Rack" => "on a torture rack",
             _ => null,
         };
-        if (cause is (null or "Other") && SurgeryLink.OnTable(world, cold))
+        // Meitou 0.33's LimbSurgery names the cause (Amputations 1.2.0 uses it); before that, the operating table tells.
+        if (cause is "Surgery" || cause is (null or "Other") && SurgeryLink.OnTable(world, cold))
             deeds.Record.LimbAmputated(name, kind, town, world.GameHours, town ?? "the wilds");
         else deeds.Record.LimbLost(name, kind, town, world.GameHours, town ?? "the wilds", detail);
         Say(deeds.Record.Award(name));
@@ -1185,6 +1186,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         observeLimbs = LifecycleWatch.TracksLimbs(world);
         RecordHost.Chronicle = [];
         LwDeeds.Register(world, deeds);
+        HusbandryBirths.Install();
         registered = true;
     }
 

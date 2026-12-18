@@ -1,5 +1,23 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261218cz (Steam release)
+
+- **Holy Nation patrols.** Paladins and Holy Sentinels no longer tell Hivers and Shek to do a smaller job first.
+  Casual talk waits while a patrol has a challenge open. You can still hand in existing jobs. Thanks to Bric3d for the logs.
+- **Rivals and the Manhunters.** Rivals pause the hunt while they or anyone in their party is captive.
+  The Atlas shows when a rival is enslaved, on the run or waiting for captured companions. Once the party is free,
+  an escaped rival can hunt you again. Thanks to Bric3d for the report and save.
+- **Jobs say where to go.** Twelve contracts now give clearer directions. For example, the Jobs tab tells you which towns
+  have a farm shop for Boss Simion's job. If the target is already dead or your prisoner, it shows which step to finish
+  before reporting back. Thanks to Geotanasy for the report.
+- **Pacifiers** keep their peace talks available when you have a lead on the Dust King. They still accept valid contract targets.
+- **Captives** can talk about camp life without giving shopping tips or pointing you to distant Pacifiers.
+- **Outposts.** United Cities, Holy Nation and Shek remarks now reflect your standing, including United Cities warnings about illegal construction.
+- **Amputations 1.2.0.** TWR recognizes surgery on Meitou 0.33 again, so losing a limb on the operating table leaves no grudge against the town.
+- **Husbandry.** With animal companion records enabled, pups born into your squad appear in History even when the hitching post is full.
+- **For mod authors.** The Rivals API reports `PursuitPaused` so other mods can skip road warnings while a hunt is on hold.
+- **Meitou compatibility.** Tested through 0.35.0. The manifest allows versions through 0.40.x. Versions after 0.35.0 are untested.
+
 ## Build 20261216cy (Steam release)
 
 - **Meitou compatibility.** TWR loads on Meitou 0.31 and 0.32. The new version cap allows later Meitou releases through 0.36.x.

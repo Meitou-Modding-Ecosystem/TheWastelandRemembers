@@ -65,4 +65,22 @@ public class SurgeryWorldTests
         var bed = Cut(Squadmate("17-gamedata.base", limbEvents));               // an ordinary bed is no operating table
         Assert.DoesNotContain(bed.History, h => h.Text.Contains("amputated"));
     }
+
+    [Fact]
+    public void A_limb_the_engine_reports_as_surgery_is_amputated_wherever_the_patient_lies()
+    {
+        // Amputations 1.2.0 on Meitou 0.33 takes limbs through LimbSurgery, whose limb event says "Surgery": TWR read that as an ordinary
+        // loss, with a scar against the town, because only a blank or "Other" cause on an operating table counted as surgery
+        var deeds = new LwDeedsSystem([], W.Data([]));
+        var world = W.World(deeds);
+        var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(100, 150, 0));
+        var cold = world.Characters.Cold(leaf.Slot)!;
+        world.RunTicks(31);
+        typeof(LwDeedsSystem).GetField("observeLimbs", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(deeds, true);
+        deeds.LimbLost(world, leaf, cold, "arm", "Surgery", CharacterId.None);
+        var record = deeds.Deeds.Record;
+        Assert.Equal(1, record.Members["Leaf"].LimbsLost);
+        Assert.Empty(record.Members["Leaf"].Scars);
+        Assert.Contains(record.History, h => h.Text.Contains("had an arm amputated"));
+    }
 }

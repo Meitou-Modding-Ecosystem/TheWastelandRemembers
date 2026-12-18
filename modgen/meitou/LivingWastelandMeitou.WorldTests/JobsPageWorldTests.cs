@@ -28,6 +28,33 @@ public sealed class JobsPageWorldTests
         finally { JobsPage.Details = prior; }
     }
 
+    [Theory]
+    [InlineData(true, false, "Boss Simion is dead. Do this step first, then report to United Cities")]
+    [InlineData(false, true, "Boss Simion is your prisoner. Do this step first, then report to United Cities")]
+    [InlineData(false, false, null)]
+    public void A_target_dealt_with_before_the_step_shows_what_is_left(bool killed, bool held, string? objective)
+    {
+        // Geotanasy killed Simion before asking a farmer and the job never finished (roadmap 2.109): the report needs the step
+        const string id = "Quest qc_rebel_farm";
+        var (prior, priorStates) = (JobsPage.Details, JobsPage.StateTrue);
+        JobsPage.Details = new Dictionary<string, JobDetails>
+        {
+            [id] = new("The Rebel Farmers' Harvest", null, 18000, ["United Cities"], [["Ask the farmer at a farm shop about Simion"]],
+                ReportState: "Boss Simion killed by player", ReportHeldState: "Boss Simion imprisoned by player",
+                ReportStateId: "kill-state", ReportHeldStateId: "held-state"),
+        };
+        JobsPage.StateTrue = state => (state == "kill-state" && killed) || (state == "held-state" && held);
+        try
+        {
+            using var world = W.World();
+            var step = JobsPage.Row(world, new LwCore(), id, 1);
+            Assert.Equal("Ask the farmer at a farm shop about Simion", step.Destination);
+            Assert.Equal(objective, step.Objective);
+            Assert.Equal("Kill or capture Boss Simion", JobsPage.Row(world, new LwCore(), id, 2).Objective);
+        }
+        finally { (JobsPage.Details, JobsPage.StateTrue) = (prior, priorStates); }
+    }
+
     [Fact]
     public void A_lost_note_keeps_its_destination_and_dismissal_frees_one_slot_after_reload()
     {

@@ -1192,6 +1192,16 @@ class Compiler:
         self.stats["outlaws"] = self.stats.get("outlaws", 0) + 1
 
     # ---- contracts (a quest chain made of dialogue unlocks) -------------------------------------------
+    def guard_holy_offer(self, spec, conditions, ctx):
+        # Bric3d, cy. The Paladin package includes the dissent errand without a faction filter.
+        # Check the target on the whole opening, including refusals. Never gate a report or hand-in.
+        if getattr(self, "target", "kenshi") != "meitou":
+            return 0
+        if spec.get("factions") != ["The Holy Nation"] and "Holy Nation Paladin" not in spec.get("packages", []):
+            return 0
+        conditions.append(self.condition({"cond": "DC_IS_SAME_RACE_AS_ME", "who": "target", "value": 1}, ctx))
+        return -1  # cancel the condition's extra point for eligible travellers
+
     def make_contract(self, c):
         """An offer the player can accept from a contract giver, and a report-back that pays when the target's
         world state is true. Progress is a persistent variable (BFrizz Extra Extensions): dialogue locks are stored
@@ -1258,6 +1268,7 @@ class Compiler:
         # Faction rank (native DC 10 / DA 35, vanilla uses it only for the Shinobi Thieves): every paid contract raises the player's rank with
         # the giver's faction, up to RANK_CAP, and the dangerous contracts are only offered once the player has a rank there.
         conds = [x for x in (*tagcs, notrader) if x]
+        adjustment = self.guard_holy_offer(c, conds, ctx)
         roots = [(offer_line, 0)]
         if need:
             # the gate lives on the lines, not the dialogue, so the same talk slot shows a refusal instead of silently vanishing
@@ -1289,7 +1300,7 @@ class Compiler:
         # Meitou scores each required tag +2 (docs/game/dialogue.md "Score"): keep every contract offer at the one-tag score it always had,
         # so it neither wins nor loses more often against the other talk the giver has
         offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds,
-                                score_bonus=2 - 2 * len([t for t in tagcs if t]) if meitou else 0)
+                                score_bonus=adjustment + 2 - 2 * len([t for t in tagcs if t]) if meitou else 0)
         if getattr(self, "target", "kenshi") == "meitou":    # only someone with standing offers work (Meitou helper, GiverRules.cs)
             self.lw_marks.append((offer, "giver", 0, 0, 1))
         if difficulty:
@@ -1584,7 +1595,9 @@ class Compiler:
             ochance = 100.0
         else:
             ochance = min(float(offer.get("chance", 40.0)), 25.0)
-        od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance, conditions=ocs)
+        adjustment = self.guard_holy_offer(offer, ocs, ctx) if ev == "EV_PLAYER_TALK_TO_ME" else 0
+        od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance,
+                             conditions=ocs, score_bonus=adjustment)
         if getattr(self, "target", "kenshi") == "meitou":       # no offers to a holder of a title the giver's faction despises
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
@@ -1630,6 +1643,8 @@ class Compiler:
                 "replacement": bool(offer.get("give_items")),
                 "reportState": rep.get("state"),
                 "reportHeldState": held_state if held_sid else None,
+                "reportStateId": self.state_sid(rep["state"], f"quest '{qid}'") if rep.get("state") else None,
+                "reportHeldStateId": held_sid,
                 "requiredItems": [[{"item": name, "count": count} for name, count in step.get("take_items", [])]
                                   for step in [*steps, rep]],
             }

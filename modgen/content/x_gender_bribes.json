@@ -2585,6 +2585,13 @@
   {
    "id": "gb_rum_svc_pac_mud",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2616,6 +2623,13 @@
   {
    "id": "gb_rum_svc_pac_hub",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2648,6 +2662,13 @@
   {
    "id": "gb_rum_svc_pac_worldsend",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2679,6 +2700,13 @@
   {
    "id": "gb_rum_svc_pac_stoat",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2709,6 +2737,13 @@
   {
    "id": "gb_rum_svc_pac_lagoon",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2740,6 +2775,13 @@
   {
    "id": "gb_rum_svc_pac_general",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2761,6 +2803,13 @@
   {
    "id": "gb_rum_svc_pac_hn",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2919,6 +2968,13 @@
   {
    "id": "gb_rum_svc_rob_bdc",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2950,6 +3006,13 @@
   {
    "id": "gb_rum_svc_rob_mongrel",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -2980,6 +3043,13 @@
   {
    "id": "gb_rum_svc_rob_hive",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -3011,6 +3081,13 @@
   {
    "id": "gb_rum_svc_rob_hn",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -3035,6 +3112,13 @@
   {
    "id": "gb_rum_svc_rob_skel",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -3080,6 +3164,13 @@
   {
    "id": "gb_rum_svc_smith_weapons",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -3111,6 +3202,13 @@
   {
    "id": "gb_rum_svc_smith_scrap",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -3142,6 +3240,13 @@
   {
    "id": "gb_rum_svc_smith_armour",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],
@@ -3173,6 +3278,13 @@
   {
    "id": "gb_rum_svc_smith_crossbow",
    "event": "EV_BAR_TALK",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
    "packages": [
     "bar:all"
    ],

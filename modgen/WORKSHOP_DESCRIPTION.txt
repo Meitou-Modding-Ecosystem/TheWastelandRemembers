@@ -7,61 +7,55 @@
 
 [h2]Your squad's story[/h2]
 [list]
-[*][b]Squad record:[/b] each character's kills by faction, knockouts, limbs taken and lost, fights won, last stands, distance travelled and time spent on every kind of work.
+[*][b]Squad record:[/b] kills by faction, knockouts, limbs taken and lost, fights won, last stands, distance and time on every kind of work.
 [*][b]Titles[/b] earned from real deeds (the Hard Hand, the Headsman...) and named kills: kill the Holy Lord Phoenix and you become [b]Narko[/b]. Factions react by their own nature.
 [*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, an epitaph each.
-[*][b]Keepsakes:[/b] when someone falls, a squadmate keeps "Keepsake of <name>", which tells their story. Right-click it and the holder says a line for them.
+[*][b]Keepsakes:[/b] when someone falls, a squadmate keeps a keepsake that tells their story.
 [*][b]Notices[/b] for skill levels and for a faction's standing with you rising or falling.
-[*][b]Kindness remembered:[/b] people you free or save remember it, settle somewhere, and speak up when you pass.
-[*][b]Outposts:[/b] founding, the first generator and the first turret go into History.
-[*][b]Save chronicle[/b] writes your story as a page for your browser, with a chapter per squadmate.
+[*][b]Kindness remembered:[/b] people you free or save speak up when you pass.
+[*][b]Graves[/b] (new, in testing): a Stone Grave, Cairn or Memorial for one of the Fallen, in the CAMPING menu.
+[*][b]Save chronicle:[/b] your story as a page for your browser.
 [/list]
 
 [h2]A world that talks[/h2]
 [list]
-[*]Thousands of new lines, checked against the lore, for townsfolk, bosses and factions vanilla barely voices.
+[*]Thousands of new lines, checked against the lore, for people vanilla barely voices.
 [*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumors[/b] about what actually happened.
 [*][b]People notice what you carry:[/b] a boss's head, the Holy Seal, a boss's Meitou blade.
-[*][b]Lookouts[/b] call out hostiles by name; squads grieve after a death.
-[*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you overhear, with how every faction you've met stands with you.
-[*][b]Ask for news:[/b] right-click someone in a town and they tell you the biggest news that has reached them.
+[*][b]Lookouts[/b] call out hostiles; squads grieve their dead.
+[*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you overhear.
+[*][b]Ask for news:[/b] right-click someone in a town.
 [*][b]News from other mods:[/b] when another mod reports a town falling or an upset in the arena, people near it talk about it.
 [/list]
 
 [h2]Rivals and bounty hunters[/h2]
-Win a fight and leave someone alive, and they may come back: renamed for what you did ([i]Hollin One-Arm[/i]), stronger each time, talked about in town, and with something to say when they find you. Take a limb and they return on what their people can afford: a shoddy Economy Leg for a starving bandit, Skeleton limbs for a Tech Hunter. Beat one often enough and they may ask to join you.
+Leave someone alive and they may come back, renamed for what you did ([i]Hollin One-Arm[/i]) and stronger each time. Take a limb and they return on what their people can afford. Beat one often enough and they may ask to join you.
 
-[b]Bounty hunters:[/b] push a town too far and it hires a crew of its own people to track you down. They follow you wherever you go.
+[b]Bounty hunters:[/b] push a town too far and it hires a crew to track you down.
 
 [h2]Outlaws, crime and work[/h2]
 [list]
-[*][b]40 named outlaws[/b] with contracts and bounties that grow while they raid. When one of the big ones falls, someone from their gang takes over under a new name. Hurt their people and they lie low or send men after you.
-[*][b]Jobs tab:[/b] every open job: who gave it, where to go, the pay. Bounties from starving bandits to named outlaws, dead or alive.
-[*][b]Witnesses[/b] to your crimes may know you when you come back.
-[*][b]Town heat:[/b] towns remember your crimes and it fades with time.
+[*][b]40 named outlaws[/b] with bounties that grow while they raid. When a big one falls, someone from their gang takes over.
+[*][b]Jobs tab:[/b] every open job, who gave it, where to go and the pay.
+[*][b]Witnesses and town heat:[/b] towns remember your crimes for a while.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction toward you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
-[*][b]Off by default[/b]: moving outlaw camps, harassment raids, map marks, prices by reputation, prisoner cases, Hive envoys and more.
+[*][b]Off by default:[/b] moving outlaw camps, raids, map marks, prisoner cases and more.
 [/list]
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.36 (0.32.0 tested).[/b] Some features need 0.19 or newer.
+[*][b]MeitouClient 0.17.3 to 0.40 (0.35.0 tested).[/b] Some features need a newer Meitou: grave stones 0.25, multiplayer 0.28.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
+[*][b]Multiplayer:[/b] works for every player (same TWR version on all games). Not yet tested in a real game: logs welcome.
 [/list]
 
 [h2]Plays well with[/h2]
-Works alongside: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837629983]Recap[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841575072]Proving Grounds[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842016392]Sparring[/url], Rivalry Core and The Ashen Hand, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843652260]Fiefdom[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844431127]Squad Autonomy[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837593428]Kenshi Ultimate Overhaul[/url] (and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852999173]Standalone[/url]), [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834435274]Guild & Quests[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834270498]Raid Commander[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834157981]Quest Log & Town Map[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838346946]Execution[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838915159]Brutality[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842289155]Amputations[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840556699]Rent & Ruin[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841647147]Level Up Notify[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845651170]SlaverMod[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844431017]Extra Inventory Sections[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3848783775]Bath House[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851669500]Cage Beast[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845587706]Radiant Quests[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3849826856]Playable Hivers[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845474355]PZA's Minigames[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845303993]PZA's Service Record[/url].
-Recap shows TWR's titles and bounty hunters; arena bouts aren't crimes; Rivalry Core mods share one hostile party at a time.
+Works alongside: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837629983]Recap[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841575072]Proving Grounds[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842016392]Sparring[/url], Rivalry Core and The Ashen Hand, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843652260]Fiefdom[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844431127]Squad Autonomy[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837593428]Kenshi Ultimate Overhaul[/url] (and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852999173]Standalone[/url]), [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834435274]Guild & Quests[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834270498]Raid Commander[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834157981]Quest Log & Town Map[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838346946]Execution[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838915159]Brutality[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842289155]Amputations[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840556699]Rent & Ruin[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841647147]Level Up Notify[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845651170]SlaverMod[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844431017]Extra Inventory Sections[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3848783775]Bath House[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851669500]Cage Beast[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845587706]Radiant Quests[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3849826856]Playable Hivers[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845474355]PZA's Minigames[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845303993]PZA's Service Record[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855327618]Husbandry[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467]Apprenticeship[/url].
 
 [h2]Reporting a bug[/h2]
-Quit Meitou, then (before restarting) run [b]Save logs for a bug report.bat[/b] in TWR's Workshop folder (see Troubleshooting). Post the zip here or on Discord.
-
-[h2]Known in this version[/h2]
-[list]
-[*]If the neck slot overlaps another mod's UI, move it with "Neck slot position" (restart after).
-[/list]
+Quit Meitou, run [b]Save logs for a bug report.bat[/b] in TWR's Workshop folder, and post the zip here or on Discord.
 
 [h2]Made with generative AI[/h2]
 Made largely with Claude Code.
@@ -73,12 +67,10 @@ Made largely with Claude Code.
 
 [h2]Credits and thanks[/h2]
 [list]
-[*][b]VlcekM and the MeitouClient contributors[/b], and the Meitou Discord.
-[*][b]BeatTheCount[/b], for Recap, Proving Grounds, Quest Log, Raid Commander, Guild & Quests and KUO.
-[*][b]Beep Tofuson[/b], for Rivalry Core and the 3D models of the Shek charm and Holy Nation beads worn at the neck.
-[*][b]Jame[/b] (Execution), [b]mattresspad[/b] (Meitou Transport), [b]dxseba[/b] (Brutality), and the Meitou Worldbuilding group.
-[*][b]Lodred[/b], for the idea behind Kindness remembered, and [b]Jack[/b], whose log found the bounty-hunter bug.
-[*]Ideas, not code: Walnuts' Level Up Notifications, Azamat97El's Social lives and Live Streets, the Squad Autonomy plugin.
-[*]The [b]Kenshi Wiki[/b] editors and [b]kenshimap.com[/b]; [b]Lo-Fi Games[/b], for Kenshi.
+[*][b]VlcekM[/b] and the MeitouClient contributors, and the Meitou Discord.
+[*]Fellow modders: [b]BeatTheCount[/b] (Recap, KUO and more), [b]Beep Tofuson[/b] (Rivalry Core, the neck charm models), [b]Jame / teppuM[/b] (Fiefdom, Execution), [b]mattresspad[/b], [b]dxseba[/b] and the Meitou Worldbuilding group.
+[*]Players: [b]Lodred[/b] (the idea for Kindness remembered) and [b]Jack[/b] (the log that found the bounty-hunter bug).
+[*]Ideas, not code: Walnuts, Azamat97El and the Squad Autonomy plugin.
+[*]The Kenshi Wiki editors, kenshimap.com and Lo-Fi Games.
 [/list]
 No code from other mods is included.

@@ -88,6 +88,7 @@ CAMP_REPORT = 19109
 TALK_CODE = 19103             # condition: passes with the chance set by the helper's "Living Wasteland talk" slider (every dialogue of ours that is
                               # only ever said unprompted: not one the player starts by talking to someone)
 AT_REBIRTH_CODE = 19115       # condition: the speaker is at the vanilla Rebirth site
+PACIFIER_CODE = 19116        # condition: the speaker is one of the vanilla peace brokers
 VICTORY_TALK_CODE = 19114      # pure event-15 dialogue respects the switch for the side that won
 FEATURE_CODES = {"jobs": 19110, "titles": 19111, "memorials": 19112, "alms": 19113}   # condition: the helper's switch for that feature is on
 FEATURE_GATES = (("jobs", lambda n: n.endswith(" - offer") or n.endswith("_offer")),       # new quest and contract offers (not reports)
@@ -229,8 +230,12 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
     def is_business(root):
         return any_business(root) and not base_records[root].get("bool", {}).get("locked")
 
+    challenge = "19085-Dialogue.mod"
+
     def is_unlockable(root):
-        return any_business(root) and bool(base_records[root].get("bool", {}).get("locked"))
+        # Holy Nation Beasts Talk to is unlocked by a patrol challenge, including when
+        # the traveller is human but has non-human companions. It has no trade action.
+        return bool(base_records.get(root, {}).get("bool", {}).get("locked")) and (root == challenge or any_business(root))
 
     @cache
     def package_family(package):
@@ -280,6 +285,7 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
     skipped = 0
     suppressed_roots = set()
     gated_roots = set()
+    other_gates = set()
     unlockable = set()
     for b in builders:
         records = {r["sid"]: r for r in b.records}
@@ -300,7 +306,10 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
                 locked = unlockable_in(package) | shared_unlockable.get(package, set())
                 if locked:
                     unlockable.update(locked)
-                    gated_roots.update(sid for sid, event in adds if not keep(sid, event))
+                    casual = {sid for sid, event in adds if not keep(sid, event)}
+                    gated_roots.update(casual)
+                    if locked - {challenge}:
+                        other_gates.update(casual)
                 continue
             protected.add(package)
 
@@ -315,6 +324,14 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
                 b._package_adds[package] = kept
             else:
                 del b._package_adds[package]
+    # A condition adds one point even while the challenge is locked. Cancel that point
+    # only where this is the first gate, including on roots shared with other packages.
+    newly_gated = gated_roots - other_gates
+    if newly_gated:
+        for b in builders:
+            for r in b.records:
+                if r["sid"] in newly_gated:
+                    r["int"]["score bonus"] -= 1
     return len(protected), skipped, suppressed_roots, gated_roots, unlockable
 
 
@@ -718,6 +735,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                     guards.append((condition, 0, 0, 0))
             if not _performs_action(r, records, handin_actions):
                 guards.append((empty_hands, 0, 0, 0))
+            # A shared mercenary package also reaches the peace brokers. Keep its veteran advice at the mercenaries.
+            if r["name"] == "qc_dust_king_step2":
+                guards.append((_condition_record(b, PACIFIER_CODE, 0), 0, 0, 0))
             guarded += 1
     stats["talk_business_guards"] = guarded
     stats["talk_business_packages"] = protected
@@ -767,6 +787,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "news": {"codes": [NEWS_BASE + k for k in range(max(news_slots) + 1)], "tokens": [f"LWNEWS_{k}" for k in range(max(news_slots) + 1)]} if news_slots else None,
         "rivals": {"codes": [RIVAL_BASE + k for k in range(max(rival_slots) + 1)], "tokens": [f"LWRIVAL_{k}" for k in range(max(rival_slots) + 1)]} if rival_slots else None,
         "atRebirth": AT_REBIRTH_CODE,
+        "pacifier": PACIFIER_CODE,
         "night": NIGHT_CODE,
         "business": {"code": BUSINESS_OPEN_CODE, "roots": sorted(unlockable)},
         "gear": {"weapon": GEAR_WEAPON_CODE, "armour": GEAR_ARMOUR_CODE},

@@ -82,10 +82,13 @@ internal static class LastingActors
         return actorId!.GetValue(actor) is { } token && value!.GetValue(token) is ulong n ? n : 0UL;
     }
 
+    internal static CharacterCold? SavedCold(SavedMember member) =>
+        readSaved is not null ? readSaved(member) : savedCold?.GetValue(member) as CharacterCold;
+
     internal static ulong OfSaved(Meitou.Simulation.Saving.SavedMember member)
     {
         if (!Available) return 0;
-        var actor = readSaved is not null ? readSaved(member) : savedCold?.GetValue(member) as CharacterCold;
+        var actor = SavedCold(member);
         return actor is not null ? Of(actor) : 0;
     }
 

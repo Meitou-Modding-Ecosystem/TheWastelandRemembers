@@ -542,7 +542,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             locations is null ? rivals?.Told().Select(r => (r.Name, r.Phase, r.X, r.Z, r.Grudge)) ?? [] : [],
             locations is null ? outlaws?.KnownCamps(world) ?? [] : [],
             board.Items.Where(n => n.Heard && (n.Source is not (OutpostSource or NewsBoard.TownSource or PrisonerSource or NewsBoard.LeaderSource or MemorialSource) || Enabled(n)))
-                .Select(n => (n.Text, n.Place, n.X, n.Z, n.HeardHours)), world.GameHours);
+                .Select(n => (n.Text, n.Place, n.X, n.Z, n.HeardHours)), world.GameHours, name => rivals?.MapCondition(name));
         if (locations is not null)
         {
             if (outlaws is not null) marks.InsertRange(0, outlaws.ObservedMarks(world, locations).Take(MapMarkRules.MaxOutlaws));

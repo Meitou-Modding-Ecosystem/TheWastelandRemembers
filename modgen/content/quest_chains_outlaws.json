@@ -5,7 +5,7 @@
   {
    "id": "qc_inquisition",
    "job_title": "The Flame's Missing Sentinel",
-   "job_steps": [["Ask a Holy Priest about the confession"], ["Ask a Holy Nation Paladin where the cell was seen"]],
+   "job_steps": [["Ask a Holy Priest about the confession (Rebirth, Blister Hill or Stack)"], ["Ask a Holy Nation Paladin where the cell was seen (they lead the Holy Army's patrols)"]],
    "job_payers": ["A Holy Nation Inquisitor"],
    "offer": {
     "factions": [
@@ -106,7 +106,7 @@
   {
    "id": "qc_tipoff",
    "job_title": "Grace's Runaways",
-   "job_steps": [["Ask an escaped slave from the Empire or the Holy Nation about Grace"]],
+   "job_steps": [["Ask an escaped slave about Grace (squatters at Mourn or The Hub)"]],
    "job_payers": ["Anti-Slavers"],
    "offer": {
     "factions": [
@@ -180,7 +180,7 @@
   {
    "id": "qc_duel",
    "job_title": "The Terms of Tora's Duel",
-   "job_steps": [["Hear the terms of the duel from a Shek gate guard"]],
+   "job_steps": [["Hear the terms of the duel from a Shek gate guard (Admag, Squin or The Great Fortress)"]],
    "job_payers": ["Shek Kingdom"],
    "offer": {
     "factions": [
@@ -258,7 +258,7 @@
   {
    "id": "qc_rebel_farm",
    "job_title": "The Rebel Farmers' Harvest",
-   "job_steps": [["Ask an Empire farmer about Simion"]],
+   "job_steps": [["Ask the farmer at a farm shop about Simion (Bark, Stoat, Heft, Brink or the Farming Village)"]],
    "job_payers": ["United Cities"],
    "offer": {
     "factions": [
@@ -285,9 +285,9 @@
      "No."
     ],
     "accepted": [
-     "Find a loyal farmer of the Empire. They will tell you what they know. Then Simion, and then me.",
-     "The farmers know the ground. Ask them. Then take the head to the Cities, or the news of it.",
-     "A farmer first. Then the fort. Come back with the Boss dead.",
+     "Find a loyal farmer: the ones who keep the farm shops in Bark, Stoat and Heft. They will tell you what they know. Then Simion, and then me.",
+     "The farmers know the ground. Ask the man behind a farm shop counter. Then take the head to the Cities, or the news of it.",
+     "A farmer first, at a farm shop. Then the fort. Come back with the Boss dead.",
      "Do not trust a farmer you cannot see. Do trust the ones who still pay. They will tell you."
     ]
    },
@@ -331,7 +331,7 @@
   {
    "id": "qc_red_bandit",
    "job_title": "The Red Sabre Roads",
-   "job_steps": [["Ask a Swamper barman where the Red Sabre Boss drinks"]],
+   "job_steps": [["Ask the barman at Shark where the Red Sabre Boss drinks"]],
    "job_payers": ["Swampers"],
    "offer": {
     "factions": [
@@ -404,7 +404,7 @@
   {
    "id": "qc_skeleton_bounty",
    "job_title": "The Elder's Preaching",
-   "job_steps": [["Ask a Skeleton town resident about the Elder"]],
+   "job_steps": [["Ask a Skeleton in Black Desert City about the Elder"]],
    "job_payers": ["Finch or Iyo at the University"],
    "offer": {
     "characters": [
@@ -554,7 +554,7 @@
   {
    "id": "qc_dust_king",
    "job_title": "The Dust King's Road",
-   "job_steps": [["Ask a mercenary who has walked the Dust King's roads"]],
+   "job_steps": [["Ask a mercenary in a town bar who has walked the Dust King's roads"]],
    "job_payers": ["Mercenary Guild"],
    "offer": {
     "factions": [
@@ -631,7 +631,7 @@
   {
    "id": "qc_hive_drone",
    "job_title": "The Seven Voices",
-   "job_steps": [["Ask a hive worker about Tchik's departure"]],
+   "job_steps": [["Ask a hive worker in Hive Village or the Western Hive about Tchik's departure"]],
    "job_payers": ["Western Hive or Southern Hive"],
    "offer": {
     "factions": [

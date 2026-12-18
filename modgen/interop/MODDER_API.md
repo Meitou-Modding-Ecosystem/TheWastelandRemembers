@@ -36,7 +36,7 @@ false. Only plain types are used: strings, numbers, bools, and lists of string-k
 | `IReadOnlyList<IReadOnlyDictionary<string, object>> HeatTowns()` | Every town with heat: `Town`, `Faction`, `Heat`, `Tier`, and (version 4) `Node`, its stable id |
 | `bool AddHeat(string town, double amount, string reason)` | Adds heat in a town (its name as the game shows it). Fades like crime heat, half every three game days. Clamped to 0 to 40; 24 makes it hunted. The reason goes to the log |
 | `bool Forgive(string faction, double amount, string reason)` | Takes heat off every town of a faction (a pardon, a paid debt) |
-| `IReadOnlyList<...> Rivals()` | Rivals the player has been told about: `Name`, `Faction`, `Phase` (`recovering`, `hunting`, `dead`, `jailed`, `lost`), `X`, `Z`, `Returns`, `Wins` |
+| `IReadOnlyList<...> Rivals()` | Rivals the player has been told about: `Name`, `Faction`, `Phase` (`recovering`, `hunting`, `dead`, `jailed`, `lost`), `X`, `Z`, `Returns`, `Wins`, `PursuitPaused` (bool, optional on older builds) |
 | `IReadOnlyList<...> Hunts()` | Everyone out hunting the squad now: `Kind` (`bounty crew`, `reprisal`, `rival`), `Name`, `X`, `Z` |
 | `bool HuntUnderway()` | Someone sent by this mod is hunting the squad right now |
 | `bool SendsHunters` | This mod may send hunters (bounty crews, reprisals or rivals are on). If your mod has hunters of its own, hold back while this is true so the player isn't hunted twice over |
@@ -44,6 +44,13 @@ false. Only plain types are used: strings, numbers, bools, and lists of string-k
 | `IReadOnlyList<...> Titles(string character)` | **Version 5.** One squad member's titles, by their name as the game shows it: `Id`, `Name` (as the record shows it, e.g. `the Hard Hand`), `Squad` (true for a title the whole squad holds). Their own first, in the order earned. Empty for someone TWR doesn't know |
 | `bool Note(string text)` | Writes a line to the squad's History tab |
 | `bool Moment(string caption, string place, int weight)` | Sends a moment to BeatTheCount's Recap through this mod's link (weight 0 to 100). False when Recap isn't installed |
+
+For pursuit dialogue, skip a rival before ranking candidates when
+`row.TryGetValue("PursuitPaused", out var paused) && paused is true`.
+A captive rival, a captive party member or a party faction mismatch can suspend pursuit.
+The phase stays `recovering`. Ordinary recovery is unpaused. A false or missing flag alone
+does not mean the rival is hunting. Check `Phase` too. The flag reflects the last
+rival check and is rebuilt after loading.
 
 Recap owns screenshot and clip capture. See [recovery and Recap integration](RECOVERY_AND_RECAP.md) for the positioned custody events, renderer requirements and PZA compatibility notes.
 | `bool Report(string kind, string place, string faction, string text, int weight, string source)` | **Version 2.** Something happened in the world; towns near it talk about it. Kinds with a line of their own (leave `text` empty): `town-fell`, `siege-began`, `siege-broken`, `raid-sent`, `garrison-grew`, `town-short`, `caravan-lost`, `warlord-fell`, `warlord-rose`; any other kind needs a `text`. `place`: a town's name as the game shows it; `faction`: a faction's name or empty; `weight` 0 to 100 (the weightiest live news is talked about; 60+ is also posted when the squad hears it); `source`: your mod's id. The same kind at the same place within 12 game hours is taken once, whoever reports it. False (reason in the log) for an unknown town, nothing to say, a repeat, or the setting off |

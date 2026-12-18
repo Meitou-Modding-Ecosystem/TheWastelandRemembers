@@ -105,8 +105,9 @@ def handlers(build):
     conds |= ({m["talk"]["code"]} | set(m["talk"]["features"].values())) if m.get("talk") else set()
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())
-    if code := m.get("atRebirth"):
-        conds.add(code)
+    for key in ("atRebirth", "pacifier"):
+        if code := m.get(key):
+            conds.add(code)
     if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
         conds.add(code)
     conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)

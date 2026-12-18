@@ -1,10 +1,10 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-16 (Steam build cy, Meitou 0.17.3 through 0.36.x).
+Updated 2026-12-18 (build cz, Meitou 0.17.3 through 0.40.x).
 
 
-Bug reports with a log are welcome: in game, Meitou's Feedback button sends one.
+For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
 
 ## Now: polish before new features
 Players asked for the existing features to work properly before more are added, so this comes first.

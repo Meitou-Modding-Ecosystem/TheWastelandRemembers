@@ -3,12 +3,14 @@ using System.Reflection;
 using System.Text.Json;
 using LivingWasteland.MeitouMod;
 using Meitou.Data;
+using Meitou.Modding;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Data.Gameplay.Dialogue;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Dialogue;
+using Meitou.Simulation.Crime;
 using Meitou.Simulation.Population;
 using Xunit;
 using Xunit.Abstractions;
@@ -21,20 +23,178 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
     const string Suffix = "-LivingWasteland.mod";
 
     [Fact]
+    public void Built_standing_checks_read_the_travellers_faction()
+    {
+        var db = LoadFixture(out _);
+        if (db is null) return;
+        (string Root, string Faction, int Passes, int Fails)[] probes =
+        [
+            ("bl_hn_cold", "1083-gamedata.base", 9, 10),
+            ("bl_hn_warm", "1083-gamedata.base", 10, 9),
+            ("bl_shek_cold", "11624-Dialogue (10).mod", 9, 10),
+            ("bl_shek_warm", "11624-Dialogue (10).mod", 10, 9),
+            ("bl_uc_cold", "defaultEmpireFactionSID", 9, 10),
+            ("bl_uc_warm", "defaultEmpireFactionSID", 10, 9),
+            ("bl_uc_illegal_hostile", "defaultEmpireFactionSID", -21, -20),
+            ("bl_uc_illegal_mid", "defaultEmpireFactionSID", -20, -21),
+            ("bl_uc_illegal_mid", "defaultEmpireFactionSID", 39, 40),
+            ("bl_uc_illegal_ally", "defaultEmpireFactionSID", 40, 39),
+        ];
+        foreach (var (root, faction, passes, fails) in probes)
+            CheckStanding(db, root, faction, passes, fails);
+    }
+
+    static void CheckStanding(GameDatabase db, string rootName, string factionRecord, int passes, int fails)
+    {
+        var data = PopulationData.Create(db, []);
+        var root = db.OfType((FcsRecordType)18).Single(r => r.Name == rootName);
+        var conditions = data.Dialogue.Node(root.StringId)!.Conditions.Where(c => c.Condition == 1).ToArray();
+        Assert.NotEmpty(conditions);
+        int faction = data.FactionIndex(factionRecord);
+        Assert.True(faction >= 0 && faction != data.PlayerFaction);
+
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        world.Player.Faction = data.PlayerFaction;
+        var traveller = W.Spawn(world, "Traveller", data.PlayerFaction, Vector3.Zero);
+        var speaker = W.Spawn(world, "Speaker", faction, Vector3.UnitX);
+        world.RunTicks(2);
+
+        var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
+        var state = Activator.CreateInstance(conversation, nonPublic: true)!;
+        conversation.GetField("Npc", Instance)!.SetValue(state, speaker);
+        conversation.GetField("Player", Instance)!.SetValue(state, traveller);
+        var check = typeof(DialogueSystem).GetMethod("Condition", Instance)!;
+        var speakerCold = world.Characters.Cold(speaker.Slot)!;
+
+        bool MeetsStanding(int standing)
+        {
+            data.Relations.Set(faction, data.PlayerFaction, standing);
+            return conditions.All(c => check.Invoke(talk, [world, state, c, speaker, speakerCold, traveller]) is true);
+        }
+
+        Assert.True(MeetsStanding(passes), $"{rootName} should pass at {passes}.");
+        Assert.False(MeetsStanding(fails), $"{rootName} should fail at {fails}.");
+    }
+
+    [Fact]
+    public void Captives_keep_local_talk_and_skip_distant_service_gossip()
+    {
+        var db = LoadFixture(out _);
+        if (db is null) return;
+        var data = PopulationData.Create(db, []);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        world.Player.Faction = data.PlayerFaction;
+        var traveller = W.Spawn(world, "Traveller", data.PlayerFaction, Vector3.Zero);
+        int faction = data.Factions.Select((f, index) => (f, index)).Single(p => p.f.Name == "Slave Traders").index;
+        var speaker = W.Spawn(world, "Stone Camp worker", faction, Vector3.UnitX);
+        world.RunTicks(2);
+        var speakerCold = world.Characters.Cold(speaker.Slot)!;
+
+        var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
+        var state = Activator.CreateInstance(conversation, nonPublic: true)!;
+        conversation.GetField("Npc", Instance)!.SetValue(state, speaker);
+        conversation.GetField("Player", Instance)!.SetValue(state, traveller);
+        var check = typeof(DialogueSystem).GetMethod("Condition", Instance)!;
+        var roots = db.OfType((FcsRecordType)18).Where(r =>
+            r.Name.StartsWith("gb_rum_svc_pac_", StringComparison.Ordinal) ||
+            r.Name.StartsWith("gb_rum_svc_rob_", StringComparison.Ordinal) ||
+            r.Name.StartsWith("gb_rum_svc_smith_", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(16, roots.Length);
+
+        bool MayTell(string id, byte slaveState)
+        {
+            speakerCold.SlaveState = slaveState;
+            return data.Dialogue.Node(id)!.Conditions.Where(c => c.Condition == 59)
+                .All(c => check.Invoke(talk, [world, state, c, speaker, speakerCold, traveller]) is true);
+        }
+
+        foreach (var root in roots)
+        {
+            Assert.True(MayTell(root.StringId, 0), root.Name);
+            Assert.False(MayTell(root.StringId, 1), root.Name);
+            Assert.False(MayTell(root.StringId, 2), root.Name);
+        }
+
+        var captiveStory = db.OfType((FcsRecordType)18).Single(r => r.Name == "pc_slave_passing");
+        Assert.True(MayTell(captiveStory.StringId, 1));
+        Assert.False(MayTell(captiveStory.StringId, 0));
+    }
+
+    [Fact]
+    public void Pacifier_offers_peace_before_veteran_advice_and_accepts_the_right_captive()
+    {
+        var db = LoadFixture(out string folder);
+        if (db is null) return;
+        var data = PopulationData.Create(db, []);
+        var pending = SystemRegistrationWorldTests.Register(typeof(LwMod).Assembly.Location, folder, data);
+        var conditions = (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType()
+            .GetProperty("Conditions", Instance)!.GetValue(pending)!;
+        var talk = new DialogueSystem(data) { Extensions = new SimulationExtensions() };
+        foreach (var (code, handler) in conditions) talk.Extensions.DialogueConditions.Add(code, handler);
+        var factories = (IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", Instance)!.GetValue(pending)!;
+        var stateSystem = factories.Single(f => f.Name == "lw-state").Create(new SystemBuildContext(data, [talk]))!;
+        using var world = W.World(talk, stateSystem);
+        world.Player.Faction = data.PlayerFaction;
+        int empire = data.FactionIndex("defaultEmpireFactionSID");
+        data.Relations.Set(empire, data.PlayerFaction, -20);
+        var race = RaceData.From(db.OfType(FcsRecordType.Race).Single(r => r.BaseName == "Greenlander"), db);
+        const string pacifierRecord = "58278-Dialogue.mod";
+        var traveller = world.Characters.Spawn(new CharacterHot { Alive = true },
+            new CharacterCold { Name = "Traveller", Race = race, IsPlayer = true, Faction = data.PlayerFaction, Medical = new MedicalState([]) }, world.Tick);
+        var pacifier = world.Characters.Spawn(new CharacterHot { Alive = true, Position = Vector3.UnitX },
+            new CharacterCold { Name = "Pacifier", Race = race, Faction = empire, RecordId = pacifierRecord, Medical = new MedicalState([]) }, world.Tick);
+        world.RunTicks(2);
+        var roots = data.Dialogue.SetFor(pacifierRecord, null, leader: false, player: false, animal: false).For(DialogueEvents.PlayerTalkToMe);
+        var stateType = stateSystem.GetType().Assembly.GetType(typeof(LwState).FullName!, throwOnError: true)!;
+        var state = stateType.GetMethod(nameof(LwState.For))!.Invoke(null, [world]);
+        var set = stateType.GetMethod(nameof(LwState.Set))!;
+        set.Invoke(state, [world, "Quest qc_dust_king", 1]);
+        Assert.Equal("57907-Dialogue.mod", Pick(pacifier, roots)?.StringId);
+
+        var advice = Assert.Single(roots, root => root.Record.Name == "qc_dust_king_step2");
+        var mercenary = W.Spawn(world, "Mercenary", empire, Vector3.UnitX);
+        world.RunTicks(2);
+        Assert.Equal(advice.StringId, Pick(mercenary, [advice])?.StringId);
+
+        const string contract = "cn_mother_brine_contract";
+        set.Invoke(state, [world, "Contract " + contract, 1]);
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "lw_codes.json")));
+        var recordId = manifest.RootElement.GetProperty("jobDetails").GetProperty("Contract " + contract)
+            .GetProperty("targetRecord").GetString()!;
+        var prisoner = world.Characters.Spawn(new CharacterHot { Alive = true, Position = Vector3.One },
+            new CharacterCold { Name = "Mother Brine", RecordId = recordId, Race = race, Faction = W.Bandits, Medical = new MedicalState([]) }, world.Tick);
+        var captive = world.Characters.Cold(prisoner.Slot)!;
+        captive.Bounties = new BountyLedger();
+        captive.Bounties.Get(empire, "United Cities").Amount = 5000;
+        captive.CarriedBy = traveller;
+        world.Characters.Cold(traveller.Slot)!.Carrying = prisoner;
+        world.RunTicks(2);
+        Assert.Equal(contract + " - handin alive", Pick(pacifier, roots)?.Record.Name);
+
+        DialogueNode? Pick(CharacterId speaker, IReadOnlyList<DialogueNode> choices)
+        {
+            var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
+            var pick = typeof(DialogueSystem).GetMethod("Pick", Instance)!;
+            var turn = Activator.CreateInstance(conversation, nonPublic: true)!;
+            conversation.GetField("Npc", Instance)!.SetValue(turn, speaker);
+            conversation.GetField("Player", Instance)!.SetValue(turn, traveller);
+            conversation.GetField("Event", Instance)!.SetValue(turn, DialogueEvents.PlayerTalkToMe);
+            conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
+            object?[] args = [world, turn, choices, 0, null];
+            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            var chosen = pick.Invoke(talk, args);
+            return (DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen);
+        }
+    }
+
+    [Fact]
     public void Built_talk_to_preserves_guard_and_service_openings()
     {
-        var masters = Environment.GetEnvironmentVariable("TWR_GAME_DATA");
-        var mod = Environment.GetEnvironmentVariable("TWR_TALK_MOD");
-        if (string.IsNullOrWhiteSpace(masters)) return;
-        Assert.False(string.IsNullOrWhiteSpace(mod), "Set TWR_TALK_MOD to the built LivingWasteland.mod.");
-
-        var order = new LoadOrder();
-        foreach (string name in new[] { "gamedata.base", "Newwworld.mod", "Dialogue.mod", "rebirth.mod" })
-            order.Entries.Add(new LoadOrderEntry(name, Path.Combine(masters, name)));
-        order.Entries.Add(new LoadOrderEntry("LivingWasteland.mod", mod));
-        var db = GameDatabase.Load(order);
+        var db = LoadFixture(out string folder);
+        if (db is null) return;
         var data = PopulationData.Create(db, []);
-        string folder = Path.GetDirectoryName(mod)!;
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "lw_codes.json")));
         int offer = manifest.RootElement.GetProperty("contractOffers").GetProperty("offer").GetInt32();
         var pending = SystemRegistrationWorldTests.Register(typeof(LwMod).Assembly.Location, folder, data);
@@ -47,6 +207,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             ("52324-rebirth.mod", "defaultEmpireFactionSID", null, false, true, true),
             ("469-gamedata.base", "defaultEmpireFactionSID", null, false, true, true),
             ("18880-rebirth.mod", "1083-gamedata.base", "18881-rebirth.mod", false, true, false),
+            ("1408-gamedata.base", "1083-gamedata.base", "1406-gamedata.base", false, true, false),
             ("11623-Dialogue (10).mod", "11624-Dialogue (10).mod", "51289-rebirth.mod", false, true, false),
             ("11623-Dialogue (10).mod", "11624-Dialogue (10).mod", "11627-Dialogue (10).mod", false, true, false),
             ("43356-Dialogue.mod", "1083-gamedata.base", "43355-Dialogue.mod", true, false, false),
@@ -96,6 +257,31 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
                 $"Pick: {winner?.Record.Name ?? "none"} ({winner?.StringId}).");
             if (guard) Assert.True(passing.Length > 0, $"{speakerRole} has no passing TWR Talk To root.");
             else Assert.True(set.Trades || record.GetBool("is trader"), $"{record.Name} has no trading dialogue.");
+            if (recordId == "1408-gamedata.base")
+            {
+                // Bric3d, cy. Holy Sentinels and Paladins share the challenge package.
+                const string challenge = "19085-Dialogue.mod";
+                Assert.Contains(roots, r => r.StringId == challenge);
+                foreach (string contract in new[] { "ol_aldous_peel_contract - offer", "ol_ilsa_hearthmourn_contract - offer" })
+                {
+                    var opening = Assert.Single(twr, root => root.Record.Name == contract);
+                    Assert.Contains(opening.Conditions, c => c.Condition == 65 && c.Who == 1 && c.Value == 1);
+                }
+                foreach (string travellerRace in new[] { "Hive Worker Drone", "Shek", "Scorchlander" })
+                {
+                    var visitor = RaceData.From(db.OfType(FcsRecordType.Race).First(r => r.BaseName == travellerRace), db);
+                    world.Characters.Cold(player.Slot)!.Race = visitor;
+                    var work = twr.Where(root => root.Record.Name.EndsWith(" - offer", StringComparison.Ordinal) ||
+                        root.Record.Name is "de_sibling_offer" or "iq_inquisitor_offer" or "bg_hn_fruit_offer").ToArray();
+                    if (travellerRace == "Scorchlander")
+                        Assert.Contains(work, root => Pick([root]) is not null);
+                    else
+                        Assert.DoesNotContain(work, root => Pick([root]) is not null);
+                }
+                world.Characters.Cold(player.Slot)!.Race = race;
+                world.Characters.Cold(speaker.Slot)!.DialogueLocks = new() { [challenge] = false };
+                Assert.DoesNotContain(twr, root => Pick([root]) is not null);
+            }
             if (needsOffer)
             {
                 Assert.Contains(twr, root => root.Conditions.Any(condition => condition.Condition == offer) ||
@@ -103,4 +289,21 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             }
         }
     }
+
+    static GameDatabase? LoadFixture(out string folder)
+    {
+        folder = "";
+        var masters = Environment.GetEnvironmentVariable("TWR_GAME_DATA");
+        var mod = Environment.GetEnvironmentVariable("TWR_TALK_MOD");
+        if (string.IsNullOrWhiteSpace(masters)) return null;
+        Assert.False(string.IsNullOrWhiteSpace(mod), "Set TWR_TALK_MOD to the built LivingWasteland.mod.");
+
+        var order = new LoadOrder();
+        foreach (string name in new[] { "gamedata.base", "Newwworld.mod", "Dialogue.mod", "rebirth.mod" })
+            order.Entries.Add(new LoadOrderEntry(name, Path.Combine(masters, name)));
+        order.Entries.Add(new LoadOrderEntry("LivingWasteland.mod", mod));
+        folder = Path.GetDirectoryName(mod)!;
+        return GameDatabase.Load(order);
+    }
+
 }
