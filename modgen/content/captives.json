@@ -5801,6 +5801,11 @@
   },
   {
    "id": "pc_buy_hn",
+   "lw_if": [
+    {
+     "at_rebirth": 0
+    }
+   ],
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
     "The Holy Nation"

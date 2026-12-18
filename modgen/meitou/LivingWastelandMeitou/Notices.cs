@@ -8,20 +8,34 @@
 using System.Diagnostics;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
 
 public static class Notices
 {
-    public enum Kind { Skill, Up, Down }
+    // CharacterStats.Stored (the trained level, without other mods' modifiers) is newer than this build's 0.17.3 floor: bound by
+    // reflection, so an older Meitou keeps the indexer (no modifiers there to leave out).
+    static readonly Func<CharacterStats, StatsEnumerated, float>? stored =
+        typeof(CharacterStats).GetMethod("Stored", [typeof(StatsEnumerated)]) is { ReturnType: var rt } m && rt == typeof(float)
+            ? m.CreateDelegate<Func<CharacterStats, StatsEnumerated, float>>() : null;
+
+    /// <summary>A skill's trained level where Meitou can tell it apart from modifiers; the shown level otherwise.</summary>
+    internal static float Trained(CharacterStats stats, StatsEnumerated stat) => stored is { } f ? f(stats, stat) : stats[stat];
+
+    public enum Kind { Skill, Up, Down, Controls, Grave }
     public sealed record Notice(string Text, Kind Kind, long At);
 
     public static readonly string[] Modes = ["Skills and standing", "Skills only", "Standing only", "Off"];
     public static volatile string Mode = Modes[0];
     public static readonly string[] Places = ["Top centre", "Left side", "Right side"];
     public static volatile string Place = Places[0];
-    public const double ShowSeconds = 6, FadeSeconds = 1.2;
+    public const double ShowSeconds = 6, FadeSeconds = 1.2, GraveSeconds = 15;
+
+    /// <summary>How long a notice of this kind stays: a grave's suggestion lingers (the player's request, 2026-12-13: a RimWorld-style
+    /// prompt), the rest are brief.</summary>
+    public static double Seconds(Kind kind) => kind == Kind.Grave ? GraveSeconds : ShowSeconds;
     const int Max = 6;
 
     static readonly Stopwatch clock = Stopwatch.StartNew();
@@ -34,7 +48,7 @@ public static class Notices
         double now = Now;
         lock (shown)
         {
-            shown.RemoveAll(n => now - n.At / 1000.0 > ShowSeconds);
+            shown.RemoveAll(n => now - n.At / 1000.0 > Seconds(n.Kind));
             return shown.AsEnumerable().Reverse().Select(n => (n, now - n.At / 1000.0)).ToList();
         }
     }
@@ -45,11 +59,76 @@ public static class Notices
         {
             shown.Add(new Notice(text, kind, (long)(Now * 1000)));
             if (shown.Count > Max) shown.RemoveAt(0);
+            sent.Add((++serial, text, kind));
+            if (sent.Count > Max) sent.RemoveAt(0);
+            recent = null;
         }
     }
 
+    // ---- multiplayer (NetBridge): a server's notices, numbered, for its players' screens ----
+
+    static readonly List<(long Serial, string Text, Kind Kind)> sent = [];
+    static long serial;
+    static (long Serial, string Text, Kind Kind)[]? recent;
+    static readonly string session = Guid.NewGuid().ToString("N");
+    static string? takenSession;
+    static long taken;
+
+    /// <summary>The newest notices with their numbers, the same array until another is added (a server's world).</summary>
+    internal static (string Session, (long Serial, string Text, Kind Kind)[] Items) Recent()
+    {
+        lock (shown) return (session, recent ??= sent.ToArray());
+    }
+
+    /// <summary>A player's game: shows the server's notices it has not shown yet. A first look (joining, or a new server) only notes
+    /// where the numbers are, so joining never floods the screen.</summary>
+    internal static void Take(string fromSession, IReadOnlyList<(long Serial, string Text, Kind Kind)> items)
+    {
+        bool first = takenSession != fromSession;
+        takenSession = fromSession;
+        if (first) { taken = items.Count == 0 ? 0 : items.Max(i => i.Serial); return; }
+        foreach (var item in items.OrderBy(i => i.Serial))
+        {
+            if (item.Serial <= taken) continue;
+            taken = item.Serial;
+            lock (shown)
+            {
+                shown.Add(new Notice(item.Text, item.Kind, (long)(Now * 1000)));
+                if (shown.Count > Max) shown.RemoveAt(0);
+            }
+        }
+    }
+
+    internal static void ForgetServer() => takenSession = null;
+
+    internal static void Controls(string text) => Add(text, Kind.Controls);
+
+    static double lastAtlas = double.NegativeInfinity;
+
+    /// <summary>A brief "Atlas updated" at the top when the squad overhears something new (the player's request, 2026-12-04); at most once
+    /// a minute, and not when notices are off.</summary>
+    internal static void AtlasUpdated()
+    {
+        if (Mode == Modes[^1] || Now - lastAtlas < 60) return;
+        lastAtlas = Now;
+        Add("Atlas updated", Kind.Controls);
+    }
+
+    /// <summary>With a keepsake (Trophies.Give): the squad can build a grave for the one who fell, and where to find it. Once per name a
+    /// session, only when this build has graves, and not when notices are off.</summary>
+    internal static void Grave(string fallen)
+    {
+        if (Mode == Modes[^1] || !Graves.Buildable) return;
+        lock (graveNamed) if (!graveNamed.Add(fallen)) return;
+        Add(GraveLine(fallen), Kind.Grave);
+    }
+
+    internal static string GraveLine(string fallen) => UiLanguage.Format("Honour {0} with a grave: build menu, Camping", fallen);
+
+    static readonly HashSet<string> graveNamed = new(StringComparer.Ordinal);
+
     // Kenshi's names for the skills its skill screen shows (the stats that only mirror another, or that it never shows, are left out).
-    static readonly Dictionary<StatsEnumerated, string> SkillNames = new()
+    internal static readonly Dictionary<StatsEnumerated, string> SkillNames = new()
     {
         [StatsEnumerated.Strength] = "Strength", [StatsEnumerated.Dexterity] = "Dexterity", [StatsEnumerated.Toughness] = "Toughness",
         [StatsEnumerated.Perception] = "Perception", [StatsEnumerated.MeleeAttack] = "Melee Attack", [StatsEnumerated.MeleeDefence] = "Melee Defence",
@@ -59,8 +138,8 @@ public static class Notices
         [StatsEnumerated.FriendlyFire] = "Precision Shooting", [StatsEnumerated.Turrets] = "Turrets", [StatsEnumerated.Athletics] = "Athletics",
         [StatsEnumerated.Swimming] = "Swimming", [StatsEnumerated.Stealth] = "Stealth", [StatsEnumerated.Assassination] = "Assassination",
         [StatsEnumerated.Lockpicking] = "Lockpicking", [StatsEnumerated.Thieving] = "Thievery", [StatsEnumerated.Medic] = "Field Medic",
-        [StatsEnumerated.Engineering] = "Engineering", [StatsEnumerated.Robotics] = "Robotics", [StatsEnumerated.Science] = "Science",
-        [StatsEnumerated.SmithingWeapon] = "Weapon Smith", [StatsEnumerated.SmithingArmour] = "Armour Smith", [StatsEnumerated.SmithingBow] = "Bow Smith",
+        [StatsEnumerated.Engineering] = "Engineer", [StatsEnumerated.Robotics] = "Robotics", [StatsEnumerated.Science] = "Science",
+        [StatsEnumerated.SmithingWeapon] = "Weapon Smith", [StatsEnumerated.SmithingArmour] = "Armour Smith", [StatsEnumerated.SmithingBow] = "Crossbow Smith",
         [StatsEnumerated.Labouring] = "Labouring", [StatsEnumerated.Farming] = "Farming", [StatsEnumerated.Cooking] = "Cooking",
     };
 
@@ -74,8 +153,30 @@ public static class Notices
         if (!ReferenceEquals(seen, world)) { seen = world; levels.Clear(); standing.Clear(); moving.Clear(); rising.Clear(); }
         string mode = Mode;
         if (mode == "Off") return;
-        if (mode != "Standing only") Skills(world);
+        if (mode != "Standing only" && !LevelUpNotifyLoaded) Skills(world);
         if (mode != "Skills only" && data is not null) Standing(world, data);
+    }
+
+    // dxseba's Level Up Notify port shows its own toast for every skill level: with it loaded, TWR's skill notices stand down (faction
+    // standing notices stay: it has none). Looked for again only when another assembly has loaded since (mods load in any order).
+    static int assembliesSeen = -1;
+    static bool levelUpNotify;
+    static long nextLevelUpLook;
+
+    internal static bool LevelUpNotifyLoaded
+    {
+        get
+        {
+            long now = Environment.TickCount64;
+            if (now < nextLevelUpLook) return levelUpNotify;      // look again at most every 10 s
+            nextLevelUpLook = now + 10_000;
+            var all = AppDomain.CurrentDomain.GetAssemblies();
+            if (all.Length == assembliesSeen) return levelUpNotify;
+            assembliesSeen = all.Length;
+            bool found = all.Any(a => a.GetName().Name == "LevelUpNotify");
+            if (found && !levelUpNotify) RecordHost.Log("notices: Level Up Notify is loaded; its toasts show skill levels, so ours stand down");
+            return levelUpNotify = found;
+        }
     }
 
     static void Skills(World world)
@@ -84,25 +185,31 @@ public static class Notices
         var hot = table.Previous;
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Stats: { } stats } c) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Stats: { } stats } c ||
+                OtherModsPeople.Runs(world, c)) continue;
             string key = LwDeeds.Identity(c);
             bool first = !levels.TryGetValue(key, out int[]? got);
             int[] was = got ?? (levels[key] = new int[(int)StatsEnumerated.End + 1]);
             foreach (var (stat, name) in SkillNames)
             {
-                int now = (int)MathF.Floor(stats[stat]);
+                // the trained level: the indexer adds other mods' modifiers (KenZzz's Tired / Well rested scale every skill), and a
+                // modifier coming off would read as a level gained in every skill at once
+                int now = (int)MathF.Floor(Trained(stats, stat));
                 int i = (int)stat;
                 if (first || now <= was[i] || now > 100) { if (first || now < was[i]) was[i] = now; continue; }
                 // a skill still climbing (several levels in one fight) shows once, at the level it reached, after holding 5 seconds
                 var rk = (key, i);
                 if (!rising.TryGetValue(rk, out var r) || r.Level != now) { rising[rk] = (now, world.Tick); continue; }
                 if (world.Tick - r.Since < Settle && world.Tick >= r.Since) continue;
-                Add($"{c.Name}   {name} {now}", Kind.Skill);
+                Add(SkillLine(c.Name, name, now), Kind.Skill);
                 was[i] = now;
                 rising.Remove(rk);
             }
         }
     }
+
+    internal static string SkillLine(string member, string skill, int level) =>
+        UiLanguage.Format("{0}   {1} {2}", member, UiLanguage.Text(skill), level);
 
     static readonly Dictionary<(string, int), (int Level, long Since)> rising = [];   // (character, skill) -> the level it is climbing to
     static readonly Dictionary<int, (float Value, long Since)> moving = [];   // faction -> the value last seen and the tick it last changed

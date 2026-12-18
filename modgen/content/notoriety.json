@@ -456,14 +456,14 @@
    "id": "bountytakers",
    "name": "the Bounty Takers",
    "scope": "squad",
-   "stat": "named",
+   "stat": "named_bounty",
    "at": 3
   },
   {
    "id": "wantedenders",
    "name": "the Wanted-Enders",
    "scope": "squad",
-   "stat": "named",
+   "stat": "named_bounty",
    "at": 15
   },
   {
@@ -576,6 +576,151 @@
    "scope": "squad",
    "stat": "alms",
    "at": 10000
+  },
+  {
+   "id": "baddebt",
+   "name": "the Bad Debt",
+   "scope": "member",
+   "stat": "kills",
+   "at": 5,
+   "faction": "Debt Collectors",
+   "required_record": "101-RentAndRuin.mod"
+  },
+  {
+   "id": "championbreaker",
+   "name": "Champion-Breaker",
+   "scope": "member",
+   "stat": "named_subset",
+   "at": 3,
+   "required_record": "674060323-Kenshi Ultimate Overhaul.mod",
+   "targets": [
+    "Kurogane, the Emperor's Blade",
+    "Garuka The Unbroken",
+    "Hiru of the Reeds",
+    "Brother Dain the Faithless",
+    "Reya the Chainbreaker",
+    "Old Harrow the Scythe",
+    "Rourke the Shellbreaker"
+   ]
+  },
+  {
+   "id": "drillmaster",
+   "name": "the Drillmaster",
+   "scope": "member",
+   "stat": "spar_wins",
+   "at": 10
+  },
+  {
+   "id": "phoenixgaoler",
+   "name": "the Phoenix's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Holy Lord Phoenix"
+  },
+  {
+   "id": "tengugaoler",
+   "name": "Tengu's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Emperor Tengu"
+  },
+  {
+   "id": "esatagaoler",
+   "name": "the Stone Golem's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Esata the Stone Golem"
+  },
+  {
+   "id": "princegaoler",
+   "name": "the Fog Prince's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Fog Prince|Royal Fog Prince"
+  },
+  {
+   "id": "bugcatcher",
+   "name": "Bug-Catcher",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Bugmaster"
+  },
+  {
+   "id": "wizardgaoler",
+   "name": "the Wizard's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Cannibal Grand Wizard"
+  },
+  {
+   "id": "redsabregaoler",
+   "name": "the Red Sabre's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Red Sabre Boss"
+  },
+  {
+   "id": "dustkinggaoler",
+   "name": "the Dust King's Gaoler",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "target": "Dust King"
+  },
+  {
+   "id": "lordgaoler",
+   "name": "Gaoler of Lords",
+   "scope": "member",
+   "stat": "named_capture",
+   "at": 1,
+   "targets": [
+    "Holy Lord Phoenix",
+    "Emperor Tengu",
+    "Esata the Stone Golem"
+   ],
+   "legendary": true
+  },
+  {
+   "id": "teacher",
+   "name": "the Teacher",
+   "scope": "member",
+   "stat": "hours:teaching",
+   "at": 10
+  },
+  {
+   "id": "schoolmaster",
+   "name": "the Schoolmaster",
+   "scope": "member",
+   "stat": "hours:teaching",
+   "at": 40
+  },
+  {
+   "id": "mentor",
+   "name": "the Mentor",
+   "scope": "member",
+   "stat": "apprentices",
+   "at": 3
+  },
+  {
+   "id": "quickstudy",
+   "name": "the Quick Study",
+   "scope": "member",
+   "stat": "hours:learning",
+   "at": 10
+  },
+  {
+   "id": "masterspupil",
+   "name": "the Master's Pupil",
+   "scope": "member",
+   "stat": "master_lessons",
+   "at": 1
   }
  ],
  "dialogues": [
@@ -4494,7 +4639,7 @@
    "lines": [
     {
      "say": [
-      "The Wanted-Enders. Fifteen named heads. The poster wall's getting bare.",
+      "The Wanted-Enders. Fifteen names off the posters. The wall's getting bare.",
       "Every name on the board is drinking somewhere else now.",
       "Outlaws sleep badly while the Wanted-Enders are about."
      ]
@@ -4861,6 +5006,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "nt_drifters_drillmaster",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": ["Drifters"],
+   "one_at_a_time": true,
+   "chance": 10,
+   "repeat": 3,
+   "lw_if": [{"title": "drillmaster", "who": "target"}],
+   "lines": [{"say": ["You're the Drillmaster? I hear your lot can take a fall and get straight back up."]}]
   }
  ]
 }

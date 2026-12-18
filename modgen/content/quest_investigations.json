@@ -4,6 +4,9 @@
  "quests": [
   {
    "id": "iq_road",
+   "job_title": "The Missing Walkers",
+   "job_steps": [["Ask the Traders Guild about the east road"], ["Ask a drifter what they saw near the flats"], ["Ask an Anti-Slaver who is taking the travellers"], ["Ask a Slave Trader about Harrow's old trade"]],
+   "job_payers": ["Fisher"],
    "offer": {
     "factions": [
      "Fisher"
@@ -141,6 +144,9 @@
   },
   {
    "id": "iq_inquisitor",
+   "job_title": "The Inquisitor Who Rode North",
+   "job_steps": [["Ask a Holy Nation patrol when the Inquisitor left"], ["Ask a Holy Nation civilian about the man in grey"], ["Ask a member of the Holy Nation about the Sentinel's confession"], ["Ask a Holy Nation pilgrim about the man at the stones"]],
+   "job_payers": ["A Holy Nation Paladin"],
    "offer": {
     "factions": [
      "The Holy Nation"
@@ -299,6 +305,9 @@
   },
   {
    "id": "iq_shore",
+   "job_title": "The Convoy on the Tide Line",
+   "job_steps": [["Ask a Fisher who found the wagons"], ["Ask a mercenary about the hired guards"], ["Ask the Traders Guild who knew the convoy route"], ["Ask a drifter about the stakes on the Old Beach"]],
+   "job_payers": ["Free Traders"],
    "offer": {
     "factions": [
      "Free Traders"
@@ -441,6 +450,9 @@
   },
   {
    "id": "iq_talker",
+   "job_title": "The Skeleton That Counts",
+   "job_steps": [["Ask the Traders Guild about the toll"], ["Ask a Tech Hunter about the repeating memory"], ["Ask the Skeleton Town barman about their missing collector"], ["Ask the Mercenary Guild about the Robot Graveyard"]],
+   "job_payers": ["A Skeleton town resident"],
    "offer": {
     "packages": [
      "Skeleton town resident"
@@ -586,6 +598,9 @@
   },
   {
    "id": "iq_machines",
+   "job_title": "Machines on the March",
+   "job_steps": [["Ask a Tech Hunter about the Ashlands march"], ["Ask a hive robotics shopkeeper about the old signal"], ["Ask a Black Desert City Skeleton about Cat-Lon"], ["Ask Finch or Iyo about the signal's source"]],
+   "job_payers": ["A robotics shopkeeper"],
    "offer": {
     "packages": [
      "Robotics Black desert",
@@ -725,6 +740,9 @@
   },
   {
    "id": "iq_tinfist",
+   "job_title": "Tinfist's Widest Raids",
+   "job_steps": [["Ask the United Cities what their scouts saw"], ["Ask a Slave Trader about the timing of the raids"], ["Ask a Black Desert City Skeleton about Tinfist's past"], ["Ask the Traders Guild where Tinfist rests"]],
+   "job_payers": ["Bounty Hunters"],
    "offer": {
     "factions": [
      "Bounty Hunters"
@@ -867,6 +885,9 @@
   },
   {
    "id": "iq_domes",
+   "job_title": "The First Dome to Fail",
+   "job_steps": [["Ask a Tech Hunter about the first dome"], ["Ask Finch or Iyo what the Empire recorded"], ["Ask a Black Desert City Skeleton about the old officials"], ["Ask a Free Trader about the Ashlands approach"]],
+   "job_payers": ["A Skeleton barman or Junkyard resident"],
    "offer": {
     "packages": [
      "Skeleton Town barman",
@@ -1013,6 +1034,9 @@
   },
   {
    "id": "iq_fog",
+   "job_title": "Why the Fogmen Take the Living",
+   "job_steps": [["Ask someone in Mongrel about the missing boy"], ["Ask a Fisher about the north shore"], ["Ask the Western Hive about the Fogmen"], ["Ask a hive merchant where to find the Fog Prince"]],
+   "job_payers": ["Mongrel"],
    "offer": {
     "factions": [
      "Mongrel"
@@ -1160,6 +1184,9 @@
   },
   {
    "id": "iq_rebirth",
+   "job_title": "The Runaway in Dyed Robes",
+   "job_steps": [["Ask an Anti-Slaver who came from Rebirth"], ["Ask a drifter about the woman at the ash edge"], ["Ask a Tech Hunter about the robe on the post"], ["Ask the Holy Nation about the Tailor"]],
+   "job_payers": ["An escaped Holy Nation slave"],
    "offer": {
     "packages": [
      "Holy Nation escaped slave"

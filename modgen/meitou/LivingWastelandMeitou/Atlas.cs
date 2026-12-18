@@ -5,6 +5,7 @@
 // within earshot of a squad member are matched against our gossip lines; a match is noted under the person it is about and under every
 // known place it names. People the squad has stood near are "met". Hidden people (the Bugmaster and the like) show as a blur after one
 // rumour, with their place after two, and in full once met. The pages are built here in the tick; the window only shows them.
+using System.Globalization;
 using System.Numerics;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -14,7 +15,10 @@ using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
 
-public sealed record AtlasTable(Dictionary<string, AtlasPlace>? Places = null, Dictionary<string, AtlasPerson>? People = null, List<List<string>>? Lines = null);
+/// <param name="Factions">A line of what the squad would know of a faction, by its name: shown on a faction page that would otherwise say only
+/// how the faction stands with the squad (roadmap 2.74; each line checked against the wiki).</param>
+public sealed record AtlasTable(Dictionary<string, AtlasPlace>? Places = null, Dictionary<string, AtlasPerson>? People = null, List<List<string>>? Lines = null,
+    Dictionary<string, string>? Factions = null);
 
 public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.DialogueSystem? talk, PopulationData? data) : ITickSystem, IModSaveData, IStateHashed
 {
@@ -23,18 +27,59 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
     readonly Dictionary<string, AtlasPlace> places = table.Places ?? [];
     readonly Dictionary<string, AtlasPerson> people = table.People ?? [];
+    readonly Dictionary<string, string> factionLore = table.Factions ?? [];
+    readonly ILookup<string, KeyValuePair<string, AtlasPerson>> peopleByPlace =
+        (table.People ?? []).Where(person => person.Value.Place is not null)
+            .ToLookup(person => person.Value.Place!, StringComparer.Ordinal);
     readonly AtlasBook book = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, AtlasSystem> byWorld = new();
+    internal static AtlasSystem? For(World world) => byWorld.TryGetValue(world, out var atlas) ? atlas : null;
+    bool registered;
+    internal AtlasBook Locations => book;
+
+    /// <summary>A person another mod tells us of (MastersLink.cs: Apprenticeship's masters); someone already known keeps their entry.</summary>
+    internal void AddPerson(string name, AtlasPerson person) => people.TryAdd(name, person);
+    internal static bool TrackPlaces => LwMod.Settings.Atlas && LwMod.Settings.LastKnownPlaces;
+
+    internal void Locate(World world, string key, string identity, float x, float z, string? reportedTown = null)
+    {
+        var at = new Vector3(x, 0, z);
+        string town = reportedTown ?? TownAt(at) ?? "";
+        if (town.Length == 0 && data is not null)
+        {
+            float nearest = 20_000 * 20_000; // Beyond two kilometres, call it the wilds.
+            foreach (var site in data.Sites)
+            {
+                float dx = site.Position.X - x, dz = site.Position.Z - z;
+                float distance = dx * dx + dz * dz;
+                if (distance >= nearest) continue;
+                nearest = distance;
+                town = site.Town.Name;
+            }
+        }
+        book.Locate(key, new LastKnownPlace(identity, x, z, town, world.GameHours, reportedTown is not null));
+    }
+    readonly Dictionary<string, (PersonPageInputs Inputs, string Text)> personPages = new(StringComparer.Ordinal);
+    KindnessBook? kindnessBook;
+    int kindnessRevision;
+    readonly List<(string Key, string Row, string Page)> kindnessRows = [];
+    CultureInfo? pageCulture;
     readonly Dictionary<(CharacterId, string), double> lastSeen = [];
+    static readonly IReadOnlyDictionary<string, string> EmptyPages = new Dictionary<string, string>();
+    IReadOnlyDictionary<string, string> lastPages = EmptyPages;
     AtlasMatcher? matcher;
     bool failed;
 
     public void SlowWorld(World world)
     {
+        if (!registered) { byWorld.AddOrUpdate(world, this); registered = true; }
         if (failed || world.Tick % 30 != 7) return;
         if (!LwMod.Settings.Atlas)
         {
             RecordHost.AtlasList = "The Atlas is off (this window's Settings tab).";
-            RecordHost.AtlasPages = new Dictionary<string, string>();
+            lastPages = RecordHost.AtlasPages = EmptyPages;
+            RecordHost.AtlasPortraits = EmptyPages;
+            AtlasLiveFaces.Publish(null);
             return;
         }
         try
@@ -46,7 +91,11 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
                 Listen(world, players);
                 if (world.Tick % 150 == 7) Look(world, players);
             }
-            if (world.Tick % 60 == 7) Publish(world);
+            bool asked = Asks(world);
+            // Outlaw logic reads the index. Its timing stays fixed when detail pages refresh less often.
+            if (world.Tick % 60 == 7)
+                Publish(world, !LwMod.Settings.LighterChecks || world.Tick % 120 == 7);
+            if (asked) PublishMarks();
         }
         catch (Exception e)
         {
@@ -71,8 +120,10 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             lastSeen[(b.Speaker, b.Text)] = world.GameHours;
             if (matcher!.Match(b.Text) is not { } subject) continue;
 
-            string where = TownAt(at) ?? "on the road";
+            string? town = TownAt(at);
+            string where = town ?? "on the road";
             var heard = new Heard(b.Text.Trim(), where, world.GameHours);
+            if (!GossipLink.Preview) GossipLink.Remember(world, b.Speaker, cold, town, heard.Text);
             bool any = false;
             if (subject.Length > 0) any |= book.Note(subject, heard);
             else foreach (var name in people.Keys.Where(n => b.Text.Contains(n, StringComparison.Ordinal))) any |= book.Note(name, heard);
@@ -80,6 +131,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             if (data is not null)
                 foreach (var fname in data.Factions.Select(x => x.Name).Where(n => n.Length >= 5 && b.Text.Contains(n, StringComparison.Ordinal)).Distinct())
                     any |= book.Note("#" + fname, heard);
+            if (any) Notices.AtlasUpdated();
             if (any && LwMod.Settings.LogChanges) LwMod.Log($"atlas: heard at {where}: {heard.Text}");
         }
         if (lastSeen.Count > 400)
@@ -106,6 +158,97 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
     string? TownAt(Vector3 at) => data is not null && data.TownAt(at) is >= 0 and var t && t < data.Sites.Count ? data.Sites[t].Town.Name : null;
 
+    // ---- the window's marks: pins and what the player has read, kept in the save (LwCore) ----
+
+    const string PinKey = "@atlas pin ", SeenKey = "@atlas seen ", Baseline = "@atlas baseline";
+    const float Near = 30_000;        // 3 km: "near you" on the Atlas
+    LwCore? marksCore;
+    readonly HashSet<string> pins = new(StringComparer.Ordinal);
+    readonly Dictionary<string, int> seen = new(StringComparer.Ordinal);
+
+    void LoadMarks(World world)
+    {
+        // the registered state's store (saved with the game); before the main system registers one, a store of our own for now
+        var core = LwState.RegisteredIn(world)?.Core ?? marksCore ?? new LwCore();
+        if (ReferenceEquals(core, marksCore)) return;
+        marksCore = core;
+        pins.Clear();
+        seen.Clear();
+        foreach (var (name, value) in core.Ordered())
+        {
+            if (name.StartsWith(PinKey, StringComparison.Ordinal) && value != 0) pins.Add(name[PinKey.Length..]);
+            else if (name.StartsWith(SeenKey, StringComparison.Ordinal)) seen[name[SeenKey.Length..]] = value;
+        }
+        PublishMarks();
+    }
+
+    /// <summary>Takes the window's asks (RecordHost.AtlasAsks); whether there were any.</summary>
+    bool Asks(World world)
+    {
+        LoadMarks(world);
+        bool any = false;
+        while (RecordHost.AtlasAsks.TryDequeue(out var ask))
+        {
+            any = true;
+            switch (ask.Ask)
+            {
+                case "pin":
+                    bool on = pins.Add(ask.Key) || !pins.Remove(ask.Key);
+                    marksCore!.Set(PinKey + ask.Key, on ? 1 : 0);
+                    break;
+                case "seen":
+                    MarkRead(ask.Key, ask.Value);
+                    break;
+                case "seen-all":
+                    var pages = RecordHost.AtlasPages;
+                    foreach (var (key, label) in RecordView.Links(RecordHost.AtlasList)) MarkRead(key, RecordView.Fingerprint(label, pages.GetValueOrDefault(key)));
+                    break;
+            }
+        }
+        return any;
+    }
+
+    void MarkRead(string key, int fingerprint)
+    {
+        if (seen.TryGetValue(key, out int was) && was == fingerprint) return;
+        seen[key] = fingerprint;
+        marksCore!.Set(SeenKey + key, fingerprint);
+    }
+
+    void PublishMarks()
+    {
+        RecordHost.AtlasPins = new HashSet<string>(pins, StringComparer.Ordinal);
+        RecordHost.AtlasSeen = marksCore?.Get(Baseline) == 1 ? new Dictionary<string, int>(seen, StringComparer.Ordinal) : null;
+    }
+
+    /// <summary>A save's first Atlas: what is in it now counts as read, so the first look is not a page of "new".</summary>
+    void FirstLook(List<string> list, Dictionary<string, string> pages)
+    {
+        if (marksCore is null || marksCore.Get(Baseline) == 1) return;
+        foreach (var (key, label) in RecordView.Links(string.Join("\n", list))) MarkRead(key, RecordView.Fingerprint(label, pages.GetValueOrDefault(key)));
+        marksCore.Set(Baseline, 1);
+        PublishMarks();
+    }
+
+    /// <summary>The towns within <see cref="Near"/> of a squad member.</summary>
+    HashSet<string> NearTowns(List<(float X, float Z)> players)
+    {
+        var towns = new HashSet<string>(StringComparer.Ordinal);
+        if (data is null) return towns;
+        foreach (var site in data.Sites)
+            foreach (var (px, pz) in players)
+            {
+                float dx = site.Position.X - px, dz = site.Position.Z - pz;
+                if (dx * dx + dz * dz > Near * Near) continue;
+                towns.Add(site.Town.Name);
+                break;
+            }
+        return towns;
+    }
+
+    static bool Close(List<(float X, float Z)> players, float x, float z) =>
+        players.Any(p => (p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z) <= Near * Near);
+
     // ---- what the squad knows of places ----
 
     /// <summary>Town name -> 1 on the map, 2 visited (the best of its sites).</summary>
@@ -129,12 +272,45 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
     // ---- the pages ----
 
-    void Publish(World world)
+    void Publish(World world, bool refreshDetails)
     {
+        if (!Equals(pageCulture, CultureInfo.CurrentCulture))
+        {
+            personPages.Clear();
+            pageCulture = CultureInfo.CurrentCulture;
+        }
+
+        // Ownership can change at any time. Share the lookup within this publication.
+        var owners = new Dictionary<string, string?>(StringComparer.Ordinal);
+        string? PublishedOwner(string town)
+        {
+            if (!owners.TryGetValue(town, out var owner)) owners[town] = owner = Owner(town);
+            return owner;
+        }
+
+        List<(string Name, string Owner)>? leaders = null;
+        List<(string Name, string Owner)> Leaders()
+        {
+            if (leaders is not null) return leaders;
+            leaders = [];
+            foreach (var (name, person) in people)
+                if (person.Place is { } place && places.ContainsKey(place) && PublishedOwner(place) is { } owner)
+                    leaders.Add((name, owner));
+            return leaders;
+        }
+
         var known = Known(world);
         var pages = new Dictionary<string, string>(StringComparer.Ordinal);
         var portraits = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, CharacterId>? liveFaces = AtlasLiveFaces.Enabled ? new(StringComparer.Ordinal) : null;
         var list = new List<string>();
+
+        bool ReusePage(string key)
+        {
+            if (refreshDetails || !lastPages.TryGetValue(key, out var text)) return false;
+            pages[key] = text;
+            return true;
+        }
 
         var placeRows = places.Where(p => known.ContainsKey(p.Key) || book.CountOf("@" + p.Key) > 0)
             .OrderBy(p => p.Value.Region, StringComparer.Ordinal).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
@@ -144,20 +320,86 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         {
             int k = known.GetValueOrDefault(name);
             list.Add($"@@p:{name}|{name}  ({(k == 2 ? "visited" : k == 1 ? "on your map" : "only heard of")}, {p.Region})");
-            pages["p:" + name] = string.Join("\n", PlacePage(world, name, p, k));
+            string pageKey = "p:" + name;
+            if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", PlacePage(world, name, p, k, (!LwMod.Settings.TownHandovers || !TownSwitchWatch.Available) ? PublishedOwner(name) : null));
         }
 
-        var personRows = people.Select(p => (p.Key, p.Value, Level: book.Level(p.Key, p.Value, p.Value.Place is { } pl && known.ContainsKey(pl))))
+        if (OutpostMemories.For(world) is { HasRecordedOutposts: true } outposts)
+        {
+            list.Add("");
+            list.Add("-- Outposts --");
+            foreach (var (key, name, page) in outposts.AtlasRows(LwDeeds.For(world)?.Record))
+            {
+                list.Add($"@@o:{key}|{name}");
+                string pageKey = "o:" + key;
+                // the heading and accent line the place pages have: the page's own first line is the name, the second blank
+                if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", [$"-- {name} --", "!!" + outposts.AtlasEpithet(key), .. page.Skip(2)]);
+            }
+        }
+
+        if (PrisonerCases.For(world)?.AtlasRows().ToList() is { Count: > 0 } custody)
+        {
+            list.Add("");
+            list.Add("-- Prisoners --");
+            foreach (var (key, name, page) in custody)
+            {
+                list.Add($"@@c:{key}|{name}");
+                string pageKey = "c:" + key;
+                if (!ReusePage(pageKey)) pages[pageKey] = page;
+            }
+        }
+
+        if (NewsSystem.For(world)?.TownHistory().OrderBy(t => t.Name, StringComparer.Ordinal).ToList() is { Count: > 0 } handovers)
+        {
+            list.Add("");
+            list.Add("-- Town handovers --");
+            foreach (var (node, name, history) in handovers)
+            {
+                list.Add($"@@h:{node}|{name}");
+                string pageKey = "h:" + node;
+                if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", history.Prepend(name));
+            }
+        }
+
+        bool trackPlaces = TrackPlaces;
+        var personRows = people.Select(p => (p.Key, p.Value, Level: book.Level(p.Key, p.Value,
+                p.Value.Place is { } pl && known.ContainsKey(pl) ||
+                trackPlaces && p.Value.Outlaw && book.Position("camp:" + p.Key, p.Key) is not null)))
             .Where(r => r.Level > 0).OrderBy(r => r.Value.Outlaw).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();
         // rivals (Rivals.cs): the people who have a grudge against the squad, first
-        if (RivalsSystem.For(world)?.AtlasRows().ToList() is { Count: > 0 } rivalRows)
+        if (RivalsSystem.For(world) is { } rivals && rivals.AtlasRows(trackPlaces ? book : null, world.GameHours).ToList() is { Count: > 0 } rivalRows)
         {
             list.Add("");
             list.Add("-- Rivals --");
             foreach (var (rn, row, page) in rivalRows)
             {
                 list.Add($"@@r:{rn}|{row}");
-                pages["r:" + rn] = string.Join("\n", page);
+                string pageKey = "r:" + rn;
+                pages[pageKey] = string.Join("\n", page);
+                if (liveFaces is not null && rivals.AtlasPortrait(world, rn) is { } rivalActor)
+                    liveFaces[pageKey] = rivalActor;
+            }
+        }
+        if (KindnessWatch.Enabled && LwDeeds.For(world)?.Kindness is { People.Count: > 0 } kindness)
+        {
+            list.Add("");
+            list.Add("-- People who owe you --");
+            foreach (var (key, row, page) in KindnessPages(kindness))
+            {
+                list.Add(row);
+                pages[key] = page;
+            }
+        }
+        // news from other mods (News.cs): what the squad has heard happen in the world
+        if (NewsSystem.For(world)?.AtlasRows().ToList() is { Count: > 0 } newsRows)
+        {
+            list.Add("");
+            list.Add("-- News --");
+            foreach (var (id, row, page) in newsRows)
+            {
+                list.Add($"@@n:{id}|{row}");
+                string pageKey = "n:" + id;
+                if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", page);
             }
         }
         list.Add("");
@@ -166,9 +408,18 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         foreach (var (name, p, level) in personRows)
         {
             string label = level == 1 ? "someone talked about" : p.Epithet;
-            list.Add($"@@w:{name}|{(level == 1 ? "? " : "")}{name}, {label}{Fate(world, name, p, level)}");
-            pages["w:" + name] = string.Join("\n", PersonPage(world, name, p, level, known));
-            if (level >= 2 && p.Id is { Length: > 0 } rid) portraits["w:" + name] = rid;
+            string fate = Fate(world, name, p, level);
+            list.Add($"@@w:{name}|{(level == 1 ? "? " : "")}{name}, {label}{fate}");
+            string pageKey = "w:" + name;
+            var camp = trackPlaces && p.Outlaw ? book.Position("camp:" + name, name) : null;
+            if (camp is not null || !ReusePage(pageKey)) pages[pageKey] = PersonText(world, name, p, level, known, fate, camp?.Line(world.GameHours));
+            if (level >= 2 && p.Id is { Length: > 0 } rid)
+            {
+                portraits[pageKey] = rid;
+                if (liveFaces is not null && world.Uniques.Find(rid) is { Handle: var actor } &&
+                    AtlasLiveFaces.Living(world, actor, rid) is { } living)
+                    liveFaces[pageKey] = living;
+            }
         }
         // factions the player has met: how they stand with the squad, their wars, what they think of its titles, the towns that remember it
         if (data is not null && world.Player.Faction >= 0)
@@ -183,28 +434,61 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
                 {
                     float rel = data.Relations.Get(world.Player.Faction, f);
                     list.Add($"@@f:{fname}|{fname}  ({Standing(rel)})");
-                    pages["f:" + fname] = string.Join("\n", FactionPage(world, f, fname, rel, met));
+                    string pageKey = "f:" + fname;
+                    if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", FactionPage(world, f, fname, rel, met, Leaders()));
                 }
             }
         }
+        // near the squad: places within 3 km of the member the camera is on (every member where Meitou does not report the camera),
+        // and the people found there or camped there
+        var squadAt = CameraWatch.Focus(Pursuit.Players(world), CameraWatch.Target);
+        var nearTowns = NearTowns(squadAt);
+        var near = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var name in nearTowns) near.Add("p:" + name);
+        foreach (var (name, p, _) in personRows)
+            if (p.Place is { } at && nearTowns.Contains(at) ||
+                book.Position("camp:" + name, name) is { } camp && Close(squadAt, camp.X, camp.Z)) near.Add("w:" + name);
+        RecordHost.AtlasNear = near;
+        FirstLook(list, pages);
         RecordHost.AtlasList = string.Join("\n", list);
-        RecordHost.AtlasPages = pages;
+        lastPages = RecordHost.AtlasPages = pages;
         RecordHost.AtlasPortraits = portraits;
+        AtlasLiveFaces.Publish(liveFaces);
+    }
+
+    List<(string Key, string Row, string Page)> KindnessPages(KindnessBook book)
+    {
+        if (ReferenceEquals(kindnessBook, book) && kindnessRevision == book.PresentationRevision) return kindnessRows;
+        kindnessBook = book;
+        kindnessRevision = book.PresentationRevision;
+        kindnessRows.Clear();
+        for (int i = 0; i < book.People.Count; i++)
+        {
+            var memory = book.People[i];
+            var home = book.Home(memory.Actor);
+            string key = FormattableString.Invariant($"kindness:{memory.Actor}");
+            string row = $"@@{key}|{memory.Name}{(home is null ? "" : $" ({home.Place})")}";
+            string status = home is null ? "You don't know where they settled."
+                : book.HasReunited(memory.Actor) ? $"You met again in {home.Place}."
+                : $"Last known around {home.Place}.";
+            kindnessRows.Add((key, row, $"-- {memory.Name} --\n{memory.Name}, {KindnessWatch.What(memory)}.\n{status}"));
+        }
+        return kindnessRows;
     }
 
     static string Cap(string s) => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s[1..] : s;
 
-    IEnumerable<string> PlacePage(World world, string name, AtlasPlace p, int k)
+    IEnumerable<string> PlacePage(World world, string name, AtlasPlace p, int k, string? owner)
     {
         yield return $"-- {name} --";
         yield return $"{Cap(p.Region)}. {(k == 2 ? "You have been there." : k == 1 ? "On your map; you have not been there yet." : "You have only heard of it.")}";
         yield return p.Known;
-        if (Owner(name) is { } owner) yield return owner;
+        if (owner is not null) yield return owner;
         if (k == 2)
             foreach (var line in p.Explored ?? []) yield return line;
         if (k == 2 && LandmarkLink.Line(data, name) is { } places) yield return places;   // with Landmark Banners installed
-        var here = people.Where(x => x.Value.Place == name).ToList();
-        if (k == 2 && here.Count > 0)
+        var here = peopleByPlace[name];
+        if (k == 2 && here.Any())
         {
             yield return "";
             yield return "-- Who is there --";
@@ -217,7 +501,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             double heat = deeds.Heat.Here(name);
             if (heat >= 1) mine.Add(heat >= 24 ? "They want your squad dead here." : heat >= 12 ? "Your squad is wanted here." : "They remember your squad's trouble here.");
             foreach (var f in deeds.Record.FallenMembers.Where(f => f.Place == name))
-                mine.Add($"{deeds.Record.Display(f.Name)} fell here, day {Math.Floor(f.Hours / 24):0}.");
+                mine.Add($"{deeds.Record.Display(f.Name)} fell here, day {GameDay.FromHours(f.Hours)}.");
             foreach (var (m, rec) in deeds.Record.Members)
                 foreach (var sc in rec.Scars.Where(x => x.Town == name))
                     mine.Add($"{deeds.Record.Display(m)} {(sc.Kind == "arm" ? "lost an arm" : sc.Kind == "leg" ? "lost a leg" : "was knocked down")} here.");
@@ -283,10 +567,25 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         return rank <= 0 || pos == 0 ? null : rec.GetString($"{p}{Math.Min(rank, pos - 1)}");
     }
 
-    IEnumerable<string> FactionPage(World world, int f, string name, float rel, List<(int Index, string Name)> met)
+    IEnumerable<string> FactionPage(World world, int f, string name, float rel, List<(int Index, string Name)> met,
+        List<(string Name, string Owner)> peopleWithOwner)
+    {
+        var rest = FactionDetails(world, f, name, rel, met, peopleWithOwner).ToList();
+        return FactionPageLines(name, rel, rest, factionLore.GetValueOrDefault(name));
+    }
+
+    /// <summary>The page: heading, standing, then what else is known; a page with nothing else gets the faction's line of lore.</summary>
+    internal static IEnumerable<string> FactionPageLines(string name, float rel, List<string> rest, string? lore)
     {
         yield return $"-- {name} --";
         yield return $"With your squad: {Standing(rel)} ({rel:0}).";
+        if (rest.Count == 0 && !string.IsNullOrWhiteSpace(lore)) yield return lore;
+        foreach (var line in rest) yield return line;
+    }
+
+    IEnumerable<string> FactionDetails(World world, int f, string name, float rel, List<(int Index, string Name)> met,
+        List<(string Name, string Owner)> peopleWithOwner)
+    {
         if (RankTitle(f, rel) is { } title) yield return rel <= -30 ? $"To them you are: {title}." : $"Your rank with them: {title}.";
         var wars = met.Where(o => o.Index != f && data!.Relations.Get(f, o.Index) <= -50).Select(o => o.Name).ToList();
         if (wars.Count > 0) yield return "At war with: " + string.Join(", ", wars) + ".";
@@ -300,14 +599,32 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         {
             var hot = deeds.Heat.All().Where(h => h.Faction == name && deeds.Heat.Here(h.Town) >= 1).Select(h => h.Town).Distinct().ToList();
             if (hot.Count > 0) yield return "Towns of theirs that remember your squad's crimes: " + string.Join(", ", hot) + ".";
+            if (LwMod.Settings.FallenLeaderStories)
+                foreach (var line in LeaderStories.FactionLines(data, deeds.Record, name)) yield return line;
         }
-        var leaders = people.Where(p => p.Value.Place is { } pl && places.ContainsKey(pl) && Owner(pl) is { } o && o.Contains(name)).Select(p => p.Key).Take(6).ToList();
+        var leaders = peopleWithOwner.Where(person => person.Owner.Contains(name, StringComparison.Ordinal))
+            .Select(person => person.Name).Take(6).ToList();
         if (leaders.Count > 0) yield return "Their people of note you may know of: " + string.Join(", ", leaders) + ".";
         foreach (var l in HeardLines("#" + name)) yield return l;
     }
 
-    IEnumerable<string> PersonPage(World world, string name, AtlasPerson p, int level, Dictionary<string, int> known)
+    readonly record struct PersonPageInputs(int Level, bool KnowsPlace, string Fate, string? Bounty,
+        string? SeenPlace, double SeenDay, int HeardCount, string? Camp);
+
+    string PersonText(World world, string name, AtlasPerson person, int level, Dictionary<string, int> known, string fate, string? camp)
     {
+        var sighting = level == 3 ? book.LastSeen(name) : null;
+        var inputs = new PersonPageInputs(level, person.Place is { } place && known.ContainsKey(place), fate,
+            level > 1 ? Bounty(world, person) : null, sighting?.Place, GameDay.FromHours(sighting?.Hours ?? 0), book.CountOf(name), camp);
+        if (personPages.TryGetValue(name, out var cached) && cached.Inputs == inputs) return cached.Text;
+        string text = string.Join("\n", PersonPage(name, person, inputs, sighting));
+        personPages[name] = (inputs, text);
+        return text;
+    }
+
+    IEnumerable<string> PersonPage(string name, AtlasPerson p, PersonPageInputs inputs, Heard? sighting)
+    {
+        int level = inputs.Level;
         if (level == 1)
         {
             yield return "-- Someone talked about --";
@@ -318,16 +635,16 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         }
         yield return $"-- {name}, {p.Epithet} --";
         yield return p.About;
-        string where = p.Place is { } pl ? (known.ContainsKey(pl) ? $"Found at {pl}" + (p.Region is { Length: > 0 } r ? $", {r}." : ".") : $"Somewhere in {places.GetValueOrDefault(pl)?.Region ?? "the wastes"}.")
+        string where = p.Place is { } pl ? (inputs.KnowsPlace ? $"Found at {pl}" + (p.Region is { Length: > 0 } r ? $", {r}." : ".") : $"Somewhere in {places.GetValueOrDefault(pl)?.Region ?? "the wastes"}.")
             : $"Seen in {p.Region ?? "the wastes"}.";
         if (p.Outlaw) where = $"Roams {p.Region}.";
         yield return where;
-        string fate = Fate(world, name, p, level);
-        if (fate.Length > 0) yield return "Now:" + fate.TrimStart(',') + ".";
-        if (Bounty(world, p) is { } b) yield return b;
+        if (inputs.Camp is not null) yield return inputs.Camp;
+        if (inputs.Fate.Length > 0) yield return "Now:" + inputs.Fate.TrimStart(',') + ".";
+        if (inputs.Bounty is { } b) yield return b;
         if (p.WantedFor is { Length: > 0 } w) yield return w;
         if (level == 3)
-            yield return book.LastSeen(name) is { } ls ? $"Last seen by your squad: {AtlasBook.When(ls)}." : "Your squad has met them.";
+            yield return sighting is { } ls ? $"Last seen by your squad: {AtlasBook.When(ls)}." : "Your squad has met them.";
         foreach (var l in HeardLines(name)) yield return l;
     }
 
@@ -340,20 +657,24 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         for (int i = heard.Count - 1; i >= 0; i--) yield return $"\"{heard[i].Text}\" ({AtlasBook.When(heard[i])})";
     }
 
-    /// <summary>", dead" / ", killed by your squad" / ", in chains" when the game says so (and the squad would know).</summary>
+    /// <summary>", dead" / ", killed by your squad" / ", in chains" / ", taken by your squad, in chains" when the game says so (and the squad would know).</summary>
     string Fate(World world, string name, AtlasPerson p, int level)
     {
         if (p.Id is null || level < 2) return "";
         var state = world.Uniques.StateOf(p.Id);
         if (state == UniqueState.Dead)
             return LwDeeds.For(world)?.Record.NamedDead.Contains(name) == true ? ", killed by your squad" : ", dead";
-        return state == UniqueState.Imprisoned ? ", in chains" : "";
+        if (state != UniqueState.Imprisoned)
+            return p.Outlaw && OutlawCampsSystem.For(world)?.InChains(p.Id) == true ? ", in chains" : "";
+        // the game marks a capture by the player's side (a hand-in at a police desk, or the squad's own cage): say who did it
+        return world.Uniques.Find(p.Id)?.Player == true ? ", taken by your squad, in chains" : ", in chains";
     }
 
     /// <summary>The price on their head: the live bounty when they are near, else the posters' amount.</summary>
     string? Bounty(World world, AtlasPerson p)
     {
-        if (p.Id is null || world.Uniques.StateOf(p.Id) != UniqueState.Alive) return null;
+        if (p.Id is null || world.Uniques.StateOf(p.Id) != UniqueState.Alive ||
+            p.Outlaw && OutlawCampsSystem.For(world)?.InChains(p.Id) == true) return null;
         var chars = world.Characters;
         if (world.Uniques.Find(p.Id) is { } u && !u.Handle.IsNone && chars.TryResolveNext(u.Handle, out int s) && chars.Cold(s) is { Bounties: { } ledger })
         {
@@ -374,7 +695,76 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     {
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         book.Read(r);
+        personPages.Clear();
+        lastPages = EmptyPages;
     }
 
     public void Hash(ref StateHasher h) => h.Add(book.HashCount);
+}
+
+/// <summary>The loaded game's gossip memory, keyed by lasting identity when available.</summary>
+public static class GossipLink
+{
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Meitou.Simulation.World, GossipMemory> memories = new();
+
+    internal static bool DeliveryAvailable { get; set; }
+    internal static bool Preview => DeliveryAvailable && LwMod.Settings.RumoursFitSpeaker;
+
+    internal static void Queue(DialogueAct act)
+    {
+        if (!Preview || act.Effect.Value is not ((int)RumourTopic.Road or (int)RumourTopic.Civic)) return;
+        act.World.Defer(new HearRumour(act.Speaker, (RumourTopic)act.Effect.Value) { Tick = act.World.Tick + 1 });
+    }
+
+    public static GossipMemory For(Meitou.Simulation.World world) => memories.GetOrCreateValue(world);
+
+    public static string Key(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold
+            ? Key(who, cold.Name, LastingActors.Of(cold)) : who.ToString();
+
+    internal static void Remember(World world, CharacterId who, CharacterCold cold, string? town, string text, RumourTopic topic = RumourTopic.Any)
+    {
+        ulong lasting = LastingActors.Of(cold);
+        // Give a lasting ID only to a speaker the squad actually heard. Dialogue checks only read it.
+        if (lasting == 0) lasting = LastingActors.Grant(world, who);
+        For(world).Told(Key(who, cold.Name, lasting), town, text, world.GameHours, topic);
+    }
+
+    internal static void Delivered(World world, Meitou.Simulation.Dialogue.DialogueSystem? dialogue, PopulationData? data,
+        CharacterId speaker, RumourTopic topic)
+    {
+        if (dialogue is null) return;
+        var characters = world.Characters;
+        if (!characters.TryResolveNext(speaker, out int slot) || characters.Cold(slot) is not { IsPlayer: false, Animal: null } cold)
+            return;
+        var at = characters.Next[slot].Position;
+        if (!InEarshot(world, at)) return;
+        // 0.17 applies the effect before showing the bubble. Read it on the next tick.
+        foreach (var bubble in dialogue.PublishSpeech())
+        {
+            if (bubble.Speaker != speaker || string.IsNullOrWhiteSpace(bubble.Text)) continue;
+            string? town = data is not null && data.TownAt(at) is >= 0 and var site && site < data.Sites.Count
+                ? data.Sites[site].Town.Name : null;
+            Remember(world, speaker, cold, town, bubble.Text.Trim(), topic);
+            return;
+        }
+    }
+
+    internal static bool InEarshot(World world, Vector3 at)
+    {
+        var characters = world.Characters;
+        var hot = characters.Next;
+        for (int i = 0; i < hot.Length; i++)
+        {
+            if (!hot[i].Alive || characters.Cold(i) is not { IsPlayer: true, Animal: null, Medical: not { Dead: true } } member) continue;
+            const float range = 500;  // the same 50 m as the Atlas's earshot
+            float dx = hot[i].Position.X - at.X, dz = hot[i].Position.Z - at.Z;
+            if (dx * dx + dz * dz <= range * range && !OtherModsPeople.Runs(world, member)) return true;
+        }
+        return false;
+    }
+
+    static string Key(CharacterId who, string name, ulong lasting) => lasting == 0
+        ? $"{who}|{name}"
+        : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"actor:{lasting}");
 }

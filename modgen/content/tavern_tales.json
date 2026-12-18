@@ -519,6 +519,36 @@
      ]
     }
    ]
+  },
+  {
+   "id": "rm_tale_baddebt",
+   "event": "EV_BAR_TALK",
+   "factions": ["Drifters", "Swampers", "Tech Hunters"],
+   "one_at_a_time": true,
+   "chance": 8,
+   "repeat": 3,
+   "lw_if": [{"tale": "baddebt"}],
+   "lines": [{"say": ["Five collectors went to settle the account. None of them came back to report it."]}]
+  },
+  {
+   "id": "rm_tale_championbreaker",
+   "event": "EV_BAR_TALK",
+   "factions": ["Drifters", "Swampers", "Tech Hunters"],
+   "one_at_a_time": true,
+   "chance": 8,
+   "repeat": 3,
+   "lw_if": [{"tale": "championbreaker"}],
+   "lines": [{"say": ["You hear about the champions sent to avenge their rulers? The same blade put three of them in the ground."]}]
+  },
+  {
+   "id": "rm_tale_drillmaster",
+   "event": "EV_BAR_TALK",
+   "factions": ["Drifters", "Swampers", "Tech Hunters"],
+   "one_at_a_time": true,
+   "chance": 8,
+   "repeat": 3,
+   "lw_if": [{"tale": "drillmaster"}],
+   "lines": [{"say": ["Ten bouts won in practice, they say. Their squadmates keep coming back for another go."]}]
   }
  ]
 }

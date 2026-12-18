@@ -466,34 +466,6 @@
    }
   },
   {
-   "kind": "zone",
-   "name": "Northern Coast",
-   "ref_add": {
-    "nests": [
-     [
-      "The Gate",
-      600,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "kind": "zone",
-   "name": "Hidden Forest",
-   "ref_add": {
-    "nests": [
-     [
-      "The Gate",
-      300,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
    "kind": "town",
    "name": "Cannibals",
    "ref_add": {

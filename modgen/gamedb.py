@@ -20,7 +20,8 @@ REV = {k: {v: n for n, v in e.items()} for k, e in ENUMS.items()}
 # record type numbers (from fcs.def, confirmed on gamedata.base)
 T = {"character": 1, "weapon": 2, "armour": 3, "item": 4, "race": 7, "faction": 10, "town": 13, "dialogue": 18,
      "line": 19, "action": 31, "package": 73, "squad": 52, "world_state": 110, "campaign": 93, "ai_package": 72,
-     "biome": 28, "zone": 95, "start": 64, "stats": 25, "personality": 26, "faction_template": 78, "squad_template2": 63}
+     "biome": 28, "zone": 95, "start": 64, "stats": 25, "personality": 26, "faction_template": 78, "squad_template2": 63,
+     "building": 0, "building_part": 29, "material": 44, "research": 21}
 
 
 def load(data_dir, extra=(), masters_only=False):

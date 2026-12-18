@@ -7,6 +7,7 @@ every content/*.json (except names starting with _) is compiled. The output is <
 """
 import argparse
 import glob
+import json
 import os
 import sys
 
@@ -27,7 +28,6 @@ def main(argv=None):
     ap.add_argument("--author", default="")
     ap.add_argument("--install", action="store_true", help="copy the built mod folders into <Kenshi>/mods (data_dir must be your Kenshi folder)")
     ap.add_argument("--skip", action="append", default=[], help="leave out a mod file by name, e.g. LivingWastelandHeat")
-    ap.add_argument("--with-lua", action="store_true", help="also install the LivingWastelandLua probe scripts (needs RE_Kenshi and KenshiLua)")
     ap.add_argument("--target", choices=("kenshi", "meitou"), default="kenshi",
                     help="kenshi (default): RE_Kenshi + BFrizz's Extra Extensions. meitou: the Meitou engine, quest state in the LivingWastelandMeitou code mod (meitou_target.py)")
     ap.add_argument("--release", action="store_true", help="leave out play-test helpers (clones marked test_only: the Play Test Squad starts)")
@@ -61,6 +61,7 @@ def main(argv=None):
         ok &= comp.compile(pack)
         delta = {k: comp.stats[k] - before.get(k, 0) for k in comp.stats}
         print(f"{os.path.basename(p)} -> {comp.b.mod_name}: {delta}")
+    comp.add_dialogue_explanations()
     for w in comp.warnings:
         print("warning:", w)
     for e in comp.errors:
@@ -73,12 +74,36 @@ def main(argv=None):
                                                  getattr(comp, "camps", []), getattr(comp, "lw_effects", []),
                                                  getattr(comp, "temperaments", None), getattr(comp, "hunters", None), getattr(comp, "trophies", None),
                                                  getattr(comp, "var_moments", None), getattr(comp, "atlas", None),
-                                                 getattr(comp, "raids", None), getattr(comp, "title_views", None))
+                                                 getattr(comp, "raids", None), getattr(comp, "title_views", None),
+                                                 base_records=db.recs, job_details=comp.job_details)
+        # graves (roadmap 2.98, Graves.cs): the three buildable graves, the display-only piece buildings and where TWR draws each piece
+        layout_path = os.path.join(HERE, "content", "_grave_layout.json")
+        tiers = {k: comp.created.get(("building", n)) for k, n in (("t1", "Stone Grave"), ("t2", "Cairn"), ("memorial", "Memorial"))}
+        if all(tiers.values()) and os.path.exists(layout_path):
+            layout = json.load(open(layout_path, encoding="utf-8"))
+            pieces = {m: comp.created.get(("building", f"TWR grave piece {m}")) for m in {p["mesh"] for v in layout.values() for p in v}}
+            meitou_manifest["graves"] = {"tiers": tiers, "pieces": pieces, "layout": layout}
         left = meitou_target.leftover_bfrizz(list(builders.values()))
         for l in left:
             print("ERROR: BFrizz-only data left in the Meitou build:", l)
             comp.errors.append(l)
+        protected_talk = meitou_manifest["protectedTalkRoots"]
+        print(f"Meitou business menus: {len(protected_talk)} optional dialogue roots left unattached")
         print("meitou target:", meitou_manifest["stats"], f"({len(meitou_manifest['variables'])} variables, {len(meitou_manifest['takeItems'])} take-item codes)")
+    # stable record ids (record_ids.py): a saved item, character or squad of ours must find the same record after an update
+    import record_ids
+    registry = record_ids.load()
+    full_map, grew = {}, False
+    for m in builders.values():
+        m.id_map, g = record_ids.plan(m.records, m.file, registry)
+        full_map.update(m.id_map)
+        grew |= g
+    if grew:
+        record_ids.save(registry)
+        print("record ids: new records pinned in record_ids.json (commit it)")
+    if meitou_manifest is not None:
+        meitou_manifest = record_ids.apply(meitou_manifest, full_map)
+        protected_talk = meitou_manifest["protectedTalkRoots"]
     # a mod that points at records another of our mods created must depend on it
     files = {m.file for m in builders.values()}
     problems = []
@@ -102,7 +127,9 @@ def main(argv=None):
             del builders[m.mod_name]
     for m in builders.values():
         path = m.write(a.out, db)
-        problems += validate.check(path, db, extra=[b2.parsed(db)["records"] for b2 in builders.values() if b2 is not m], mod_codes=meitou_manifest is not None)
+        problems += validate.check(path, db, extra=[b2.parsed(db)["records"] for b2 in builders.values() if b2 is not m],
+                                   mod_codes=meitou_manifest is not None,
+                                   protected_talk_roots=meitou_manifest["protectedTalkRoots"] if meitou_manifest else ())
         print(f"wrote {path} ({os.path.getsize(path) // 1024} KB, depends on {', '.join(m.depends)})")
     for pr in problems:
         print("INVALID:", pr)
@@ -115,7 +142,7 @@ def main(argv=None):
             # the code beside the data in the one folder: DLL, manifest (its id stays LivingWastelandMeitou: settings and save data keep)
             os.makedirs(code_dir)
             for f in os.listdir(template):
-                if f.endswith((".dll", ".json")):
+                if f.endswith((".dll", ".json", ".png")):
                     shutil.copy2(os.path.join(template, f), code_dir)
         else:
             shutil.copytree(template, code_dir, ignore=shutil.ignore_patterns("bin", "obj"))
@@ -153,15 +180,6 @@ def main(argv=None):
                 shutil.copytree(os.path.join(a.out, "LivingWastelandMeitou"), dest)
                 has_dll = os.path.isfile(os.path.join(dest, "LivingWastelandMeitou.dll"))
                 print(f"installed {dest}" + ("" if has_dll else " (WARNING: LivingWastelandMeitou.dll is missing: quests will not work)"))
-            if a.with_lua:
-                src = os.path.join(HERE, "lua", "LivingWastelandLua")
-                dest = os.path.join(mods_dir, "LivingWastelandLua")
-                if os.path.isdir(dest):
-                    shutil.rmtree(dest)
-                shutil.copytree(src, dest)
-                lm = B.ModBuilder("LivingWastelandLua", author=a.author, depends=["gamedata.base"], description="Lua probe scripts (needs KenshiLua).")
-                lm.write(mods_dir)      # a header-only .mod so the launcher lists it
-                print(f"installed {dest} (tick it AFTER KenshiLua)")
             print("Start Kenshi, tick the new mods in the launcher (they need to load AFTER your other mods) and click OK.")
     print(f"\n{comp.stats}")
     print(f"talk dialogues with a random chance made always-eligible: {getattr(comp, 'forced_talk', 0)}")

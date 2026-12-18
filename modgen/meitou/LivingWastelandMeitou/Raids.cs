@@ -19,19 +19,26 @@ public sealed record RaidCode(string Name, string Squad, string Target, int Stat
 
 public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem? population, PopulationData? data) : ICombatHitObserver, IModSaveData, IStateHashed
 {
-    const int PassEvery = 300;
+    const int PassEvery = 300, SaveFormat = 3;
     readonly RaidRecord?[] last = new RaidRecord?[raids.Count];
+    readonly Presence<(int Raid, double Sent)> parties = new();
     bool failed;
 
     /// <summary>
     /// Kenshi Ultimate Overhaul 1.1+ (its code part, KuoCode) runs the same thing in its war layer: the Flotsam, the Anti-Slavers and the
-    /// rebel farmers raid and ambush instead of storming towns. With it loaded our raids stand aside (once, with a log line).
+    /// rebel farmers raid and ambush instead of storming towns. With it loaded our raids stand aside (once, with a log line). KUO
+    /// Standalone (3852999173, the base-game edition, 1.0.0) runs the same wars from assemblies named KuoStandalone and KuoLivingWorld.
     /// </summary>
     static bool KuoWars => kuo ??= Detect();
     static bool? kuo;
+
+    /// <summary>Whether an assembly of that name is a Kenshi Ultimate Overhaul edition's code part (either edition).</summary>
+    public static bool IsKuoWarLayer(string? assembly) => assembly is { } n &&
+        (n.StartsWith("KuoCode", StringComparison.Ordinal) || n.StartsWith("KuoStandalone", StringComparison.Ordinal) || n == "KuoLivingWorld");
+
     static bool Detect()
     {
-        bool found = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name?.StartsWith("KuoCode", StringComparison.Ordinal) == true);
+        bool found = AppDomain.CurrentDomain.GetAssemblies().Any(a => IsKuoWarLayer(a.GetName().Name));
         if (found) LwMod.Log("raids: Kenshi Ultimate Overhaul's war layer is loaded and raids and ambushes there; ours stand aside");
         return found;
     }
@@ -44,8 +51,10 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
     {
         if (failed || !LwMod.Settings.HarassmentRaids || data is null) return;
         var table = world.Characters;
-        if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { IsPlayer: true }
+        if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { IsPlayer: true } attacker ||
+            OtherModsPeople.Runs(world, attacker)
             || !table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { } victim) return;
+        if (ArenaLink.Sport(hit.Attacker, hit.Victim)) return;          // arena sport (Proving Grounds) breaks no party
         if (partySquads.TryGetValue(victim.SquadId, out int broken) && last[broken] is { Out: true } rb)
         {
             if (!rb.Broke) LwMod.Log($"raids: the squad struck the {raids[broken].Name} party");
@@ -77,17 +86,28 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
 
     static void Thank(World world, PopulationData d, string faction, int amount)
     {
-        int f = d.FactionIndex(faction);
-        if (f < 0 || world.Player.Faction < 0) return;
-        var (before, after) = d.Relations.Add(world.Player.Faction, f, amount);
+        int player = world.Player.Faction;
+        if (player < 0 || player >= d.Factions.Count) return;
+        var receiver = d.Factions.FirstOrDefault(f => string.Equals(f.Name, faction, StringComparison.OrdinalIgnoreCase));
+        if (receiver is null || d.FactionIndex(receiver.Id) is not (>= 0 and var f) || f == player) return;
+        var (before, after) = d.Relations.Add(f, player, amount);
         if (Meitou.Simulation.Factions.PlayerRelations.Notice(faction, before, after) is { } text) world.Post(text);
         LwMod.Log($"raids: {faction} {before:0} -> {after:0}");
     }
 
+    public readonly Published Shown = new();
+
+    World? registeredWorld;
+
     public void SlowWorld(World world)
     {
         Latest = this;
-        byWorld.AddOrUpdate(world, this);
+        if (Published.Due(world.Tick, 16)) Shown.Set(() => Summary(null));
+        if (!ReferenceEquals(registeredWorld, world))
+        {
+            byWorld.AddOrUpdate(world, this);
+            registeredWorld = world;
+        }
         if (failed || !LwMod.Settings.HarassmentRaids || world.Tick % PassEvery != 280 || population is null || data is null || KuoWars) return;
         try
         {
@@ -112,19 +132,50 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
             var rec = last[i];
             if (rec is { Out: true })
             {
-                var p = Pursuit.Find(world, r.Squad, rec.X, rec.Z, claimed);
+                string tag = Tag(r, rec);
+                var (p, ambiguous, legacyDead) = Pursuit.MatchParty(world, r.Squad, tag, rec.X, rec.Z, rec.Tagged, claimed);
+                if (ambiguous) continue;
+                bool tagged = rec.Tagged;
+                if (p is { Dead: false }) tagged = Pursuit.Mark(p, tag) || tagged;
                 bool over = now - rec.SentHours >= RaidRules.Lurk || now < rec.SentHours;
-                if (p is null || over)
+                var key = (i, rec.SentHours);
+                var verdict = parties.Check(world, key, p is not null, waitForNotice: tagged && !over && PlatoonFates.Available);
+                string? gone = p is null && tagged ? PlatoonFates.Take(world, tag) : null;
+                if (gone is null && verdict == Presence<(int, double)>.Verdict.AwaitNotice) continue;
+
+                if (gone is not null && PlatoonFates.KilledByOthers(gone))
                 {
-                    if (p is not null) Pursuit.Release(p);
-                    last[i] = rec with { EndedHours = now, Caught = p is null };
+                    FinishWipe(world, i, rec, tag);
+                    continue;
+                }
+                bool replace = gone is not null ? PlatoonFates.NotBeaten(gone) : verdict == Presence<(int, double)>.Verdict.PlaceAgain && !legacyDead;
+                if (p is null && replace && !over)
+                {
+                    p = RestoreParty(world, pop, d, r, rec, players);
+                    if (p is null)
+                    {
+                        if (gone is not null) PlatoonFates.Tell(world, tag, gone);
+                        else parties.Forget(key);
+                        continue;
+                    }
+                    tagged = Pursuit.Mark(p, tag) || tagged;
+                    parties.Check(world, key, found: true);
+                    if (gone is null) LwMod.Log($"raids: the {r.Name} party missing from the save was placed again near {TownName(rec.Town)}");
+                    else PlaytestLog.Event(world, "raid", tag, "restored after removal", gone);
+                }
+                bool caught = p is { Dead: true } || p is null && !replace;
+                if (caught || over)
+                {
+                    if (p is { Dead: false }) Pursuit.Release(p);
+                    last[i] = rec with { EndedHours = now, Caught = caught, Tagged = tagged };
+                    parties.Forget(key);
                     Settle(world, d, i, last[i]!);
-                    LwMod.Log($"raids: the {r.Name} party near {TownName(rec.Town)} {(p is null ? "was caught" : "got away")}");
+                    LwMod.Log($"raids: the {r.Name} party near {TownName(rec.Town)} {(caught ? "was caught" : "got away")}");
                 }
                 else
                 {
-                    claimed.Add(p.Id);
-                    last[i] = rec with { X = p.Position.X, Z = p.Position.Y };
+                    claimed.Add(p!.Id);
+                    last[i] = rec with { X = p.Position.X, Z = p.Position.Y, Tagged = tagged };
                     if (p.State == PlatoonState.Loaded && p.SquadId >= 0) squads[p.SquadId] = i;
                 }
                 continue;
@@ -140,12 +191,60 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
                     (x, z) => walk.IsWalkable(x, z) && walk.GroundHeight(x, z) - walk.TerrainHeight(x, z) < 5f && CampRules.MayMove((x, z), (x, z), players))
                 is not { } at) continue;
             var lurk = (X: site.X + (at.X - site.X) * 0.4f, Z: site.Z + (at.Z - site.Z) * 0.4f);    // about 1.2 km out, on the side it came from
-            if (Pursuit.Make(world, pop, d, r.Squad, $"lw:raid:{r.Name}:{world.Tick}", at, lurk) is null) continue;
-            last[i] = new RaidRecord(townIndex, now, at.X, at.Z);
+            var next = new RaidRecord(townIndex, now, at.X, at.Z);
+            string tagAtSend = Tag(r, next);
+            var spawned = Pursuit.Make(world, pop, d, r.Squad, tagAtSend, at, lurk);
+            if (spawned is null) continue;
+            last[i] = next with { Tagged = Pursuit.Mark(spawned, tagAtSend) };
+            parties.Check(world, (i, now), found: true);
             LwMod.Log($"raids: a {r.Name} party sets out for {TownName(townIndex)}, day {now / 24:0.0}");
         }
         partySquads.Clear();
         foreach (var (k, v) in squads) partySquads[k] = v;
+    }
+
+    // A save can be taken as soon as Meitou broadcasts a wipe, before the next raid pass.
+    internal bool PartyWipedOut(World world, Platoon platoon, string tag)
+    {
+        for (int i = 0; i < last.Length; i++)
+        {
+            if (last[i] is not { Out: true } raid || raids[i].Squad != platoon.TemplateId || Tag(raids[i], raid) != tag) continue;
+            FinishWipe(world, i, raid, tag);
+            return true;
+        }
+        return false;
+    }
+
+    void FinishWipe(World world, int index, RaidRecord raid, string tag)
+    {
+        last[index] = raid with { EndedHours = world.GameHours, Caught = true, Tagged = true };
+        parties.Forget((index, raid.SentHours));
+        string town = TownName(raid.Town);
+        world.Post($"Word from {town}: the {raids[index].Name} raiders are gone. The road finished them first.");
+        PlaytestLog.Event(world, "raid", tag, "wiped out off screen", town);
+    }
+
+    static string Tag(RaidCode raid, RaidRecord record) =>
+        FormattableString.Invariant($"lw:raid:{raid.Name}:{record.SentHours:R}");
+
+    static Platoon? RestoreParty(World world, PopulationSystem pop, PopulationData data, RaidCode raid, RaidRecord record,
+        List<(float X, float Z)> players)
+    {
+        var at = (record.X, record.Z);
+        if (players.Count == 0 || !CampRules.MayMove(at, at, players) ||
+            !world.Walkability.IsWalkable(record.X, record.Z) ||
+            world.Walkability.GroundHeight(record.X, record.Z) - world.Walkability.TerrainHeight(record.X, record.Z) >= 5f)
+            return null;
+
+        foreach (var (town, site) in TargetTowns(data, raid.Target))
+        {
+            if (town != record.Town) continue;
+            var delta = new Vector2(record.X - site.X, record.Z - site.Z);
+            float distance = delta.Length();
+            var toward = distance <= 12000 ? at : (site.X + delta.X * (12000 / distance), site.Z + delta.Y * (12000 / distance));
+            return Pursuit.Make(world, pop, data, raid.Squad, Tag(raid, record), at, toward);
+        }
+        return null;
     }
 
     /// <summary>The news towns held by a faction, with a position: (place in campNews.towns, its site's position).</summary>
@@ -181,13 +280,13 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
     public void Write(Stream stream)
     {
         using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
-        w.Write(2);
+        w.Write(SaveFormat);
         w.Write(raids.Count);
         for (int i = 0; i < raids.Count; i++)
         {
             w.Write(raids[i].Name);
             w.Write(last[i] is not null);
-            if (last[i] is { } r) { w.Write(r.Town); w.Write(r.SentHours); w.Write(r.X); w.Write(r.Z); w.Write(r.EndedHours); w.Write(r.Caught); w.Write(r.Helped); w.Write(r.Broke); }
+            if (last[i] is { } r) { w.Write(r.Town); w.Write(r.SentHours); w.Write(r.X); w.Write(r.Z); w.Write(r.EndedHours); w.Write(r.Caught); w.Write(r.Helped); w.Write(r.Broke); w.Write(r.Tagged); }
         }
     }
 
@@ -196,12 +295,13 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         Array.Clear(last);
         using var rd = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         int format = stream.Position >= stream.Length ? 0 : rd.ReadInt32();
-        if (format is not (1 or 2)) return;
+        if (format is < 1 or > SaveFormat) return;
         for (int n = rd.ReadInt32(); n > 0; n--)
         {
             string name = rd.ReadString();
             RaidRecord? r = rd.ReadBoolean() ? new RaidRecord(rd.ReadInt32(), rd.ReadDouble(), rd.ReadSingle(), rd.ReadSingle(), rd.ReadDouble(), rd.ReadBoolean()) : null;
             if (r is not null && format >= 2) r = r with { Helped = rd.ReadBoolean(), Broke = rd.ReadBoolean() };
+            if (r is not null && format >= 3) r = r with { Tagged = rd.ReadBoolean() };
             int i = raids.ToList().FindIndex(x => x.Name == name);
             if (i >= 0) last[i] = r;
         }
@@ -209,6 +309,18 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
 
     public void Hash(ref StateHasher h)
     {
-        foreach (var r in last) { h.Add(r is null ? -1 : r.Town); h.Add(r?.SentHours ?? 0); }
+        foreach (var r in last)
+        {
+            h.Add(r?.Town ?? -1);
+            if (r is null) continue;
+            h.Add(r.SentHours);
+            h.Add(r.X);
+            h.Add(r.Z);
+            h.Add(r.EndedHours);
+            h.Add(r.Caught ? 1 : 0);
+            h.Add(r.Helped ? 1 : 0);
+            h.Add(r.Broke ? 1 : 0);
+            h.Add(r.Tagged ? 1 : 0);
+        }
     }
 }

@@ -1,58 +1,63 @@
-# The Wasteland Remembers: future plans
+# The Wasteland Remembers: roadmap
 
-## Rivals - BUILT in 20261115t, released in 20261115ai
-Next for rivals: a rival who beats the squad takes something (a trophy from the fallen), rivals recruit (bigger squad each return), and a
-squad title for settling three grudges.
+What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
+Updated 2026-12-18 (build cz, Meitou 0.17.3 through 0.40.x).
 
-From the Meitou Discord after build ai:
-- **Rivals recruit:** each return that they survive brings a bigger squad, and later returns can bring a hired Bounty Crews squad that rides
-  with them (reuses the hunters' crew squad and Pursuit's follow and attack).
-- **Rivals cheat death** (a setting: Never / Sometimes / Always): a rival who came hunting and goes down may slip away before the killing
-  blow and swear vengeance, so the system gets its chance to shine. Only once they've been told (a fresh rival can still be killed). How to
-  move a loaded, downed character off safely needs testing first; no smoke effect is available, so the escape is told in a line.
-- **Hostile rival bounty hunters:** crews that go after the same bounties as the squad, and sometimes after the squad.
 
-## Outlaws early in a game (from play test, build t)
-- DONE in 20261115ae: the Border Zone holds three named outlaws (was ten); a downed named outlaw doesn't bleed out in the first three days.
-- Still to do: named outlaws should not stand in a town on day 1 (Isolde Marr patrolling the Hub). Instead: now and then, and never in the
-  first couple of days, one turns up drinking in a bar in their region, a chance meeting.
+For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
 
-## Meitou 0.20 (to explore)
-- Stat modifiers: a returning rival's "stronger" as a modifier that can be taken off, instead of a permanent stat change.
-- AddMedicalMeter: an old wound a rival carries from the fight with the squad.
-- Bone anchors and meshes: tokens shown on the body (see below).
-- AddSkill: a squad skill earned from the record.
+## Now: polish before new features
+Players asked for the existing features to work properly before more are added, so this comes first.
 
-## Tokens you can see (idea, from play test)
-Trophies and tokens sit in the mod's neck slot, which Meitou doesn't draw (and Kenshi has no necklace models). To show them on the body
-they would have to be worn in a slot the game draws (a headband or armband).
+- **Prisoner recovery.** Your captured squadmates are taken somewhere real, and you can get them back: by force, by paying, or by
+  stealth. A long job, done in stages, released only after a play test.
+- **Bounty crews and their own town's guards.** A crew a town hired shouldn't end up fighting that town's guards.
+- **Rivals on solid ground.** A rival's party should never arrive stuck on a rock face.
+- **Cleaner logs.** Each status logged once, then only when it changes.
+- **Compatibility pass.** Every mod in `modgen/COMPATIBILITY.md` checked at its current version, plus the ones players run most beside
+  TWR.
 
-## A shareable chronicle (idea)
-"Save as text" as a laid-out page with titles, the fallen, rivals beaten and pictures from key moments.
+## Next: features with a clear shape
+- **Rivals grow.** A rival who survives brings a bigger crew each time, maybe hired blades, and may take a trophy from your fallen.
+- **Hunters sized to the squad.** Bounty crews that match how strong your squad really is.
+- **Escorts.** Hired bodyguards that stay with who they're guarding, with their status in the Squads tab.
+- **Titles from other mods.** Mods that add bosses or feats can add titles to the squad record.
+- **Outlaws live their news.** A raiding outlaw roams and hits caravans; one lying low keeps off the roads; one gathering men has more of
+  them.
+- **Named outlaws drink in town.** Now and then one turns up drinking in a bar in their own region.
+- **Your base.** Settlers who talk about base life (no beds, a good harvest, a friend's empty bunk); guards who call out who's coming.
+- **The chronicle.** More chapters: kindness, outposts, outlaws.
+- **Meitou's newer hooks.** How someone left a cell (bought free, broke out, released) and how a limb was lost, so the record says what
+  really happened.
+- **Translations.** The interface text is already gathered in one catalogue, ready to translate.
 
-Ideas agreed on for later releases, newest first. Each says what the player would notice, then how.
+## Later: bigger or depending on others
+- Records added from your real load order: criers, gossip and titles for modded factions and towns.
+- **Allies, the rivals' mirror.** Someone you spared, freed or helped turns up when your base is raided, keeps their own faction's
+  patrols off you, offers quests, and with your help climbs the ranks inside their faction. *(a player's idea)*
+- Fame draws challengers: duellists for title holders, a rival's kin.
+- Thieves at your base, remembered: what was taken, talk near the thief's ground, getting it back.
+- Rivals who cheat death (a setting): a downed rival slips away before the killing blow.
+- Rival outlaws moving in on empty ground; hunters going after an outlaw with a big price on their head.
+- War news from other mods' wars.
 
-## Outlaw successors (suggested on the Meitou Discord after the early release) - BUILT in 20261114p, not yet play tested
-A named outlaw's death doesn't empty the roads. Some days after a named outlaw dies or is jailed, one of their gang takes over under a new name, on the same ground, with a fresh (smaller) bounty, and a new contract appears.
-The town talk marks the change ("Peel's dead, and his second has taken the coat"), and the Atlas lists the successor beside the one before.
-How: a pool of successor names and epithets per outlaw. The helper notices the unique's death or capture, waits a few game days, and spawns the successor's squad in the outlaw's zones (Meitou spawn API).
-The successor's state (alive, bounty, name) is saved in LwCore. Contracts and gossip are keyed to "the current holder" of each outlaw slot. Each slot can turn over a limited number of times, so the roads don't fill up.
+## Recently done
+- Windows bug-report ZIPs include Meitou dialogue logs when available (cy).
+- Multiplayer players can use the grave menus, guest beds, prisoner deals and rival recruitment offers (cx).
+- The new Squad Record adds a sortable member table, History filters and an Atlas with pins, cross-links and a camera-based Near you filter (cu).
+- Former squadmates who settle in a Fiefdom town keep their records and are remembered if they die (cu).
+- Paid live captures count toward bounty titles, and news follows named outlaws through capture, jail and release (cu).
+- A Jobs tab in Squad Record: every open job, what to do next, where, and the pay; Dismiss frees a slot (cm).
+- Outlaw jobs pay for a capture too, and nobody asks you to kill an outlaw who is already in chains (cm).
+- Ruins and empty sites no longer build town heat or hire bounty crews (cm).
+- Importing a save can keep the squad's record, History and keepsakes (cm).
+- Less added talk out of the box (25%), and bounty, recruitment and trade conversations come before small talk (cm).
+- No Fogmen, Fishmen, thralls or dying people as rivals; rivals treat their wounds and re-arm before they return (cm).
+- Named outlaws' bands leave a new squad alone for its first two days (cm).
+- TWR items keep their record numbers, so they survive updates (cm).
+- Looting the dead in town counts as scavenging: noticed, but never enough to make you wanted (cd).
+- A name chosen in character creation isn't treated as a rename (cd).
+- Pursuers chase your squad, not other mods' people who share your faction (cd).
+- Works on Meitou 0.25 (cd2).
 
-Variants (also from the Discord): instead of the gang's second, a **rival outlaw** may move in on the empty ground; and the world may
-send **bounty hunters after a living outlaw** whose price has grown big (the hunters' squad walks to the outlaw's ground and fights it; the
-squad may hear "someone collected on Quillon"). Both reuse pieces we have: the successor spawn, and the bounty hunters system (today
-aimed only at the player).
-
-## Outlaw activities that change behaviour
-Today the activity (raiding, lying low, gathering men, licking wounds) only changes the talk and the bounty. Next, it changes what the outlaw's squad does:
-- **raiding:** roams wider and goes for caravans;
-- **lying low:** keeps out of sight, away from roads and towns;
-- **gathering men:** extra henchmen join;
-- **licking wounds:** fewer men, and they stay put.
-
-How: per-activity AI packages and squad size, switched by the helper when the stretch changes. It ties into the moving camps (now a test setting), which would then be on by default.
-
-## Smaller
-- Neck slot label: needs a label field on Meitou's `ModSlot` (ask the Meitou devs).
-- Squad role "Patrol the town": needs a town home, which Meitou's Home command can't give yet.
-- Recap moments for the newer systems.
+Full history: `modgen/CHANGELOG.md`.

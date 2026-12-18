@@ -3946,7 +3946,6 @@
      "say": [
       "If you came through cannibal country or the Pits, you look it. No, don't tell me which.",
       "If you were out on the Plains, I hope you were insured. Nobody insures against the Plains. The underwriters died of the shock.",
-      "Scrub up before the next city, peasant. You smell of woodsmoke and recent bad news.",
       "There's a bounty on the Gran' Wizard and on Savant. Wanted posters, no faces. Do you know either? No? Good.",
       "You have the look of someone who made a poor investment. Let me guess. The north?"
      ]
@@ -3958,6 +3957,19 @@
       "Insurance, my friend, doesn't cover some places. Don't inform the clerk.",
       "I suppose you saw things you won't describe. Good. I don't pay for nightmares.",
       "Whatever you did up there, keep the receipts out of sight."
+     ]
+    },
+    {
+     "if": [
+      {
+       "cond": "DC_PLAYERMONEY",
+       "who": "target",
+       "cmp": "<",
+       "value": 5000
+      }
+     ],
+     "say": [
+      "Scrub up before the next city, peasant. You smell of woodsmoke and recent bad news."
      ]
     }
    ]

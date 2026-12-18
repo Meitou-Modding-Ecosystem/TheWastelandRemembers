@@ -198,7 +198,12 @@
     {
      "say": [
       "Fogmen! Keep moving, don't get taken!",
-      "The fog's moving. Fogmen!"
+      "The fog's moving. Fogmen!",
+      "Shapes in the fog. Close. Too close.",
+      "There, in the mist! Fogmen!",
+      "I can hear them clicking. They're right on us.",
+      "Fogmen! Don't let them drag anyone off!",
+      "Grey faces in the fog. They're here."
      ],
      "then": [
       {
@@ -218,7 +223,8 @@
    ],
    "target_factions": [
     "Fogmen"
-   ]
+   ],
+   "note": "Lookout.cs calls Fogmen only at 30 m (the fog): seen in a player's log, the alarm line came about once an hour all day near the Fog Islands"
   },
   {
    "id": "lk_holy",
@@ -884,6 +890,92 @@
    "target_factions": [
     "Spiders"
    ]
+  },
+  {
+   "id": "lk_cannibals_close",
+   "event": "EV_SOUND_THE_ALARM",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 100,
+   "repeat": 0,
+   "score": 20,
+   "lw_if": [
+    {
+     "target_near": "<",
+     "value": 40
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "They're on us! Cannibals, right here!",
+      "Too close! Backs together, don't let them grab anyone!",
+      "Cannibals in among us! Up, all of you!",
+      "Here they come! Don't let them drag anyone off!"
+     ],
+     "then": [
+      {
+       "say": [
+        "Back to back!",
+        "With you!",
+        "Hold together!",
+        "Nobody gets grabbed!",
+        "Got them!"
+       ],
+       "speaker": "T_INTERJECTOR1",
+       "pct": 0
+      }
+     ]
+    }
+   ],
+   "target_factions": [
+    "Cannibals"
+   ],
+   "note": "Roadmap 2.51: Lookout.cs calls these factions once more when an already-called squad closes to 30 m before a fight; target_near < 40 picks these over the far call's lines."
+  },
+  {
+   "id": "lk_skin_close",
+   "event": "EV_SOUND_THE_ALARM",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 100,
+   "repeat": 0,
+   "score": 20,
+   "lw_if": [
+    {
+     "target_near": "<",
+     "value": 40
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Skin Bandits, right on top of us!",
+      "They're here! Keep them off anyone who falls!",
+      "Close now! Nobody goes down near them!",
+      "They're on us! Don't let them carry anyone off!"
+     ],
+     "then": [
+      {
+       "say": [
+        "Back to back!",
+        "With you!",
+        "Hold together!",
+        "Nobody gets grabbed!",
+        "Got them!"
+       ],
+       "speaker": "T_INTERJECTOR1",
+       "pct": 0
+      }
+     ]
+    }
+   ],
+   "target_factions": [
+    "Skin Bandits"
+   ],
+   "note": "Roadmap 2.51: Lookout.cs calls these factions once more when an already-called squad closes to 30 m before a fight; target_near < 40 picks these over the far call's lines."
   }
  ]
 }

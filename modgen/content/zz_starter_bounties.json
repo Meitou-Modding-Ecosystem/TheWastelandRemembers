@@ -1,0 +1,108 @@
+{
+ "pack": "starter_bounties",
+ "mod": "LivingWasteland",
+ "outlaws": [
+  {
+   "name": "Ned Potlid",
+   "template": "Hungry bandit leader",
+   "squad_template": "Starving bandit mob",
+   "faction": "Starving Bandits",
+   "bounty": 1000,
+   "combat": 9,
+   "bounty_factions": ["Shek Kingdom", "United Cities"],
+   "henchmen": [["Hungry bandit", 1, 2]],
+   "zones": ["Border Zone"],
+   "weight": 2
+  },
+  {
+   "name": "Mara Crust",
+   "template": "Hungry bandit leader",
+   "squad_template": "Starving bandit mob",
+   "faction": "Starving Bandits",
+   "bounty": 1100,
+   "combat": 11,
+   "female": true,
+   "bounty_factions": ["United Cities", "Traders Guild"],
+   "henchmen": [["Hungry bandit", 1, 2]],
+   "zones": ["The Great Desert"],
+   "weight": 2
+  },
+  {
+   "name": "Nessa Reedfoot",
+   "template": "Hungry bandit leader",
+   "squad_template": "Starving bandit mob",
+   "faction": "Starving Bandits",
+   "bounty": 1200,
+   "combat": 11,
+   "female": true,
+   "bounty_factions": ["Swampers"],
+   "henchmen": [["Hungry bandit", 1, 2]],
+   "zones": ["The Swamp"],
+   "weight": 2
+  },
+  {
+   "name": "Tobin Greycap",
+   "template": "Hungry bandit leader",
+   "squad_template": "Starving bandit mob",
+   "faction": "Starving Bandits",
+   "bounty": 1150,
+   "combat": 10,
+   "bounty_factions": ["Tech Hunters"],
+   "henchmen": [["Hungry bandit", 1, 2]],
+   "zones": ["Arm of Okran"],
+   "weight": 2
+  }
+ ],
+ "contracts": [
+  {
+   "id": "starter_ned_potlid_contract",
+   "difficulty": "starter",
+   "factions": ["Shek Kingdom", "United Cities"],
+   "state": "Ned Potlid killed by player",
+   "reward": 1000,
+   "trust_rank": 0,
+   "offer": ["Ned Potlid's been turning food sellers back on the Border Zone road. I'd pay {reward} to see him stopped."],
+   "accept": ["I'll look for Ned."],
+   "accepted": ["Look for his lot on the roads through the Border Zone."],
+   "report": ["They got through with their grain this morning. You've earned your cats."]
+  },
+  {
+   "id": "starter_mara_crust_contract",
+   "difficulty": "starter",
+   "factions": ["United Cities", "Traders Guild"],
+   "state": "Mara Crust killed by player",
+   "reward": 1100,
+   "trust_rank": 0,
+   "offer": ["Mara Crust and her lot have been taking bread off the desert caravans. We've put up {reward} for her."],
+   "accept": ["I'll find Mara."],
+   "accepted": ["Start on the roads through the Great Desert."],
+   "report": ["The bread got through today. Here's what we owe you."]
+  },
+  {
+   "id": "starter_nessa_reedfoot_contract",
+   "difficulty": "starter",
+   "factions": ["Swampers"],
+   "state": "Nessa Reedfoot killed by player",
+   "reward": 1200,
+   "trust_rank": 0,
+   "risk": "Only two or three of them. Mind the spiders if you leave the road.",
+   "offer": ["Nessa Reedfoot's been lifting rice off the pack beasts coming into the Swamp. There's {reward} for stopping her."],
+   "accept": ["I'll look for Nessa."],
+   "accepted": ["Try the roads along the edge of the Swamp. They pick on the small loads."],
+   "report": ["The rice got here today. Here's your pay."]
+  },
+  {
+   "id": "starter_tobin_greycap_contract",
+   "difficulty": "starter",
+   "factions": ["Tech Hunters"],
+   "state": "Tobin Greycap killed by player",
+   "reward": 1150,
+   "trust_rank": 0,
+   "risk": "A small crew. Watch for patrols on the way down from town.",
+   "offer": ["Tobin Greycap's been stopping supply runners bound for World's End. We'd pay {reward} to clear the road."],
+   "accept": ["I'll look for Tobin."],
+   "accepted": ["Try the roads below World's End, in the Arm of Okran."],
+   "report": ["Our runner made it back with her pack. Here's the pay we agreed."]
+  }
+ ]
+}

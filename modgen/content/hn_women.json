@@ -1600,6 +1600,9 @@
  "quests": [
   {
    "id": "hw_q_name",
+   "job_title": "A Name Between Women",
+   "job_steps": [["Pass the name to a Holy Nation woman who farms or keeps a shop"]],
+   "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
      "Holy Nation Civilian"
@@ -1691,6 +1694,9 @@
   },
   {
    "id": "hw_q_bread",
+   "job_title": "Bread for a Stranger",
+   "job_steps": [["Give the bread to a Holy Nation woman who farms or keeps a shop"]],
+   "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
      "Holy Nation Civilian"
@@ -1782,6 +1788,9 @@
   },
   {
    "id": "hw_q_phrase",
+   "job_title": "Six Words",
+   "job_steps": [["Repeat the six words to a Holy Nation woman who farms or keeps a shop"]],
+   "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
      "Holy Nation Civilian"
@@ -1873,6 +1882,9 @@
   },
   {
    "id": "hw_q_pilgrim",
+   "job_title": "Before the Inspection",
+   "job_steps": [["Pass word about the pilgrim route to a Holy Nation woman who farms or keeps a shop"]],
+   "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
      "Holy Nation Civilian"

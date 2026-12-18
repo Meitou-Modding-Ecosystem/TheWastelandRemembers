@@ -66,6 +66,9 @@
  "quests": [
   {
    "id": "cr_cord",
+   "job_title": "The Knotted Cord",
+   "job_steps": [["Anti-Slavers"]],
+   "job_payers": ["Holy Nation civilians or farmers"],
    "offer": {
     "packages": [
      "Holy Nation Civilian",
@@ -191,6 +194,9 @@
   },
   {
    "id": "cr_tally",
+   "job_title": "A Ronin’s Day Tally",
+   "job_steps": [["Western Hive or Southern Hive"]],
+   "job_payers": ["Hive ronin"],
    "offer": {
     "packages": [
      "Npc HIVER Ronin - Complete Package",
@@ -306,6 +312,9 @@
   },
   {
    "id": "cr_hide",
+   "job_title": "The Scraped Hide Strip",
+   "job_steps": [["Shek shopkeepers and retainers"]],
+   "job_payers": ["Drifters or mercenaries"],
    "offer": {
     "factions": [
      "Mercenary Guild",
@@ -429,6 +438,9 @@
   },
   {
    "id": "cr_page",
+   "job_title": "A Page to Translate",
+   "job_steps": [["A Skeleton resident or barkeep (try Black Desert City)"]],
+   "job_payers": ["Tech Hunters"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -533,6 +545,9 @@
   },
   {
    "id": "cr_coin",
+   "job_title": "The Dented Coin",
+   "job_steps": [["Flotsam Ninjas"]],
+   "job_payers": ["Slave Traders"],
    "offer": {
     "factions": [
      "Slave Traders"
@@ -636,6 +651,9 @@
   },
   {
    "id": "cr_note",
+   "job_title": "The Sealed Note",
+   "job_steps": [["Mongrel"]],
+   "job_payers": ["Empire farmers or bar patrons"],
    "offer": {
     "packages": [
      "Empire Farmer",
