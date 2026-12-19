@@ -425,7 +425,8 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         if (data is not null && world.Player.Faction >= 0)
         {
             var met = world.Player.KnownFactions.Where(f => f >= 0 && f < data.Factions.Count && f != world.Player.Faction)
-                .Select(f => (Index: f, Name: data.Factions[f].Name)).Where(f => f.Name.Length > 0).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
+                .Select(f => (Index: f, Name: data.Factions[f].Name)).Where(f => f.Name.Length > 0).OrderBy(f => f.Name, StringComparer.Ordinal)
+                .DistinctBy(f => f.Name, StringComparer.Ordinal).ToList(); // one row per name: several factions are called "Drifters"
             if (met.Count > 0)
             {
                 list.Add("");

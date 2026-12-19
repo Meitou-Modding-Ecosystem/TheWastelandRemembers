@@ -17,15 +17,17 @@ public sealed partial class RivalsSystem
 {
     const float WalkOffRadius = 1500;
 
-    /// <summary>A blow from the squad at a rival getting away: no more shield.</summary>
+    /// <summary>A blow from the squad at a rival getting away, or at a hunting rival: no more shield.</summary>
     void Struck(World world, CharacterId victim)
     {
         if (victim.IsNone) return;
         foreach (var r in rivals)
         {
-            if (!r.Escaping || r.Exposed || r.Away || r.Id != victim || !IsRival(world, r, r.Id)) continue;
+            bool hunting = r.Phase == Phase.Hunting;
+            if (!r.Escaping && !hunting || r.Exposed || r.Away || r.Id != victim || !IsRival(world, r, r.Id)) continue;
             r.Exposed = true;
-            LwMod.Log($"rivals: the squad struck {r.Name} while they lay there: no shield; a death now is the squad's");
+            LwMod.Log(hunting ? $"rivals: the squad struck {r.Name}: no road shield; a death now is the squad's"
+                : $"rivals: the squad struck {r.Name} while they lay there: no shield; a death now is the squad's");
         }
     }
 

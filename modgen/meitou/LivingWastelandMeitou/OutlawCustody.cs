@@ -34,7 +34,7 @@ public sealed partial class OutlawCampsSystem
         if (hit.VictimWasIncapacitated || world.Uniques.RecordOf(hit.Victim) is not { } record ||
             !CustodyNames.TryGetValue(record, out var name)) return;
         custodyKnockouts.Remove(record);
-        if (attacker.IsPlayer || IsHiredBy(world, attacker) || ArenaLink.Sport(hit.Attacker, hit.Victim) ||
+        if (attacker.IsPlayer || IsHiredBy(world, attacker) || ArenaLink.Sport(world, hit.Attacker, hit.Victim) ||
             !world.Characters.TryResolveNext(hit.Victim, out int slot) ||
             world.Characters.Cold(slot)?.Medical is not { Incapacitated: true, Dead: false }) return;
         if (CaptorCrew(world, attacker.SquadId, name) is { } crew)

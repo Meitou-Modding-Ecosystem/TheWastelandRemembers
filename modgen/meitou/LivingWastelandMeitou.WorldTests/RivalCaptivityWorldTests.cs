@@ -82,10 +82,15 @@ public sealed class RivalCaptivityWorldTests
         next.Characters.Cold(free.Slot)!.SlaveState = 2;
         next.GameHours = 100;
         next.RunTicks(121);
+        // an escaped slave lies low while on the run (grizz, Discord 2026-12-19: rivals set out still in shackles)
+        Assert.Equal("recovering", Assert.Single(restored.Told()).Phase);
+        Assert.Contains("On the run.", Assert.Single(restored.AtlasRows(null, 100)).Page);
+        next.Characters.Cold(free.Slot)!.SlaveState = 3;                    // an ex-slave now: the hunt resumes
+        next.GameHours += 2;
+        next.RunTicks(300);
         Assert.Equal("hunting", Assert.Single(restored.Told()).Phase);
-        var escaped = Assert.Single(restored.AtlasRows(null, 100));
+        var escaped = Assert.Single(restored.AtlasRows(null, next.GameHours));
         Assert.False(Assert.IsType<bool>(Assert.Single(WastelandApi.Rivals())["PursuitPaused"]));
-        Assert.Contains("On the run.", escaped.Page);
         Assert.Contains("out looking for your squad", escaped.Row);
     }
 

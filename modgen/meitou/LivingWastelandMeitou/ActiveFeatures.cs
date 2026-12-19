@@ -105,17 +105,32 @@ internal static class ActiveFeatures
         LogChanges();
     }
 
+    // Meitou loads the mod afresh with each save, so LastLogged starts empty at every load (#2957: the whole list again at each of 11
+    // loads, 715 lines). The first report after a load is one line for every feature; each change after it a line of its own.
+    static bool reported;
+
+    /// <summary>As at a fresh load of the mod: nothing reported yet (tests).</summary>
+    internal static void Forget()
+    {
+        reported = false;
+        Array.Clear(LastLogged);
+    }
+
     internal static void LogChanges()
     {
         if (systems is not { } started) return;
+        var all = reported ? null : new List<string>();
         for (int i = 0; i < Features.Length; i++)
         {
             var feature = Features[i];
             var status = GetStatus(feature, started, LwMod.Settings, earlyClient);
-            if (LastLogged[i] == status) continue;
+            if (all is not null) all.Add(FormatLine(feature, status, localise: false));
+            else if (LastLogged[i] == status) continue;
+            else LwMod.Log("feature status: " + FormatLine(feature, status, localise: false));
             LastLogged[i] = status;
-            LwMod.Log("feature status: " + FormatLine(feature, status, localise: false));
         }
+        if (all is { Count: > 0 }) LwMod.Log("feature status: " + string.Join("; ", all));
+        reported = true;
     }
 
     internal static string[] Lines() => systems is { } started

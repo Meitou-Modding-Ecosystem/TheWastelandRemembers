@@ -1,5 +1,6 @@
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Items;
 using Meitou.Data.Fcs;
 
 namespace LivingWasteland.MeitouMod;
@@ -10,6 +11,7 @@ public sealed partial class RivalsSystem
     {
         rival.Phase = Phase.Recovering;
         rival.Next = next;
+        rival.MissingSince = null;
         rival.Prepared = rival.Stabilized = false;
         rival.Escaping = rival.Exposed = rival.Away = false;
         rival.HeldLine = rival.HeldHistory = null;
@@ -34,10 +36,22 @@ public sealed partial class RivalsSystem
         string before = Condition(cold);
         var kitBefore = Loadout(cold);
         bool treated = Treat(cold, 96);
+        int irons = Unshackle(cold);
         Rearm(rival, cold);
         rival.Prepared = true;
         var kitAfter = Loadout(cold);
-        LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, tick {world.Tick}"));
+        LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}{(irons > 0 ? ", shackles off" : "")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, tick {world.Tick}"));
+    }
+
+    // grizz (Discord, 2026-12-18): rivals came back shackled. An escaped slave keeps the locked armour on until it is picked or cut, and
+    // re-arming counted the irons as a coat. Two to four days of recovery is time enough to be rid of them: worn shackles come off
+    // before the hunt, so the coat is replaced like any other missing kit.
+    static int Unshackle(CharacterCold cold)
+    {
+        if (cold.Inventory is not { } kit) return 0;
+        var worn = kit.Items.Where(i => i.IsLocked && InventoryCommands.IsEquipmentSection(i.Section)).ToList();
+        foreach (var item in worn) kit.Remove(item);
+        return worn.Count;
     }
 
     static string Condition(CharacterCold cold) => cold.Medical is { } med

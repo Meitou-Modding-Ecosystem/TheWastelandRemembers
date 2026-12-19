@@ -1256,9 +1256,35 @@
      "say": [
       "Glorious death. I've said it so often it's a sound, like a door.",
       "The old ones weep at the Gateway. I wonder who they're weeping for.",
-      "Quiet night. ... Good. I could use a quiet night. No, I mean, I'm ready to fight.",
       "A man can believe and be tired. The first is a duty. The second is a fact.",
       "They drink to the dead. I drink to the living. Not out loud, mind."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ds_doubt_bar_words_night",
+   "event": "EV_BAR_TALK",
+   "lw_if": [
+    {
+     "night": 1
+    }
+   ],
+   "factions": [
+    "Shek Kingdom"
+   ],
+   "races": [
+    "Shek"
+   ],
+   "packages": [
+    "bar:all"
+   ],
+   "chance": 3,
+   "repeat": 3,
+   "lines": [
+    {
+     "say": [
+      "Quiet night. ... Good. I could use a quiet night. No, I mean, I'm ready to fight."
      ]
     }
    ]
@@ -1527,7 +1553,7 @@
       "Walk ahead if you like. I know your step now.",
       "In the hive nobody waited for me. You did. I noticed.",
       "I keep count of you all. Habit. It used to be thousands.",
-      "We are few. That is all right. Few is enough."
+      "We're few. That's all right. Few is enough."
      ]
     }
    ]

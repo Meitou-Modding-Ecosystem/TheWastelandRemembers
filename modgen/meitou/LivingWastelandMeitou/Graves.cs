@@ -36,6 +36,51 @@ internal static class Graves
     /// <summary>The role a grave's Memorial shows (by building id): set by the grave choice (task: the fallen it is for).</summary>
     internal static Func<string, string?> RoleOf = _ => null;
 
+    /// <summary>Whether new graves may be placed: the "Build graves" setting (off by default). Graves already built always stay.</summary>
+    internal static Func<bool> Allowed = () => LwMod.Settings.BuildGraves;
+
+    internal const string OffMessage = "Graves are off: turn on \"Build graves\" in The Wasteland Remembers' settings";
+
+    /// <summary>Why a building may not be placed: a grave while graves are off; null for anything else.</summary>
+    internal static string? Refusal(string? record) => record is not null && TierOf(record) is not null && !Allowed() ? OffMessage : null;
+
+    /// <summary>
+    /// Refuses new graves while the setting is off (<c>ModContext.AddPlacementRule</c>, reached by reflection: Meitou 0.17.3 has none).
+    /// Without it the graves stay buildable whatever the setting says, and the log says so.
+    /// </summary>
+    internal static bool RegisterPlacementRule(object context, Action<string> log)
+    {
+        try
+        {
+            var add = context.GetType().GetMethod("AddPlacementRule", BindingFlags.Public | BindingFlags.Instance);
+            var ruleType = add?.GetParameters() is [var p] ? p.ParameterType : null;
+            var refuseProp = ruleType?.GetProperty("Refuse");
+            var askType = refuseProp?.PropertyType is { IsGenericType: true } f ? f.GenericTypeArguments[0] : null;
+            var buildingProp = askType?.GetProperty("Building");
+            var idProp = buildingProp?.PropertyType.GetProperty("Id");
+            if (add is null || ruleType is null || refuseProp is null || askType is null || buildingProp is null || idProp is null)
+            {
+                log("graves: this Meitou has no placement rules; graves stay buildable whatever the setting says");
+                return false;
+            }
+            var ask = Expression.Parameter(askType, "ask");
+            var building = Expression.Property(ask, buildingProp);
+            var id = Expression.Condition(Expression.Equal(building, Expression.Constant(null, buildingProp.PropertyType)),
+                Expression.Constant(null, typeof(string)), Expression.Property(building, idProp));
+            var refuse = Expression.Lambda(refuseProp.PropertyType,
+                Expression.Call(typeof(Graves).GetMethod(nameof(Refusal), BindingFlags.NonPublic | BindingFlags.Static)!, id), ask).Compile();
+            var rule = Activator.CreateInstance(ruleType)!;
+            refuseProp.SetValue(rule, refuse);
+            add.Invoke(context, [rule]);
+            return true;
+        }
+        catch (Exception e)
+        {
+            log($"graves: placement rule not added ({e.GetBaseException().Message}); graves stay buildable");
+            return false;
+        }
+    }
+
     /// <summary>Registers the frame hook when this Meitou has the frame and mesh drawing. Returns whether it did.</summary>
     internal static bool Register(object context, GraveTable codes, Action<string> log)
     {

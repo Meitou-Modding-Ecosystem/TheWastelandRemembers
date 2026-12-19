@@ -66,7 +66,7 @@ public static class DeathNotices
             {
                 if (deeds.Kindness.People.Count > 0)
                     KindnessWatch.Death(world, deeds, victim, cold, killerFactionOf!.GetValue(death) is int factionOfKiller ? factionOfKiller : -1);
-                if (killerOf!.GetValue(death) is CharacterId other && !other.IsNone && !ArenaLink.Sport(other, victim) &&
+                if (killerOf!.GetValue(death) is CharacterId other && !other.IsNone && !ArenaLink.Sport(world, other, victim) &&
                     table.TryResolveNext(other, out int attackerSlot) && table.Cold(attackerSlot) is { IsPlayer: false } attacker &&
                     !LwDeedsSystem.IsHired(world, attacker))
                 {
@@ -78,7 +78,7 @@ public static class DeathNotices
             }
             string? cause = SquadRecord.CausePhrase(causeOf!.GetValue(death)?.ToString() ?? "", site?.ToString() ?? "");
             string? killer = null, faction = null, record = null;
-            if (killerOf!.GetValue(death) is CharacterId k && !k.IsNone && !ArenaLink.Sport(k, victim)
+            if (killerOf!.GetValue(death) is CharacterId k && !k.IsNone && !ArenaLink.Sport(world, k, victim)
                 && table.TryResolveNext(k, out int ks) && table.Cold(ks) is { IsPlayer: false } by)
             {
                 killer = by.Name;

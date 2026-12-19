@@ -110,6 +110,7 @@ public sealed class LivingVoicesWorldTests
         static World? owner;
         static bool installed;
         public static bool IsActive, Coverage;
+        public static List<string> Topics = [];
         public static readonly List<(ulong Observer, ulong Target, string Kind, string Detail)> Received = [];
         public sealed record Memory(string Kind, double GameHours, string Detail);
         public sealed record Relationship(List<Memory> Memories);
@@ -121,12 +122,13 @@ public sealed class LivingVoicesWorldTests
             Received.Clear();
             Native = null;
             IsActive = Coverage = true;
+            Topics = [];
             if (installed) return;
             var assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("LivingVoices"), AssemblyBuilderAccess.Run);
             var type = assembly.DefineDynamicModule("Stub").DefineType("LivingVoices.LivingVoicesApi", TypeAttributes.Public);
             type.DefineField("ApiVersion", typeof(int), FieldAttributes.Public | FieldAttributes.Static | FieldAttributes.Literal | FieldAttributes.HasDefault)
                 .SetConstant(1);
-            foreach (var name in new[] { nameof(IsReady), nameof(IsMemoryKindCovered), nameof(RecordEventByName), nameof(GetBond) })
+            foreach (var name in new[] { nameof(IsReady), nameof(IsMemoryKindCovered), nameof(RecordEventByName), nameof(GetBond), nameof(CoveredTopics) })
             {
                 var forward = typeof(Fake).GetMethod(name)!;
                 var parameters = forward.GetParameters().Select(p => p.ParameterType).ToArray();
@@ -141,6 +143,7 @@ public sealed class LivingVoicesWorldTests
 
         public static bool IsReady(World world) => IsActive && ReferenceEquals(world, owner);
         public static bool IsMemoryKindCovered(string kind) => Coverage;
+        public static IReadOnlyList<string> CoveredTopics() => Topics;
         public static Relationship? GetBond(World world, ulong observer, ulong target) => Native;
         public static bool RecordEventByName(World world, ulong observer, ulong target, int warmth, int trust, int respect,
             string kind, string detail, int strength)

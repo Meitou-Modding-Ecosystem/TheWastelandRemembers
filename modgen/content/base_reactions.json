@@ -1900,7 +1900,7 @@
     {
      "say": [
       "Setting up shop on guild roads? Fees apply, you know.",
-      "A little outpost, no permit. The Guild regulates all trade out here.",
+      "Little place like this, how much trade do you get?",
       "Your prices had better match ours, or the Guild will notice.",
       "I see a shop in the making. I see a fee in the making."
      ]
@@ -1945,7 +1945,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2009,7 +2009,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -2316,10 +2316,10 @@
    "lines": [
     {
      "say": [
-      "Founded a little outpost without a permit, I see. The Guild would like a word.",
-      "No permit on this ground. Do you plan to trade, or only to sit?",
-      "Trade on the Guild roads is by permit. Raise this with me, not with the gate guards.",
-      "A man who builds first and asks later."
+      "Who's in charge here? I've come about a trade permit.",
+      "Planning to trade here, are you?",
+      "Got a permit to trade here?",
+      "Any traders here? Guild business."
      ]
     }
    ],
@@ -2362,7 +2362,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2426,7 +2426,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2490,7 +2490,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -2843,7 +2843,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2907,7 +2907,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -3247,7 +3247,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3439,7 +3439,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -3649,7 +3649,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3714,7 +3714,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3779,7 +3779,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -4350,7 +4350,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -4358,10 +4358,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Skeletons",
-    "Skeleton Bandits",
-    "Band of Bones",
-    "Skeleton Legion"
+    "Skeletons"
    ],
    "player_only": true,
    "packages": [
@@ -4424,7 +4421,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -4432,10 +4429,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Skeletons",
-    "Skeleton Bandits",
-    "Band of Bones",
-    "Skeleton Legion"
+    "Skeletons"
    ],
    "player_only": true,
    "packages": [
@@ -5204,158 +5198,6 @@
    "player_only": true
   },
   {
-   "id": "bl_fg_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "lines": [
-    {
-     "say": [
-      "Walls. Light. It will not hold.",
-      "You built in the fog? We breathe the fog.",
-      "Stone does not stop the fog. Stone only keeps you inside it.",
-      "We watch the lights in your windows."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_IN_A_PLAYER_TOWN",
-     "who": "me",
-     "cmp": "==",
-     "value": 1
-    },
-    {
-     "cond": "DC_IS_SLAVE",
-     "who": "me",
-     "cmp": "==",
-     "value": 0
-    },
-    {
-     "cond": "DC_IS_IMPRISONED",
-     "who": "me",
-     "cmp": "==",
-     "value": 0
-    }
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "factions": [
-    "Fogmen"
-   ],
-   "player_only": true
-  },
-  {
-   "id": "bl_fg_neut",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "A house in the grey. It will not last.",
-      "Candle in the fog. Easy to find.",
-      "A pretty fire. We will come to see it.",
-      "You make noise, you make light."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_IN_A_PLAYER_TOWN",
-     "who": "me",
-     "cmp": "==",
-     "value": 1
-    },
-    {
-     "cond": "DC_IS_SLAVE",
-     "who": "me",
-     "cmp": "==",
-     "value": 0
-    },
-    {
-     "cond": "DC_IS_IMPRISONED",
-     "who": "me",
-     "cmp": "==",
-     "value": 0
-    },
-    {
-     "cond": "DC_IS_IMPRISONED",
-     "who": "target",
-     "cmp": "==",
-     "value": 0
-    },
-    {
-     "cond": "DC_IN_COMBAT",
-     "who": "me",
-     "cmp": "==",
-     "value": 0
-    },
-    {
-     "cond": "DC_IN_COMBAT",
-     "who": "target",
-     "cmp": "==",
-     "value": 0
-    }
-   ],
-   "chance": 24,
-   "repeat": 3,
-   "factions": [
-    "Fogmen"
-   ],
-   "player_only": true
-  },
-  {
-   "id": "bl_fg_nice",
-   "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
-   "lines": [
-    {
-     "say": [
-      "That is a fine house. It will make a fine pyre.",
-      "We saw your wall. We heard your gate.",
-      "So many sleepers. So close to the fog.",
-      "We watch your doors. We always watch."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_RELATIONS",
-     "who": "me",
-     "cmp": "<",
-     "value": -20
-    },
-    {
-     "cond": "DC_IS_SLAVE",
-     "who": "me",
-     "cmp": "==",
-     "value": 0
-    }
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "factions": [
-    "Fogmen"
-   ],
-   "player_only": true
-  },
-  {
-   "id": "bl_fg_takeover",
-   "event": "EV_TAKEN_OVER_PLAYER_TOWN",
-   "lines": [
-    {
-     "say": [
-      "The fog is in your house now.",
-      "Keep still. The grey will pass you.",
-      "Take the walls. Leave the dead.",
-      "No more lights. Only the fog."
-     ]
-    }
-   ],
-   "if": [],
-   "chance": 100,
-   "repeat": 4,
-   "factions": [
-    "Fogmen"
-   ]
-  },
-  {
    "id": "bl_db_neut",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
@@ -6007,7 +5849,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -6072,7 +5914,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -6416,7 +6258,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -6480,7 +6322,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -6545,7 +6387,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -6804,7 +6646,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 0
     },
@@ -6875,7 +6717,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -6942,7 +6784,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -7168,7 +7010,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7233,7 +7075,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -7451,7 +7293,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7515,7 +7357,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -7729,7 +7571,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7796,7 +7638,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -8022,7 +7864,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -8030,8 +7872,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Black Dragon Ninjas",
-    "Flotsam Ninjas"
+    "Black Dragon Ninjas"
    ],
    "player_only": true
   },
@@ -8087,7 +7928,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 10
     }
@@ -8095,8 +7936,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Black Dragon Ninjas",
-    "Flotsam Ninjas"
+    "Black Dragon Ninjas"
    ],
    "player_only": true
   },

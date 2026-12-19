@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace LivingWasteland.MeitouMod;
 
 internal sealed record KindnessVoices(Dictionary<string, string> Deeds, Dictionary<string, string> Factions,
-    string TwiceAsStrong, string LearntTheBlade, string Word, string Gift, Dictionary<string, string>? TownTalk = null)
+    string TwiceAsStrong, string LearntTheBlade, string Word, string Gift, Dictionary<string, string>? TownTalk = null,
+    Dictionary<string, string>? Errands = null)
 {
     internal static KindnessVoices? Current { get; set; }
 
@@ -27,12 +28,20 @@ internal sealed record KindnessVoices(Dictionary<string, string> Deeds, Dictiona
         }
     }
 
+    /// <summary>Whether a quest variable ("Quest cr_cord") is a courier errand whose giver remembers it (2.54).</summary>
+    internal bool IsErrand(string quest) => Errands?.ContainsKey(quest) == true;
+
     internal string? Gossip(KindnessDeed deed) =>
         TownTalk?.GetValueOrDefault(deed.Kind.ToString())?.Replace("{name}", deed.Name, StringComparison.Ordinal);
 
     internal string? Line(KindnessDeed deed, string faction, double hours, KindnessSkills now)
     {
         if (!WorldKinds.CanShareNews(faction) || !Deeds.TryGetValue(deed.Kind.ToString(), out var line)) return null;
+        // An errand's giver speaks in the errand's own voice, with nothing added: the Holy Nation's cord was a secret, and an errand
+        // keeps no skills to compare.
+        if (deed.Kind == KindnessKind.Errand)
+            return (Errands?.GetValueOrDefault(deed.Captor) ?? line).Replace("{helper}", deed.Helper, StringComparison.Ordinal)
+                .Replace("{ago}", KindnessRules.HowLongAgo(hours - deed.Hours), StringComparison.Ordinal);
         line = line.Replace("{helper}", deed.Helper, StringComparison.Ordinal)
             .Replace("{place}", deed.Place, StringComparison.Ordinal)
             .Replace("{ago}", KindnessRules.HowLongAgo(hours - deed.Hours), StringComparison.Ordinal);

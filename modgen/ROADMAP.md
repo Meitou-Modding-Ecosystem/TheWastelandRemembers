@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-18 (build cz, Meitou 0.17.3 through 0.40.x).
+Updated 2026-12-19 (build db, Meitou 0.17.3 through 0.44.x).
 
 
 For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
@@ -42,6 +42,11 @@ Players asked for the existing features to work properly before more are added, 
 - War news from other mods' wars.
 
 ## Recently done
+- The Atlas tab opens again for squads that met two factions with the same name (db).
+- Graves are off by default: turn on "Build graves" in Settings to place them (db).
+- Rivals reach you more often, take off their shackles before coming back, and escaped slaves lie low first (db).
+- Only guards notice contraband; about 40 leaders and bosses, Skin Bandits and the United Heroes League react to your real standing (db).
+- Errand givers remember you; works better with Living Voices and Skill Level Up Info (db).
 - Windows bug-report ZIPs include Meitou dialogue logs when available (cy).
 - Multiplayer players can use the grave menus, guest beds, prisoner deals and rival recruitment offers (cx).
 - The new Squad Record adds a sortable member table, History filters and an Atlas with pins, cross-links and a camera-based Near you filter (cu).

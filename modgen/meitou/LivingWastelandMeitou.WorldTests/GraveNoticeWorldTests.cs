@@ -9,19 +9,21 @@ public class GraveNoticeWorldTests
 {
     static readonly FieldInfo Tiers = typeof(Graves).GetField("tierOf", BindingFlags.NonPublic | BindingFlags.Static)!;
 
-    static void WithGraves(bool buildable, string mode, Action body)
+    static void WithGraves(bool buildable, string mode, Action body, bool allowed = true)
     {
         object tiers = Tiers.GetValue(null)!;
         string was = Notices.Mode;
+        var allowedWas = Graves.Allowed;
         try
         {
+            Graves.Allowed = () => allowed;
             Tiers.SetValue(null, buildable
                 ? new Dictionary<string, string>(StringComparer.Ordinal) { ["12-graves.mod"] = "t1" }
                 : new Dictionary<string, string>(StringComparer.Ordinal));
             Notices.Mode = mode;
             body();
         }
-        finally { Tiers.SetValue(null, tiers); Notices.Mode = was; }
+        finally { Tiers.SetValue(null, tiers); Notices.Mode = was; Graves.Allowed = allowedWas; }
     }
 
     [Fact]
@@ -46,5 +48,13 @@ public class GraveNoticeWorldTests
         WithGraves(false, Notices.Modes[0], () => Notices.Grave(a));
         WithGraves(true, Notices.Modes[^1], () => Notices.Grave(b));
         Assert.DoesNotContain(Notices.Current(), n => n.N.Text.Contains(a, StringComparison.Ordinal) || n.N.Text.Contains(b, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void No_grave_notice_while_the_build_graves_setting_is_off()
+    {
+        string name = "Graves off " + Guid.NewGuid().ToString("N");
+        WithGraves(true, Notices.Modes[0], () => Notices.Grave(name), allowed: false);
+        Assert.DoesNotContain(Notices.Current(), n => n.N.Text.Contains(name, StringComparison.Ordinal));
     }
 }

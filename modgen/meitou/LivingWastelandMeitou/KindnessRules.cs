@@ -1,6 +1,7 @@
 namespace LivingWasteland.MeitouMod;
 
-internal enum KindnessKind : byte { Freed, Saved, EscapedTogether }
+// Errand (2.54): a courier errand the squad finished for this person; the deed's Captor holds the quest variable.
+internal enum KindnessKind : byte { Freed, Saved, EscapedTogether, Errand }
 
 internal readonly record struct KindnessSkills(float Strength, float Toughness, float Attack);
 
@@ -118,7 +119,7 @@ internal sealed class KindnessBook
         Put(receipts, (deed.Actor, deed.Kind), deed.Hours);
         if (deed.Kind == KindnessKind.Freed) Freed++;
         else if (deed.Kind == KindnessKind.Saved) Saved++;
-        else EscapedTogether++;
+        else if (deed.Kind == KindnessKind.EscapedTogether) EscapedTogether++;
 
         int index = people.FindIndex(item => item.Actor == deed.Actor);
         if (index < 0) people.Add(deed);

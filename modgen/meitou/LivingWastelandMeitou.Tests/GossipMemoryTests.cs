@@ -92,6 +92,20 @@ public class GossipMemoryTests
         Assert.Equal("Folk round here say The Hub's well is dry.", NewsAskRules.Fallback(null, "Word is, the Hub's well is dry.", 0));
     }
 
+    [Fact]
+    public void A_rumour_told_as_someones_own_words_is_passed_on_whole()
+    {
+        // #2939 and #2949 (a player's logs): "Folk round here say Quiet man, soft voice, good hands. Used to be a priest. I've no idea of what."
+        Assert.Equal("What I keep hearing: Quiet man, soft voice, good hands. Used to be a priest. Of what, nobody knows.",
+            NewsAskRules.Fallback(null, "Quiet man, soft voice, good hands. Used to be a priest. Of what, nobody knows.", 0));
+        Assert.Equal("Heard this in town: I heard about a cannibal who is polite.",
+            NewsAskRules.Fallback(null, "I heard about a cannibal who is polite.", 1));
+        Assert.True(NewsAskRules.Clause("Veldt Harrow is camped north of Trader's Edge."));
+        Assert.False(NewsAskRules.Clause("Someone told me he sang to the dying."));
+        Assert.True(NewsAskRules.Clause("The clicking stops when Tchik's about to strike. It's like the world holding its breath."));
+        Assert.True(NewsAskRules.Clause("Bread, water and salt are dear in Stoat, as ever."));
+    }
+
     // Kenshi Ultimate Overhaul renames the vanilla Cannibals "Painted Tribe" (same record) and adds three more cannibal tribes; the player
     // can ally with them there. They stay silent when asked for news, by record as well as by name.
     [Fact]

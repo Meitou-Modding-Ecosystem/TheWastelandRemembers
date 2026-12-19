@@ -80,7 +80,7 @@ public static class Thefts
             else
             {
                 system.Pending(town, faction, item, units, value, world.GameHours, node);
-                LwMod.Log($"thefts: took {item} x{units} ({value:0} cats) in {town} unseen; missed in {TheftRules.MissedAfter:0} game hours");
+                if (system.TakeLine(town, item, units, value, world.GameHours) is { } line) LwMod.Log(line);
             }
             LogTally.Add(caught ? "thefts seen" : "thefts unseen");
         }
@@ -174,6 +174,25 @@ public sealed class TheftsSystem : ITickSystem, IModSaveData, IStateHashed
     /// <summary>A take joins a waiting batch of the same town and owner taken within <see cref="TheftRules.SameTheft"/> game hours of the batch's
     /// first take; otherwise it waits on its own clock (one batch per town used to make a later take missed on the first one's clock, and
     /// kept the first owner after a takeover; from a review of the code).</summary>
+    (string Town, string Item, double Hours, int Takes, int Units)? lastTake;
+
+    /// <summary>
+    /// The log line for an unseen take, or null for a repeat: #2957 logged 49 "took Blueprints (armour) x1" lines in a row. The same goods
+    /// taken again in the same town within a game hour are counted, with a line at each tenth repeat.
+    /// </summary>
+    internal string? TakeLine(string town, string item, int units, double value, double hours)
+    {
+        if (lastTake is { } last && last.Town == town && last.Item == item && hours - last.Hours <= 1)
+        {
+            lastTake = last with { Hours = hours, Takes = last.Takes + 1, Units = last.Units + units };
+            return (last.Takes + 1) % 10 == 0
+                ? $"thefts: took {item} {last.Takes + 1} times in a row in {town} unseen ({last.Units + units} in all)"
+                : null;
+        }
+        lastTake = (town, item, hours, 1, units);
+        return $"thefts: took {item} x{units} ({value:0} cats) in {town} unseen; missed in {TheftRules.MissedAfter:0} game hours";
+    }
+
     public void Pending(string town, string faction, string item, int units, double value, double hours) =>
         Pending(town, faction, item, units, value, hours, "");
 

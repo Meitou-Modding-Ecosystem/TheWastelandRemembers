@@ -23,8 +23,10 @@ public class RecoveringRivalWorldTests
     }
 
     // seen in play (2026-12-04): Pike Twice-Born "hunted" for four days with no party and no one coming
-    [Fact]
-    public void A_hunt_with_no_party_and_no_character_ends_as_lost_after_half_a_day()
+    [Theory]
+    [InlineData(0, "recovering")]
+    [InlineData(1, "hunting")]
+    public void Missing_rivals_end_as_lost_without_starting_a_new_hunt(int phase, string expected)
     {
         bool enabled = LwMod.Settings.Rivals;
         try
@@ -34,13 +36,13 @@ public class RecoveringRivalWorldTests
             using var world = W.World([rivals]);
             W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
             world.GameHours = 10;
-            using (var save = W.SavedRival("Hollin One-Arm", "lost an arm to your squad", 1, 30000, 40000, next: 100))
+            using (var save = W.SavedRival("Hollin One-Arm", "lost an arm to your squad", (byte)phase, 30000, 40000, next: phase == 0 ? 0 : 100))
                 rivals.Read(save);
             world.RunTicks(301);
-            Assert.Equal("hunting", Assert.Single(rivals.Told()).Phase);
+            Assert.Equal(expected, Assert.Single(rivals.Told()).Phase);
             world.GameHours = 20;
             world.RunTicks(301);
-            Assert.Equal("hunting", Assert.Single(rivals.Told()).Phase);
+            Assert.Equal(expected, Assert.Single(rivals.Told()).Phase);
             world.GameHours = 23;
             world.RunTicks(301);
             Assert.Equal("lost", Assert.Single(rivals.Told()).Phase);

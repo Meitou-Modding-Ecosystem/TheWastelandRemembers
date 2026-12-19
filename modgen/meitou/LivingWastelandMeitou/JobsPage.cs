@@ -11,7 +11,8 @@ internal sealed record JobDetails(string? Title, string? Target, int Pay, string
 
 internal sealed record JobItem(string Item, int Count);
 
-internal sealed record JobGiver(string Name, string Place, string? Faction, string? FactionRecord);
+// Actor: the giver's lasting id, kept only for a courier errand (2.54), so the giver can remember who ran it.
+internal sealed record JobGiver(string Name, string Place, string? Faction, string? FactionRecord, ulong Actor = 0);
 
 internal sealed record JobRow(string Id, int Step, int Revision, string Title, string Giver, string Destination, string Pay,
     string Payee, string? Replacement, string? Faction, int StandingLoss, bool Debt = false, string? Objective = null);
@@ -41,7 +42,10 @@ internal static class JobsPage
             if (giver.Faction != world.Player.Faction) factionRecord = data.Factions[giver.Faction].Id;
         }
         string place = LwDeeds.For(world)?.TownAt(table.Next[slot].Position).Town ?? "the wilds";
-        state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord)));
+        ulong actor = 0;
+        if (KindnessWatch.Enabled && KindnessVoices.Current?.IsErrand(id) == true)
+            actor = LastingActors.Of(giver) is > 0 and var known ? known : LastingActors.Grant(world, npc);
+        state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord, actor)));
     }
 
     internal static JobGiver? Giver(LwCore core, string id)

@@ -115,10 +115,10 @@ public static class Notices
     }
 
     /// <summary>With a keepsake (Trophies.Give): the squad can build a grave for the one who fell, and where to find it. Once per name a
-    /// session, only when this build has graves, and not when notices are off.</summary>
+    /// session, only when this build has graves and the setting allows them, and not when notices are off.</summary>
     internal static void Grave(string fallen)
     {
-        if (Mode == Modes[^1] || !Graves.Buildable) return;
+        if (Mode == Modes[^1] || !Graves.Buildable || !Graves.Allowed()) return;
         lock (graveNamed) if (!graveNamed.Add(fallen)) return;
         Add(GraveLine(fallen), Kind.Grave);
     }
@@ -157,8 +157,8 @@ public static class Notices
         if (mode != "Skills only" && data is not null) Standing(world, data);
     }
 
-    // dxseba's Level Up Notify port shows its own toast for every skill level: with it loaded, TWR's skill notices stand down (faction
-    // standing notices stay: it has none). Looked for again only when another assembly has loaded since (mods load in any order).
+    // A mod that shows its own popup for every skill level (WorldKinds.SkillPopupMod: Level Up Notify, Skill Level Up Info): with one
+    // loaded, TWR's skill notices stand down (faction standing notices stay: they have none). Looked for again only when another assembly has loaded since (mods load in any order).
     static int assembliesSeen = -1;
     static bool levelUpNotify;
     static long nextLevelUpLook;
@@ -173,8 +173,9 @@ public static class Notices
             var all = AppDomain.CurrentDomain.GetAssemblies();
             if (all.Length == assembliesSeen) return levelUpNotify;
             assembliesSeen = all.Length;
-            bool found = all.Any(a => a.GetName().Name == "LevelUpNotify");
-            if (found && !levelUpNotify) RecordHost.Log("notices: Level Up Notify is loaded; its toasts show skill levels, so ours stand down");
+            string? popups = WorldKinds.SkillPopupMod(all.Select(a => a.GetName().Name));
+            bool found = popups is not null;
+            if (found && !levelUpNotify) RecordHost.Log($"notices: {popups} is loaded; it shows skill levels, so ours stand down");
             return levelUpNotify = found;
         }
     }
@@ -185,7 +186,8 @@ public static class Notices
         var hot = table.Previous;
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Stats: { } stats } c ||
+            // a corpse keeps its slot (Alive) and still takes blows while something eats it: the dead get no notices
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Medical: not { Dead: true }, Stats: { } stats } c ||
                 OtherModsPeople.Runs(world, c)) continue;
             string key = LwDeeds.Identity(c);
             bool first = !levels.TryGetValue(key, out int[]? got);

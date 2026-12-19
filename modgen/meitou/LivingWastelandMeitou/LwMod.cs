@@ -66,6 +66,9 @@ public sealed class LwSettings
     [Setting("Squad mourns its fallen", Hint = "Your squad mourns its fallen by name, remembers where they fell, mutters at the faction that killed them, and remembers its scars.")]
     public bool Memorials { get; set; } = true;
 
+    [Setting("Build graves", Hint = "Lets you place a Stone Grave, Cairn or Memorial (build menu, Camping). Off: new ones can't be placed; graves already built stay.")]
+    public bool BuildGraves { get; set; } = PlayTest.On;
+
     [Setting("Remember the fallen at graves", Hint = "A squadmate who served with the fallen may say a few words when standing near their cairn or Memorial.")]
     public bool GraveRemembrance { get; set; } = PlayTest.On;
 
@@ -290,7 +293,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261218cz";
+    public const string HelperBuild = "20261219db";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -382,6 +385,10 @@ public sealed class LwMod : IMod
             });
         if (table.Night > 0)
             c.AddDialogueCondition(table.Night, check => check.Matches(WorldKinds.IsNight(check.World.GameHours)));
+        if (table.Animal > 0)
+            c.AddDialogueCondition(table.Animal, check => check.Matches(IsAnimal(check.World, check.Subject)));
+        if (table.CarryingStranger > 0)
+            c.AddDialogueCondition(table.CarryingStranger, check => check.Matches(CarryingStranger(check.World, check.Subject)));
         if (table.Business is { Code: > 0 } business)
         {
             var unlockable = new HashSet<string>(business.Roots ?? [], StringComparer.Ordinal);
@@ -455,6 +462,7 @@ public sealed class LwMod : IMod
         if (table.Graves is { } graves)
         {
             Graves.Register(c, graves, Log);
+            Graves.RegisterPlacementRule(c, Log);
             GraveBook.Register(c);
         }
         AidUseWatch.Register(c);
@@ -478,6 +486,7 @@ public sealed class LwMod : IMod
             return new RivalsSystem(ctx.Data) { Population = ctx.Find<PopulationSystem>() };
         }, SystemAnchor.End);
         RivalOffers.Register(c);
+        RivalsSystem.RegisterRoadRule(c);   // a hunting rival skips the fights of the road off screen (Rivals.Road.cs; Meitou with the hook)
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: rivals"), _ => !Settings.Rivals ? "rivals are off (the Squad record window's Settings tab)"
             : RivalsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         // news from other mods (News.cs, WastelandApi.Report): towns near the place talk about it through word swaps
@@ -711,6 +720,11 @@ public sealed class LwMod : IMod
                         && !OtherModsPeople.Runs(check.World, cold)) n++;
                 return check.Compare(n);
             });
+        // Living Voices voices these moments itself: TWR's squad lines for them ask for 0 and stand down (COMPATIBILITY.md)
+        if (t.VoicesAfterBattle > 0)
+            c.AddDialogueCondition(t.VoicesAfterBattle, check => check.Compare(LivingVoicesLink.VoicesTopic(check.World, "AfterBattle") ? 1 : 0));
+        if (t.VoicesPatching > 0)
+            c.AddDialogueCondition(t.VoicesPatching, check => check.Compare(LivingVoicesLink.VoicesTopic(check.World, "PatchingUp") ? 1 : 0));
         if (t.TargetNear > 0)
             c.AddDialogueCondition(t.TargetNear, check => check.Compare(MetresApart(check.World, check.Speaker, check.Subject)));
         c.AddDialogueCondition(t.LossDays, check => check.Compare(LwDeeds.For(check.World)?.Record.DaysSinceLoss(check.World.GameHours) ?? 1e6));
@@ -1028,7 +1042,7 @@ public sealed class LwMod : IMod
                 LwDeeds.For(check.World)?.Holds(check.World, check.Subject, id) == true));
         }
         c.AddDialogueCondition(n.HeatCondition, check => check.Compare(Settings.Heat ? LwDeeds.For(check.World)?.HeatFor(check.World, check.Speaker) ?? 0 : 0));
-        c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value); });
+        c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value, act.Target); });
         c.AddUi(new StatsUi());
         NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
             () => StatsUi.open = !StatsUi.open, Log);
@@ -1068,8 +1082,12 @@ public sealed class LwMod : IMod
             {
                 var state = LwState.For(act.World);
                 bool first = state.Get(name) == 0 && act.Effect.Value != 0;
+                // the hand-in forgets the offer, so read the giver first (2.54: a courier errand's giver remembers it)
+                var owed = LwCore.IsOpen(name, state.Get(name)) && !LwCore.IsOpen(name, act.Effect.Value) && act.Effect.Value > 0
+                    ? JobsPage.Giver(state.Core, name) : null;
                 state.Set(act.World, name, act.Effect.Value);
                 if (first && LwCore.IsOpen(name, act.Effect.Value)) JobsPage.Accepted(act.World, state, name, act.Speaker);
+                if (owed is { Actor: > 0 } && LwDeeds.For(act.World) is { } deeds) KindnessWatch.Errand(act.World, deeds, owed, name, act.Target);
                 if (first && moment is not null) RecapLink.Moment(moment.Caption, moment.Place, moment.Weight);
             });
             c.AddDialogueEffect(v.Add, act =>
@@ -1160,6 +1178,19 @@ public sealed class LwMod : IMod
         }
     }
 
+    /// <summary>#3031: lookout calls named Land Bats "someone" not here to trade. True for a beast, false for a person or no one.</summary>
+    internal static bool IsAnimal(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { Animal: not null };
+
+    /// <summary>#3031: <paramref name="who"/> carries someone not of their own faction: a captive, not a downed squadmate (the vanilla
+    /// DC_CARRYING_SOMEONE_TO_ENSLAVE counts both, and Anti-Slavers called the squad slavers for carrying their own).</summary>
+    internal static bool CarryingStranger(World world, CharacterId who)
+    {
+        var table = world.Characters;
+        if (!table.TryResolveNext(who, out int s) || table.Cold(s) is not { Carrying.IsNone: false } carrier) return false;
+        return !table.TryResolveNext(carrier.Carrying, out int b) || table.Cold(b) is not { } body || body.Faction != carrier.Faction;
+    }
+
     /// <param name="company">Only items of that manufacturer (ItemInstance.CompanyId), e.g. Cross: the Meitou blades only bosses carry.</param>
     internal static long CarriedOn(World world, CharacterId who, IReadOnlySet<string> records, string? company = null) =>
         BagOf(world, who)?.All().Where(i => records.Contains(i.Record) && (company is null || i.CompanyId == company)).Sum(i => (long)i.Quantity) ?? 0;
@@ -1213,7 +1244,7 @@ public sealed class LwMod : IMod
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
-        List<CarriedCode>? Carried = null, int AtRebirth = 0, int Night = 0, SaidTable? Said = null, GearTable? Gear = null,
+        List<CarriedCode>? Carried = null, int AtRebirth = 0, int Night = 0, int CarryingStranger = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
         BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0);
     /// <summary>Game business lines that start locked, and the condition that counts how many are unlocked for the speaker.</summary>
     sealed record BusinessTable(int Code, List<string>? Roots = null);
@@ -1229,7 +1260,8 @@ public sealed class LwMod : IMod
     sealed record QuestRouteCode(string Quest, int Leg, int Pay);
     sealed record MomentCode(string Caption, string Place, int Weight);
     sealed record TrophyTable(string? Keepsake, string? Warrant = null, List<string>? Keepsakes = null);
-    sealed record MemorialTable(int Mourn, int LossDays, int LossTown, int Feud, int Scar = 0, int SquadNear = 0, int TargetNear = 0);
+    sealed record MemorialTable(int Mourn, int LossDays, int LossTown, int Feud, int Scar = 0, int SquadNear = 0, int TargetNear = 0,
+        int VoicesAfterBattle = 0, int VoicesPatching = 0);
     sealed record HuntersTable(string Squad);
     sealed record TemperamentTable(int Once, int Mark, int Despised, List<string>? Titles, Dictionary<string, List<string>>? Despises, List<GiftCode>? Gifts,
         Dictionary<string, Dictionary<string, List<string>>>? Views = null, int Giver = 0);
@@ -1364,7 +1396,8 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
     readonly LwState state = new();
     bool registered;
 
-    // Keep the last reported status for this session when the player reloads a world.
+    // The last reported status. Meitou loads the mod afresh with each save (#2957: 11 loads, the whole roster logged each time, 280 lines),
+    // so the first report after a load is one line for all of them and each change after it a line of its own.
     static readonly Dictionary<(int Index, string Name), int> OutlawDoing = [];
     static readonly string[] DoingNames = ["", "raiding", "lying low", "gathering men", "licking wounds"];
 
@@ -1372,14 +1405,27 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
     static void OutlawLog(World world)
     {
         if (!LwMod.Settings.LogChanges) return;
-        foreach (var (index, name) in LwMod.Outlaws)
+        foreach (var line in OutlawLines(OutlawDoing, LwMod.Outlaws.Select(o => (o.Index, o.Name, OutlawCampsSystem.DoingIn(world, o.Index))),
+            world.GameHours / 24))
+            LwMod.Log(line);
+    }
+
+    internal static List<string> OutlawLines(Dictionary<(int Index, string Name), int> reported, IEnumerable<(int Index, string Name, int Doing)> now,
+        double day)
+    {
+        string What(string name, int doing) => doing == 0 ? $"none of {name} (jailed)" : $"{name} is {DoingNames[doing]}";
+        bool first = reported.Count == 0;
+        var lines = new List<string>();
+        var all = new List<string>();
+        foreach (var (index, name, doing) in now)
         {
-            int now = OutlawCampsSystem.DoingIn(world, index);
-            if (OutlawDoing.TryGetValue((index, name), out int before) && before == now) continue;
-            OutlawDoing[(index, name)] = now;
-            LwMod.Log(now == 0 ? $"outlaw news: none of {name} (jailed; day {world.GameHours / 24:0.0})"
-                : $"outlaw news: {name} is {DoingNames[now]} (day {world.GameHours / 24:0.0})");
+            if (first) all.Add(What(name, doing));
+            else if (!reported.TryGetValue((index, name), out int before) || before != doing)
+                lines.Add(FormattableString.Invariant($"outlaw news: {What(name, doing)} (day {day:0.0})"));
+            reported[(index, name)] = doing;
         }
+        if (first && all.Count > 0) lines.Add(FormattableString.Invariant($"outlaw news: {string.Join("; ", all)} (day {day:0.0})"));
+        return lines;
     }
 
     bool buildWarned;

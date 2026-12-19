@@ -78,6 +78,70 @@ public sealed class RivalReturnWorldTests
         Assert.Equal(45, chest.Flesh);
     }
 
+    // grizz (Discord, 2026-12-18): rivals came back shackled, or as escaped slaves in irons.
+    [Fact]
+    public void A_shackled_rival_sets_out_without_the_irons_and_with_a_coat()
+    {
+        const string name = "Shackled rival";
+        var coat = W.Rec("irons-armour", FcsRecordType.Armour, "Coat");
+        coat.Ints["slot"] = (int)AttachSlot.Body;
+        var character = W.Rec("r-" + name, FcsRecordType.Character, name);
+        character.References["clothing"] = [new FcsReference(coat.StringId, 1, 100, 0)];
+        var rivals = new RivalsSystem(W.Data([character, coat]));
+        using var world = W.World(rivals);
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var bag = new Inventory(20, 20);
+        var irons = new ItemInstance { Record = "irons", Name = "Shackles", Type = FcsRecordType.Armour, EquipmentSection = "armour", IsLocked = true };
+        bag.Items.Add(irons);
+        irons.Section = "armour";
+        var enemy = W.Spawn(world, name, W.Bandits, new Vector3(500, 150, 0), bag);
+        world.Characters.Cold(enemy.Slot)!.Race = new RaceData();
+        rivals.Read(W.SavedRival(name, "lost an arm", 0, 500, 0, boosted: 0, next: 0));
+
+        var entries = new List<string>();
+        var previousLog = LwMod.Log;
+        try
+        {
+            LwMod.Log = entries.Add;
+            world.RunTicks(421);
+        }
+        finally { LwMod.Log = previousLog; }
+
+        Assert.Contains(entries, text => text.Contains("return 1; loaded") && text.Contains("shackles off"));
+        Assert.DoesNotContain(bag.Items, i => i.IsLocked);
+        Assert.Contains(bag.Items, i => i.Record == coat.StringId);
+        Assert.Contains(entries, text => text.Contains("is hunting the squad"));
+    }
+
+    [Fact]
+    public void An_escaped_slave_rival_lies_low_until_no_longer_on_the_run()
+    {
+        const string name = "Runaway rival";
+        var rivals = new RivalsSystem(null);
+        using var world = W.World(rivals);
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var enemy = W.Spawn(world, name, W.Bandits, new Vector3(500, 150, 0));
+        var cold = world.Characters.Cold(enemy.Slot)!;
+        cold.SlaveState = 2;
+        rivals.Read(W.SavedRival(name, "lost an arm", 0, 500, 0, boosted: 0, next: 0));
+
+        var entries = new List<string>();
+        var previousLog = LwMod.Log;
+        try
+        {
+            LwMod.Log = entries.Add;
+            world.RunTicks(421);
+            Assert.DoesNotContain(entries, text => text.Contains("is hunting the squad"));
+            Assert.Contains(entries, text => text.Contains("lying low"));
+            cold.SlaveState = 3;
+            world.GameHours += 2;
+            world.RunTicks(300);
+        }
+        finally { LwMod.Log = previousLog; }
+
+        Assert.Contains(entries, text => text.Contains("is hunting the squad"));
+    }
+
     [Fact]
     public void A_hunting_rival_replaces_its_own_bodyguard_contract_with_a_walk_towards_the_squad()
     {
@@ -168,21 +232,29 @@ public sealed class RivalReturnWorldTests
         Assert.Contains(rivals.Told(), r => r.Name == "Rival" && r.Phase == "hunting" && r.Returns == 1);
     }
 
-    [Fact]
-    public void A_stored_rival_is_treated_before_they_load_for_the_hunt()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stored_rival_is_treated_before_they_load_for_the_hunt(bool delayed)
     {
         var rivals = new RivalsSystem(W.Data([]));
         using var world = W.World(rivals);
         W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        rivals.Read(W.SavedRival("Rival", "held a grudge", 0, 1500, 0, boosted: 0, next: 0));
+        if (delayed)
+        {
+            world.RunTicks(301);
+            Assert.Equal("recovering", Assert.Single(rivals.Told()).Phase);
+            world.GameHours += 6;
+        }
         var chest = new HealthPart(new BodyPartTemplate { StringId = "chest", Name = "Chest", Vital = true }, 1, 100) { Flesh = 20 };
         var cold = new CharacterCold { Name = "Rival", Faction = W.Bandits, Race = new RaceData(), Medical = new MedicalState([chest]) };
         var stored = new StoredSquad { Name = "Rival party" };
         stored.Members.Add(new StoredMember(cold, new Vector3(1500, 150, 0), 0, true));
         world.Platoons.Add(new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = "rival-party",
             Faction = W.Bandits, Position = new Vector2(1500, 0), State = PlatoonState.Unloaded, Stored = stored });
-        rivals.Read(W.SavedRival("Rival", "held a grudge", 0, 1500, 0, boosted: 0, next: 0));
-
-        world.RunTicks(121);
+        world.RunTicks(301);
+        Assert.Equal("hunting", Assert.Single(rivals.Told()).Phase);
 
         Assert.True(chest.Flesh >= 90);
         Assert.False(cold.Medical.Dead);

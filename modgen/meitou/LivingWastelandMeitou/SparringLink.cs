@@ -1,7 +1,10 @@
 // Sparring for Meitou (Workshop 3842016392, 0.2.0 and later): its public SparringMeitou.SparringApi, read by reflection so this mod loads
 // the same with it or without it. Two squadmates sparring is training, not a fight: their blows are sport (ArenaLink.Sport), no fight
 // starts in the squad record, and one knocked out in a spar isn't "downed" for titles or History. API version 1: IsSparring(id) and
-// IsSparHit(attacker, victim), safe to call from the simulation thread (an immutable snapshot published each tick).
+// IsSparHit(attacker, victim), safe to call from the simulation thread (an immutable snapshot published each tick). API version 2 adds
+// prisoner bouts (a squad member against a prisoner from one of the squad's cages, or two prisoners): IsSparHit is false there, so the bout is
+// read from PrisonerBoutOpponentOf(id). A bout is sport too: a prisoner beaten in one is no rival, and nobody's town heats for it. The
+// ブルドッグ port (Workshop 3857271598) keeps this assembly and API, so it binds the same.
 // Looked up on first use, not at load (mods load in any order); looked for again only when another assembly has loaded since.
 using System.Reflection;
 using Meitou.Simulation;
@@ -18,32 +21,35 @@ public static class SparringLink
     static bool off;
     static Func<CharacterId, bool>? sparring;
     static Func<CharacterId, CharacterId, bool>? sparHit;
+    static Func<CharacterId, CharacterId>? boutOpponent;
 
     /// <summary>For tests: binds stand-ins (or nothing) instead of looking Sparring up.</summary>
-    internal static void Bind(Func<CharacterId, bool>? isSparring, Func<CharacterId, CharacterId, bool>? isSparHit)
+    internal static void Bind(Func<CharacterId, bool>? isSparring, Func<CharacterId, CharacterId, bool>? isSparHit,
+        Func<CharacterId, CharacterId>? prisonerBoutOpponentOf = null)
     {
-        lock (gate) { sparring = isSparring; sparHit = isSparHit; off = false; assembliesSeen = int.MaxValue; }
+        lock (gate) { sparring = isSparring; sparHit = isSparHit; boutOpponent = prisonerBoutOpponentOf; off = false; assembliesSeen = int.MaxValue; }
     }
 
     /// <summary>For tests: forgets the binding, so the next call looks Sparring up again.</summary>
     internal static void Reset()
     {
-        lock (gate) { sparring = null; sparHit = null; off = false; assembliesSeen = -1; nextLook = 0; }
+        lock (gate) { sparring = null; sparHit = null; boutOpponent = null; off = false; assembliesSeen = -1; nextLook = 0; }
     }
 
-    /// <summary>Whether a blow from <paramref name="striker"/> on <paramref name="victim"/> is between two sparring partners.</summary>
+    /// <summary>Whether a blow from <paramref name="striker"/> on <paramref name="victim"/> is between two sparring partners, or the two
+    /// fighters of a prisoner bout.</summary>
     public static bool SparHit(CharacterId striker, CharacterId victim)
     {
-        if (striker.IsNone || victim.IsNone || !Find() || sparHit is not { } f) return false;
-        try { return f(striker, victim); }
+        if (striker.IsNone || victim.IsNone || striker == victim || !Find() || sparHit is not { } f) return false;
+        try { return f(striker, victim) || boutOpponent is { } b && b(striker) == victim; }
         catch (Exception e) { Off(e); return false; }
     }
 
-    /// <summary>Whether a character is in a spar now.</summary>
+    /// <summary>Whether a character is in a spar or a prisoner bout now.</summary>
     public static bool IsSparring(CharacterId id)
     {
         if (id.IsNone || !Find() || sparring is not { } f) return false;
-        try { return f(id); }
+        try { return f(id) || boutOpponent is { } b && !b(id).IsNone; }
         catch (Exception e) { Off(e); return false; }
     }
 
@@ -73,9 +79,12 @@ public static class SparringLink
                     RecordHost.Log($"Sparring: its API (version {version}) has no IsSparring/IsSparHit we can call; spars count as fights");
                     return false;
                 }
+                var bout = api.GetMethod("PrisonerBoutOpponentOf", BindingFlags.Public | BindingFlags.Static, null, [typeof(CharacterId)], null);
                 sparHit = isSparHit.CreateDelegate<Func<CharacterId, CharacterId, bool>>();
+                if (bout?.ReturnType == typeof(CharacterId)) boutOpponent = bout.CreateDelegate<Func<CharacterId, CharacterId>>();
                 sparring = isSparring.CreateDelegate<Func<CharacterId, bool>>();
-                RecordHost.Log("Sparring: found; spars between squadmates are training, not fights");
+                RecordHost.Log(boutOpponent is null ? "Sparring: found; spars between squadmates are training, not fights"
+                    : "Sparring: found; spars and prisoner bouts are training, not fights");
                 return true;
             }
             catch (Exception e)

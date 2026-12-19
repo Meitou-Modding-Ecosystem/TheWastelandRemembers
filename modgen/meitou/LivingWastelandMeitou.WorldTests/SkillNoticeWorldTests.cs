@@ -47,6 +47,33 @@ public sealed class SkillNoticeWorldTests
         }
     }
 
+    [Fact]
+    public void A_dead_squadmate_gets_no_level_up_notices()
+    {
+        if (Notices.LevelUpNotifyLoaded) return;
+        using var world = W.World();
+        var body = W.Spawn(world, "Notice fixture Corpse", W.Player, Vector3.Zero);
+        var cold = world.Characters.Cold(body.Slot)!;
+        var stats = cold.Stats = new CharacterStats { [StatsEnumerated.Toughness] = 10 };
+        var mode = Notices.Mode;
+        try
+        {
+            Notices.Mode = "Skills only";
+            world.RunTicks(1);
+            Notices.Watch(world, null);
+            Assert.NotNull(cold.Medical);
+            cold.Medical!.Kill();
+            Assert.True(world.Characters.Previous[body.Slot].Alive);     // a corpse keeps its slot
+            stats[StatsEnumerated.Toughness] = 12;                         // eaten by an animal: blows still land
+            Settle(world);
+            Assert.DoesNotContain(SkillLines(), text => text.StartsWith("Notice fixture Corpse", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Notices.Mode = mode;
+        }
+    }
+
     /// <summary>Calls a method of <c>stats.Modifiers</c> by reflection (the floor build has no modifiers).</summary>
     static void Modify(System.Reflection.PropertyInfo modifiers, CharacterStats stats, string method, params object[] args)
     {

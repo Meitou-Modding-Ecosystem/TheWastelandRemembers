@@ -126,6 +126,21 @@ public static class NewsAskRules
 
     static readonly string[] Again = ["Like I said, {0}", "As I told you, {0}", "Same as before: {0}"];
     static readonly string[] AboutTown = ["Folk round here say {0}", "What I keep hearing: {0}", "Talk in town is, {0}"];
+    // #2939: "Folk round here say Quiet man, soft voice, good hands. Used to be a priest." A line told as someone's own words (in the first
+    // person, or opening on a list of short fragments, a sketch of someone) is passed on whole, after a colon, never run into "say ...".
+    static readonly string[] HeardInTown = ["What I keep hearing: {0}", "Heard this in town: {0}", "Somebody in town told me this: {0}"];
+
+    static readonly System.Text.RegularExpressions.Regex FirstPerson = new(@"\b(I|I'm|I've|I'd|I'll|me|my)\b");
+
+    /// <summary>A line in the third person that opens on a whole clause: it reads as the end of "Folk round here say ...".</summary>
+    internal static bool Clause(string line)
+    {
+        if (FirstPerson.IsMatch(line)) return false;
+        int end = line.IndexOfAny(['.', '!', '?']);
+        string first = end < 0 ? line : line[..end];
+        var parts = first.Split(", ");
+        return parts.Length < 3 || parts.Any(p => p.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 3);
+    }
 
     /// <summary>
     /// The answer when the news board has nothing for the speaker (GossipMemory): what they told the squad themselves lately ("Like I said,
@@ -135,7 +150,12 @@ public static class NewsAskRules
     {
         format ??= (source, arguments) => string.Format(source, arguments);
         if (ownLine is { Length: > 0 } own && !Unanchored(own)) return format(Again[(int)(roll % (ulong)Again.Length)], [Uncap(Plain(own))]);
-        if (townLine is { Length: > 0 } town) return format(AboutTown[(int)(roll % (ulong)AboutTown.Length)], [Uncap(Plain(town))]);
+        if (townLine is { Length: > 0 } town)
+        {
+            string plain = Plain(town);
+            return Clause(plain) ? format(AboutTown[(int)(roll % (ulong)AboutTown.Length)], [Uncap(plain)])
+                : format(HeardInTown[(int)(roll % (ulong)HeardInTown.Length)], [plain]);
+        }
         return null;
     }
 

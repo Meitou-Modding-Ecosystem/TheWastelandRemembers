@@ -93,6 +93,21 @@ public static class ObserverEmit
         }, null);
     }
 
+    /// <summary>An off-screen fight rule (IOffscreenFightRule): Judge(World, Platoon, Platoon) returns the static target's byte as the verdict.</summary>
+    internal static Type? BuildFightRule(Type rule, MethodInfo target)
+    {
+        var method = rule.GetMethod("Judge");
+        if (method is null || !method.ReturnType.IsEnum || Enum.GetUnderlyingType(method.ReturnType) != typeof(byte) || target.ReturnType != typeof(byte) ||
+            !method.GetParameters().Select(p => p.ParameterType).SequenceEqual(target.GetParameters().Select(p => p.ParameterType))) return null;
+        return Emit(rule, method, "RivalRoadRule", il =>
+        {
+            il.Emit(OpCodes.Ldarg_1);
+            il.Emit(OpCodes.Ldarg_2);
+            il.Emit(OpCodes.Ldarg_3);
+            il.Emit(OpCodes.Call, target);
+        }, null);
+    }
+
     static Forwarder? NoticeForwarder(Type observer, string method, MethodInfo target)
     {
         var m = observer.GetMethod(method);

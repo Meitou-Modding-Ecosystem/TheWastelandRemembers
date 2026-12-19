@@ -13,7 +13,6 @@
       "Blades stay sheathed, tabs get paid, and I didn't see who left by the back door.",
       "Sit anywhere that isn't behind the counter. Behind the counter is where mistakes get buried.",
       "Rum is rum. If it tastes of something else, that's the cup's fault and the cup's business.",
-      "Quiet night. I like quiet. Quiet means nobody is bleeding on the floorboards.",
       "The ruins are a fine landlord. No rent, no questions, and the roof never gets fixed.",
       "Ask me who drinks here and I say everyone. Ask me who pays and I say most."
      ]
@@ -1120,6 +1119,11 @@
   {
    "id": "ev_hub_bar_night_watch",
    "event": "EV_BAR_TALK",
+   "lw_if": [
+    {
+     "night": 1
+    }
+   ],
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
@@ -1131,7 +1135,8 @@
       "No sleep till dawn. No dawn till sleep.",
       "A strange squad rode past at midnight. They were quiet. Quiet is worse than loud.",
       "Don't leave your pack on the floor. Not because of thieves. Because of rats.",
-      "The ruins make noises at night. The Ninjas say it's the wind."
+      "The ruins make noises at night. The Ninjas say it's the wind.",
+      "Quiet night. I like quiet. Quiet means nobody is bleeding on the floorboards."
      ]
     }
    ],

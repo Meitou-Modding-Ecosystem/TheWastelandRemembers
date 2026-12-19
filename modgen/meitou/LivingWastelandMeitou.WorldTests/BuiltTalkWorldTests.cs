@@ -23,6 +23,16 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
     const string Suffix = "-LivingWasteland.mod";
 
     [Fact]
+    public void Squad_acid_rain_warning_has_a_two_hour_root_cooldown()
+    {
+        var db = LoadFixture(out _);
+        if (db is null) return;
+        var root = db.OfType((FcsRecordType)18).Single(r => r.Name == "sq_acid_rain_squad");
+        var data = PopulationData.Create(db, []);
+        Assert.Equal(2f, data.Dialogue.Node(root.StringId)!.CooldownHours);
+    }
+
+    [Fact]
     public void Built_standing_checks_read_the_travellers_faction()
     {
         var db = LoadFixture(out _);
@@ -35,6 +45,46 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             ("bl_shek_warm", "11624-Dialogue (10).mod", 10, 9),
             ("bl_uc_cold", "defaultEmpireFactionSID", 9, 10),
             ("bl_uc_warm", "defaultEmpireFactionSID", 10, 9),
+            ("bl_tg_cold", "1088-gamedata.base", 9, 10),
+            ("bl_tg_warm", "1088-gamedata.base", 10, 9),
+            ("bl_ft_cold", "1229-gamedata.base", 9, 10),
+            ("bl_ft_warm", "1229-gamedata.base", 10, 9),
+            ("bl_nm_cold", "42097-rebirth.mod", 9, 10),
+            ("bl_nm_warm", "42097-rebirth.mod", 10, 9),
+            ("bl_th_cold", "1233-gamedata.base", 9, 10),
+            ("bl_th_warm", "1233-gamedata.base", 10, 9),
+            ("bl_mc_cold", "50358-rebirth.mod", 9, 10),
+            ("bl_mc_warm", "50358-rebirth.mod", 10, 9),
+            ("bl_as_cold", "58229-Dialogue.mod", 9, 10),
+            ("bl_as_warm", "58229-Dialogue.mod", 10, 9),
+            ("bl_sl_cold", "1084-gamedata.base", 9, 10),
+            ("bl_sl_warm", "1084-gamedata.base", 10, 9),
+            ("bl_hv_cold", "18000-gamedata.base", 9, 10),
+            ("bl_hv_warm", "18000-gamedata.base", 10, 9),
+            ("bl_hv_cold", "56777-Dialogue.mod", 9, 10),
+            ("bl_hv_warm", "56777-Dialogue.mod", 10, 9),
+            ("bl_sk_cold", "42088-rebirth.mod", 9, 10),
+            ("bl_sk_warm", "42088-rebirth.mod", 10, 9),
+            ("bl_mg_cold", "1214-gamedata.base", 9, 10),
+            ("bl_mg_warm", "1214-gamedata.base", 10, 9),
+            ("bl_mg_cold", "1171-gamedata.base", 9, 10),
+            ("bl_mg_warm", "1171-gamedata.base", 10, 9),
+            ("bl_dr_cold", "51707-rebirth.mod", 9, 10),
+            ("bl_dr_warm", "51707-rebirth.mod", 10, 9),
+            ("bl_dr_cold", "96156-rebirth.mod", 9, 10),
+            ("bl_dr_warm", "96156-rebirth.mod", 10, 9),
+            ("bl_fr_cold", "51646-Dialogue.mod", 9, 10),
+            ("bl_fr_warm", "51646-Dialogue.mod", 10, 9),
+            ("bl_fr_cold", "54297-rebirth.mod", 9, 10),
+            ("bl_fr_warm", "54297-rebirth.mod", 10, 9),
+            ("bl_bn_cold", "18007-rebirth.mod", 9, 10),
+            ("bl_bn_warm", "18007-rebirth.mod", 10, 9),
+            ("bl_tg_permit_visit", "1088-gamedata.base", 9, 10),
+            ("bl_sl_hunter", "55101-rebirth.mod", 9, 10),
+            ("bl_sl_hunter", "54587-rebirth.mod", 9, 10),
+            ("bl_bh_neut", "14508-gamedata.base", 9, 10),
+            ("bl_dr_join", "51707-rebirth.mod", 0, -1),
+            ("bl_dr_join", "96156-rebirth.mod", 0, -1),
             ("bl_uc_illegal_hostile", "defaultEmpireFactionSID", -21, -20),
             ("bl_uc_illegal_mid", "defaultEmpireFactionSID", -20, -21),
             ("bl_uc_illegal_mid", "defaultEmpireFactionSID", 39, 40),

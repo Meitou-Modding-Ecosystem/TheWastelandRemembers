@@ -162,6 +162,7 @@ public sealed class LookoutWorldTests
     [InlineData("Cannibals", 2)]
     [InlineData("Skin Bandits", 2)]
     [InlineData("Dust Bandits", 1)]
+    [InlineData("Swamp Ninjas", 1)]
     public void Some_enemies_are_called_again_up_close_once(string name, int calls)
     {
         var rec = W.Rec("close-" + name, FcsRecordType.Faction, name);
