@@ -17,6 +17,7 @@ public sealed class SystemRegistrationWorldTests
     const int ContractGiver = 19421;
     const int Mourn = 27910;
     const int SquadNear = 27918;
+    const int VoicesAfterBattle = 27928, VoicesPatching = 27929;
     const int Night = 27921;
     const int Said = 27922;
     static IReadOnlyDictionary<int, DialogueEffectHandler> LastEffects = new Dictionary<int, DialogueEffectHandler>();
@@ -61,6 +62,9 @@ public sealed class SystemRegistrationWorldTests
         if (version >= new Version(0, 26) && typeof(World).Assembly.GetType("Meitou.Simulation.Locks.IBedFilter") is not null &&
             typeof(Meitou.Game.Ui.UiRegistration).GetMethod("AddBuildingActions") is not null)
             expected = [..expected, "lw-guest-beds", "lw-guest-bed-filter"];
+        // a hunting rival skips off-screen fights where the engine asks mods about them (Rivals.Road.cs)
+        if (typeof(World).Assembly.GetType("Meitou.Simulation.Population.IOffscreenFightRule") is not null)
+            expected = [..expected, "lw-rival-road"];
         // Meitou 0.28.0 (API 9): the record window's networked extras (NetBridge, roadmap 2.91)
         if (typeof(World).Assembly.GetType("Meitou.Simulation.Network.ISnapshotExtraCodec`1") is not null)
             expected = [..expected, "lw-net-record", "lw-net-atlas", "lw-net-settings", "lw-net-notices", "lw-net-panels", "lw-net-map"];
@@ -128,6 +132,30 @@ public sealed class SystemRegistrationWorldTests
         W.Spawn(world, "Bud", W.Player, default);
         world.RunTicks(1);
         Assert.True(conditions[SquadNear](new DialogueCheck(world, speaker, speaker, moreThanZero)));
+    }
+
+    [Fact]
+    public void Squad_lines_after_a_fight_and_at_first_aid_stand_down_while_Living_Voices_voices_them()
+    {
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
+        var speaker = W.Spawn(world, "Leaf", W.Player, default);
+        world.RunTicks(1);
+        var notCovered = new DialogueCondition(VoicesAfterBattle, 0, 0, 0);
+        var patchingNotCovered = new DialogueCondition(VoicesPatching, 0, 0, 0);
+        bool Ask(int code, DialogueCondition c) => conditions[code](new DialogueCheck(world, speaker, speaker, c));
+
+        // no Living Voices in this world yet: TWR's lines play
+        Assert.True(Ask(VoicesAfterBattle, notCovered));
+        using (new LivingVoicesWorldTests.Fake(world))
+        {
+            LivingVoicesWorldTests.Fake.Topics = ["AfterBattle"];
+            Assert.False(Ask(VoicesAfterBattle, notCovered));
+            Assert.True(Ask(VoicesPatching, patchingNotCovered));
+            LivingVoicesWorldTests.Fake.Topics = ["AfterBattle", "PatchingUp"];
+            Assert.False(Ask(VoicesPatching, patchingNotCovered));
+            LivingVoicesWorldTests.Fake.IsActive = false;   // loaded but not running in this world
+            Assert.True(Ask(VoicesAfterBattle, notCovered));
+        }
     }
 
     [Fact]
@@ -221,7 +249,8 @@ public sealed class SystemRegistrationWorldTests
                       "faction": "Debt Collectors", "requiredRecord": "rent-fixture", "code": 19200, "tale": 29700 }
                   ], "heatCondition": 19100, "heatEffect": 19101 },
                   "temperaments": { "once": 19400, "mark": 19401, "despised": 19402, "giver": 19421 },
-                  "memorials": { "mourn": 27910, "lossDays": 27911, "lossTown": 27912, "feud": 27913, "squadNear": 27918 },
+                  "memorials": { "mourn": 27910, "lossDays": 27911, "lossTown": 27912, "feud": 27913, "squadNear": 27918,
+                    "voicesAfterBattle": 27928, "voicesPatching": 27929 },
                   "raids": [ { "name": "Fixture", "squad": "raid-fixture", "target": "Fixture", "state": 19102, "town": 19103 } ],
                   "trophies": { "keepsake": "neck-fixture", "keepsakes": ["neck-fixture"] }
                 }

@@ -231,7 +231,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { } attacker ||
             !table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { } victim ||
             attacker.IsPlayer == victim.IsPlayer || attacker.IsImprisoned || victim.IsImprisoned ||
-            ArenaLink.Sport(hit.Attacker, hit.Victim)) return;
+            ArenaLink.Sport(world, hit.Attacker, hit.Victim)) return;
         var raider = attacker.IsPlayer ? victim : attacker;
         if (world.Squads.Find(raider.SquadId) is not { PlatoonId: >= 0 } squad ||
             world.Platoons.Find(squad.PlatoonId)?.Campaign is not { Phase: 1 } campaign ||

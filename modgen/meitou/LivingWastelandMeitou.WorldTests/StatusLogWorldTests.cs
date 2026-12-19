@@ -22,6 +22,31 @@ public sealed class StatusLogWorldTests
     }
 
     [Fact]
+    public void After_a_load_the_feature_list_is_one_line()
+    {
+        // #2957 (a player's log): Meitou loads the mod afresh with each save; the whole list was logged again at each load, 715 lines
+        var previous = LwMod.Log;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            using var world = W.World();
+            ActiveFeatures.Forget();
+            ActiveFeatures.Publish(world);
+            Assert.Single(lines, line => line.StartsWith("feature status: ", StringComparison.Ordinal));
+            Assert.Contains("Town criers · ", lines[0]);
+            lines.Clear();
+            ActiveFeatures.Publish(world);
+            Assert.Empty(lines);
+        }
+        finally
+        {
+            LwMod.Log = previous;
+            ActiveFeatures.Clear();
+        }
+    }
+
+    [Fact]
     public void Feature_statuses_repeat_only_after_a_setting_changes()
     {
         var previous = LwMod.Log;

@@ -1,5 +1,50 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261219db (Steam release)
+
+- **The Atlas tab opens again** for squads that have met two factions with the same name (the game has several called Drifters).
+  Thanks to Kalen for the log.
+- **Graves are off by default.** The Stone Grave, Cairn and Memorial can only be placed with "Build graves" turned on in the mod's
+  settings. Graves you already built stay, and the keepsake no longer suggests building one while it's off. Very old Meitou versions
+  can't block them, so there the setting does nothing.
+- **Ready for newer Meitou.** Checked on Meitou 0.38.1, and TWR now loads on Meitou up to 0.44.
+- **Rivals reach you more often.** A hunting rival skips fights on the road while off screen (on Meitou versions with that hook), and
+  on screen they're kept alive if something else knocks them down, until your squad hits them. A rival whose camp lost most of its people
+  stays in it when the game rebuilds the camp, so their hunt can still reach you. Thanks to Jame and Bric3d for the reports.
+- **Rivals in chains.** A rival takes off their shackles before coming back, and an escaped slave lies low for a while first. You also
+  hear when a rival is held up, has lost your trail or is waiting outside town. Thanks to grizz8006 and Jame.
+- **Sparring.** Prisoner bouts from the Sparring mod count as sport: no rival and no heat. Thanks to Gegionek.
+- **Only guards notice contraband.** Townsfolk, slavers and priests no longer "spot" illegal goods in your pack and set off the
+  "discovered smuggling" notice over and over. Gate guards, city guards, scouts, police, paladins and inquisitors still can, the same
+  people who search you in the base game. Thanks to Jame for the report.
+- **Leaders and bosses react to your standing.** About 40 of them (Esata, Phoenix, Tengu, Tinfist, Moll, Big Grim and more) have
+  hostile, wary, respected and friendly lines. Only the friendliest ones ever played before, even if their faction hated you. Now they match how their faction
+  sees you.
+- **Errand givers remember you.** After you finish one of the courier errands (the knotted cord, the sealed note and the rest), the
+  person who gave it greets you once the next time you're back in their town, and may pass on some news or a few cats.
+- **Works better with Living Voices.** With Living Voices on, TWR's squad lines after a fight and during first aid turn off so you don't
+  get two lines for the same moment. TWR still has a lone survivor talk after a fight and keeps its lines for lost limbs, empty kits
+  and the like.
+- **Works with Skill Level Up Info.** With that mod on, TWR's skill level notices turn off so you don't get two for every level, same as
+  with Level Up Notify. Standing notices stay.
+- **Skin Bandits and the United Heroes League check your standing too.** Skin Bandits you've been cutting down now say so, and
+  League members only call you citizen once they like you.
+- **Fogmen don't talk.** They only scream, hum and eat, like in the base game. Lines that gave them words are gone.
+- **Co-op duels (Meitou 0.38).** A friendly duel between two players' fighters counts as sport. The loser doesn't become a rival and
+  nobody gets heat.
+- **Carrying your own.** Carrying a downed squadmate no longer gets you called a slaver, or treated as carrying a captive, by
+  Anti-Slavers and others.
+- **Lookouts** warn about animals with animal lines instead of "someone's coming". Every faction now has at least six warnings
+  (United Cities samurai ten), and they fit who's coming: Gutters are Beak Things that eat the fallen, Reavers want conscripts,
+  Manhunters sell people as runaway slaves.
+- Skill-up notices no longer show for a squadmate who has died. Lines about the night only play at night.
+- Rumors passed on in town no longer run a quote into "Folk round here say".
+- Shorter logs: the same item stolen again and again, the outlaw list and the feature list after each load each take one line.
+- Rivals only announce a hunt when the game can find them or their party.
+- Lookouts have six ways to warn you about Swamp Ninjas. They no longer assume the ninjas are hiding in reeds.
+- The squad waits two in-game hours before repeating its acid rain warning. Thanks to grizz8006 for the log.
+- Outpost visitors now use their standing with your squad for 30 greetings and offers. Guild traders ask about permits without assuming you lack one. Skeletons and Black Dragon Ninjas keep their own lines.
+
 ## Build 20261218cz (Steam release)
 
 - **Holy Nation patrols.** Paladins and Holy Sentinels no longer tell Hivers and Shek to do a smaller job first.

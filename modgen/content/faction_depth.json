@@ -134,7 +134,8 @@
    "player_only": true,
    "relation": [
     ">",
-    5
+    5,
+    "target"
    ],
    "chance": 24,
    "repeat": 3
@@ -1025,7 +1026,7 @@
       "Citizen. Good. What can we do?",
       "Greetings, patriot. Come for a chat, or trouble?",
       "Aye? We're listenin'.",
-      "Friend. Quiet night."
+      "Friend. Quiet streets."
      ],
      "then": [
       {
@@ -1097,7 +1098,8 @@
    ],
    "relation": [
     ">",
-    0
+    0,
+    "target"
    ],
    "chance": 100,
    "repeat": 3
@@ -3400,90 +3402,11 @@
    "lines": [
     {
      "say": [
-      "Come. Come. Come come come.",
-      "Pole. Pole. Pole is waiting.",
-      "Hmm hmm hmm hmm. Hmmm. Hmm.",
-      "Down. Down. Take it down.",
-      "Meat. Meat. Meat walks.",
-      "/WREE/. Quiet now. /WREE/."
+      "Hmm hmm hmm hmm. Hmmm. Hmm."
      ]
     }
    ],
    "chance": 75,
-   "repeat": 2
-  },
-  {
-   "id": "fd_fm_enemy_skel",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Fogmen"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Nnn. Nnn. Cold. Cold one.",
-      "Hollow. Hollow. Hollow thing.",
-      "/WREE/? /WREE/? No song in it.",
-      "No warm. No warm. Hnn."
-     ]
-    }
-   ],
-   "target_races": [
-    "Skeleton",
-    "Skeleton Log-Head MKII"
-   ],
-   "chance": 75,
-   "repeat": 2
-  },
-  {
-   "id": "fd_fm_enemy_hive",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Fogmen"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Wree? Wree? ... Hum? Hum?",
-      "Hmmm. Hmmmm. Hum with us? Hum?",
-      "Kin? Kin? ... Wreeeee!",
-      "Hum, hum. Wrong hum. Wrong!"
-     ]
-    }
-   ],
-   "target_races": [
-    "Hive Prince",
-    "Hive Soldier Drone",
-    "Hive Worker Drone"
-   ],
-   "chance": 75,
-   "repeat": 2
-  },
-  {
-   "id": "fd_fm_enemy_wounded",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Fogmen"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Warm. Warm. Warm and falling.",
-      "Hmmm. Slow now. Slow slow slow.",
-      "Bleeds. Bleeds. /WREE/!",
-      "Down soon. Down down down."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_NEARLY_KO",
-     "who": "target",
-     "cmp": "==",
-     "value": 1
-    }
-   ],
-   "chance": 80,
    "repeat": 2
   },
   {
@@ -3497,35 +3420,13 @@
      "say": [
       "Mmm. Mm. Hmmmm.",
       "/WREE/? ... /WREE/.",
-      "Hum. Hum. Hnnnn.",
-      "Wree... wree...",
-      "Stay. Stay. Hnnn."
+      "Wree... wree..."
      ]
     }
    ],
    "player_only": true,
    "chance": 24,
    "repeat": 3
-  },
-  {
-   "id": "fd_fm_ragdoll_b",
-   "event": "EV_I_SEE_RAGDOLL",
-   "factions": [
-    "Fogmen"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Asleep. Asleep. Carry. Carry.",
-      "Pole. Pole. Pole is hungry.",
-      "/WREE/! /WREE/! Take it! Take it!",
-      "Lift. Lift. Lift together.",
-      "Warm, warm. Hurry hurry hurry."
-     ]
-    }
-   ],
-   "chance": 75,
-   "repeat": 2
   },
   {
    "id": "fd_fm_ragdoll_c",
@@ -3536,9 +3437,6 @@
    "lines": [
     {
      "say": [
-      "Hnnn? Hnnn? ... Cold. No. Leave it.",
-      "Not for the pole. No song left in it.",
-      "Mmm. Gone. Gone gone gone.",
       "/WREE/? ... /WREE/."
      ]
     }
@@ -3555,34 +3453,11 @@
    "lines": [
     {
      "say": [
-      "/WREE/! /WREE/! Down. Down.",
-      "Pole! Pole! Take to the pole!",
-      "Mmmm. Good. Good. Quiet now.",
-      "Hnnn. Hnnn. It sleeps.",
       "Wreeeee! Wreeeeee!"
      ]
     }
    ],
    "chance": 75,
-   "repeat": 2
-  },
-  {
-   "id": "fd_fm_loot",
-   "event": "EV_LOOTING_EVERYTHING",
-   "factions": [
-    "Fogmen"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Shiny. Shiny. Hmmm.",
-      "Take. Take. Pretty pretty.",
-      "Hnnn. Hang it. Hang it up.",
-      "Bits. Bits. Bits for the pole."
-     ]
-    }
-   ],
-   "chance": 65,
    "repeat": 2
   },
   {
@@ -3594,11 +3469,9 @@
    "lines": [
     {
      "say": [
-      "Nnn. Nnn. Nnn. Wet. Wet.",
       "Mmmmmm. Hnnn. Mmmmm.",
       "*slurp* Hnnn. *slurp*",
-      "Mm. Mm. Mm. Mm.",
-      "Chew chew chew. Hum hum hum."
+      "Mm. Mm. Mm. Mm."
      ]
     }
    ],
@@ -3616,8 +3489,6 @@
      "say": [
       "Wreeeeeee. Wreeeeee. Wreeeee.",
       "Hmmmmmmm. Hmmmmmmm. Hmmmmmmm.",
-      "Song. Song. Song. Song.",
-      "Pole. Pole. Pole. Pole.",
       "/WREE/. /WREE/. /WREE/."
      ]
     }
@@ -3756,33 +3627,6 @@
    "repeat": 2
   },
   {
-   "id": "fd_fm_enemy_carry",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Fogmen"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Warm one. Warm one on the back. Give.",
-      "Pole! Pole! Give the sleeper to the pole!",
-      "/WREE/! /WREE/! Mine. Mine. For the fog.",
-      "Hmmm. Hmmmm. Yes. Yes. Share the sleeper."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-     "who": "target",
-     "cmp": "==",
-     "value": 1
-    }
-   ],
-   "chance": 80,
-   "repeat": 2
-  },
-  {
    "id": "fd_uhl_bar_thieves",
    "event": "EV_BAR_TALK",
    "factions": [
@@ -3821,7 +3665,8 @@
    ],
    "relation": [
     ">",
-    25
+    25,
+    "target"
    ],
    "chance": 24,
    "repeat": 3

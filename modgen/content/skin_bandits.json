@@ -525,7 +525,8 @@
    ],
    "relation": [
     "<",
-    -60
+    -60,
+    "target"
    ],
    "chance": 85,
    "repeat": 2,
@@ -549,7 +550,8 @@
    ],
    "relation": [
     ">",
-    -40
+    -40,
+    "target"
    ],
    "chance": 70,
    "repeat": 2,
@@ -643,7 +645,8 @@
    ],
    "relation": [
     ">",
-    -30
+    -30,
+    "target"
    ],
    "chance": 27,
    "player_only": true,
@@ -1012,7 +1015,8 @@
    ],
    "relation": [
     ">",
-    -40
+    -40,
+    "target"
    ],
    "factions": [
     "Skin Bandits"
@@ -1085,7 +1089,8 @@
    ],
    "relation": [
     ">",
-    -40
+    -40,
+    "target"
    ],
    "chance": 70,
    "factions": [
@@ -1142,7 +1147,8 @@
    ],
    "relation": [
     ">",
-    -40
+    -40,
+    "target"
    ],
    "chance": 60,
    "factions": [
@@ -4601,7 +4607,8 @@
    ],
    "relation": [
     ">",
-    -100
+    -100,
+    "target"
    ],
    "if": [
     {

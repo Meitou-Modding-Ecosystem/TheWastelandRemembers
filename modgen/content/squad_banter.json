@@ -6572,6 +6572,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -6695,6 +6699,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -6806,6 +6814,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -6930,6 +6942,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -7037,6 +7053,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -7147,6 +7167,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -7262,6 +7286,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -7373,6 +7401,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -7480,6 +7512,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -7593,6 +7629,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -7700,6 +7740,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -7809,6 +7853,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -7917,6 +7965,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -8119,7 +8171,13 @@
    ],
    "one_at_a_time": true,
    "chance": 15,
-   "repeat": 4
+   "repeat": 4,
+   "lw_if": [
+    {
+     "voices_cover": "PatchingUp",
+     "value": 0
+    }
+   ]
   },
   {
    "id": "sq_heal_finish",
@@ -8220,7 +8278,13 @@
    ],
    "one_at_a_time": true,
    "chance": 15,
-   "repeat": 4
+   "repeat": 4,
+   "lw_if": [
+    {
+     "voices_cover": "PatchingUp",
+     "value": 0
+    }
+   ]
   },
   {
    "id": "sq_healed_start",
@@ -8321,7 +8385,13 @@
    ],
    "one_at_a_time": true,
    "chance": 15,
-   "repeat": 4
+   "repeat": 4,
+   "lw_if": [
+    {
+     "voices_cover": "PatchingUp",
+     "value": 0
+    }
+   ]
   },
   {
    "id": "sq_healed_finish",
@@ -8422,7 +8492,13 @@
    ],
    "one_at_a_time": true,
    "chance": 15,
-   "repeat": 4
+   "repeat": 4,
+   "lw_if": [
+    {
+     "voices_cover": "PatchingUp",
+     "value": 0
+    }
+   ]
   },
   {
    "id": "sq_medkit_empty",
@@ -8730,6 +8806,7 @@
   },
   {
    "id": "sq_acid_rain_squad",
+   "repeat": 1,
    "event": "EV_ACID_RAIN",
    "packages": [
     "player:all"
@@ -9925,6 +10002,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -10031,6 +10112,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -10121,6 +10206,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -10213,6 +10302,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -10304,6 +10397,10 @@
     {
      "squad_near": ">",
      "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
+     "value": 0
     }
    ]
   },
@@ -10394,6 +10491,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]
@@ -10500,6 +10601,10 @@
    "lw_if": [
     {
      "squad_near": ">",
+     "value": 0
+    },
+    {
+     "voices_cover": "AfterBattle",
      "value": 0
     }
    ]

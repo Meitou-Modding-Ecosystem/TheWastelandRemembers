@@ -11,14 +11,13 @@ internal static class LivingVoicesLink
     internal const string Loss = "LostMutualFriend";
     static readonly Type[] eventParameters =
         [typeof(World), typeof(ulong), typeof(ulong), typeof(int), typeof(int), typeof(int), typeof(string), typeof(string), typeof(int)];
-    static MethodInfo? ready, covered, record, bond;
+    static MethodInfo? ready, covered, record, bond, topics;
     static int triedAssemblies = -1;
     static readonly ConditionalWeakTable<World, List<(string Key, string Name, double Hours, long Tick)>> losses = new();
     const string SharedLoss = "@living-voices loss ";
 
-    static bool Covers(World world, string kind)
+    static void Bind()
     {
-        if (!LastingActors.Available) return false;
         var assemblies = AppDomain.CurrentDomain.GetAssemblies();
         if (assemblies.Length != triedAssemblies)
         {
@@ -30,8 +29,27 @@ internal static class LivingVoicesLink
                 covered = api.GetMethod("IsMemoryKindCovered", [typeof(string)]);
                 record = api.GetMethod("RecordEventByName", eventParameters);
                 bond = api.GetMethod("GetBond", [typeof(World), typeof(ulong), typeof(ulong)]);
+                topics = api.GetMethod("CoveredTopics", Type.EmptyTypes);
             }
         }
+    }
+
+    /// <summary>Living Voices is running in this world and voices <paramref name="topic"/> itself (its <c>CoveredTopics</c>, e.g.
+    /// "AfterBattle", "PatchingUp"): TWR's own squad lines for that moment stand down (the <c>voices_cover</c> dialogue condition).</summary>
+    internal static bool VoicesTopic(World world, string topic)
+    {
+        try
+        {
+            Bind();
+            return ready?.Invoke(null, [world]) is true && topics?.Invoke(null, null) is IEnumerable<string> list && list.Contains(topic);
+        }
+        catch (Exception) { return false; }
+    }
+
+    static bool Covers(World world, string kind)
+    {
+        if (!LastingActors.Available) return false;
+        Bind();
         return record is not null && ready?.Invoke(null, [world]) is true && covered?.Invoke(null, [kind]) is true;
     }
 

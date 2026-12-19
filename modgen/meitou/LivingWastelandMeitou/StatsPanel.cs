@@ -1014,7 +1014,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             case 4 when entry is null:
                 var seen = RecordHost.AtlasSeen;
                 var pages = RecordHost.AtlasPages;
-                var labels = RecordView.Links(source).ToDictionary(l => l.Key, l => l.Label, StringComparer.Ordinal);
+                var labels = RecordView.LinkLabels(source);
                 bool IsNew(string k) => seen is not null && labels.TryGetValue(k, out var label) &&
                     (!seen.TryGetValue(k, out int was) || was != RecordView.Fingerprint(label, pages.GetValueOrDefault(k)));
                 var pins = RecordHost.AtlasPins;

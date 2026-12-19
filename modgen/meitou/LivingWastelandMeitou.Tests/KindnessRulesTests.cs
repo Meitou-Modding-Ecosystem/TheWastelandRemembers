@@ -22,6 +22,21 @@ public sealed class KindnessRulesTests
     }
 
     [Fact]
+    public void An_errand_is_kept_and_saved_but_not_counted_as_an_escape()
+    {
+        var book = new KindnessBook();
+        Assert.True(book.Add(Prisoner(1) with { Kind = KindnessKind.Errand, Captor = "Quest cr_note" }));
+        Assert.Equal(0, book.EscapedTogether);
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true)) book.Write(writer);
+        stream.Position = 0;
+        var restored = new KindnessBook();
+        using (var reader = new BinaryReader(stream)) restored.Read(reader);
+        var deed = Assert.Single(restored.People);
+        Assert.Equal((KindnessKind.Errand, "Quest cr_note"), (deed.Kind, deed.Captor));
+    }
+
+    [Fact]
     public void Its_optional_save_keeps_ranked_stories_and_recent_deeds_without_a_format_break()
     {
         var book = new KindnessBook();

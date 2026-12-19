@@ -32,6 +32,10 @@ public static class ArenaLink
     }
 
     /// <summary>Whether a blow from <paramref name="striker"/> on <paramref name="victim"/> is part of an arena bout.</summary>
+    /// <summary>As <see cref="Sport(CharacterId, CharacterId)"/>, and also a duel between clans in a hosted game (Meitou 0.38+, ClanSpar.cs).</summary>
+    public static bool Sport(World world, CharacterId striker, CharacterId victim) =>
+        Sport(striker, victim) || ClanSpar.Pair(world, striker, victim);
+
     public static bool Sport(CharacterId striker, CharacterId victim)
     {
         if (SparringLink.SparHit(striker, victim)) return true;     // two squadmates sparring (Sparring for Meitou): training, not a fight

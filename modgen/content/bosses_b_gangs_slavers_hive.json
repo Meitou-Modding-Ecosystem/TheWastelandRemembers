@@ -4760,38 +4760,6 @@
    "one_at_a_time": true
   },
   {
-   "id": "bb_wq_k_fog",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "Fogmen"
-   ],
-   "chance": 60,
-   "repeat": 4,
-   "lines": [
-    {
-     "say": [
-      "/WREE/! Wree. Queen gone. Gone.",
-      "Hive is quiet. Quiet. /WREE/!",
-      "No song. No song. Fog comes in.",
-      "Queen is not. Fog is hungry. Fog is here.",
-      "/WREE/. /WREE/. Come, come into the fog.",
-      "Quiet now. Quiet. The fog eats the quiet."
-     ]
-    }
-   ],
-   "states": [
-    [
-     "The Queen killed by player",
-     true
-    ]
-   ],
-   "one_at_a_time": true,
-   "packages": [
-    "fogman"
-   ],
-   "bar_only": false
-  },
-  {
    "id": "bb_wq_k_neigh",
    "event": "EV_BAR_TALK",
    "factions": [

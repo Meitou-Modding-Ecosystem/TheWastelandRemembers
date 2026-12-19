@@ -32,4 +32,12 @@ public class WorldKindsTests
     [InlineData(46.9, false)] // just before sunset
     public void Night_runs_from_sunset_at_23_to_sunrise_at_5(double gameHours, bool night) =>
         Assert.Equal(night, WorldKinds.IsNight(gameHours));
+
+    [Fact]
+    public void Either_skill_popup_mod_makes_the_skill_notices_stand_down()
+    {
+        Assert.Equal("Level Up Notify", WorldKinds.SkillPopupMod(["Meitou.Simulation", "LevelUpNotify"]));
+        Assert.Equal("Skill Level Up Info", WorldKinds.SkillPopupMod([null, "MeitouSkillLevelUpInfo"]));
+        Assert.Null(WorldKinds.SkillPopupMod(["LivingWastelandMeitou", "SparringMeitou"]));
+    }
 }

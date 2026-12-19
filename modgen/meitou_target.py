@@ -51,10 +51,14 @@ CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
 ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
 TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the target (who = target; lookout calls held until close)
 NIGHT_CODE = 27921           # condition: night by the game clock (value 1) or day (value 0)
+ANIMAL_CODE = 27927           # condition: the condition's character is an animal (lookout calls: beasts get beast lines, people get people lines)
+CARRYING_STRANGER_CODE = 27926   # condition: the condition's character carries someone not of their own faction (a captive, not a downed squadmate)
 GEAR_WEAPON_CODE = 27923     # condition: level of the best blade the condition's character has equipped (0: none; 2.52)
 GEAR_ARMOUR_CODE = 27924     # condition: level of the best armour piece the condition's character wears (0: none; 2.52)
 BUSINESS_OPEN_CODE = 27925   # condition: how many of the listed locked-at-start business lines (a bust bribe, a rescue's thanks) are unlocked for the speaker
 SAID_CODE = 27922            # effect: logs "said <root>" (value = the Talk To root's index in "said.roots"); does nothing else (2.81)
+VOICES_CODES = {"AfterBattle": 27928, "PatchingUp": 27929}   # condition: Living Voices is running and voices this topic itself
+                              # (LivingVoicesApi.CoveredTopics), value 1; TWR's own lines for it ask for 0 and stand down
 SQUAD_NEAR_CODE = 27918        # condition: how many other standing squad members are within 50 m of the speaker (solo victory lines)
 MOURN_CODE, LOSS_DAYS_CODE, LOSS_TOWN_CODE, FEUD_CODE, SCAR_CODE = 27910, 27911, 27912, 27913, 27914   # memorials: the target is a dead squadmate
                               # (who = target); days since the last loss; the last loss's town (1 + its place in campNews.towns); the
@@ -547,6 +551,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = LOSS_DAYS_CODE
         elif key == "squadnear":
             code = SQUAD_NEAR_CODE
+        elif key.startswith("voices:"):
+            code = VOICES_CODES[key[7:]]
         elif key == "targetnear":
             code = TARGET_NEAR_CODE
         elif key == "gear:weapon":
@@ -577,6 +583,10 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = AT_REBIRTH_CODE
         elif key == "night":
             code = NIGHT_CODE
+        elif key == "carryingstranger":
+            code = CARRYING_STRANGER_CODE
+        elif key == "animal":
+            code = ANIMAL_CODE
         elif key.startswith("nearplace:"):
             code = NEARPLACE_BASE + near_places.setdefault(key[10:], len(near_places))
             assert len(near_places) <= FARPLACE_BASE - NEARPLACE_BASE, "near-place codes ran into the far-place range"
@@ -789,13 +799,16 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "atRebirth": AT_REBIRTH_CODE,
         "pacifier": PACIFIER_CODE,
         "night": NIGHT_CODE,
+        "carryingStranger": CARRYING_STRANGER_CODE,
+        "animal": ANIMAL_CODE,
         "business": {"code": BUSINESS_OPEN_CODE, "roots": sorted(unlockable)},
         "gear": {"weapon": GEAR_WEAPON_CODE, "armour": GEAR_ARMOUR_CODE},
         "said": {"code": SAID_CODE, "roots": said_roots} if said_roots else None,
         "nearPlaces": [{"town": t, "code": NEARPLACE_BASE + i} for t, i in near_places.items()],
         "farPlaces": [{"town": t, "code": FARPLACE_BASE + i} for t, i in far_places.items()],
         "favours": {"code": FAVOUR_CODE, "cap": 40, "alms": ALMS_CODE, "almsQuote": ALMS_QUOTE_CODE},
-        "memorials": {"mourn": MOURN_CODE, "lossDays": LOSS_DAYS_CODE, "lossTown": LOSS_TOWN_CODE, "feud": FEUD_CODE, "scar": SCAR_CODE, "squadNear": SQUAD_NEAR_CODE, "targetNear": TARGET_NEAR_CODE},
+        "memorials": {"mourn": MOURN_CODE, "lossDays": LOSS_DAYS_CODE, "lossTown": LOSS_TOWN_CODE, "feud": FEUD_CODE, "scar": SCAR_CODE, "squadNear": SQUAD_NEAR_CODE, "targetNear": TARGET_NEAR_CODE,
+                      "voicesAfterBattle": VOICES_CODES["AfterBattle"], "voicesPatching": VOICES_CODES["PatchingUp"]},
         # bounty hunters (Hunters.cs): the crew's squad template
         "hunters": hunters,
         # trophies (Trophies.cs): the keepsake item for a fallen squadmate's mourner; the neck slot is FCS slot 11

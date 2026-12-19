@@ -2,7 +2,8 @@
   "deeds": {
     "Saved": "{helper}? Your lot patched me up in {place}, {ago}. I'd have bled out without you.",
     "Freed": "{helper}? You opened my cage in {place}, {ago}. I remember the sound of the lock.",
-    "EscapedTogether": "We got clear of Rebirth {ago}, you and I. I don't forget who ran beside me."
+    "EscapedTogether": "We got clear of Rebirth {ago}, you and I. I don't forget who ran beside me.",
+    "Errand": "{helper}. You ran that errand for me, {ago}. I've not forgotten."
   },
   "factions": {
     "Shek Kingdom": "You've a debt of honour from me.",
@@ -20,5 +21,13 @@
   "twiceAsStrong": "I'm twice as strong as I was.",
   "learntTheBlade": "I learnt to hold a blade since then.",
   "word": "One other thing I heard.",
-  "gift": "Here, take a few cats for the road."
+  "gift": "Here, take a few cats for the road.",
+  "errands": {
+    "Quest cr_cord": "{helper}. Not here, and not out loud. You know what you carried, {ago}. I think of it most days.",
+    "Quest cr_tally": "{helper}. The tally was held, {ago}. I still say the word over to myself. I said I'd owe you.",
+    "Quest cr_hide": "{helper}! You got that hide strip back to the Kingdom, {ago}, and kept my name out of it. I still owe you.",
+    "Quest cr_page": "{helper}. You got my page read, {ago}. Not many would knock on a skeleton's door for a stranger. I owe you.",
+    "Quest cr_coin": "{helper}. That coin, {ago}. Keep your voice down. I'd still rather nobody knew I was ever decent.",
+    "Quest cr_note": "{helper}! You took my note to Mongrel, {ago}. Nothing back from my brother yet, but I sleep better for it."
+  }
 }

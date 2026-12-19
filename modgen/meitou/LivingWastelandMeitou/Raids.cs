@@ -54,7 +54,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { IsPlayer: true } attacker ||
             OtherModsPeople.Runs(world, attacker)
             || !table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { } victim) return;
-        if (ArenaLink.Sport(hit.Attacker, hit.Victim)) return;          // arena sport (Proving Grounds) breaks no party
+        if (ArenaLink.Sport(world, hit.Attacker, hit.Victim)) return;          // arena sport (Proving Grounds) breaks no party
         if (partySquads.TryGetValue(victim.SquadId, out int broken) && last[broken] is { Out: true } rb)
         {
             if (!rb.Broke) LwMod.Log($"raids: the squad struck the {raids[broken].Name} party");

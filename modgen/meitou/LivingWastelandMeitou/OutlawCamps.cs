@@ -218,7 +218,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         if (!table.TryResolveNext(hit.Attacker, out int a) || table.Cold(a) is not { } attacker) return;
         NoteCustodyKnockout(world, hit, attacker);
         if (attacker.IsPlayer ? OtherModsPeople.Runs(world, attacker) : !IsHiredBy(world, attacker)) return;
-        if (ArenaLink.Sport(hit.Attacker, hit.Victim)) return;          // a bout in Proving Grounds' arena strikes no outlaw
+        if (ArenaLink.Sport(world, hit.Attacker, hit.Victim)) return;          // a bout in Proving Grounds' arena strikes no outlaw
         if (!table.TryResolveNext(hit.Victim, out int v) || table.Cold(v) is not { IsPlayer: false } victim) return;
         bySquad ??= outlaws.ToDictionary(o => o.Squad);
         byCharacter ??= outlaws.ToDictionary(o => o.Character);

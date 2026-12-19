@@ -110,6 +110,9 @@ def handlers(build):
             conds.add(code)
     if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
         conds.add(code)
+    for key in ("carryingStranger", "animal"):                 # LwMod: carries someone not of their own faction (#3031); is an animal
+        if code := m.get(key):
+            conds.add(code)
     conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)
     if code := (m.get("business") or {}).get("code"):          # LwMod: locked-at-start business lines unlocked for the speaker
         conds.add(code)

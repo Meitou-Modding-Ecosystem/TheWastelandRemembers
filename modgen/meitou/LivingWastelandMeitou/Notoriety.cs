@@ -31,6 +31,29 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
     /// <summary>Messages to post at the next slow step (the hit observer must not change the world).</summary>
     public List<string> Pending { get; } = [];
 
+    // who struck or took a sport blow (a spar, a prisoner bout, an arena bout), and until when (game hours): the game's witnesses speak a tick or
+    // more after the blow, sometimes after the bout has ended, and a crime line said at a sparring partner heats no town
+    readonly Dictionary<CharacterId, double> sportUntil = [];
+    internal const double SportGraceHours = 0.05;
+
+    internal void NoteSport(World world, CharacterId striker, CharacterId victim)
+    {
+        lock (sportUntil)
+        {
+            if (sportUntil.Count > 64)
+                foreach (var old in sportUntil.Where(e => e.Value < world.GameHours).Select(e => e.Key).ToList()) sportUntil.Remove(old);
+            sportUntil[striker] = sportUntil[victim] = world.GameHours + SportGraceHours;
+        }
+    }
+
+    /// <summary>Whether a character is in a spar or bout, or was in one a moment ago.</summary>
+    internal bool Training(World world, CharacterId id)
+    {
+        if (id.IsNone) return false;
+        if (SparringLink.IsSparring(id) || ArenaLink.InBout(id) || ClanSpar.InSpar(world, id)) return true;
+        lock (sportUntil) return sportUntil.TryGetValue(id, out double until) && world.GameHours <= until;
+    }
+
     public static LwDeeds? Latest { get; private set; }
 
     public static LwDeeds? For(World world) => byWorld.TryGetValue(world, out var d) ? d : null;
@@ -68,8 +91,9 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
         return Heat.For(SiteName(site), FactionName(cold.Faction));
     }
 
-    /// <summary>A heat effect said by <paramref name="speaker"/>: positive adds crime heat where it stands (its faction's), negative forgives.</summary>
-    public void HeatEffect(World world, CharacterId speaker, int value)
+    /// <summary>A heat effect said by <paramref name="speaker"/> to <paramref name="culprit"/>: positive adds crime heat where it stands (its
+    /// faction's), negative forgives. Nothing is added for a blow in a spar or bout (the culprit is training).</summary>
+    public void HeatEffect(World world, CharacterId speaker, int value, CharacterId? culprit = null)
     {
         var table = world.Characters;
         if (!table.TryResolveNext(speaker, out int s) || table.Cold(s) is not { } cold) return;
@@ -78,6 +102,11 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
         {
             Heat.Forgive(faction, -value);
             if (RecordHost.LogChanges()) RecordHost.Log($"heat: {faction} forgives {-value}");
+            return;
+        }
+        if (culprit is { } who && Training(world, who))
+        {
+            if (RecordHost.LogChanges()) RecordHost.Log($"heat: none from {faction} for a spar or bout");
             return;
         }
         int site = data?.TownAt(table.Next[s].Position) ?? -1;
@@ -315,11 +344,11 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         string? striker = attacker is { IsPlayer: true } ? deeds.Who(world, hit.Attacker, attacker) : null;
         // a blow in one of Proving Grounds' arena bouts (striker and victim both in it) is sport: the record keeps it, but it is no fight the
         // squad is in, heats no town and makes no rival (ArenaLink.cs)
-        bool sport = ArenaLink.Sport(hit.Attacker, hit.Victim);
+        bool sport = ArenaLink.Sport(world, hit.Attacker, hit.Victim);
         if (!sport && !victim.IsPlayer && !hit.VictimWasIncapacitated &&
             world.Uniques.RecordOf(hit.Victim) is { } captureRecord && victim.Medical is { } health)
             deeds.Record.CaptureKnockout(captureRecord, health is { Dead: false, Incapacitated: true } ? striker : null);
-        if (sport) LogTally.Add("arena blows");
+        if (sport) { LogTally.Add("arena blows"); deeds.NoteSport(world, hit.Attacker, hit.Victim); }
         else if (striker is not null && !victim.IsPlayer && victim.Animal is null && !hit.VictimWasIncapacitated &&
                  victim.Medical is { Incapacitated: true, Dead: false } && KindnessWatch.Enabled)
             deeds.Kindness.NoteSquadDown(LastingActors.Grant(world, hit.Victim), world.GameHours);
@@ -761,6 +790,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 {
                     KindnessKind.Freed => UiLanguage.Format("{0} freed {1} at {2}.", helper, memory.Name, memory.Place),
                     KindnessKind.Saved => UiLanguage.Format("{0} saved {1} at {2}.", helper, memory.Name, memory.Place),
+                    KindnessKind.Errand => UiLanguage.Format("{0} ran an errand for {1} of {2}.", helper, memory.Name, memory.Place),
                     _ => UiLanguage.Format("{0} escaped with the squad at {1}.", memory.Name, memory.Place),
                 });
                 if (deeds.Kindness.Home(memory.Actor) is { } home)
@@ -890,7 +920,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             deeds.Record.Place = townHere ?? "the wilds";
 
             // a spar (Sparring for Meitou) is training: one knocked out in it isn't downed, and it starts no fight
-            bool spar = SparringLink.IsSparring(id);
+            bool spar = SparringLink.IsSparring(id) || ClanSpar.InSpar(world, id);
             bool down = cold.Medical?.Incapacitated == true;
             bool sampleLimbs = !observeLimbs;
             int arms = sampleLimbs ? cold.Medical?.Parts.Count(p => p.Limb == LimbState.Stump && p.Template.Type == Meitou.Data.Gameplay.Bodies.BodyPartType.Arm) ?? 0 : 0;

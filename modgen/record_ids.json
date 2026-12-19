@@ -2093,6 +2093,7 @@
 "18|de_sibling_step2|0": 5729,
 "18|ds_doubt_ally|0": 5442,
 "18|ds_doubt_bar_odds|0": 5448,
+"18|ds_doubt_bar_words_night|0": 44246,
 "18|ds_doubt_bar_words|0": 5446,
 "18|ds_doubt_foe|0": 5439,
 "18|ds_doubt_hurt|0": 5436,
@@ -3439,6 +3440,7 @@
 "18|iq_tinfist_step4|0": 12507,
 "18|iq_tinfist_step5|0": 12503,
 "18|lk_army|0": 9670,
+"18|lk_beasts|0": 44247,
 "18|lk_blackdragon|0": 9718,
 "18|lk_bones|0": 9721,
 "18|lk_cannibals_close|0": 44184,
@@ -7108,6 +7110,6 @@
 "84|LWWAR_UC|0": 28219,
 "84|LWWAR_WHIVE|0": 29011
 },
-"next": 44245
+"next": 44247
 }
 }

@@ -1,5 +1,6 @@
 """Synthetic record check for the Meitou dialogue converter (no vanilla files needed)."""
 import json
+import os
 import sys
 import types
 import unittest
@@ -29,6 +30,65 @@ class PrisonerHandins(unittest.TestCase):
         root = next(record for record in b.records if record["name"] == offer["id"])
         checks = {(records[sid]["int"]["condition name"], value) for sid, value, *_ in root["ref"]["conditions"]}
         self.assertIn((manifest["atRebirth"], 0), checks)
+
+
+class CarriedCaptives(unittest.TestCase):
+    # #3031: Anti-Slavers called the squad slavers, with heat, while the squad carried its own downed member. The vanilla condition counts
+    # anyone carried; each root that asks for it also asks that the carried person is not of the carrier's own faction.
+    def test_a_slaving_accusation_also_checks_the_carried_person_is_a_stranger(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "heat.json")
+        accusation = next(dialogue for dialogue in pack["dialogues"] if dialogue["id"] == "ht_as_raise_slaving")
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["Anti-Slaver"]
+        compiler.build_dialogue(accusation)
+        manifest = meitou_target.convert([b], lw_marks=getattr(compiler, "lw_marks", []))
+        records = {record["sid"]: record for record in b.records}
+        root = next(record for record in b.records if record["name"] == accusation["id"])
+        checks = {(records[sid]["int"]["condition name"], records[sid]["int"]["who"], value) for sid, value, *_ in root["ref"]["conditions"]}
+        self.assertIn((manifest["carryingStranger"], 1, 1), checks)
+
+    def test_a_squad_line_about_the_prisoner_also_checks_the_carried_person_is_a_stranger(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "ashlands_lore.json")
+        arrival = next(dialogue for dialogue in pack["dialogues"] if dialogue["id"] == "al_arrive_ashlands_carry")
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: []
+        compiler.db = types.SimpleNamespace(recs={}, find=lambda *_: [{"sid": "zone-ash", "bool": {}}])
+        compiler.build_dialogue(arrival)
+        manifest = meitou_target.convert([b], lw_marks=getattr(compiler, "lw_marks", []))
+        records = {record["sid"]: record for record in b.records}
+        carried = [r for r in b.records if r["type"] == builder.T_LINE and
+                   any(records[sid]["int"]["condition name"] == 46 for sid, *_ in r["ref"].get("conditions", []))]
+        self.assertTrue(carried)
+        for line in carried:
+            checks = {(records[sid]["int"]["condition name"], records[sid]["int"]["who"], value) for sid, value, *_ in line["ref"]["conditions"]}
+            self.assertIn((manifest["carryingStranger"], 0, 1), checks)
+
+
+class LookoutCalls(unittest.TestCase):
+    # #3031: Land Bats were called "Someone's coming, and they're not here to trade." People lines are for people; beasts get beast lines.
+    def test_people_and_beasts_get_their_own_lines(self):
+        pack = content.load_pack(Path(__file__).with_name("content") / "lookout.json")
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["player"]
+        wanted = {"lk_generic": 0, "lk_beasts": 1}
+        for dialogue in pack["dialogues"]:
+            if dialogue["id"] in wanted:
+                compiler.build_dialogue(dialogue)
+        manifest = meitou_target.convert([b], lw_marks=getattr(compiler, "lw_marks", []))
+        records = {record["sid"]: record for record in b.records}
+        for name, animal in wanted.items():
+            root = next(record for record in b.records if record["name"] == name)
+            checks = {(records[sid]["int"]["condition name"], records[sid]["int"]["who"], value) for sid, value, *_ in root["ref"]["conditions"]}
+            self.assertIn((manifest["animal"], 1, animal), checks, name)
 
 
 class AlmsOffers(unittest.TestCase):
@@ -900,6 +960,7 @@ class ContrabandChecksStayQuiet(unittest.TestCase):
 
     def test_the_contraband_check_comes_after_every_other_condition(self):
         stats, seen = self.compile({"id": "ev_ill_uc_alarm", "event": "EV_I_SEE_NEUTRAL_SQUAD", "player_only": True, "chance": 12,
+                                    "factions": ["United Cities"],
                                     "if": [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1},
                                            {"cond": "DC_COPS_AROUND", "who": "me", "value": 1}]})
         self.assertEqual("DC_HAS_ILLEGAL_ITEM", seen[-1])
@@ -919,13 +980,53 @@ class ContrabandChecksStayQuiet(unittest.TestCase):
 
     def test_the_laws_remarks_and_bribes_roll_half_as_often(self):
         ill = [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]
-        self.assertEqual(10, self.chance({"id": "ev_ill_uc", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill}))
-        self.assertEqual(10, self.chance({"id": "gb_br_uc_hon", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill}))
+        uc = ["United Cities"]
+        self.assertEqual(10, self.chance({"id": "ev_ill_uc", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill, "factions": uc}))
+        self.assertEqual(10, self.chance({"id": "gb_br_uc_hon", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill, "factions": uc}))
         self.assertEqual(21, self.chance({"id": "ev_ill_uc", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill}, target="kenshi"))
 
     def test_the_heat_lines_keep_their_chance(self):
         ill = [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]
-        self.assertEqual(50, self.chance({"id": "ht_uc_raise_contraband", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 50, "if": ill}))
+        self.assertEqual(50, self.chance({"id": "ht_uc_raise_contraband", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 50, "if": ill,
+                                          "factions": ["United Cities"]}))
+
+    # Discord 2026-12-19 (Jame): any citizen of the faction "detected" contraband on sight and posted the discovery, again and again.
+    # Vanilla checks contraband only in its guards' searches, so on Meitou only the law's own packages say these lines.
+    def attached(self, d):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        asked = []
+        compiler.packages_for = lambda spec, facs, ctx: (asked.append((list(spec.get("packages") or []), list(facs))), ["pk"])[1]
+        compiler.looks = lambda kind, names, ctx: list(names or [])
+        compiler.build_dialogue(dict(d, lines=[{"say": ["That pack is heavier than it should be."]}]))
+        return compiler.stats, asked
+
+    def test_only_the_law_notices_contraband(self):
+        ill = [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]
+        stats, asked = self.attached({"id": "ht_uc_raise_contraband", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 50, "if": ill,
+                                      "factions": ["United Cities"]})
+        self.assertEqual([(sorted(content.CONTRABAND_LAW["United Cities"]), [])], asked)
+        stats, asked = self.attached({"id": "gb_br_hn_hon", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21, "if": ill,
+                                      "packages": ["Holy Nation Paladin", "Holy Priest", "Shop Guard Holy"]})
+        self.assertEqual([(["Holy Nation Paladin"], [])], asked)
+
+    def test_slavers_and_others_with_no_law_say_nothing(self):
+        ill = [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1}]
+        for d in ({"id": "ev_ill_slaver", "factions": ["Slave Traders", "Manhunters"]},
+                  {"id": "ht_mp_raise_contraband", "factions": ["Mercenary Police"]}):
+            stats, asked = self.attached(dict(d, event="EV_I_SEE_NEUTRAL_SQUAD", chance=18, **{"if": ill}))
+            self.assertEqual([], asked)
+            self.assertEqual(1, stats.get("contraband_not_law_left_out"))
+
+    def test_every_law_package_is_in_the_game(self):
+        kdata = os.environ.get("TWR_GAME_DATA")
+        if not kdata:
+            self.skipTest("TWR_GAME_DATA not set")
+        import gamedb
+        db = gamedb.GameDB(kdata, masters_only=True)
+        for name in content.CONTRABAND_LAW_PACKAGES:
+            self.assertTrue(db.find("package", name), name)
 
     def test_the_kenshi_build_keeps_them_all(self):
         stats, seen = self.compile({"id": "ev_ill_hounds", "event": "EV_I_SEE_NEUTRAL_SQUAD", "chance": 21,

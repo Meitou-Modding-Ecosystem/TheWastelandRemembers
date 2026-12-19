@@ -260,4 +260,14 @@ public sealed class RecordViewTests
         Assert.Equal(lines, RecordView.FilterHistory(lines, keys, null, null));
         Assert.Equal(3, RecordView.FilterHistory(lines, [], first, null).Count());   // no keys (an older build's list): by name
     }
+
+    [Fact]
+    public void A_key_listed_twice_keeps_its_first_label_instead_of_throwing()
+    {
+        // Kalen's log (2026-12-19): two factions named Drifters stopped the Atlas tab from drawing
+        string list = "-- Factions --\n@@f:Drifters|Drifters  (Wary)\n@@f:Drifters|Drifters  (Hostile)\n@@f:Hounds|Hounds  (Neutral)";
+        var labels = RecordView.LinkLabels(list);
+        Assert.Equal(2, labels.Count);
+        Assert.Equal(RecordView.Links(list).First().Label, labels["f:Drifters"]);
+    }
 }

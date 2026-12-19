@@ -53,10 +53,37 @@ internal static class KindnessWatch
         LogTally.Add("kindness deeds");
     }
 
+    /// <summary>A courier errand was handed in: its giver remembers the squad (2.54). The hand-in can be to anyone of the giver's kind,
+    /// far from the giver, so an unloaded giver is remembered from the offer. A loaded character under the id with another name means the
+    /// id was reused: nothing is remembered.</summary>
+    internal static void Errand(World world, LwDeeds deeds, JobGiver giver, string quest, CharacterId runner)
+    {
+        if (!Enabled || giver.Actor == 0) return;
+        var table = world.Characters;
+        var id = LastingActors.Find(world, giver.Actor);
+        string record = "";
+        if (table.TryResolveNext(id, out int slot))
+        {
+            if (table.Cold(slot) is not { IsPlayer: false, Animal: null, Medical.Dead: false } actor || actor.Name != giver.Name) return;
+            record = world.Uniques.RecordOf(id) ?? actor.RecordId ?? "";
+        }
+        string helper = table.TryResolveNext(runner, out int r) && table.Cold(r) is { IsPlayer: true } squadmate ? squadmate.Name : "";
+        if (helper.Length == 0) return;
+        var memory = new KindnessDeed(giver.Actor, KindnessKind.Errand, giver.Name, record, giver.Faction ?? "", giver.Place, helper,
+            world.GameHours, default, false, false, Captor: quest);
+        if (!deeds.Kindness.Add(memory)) return;
+        string title = JobsPage.Details.GetValueOrDefault(quest)?.Title ?? "an errand";
+        deeds.Record.Note($"{helper} ran {title} for {giver.Name} of {giver.Place}.", world.GameHours, giver.Place);
+        if (PlaytestLog.Enabled)
+            PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{giver.Actor}"), "Errand", $"{helper} ran {quest} for {giver.Name}");
+        LogTally.Add("kindness deeds");
+    }
+
     internal static string What(KindnessDeed deed) => deed.Kind switch
     {
         KindnessKind.Freed => $"whom {deed.Helper} freed in {deed.Place}",
         KindnessKind.EscapedTogether => "who escaped Rebirth with the squad",
+        KindnessKind.Errand => $"for whom {deed.Helper} ran an errand",
         _ => $"whom {deed.Helper} tended in {deed.Place}",
     };
 

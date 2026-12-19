@@ -374,6 +374,15 @@ public static class RecordView
             if (LinkKey(raw.TrimEnd('\r')) is { Length: > 0 } key) yield return (key, LinkLabel(raw.TrimEnd('\r')));
     }
 
+    /// <summary>Each Atlas row's label by key. A key listed twice keeps its first label: Kenshi has factions that share a name (several
+    /// "Drifters"), and a repeated key once stopped the Atlas tab from drawing (Kalen, Steam comment 2026-12-19).</summary>
+    public static Dictionary<string, string> LinkLabels(string list)
+    {
+        var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (key, label) in Links(list)) labels.TryAdd(key, label);
+        return labels;
+    }
+
     /// <summary>Other Atlas entries a page names (places, people, factions, rivals), in the order it names them, at most
     /// <paramref name="max"/>: the page's "See also".</summary>
     public static List<(string Key, string Name)> SeeAlso(string page, IEnumerable<string> keys, string self, int max = 8)

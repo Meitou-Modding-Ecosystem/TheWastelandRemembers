@@ -29,6 +29,17 @@ public static class WorldKinds
     static readonly HashSet<string> SilentRecords = ["97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod",
         "56098-rebirth.mod", "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", FogmenRecord];
 
+    /// <summary>Mods that show their own popup for every skill level (assembly name -> what to call it in the log): with one loaded, TWR's
+    /// skill notices stand down. dxseba's Level Up Notify port, and sbdg's Skill Level Up Info port (Workshop 3857956556, read 2026-12-19).</summary>
+    static readonly Dictionary<string, string> skillPopupMods = new(StringComparer.Ordinal)
+    {
+        ["LevelUpNotify"] = "Level Up Notify",
+        ["MeitouSkillLevelUpInfo"] = "Skill Level Up Info",
+    };
+
+    public static string? SkillPopupMod(IEnumerable<string?> assemblies) =>
+        assemblies.Select(name => name is null ? null : skillPopupMods.GetValueOrDefault(name)).FirstOrDefault(found => found is not null);
+
     /// <summary>Factions another mod sends after the squad for its own story, with its own follow-up: never TWR rivals. Rent & Ruin's debt
     /// collectors come back each week with a bigger crew when beaten; a TWR rival made of one would take that mod's crew for TWR's hunts.</summary>
     public static bool AnotherModsCrew(string faction, string? record = null) => faction is "Debt Collectors" || record is DebtCollectors;

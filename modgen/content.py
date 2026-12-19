@@ -37,6 +37,24 @@ STATE_IS = {"dead": 0, "alive": 1, "imprisoned": 2}
 # personality tag numbers as stored in the game data (only these seven appear in use)
 # Contraband lines from people who aren't the law (Meitou leaves them out: on Meitou the check itself announces the discovery).
 CONTRABAND_WITNESSES = frozenset({"ev_ill_uc_civ", "ev_ill_lawless", "ev_ill_hounds", "ev_ill_bandit", "ev_ill_ally_lawless"})
+# Who may notice contraband on Meitou: only the law's own dialogue packages (Discord 2026-12-19, Jame: "Guards have to inspect you to find
+# that, but randos get to just call it out for free"). Vanilla checks contraband only in its guards' searches: the gate guards' bag search
+# and drug bust, the Holy Nation's drug check, and the terrorist hunt of Empire City Guard, Empire Scout and Holy Nation Paladin. A line
+# for any other speaker (the slavers', a citizen's) is left out on Meitou, and a line naming its own packages keeps only the law's.
+CONTRABAND_LAW = {
+    "United Cities": ("Empire Gate Guard", "Empire City Guard ", "Empire Scout", "police"),
+    "Police": ("police",),
+    "The Holy Nation": ("Holy Nation Gate Guard", "holy nation guard", "Holy Nation Paladin", "Holy Nation Inquisitor"),
+    "Shek Kingdom": ("Shek Gate Guard", "Shek Kingdom Hundred Guardian"),
+}
+CONTRABAND_LAW_PACKAGES = frozenset(p for ps in CONTRABAND_LAW.values() for p in ps)
+
+
+def contraband_speakers(d):
+    """The law's packages that may say a contraband dialogue on Meitou (CONTRABAND_LAW), or an empty list when nobody of the law would."""
+    if d.get("packages"):
+        return [p for p in d["packages"] if p in CONTRABAND_LAW_PACKAGES]
+    return sorted({p for f in d.get("factions") or [] for p in CONTRABAND_LAW.get(f, ())})
 PERSONALITY = {"Honorable": 1, "Traitorous": 2, "Smart": 5, "Dumb": 6, "Brave": 9, "Fearful": 10, "Maniacal": 14}
 
 
@@ -542,6 +560,14 @@ class Compiler:
                 item = self.gift_sid(e["gift"], ctx)
                 if item:
                     self.lw_effects.append((lsid, f"gift:{item}", int(e.get("count", 1))))
+        # #3031: as for a root (build_dialogue), a line about someone carried is about a captive, never a downed squadmate
+        if getattr(self, "target", "kenshi") == "meitou":
+            for c in ln.get("if", []):
+                if c.get("cond") == "DC_CARRYING_SOMEONE_TO_ENSLAVE" and c.get("value", 1) == 1:
+                    if not hasattr(self, "lw_marks"):
+                        self.lw_marks = []
+                    self.lw_marks.append((lsid, "carryingstranger", 0 if c.get("who", "me") == "me" else 1, 0, 1))
+                    self.stats["carrying_stranger"] = self.stats.get("carrying_stranger", 0) + 1
         return lsid
 
     def add_dialogue_explanations(self):
@@ -638,13 +664,19 @@ class Compiler:
             return
         # Contraband (Meitou only): every DC_HAS_ILLEGAL_ITEM check that finds something posts "X has been discovered smuggling Y", so each
         # of our lines that checks is another public discovery (Discord 2026-12-08: UC nobles caught with their own Bloodrum again and
-        # again). Lines from people who aren't the law ("I didn't see it") are left out, the check goes after every other condition, the added
+        # again). Lines from people who aren't the law ("I didn't see it") are left out, the rest go to the law's packages alone
+        # (CONTRABAND_LAW, Discord 2026-12-19: townsfolk spotted it for free), the check goes after every other condition, the added
         # ones too (the conditions stop at the first that fails, below), and the law's remarks and bribes roll half as often. The heat lines keep their chance.
         if getattr(self, "target", "kenshi") == "meitou" and any(c.get("cond") == "DC_HAS_ILLEGAL_ITEM" for c in d.get("if") or []):
             if str(d.get("id", "")) in CONTRABAND_WITNESSES:
                 self.stats["contraband_witnesses_left_out"] = self.stats.get("contraband_witnesses_left_out", 0) + 1
                 return
-            d = dict(d)
+            law = contraband_speakers(d)
+            if not law:
+                self.stats["contraband_not_law_left_out"] = self.stats.get("contraband_not_law_left_out", 0) + 1
+                return
+            # only the law says it: its packages alone, the factions kept as the "my faction" check (packages_only)
+            d = dict(d, packages=law, packages_only=True)
             if str(d.get("id", "")).startswith(("ev_ill_", "gb_")) and d.get("chance"):
                 d["chance"] = max(1, int(d["chance"]) // 2)
             self.stats["contraband_checks_quieted"] = self.stats.get("contraband_checks_quieted", 0) + 1
@@ -652,6 +684,14 @@ class Compiler:
         # {"heat": "<"|">"|"=", "value": n} the heat the speaker's town feels; {"outlaw": name, "doing": 1-4} and {"war": faction, "player": bool}
         # (WorldNews.cs). The Kenshi build has no helper, so it leaves such dialogues out.
         lw_if = d.get("lw_if") or []
+        # #3031: DC_CARRYING_SOMEONE_TO_ENSLAVE is true for any living person carried whom the speaker doesn't count as a friend, the squad's own
+        # downed members too (Meitou DialogueSystem.Conditions.cs, case 46): Anti-Slavers called the squad slavers, with heat, for carrying
+        # a squadmate. Every root that asks for someone carried also asks that it isn't one of the carrier's own (Meitou only).
+        if getattr(self, "target", "kenshi") == "meitou":
+            for c in d.get("if") or []:
+                if c.get("cond") == "DC_CARRYING_SOMEONE_TO_ENSLAVE" and c.get("value", 1) == 1:
+                    lw_if = list(lw_if) + [{"carrying_stranger": 1, "who": c.get("who", "me")}]
+                    self.stats["carrying_stranger"] = self.stats.get("carrying_stranger", 0) + 1
         # Talk about a boss stays near the boss's home (Meitou only; the Atlas's people, content/_atlas.json): a line whose id belongs to a
         # person with a home town (or a town in their region) is said only within reach of that town; the nation heads are talked about
         # everywhere, and news of the squad's own deeds (rm_) is distance-gated by its own rules.
@@ -698,8 +738,10 @@ class Compiler:
         extra = list(d.get("if", []))
         if d.get("player_only"):             # the line is aimed at the player, not at any passing NPC squad
             extra.append({"cond": "DC_IS_PLAYER", "who": "target", "value": 1})
-        if d.get("relation"):                # shorthand: ["<", -20] is my relation to the target
-            extra.append({"cond": "DC_RELATIONS", "who": "me", "cmp": d["relation"][0], "value": d["relation"][1]})
+        if d.get("relation"):                # shorthand: ["<", -20] is my relation to the target; ["<", -20, "target"] reads the
+            # target's standing with my faction. On Meitou "me" compares my faction with itself and always reads 100 (test_relation_checks).
+            who = d["relation"][2] if len(d["relation"]) > 2 else "me"
+            extra.append({"cond": "DC_RELATIONS", "who": who, "cmp": d["relation"][0], "value": d["relation"][1]})
         if d.get("personality"):             # one personality tag name of the speaker (see PERSONALITY below)
             tag = PERSONALITY.get(d["personality"])
             if tag is None:
@@ -784,6 +826,11 @@ class Compiler:
                     self.lw_marks.append((sid, "lossdays", 0, {"=": 0, "<": 1, ">": 2}[c["loss_days"]], int(c["value"])))
                 elif "squad_near" in c:              # {"squad_near": "<"|">"|"=", "value": n}: other standing squad members within 50 m of the speaker
                     self.lw_marks.append((sid, "squadnear", 0, {"=": 0, "<": 1, ">": 2}[c["squad_near"]], int(c["value"])))
+                elif "voices_cover" in c:            # {"voices_cover": "AfterBattle"|"PatchingUp", "value": 0}: Living Voices voices that topic
+                    if c["voices_cover"] not in ("AfterBattle", "PatchingUp"):   # (1) or not (0); the topics meitou_target.VOICES_CODES knows
+                        self.errors.append(f"{ctx}: unknown voices_cover topic '{c['voices_cover']}'")
+                    else:
+                        self.lw_marks.append((sid, "voices:" + c["voices_cover"], 0, 0, int(c["value"])))
                 elif "target_near" in c:             # {"target_near": "<"|">"|"=", "value": m}: metres between the speaker and the target
                     self.lw_marks.append((sid, "targetnear", 1, {"=": 0, "<": 1, ">": 2}[c["target_near"]], int(c["value"])))
                 elif "raid" in c:                    # {"raid": name, "value": 1 out | 2 caught | 3 got away}: a harassment raid's state (Raids.cs)
@@ -801,6 +848,10 @@ class Compiler:
                     else:
                         self.lw_marks.append((sid, "gear:" + kind, 0 if c.get("who") == "me" else 1,
                                               {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c["value"])))
+                elif "animal" in c:                  # {"animal": 1|0, "who": "target"|"me"}: the character is an animal (beasts, not people)
+                    self.lw_marks.append((sid, "animal", 0 if c.get("who") == "me" else 1, 0, int(c["animal"])))
+                elif "carrying_stranger" in c:       # {"carrying_stranger": 1, "who": "target"|"me"}: carries someone not of their own faction
+                    self.lw_marks.append((sid, "carryingstranger", 0 if c.get("who") == "me" else 1, 0, int(c["carrying_stranger"])))
                 elif "night" in c:                   # {"night": 1}: it is night by the game clock (sunset 23 to sunrise 5); {"night": 0}: day
                     self.lw_marks.append((sid, "night", 0, 0, int(c["night"])))
                 elif "at_rebirth" in c:
