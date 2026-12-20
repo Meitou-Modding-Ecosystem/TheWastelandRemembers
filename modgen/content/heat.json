@@ -5310,7 +5310,7 @@
       "Your sort breaks well. I look forward to it.",
       "Run, little thief. The chains are patient.",
       "You'll beg to be sold when we're done.",
-      "Your friends will fetch a fair price too."
+      "Your kit will fetch a fair price too."
      ],
      "effects": [
       [
@@ -7812,7 +7812,7 @@
      "say": [
       "Keep walking, friend. We're being polite.",
       "My belly's empty and my knife is sharp. Think.",
-      "One day we'll catch you without your friends.",
+      "One day we'll catch you napping.",
       "Spare a few cats? It's a toll. Today.",
       "You look lost. Or stupid."
      ]
@@ -7884,7 +7884,7 @@
       "Heh. Every road you take has a bandit on it.",
       "Run home, little man. We'll find you.",
       "I've got a shallow grave with your name on it.",
-      "We take what we like. Today we like your skin."
+      "We take what we like. Today we like your kit."
      ]
     }
    ],
@@ -8023,7 +8023,7 @@
       "It's him! Grab your blades!",
       "It's him! All hands, now!",
       "Sound the horn! He's here!",
-      "On me, all of you! The man is back!",
+      "On me, all of you! That one's back!",
       "He's right there! Get him!"
      ],
      "effects": [
@@ -8644,11 +8644,19 @@
    "lines": [
     {
      "say": [
-      "Your skin has been noted. It looks fresh.",
-      "We have heard of you. Your skin looks fresh. Do not spoil it.",
       "You're known to us. Your hide looks like good wearing.",
       "Not much of a threat. A decent hide, though.",
       "You have harmed our own. We're watching, and we're patient."
+     ]
+    },
+    {
+     "say": [
+      "Your skin has been noted. It looks fresh.",
+      "We have heard of you. Your skin looks fresh. Do not spoil it."
+     ],
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -8891,8 +8899,6 @@
      "say": [
       "You've been designated for harvest.",
       "All units: preserve the hide. Pursue.",
-      "You won't survive this. Your skin will.",
-      "Your skin is already promised. Report to the peeler.",
       "We'll find you. We always do."
      ],
      "effects": [
@@ -8900,6 +8906,22 @@
        "DA_ATTACK_CHASE_FOREVER",
        0
       ]
+     ]
+    },
+    {
+     "say": [
+      "You won't survive this. Your skin will.",
+      "Your skin is already promised. Report to the peeler."
+     ],
+     "effects": [
+      [
+       "DA_ATTACK_CHASE_FOREVER",
+       0
+      ]
+     ],
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -9106,9 +9128,15 @@
        "then": [
         {
          "say": [
-          "Then your skin is ours.",
           "We'll collect.",
           "The hunt continues."
+         ]
+        },
+        {
+         "say": "Then your skin is ours.",
+         "target_races": [
+          "Greenlander",
+          "Scorchlander"
          ]
         }
        ]
@@ -9211,9 +9239,15 @@
        "then": [
         {
          "say": [
-          "Then your skin is ours.",
           "We'll collect.",
           "The hunt continues."
+         ]
+        },
+        {
+         "say": "Then your skin is ours.",
+         "target_races": [
+          "Greenlander",
+          "Scorchlander"
          ]
         }
        ]

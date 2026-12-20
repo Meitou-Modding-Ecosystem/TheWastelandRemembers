@@ -624,7 +624,7 @@ public static class Pursuit
     }
 
     /// <summary>Points the stand-in (or, loaded, each able member) at the nearest player character.</summary>
-    sealed class RoadProgress { public Vector2? Last, Destination; public bool Held; }
+    sealed class RoadProgress { public Vector2? Last, Destination; public bool Held, Boxed; public int Side; public Vector2 Placed = new(float.NaN); }
     sealed class SquadProgress
     {
         public string? Package;
@@ -756,22 +756,38 @@ public static class Pursuit
             {
                 var aim = new Vector2(target.X, target.Z);
                 float closed = Vector2.Distance(was, aim) - Vector2.Distance(p.Position, aim);
-                var from = closed < 0 ? was : p.Position;
+                var from = closed < 0 && p.Position != progress.Placed ? was : p.Position;   // a step of our own along an obstacle is kept
                 var to = aim - from;
                 float len = to.Length();
                 if (len > 300f && closed < 200f)
                 {
                     var direction = to / len;
-                    var destination = from + direction * MathF.Min(closed < 0 ? 250f : 250f - closed, len - 300f);
-                    var sideways = new Vector2(-direction.Y, direction.X);
-                    ReadOnlySpan<float> offsets = [0, 50, -50, 100, -100];
-                    foreach (float offset in offsets)
+                    float stride = MathF.Min(closed < 0 ? 250f : 250f - closed, len - 300f);
+                    // seen in play (2026-12-20, Merrow the Unbowed): the walk checked only straight on and 5 or 10 m to either side, so any rock
+                    // or cliff wider than that stopped a stand-in dead for ten game hours, 2 km out. It now walks round the obstacle.
+                    bool moved = false;
+                    // straight on first; blocked, it turns away on one side and keeps to that side (wall-following) until straight on is clear
+                    // again; turns of 90 degrees or more may end no nearer, the price of getting round
+                    ReadOnlySpan<float> turns = [0, 20, 40, 60, 80, 100, 120, 135];
+                    foreach (float turn in turns)
                     {
-                        var step = destination + sideways * offset;
-                        if (Vector2.DistanceSquared(step, aim) >= len * len || !ClearGroundStep(world.Walkability, from, step)) continue;
-                        p.Position = step;
-                        break;
+                        int sides = turn == 0 || progress.Side != 0 ? 1 : 2;
+                        for (int k = 0; k < sides && !moved; k++)
+                        {
+                            int side = progress.Side != 0 ? progress.Side : k == 0 ? 1 : -1;
+                            float a = turn * side * MathF.PI / 180f;
+                            var heading = new Vector2(direction.X * MathF.Cos(a) - direction.Y * MathF.Sin(a), direction.X * MathF.Sin(a) + direction.Y * MathF.Cos(a));
+                            var step = from + heading * stride;
+                            if (turn < 90 && Vector2.DistanceSquared(step, aim) >= len * len || !ClearGroundStep(world.Walkability, from, step)) continue;
+                            p.Position = progress.Placed = step;
+                            progress.Side = turn == 0 ? 0 : side;
+                            moved = true;
+                        }
+                        if (moved) break;
                     }
+                    if (!moved && !progress.Boxed)
+                        LwMod.Log(FormattableString.Invariant($"pursuit: party {p.Id} is boxed in off screen at ({from.X:0}, {from.Y:0}), {len / 10:0} m short; left to the game's own walk"));
+                    progress.Boxed = !moved;
                 }
             }
             progress.Last = p.Position;
@@ -872,6 +888,14 @@ public static class Pursuit
 
     /// <summary>Whether the game holds this stand-in back until the squad leaves (Meitou 0.24+; false where the property is absent).</summary>
     internal static bool AwaitsLeave(Platoon p) => awaitsLeave?.GetValue(p) is true;
+
+    /// <summary>Takes off the game's hold till the squad leaves (Meitou 0.24+), set only with a remake; false where there was none.</summary>
+    internal static bool ClearAwaitsLeave(Platoon p)
+    {
+        if (awaitsLeave is not { CanWrite: true } || !AwaitsLeave(p)) return false;
+        awaitsLeave.SetValue(p, false);
+        return true;
+    }
 
     const int StallPasses = 12;                                    // two game minutes of passes without getting 10 m nearer
 

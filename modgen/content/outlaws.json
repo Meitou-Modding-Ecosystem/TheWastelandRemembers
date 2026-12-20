@@ -344,8 +344,6 @@
     ]
    ],
    "zones": [
-    "Empire",
-    "Central",
     "The Outlands"
    ],
    "biomes": [
@@ -499,11 +497,9 @@
     ]
    ],
    "zones": [
-    "Greenbeach",
-    "Howler Maze"
+    "Greenbeach"
    ],
    "biomes": [
-    "Howler Maze",
     "Old Pits",
     "Red Coast"
    ],
@@ -577,12 +573,10 @@
     ]
    ],
    "zones": [
-    "Skinner's Roam",
     "Sonorous Dark"
    ],
    "biomes": [
-    "Ashlands",
-    "Skinner's Roam"
+    "Ashlands"
    ],
    "weight": 2,
    "female": false,
@@ -889,7 +883,6 @@
     ]
    ],
    "zones": [
-    "Border Zone",
     "The Great Desert",
     "Heng"
    ],
@@ -2410,7 +2403,7 @@
    "lines": [
     {
      "say": [
-      "Brother, you're fed. Share the sin with me, and I forgive you.",
+      "You're fed, /BROTHER/. Share the sin with me, and I forgive you.",
       "The Empty Bowl calls. We answer by taking.",
       "Look at us, stranger. We were people once. Your boots will remind us.",
       "Feed us, and be blessed. Refuse us, and be fed to us.",
@@ -2778,7 +2771,7 @@
     {
      "say": [
       "You wear no mark. Good. Then you have nothing to be ashamed of when you fall.",
-      "Draw, flatskin. I won't wait. I haven't waited since the circle.",
+      "Draw, /FLATSKIN/. I won't wait. I haven't waited since the circle.",
       "The Golem judges me? Let him come. I'll judge you first.",
       "I broke my oath so that I could be free. Free means you.",
       "Another traveller, another stone to throw. Let the sand have you."
@@ -4236,7 +4229,7 @@
    "lines": [
     {
      "say": [
-      "Weak flatskin! Stand. I'll count your breaths, and then your cuts.",
+      "Stand, /FLATSKIN/! I'll count your breaths, and then your cuts.",
       "Kral took a hundred and didn't kneel. You'll take one and beg.",
       "Don't close your eyes. Counting is easier when you watch.",
       "Your weakness offends the spirit of the stone. Let me cut it out.",
@@ -4602,7 +4595,7 @@
    "lines": [
     {
      "say": [
-      "Good day, sir. A modest premium secures your safe passage. Failure to remit is regretted.",
+      "Good day to you. A modest premium secures your safe passage. Failure to remit is regretted.",
       "I have a ledger. Put your mark here. Or here.",
       "My terms are simple. Your coin. Your goods.",
       "I'm not a thief. I'm a broker of outcomes.",

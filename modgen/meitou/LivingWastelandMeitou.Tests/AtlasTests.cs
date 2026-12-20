@@ -31,6 +31,17 @@ public class AtlasTests
     }
 
     [Fact]
+    public void A_name_counts_only_as_a_whole_name()
+    {
+        Assert.True(AtlasBook.NamedIn("Slavers took Rennik Salt in chains on the road.", "Rennik Salt"));
+        Assert.True(AtlasBook.NamedIn("Rennik Salt", "Rennik Salt"));
+        Assert.False(AtlasBook.NamedIn("Brin Salt holds the camp.", "Rennik Salt"));
+        Assert.False(AtlasBook.NamedIn("Setown is quiet.", "Seto"));
+        Assert.True(AtlasBook.NamedIn("Seto's guards are restless.", "Seto"));
+        Assert.False(AtlasBook.NamedIn("anything", ""));
+    }
+
+    [Fact]
     public void HiddenPeopleSharpenWithRumours()
     {
         var b = new AtlasBook();

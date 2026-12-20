@@ -51,7 +51,7 @@
    "lines": [
     {
      "say": [
-      "Brother, I'm no heretic. I said one wrong thing at the wrong table, that's all.",
+      "I'm no heretic, /BROTHER/. I said one wrong thing at the wrong table, that's all.",
       "Okran sees every cell. He must be looking elsewhere.",
       "I have recanted twice. They want a third that I mean.",
       "Don't speak to me where the paladins can see.",
@@ -172,7 +172,7 @@
    "lines": [
     {
      "say": [
-      "Brother! Say my name at the gate. Only once.",
+      "Say my name at the gate, /BROTHER/. Only once.",
       "Pray for me. Pray loudly. Someone important might hear.",
       "Don't look at me. Look at the paladins. They're the ones who decide.",
       "A little water, a little mercy. Either one will do.",
@@ -478,7 +478,7 @@
     {
      "say": [
       "Not a dream. Still the stone.",
-      "Brother? No. Only the wall.",
+      "Is someone there? No. Only the wall.",
       "I dreamed of the fields. The light was warm there.",
       "My head. What did they hit me with? Never mind.",
       "Awake again. I thought sleep would be a mercy, but it keeps ending."
@@ -592,7 +592,7 @@
    "lines": [
     {
      "say": [
-      "You heal a heretic, brother. Is that allowed? It feels allowed.",
+      "You heal a heretic, /BROTHER/. Is that allowed? It feels allowed.",
       "The light thanks you, and so do I.",
       "Strange, being touched without being struck.",
       "Go carefully. Mercy is a crime in some corridors."
@@ -812,7 +812,7 @@
    "lines": [
     {
      "say": [
-      "You. Flatskin. Walk on. A Shek in a cage is no sight for you.",
+      "You. Walk on, /FLATSKIN/. A Shek in a cage is no sight for you.",
       "I don't beg. I say: open it, once, and with respect.",
       "If you fear my kin, free me. If you don't, free me also.",
       "Walk past if you must. Remember that I was standing.",
@@ -1864,7 +1864,7 @@
       "Repairs accepted. I have nothing to pay with but notice.",
       "You fixed me. I didn't ask.",
       "That was kind. I'll log it.",
-      "I'm whole enough. Thank you, human."
+      "I'm whole enough. Thank you, stranger."
      ]
     }
    ]
@@ -5912,7 +5912,30 @@
           "The Inquisitorium thanks you.",
           "Blessed be the one who delivers. Take your due."
          ],
-         "pct": 0
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Okran remembers a faithful hand.",
+          "Go in light. The price is paid.",
+          "The Inquisitorium thanks you.",
+          "Blessed be the one who delivers. Take your due."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
         }
        ],
        "pct": 0
@@ -5931,10 +5954,156 @@
           "Hesitation is the first doubt, brother.",
           "Then don't tarry. A heretic's lease on life is short."
          ],
-         "pct": 0
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Keep them breathing, then. Do not be long.",
+          "As you will. The light is patient.",
+          "Hesitation is the first doubt, woman.",
+          "Then don't tarry. A heretic's lease on life is short."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
         }
        ],
        "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "A captive. Is the heretic marked? The Holy Nation covers the cost of delivering them.",
+      "You carry a prize for Okran. Give them to us and the price on their head is yours.",
+      "Praise the light. A captured one. We will bear them from here and see you rewarded.",
+      "That one breathes. Good. The dead teach nothing.",
+      "Okran's work. Hand them over and the Holy Nation will meet the bounty."
+     ],
+     "then": [
+      {
+       "say": [
+        "Hand over, then.",
+        "They're yours."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "effects": [
+        [
+         "DA_PAY_BOUNTY",
+         0
+        ],
+        [
+         "DA_ARREST_TARGETS_CARRIED_PERSON",
+         0
+        ],
+        [
+         "DA_AFFECT_RELATIONS",
+         2
+        ]
+       ],
+       "then": [
+        {
+         "say": [
+          "Okran remembers a faithful hand.",
+          "Go in light, brother. The price is paid.",
+          "The Inquisitorium thanks you.",
+          "Blessed be the one who delivers. Take your due."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Okran remembers a faithful hand.",
+          "Go in light. The price is paid.",
+          "The Inquisitorium thanks you.",
+          "Blessed be the one who delivers. Take your due."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      },
+      {
+       "say": [
+        "Not yet.",
+        "I'll keep them for now."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "Keep them breathing, then. Do not be long.",
+          "As you will. The light is patient.",
+          "Hesitation is the first doubt, brother.",
+          "Then don't tarry. A heretic's lease on life is short."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Keep them breathing, then. Do not be long.",
+          "As you will. The light is patient.",
+          "Hesitation is the first doubt, woman.",
+          "Then don't tarry. A heretic's lease on life is short."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
       }
      ]
     }
@@ -6132,7 +6301,7 @@
           "Honour.",
           "The price is paid. Go.",
           "The Kingdom pays what it owes.",
-          "Good. You aren't entirely a flatskin."
+          "Good. You aren't entirely without honour."
          ],
          "pct": 0
         }
@@ -6398,7 +6567,36 @@
              0
             ]
            ],
-           "pct": 0
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 0
+            }
+           ]
+          },
+          {
+           "say": [
+            "Very well. The register is open.",
+            "Speak the name, then. We'll see what it costs.",
+            "Go on. Don't expect gratitude from the cell.",
+            "Then let it be written. Choose."
+           ],
+           "effects": [
+            [
+             "CHOOSE_PRISONER_BAIL",
+             0
+            ]
+           ],
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 1
+            }
+           ]
           }
          ],
          "pct": 0
@@ -6419,10 +6617,188 @@
           "Go, then.",
           "The Inquisitorium has no use for idle visitors."
          ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Then do not waste the light.",
+          "Silence becomes a woman. It's also a prayer.",
+          "Go, then.",
+          "The Inquisitorium has no use for idle visitors."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "/HOLYGREET/. The Inquisitorium is open. State your business.",
+      "Do you come to confess, to report, or to pay, woman?",
+      "The light be with you. What brings you to the Inquisitorium?",
+      "You have the look of someone with a debt, woman."
+     ],
+     "then": [
+      {
+       "say": [
+        "Is there any seized stock for sale?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "All confiscated goods are priced for the faithful. Look.",
+          "Taken from the unclean, sold to the clean.",
+          "What was seized for Okran may be bought for Okran.",
+          "Every item here was a sinner's. Now it's yours, for a fee."
+         ],
+         "effects": [
+          [
+           "DA_TRADE",
+           0
+          ]
+         ],
          "pct": 0
         }
        ],
        "pct": 0
+      },
+      {
+       "say": [
+        "I've come to post bail for someone."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "Bail. Another heretic's price. The Inquisitorium counts the coin, but the Lord counts the soul.",
+          "You pay for another's sin. It is a holy gesture. It is also a bad habit.",
+          "A friend, you say. Choose carefully. Their sin will follow you out of here.",
+          "Redemption bought is still redemption, in the eyes of the light. It is the ledger that suffers.",
+          "Is it a heretic you vouch for? Then you vouch with your own name.",
+          "The cells are full of the unconvinced. Take yours, and take them far from here."
+         ],
+         "then": [
+          {
+           "say": [
+            "Very well. The register is open.",
+            "Speak the name, brother. We'll see what it costs.",
+            "Go on. Don't expect gratitude from the cell.",
+            "Then let it be written. Choose."
+           ],
+           "effects": [
+            [
+             "CHOOSE_PRISONER_BAIL",
+             0
+            ]
+           ],
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 0
+            }
+           ]
+          },
+          {
+           "say": [
+            "Very well. The register is open.",
+            "Speak the name, then. We'll see what it costs.",
+            "Go on. Don't expect gratitude from the cell.",
+            "Then let it be written. Choose."
+           ],
+           "effects": [
+            [
+             "CHOOSE_PRISONER_BAIL",
+             0
+            ]
+           ],
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 1
+            }
+           ]
+          }
+         ],
+         "pct": 0
+        }
+       ],
+       "pct": 0
+      },
+      {
+       "say": [
+        "Never mind."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "Then do not waste the light.",
+          "Silence is also a prayer, brother.",
+          "Go, then.",
+          "The Inquisitorium has no use for idle visitors."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Then do not waste the light.",
+          "Silence becomes a woman. It's also a prayer.",
+          "Go, then.",
+          "The Inquisitorium has no use for idle visitors."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
       }
      ]
     }
@@ -7097,6 +7473,30 @@
       "You carry someone. I won't ask who. I'll pray it was deserved.",
       "Take them to the Inquisitorium, brother. Do not make us ask twice.",
       "Carry them well. Okran is watching how you carry."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Whom do you carry, woman? If they're marked, they belong to the Inquisitorium.",
+      "A burden on your back. A heretic? The light has no shortage of those.",
+      "Don't drop them in the road. A heretic must be delivered alive.",
+      "You carry someone. I won't ask who. I'll pray it was deserved.",
+      "Take them to the Inquisitorium, woman. Don't make us ask twice.",
+      "Carry them well. Okran is watching how you carry."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -7799,7 +8199,7 @@
     {
      "say": [
       "You fought. You lost. You live, for now.",
-      "Don't kill the flatskin. He will serve as a lesson.",
+      "Don't kill this one. They'll serve as a lesson.",
       "A prisoner, then. Strange, how rarely your kind shows courage.",
       "Stand up. Walk. Or be carried. It is the same to me."
      ]

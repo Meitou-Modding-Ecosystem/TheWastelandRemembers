@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-20 (build dc, Meitou 0.17.3 through 0.44.x).
+Updated 2026-12-20 (build de, Meitou 0.17.3 through 0.44.x).
 
 
 For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
@@ -24,6 +24,8 @@ Players asked for the existing features to work properly before more are added, 
 - **Titles from other mods.** Mods that add bosses or feats can add titles to the squad record.
 - **Outlaws live their news.** A raiding outlaw roams and hits caravans; one lying low keeps off the roads; one gathering men has more of
   them.
+- **Cave outlaws with Excavation.** A couple of named outlaws who exist only when Excavation is installed, each holding a cave you can
+  go into to fight them.
 - **Named outlaws drink in town.** Now and then one turns up drinking in a bar in their own region.
 - **Your base.** Settlers who talk about base life (no beds, a good harvest, a friend's empty bunk); guards who call out who's coming.
 - **The chronicle.** More chapters: kindness, outposts, outlaws.
@@ -43,6 +45,11 @@ Players asked for the existing features to work properly before more are added, 
 - Criers with something to say in towns that are quiet now, starting with the Fishing Villages.
 
 ## Recently done
+- Outlaws stay out of zones they outclass: Skin Bandits back in the Sonorous Dark, not next to the Hub (de).
+- Caravan traders trade again instead of offering jobs on every Trade click (de).
+- Works with Excavation: an outlaw's gang in one of its caves stays there (de).
+- About 120 lines reworded to fit who hears them (Shek, Hivers, skeletons, Holy Nation women, lone travelers) (de).
+- Rivals and bounty crews walk around rocks off screen, get the time to reach you from far off, and wild-squad rivals come at you (de).
 - Bounty hunters and rivals come to the edge of the town you're in and wait there, instead of stopping far off; bounty crews go after squad members outside town (dc).
 - The Atlas tab opens again for squads that met two factions with the same name (db).
 - Graves are off by default: turn on "Build graves" in Settings to place them (db).

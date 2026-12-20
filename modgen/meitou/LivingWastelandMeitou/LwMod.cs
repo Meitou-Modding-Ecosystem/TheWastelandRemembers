@@ -293,7 +293,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261220dc";
+    public const string HelperBuild = "20261220de";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -676,7 +676,7 @@ public sealed class LwMod : IMod
             return check.Matches(Settings.TitleReactions && hated);
         });
         if (t.Giver > 0)
-            c.AddDialogueCondition(t.Giver, check => check.Matches(WorldKinds.CanOfferWork(RecordNameOf(check.World, check.Speaker))));
+            c.AddDialogueCondition(t.Giver, check => check.Matches(MayOfferWork(check.World, check.Speaker)));
         foreach (var g in t.Gifts ?? [])
         {
             string item = g.Item;
@@ -813,6 +813,15 @@ public sealed class LwMod : IMod
     }
 
     /// <summary>The name of the character's record ("Starving Vagrant"), or null if it can't be read.</summary>
+    /// <summary>The giver condition on every offer of work: not a vagrant, and not someone who sells (GiverRules).</summary>
+    internal static bool MayOfferWork(World world, CharacterId who)
+    {
+        var data = LwState.For(world).Data;
+        var table = world.Characters;
+        var record = data is not null && table.TryResolveNext(who, out int s) && table.Cold(s) is { RecordId: { } id } ? data.Db.Find(id) : null;
+        return GiverRules.MayOffer(record?.Name, record?.GetBool("is trader") ?? false);
+    }
+
     internal static string? RecordNameOf(World world, CharacterId who)
     {
         var data = LwState.For(world).Data;

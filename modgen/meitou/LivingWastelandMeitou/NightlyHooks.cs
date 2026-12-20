@@ -146,7 +146,9 @@ public static class NightlyHooks
     }
 
     /// <summary>WorldKinds.CanSpeak from the menu's character snapshot. Each part is read only where this Meitou's snapshot has it (else it
-    /// doesn't rule anyone out): Body (null for an animal; Unconscious, Dead, PlayingDead), CarriedBy, InBed.</summary>
+    /// doesn't rule anyone out): Animal (or Appearance.Animal), Body (null for an animal on older Meitou; Unconscious, Dead,
+    /// PlayingDead), CarriedBy, InBed. Newer Meitou fills Body for animals too, so the body test alone let "Ask for news" back onto
+    /// bulls, goats and pack beasts (the owner's play test, 2026-12-20).</summary>
     internal static Expression CanBeAsked(Type snap, Expression target)
     {
         Expression no = Expression.Constant(false), yes = Expression.Constant(true);
@@ -163,7 +165,22 @@ public static class NightlyHooks
         if (snap.GetProperty("CarriedBy") is { PropertyType: var c } carriedBy && c == typeof(CharacterId))
             carried = Expression.Not(Expression.Property(Expression.Property(target, carriedBy), nameof(CharacterId.IsNone)));
         if (snap.GetProperty("InBed") is { PropertyType: var b } bed && b == typeof(bool)) inBed = Expression.Property(target, bed);
-        return Expression.Call(typeof(WorldKinds).GetMethod(nameof(WorldKinds.CanSpeak))!, hasBody, unconscious, dead, playingDead, carried, inBed);
+        var speaks = Expression.Call(typeof(WorldKinds).GetMethod(nameof(WorldKinds.CanSpeak))!, hasBody, unconscious, dead, playingDead, carried, inBed);
+        return Expression.AndAlso(Expression.Not(IsAnimal(snap, target)), speaks);
+    }
+
+    /// <summary>The snapshot's own animal flag where it has one, else whether its appearance is an animal's; false where neither exists.</summary>
+    internal static Expression IsAnimal(Type snap, Expression target)
+    {
+        if (snap.GetProperty("Animal") is { PropertyType: var t } flag && t == typeof(bool)) return Expression.Property(target, flag);
+        if (snap.GetProperty("Appearance") is { } look && !look.PropertyType.IsValueType &&
+            look.PropertyType.GetProperty("Animal") is { PropertyType.IsValueType: false } kind)
+        {
+            var appearance = Expression.Property(target, look);
+            return Expression.AndAlso(Expression.NotEqual(appearance, Expression.Constant(null, look.PropertyType)),
+                Expression.NotEqual(Expression.Property(appearance, kind), Expression.Constant(null, kind.PropertyType)));
+        }
+        return Expression.Constant(false);
     }
 
     static void AddAskSource(object registration, MethodInfo add, ParameterExpression ctx, Expression prepare, ConstructorInfo ctor, string caption)

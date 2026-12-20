@@ -112,9 +112,15 @@ public static class CampRules
         return true;
     }
 
+    /// <summary>
+    /// Where the outlaw camps this stretch: a dry spot in one of its region's cells, at the distance from towns its doing wants. A camp
+    /// that moves goes at most MoveLimit, unless it stands outside its region (a region dropped from the outlaw in an update, as Skinner's
+    /// Roam from Aldous Peel in build de): then it goes straight back to anywhere in it.
+    /// </summary>
     public static (float X, float Z)? Spot(ulong seed, int outlaw, long period, int doing, IReadOnlyList<(int X, int Z)> cells,
         IReadOnlyList<(float X, float Z)> towns, Func<float, float, bool> dry, (float X, float Z)? from = null)
     {
+        if (from is { } outside && !cells.Contains(CellOf(outside.X, outside.Z))) from = null;
         if (from is { } origin)
         {
             var lower = CellOf(origin.X - MoveLimit, origin.Z - MoveLimit);

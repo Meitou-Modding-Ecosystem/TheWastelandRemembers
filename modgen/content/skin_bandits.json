@@ -45,7 +45,6 @@
    "lines": [
     {
      "say": [
-      "Forgive the interruption. I only wanted a moment of your skin, and then you may go on your way.",
       "How kind of you to visit. May I take your coat? And the rest of it?",
       "Please, don't apologise for the blood. I'll clean you myself.",
       "You'll find we're very gentle people. We simply can't allow you to leave in one piece.",
@@ -53,6 +52,13 @@
       "Good day. Shall we begin? I find it's kindest to begin before you have time to think.",
       "I'm so sorry for the noise this will make. We've tried to be quiet about it.",
       "No hurry. We have all the time in the world. You, I fear, have somewhat less."
+     ]
+    },
+    {
+     "say": "Forgive the interruption. I only wanted a moment of your skin, and then you may go on your way.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -988,7 +994,7 @@
           "Everywhere we have been. Today we come from a man who came from the east.",
           "From the road behind you. We have been there for some time. Did you not turn around?",
           "I was born in the swamp, I think. Or he was. It's hard to keep our birthplaces apart.",
-          "The Roam, the dust, the coast. Wherever the last traveller was headed, that's where we're from."
+          "The Dark, the dust, the coast. Wherever the last traveller was headed, that's where we're from."
          ]
         }
        ]
@@ -1059,7 +1065,7 @@
        "then": [
         {
          "say": [
-          "Everywhere. The roads are generous. The Roam gives and gives.",
+          "Everywhere. The roads are generous. The Dark gives and gives.",
           "Travellers, mostly. Sometimes slaves. We pay well, sometimes, for slaves.",
           "From the hills, the dust, the towns. Nobody asks. Nobody notices when one doesn't return.",
           "We've never gone looking. They arrive, one by one, polite and tired."
@@ -1078,7 +1084,7 @@
          "say": [
           "The bones go to the Pits. They are quite tidy there. Nobody asks.",
           "The bones are no use to us. We leave them. Mind the boots, though.",
-          "We aren't wasteful. What the craft can't use, the Roam can.",
+          "We aren't wasteful. What the craft can't use, the Dark can.",
           "Don't fret. They aren't alone. We keep all their faces."
          ]
         }
@@ -1744,7 +1750,7 @@
     {
      "say": [
       "Hm. That face is on a poster. It will fetch a lovely price.",
-      "A wanted man. Splendid. Nobody will miss him.",
+      "Wanted, are we? Splendid. Nobody will miss you.",
       "Thank you, whoever signed your bounty. You have saved me the trouble of choosing.",
       "Someone posted your likeness. A poor likeness.",
       "A price on his head, and my price on the rest.",
@@ -1764,12 +1770,18 @@
    "lines": [
     {
      "say": [
-      "I haven't had a visitor this fine in years. Do come in. Let me take your skin. I mean your coat.",
       "You have the shoulders of a man I knew. I wore them for a season. They gave me a stoop.",
       "There's so much of you. So much unspoiled. I could weep. I may weep. Tears are very good for the lens.",
       "I've been waiting for someone with your proportions. You're the missing piece of the pattern.",
       "Do you know what the first cut feels like? No. Of course not. Let me show you. It's a revelation.",
       "My children are very fond of new faces. Please, be a good guest."
+     ]
+    },
+    {
+     "say": "I haven't had a visitor this fine in years. Do come in. Let me take your skin. I mean your coat.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -2293,7 +2305,7 @@
     {
      "say": [
       "There's a child who hums a song she can't have known. The priests were called. They left halfway through the hymn.",
-      "A kid in the Valley sings a lullaby that belonged to a soldier killed in Skinner's Roam. Nobody taught her. She just opens her mouth and out it comes.",
+      "A kid in the Valley sings a lullaby that belonged to a soldier killed in the Sonorous Dark. Nobody taught her. She just opens her mouth and out it comes.",
       "A farmer's daughter hums a dead man's tune. Her father says it's the wind. Her mother says it's the stranger who stayed the night.",
       "A boy was found alone on the road humming. They fed him and he stopped. Not one of the patrons was brave enough to ask whose song.",
       "The song is a work song, they say, and the child can't stop. She keeps time against her ribs, like she's sewing."
@@ -2375,9 +2387,9 @@
    "lines": [
     {
      "say": [
-      "In the Roam they leave the boots. Walk past a pair and keep walking. Don't pick them up. Don't even look at the laces.",
+      "In the Dark they leave the boots. Walk past a pair and keep walking. Don't pick them up. Don't even look at the laces.",
       "Scouts tell me a pair of boots on a ridge means somebody finished measuring. Don't go closer.",
-      "My brother found boots at the edge of Skinner's Roam. Good boots. He wore them home. He hasn't been quite himself since.",
+      "My brother found boots at the edge of the Sonorous Dark. Good boots. He wore them home. He hasn't been quite himself since.",
       "A road marked by boots. The tribes have their totems, the Nation has its flame.",
       "Never trade for boots you can't account for. A cobbler in the Hub paid for his carelessness. Ask what he found inside."
      ]
@@ -2544,7 +2556,7 @@
       "Shekfolk on the border say a voice called from the dark in the tongue of a warrior long dead. Four men went to meet him.",
       "A priest in the Valley says the voice at the door was his mother's. He prayed against it. It answered, in her words, in his prayer's cadence.",
       "If you hear your name called at night, count to forty before answering. If it's still calling, you know.",
-      "The mercenary camp near the Roam keeps a watch word. Not for the enemy. For voices that don't change when the word does.",
+      "The mercenary camp near the Dark keeps a watch word. Not for the enemy. For voices that don't change when the word does.",
       "A girl said the man at her window had her father's voice. Her father was beside her, holding her hand."
      ]
     }
@@ -2654,7 +2666,7 @@
       "A caravan was found whole on the Skinner road, all hands at their posts. No one answered. The goods were untouched and the bulls were calm.",
       "A trader said his guards had one more every night and one less every morning. It balanced out, in the end.",
       "The Traders Guild now pays double to those who travel in pairs. Pairs can't be quietly replaced.",
-      "A caravan came out of the Roam with its numbers right. Its tally of names was wrong.",
+      "A caravan came out of the Dark with its numbers right. Its tally of names was wrong.",
       "I saw a wagon train return to the Hub with all its drivers smiling. Not one of them thanked the gate guard."
      ]
     }
@@ -2815,7 +2827,7 @@
     {
      "say": [
       "A pair of gloves was found on the road, still warm. Fingers curled as if holding something. Nobody wanted to look inside.",
-      "There's a market in Skinner's Roam for gloves. The price is unusual. They're paid for in names.",
+      "There's a market in the Sonorous Dark for gloves. The price is unusual. They're paid for in names.",
       "I like gloves, but only new ones. Old ones have too much to say.",
       "The farmer found a glove in his field, and a hand in the glove. It wasn't his own, but it fit.",
       "A glover in the Hub told me his trade secret: the best ones come from the north, and never ask for a refund."
@@ -2924,7 +2936,7 @@
    "lines": [
     {
      "say": [
-      "A Shek warrior walked out of Skinner's Roam. The stripes on his face were right. The way he held his sword wasn't.",
+      "A Shek warrior walked out of the Sonorous Dark. The stripes on his face were right. The way he held his sword wasn't.",
       "He answered to the right name. He knew the Shek greeting. His smile showed too many teeth.",
       "His family knew. A Shek child notices what a warrior forgets: the old scar had moved to the other cheek.",
       "The Stone Golem's priests found him in a field, counting grass blades. He was very proud of his count.",
@@ -2953,7 +2965,7 @@
       "A Shek patrol has orders to ask every returning scout one question. The answer isn't written down. It's a word they never speak aloud.",
       "The Shek of the border are stricter than ever. Returning scouts are watched three days before they're allowed to sleep.",
       "Their warriors won't share a tent with a man who sleeps too quietly. Real Shek snore like sandstorms.",
-      "I heard a Shek patrol came back from the Roam one man short and one man more. They killed the extra man at the gate. He was very polite about it."
+      "I heard a Shek patrol came back from the Dark one man short and one man more. They killed the extra man at the gate. He was very polite about it."
      ]
     }
    ],
@@ -2975,7 +2987,7 @@
    "lines": [
     {
      "say": [
-      "Shekfolk tell the story of a warrior who came home from the Roam with stripes in the right places. His hounds howled all night.",
+      "Shekfolk tell the story of a warrior who came home from the Dark with stripes in the right places. His hounds howled all night.",
       "The Kingdom says one of their own was worn like a cloak. They're proud, and say nothing.",
       "A trader says a Shek bought the same hat twice in one week. Same man, different manners.",
       "Honour is a hard thing to counterfeit. The Skinned Ones try anyway.",
@@ -3084,7 +3096,7 @@
    "lines": [
     {
      "say": [
-      "Four of us found a camp in the Roam. Table laid for six. Five cups drunk. The sixth was full, and still warm.",
+      "Four of us found a camp in the Dark. Table laid for six. Five cups drunk. The sixth was full, and still warm.",
       "The fire was lit, the stew simmering. Bedrolls, unslept. A tin plate set at every place, one more than there were bedrolls.",
       "A camp with its tent flaps tied back neat. Everything folded. Everything tidy. The only thing out of place was the smell of soap.",
       "At the camp, someone had laid out a set of clothes by the fire. Boots, belt, trousers, shirt, folded. A single cloth beside them, the right size for a head.",
@@ -3142,7 +3154,7 @@
       "A camp in the desert with a table for seven and six chairs. No one has ever asked who sits in the seventh.",
       "Traders swear by the old rule: if there's more food than people, someone is still cooking.",
       "A story goes that a whole squad vanished from a camp and left their boots and a note, thanking nobody for dinner.",
-      "In the Roam, the camps are laid out for guests. The guests are always the last to know."
+      "In the Dark, the camps are laid out for guests. The guests are always the last to know."
      ]
     }
    ],
@@ -3170,7 +3182,7 @@
      "say": [
       "A drone walked into the Hub speaking in a human voice, perfectly. It paid for water, bowed, thanked the seller.",
       "A Hive soldier in the Cities spoke of its dead companions by name. Names of men. It said they were all gone, and wept in a clicking voice.",
-      "The Hivers are afraid of the Roam. A drone told me they lost a whole scouting party there. The drones came home with human faces drawn on their carapaces.",
+      "The Hivers are afraid of the Dark. A drone told me they lost a whole scouting party there. The drones came home with human faces drawn on their carapaces.",
       "A Hiver tried to buy a coat. It insisted on feeling the stitching first, and then it hummed a sad little hum and left.",
       "A drone at the gate whispered, 'Do not let the tall ones wear you.' It would not say who the tall ones were.",
       "Somebody in the Skinhouse learned to cut a Hive carapace without breaking the antennae. The Hivers won't talk about it. They hum instead."
@@ -3192,8 +3204,8 @@
    "lines": [
     {
      "say": [
-      "The tall ones in the Roam wear faces. We do not understand faces. We understand taking.",
-      "Our scouts went into the Roam and the Roam kept some. We don't send more.",
+      "The tall ones in the Dark wear faces. We do not understand faces. We understand taking.",
+      "Our scouts went into the Dark and the Dark kept some. We don't send more.",
       "A drone told the market it dreamt of a human hide. We don't speak of it.",
       "The skinners learned to cut a carapace. We felt it. We felt the cut in all of us."
      ]
@@ -3213,7 +3225,7 @@
    "lines": [
     {
      "say": [
-      "The Western Hive keeps drones away from the Roam. Not out of fear. Out of curiosity, which the Queen finds more dangerous.",
+      "The Western Hive keeps drones away from the Dark. Not out of fear. Out of curiosity, which the Queen finds more dangerous.",
       "A Hive prince told a trader that his people do not own faces. The skinners have been teaching them what a face is, and what it costs.",
       "The Southern Hive would love the Skinhouse. If Savant ever falls, the drones will be in the halls within the hour.",
       "A Hiver in the market told me it dreamt it wore a human hide. It woke humming a human song. It asked me to forget it.",
@@ -3240,7 +3252,7 @@
      "say": [
       "A Hiver told me it dreamed of a house full of faces. It said it didn't want to go back to sleep.",
       "I heard a drone sing a human lullaby. A drone can't know a lullaby. Someone taught it, and I don't like who.",
-      "Strange folk, the Hive. They say all drones are the same. The Roam proves them wrong, one carapace at a time.",
+      "Strange folk, the Hive. They say all drones are the same. The Dark proves them wrong, one carapace at a time.",
       "A trader said he saw a drone in a human face, clicking softly. It nodded politely and walked on.",
       "There's a Hive saying: the Queen has one face. The skinners have a thousand."
      ]
@@ -3375,7 +3387,7 @@
      "say": [
       "The Manhunters lost eleven in a season going after the skin ring. They no longer take that contract. They send flowers to the widows.",
       "A bounty hunter told me that skinners are the only quarry that apologise before they kill you.",
-      "I knew a hunter who walked into Skinner's Roam with a pack bull. The bull came out alone. The harness had been carefully cleaned.",
+      "I knew a hunter who walked into the Sonorous Dark with a pack bull. The bull came out alone. The harness had been carefully cleaned.",
       "A squad of hunters took the contract and asked a farmer for water. The farmer gave them a drink and a warning. They took the water.",
       "Slave hunters report that skinners never run. They stand, they bow, they say sorry. That is how you know to run."
      ]
@@ -3400,8 +3412,8 @@
    "lines": [
     {
      "say": [
-      "Hunters going into the Roam leave their names with the bartender. Not to be remembered. To check against the faces that return.",
-      "Somebody in the guild wrote a rule: no solo contracts in Skinner's Roam. It was written in what looked like red ink.",
+      "Hunters going into the Dark leave their names with the bartender. Not to be remembered. To check against the faces that return.",
+      "Somebody in the guild wrote a rule: no solo contracts in the Sonorous Dark. It was written in what looked like red ink.",
       "A hunter returned to claim a bounty and the clerk asked three questions. The hunter answered one wrong. He was gone before the clerk could stand.",
       "The old hands say skinners aren't the hunted. They're the hunters, and we're the clients.",
       "I once bought a hunter a drink after a long contract. He couldn't hold the cup properly. He kept staring at his hands."
@@ -3428,7 +3440,7 @@
      "say": [
       "Before dawn a whistle comes down from the ridge. A tune. A cheerful one. The sentries never find the whistler. The next night there's one less sentry.",
       "On the Pits road, someone whistles a nursery tune when the wind drops. Folk say you mustn't whistle back. A drover did. He's still whistling.",
-      "At night in the Roam you hear a lullaby from the next valley. It is in a woman's voice, soothing. Every voice in the camp joins in before dawn.",
+      "At night in the Dark you hear a lullaby from the next valley. It is in a woman's voice, soothing. Every voice in the camp joins in before dawn.",
       "I heard a smile on the ridge. I know that sounds mad. I heard it. A bright, white line of sound, like a blade in sunlight.",
       "A boy on watch described something on the ridge wearing a smile. He said it waved. I asked what it was wearing. He said, my sister's face.",
       "A guard told me a lullaby had been playing at the wall for three nights. He said the mouth was the wrong shape for the notes."
@@ -3452,8 +3464,8 @@
     {
      "say": [
       "The Nation's watchmen avoid whistling after dark. It isn't superstition. It's a regulation, one that the Inquisition quietly posted.",
-      "A scout told me about the ridge in the Roam. There's always something on it, wearing a smile. You never see it move. You only see it closer.",
-      "Folk near the Roam don't sing lullabies. They hum under their breath, and only when they're alone.",
+      "A scout told me about the ridge in the Dark. There's always something on it, wearing a smile. You never see it move. You only see it closer.",
+      "Folk near the Dark don't sing lullabies. They hum under their breath, and only when they're alone.",
       "A Shek border guard says he heard his own cradle song from the dark. He never learned a cradle song. He grew up among sand and spears.",
       "A hunter says the whistling stops when you get near. You can feel it waiting, like a held breath."
      ]
@@ -3479,7 +3491,7 @@
    "lines": [
     {
      "say": [
-      "Wanderers in the Roam talk of a tune that follows you from camp to camp. You can't hum it, though you try.",
+      "Wanderers in the Dark talk of a tune that follows you from camp to camp. You can't hum it, though you try.",
       "There's a song everyone knows and nobody remembers learning. It has no words. It has a very good smile.",
       "I heard something whistling in the dark. It was delighted when I stopped. It was waiting for the next note.",
       "The old nomad said something about a smile on the ridge. I laughed. He didn't laugh. He packed up and left in the dark.",
@@ -3514,7 +3526,7 @@
       "The cobbler said the boy had been gone nine days. The boy said nine years. His voice was a man's. The cobbler wept.",
       "They found the apprentice's tools in a pile by the door. Neatly oiled. Not one cut on the handles. He had never been so tidy.",
       "The boy sits all day in the shop window sewing nothing. Customers stop to watch. He sews faster when they do.",
-      "I asked the boy what he saw in the Roam. He said, everyone. Then he cried, and then he thanked me for asking."
+      "I asked the boy what he saw in the Dark. He said, everyone. Then he cried, and then he thanked me for asking."
      ]
     }
    ],
@@ -3621,7 +3633,7 @@
       "I saw it wave. It waved with my brother's hand.",
       "It's wearing a smile. It doesn't suit it.",
       "It's waving again. Please, please nobody wave back.",
-      "The smile has been getting wider since we came into the Roam."
+      "The smile has been getting wider since we came into the Dark."
      ],
      "has_package": [
       "Player CIVILIAN"
@@ -3677,7 +3689,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 45,
    "score": 1
@@ -3738,7 +3750,7 @@
      "say": [
       "The wind here has the sound of a drawn thread. Do you hear it? I hear it.",
       "Something dry and patient is breathing nearby.",
-      "The grass whispers numbers. It says forty and then three. Then it begins again.",
+      "The ash whispers numbers. It says forty and then three. Then it begins again.",
       "I smell oiled thread on the wind. It means no harm to the wind.",
       "We're being fitted for something. I don't wish to see the finished article."
      ],
@@ -3772,7 +3784,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 35
   },
@@ -3796,7 +3808,7 @@
      "say": [
       "Pair of boots by the cairn. Tied. Clean. I'm not stepping near that.",
       "Left boot, right boot, laces in bows. A bow.",
-      "Someone polished them. In the Roam. Why would anyone polish them?",
+      "Someone polished them. In the Dark. Why would anyone polish them?",
       "Fine leather, fresh oil, not a speck of dust. They want us to see them.",
       "Somebody went to a great deal of trouble to leave these."
      ],
@@ -3866,7 +3878,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 30,
    "score": 1
@@ -3878,8 +3890,8 @@
     {
      "say": [
       "I'm hurt and this is the worst place to be hurt. Nobody help me limp.",
-      "Wounded in the Roam. Any skinner out there sees us as a ripe peach.",
-      "Every step I limp is a note in their song. Get me out of the Roam.",
+      "Wounded in the Dark. Any skinner out there sees us as a ripe peach.",
+      "Every step I limp is a note in their song. Get me out of the Dark.",
       "I'm hurt and I smell like supper. Walk behind me. Not beside me.",
       "Don't look back. If they're following I don't want to know."
      ],
@@ -3913,7 +3925,7 @@
     },
     {
      "say": [
-      "A bleeding warrior in the Roam. Hm. Not how I planned to be a legend.",
+      "A bleeding warrior in the Dark. Hm. Not how I planned to be a legend.",
       "Keep me upright. Do not carry me. A carried man is a delivered one.",
       "A Shek doesn't complain. But a Shek bleeds, and this land is full of noses.",
       "I'll walk it off. Don't touch me. Don't fuss.",
@@ -3928,7 +3940,7 @@
       "Pain is a lamp in this place. I can feel them moving toward the light.",
       "Wounds call to them. Let us leave quickly.",
       "My pain sings. It's far too loud. It will call the others.",
-      "Hold the wound with warm hands. The Roam hates warmth.",
+      "Hold the wound with warm hands. The Dark hates warmth.",
       "The hurt has a taste in the air. Everything here is hungry for it."
      ],
      "has_package": [
@@ -3961,7 +3973,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 70,
    "score": 3,
@@ -3994,7 +4006,7 @@
       "The weight on my back is breathing. That's the one thing keeping me moving.",
       "Whoever we're carrying, keep their face covered.",
       "Heavy is good. Heavy means alive. Heavy means somebody wants it.",
-      "Keep a hood on the sleeper. A face in the Roam is as good as a name on a sign.",
+      "Keep a hood on the sleeper. A face in the Dark is as good as a name on a sign.",
       "If he wakes, he will scream. If he screams, they'll come."
      ],
      "has_package": [
@@ -4027,11 +4039,11 @@
     },
     {
      "say": [
-      "The one we carry is quiet. The Roam listens to quiet things.",
+      "The one we carry is quiet. The Dark listens to quiet things.",
       "Do not let the dreamer wake in this place.",
       "The sleeper's breath is slow and even. The wind here wants to match it.",
       "Carry gently. A rough step wakes the whole valley.",
-      "He dreams of something near. The Roam knows what it is."
+      "He dreams of something near. The Dark knows what it is."
      ],
      "has_package": [
       "Player HIVER Ronin"
@@ -4052,7 +4064,7 @@
     {
      "say": [
       "Light but not light. Take the weight. Take it quickly.",
-      "I think the Roam knows what we carry.",
+      "I think the Dark knows what we carry.",
       "The sleeper's head turns toward the hills. Something over there turned too.",
       "If they ask for him, I won't hand him over. I won't even speak.",
       "The light drops when I lift him. I'd rather it didn't."
@@ -4063,7 +4075,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 70,
    "score": 3,
@@ -4081,7 +4093,7 @@
    "lines": [
     {
      "say": [
-      "Heard the master of the Skinhouse is finished. The Roam doesn't look any friendlier.",
+      "Heard the master of the Skinhouse is finished. The Dark doesn't look any friendlier.",
       "The old butcher is dead and his students are still hungry.",
       "Without the boss they're scattered, and scattered is worse.",
       "I looked for relief and found only hush.",
@@ -4108,7 +4120,7 @@
       "Is it over? It can't be over. Tell me it's over.",
       "People say the house fell. I just want to go home.",
       "They said he was gone for good. I don't believe a man like that stays gone.",
-      "Can we leave the Roam now? I promise I'll be brave afterwards.",
+      "Can we leave the Dark now? I promise I'll be brave afterwards.",
       "I keep seeing his needle in every shadow. Tell me I'm being silly."
      ],
      "has_package": [
@@ -4144,7 +4156,7 @@
       "Cause of fear removed. Cause of unease persists.",
       "Leader deceased. Residual hostiles probable.",
       "Primary threat neutralised. Secondary threats unaccounted for.",
-      "Savant status: dead. Roam status: unchanged.",
+      "Savant status: dead. Zone status: unchanged.",
       "Death confirmed. Recommend no celebration until exit."
      ],
      "has_package": [
@@ -4157,7 +4169,7 @@
       "The silence is so complete that I keep listening for him.",
       "He's gone, but this land keeps no funerals. It simply keeps the pieces.",
       "There's a tension in the air. It doesn't feel like the end of anything.",
-      "I don't trust a quiet like this. The Roam has never earned my trust."
+      "I don't trust a quiet like this. The Dark has never earned my trust."
      ],
      "has_package": [
       "Player SUNDEMON"
@@ -4165,7 +4177,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 40,
    "score": 2,
@@ -4182,7 +4194,7 @@
    "lines": [
     {
      "say": [
-      "The skinner king is in chains and the Roam is angry. You can feel it in the dust.",
+      "The skinner king is in chains and the Dark is angry. You can feel it in the dust.",
       "A caged master has children who will do anything.",
       "The cage is the one thing between us and a thousand little knives.",
       "They'll come for him. The only question is the road they pick.",
@@ -4198,7 +4210,7 @@
       "We have what they want most. Keep walking.",
       "Wonderful. We hold the one man they'll burn the world to get back.",
       "Keep him sealed tight. I want him bound from head to heel.",
-      "Every skinner in the Roam knows what we took. Walk like we took nothing."
+      "Every skinner in the Dark knows what we took. Walk like we took nothing."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -4266,7 +4278,7 @@
     }
    ],
    "zones": [
-    "Skinner's Roam"
+    "Sonorous Dark"
    ],
    "chance": 40,
    "score": 2,
@@ -4344,9 +4356,9 @@
    "lines": [
     {
      "say": [
-      "The flatskin who ended the skin-wearer walks among us. The Shek take note of what is done to the unclean.",
-      "A warrior's work, done by a flatskin. The Stone Golem hears of it.",
-      "My cousin's stripes were found in a coat of theirs. You have my thanks, flatskin.",
+      "The one who ended the skin-wearer walks among us. The Shek take note of what's done to the unclean.",
+      "A warrior's work, done by an outsider. The Stone Golem hears of it.",
+      "My cousin's stripes were found in a coat of theirs. You have my thanks, /FLATSKIN/.",
       "The skinhouse is cold now. The Shek won't forget who made it so.",
       "I owe you nothing. I admit I would have liked to be there."
      ]
@@ -4469,9 +4481,9 @@
       "A man vanished from our caravan at dawn. We found his boots, his belt, and a tidy square of cloth. Nothing else. We moved on in silence.",
       "The Skinned Ones don't rage. They don't curse. They apologise. That's how you know it has started.",
       "Children near the Pits sing a rhyme about the patient man. It doesn't scan. Nobody has taught it to them.",
-      "Don't go into the Roam alone. It isn't the cold. It's the way the rocks lean in to listen.",
-      "My friend returned from the Roam and wore long sleeves all summer. He never spoke of why.",
-      "A scout who came back from Skinner's Roam kept touching his own face. Like checking a mask was still attached.",
+      "Don't go into the Dark alone. It isn't the cold. It's the way the rocks lean in to listen.",
+      "My friend returned from the Dark and wore long sleeves all summer. He never spoke of why.",
+      "A scout who came back from the Sonorous Dark kept touching his own face. Like checking a mask was still attached.",
       "They never kill in the open, I'm told. Always in a room, with the door shut, and the lamps lit. Even that's a courtesy."
      ]
     }
@@ -4505,7 +4517,7 @@
      "say": [
       "Contract on Savant is still open. Everyone wants the cats. Nobody wants the ride home.",
       "Rule one for skinner work: never take a trophy. They want it more than you do.",
-      "I do not shake hands with anyone who comes back from the Roam. Not until they take their gloves off.",
+      "I do not shake hands with anyone who comes back from the Dark. Not until they take their gloves off.",
       "We drew lots for the point man. The loser cut a lock from his own wife's hair. For identification, he said.",
       "Take two lanterns into skinner country. One for light. One for the thing that follows the light.",
       "Four hunters, one corpse and a hat. Whoever was wearing the hat hasn't come forward for the bounty.",

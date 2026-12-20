@@ -1293,6 +1293,36 @@
        "DA_AFFECT_RELATIONS",
        -2
       ]
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "There is darkness in your bag. I can smell it. Cast it into the fire or be cast with it.",
+      "The Flame has a list of forbidden things. You seem determined to carry every item on it.",
+      "Unclean goods, unclean company. Turn back, woman, before the Flame does it for you.",
+      "A pious man leaves that behind. A careless man leaves it in a ditch. A fool carries it past me.",
+      "The Holy Nation burns what it must. It would be a pity to include you in the pile.",
+      "I'll pray for the one who sold you that. For you, I'll pray quickly."
+     ],
+     "effects": [
+      [
+       "DA_AFFECT_RELATIONS",
+       -2
+      ]
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -1994,7 +2024,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin with an iron hand. Brave, or foolish. It's hard to tell from where I stand.",
+      "An iron hand, /FLATSKIN/. Brave, or foolish. It's hard to tell from where I stand.",
       "Your arm is not flesh, but it grips like something that wants to live.",
       "Iron where the flesh was lost. A warrior would call that honest.",
       "Do you feel the blow when it lands? No? Then you are wasting the lesson.",
@@ -2233,6 +2263,29 @@
       "The Lord of Light has set a feast for the righteous, though perhaps not today.",
       "A fast is a prayer with an empty belly.",
       "I'd give you bread, but your faith isn't my business, nor your mouth."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Hunger is the first test of the faithful. The Flame feeds those who endure it, child.",
+      "Go to a Holy farm and beg a bowl. They give it to the humble.",
+      "The Lord of Light has set a feast for the righteous, though perhaps not today.",
+      "A fast is a prayer with an empty belly.",
+      "I'd give you bread, but your faith isn't my business, nor your mouth."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -2295,7 +2348,7 @@
    "lines": [
     {
      "say": [
-      "A hungry warrior is a dangerous one. A hungry flatskin is a sad thing. Which are you?",
+      "A hungry warrior is a dangerous one. A hungry weakling is a sad thing. Which are you, /FLATSKIN/?",
       "Eat, and live to fight. Or starve, and be forgotten. The Kingdom is plain on this.",
       "I have starved with the best of them. It doesn't improve the character.",
       "Do not beg. A Shek would sooner die. Take it as a sign of health.",
@@ -2323,7 +2376,7 @@
    "lines": [
     {
      "say": [
-      "Brother, you're skin and bone. We're all skin and bone. Share, and we'll share with you.",
+      "You're skin and bone, /BROTHER/. We're all skin and bone. Share, and we'll share with you.",
       "Do you have any food? Any? Tell the truth. I'll know if you lie.",
       "You look as bad as I feel. Maybe we should join forces. Maybe we should starve in company.",
       "I know the look, friend. I saw it in the mirror before I broke it.",
@@ -2683,7 +2736,7 @@
      "say": [
       "You stand when you should fall. A warrior's mistake.",
       "Half dead, yet walking. The Kingdom has songs about men like you, and they're all short.",
-      "Fall or stand, flatskin. The ground is not your enemy.",
+      "Fall or stand, /FLATSKIN/. The ground isn't your enemy.",
       "I won't finish you. That's a courtesy, not a kindness."
      ]
     }
@@ -2742,6 +2795,28 @@
       "The wounded find mercy in the Holy Nation. The wounded who are faithful, I should say.",
       "Bleed, if you must, but bleed where the paladins won't trip over you.",
       "I have a prayer and a clean rag. The prayer will not heal you. The rag might."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Child, the Flame is near, and so is the grave.",
+      "The wounded find mercy in the Holy Nation. The wounded who are faithful, I should say.",
+      "Bleed, if you must, but bleed where the paladins won't trip over you.",
+      "I have a prayer and a clean rag. The prayer will not heal you. The rag might."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -2857,10 +2932,10 @@
    "lines": [
     {
      "say": [
-      "A chained man. The Kingdom keeps no chains. We keep honour, and the sword to defend it.",
+      "Chains on you. The Kingdom keeps no chains. We keep honour, and the sword to defend it.",
       "A man who lets himself be bound has little left to lose. Why does he walk?",
       "I would cut that chain if it were mine. It is not. Hence I do nothing, as is the proper custom.",
-      "The weak get collars. The strong get names. Which will you be, flatskin?"
+      "The weak get collars. The strong get names. Which will you be, /FLATSKIN/?"
      ]
     }
    ]
@@ -3722,6 +3797,34 @@
        "DA_AFFECT_RELATIONS",
        -1
       ]
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "A sin recorded. A small one. The Flame is patient, but not endlessly.",
+      "You have a mark in the ledger. Settle it, woman, and the ledger is forgotten.",
+      "A fine for a fault. The Holy Nation prefers repentance to punishment.",
+      "Your name is on a list. Not the worst one. Walk lightly."
+     ],
+     "effects": [
+      [
+       "DA_AFFECT_RELATIONS",
+       -1
+      ]
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -3858,7 +3961,7 @@
      "say": [
       "A great price on you. Whoever put it there thought highly of your value, or little of your skill.",
       "I have heard of you. The Kingdom hasn't decided what to do. I have, but I'll keep it quiet.",
-      "A man with that price walks like a king or a corpse. Which will you be, flatskin?",
+      "Anyone with that price walks like a king or a corpse. Which will you be, /FLATSKIN/?",
       "Someone wants you dead. That is a good start. It is not a recommendation."
      ]
     }
@@ -4458,7 +4561,7 @@
    "lines": [
     {
      "say": [
-      "Our markings on a flatskin's back. Do you wear them to honour us, or to mock us?",
+      "Our markings on your back, /FLATSKIN/. Do you wear them to honour us, or to mock us?",
       "That isn't Shek blood. That isn't Shek armour. That's a Shek insult.",
       "I will have those horns, those plates, and that confidence off your back.",
       "You wear what a warrior won."
@@ -5062,7 +5165,7 @@
       "You march like a warband. That is either an insult or a compliment. I am deciding which.",
       "A good company. A strong company. Not as strong as a hundred Shek, but strong.",
       "If you come in numbers, come in honour.",
-      "Do you count your men, or do you count what they have killed?"
+      "Do you count your warriors, or do you count what they have killed?"
      ],
      "effects": [
       [
@@ -5700,6 +5803,28 @@
       "I thought the road had taken you. The Flame has a long memory and a short temper.",
       "You return. The Holy Nation does not forget, brother. It only waits.",
       "Many have gone and few returned. I don't ask where you went."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "A long time. The Flame has burned many since. I am pleased you were not among them.",
+      "I thought the road had taken you. The Flame has a long memory and a short temper.",
+      "You return. The Holy Nation doesn't forget, woman. It only waits.",
+      "Many have gone and few returned. I don't ask where you went."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]

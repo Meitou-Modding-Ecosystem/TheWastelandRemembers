@@ -7,6 +7,7 @@
 // smaller. Platoon ids change on every load and a camp nobody went near is not in the save, so every pass finds the camp by its squad
 // template (adopting the engine's own spawn of it, if there is one) and makes a new one when there is none. Only the official API.
 using System.Numerics;
+using System.Reflection;
 using Meitou.Data.Gameplay;
 using Meitou.Data.World;
 using Meitou.Modding;
@@ -885,13 +886,22 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         (bool, float) bestRank = (false, float.MaxValue);
         foreach (var p in world.Platoons.All)
         {
-            if (p is null || p.Dead || p.Imprisoned || p.TemplateId != o.Squad) continue;
+            if (p is null || p.Dead || p.Imprisoned || p.TemplateId != o.Squad || HeldByAnotherMod(p)) continue;
             float dist = entry is null ? 0 : Vector2.Distance(p.Position, new Vector2(entry.X, entry.Z));
             var rank = (!IsPersistent(p), dist);
             if (best is null || rank.CompareTo(bestRank) < 0) { best = p; bestRank = rank; }
         }
         return best;
     }
+
+    static readonly PropertyInfo? holdOwner = typeof(Platoon).GetProperty("HoldOwner") is { CanRead: true } h && h.PropertyType == typeof(string) ? h : null;
+
+    /// <summary>
+    /// Whether another mod holds this platoon (`HoldOwner`, read by reflection: older Meitou has none). Excavation settles caves with squads from the zone's spawn list,
+    /// which holds our outlaws' squads: such a crew is that mod's cave, not the outlaw's camp to pin, clear and move.
+    /// </summary>
+    internal static bool HeldByAnotherMod(Platoon p) =>
+        holdOwner?.GetValue(p) is string { Length: > 0 } owner && owner != "LivingWastelandMeitou";
 
     static bool IsPersistent(Platoon p) => p.Persistent || (p.Saved?.Source.Record.Bools.GetValueOrDefault("persistent") ?? false);
 

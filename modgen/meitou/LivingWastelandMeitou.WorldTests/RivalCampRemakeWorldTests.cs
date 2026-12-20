@@ -73,4 +73,22 @@ public class RivalCampRemakeWorldTests
         Assert.True(camp.Regenerate);
         Assert.DoesNotContain(lines, l => l.Contains("kept as it is"));
     });
+
+    // #4 of the owner's list (2026-12-20): Meitou 0.24+ sets "wait till the squad leaves" with the remake and clears it only once the squad
+    // has gone, so a spared camp near the squad never loaded and was not walked on (bv: a rival 25 m off, nobody there). The hold comes off
+    // with the remake. Fails on dc's code (the hold stays).
+    [Fact]
+    public void The_game_hold_till_the_squad_leaves_comes_off_with_the_remake() => Run(() =>
+    {
+        var hold = typeof(Platoon).GetProperty("AwaitsLeave");
+        if (hold is not { CanWrite: true }) return;                      // Meitou before 0.24 has no such hold
+        var (world, rivals, camp, lines) = Camp(1e6);
+        using var w = world;
+        hold.SetValue(camp, true);
+        LwMod.Log = lines.Add;
+        world.RunTicks(301);
+        Assert.False(camp.Regenerate);
+        Assert.Equal(false, hold.GetValue(camp));
+        Assert.Contains(lines, l => l.Contains("no longer held till the squad leaves"));
+    });
 }

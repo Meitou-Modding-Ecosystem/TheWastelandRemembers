@@ -94,11 +94,11 @@ class CheckMatrixTest(unittest.TestCase):
             previous = meitou / "cache/twr-steam-20261203cd3/LivingWastelandMeitou.dll"
             previous.parent.mkdir()
             previous.touch()
-            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs", "gen_atlas", "job_steps", "night_lines"):
+            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs", "gen_atlas", "job_steps", "night_lines", "listener_check", "outlaw_zones"):
                 (root / f"test_{name}.py").touch()
             (root / "test_meitou_target.py").write_text(
                 "from unittest import TestCase\nclass Fixture(TestCase):\n    def test_compiler(self): pass\n")
-            for name in ("detrope.py", "contractions.py"):
+            for name in ("detrope.py", "contractions.py", "listener_check.py"):
                 (root / name).touch()
             (root / "content").mkdir()
             (root / "content/demo.json").write_text("{}")

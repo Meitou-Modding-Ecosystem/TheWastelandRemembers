@@ -1011,8 +1011,6 @@
     ]
    ],
    "zones": [
-    "Empire",
-    "Central",
     "The Outlands"
    ],
    "biomes": [
@@ -4272,7 +4270,7 @@
     {
      "say": [
       "You stare, /FLATSKIN/. Say what you came to say.",
-      "A flatskin who walks without fear. Interesting. What do you want?",
+      "You walk without fear, /FLATSKIN/. Interesting. What do you want?",
       "I don't drink with strangers. I drink alone. State your business.",
       "Mourn is no place for a warrior. Yet I'm here."
      ],
@@ -4816,7 +4814,7 @@
     {
      "say": [
       "You return. Good. A warrior respects the one who comes twice.",
-      "Again. What does a flatskin want from me now?",
+      "Again. What do you want from me now, /FLATSKIN/?",
       "You came back. Few do.",
       "Speak. I have no patience for hesitation."
      ],
@@ -5228,7 +5226,7 @@
       "I'll owe you a fight. A warrior pays her debts.",
       "Hm. It heals. Good.",
       "Thank you. I don't say it lightly.",
-      "A flatskin's hands. Gentle. I didn't expect it."
+      "Gentle hands. I didn't expect it."
      ]
     }
    ]
@@ -14066,7 +14064,7 @@
    "lines": [
     {
      "say": [
-      "A holy town. I'll be a pilgrim. You'll be my brother.",
+      "A holy town. I'll be a pilgrim. You'll be my /BROTHER/.",
       "Everyone here's faithful. I'm a good liar.",
       "The walls are high. I have climbed higher.",
       "Don't speak above a murmur."

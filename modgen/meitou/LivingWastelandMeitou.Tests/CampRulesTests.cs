@@ -37,6 +37,31 @@ public class CampRulesTests
     }
 
     [Fact]
+    public void A_camp_left_outside_its_region_goes_back_to_it()
+    {
+        // build de dropped Skinner's Roam from Aldous Peel: a save's camp there is far past MoveLimit from what is left of his ground
+        var stranded = (X: -150000f, Z: 0f);
+        for (int p = 0; p < 20; p++)
+        {
+            var s = CampRules.Spot(7, 1, p, OutlawNews.LyingLow, Region, Towns, AllDry, stranded);
+            Assert.NotNull(s);
+            Assert.Contains(CampRules.CellOf(s!.Value.X, s.Value.Z), Region);
+        }
+    }
+
+    [Fact]
+    public void A_camp_inside_its_region_still_moves_only_so_far()
+    {
+        var home = CampRules.Spot(7, 1, 0, OutlawNews.LyingLow, Region, Towns, AllDry)!.Value;
+        for (int p = 1; p < 20; p++)
+        {
+            var s = CampRules.Spot(7, 1, p, OutlawNews.LyingLow, Region, Towns, AllDry, home);
+            if (s is not { } to) continue;
+            Assert.True(MathF.Sqrt((to.X - home.X) * (to.X - home.X) + (to.Z - home.Z) * (to.Z - home.Z)) <= CampRules.MoveLimit);
+        }
+    }
+
+    [Fact]
     public void RaidersNearTownsTheRestFarther()
     {
         for (int p = 0; p < 30; p++)

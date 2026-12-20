@@ -94,6 +94,20 @@ public sealed class AtlasBook
         return true;
     }
 
+    /// <summary>Whether <paramref name="text"/> names <paramref name="name"/> as a whole name ("Rennik Salt", not "Seto" in "Setown").</summary>
+    public static bool NamedIn(string text, string name)
+    {
+        if (name.Length == 0) return false;
+        for (int i = text.IndexOf(name, StringComparison.Ordinal); i >= 0; i = text.IndexOf(name, i + 1, StringComparison.Ordinal))
+        {
+            bool before = i == 0 || !char.IsLetterOrDigit(text[i - 1]);
+            int end = i + name.Length;
+            bool after = end == text.Length || !char.IsLetterOrDigit(text[end]);
+            if (before && after) return true;
+        }
+        return false;
+    }
+
     /// <summary>How much the squad knows of a person: 0 nothing, 1 a blur (hidden people after one rumour), 2 known, 3 met.</summary>
     public int Level(string name, AtlasPerson p, bool placeKnown)
     {

@@ -254,8 +254,21 @@
      "say": [
       "We're skeletons. We feel nothing.",
       "The Elder says flesh is a phase.",
-      "Take off your skin. It's holding you back.",
       "Proper skeletons don't bleed. Watch."
+     ]
+    },
+    {
+     "say": "Take off your skin. It's holding you back.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Prince South Hive",
+      "Hive Soldier Drone",
+      "Hive Soldier Drone South Hive",
+      "Hive Worker Drone",
+      "Hive Worker Drone South Hive"
      ]
     }
    ]
