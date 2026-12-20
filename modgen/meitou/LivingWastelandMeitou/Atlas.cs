@@ -362,7 +362,11 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         }
 
         bool trackPlaces = TrackPlaces;
+        // News the squad has heard that names someone makes them known, as a known place does: the slavers taking Rennik Salt
+        // was the talk of every town while he stayed off the People list (one news line repeated counts as one rumour).
+        var newsHeard = NewsSystem.For(world)?.AtlasRows().Select(r => r.Row).ToList() ?? [];
         var personRows = people.Select(p => (p.Key, p.Value, Level: book.Level(p.Key, p.Value,
+                newsHeard.Any(t => AtlasBook.NamedIn(t, p.Key)) ||
                 p.Value.Place is { } pl && known.ContainsKey(pl) ||
                 trackPlaces && p.Value.Outlaw && book.Position("camp:" + p.Key, p.Key) is not null)))
             .Where(r => r.Level > 0).OrderBy(r => r.Value.Outlaw).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();

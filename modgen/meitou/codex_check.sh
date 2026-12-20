@@ -75,8 +75,8 @@ done
 echo "== 2b. RefCheck's engine-version check on a real DLL (RefCheck/check_versions.sh)"
 "$HERE/RefCheck/check_versions.sh" 0.24.0 0.23.2 || fail=1
 
-echo "== 3. data compiler, packaging and log collector tests (python, no game files needed)"
-if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_record_ids test_meitou_check test_make_release test_save_logs test_gen_atlas test_job_steps test_night_lines >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
+echo "== 3. data compiler, packaging and log collector tests (python; with TWR_GAME_DATA also outlaw zones against the game data)"
+if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_record_ids test_meitou_check test_make_release test_save_logs test_gen_atlas test_job_steps test_night_lines test_listener_check test_outlaw_zones >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
 
 echo "== 4. text checks (content/*.json)"
 bad=0
@@ -84,6 +84,8 @@ for f in "$MODGEN"/content/*.json; do
   python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" 2>/dev/null || { echo "   not valid JSON: $(basename "$f")"; bad=1; }
 done
 [ $bad -eq 0 ] && echo "   every content file is valid JSON" || fail=1
+echo "   listener_check.py (lines that don't fit who hears them; IMMERSION_AUDIT.md):"
+if (cd "$MODGEN" && python3 listener_check.py >"$OUT/listener.log" 2>&1); then tail -1 "$OUT/listener.log" | sed 's/^/      /'; else grep -v "^ok " "$OUT/listener.log" | head -15 | sed 's/^/      /'; fail=1; fi
 echo "   detrope.py --check (trailing punchlines; a share, not a pass/fail):"
 (cd "$MODGEN" && python3 detrope.py --check | tail -1 | sed 's/^/      /')
 echo "   contractions.py --check (lines a voice would contract; new lines should add none):"

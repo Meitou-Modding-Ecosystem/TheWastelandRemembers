@@ -439,7 +439,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin put Eyegore down. Remarkable. The Shek will remember the name and watch the road.",
+      "An outsider put Eyegore down. Remarkable. The Shek will remember the name and watch the road.",
       "The Empire's mad dog is dead. A Shek would have done it with more ceremony, but I will not complain.",
       "Hiveless in life, nameless in death. Even a warrior deserves a name on the stone.",
       "The Cities lost their great blade. Their soldiers will want revenge. Honour won't be theirs.",
@@ -616,7 +616,7 @@
     {
      "say": [
       "Eyegore is caged. A warrior should die on the field, not wait in a cell. Even for him, a cruelty.",
-      "A flatskin holds the Empire's blade. The Shek will watch to see how long he keeps it.",
+      "An outsider holds the Empire's blade. The Shek will watch to see how long it stays in their hands.",
       "Hiveless and held. The Stone Golem would not weep for him.",
       "The Empire will tear the plains up looking. Let them. The Shek have watched armies pass before."
      ]
@@ -2407,7 +2407,7 @@
      "say": [
       "You hold our Ghost. Open the door or lose the hands that closed it.",
       "A warrior chained is a sin. A cage for him is worse.",
-      "Fight us, flatskin. Or are you only brave with the weak and the sad?"
+      "Fight us, /FLATSKIN/. Or are you only brave with the weak and the sad?"
      ]
     }
    ],
@@ -2435,7 +2435,7 @@
     {
      "say": [
       "You're the one who ended the exile. The Kingdom didn't ask this of you. But we won't weep.",
-      "A flatskin slew the Ghost. Strange. Honourable, in a way. I do not know what to feel.",
+      "An outsider slew the Ghost. Strange. Honourable, in a way. I don't know what to feel.",
       "Walk well, outlander. The Shek do not forget that someone took a burden from us.",
       "Suchon is gone. The name has weight."
      ]

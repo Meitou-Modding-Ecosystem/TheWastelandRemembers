@@ -131,6 +131,11 @@ def main(argv=None):
                                    mod_codes=meitou_manifest is not None,
                                    protected_talk_roots=meitou_manifest["protectedTalkRoots"] if meitou_manifest else ())
         print(f"wrote {path} ({os.path.getsize(path) // 1024} KB, depends on {', '.join(m.depends)})")
+    # Lines that don't fit who hears them (IMMERSION_AUDIT.md): a literal "flatskin" to a Shek, "brother" to a woman, and so on.
+    import listener_check
+    heard_rows, stale = listener_check.run()
+    problems += [f"listener: {r['file']} {r['id']}: {r['why']}: {r['text'][:80]!r}" for r in heard_rows if not r["reviewed"]]
+    problems += [f"listener_allow.json: stale entry {s_['id']}: {s_['text'][:60]!r}" for s_ in stale]
     for pr in problems:
         print("INVALID:", pr)
     if meitou_manifest is not None:

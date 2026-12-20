@@ -785,7 +785,7 @@
      "then": [
       {
        "say": [
-        "Go home. Eat something.",
+        "Go home. Rest.",
         "Get out of here. Now.",
         "Go. Don't come back.",
         "Take your people and leave."
@@ -2706,7 +2706,7 @@
      "say": [
       "Hold. The Band of Bones holds these lands now. Three hundred cats to pass.",
       "This is ours. Three hundred cats, or the sand gets you.",
-      "You walk on bone. Three hundred cats, flatskin.",
+      "You walk on bone. Three hundred cats, /FLATSKIN/.",
       "Pay the Band its due. Three hundred.",
       "Three hundred. We do not ask twice."
      ],
@@ -2747,7 +2747,7 @@
          "say": [
           "The Band remembers. Pass.",
           "Good. Go.",
-          "A wise choice, flatskin.",
+          "A wise choice, /FLATSKIN/.",
           "Pass. Don't tarry."
          ]
         }
@@ -2766,7 +2766,7 @@
         {
          "say": [
           "Then walk wide of our fires.",
-          "You'll regret it, flatskin.",
+          "You'll regret it, /FLATSKIN/.",
           "The Band will not forget.",
           "Pride. A costly toll."
          ],
@@ -2814,7 +2814,7 @@
         {
          "say": [
           "There's nobody. Pay.",
-          "You bluff poorly, flatskin.",
+          "You bluff poorly, /FLATSKIN/.",
           "I see no warriors. Pay.",
           "Enough. Pay."
          ],
@@ -2924,7 +2924,7 @@
       "Enough. We're fewer today. The Band withdraws.",
       "You are too many. We will wait.",
       "No toll. We leave.",
-      "Another day, flatskin."
+      "Another day, /FLATSKIN/."
      ],
      "then": [
       {
@@ -3461,7 +3461,7 @@
         {
          "say": [
           "Good. Not a runaway. Pass.",
-          "You're a free man. Go.",
+          "You're free. Go.",
           "Fair. Pass.",
           "Hunters know a paid face. Go."
          ]

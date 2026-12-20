@@ -626,7 +626,7 @@
    "lines": [
     {
      "say": [
-      "I'll paint a heart on the wall, outlander. Your blood is already the right shade.",
+      "I'll paint a heart on the wall, outlander. You'll supply the paint.",
       "You came to the tower on your own feet. Ah. That means you want to leave on someone else's.",
       "Little knife, little knife. Let us see how brave your tendons are.",
       "The dragon is hungry and the dragon is patient. I'm only the dragon's teeth.",
@@ -668,10 +668,10 @@
    "lines": [
     {
      "say": [
-      "Down, down, all of you. Let me paint a little before the others arrive.",
+      "Down, down, down. Let me paint a little before the others arrive.",
       "No one here's dead yet. That's the part I enjoy.",
       "Hold still. The heart is a difficult thing to draw if you flinch.",
-      "Your friends fell with such grace. Next time, I'll keep one to talk to."
+      "You fell with such grace. Next time, I'll keep you to talk to."
      ]
     }
    ],
@@ -1005,7 +1005,7 @@
     {
      "say": [
       "Wandering in my shadow, hmm? Dangerous habit. Perhaps you won't live to regret it.",
-      "I have counted your friends. I have counted your boots. Both come to a nice sum.",
+      "I have counted your coin. I have counted your boots. Both come to a nice sum.",
       "Greetings, traveller. I'd ask your business, but I'll decide it for you.",
       "The tower watches the road. The tower watches you. I'm the tower, in a way.",
       "Go on, go on. One coin per step, for the privilege of walking in my sight."
@@ -1663,7 +1663,7 @@
       "Told you! Told every last one of you!",
       "Ha! Now it's quiet. Now there's no politics on my beach.",
       "Take that back to the Cities! Tell the whole rotten Empire where my island is!",
-      "Washed up, all of you. Same as the rest of the rubbish."
+      "Washed up. Same as the rest of the rubbish."
      ]
     }
    ],
@@ -4141,7 +4141,7 @@
     {
      "say": [
       "Another invader falls. They never learn, and I never forget.",
-      "Kneel, all of you! Kneel in the dust where you stood!",
+      "Kneel! Kneel in the dust where you stood!",
       "My kingdom endures. Your fallen sit upon its soil, as they should."
      ]
     }
@@ -4342,7 +4342,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin comes to Rane. Rane was a Guardian. Rane remembers the weight of the spear.",
+      "An outsider comes to Rane. Rane was a Guardian. Rane remembers the weight of the spear.",
       "I lost one duel. I won't lose a second. Come and see the difference.",
       "You're small. Many are small. I have crushed more of you than I can count.",
       "The Stone Golem named me. The Stone Golem did not name me for this. I will make it count.",
@@ -4362,7 +4362,7 @@
    "lines": [
     {
      "say": [
-      "Look up, flatskin. That's my height. That's what the Stone Golem saw in me.",
+      "Look up, /FLATSKIN/. That's my height. That's what the Stone Golem saw in me.",
       "A Hundred Guardian doesn't fade. He waits in a bar, for the next fight.",
       "Don't mistake a lost duel for a lost will.",
       "Squin, Admag, Last Stand. All the same bars, all the same stares. I have outstared them all.",

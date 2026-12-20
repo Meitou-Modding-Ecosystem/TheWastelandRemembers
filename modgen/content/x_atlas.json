@@ -1022,14 +1022,14 @@
    },
    "Pim Sillery": {
     "epithet": "a travelling tech thief",
-    "region": "Empire and Central",
+    "region": "The Outlands",
     "outlaw": true,
     "about": "Pim Sillery was one of us until the day he walked out of a ruin with every schematic and left three hunters in the dark. He calls himself the Magpie. He likes shiny things. He drifts from ruin to ruin with whatever he can carry.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Tech Hunters."
    },
    "Doss Kettering": {
     "epithet": "who took over Pim Sillery's gang",
-    "region": "Empire and Central",
+    "region": "The Outlands",
     "outlaw": true,
     "about": "Sillery's digging partner for ten years and the only one who knew where the good caches were buried. He's been digging them up one by one ever since. Took over Pim Sillery's gang. For now the price on them is smaller than Sillery's was.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Tech Hunters."
@@ -1078,14 +1078,14 @@
    },
    "Teodric Clackjaw": {
     "epithet": "a roaming crab raider",
-    "region": "Greenbeach and Howler Maze",
+    "region": "Greenbeach",
     "outlaw": true,
     "about": "Teodric Clackjaw. He fought in the crab pits until he cut an opponent in half after the bell. Banned, he took a shell for armour and a grudge for a god. The Guild wants him quiet. His raiders come up the beaches and are gone before the patrols arrive.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Mercenary Guild."
    },
    "Snapper Dunne": {
     "epithet": "who took over Teodric Clackjaw's gang",
-    "region": "Greenbeach and Howler Maze",
+    "region": "Greenbeach",
     "outlaw": true,
     "about": "The loudest of Clackjaw's raiders and the first one up the beach every time. He took over by shouting longer than anyone else. Took over Teodric Clackjaw's gang. For now the price on them is smaller than Clackjaw's was.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Mercenary Guild."
@@ -1106,14 +1106,14 @@
    },
    "Aldous Peel": {
     "epithet": "a travelling skin collector",
-    "region": "Skinner's Roam and Sonorous Dark",
+    "region": "Sonorous Dark",
     "outlaw": true,
     "about": "Aldous Peel is a skinner in a coat of skins. He takes the living and strips them whole, and wears the work. Some call him the Tailor. The Nation calls him an abomination. I call him a client for you. He walks the Roam looking for new skins and never sleeps twice in the same place.",
     "wanted_for": "Wanted by United Cities, The Holy Nation, Shek Kingdom."
    },
    "Merrin Stitch": {
     "epithet": "who took over Aldous Peel's gang",
-    "region": "Skinner's Roam and Sonorous Dark",
+    "region": "Sonorous Dark",
     "outlaw": true,
     "about": "Peel took him off a slaver's cart as a boy and taught him the needle instead of the knife. He finished his master's last coat himself. Took over Aldous Peel's gang. For now the price on them is smaller than Peel's was.",
     "wanted_for": "Wanted by United Cities, The Holy Nation, Shek Kingdom."
@@ -1218,14 +1218,14 @@
    },
    "Elric Vosk": {
     "epithet": "a wandering sellsword",
-    "region": "Border Zone and The Great Desert",
+    "region": "The Great Desert and Heng",
     "outlaw": true,
     "about": "Elric Vosk was hired to guard a caravan. His employer cut his pay. He killed the master, the drivers and the pack-beasts, and kept the bell. Now he sells the road he once guarded. He follows the work across the desert and the border country.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Mercenary Guild."
    },
    "Garrow Vosk": {
     "epithet": "who took over Elric Vosk's gang",
-    "region": "Border Zone and The Great Desert",
+    "region": "The Great Desert and Heng",
     "outlaw": true,
     "about": "Elric's cousin, who joined the company to pay off a debt and stayed because the pay was better than farming. He takes the contracts Elric used to take, for a little less. Took over Elric Vosk's gang. For now the price on them is smaller than Vosk's was.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Mercenary Guild."
@@ -1302,14 +1302,14 @@
    },
    "Hollis Gantry": {
     "epithet": "a travelling tech thief",
-    "region": "Empire and Central",
+    "region": "The Outlands",
     "outlaw": true,
     "about": "A tech hunter who stopped asking permission to dig in other people's ruins. The towns he sells to don't ask either. He goes from ruin to ruin, selling what he digs up.",
     "wanted_for": "Wanted by United Cities, Traders Guild."
    },
    "Tam Gantry": {
     "epithet": "who took over Hollis Gantry's gang",
-    "region": "Empire and Central",
+    "region": "The Outlands",
     "outlaw": true,
     "about": "Hollis's nephew, sent to learn the scavenging trade and good at it from the start. He sells the old world's junk to anyone who pays. Took over Hollis Gantry's gang. For now the price on them is smaller than Gantry's was.",
     "wanted_for": "Wanted by United Cities, Traders Guild."
@@ -9896,10 +9896,6 @@
    ],
    [
     "Savant",
-    "You killed the Savant. He would have loved your skin. I'll do it for him."
-   ],
-   [
-    "Savant",
     "No hurry, no hurry. We'll tailor you slowly."
    ],
    [
@@ -9909,6 +9905,10 @@
    [
     "Savant",
     "You've an excellent hide. Pity it's attached to you."
+   ],
+   [
+    "Savant",
+    "You killed the Savant. He would have loved your skin. I'll do it for him."
    ],
    [
     "Savant",
@@ -10176,7 +10176,7 @@
    ],
    [
     "Flying Bull",
-    "A flatskin did what the Kingdom would not. Hm. That is a bitter taste."
+    "An outsider did what the Kingdom wouldn't. Hm. That's a bitter taste."
    ],
    [
     "Flying Bull",
@@ -10244,7 +10244,7 @@
    ],
    [
     "Flying Bull",
-    "You killed the Bull, flatskin? I'll see you in pieces."
+    "You killed the Bull, /FLATSKIN/? I'll see you in pieces."
    ],
    [
     "Flying Bull",
@@ -10268,7 +10268,7 @@
    ],
    [
     "Flying Bull",
-    "You killed the Bull, flatskin. I was not there to see. I would have liked to."
+    "You killed the Bull, /FLATSKIN/. I wasn't there to see. I'd have liked to."
    ],
    [
     "Flying Bull",
@@ -10276,7 +10276,7 @@
    ],
    [
     "Flying Bull",
-    "The Bull's dead and New Kralia is ruins. You may drink at our fires, flatskin."
+    "The Bull's dead and New Kralia is ruins. You may drink at our fires, /FLATSKIN/."
    ],
    [
     "Flying Bull",
@@ -11412,7 +11412,7 @@
    ],
    [
     "",
-    "A flatskin put Eyegore down. Remarkable. The Shek will remember the name and watch the road."
+    "An outsider put Eyegore down. Remarkable. The Shek will remember the name and watch the road."
    ],
    [
     "",
@@ -11532,7 +11532,7 @@
    ],
    [
     "",
-    "A flatskin holds the Empire's blade. The Shek will watch to see how long he keeps it."
+    "An outsider holds the Empire's blade. The Shek will watch to see how long it stays in their hands."
    ],
    [
     "Esata the Stone Golem",
@@ -12276,7 +12276,7 @@
    ],
    [
     "Ghost",
-    "Fight us, flatskin. Or are you only brave with the weak and the sad?"
+    "Fight us, /FLATSKIN/. Or are you only brave with the weak and the sad?"
    ],
    [
     "Ghost",
@@ -12284,7 +12284,7 @@
    ],
    [
     "Ghost",
-    "A flatskin slew the Ghost. Strange. Honourable, in a way. I do not know what to feel."
+    "An outsider slew the Ghost. Strange. Honourable, in a way. I don't know what to feel."
    ],
    [
     "Ghost",
@@ -24124,7 +24124,7 @@
    ],
    [
     "",
-    "A kid in the Valley sings a lullaby that belonged to a soldier killed in Skinner's Roam. Nobody taught her. She just opens her mouth and out it comes."
+    "A kid in the Valley sings a lullaby that belonged to a soldier killed in the Sonorous Dark. Nobody taught her. She just opens her mouth and out it comes."
    ],
    [
     "",
@@ -24184,7 +24184,7 @@
    ],
    [
     "",
-    "In the Roam they leave the boots. Walk past a pair and keep walking. Don't pick them up. Don't even look at the laces."
+    "In the Dark they leave the boots. Walk past a pair and keep walking. Don't pick them up. Don't even look at the laces."
    ],
    [
     "",
@@ -24192,7 +24192,7 @@
    ],
    [
     "",
-    "My brother found boots at the edge of Skinner's Roam. Good boots. He wore them home. He hasn't been quite himself since."
+    "My brother found boots at the edge of the Sonorous Dark. Good boots. He wore them home. He hasn't been quite himself since."
    ],
    [
     "",
@@ -24324,7 +24324,7 @@
    ],
    [
     "",
-    "The mercenary camp near the Roam keeps a watch word. Not for the enemy. For voices that don't change when the word does."
+    "The mercenary camp near the Dark keeps a watch word. Not for the enemy. For voices that don't change when the word does."
    ],
    [
     "",
@@ -24408,7 +24408,7 @@
    ],
    [
     "",
-    "A caravan came out of the Roam with its numbers right. Its tally of names was wrong."
+    "A caravan came out of the Dark with its numbers right. Its tally of names was wrong."
    ],
    [
     "",
@@ -24528,7 +24528,7 @@
    ],
    [
     "",
-    "There's a market in Skinner's Roam for gloves. The price is unusual. They're paid for in names."
+    "There's a market in the Sonorous Dark for gloves. The price is unusual. They're paid for in names."
    ],
    [
     "",
@@ -24608,7 +24608,7 @@
    ],
    [
     "",
-    "A Shek warrior walked out of Skinner's Roam. The stripes on his face were right. The way he held his sword wasn't."
+    "A Shek warrior walked out of the Sonorous Dark. The stripes on his face were right. The way he held his sword wasn't."
    ],
    [
     "",
@@ -24648,11 +24648,11 @@
    ],
    [
     "",
-    "I heard a Shek patrol came back from the Roam one man short and one man more. They killed the extra man at the gate. He was very polite about it."
+    "I heard a Shek patrol came back from the Dark one man short and one man more. They killed the extra man at the gate. He was very polite about it."
    ],
    [
     "",
-    "Shekfolk tell the story of a warrior who came home from the Roam with stripes in the right places. His hounds howled all night."
+    "Shekfolk tell the story of a warrior who came home from the Dark with stripes in the right places. His hounds howled all night."
    ],
    [
     "",
@@ -24736,7 +24736,7 @@
    ],
    [
     "",
-    "Four of us found a camp in the Roam. Table laid for six. Five cups drunk. The sixth was full, and still warm."
+    "Four of us found a camp in the Dark. Table laid for six. Five cups drunk. The sixth was full, and still warm."
    ],
    [
     "",
@@ -24796,7 +24796,7 @@
    ],
    [
     "",
-    "In the Roam, the camps are laid out for guests. The guests are always the last to know."
+    "In the Dark, the camps are laid out for guests. The guests are always the last to know."
    ],
    [
     "",
@@ -24808,7 +24808,7 @@
    ],
    [
     "",
-    "The Hivers are afraid of the Roam. A drone told me they lost a whole scouting party there. The drones came home with human faces drawn on their carapaces."
+    "The Hivers are afraid of the Dark. A drone told me they lost a whole scouting party there. The drones came home with human faces drawn on their carapaces."
    ],
    [
     "",
@@ -24824,11 +24824,11 @@
    ],
    [
     "",
-    "The tall ones in the Roam wear faces. We do not understand faces. We understand taking."
+    "The tall ones in the Dark wear faces. We do not understand faces. We understand taking."
    ],
    [
     "",
-    "Our scouts went into the Roam and the Roam kept some. We don't send more."
+    "Our scouts went into the Dark and the Dark kept some. We don't send more."
    ],
    [
     "",
@@ -24840,7 +24840,7 @@
    ],
    [
     "",
-    "The Western Hive keeps drones away from the Roam. Not out of fear. Out of curiosity, which the Queen finds more dangerous."
+    "The Western Hive keeps drones away from the Dark. Not out of fear. Out of curiosity, which the Queen finds more dangerous."
    ],
    [
     "",
@@ -24868,7 +24868,7 @@
    ],
    [
     "",
-    "Strange folk, the Hive. They say all drones are the same. The Roam proves them wrong, one carapace at a time."
+    "Strange folk, the Hive. They say all drones are the same. The Dark proves them wrong, one carapace at a time."
    ],
    [
     "",
@@ -24976,7 +24976,7 @@
    ],
    [
     "",
-    "I knew a hunter who walked into Skinner's Roam with a pack bull. The bull came out alone. The harness had been carefully cleaned."
+    "I knew a hunter who walked into the Sonorous Dark with a pack bull. The bull came out alone. The harness had been carefully cleaned."
    ],
    [
     "",
@@ -24988,11 +24988,11 @@
    ],
    [
     "",
-    "Hunters going into the Roam leave their names with the bartender. Not to be remembered. To check against the faces that return."
+    "Hunters going into the Dark leave their names with the bartender. Not to be remembered. To check against the faces that return."
    ],
    [
     "",
-    "Somebody in the guild wrote a rule: no solo contracts in Skinner's Roam. It was written in what looked like red ink."
+    "Somebody in the guild wrote a rule: no solo contracts in the Sonorous Dark. It was written in what looked like red ink."
    ],
    [
     "",
@@ -25016,7 +25016,7 @@
    ],
    [
     "",
-    "At night in the Roam you hear a lullaby from the next valley. It is in a woman's voice, soothing. Every voice in the camp joins in before dawn."
+    "At night in the Dark you hear a lullaby from the next valley. It is in a woman's voice, soothing. Every voice in the camp joins in before dawn."
    ],
    [
     "",
@@ -25036,11 +25036,11 @@
    ],
    [
     "",
-    "A scout told me about the ridge in the Roam. There's always something on it, wearing a smile. You never see it move. You only see it closer."
+    "A scout told me about the ridge in the Dark. There's always something on it, wearing a smile. You never see it move. You only see it closer."
    ],
    [
     "",
-    "Folk near the Roam don't sing lullabies. They hum under their breath, and only when they're alone."
+    "Folk near the Dark don't sing lullabies. They hum under their breath, and only when they're alone."
    ],
    [
     "",
@@ -25052,7 +25052,7 @@
    ],
    [
     "",
-    "Wanderers in the Roam talk of a tune that follows you from camp to camp. You can't hum it, though you try."
+    "Wanderers in the Dark talk of a tune that follows you from camp to camp. You can't hum it, though you try."
    ],
    [
     "",
@@ -25092,7 +25092,7 @@
    ],
    [
     "",
-    "I asked the boy what he saw in the Roam. He said, everyone. Then he cried, and then he thanked me for asking."
+    "I asked the boy what he saw in the Dark. He said, everyone. Then he cried, and then he thanked me for asking."
    ],
    [
     "",
@@ -25168,15 +25168,15 @@
    ],
    [
     "",
-    "Don't go into the Roam alone. It isn't the cold. It's the way the rocks lean in to listen."
+    "Don't go into the Dark alone. It isn't the cold. It's the way the rocks lean in to listen."
    ],
    [
     "",
-    "My friend returned from the Roam and wore long sleeves all summer. He never spoke of why."
+    "My friend returned from the Dark and wore long sleeves all summer. He never spoke of why."
    ],
    [
     "",
-    "A scout who came back from Skinner's Roam kept touching his own face. Like checking a mask was still attached."
+    "A scout who came back from the Sonorous Dark kept touching his own face. Like checking a mask was still attached."
    ],
    [
     "",
@@ -25192,7 +25192,7 @@
    ],
    [
     "",
-    "I do not shake hands with anyone who comes back from the Roam. Not until they take their gloves off."
+    "I do not shake hands with anyone who comes back from the Dark. Not until they take their gloves off."
    ],
    [
     "",
@@ -25356,7 +25356,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Flatskin. You're tolerated. Don't mistake that for welcome."
+    "You're tolerated, /FLATSKIN/. Don't mistake that for welcome."
    ],
    [
     "Esata the Stone Golem",
@@ -25420,7 +25420,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Flatskin. I won't waste a speech on you."
+    "I won't waste a speech on you, /FLATSKIN/."
    ],
    [
     "Esata the Stone Golem",
@@ -25564,7 +25564,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "You're here. Say what you want, flatskin."
+    "You're here. Say what you want, /FLATSKIN/."
    ],
    [
     "Esata the Stone Golem",
@@ -25584,7 +25584,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "You fight well for a flatskin. Say what you have to say."
+    "You fight well, /FLATSKIN/. Better than I expected. Say what you have to say."
    ],
    [
     "Esata the Stone Golem",
@@ -27096,7 +27096,7 @@
    ],
    [
     "Flying Bull",
-    "Flatskin. Don't walk near me unless you can fight."
+    "Don't walk near me unless you can fight, /FLATSKIN/."
    ],
    [
     "Flying Bull",
@@ -27120,7 +27120,7 @@
    ],
    [
     "Flying Bull",
-    "Hrm. Respect. Rare for a flatskin, rarer from me."
+    "Hrm. Respect. Rare from me, /FLATSKIN/."
    ],
    [
     "Flying Bull",
@@ -27136,7 +27136,7 @@
    ],
    [
     "Flying Bull",
-    "A flatskin dares stand in front of Ida the Flying Bull."
+    "You dare stand in front of Ida the Flying Bull, /FLATSKIN/?"
    ],
    [
     "Flying Bull",
@@ -27184,11 +27184,7 @@
    ],
    [
     "Flying Bull",
-    "Another flatskin story ends."
-   ],
-   [
-    "Flying Bull",
-    "Speak, flatskin. Make it worth my time."
+    "Speak, /FLATSKIN/. Make it worth my time."
    ],
    [
     "Flying Bull",
@@ -27301,6 +27297,10 @@
    [
     "High Inquisitor Valtena",
     "Speak to the clergy. I command the soldiers."
+   ],
+   [
+    "High Inquisitor Valtena",
+    "Speak, woman. The Army has little time."
    ],
    [
     "Seto",
@@ -27788,7 +27788,7 @@
    ],
    [
     "Tora The Fearless",
-    "Raise your sword, flatskin!"
+    "Raise your sword, /FLATSKIN/!"
    ],
    [
     "Tora The Fearless",
@@ -27856,7 +27856,7 @@
    ],
    [
     "Valamon",
-    "Brother, you picked the wrong side. Now die as a hero."
+    "You picked the wrong side, /BROTHER/. Now die as a hero."
    ],
    [
     "Valamon",
@@ -27872,7 +27872,7 @@
    ],
    [
     "Valamon",
-    "Rest, brother. Glory waits."
+    "Rest, /BROTHER/. Glory waits."
    ],
    [
     "Valamon",
@@ -38968,15 +38968,15 @@
    ],
    [
     "Teodric Clackjaw",
-    "Teodric Clackjaw hit a caravan in the Howler Maze this week. Nobody got their goods back."
+    "Teodric Clackjaw hit a caravan in Greenbeach this week. Nobody got their goods back."
    ],
    [
     "Teodric Clackjaw",
-    "Travellers through the Howler Maze go in bigger groups now. Teodric Clackjaw is about."
+    "Travellers through Greenbeach go in bigger groups now. Teodric Clackjaw is about."
    ],
    [
     "Teodric Clackjaw",
-    "Teodric Clackjaw's lot took a cart near the Howler Maze."
+    "Teodric Clackjaw's lot took a cart near Greenbeach."
    ],
    [
     "Teodric Clackjaw",
@@ -38984,7 +38984,7 @@
    ],
    [
     "Teodric Clackjaw",
-    "Teodric Clackjaw has gone quiet. Holed up somewhere in the Howler Maze, I'd bet."
+    "Teodric Clackjaw has gone quiet. Holed up somewhere in Greenbeach, I'd bet."
    ],
    [
     "Teodric Clackjaw",
@@ -39004,7 +39004,7 @@
    ],
    [
     "Teodric Clackjaw",
-    "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in the Howler Maze."
+    "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in Greenbeach."
    ],
    [
     "Teodric Clackjaw",

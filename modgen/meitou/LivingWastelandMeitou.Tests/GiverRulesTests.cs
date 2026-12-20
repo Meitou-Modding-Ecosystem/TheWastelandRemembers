@@ -25,4 +25,12 @@ public class GiverRulesTests
     [InlineData("Slave escapee Holy Nation", false)]
     [InlineData("Flotsam Refugee", false)]
     public void Only_people_with_standing_offer_work(string? record, bool may) => Assert.Equal(may, GiverRules.MayOffer(record));
+
+    // Remurr (de): a Traders Guild caravan boss offered jobs on every Trade click and never opened his trade window
+    [Theory]
+    [InlineData("Caravan trader boss", true, false)]
+    [InlineData("Shek Warrior", true, false)]
+    [InlineData("Caravan guard", false, true)]
+    [InlineData("Starving Vagrant", false, false)]
+    public void Nobody_who_sells_offers_work(string record, bool sells, bool may) => Assert.Equal(may, GiverRules.MayOffer(record, sells));
 }

@@ -1023,7 +1023,7 @@
      "then": [
       {
        "say": [
-        "They don't know you're one of the quiet kind, brother.",
+        "They don't know you're one of the quiet kind, /BROTHER/.",
         "They won't take the brother who's already a brother of the dark.",
         "Walk in my footsteps. If the floor gives, it gives under me first.",
         "I can't tell the difference between the dark and the cloth. I suspect there's none.",
@@ -1262,7 +1262,7 @@
     {
      "say": [
       "Fog thick enough to drink. Yells go in and don't come out.",
-      "Stay in the line, all of you. Anyone who drifts is gone, and gone here means gone.",
+      "Stay in the line. Anyone who drifts is gone, and gone here means gone.",
       "Mongrel keeps its gates closed. Now I see why.",
       "Something just moaned in the white. It sounded like a friend.",
       "No one has ever been captured in the Fog and come out the same. Some don't come out. Some don't stop smiling.",
@@ -1385,7 +1385,7 @@
         "Do you hear it? Like breath. In. In. In. And never out.",
         "It sings in my voice when I'm quiet. Keep talking.",
         "Don't follow the humming. The humming wants to be followed.",
-        "Sleep is the doorway they come through. Keep awake, all of you.",
+        "Sleep is the doorway they come through. Keep awake.",
         "I feel the fog counting us. It reached a number it likes."
        ],
        "pct": 55
@@ -3811,7 +3811,7 @@
    "lines": [
     {
      "say": [
-      "Flatskin, you walk like one who has been in the Roam. I don't ask. I only wish you luck you don't have.",
+      "You walk like one who has been in the Roam, /FLATSKIN/. I don't ask. I only wish you luck you don't have.",
       "Your eyes are too wide. That is the look of a warrior who saw something that did not fight back.",
       "The Stone Golem sees all. It didn't look at what you have seen.",
       "Don't tell me your tale. A Shek's ear doesn't need your nightmares.",
@@ -5153,8 +5153,14 @@
       "You. You did that to the master. I know your hands. I'll wear your hands first.",
       "The master is dead and so I'm free to choose any design I like.",
       "I kept his scissors. Do you want to see how well they still cut?",
-      "I shall wear your skin to his funeral. It's the least I can do for the master.",
       "Savant taught me to be patient. I've been patient for years."
+     ]
+    },
+    {
+     "say": "I shall wear your skin to his funeral. It's the least I can do for the master.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     },
     {

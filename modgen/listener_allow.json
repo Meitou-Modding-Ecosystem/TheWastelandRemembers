@@ -1,0 +1,338 @@
+[
+ {
+  "rule": "F-size",
+  "id": "al_legion_carry",
+  "text": "You carry a living one through the ash. The ash will have both of you.",
+  "why": "both = the carrier and the one carried"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "al_arrive_bonefields",
+  "text": "Skulls as long as a flatskin's arm. The Stone Golem would weep.",
+  "why": "humans in general (a comparison)"
+ },
+ {
+  "rule": "F-size",
+  "id": "bl_ft_cold",
+  "text": "Out here by yourself. Good for you. Hard for you.",
+  "why": "'by yourself' = without a guild, at the player's own outpost"
+ },
+ {
+  "rule": "A-gender",
+  "id": "bb_val_k_local",
+  "text": "Valamon is dead. Brother, sister, whatever you are: we're whelps with no father now.",
+  "why": "says both words on purpose"
+ },
+ {
+  "rule": "A-gender",
+  "id": "bb_val_alive_local",
+  "text": "Brother, sister, welcome. You're a whelp now. Don't ask when you leave.",
+  "why": "says both words on purpose"
+ },
+ {
+  "rule": "F-size",
+  "id": "bc_grey_killed_others_bar",
+  "text": "Tell your friends: the road to Spring just got a little longer.",
+  "why": "bar talk: 'your friends' is the listener's own acquaintances"
+ },
+ {
+  "rule": "A-gender",
+  "id": "bd_goatman_enemy",
+  "text": "Cornelius, back! Back, boy! Somebody's after us, somebody with a blade!",
+  "why": "spoken to Cornelius, his goat"
+ },
+ {
+  "rule": "A-gender",
+  "id": "cn_aq_ragdoll",
+  "text": "Oh, dear. Someone fetch a blanket. We do not leave the fallen in the open.",
+  "why": "'Oh, dear' is an exclamation"
+ },
+ {
+  "rule": "F-size",
+  "id": "pc_shek_hostile",
+  "text": "Bring your friends. I'll use them to climb out.",
+  "why": "a taunt: bring whoever you like"
+ },
+ {
+  "rule": "F-size",
+  "id": "ev_bounty_huge_hn",
+  "text": "The sin of this one stinks to the sky. To arms, all of you!",
+  "why": "calls his own side to arms"
+ },
+ {
+  "rule": "F-size",
+  "id": "fd_uhl_bar_jobs",
+  "text": "I had a good job, once. Then they came and worked for half. Now where am I? Drinkin' with you lot.",
+  "why": "bar talk to fellow drinkers"
+ },
+ {
+  "rule": "A-gender",
+  "id": "fd_rs_neut_hn",
+  "text": "Yes, sir. No, sir. I know the Flame. I know the Flame.",
+  "why": "a Rebirth slave reciting drilled answers, not addressing the listener"
+ },
+ {
+  "rule": "F-size",
+  "id": "ht_db_t3_b",
+  "text": "On me, all of you! That one's back!",
+  "why": "calls his own side"
+ },
+ {
+  "rule": "A-gender",
+  "id": "hw_bar_careful_5",
+  "text": "Even a quiet drink needs a reason, if you are a woman.",
+  "why": "Holy Nation women's bar talk about women in general"
+ },
+ {
+  "rule": "F-size",
+  "id": "hz_mercguild_face",
+  "text": "Fresh from the Plains? Count your fingers, and your friends.",
+  "why": "advice to anyone fresh from the Plains"
+ },
+ {
+  "rule": "F-size",
+  "id": "hz_gw_dead_cannibal_see",
+  "text": "KILLER! KILLER! Pot have you! Pot have all of you!",
+  "why": "a cannibal's shriek at everyone near"
+ },
+ {
+  "rule": "F-size",
+  "id": "lk_cannibals_close",
+  "text": "Cannibals in among us! Up, all of you!",
+  "why": "the lookout calls the town"
+ },
+ {
+  "rule": "F-size",
+  "id": "nt_town_laststand",
+  "text": "Last One Standing. Your friends must be glad you're stubborn.",
+  "why": "the Last One Standing title means the squad had others"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "ol_borun_vahl_rum_local",
+  "text": "A flatskin asked him for passage and he gave it, and cut him down on the other side. His honour is a knife.",
+  "why": "a story about one particular human"
+ },
+ {
+  "rule": "A-gender",
+  "id": "ol_pyke_ludlow_killed",
+  "text": "A good man, gone wrong, put down. I won't call it justice.",
+  "why": "about Pyke Ludlow, a man"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "rc_dova_z4",
+  "text": "A flatskin would be lost here. I'm not.",
+  "why": "humans in general"
+ },
+ {
+  "rule": "F-size",
+  "id": "rc_marelle_victory",
+  "text": "Please stay still while I look at you. Everyone. All of you.",
+  "why": "Marelle is in the squad, so it is never one"
+ },
+ {
+  "rule": "F-size",
+  "id": "sb_v_enemy_name",
+  "text": "You may tell your friends I was kind. Use whichever name feels right.",
+  "why": "a taunt about whoever the squad talks to"
+ },
+ {
+  "rule": "A-gender",
+  "id": "sb_sav_talk",
+  "text": "A very old man in a young man's shirt. I forget which of us started it.",
+  "why": "the Savant about himself"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "sb_rum_shek_neigh",
+  "text": "The Shek say a warrior can wear a flatskin's face, but not their stripes. They're wrong. I've seen the proof.",
+  "why": "humans in general"
+ },
+ {
+  "rule": "F-size",
+  "id": "sb_hunt_killed_hunters",
+  "text": "You killed the Skinhouse master? Then the hunters' hall owes you three rounds and an apology.",
+  "why": "'you three rounds' is drinks, not people"
+ },
+ {
+  "rule": "F-size",
+  "id": "sq_arrive_cannibal_plains2",
+  "text": "Keep your meat cooked and your friends close.",
+  "why": "a saying"
+ },
+ {
+  "rule": "A-gender",
+  "id": "bv_tinfist_a",
+  "text": "Welcome, brother. Or sister. Fists of justice!",
+  "why": "says both words on purpose"
+ },
+ {
+  "rule": "F-size",
+  "id": "bv_tinfist_t_high",
+  "text": "Keep your fists up and your friends close. That's all of it.",
+  "why": "a saying"
+ },
+ {
+  "rule": "F-size",
+  "id": "bv_inaba_n_high",
+  "text": "Not all of you're dreadful. Speak, but not too close.",
+  "why": "'all of you' = your kind"
+ },
+ {
+  "rule": "A-gender",
+  "id": "bv_valamon_n",
+  "text": "Brother. Sister. Glory is a short road.",
+  "why": "says both words on purpose"
+ },
+ {
+  "rule": "A-gender",
+  "id": "gb_hn_f_man_pal",
+  "text": "Brother, a woman in your care is your sin if she strays.",
+  "why": "Holy Nation addresses the squad's man past the woman (the dialogue needs a mixed squad)"
+ },
+ {
+  "rule": "A-gender",
+  "id": "gb_hn_f_man_pri",
+  "text": "Brother, guide her gently, and firmly. A woman without guidance is easily led astray.",
+  "why": "Holy Nation addresses the squad's man past the woman (the dialogue needs a mixed squad)"
+ },
+ {
+  "rule": "A-gender",
+  "id": "gb_hn_f_man_pri",
+  "text": "I'll address you, brother. She's welcome to listen.",
+  "why": "Holy Nation addresses the squad's man past the woman (the dialogue needs a mixed squad)"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "gb_rum_shek",
+  "text": "Offer a Shek a bribe and learn what a flatskin's hand is worth. It isn't much, in pieces.",
+  "why": "rumour about bribers in general"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "gb_rum_shek",
+  "text": "I saw a flatskin try to bribe a Shek gate guard. He's still on his knees. He's very polite now.",
+  "why": "rumour about bribers in general"
+ },
+ {
+  "rule": "A-gender",
+  "id": "gb_rum_hn_women_far2",
+  "text": "If you're a woman, and you must pass through the Holy Nation, find a man, or find another road.",
+  "why": "advice about women in general"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "gb_rum_svc_pac_worldsend",
+  "text": "They say a flatskin can buy peace with the Shek in World's End. A Shek would never say so.",
+  "why": "humans in general"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "gb_rum_svc_thief_shek",
+  "text": "Ask a flatskin. I don't keep company with shadows.",
+  "why": "humans in general"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "uc_horn_shek",
+  "text": "Horns or no horns, I have never met a flatskin who could stand where I stand.",
+  "why": "humans in general"
+ },
+ {
+  "rule": "A-gender",
+  "id": "uc_mach_bar2",
+  "text": "If you find an old book, bring it here. If you find an old man, leave him there.",
+  "why": "an old man in general"
+ },
+ {
+  "rule": "A-gender",
+  "id": "vv_crumblejon_win",
+  "text": "Not bad for a crumbling old man.",
+  "why": "Crumblejon about himself"
+ },
+ {
+  "rule": "A-gender",
+  "id": "vv_crumblejon_hurt",
+  "text": "Don't just stand there. Pick up an old man.",
+  "why": "Crumblejon about himself"
+ },
+ {
+  "rule": "A-gender",
+  "id": "vv_yamdu_neutral",
+  "text": "Please, sir, don't hurt me. I'm only here to help.",
+  "why": "vanilla canon: Yamdu calls everyone sir (kenshi.wiki/hive)"
+ },
+ {
+  "rule": "A-flatskin",
+  "id": "wc_hn_leaders_gone_shek",
+  "text": "A people with no head still have teeth. Keep your guard up, flatskin or Shek.",
+  "why": "names both on purpose"
+ },
+ {
+  "rule": "A-gender",
+  "id": "wc_ally_hn_flotsam",
+  "text": "We heard the Nation holds you dear. Don't bring that here.",
+  "why": "'holds you dear' is not an address"
+ },
+ {
+  "rule": "F-size",
+  "id": "wc_ally_anti_slavers_foe",
+  "text": "The Traders' enemies are your friends. That's a poor trade.",
+  "why": "'your friends' = the allied faction"
+ },
+ {
+  "rule": "F-size",
+  "id": "wc_ally_skeleton_bandits",
+  "text": "Bandit friends. Fine. Take your friends elsewhere.",
+  "why": "'your friends' = the allied faction"
+ },
+ {
+  "rule": "F-size",
+  "id": "wc_ally_crab_raiders",
+  "text": "A Crab friend. Don't bring your friends here.",
+  "why": "'your friends' = the allied faction"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "bb_moll_alive_local",
+  "text": "Moll doesn't ask who you pray to. She asks if you're hungry.",
+  "why": "bar talk about Moll's kitchen, 'you' is anyone"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "cn_aq_neutral",
+  "text": "Good evening, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
+  "why": "'if you are hungry': an offer, fine to a skeleton"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "ev_hub_bar_merc_rates",
+  "text": "Two thousand a day to guard your skin. Not a cat less, and I won't smile for it either.",
+  "why": "'guard your skin' is an idiom (bar talk)"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "ht_shek_pardon",
+  "text": "Take your blood price.",
+  "why": "'blood price' is an idiom"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "sq_arrive_hungry",
+  "text": "Eat something soon or I'll start on one of you.",
+  "why": "the starving speaker means they must eat (DC_STARVING on me)"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "gm_sabre_wary",
+  "text": "Walk on. Today we don't want your blood.",
+  "why": "'want your blood' is an idiom"
+ },
+ {
+  "rule": "B-skeleton",
+  "id": "gm_cannibal_bitter",
+  "text": "Mine blood. Your blood. Same, soon.",
+  "why": "a cannibal's threat; idiom"
+ }
+]

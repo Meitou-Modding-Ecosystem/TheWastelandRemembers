@@ -1,5 +1,47 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261220de (Steam release)
+
+- **No more Skin Bandit gangs next to the Hub.** Aldous Peel and his Skin Bandits spawned in Skinner's Roam, right by the Hub, and
+  once Peel was out his henchmen kept spawning there on their own. Vanilla only has Skin Bandit patrols in the Sonorous Dark, so that's
+  where he stays now. Thanks to Lambda! for the report and for digging through the save to find it. Three other outlaws were checked
+  the same way and moved out of starting areas: Elric Vosk's mercenaries leave the Border Zone, Teodric Clackjaw's Crab Raiders leave
+  the Howler Maze next to Heng, and Pim Sillery and Hollis Gantry no longer fill the Central and Empire zones, where they made up most
+  of the wild squads. A camp already standing in a region its outlaw left goes back to the outlaw's own ground once no one is watching.
+- **Skin Bandit talk points at the Sonorous Dark.** Your squad's uneasy lines about skinners (the smiling figure on the ridge, the
+  neat pair of boots by the track) now play when you enter the Sonorous Dark instead of Skinner's Roam, and bar rumors about the Skin
+  Bandits place them there too. Vanilla's Skin Bandits live in the Sonorous Dark, not in Skinner's Roam.
+- **Fits Excavation.** Excavation fills dug caves with the region's squads, which can include a TWR outlaw's gang. TWR no longer takes
+  such a cave crew for the outlaw's own camp and drags it out of the cave.
+- **Caravan traders trade again.** Clicking Trade on a Traders Guild caravan boss could bring up a TWR job offer instead of the trade
+  window, every time, until you took the job (and sometimes a second one after it). Meitou plays a trader's talk line before trading,
+  and the check meant to keep job offers off traders missed caravans. Nobody who sells offers work now. The caravan's guards still do.
+  Thanks to Remurr for the report.
+- **Lines fit who hears them.** Shek, Hivers and skeletons are no longer called "flatskin" to their faces: Shek speakers now use the
+  game's own word, which picks "outsider" or "outcast" for a Shek, "tin man" for a skeleton, "bug man" for a Hiver and earned titles
+  when you have them. Holy Nation officials speak to a woman as the Holy Nation does ("woman", "child") instead of calling her
+  "brother". Others say brother or sister to match. Skin Bandit threats about your skin go only to humans, as their lore has it, and
+  skeletons no longer hear about blood or eating. Lines that assumed a squad of several ("all of you", "your friends") were reworded
+  where a lone traveler hears them. About 120 lines in all.
+- **Rivals from far off get the time to walk to you.** A hunt gave up after four days whatever the distance, which at walking pace is
+  about 26 km. It now lasts the walk and two days more.
+- **A rival still out there isn't written off.** One whose party the game had stored out of sight could be called lost ("nobody has
+  seen them in days") while still on its roster. Not any more.
+- **A rival's camp is no longer hidden until you leave.** When a fight cost a rival's camp most of its people, the game held it back
+  until your squad left the area, even after TWR kept the rival's people in it. That hold now comes off too.
+- **Rivals and bounty crews walk around rocks and cliffs off screen.** When the game left a hunting party standing, TWR walked it on
+  by hand, but only straight at you or a few meters to either side, so a wide rock or cliff stopped it for hours (one rival stood
+  2 km out for ten game hours). It now walks around it.
+- **Rivals from a wild squad now come at you.** A rival made from a squad that roams a stretch of the wilds (not a traveling party)
+  had nothing sending them once the hunt began: they stood with their crew and fought whoever passed. In the world they now go for
+  the nearest squad member outside a town. F10 no longer calls such a rival "off screen" while they stand next to you, and past
+  their recovery date it says "due back" instead of "back in 0.0 days".
+- **"Ask for news" is gone from animals again.** It came back on bulls, goats and pack beasts with newer Meitou, which now gives
+  animals a body in the menu, and TWR used the missing body to spot an animal. It now reads Meitou's own animal flag.
+- **Atlas:** someone named in news you've heard now shows on the People list. Every town was talking about slavers taking Rennik Salt
+  while he stayed off the list.
+
+
 ## Build 20261220dc (Steam hotfix)
 
 - **Bounty hunters and rivals wait at the edge of town, not miles away.** While your squad was in a town, a crew or rival that was

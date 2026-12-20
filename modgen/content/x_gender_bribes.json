@@ -1829,11 +1829,11 @@
    "lines": [
     {
      "say": [
-      "Greed does not live long in Shek land. Take your hand from your purse, flatskin.",
+      "Greed does not live long in Shek land. Take your hand from your purse, /FLATSKIN/.",
       "A Shek isn't paid to look away. Don't make the offer. You won't like the answer.",
       "You carry weakness in a sack and insult in a hand. Both stay where I can see them.",
       "I don't trade honour. Not for cats, not for anything you own.",
-      "Keep your coin, flatskin. The Shek have no place to put it."
+      "Keep your coin, /FLATSKIN/. The Shek have no place to put it."
      ]
     }
    ]

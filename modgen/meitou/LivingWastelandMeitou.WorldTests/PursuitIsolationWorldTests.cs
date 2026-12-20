@@ -39,7 +39,7 @@ public class PursuitIsolationWorldTests
             Assert.True(party.Position.X > 0);
             Assert.NotEqual(0, party.Position.Y);
         }
-        else Assert.Equal(Vector2.Zero, party.Position);
+        else Assert.True(party.Position.X < 200);   // an endless wall: it may walk along it (2.128), never through it
     }
 
     [Fact]

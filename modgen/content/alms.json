@@ -276,7 +276,7 @@
      "then": [
       {
        "say": [
-        "Here. Get something to eat."
+        "Here. Get yourself something."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "if": [
@@ -394,7 +394,7 @@
      "then": [
       {
        "say": [
-        "Here. Get something to eat."
+        "Here. Get yourself something."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "if": [

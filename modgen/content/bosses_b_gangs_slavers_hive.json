@@ -6707,7 +6707,6 @@
    "lines": [
     {
      "say": [
-      "You killed the Savant. He would have loved your skin. I'll do it for him.",
       "No hurry, no hurry. We'll tailor you slowly.",
       "You ruined the finest collection in the Ashlands.",
       "You've an excellent hide. Pity it's attached to you."
@@ -6717,6 +6716,19 @@
        "DA_AFFECT_RELATIONS",
        -3
       ]
+     ]
+    },
+    {
+     "say": "You killed the Savant. He would have loved your skin. I'll do it for him.",
+     "effects": [
+      [
+       "DA_AFFECT_RELATIONS",
+       -3
+      ]
+     ],
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -6749,14 +6761,26 @@
      "say": [
       "You killed the Savant? Do you have any idea how many nights I lay awake because of him?",
       "People like you make this world a bit less horrible. I'll say that once and then forget it.",
-      "That's the face that ended the Skinhouse. I shall keep my distance, grateful.",
-      "You killed the Savant? Remarkable. Keep your skin to yourself and walk on."
+      "That's the face that ended the Skinhouse. I shall keep my distance, grateful."
      ],
      "effects": [
       [
        "DA_AFFECT_RELATIONS",
        1
       ]
+     ]
+    },
+    {
+     "say": "You killed the Savant? Remarkable. Keep your skin to yourself and walk on.",
+     "effects": [
+      [
+       "DA_AFFECT_RELATIONS",
+       1
+      ]
+     ],
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -7235,7 +7259,7 @@
       "He called the Stone Golem a coward. He died as a Shek ought to. I'll give him that.",
       "New Kralia is ruins now. The doctrine of supremacy has fewer voices.",
       "The Chosen will either come home or burn out. Shek do not come home easily.",
-      "A flatskin did what the Kingdom would not. Hm. That is a bitter taste."
+      "An outsider did what the Kingdom wouldn't. Hm. That's a bitter taste."
      ]
     }
    ],
@@ -7397,7 +7421,7 @@
    "lines": [
     {
      "say": [
-      "You killed the Bull, flatskin? I'll see you in pieces.",
+      "You killed the Bull, /FLATSKIN/? I'll see you in pieces.",
       "Shek soil is red where you walk. Come and bleed on it.",
       "The Chosen remember. The Chosen carve.",
       "The Bull's axe will never rest. Come and bleed on it."
@@ -7433,7 +7457,7 @@
      "say": [
       "You killed the Bull. My people argue whether it was dishonour or relief.",
       "The rebel is dead by your hand. The Kingdom doesn't thank you. But it doesn't curse you either.",
-      "You killed the Bull, flatskin. I was not there to see. I would have liked to.",
+      "You killed the Bull, /FLATSKIN/. I wasn't there to see. I'd have liked to.",
       "He was loud. He was wrong. He was ours."
      ]
     }
@@ -7457,7 +7481,7 @@
    "lines": [
     {
      "say": [
-      "The Bull's dead and New Kralia is ruins. You may drink at our fires, flatskin.",
+      "The Bull's dead and New Kralia is ruins. You may drink at our fires, /FLATSKIN/.",
       "You settled a debt that the Kingdom couldn't.",
       "The Bull is gone and the Chosen are scattered. Stay among Shek and you will see more.",
       "The Chosen are leaderless and ruin is all that's left. You won't find a Shek who thanks you out loud."
