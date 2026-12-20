@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-19 (build db, Meitou 0.17.3 through 0.44.x).
+Updated 2026-12-20 (build dc, Meitou 0.17.3 through 0.44.x).
 
 
 For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
@@ -40,8 +40,10 @@ Players asked for the existing features to work properly before more are added, 
 - Rivals who cheat death (a setting): a downed rival slips away before the killing blow.
 - Rival outlaws moving in on empty ground; hunters going after an outlaw with a big price on their head.
 - War news from other mods' wars.
+- Criers with something to say in towns that are quiet now, starting with the Fishing Villages.
 
 ## Recently done
+- Bounty hunters and rivals come to the edge of the town you're in and wait there, instead of stopping far off; bounty crews go after squad members outside town (dc).
 - The Atlas tab opens again for squads that met two factions with the same name (db).
 - Graves are off by default: turn on "Build graves" in Settings to place them (db).
 - Rivals reach you more often, take off their shackles before coming back, and escaped slaves lie low first (db).

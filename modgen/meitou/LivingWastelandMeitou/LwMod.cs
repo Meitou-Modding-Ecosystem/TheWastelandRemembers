@@ -293,7 +293,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261219db";
+    public const string HelperBuild = "20261220dc";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -1326,7 +1326,8 @@ public sealed class LwState
 
     void Report(World world, string name, (int Before, int After) change)
     {
-        if (LwMod.Settings.LogChanges) LwMod.Log($"{name}: {change.Before} -> {change.After}");
+        // a set that changes nothing is not logged (Meitou #3077: an old save's Gate Folk logged "Gate Folk friend: 1 -> 1" over and over)
+        if (LwMod.Settings.LogChanges && change.Before != change.After) LwMod.Log($"{name}: {change.Before} -> {change.After}");
         if (name == LwMod.JobVariable && LwMod.Settings.CapMessages && LwCore.CapMessage(change.Before, change.After, LwMod.Settings.JobCap) is { } m)
             world.Post(m);
     }

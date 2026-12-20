@@ -1,5 +1,14 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261220dc (Steam hotfix)
+
+- **Bounty hunters and rivals wait at the edge of town, not miles away.** While your squad was in a town, a crew or rival that was
+  still far off stopped dead wherever it was, sometimes 7 km out, until it gave up. Now it comes on to the town's edge and waits there.
+  Bounty crews also go after squad members working outside town, as rivals already did, instead of waiting while anyone is inside.
+  Found in a player's log (Meitou #3077).
+- **Cleaner logs.** Three lines that filled play logs are gone or trimmed (kill credit lost to someone else, a crier with nothing to
+  say, a game value set to what it already was), and a rival whose hunt is on hold now logs why.
+
 ## Build 20261219db (Steam release)
 
 - **The Atlas tab opens again** for squads that have met two factions with the same name (the game has several called Drifters).
