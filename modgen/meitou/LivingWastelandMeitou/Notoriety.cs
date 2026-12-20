@@ -383,8 +383,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             return;
         }
         // The last blow decides the credit (Recap's rule): anyone else hitting the victim after the squad takes the squad's claim away.
-        if (striker is null && struck.Remove(hit.Victim) && RecordHost.LogChanges())
-            RecordHost.Log($"kill credit: someone else struck {victim.Name} after your squad; no later kill credit");
+        // not logged: in a big fight it filled the log (Meitou #3077: 61 lines in one session); the kill lines say who got the credit
+        if (striker is null) struck.Remove(hit.Victim);
         bool leads = victim.SquadId >= 0 && world.Squads.Find(victim.SquadId) is { } vsq && vsq.Leader == hit.Victim;
         if (!sport) RivalsSystem.For(world)?.Hit(world, hit, victim, attacker, striker, leads);
         if (striker is null || victim.IsPlayer || victim.Medical is not { } med) return;

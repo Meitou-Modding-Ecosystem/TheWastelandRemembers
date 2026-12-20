@@ -226,6 +226,49 @@ public class HuntersWorldTests
         }
     }
 
+    // Meitou #3077's log (cz): a crew sent while the squad was in Fishing Village stood 7 km off for 13 game hours, "waiting outside town".
+    // A crew far off now comes on to the town's edge and waits there, never inside.
+    [Fact]
+    public void A_crew_far_off_comes_to_the_edge_of_the_town_the_squad_is_in()
+    {
+        var data = Data(other: TownType.Town);
+        var (world, hunters) = World(data);
+        using var close = world;
+        var leaf = W.Find(world, "Leaf");
+        world.Characters.Place(leaf.Slot, OtherAt, 0);
+        Assert.True(hunters.Request(Town, "test far wait"));
+        world.RunTicks(301);
+        var crew = Assert.Single(Crews(world));
+        var town = new Vector2(OtherAt.X, OtherAt.Z);
+        float start = Vector2.Distance(crew.Position, town);
+        Assert.True(start > 5000f, $"crew started {start:0} m off");
+        for (int pass = 0; pass < 40; pass++) world.RunTicks(300);
+        Assert.Contains("waiting outside town", hunters.Summary());
+        float end = Vector2.Distance(crew.Position, town);
+        Assert.True(end < start - 4000f, $"crew went from {start:0} to {end:0} m off the town");
+        Assert.Equal(-1, data.TownAt(new Vector3(crew.Position.X, OtherAt.Y, crew.Position.Y)));
+    }
+
+    // Meitou #3077's log (cz): with one member always in Fishing Village, a crew waited all day while the others came and went. Like rivals
+    // (Bric3d, 2026-12-14), a crew goes for members outside any town and waits only while all of them are in one.
+    [Fact]
+    public void A_crew_hunts_a_member_outside_town_while_another_stays_in()
+    {
+        var data = Data(other: TownType.Town);
+        var (world, hunters) = World(data);
+        using var close = world;
+        var leaf = W.Find(world, "Leaf");
+        world.Characters.Place(leaf.Slot, OtherAt, 0);
+        var outside = OtherAt + Vector3.UnitX * 4000;
+        W.Spawn(world, "Moss", W.Player, outside);
+        Assert.True(hunters.Request(Town, "test split squad"));
+        world.RunTicks(301);
+        var crew = Assert.Single(Crews(world));
+        world.RunTicks(300);
+        Assert.DoesNotContain("waiting outside town", hunters.Summary());
+        Assert.Equal(new Vector2(outside.X, outside.Z), crew.Point);
+    }
+
     // a player on Discord (2026-12-08): "fish isle send mercenaries after me"; another mod's request is refused for such a town too
     [Theory]
     [InlineData("Fishmen", false)]

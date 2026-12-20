@@ -442,14 +442,15 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     // Bric3d, #2815: five of eight City Heroes, including the leader, belonged to two
     // Manhunter groups. Never take a mixed party over for a hunt, retreat or town patrol.
-    void PauseHunt(World world, Rival r)
+    void PauseHunt(World world, Rival r, string? why = null)
     {
         r.PursuitPaused = true;
         // Jame (Discord, 2026-12-19): rivals said to be coming were never heard of again. Once per hold-up, the squad hears why
         if (r.Told && heldUpTold.Add(r.Slot))
             Tell(world, $"Word on the road: {r.Name} won't be coming for a while{(r.Condition is { } c ? $" ({c})" : "")}.",
                 $"{r.Name} was held up on the way{(r.Condition is { } h ? $" ({h})" : "")}.", 0);
-        Note(r, "hunt on hold: captivity or a different party");
+        // the reason, so a player's log says which hold-up it was (Meitou #3077: Fitch Crutch was held from the first pass, cause unknown)
+        Note(r, $"hunt on hold: {why ?? r.Condition ?? "captivity or a different party"}");
         // A hunt deadline is not a recovery date. Keep a later recovery already earned.
         if (r.Phase == Phase.Hunting || r.Escaping) BeginRecovery(r, r.Phase == Phase.Hunting ? world.GameHours : r.Next);
         r.Next = Math.Max(r.Next, world.GameHours + 1);
@@ -483,6 +484,11 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         if (p is not null) Spare(world, p, r);
         return p;
     }
+
+    /// <summary>Why a rival's hunt is held, for the log: carried, the party holds captives, or the party is another faction's.</summary>
+    internal static string HoldReason(bool carried, bool captives, int partyFaction, int ownFaction, Func<int, string> factionName) =>
+        carried ? "being carried" : captives ? "the party holds captives"
+            : $"in a party of another faction ({factionName(partyFaction)}, not {factionName(ownFaction)})";
 
     string? Condition(World world, Rival r, CharacterCold? cold, Platoon? party, bool captives)
     {
@@ -586,7 +592,8 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             if (cold is { CarriedBy.IsNone: false } || captives ||
                 party is not null && cold is not null && party.Faction != cold.Faction)
             {
-                PauseHunt(world, r);
+                PauseHunt(world, r, HoldReason(cold is { CarriedBy.IsNone: false }, captives, party?.Faction ?? -1, cold?.Faction ?? -1,
+                    f => data is not null && f >= 0 && f < data.Factions.Count ? data.Factions[f].Name : "no faction"));
                 continue;
             }
             var table = world.Characters;
@@ -697,7 +704,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
                     if (prey.Count == 0 && HuntersSystem.TownAround(data!, players) is { } town)
                     {
-                        Pursuit.WaitOutside(world, p, town.Centre, town.Radius);
+                        Pursuit.WaitOutside(world, p, town.Centre, town.Radius, approach: true);
                         if (waitingOutside.Add(r.Slot)) LwMod.Log($"rivals: {r.Name} is waiting outside {town.Name} for the squad");
                         if (waitTold.Add(r.Slot)) Tell(world, $"Word on the road: {r.Name} is waiting outside {town.Name} for your squad.", null, 0);
                     }

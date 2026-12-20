@@ -20,7 +20,7 @@ public static class Criers
     public static void Look(World world, Meitou.Simulation.Dialogue.DialogueSystem? talk, PopulationData? data)
     {
         if (talk is null || data is null || world.Player.Faction < 0) return;
-        if (!ReferenceEquals(seen, world)) { seen = world; lastCall.Clear(); }
+        if (!ReferenceEquals(seen, world)) { seen = world; lastCall.Clear(); silentDay.Clear(); }
         var table = world.Characters;
         var hot = table.Previous;
 
@@ -45,7 +45,19 @@ public static class Criers
         if (FindCrier(world, owner, squad) is not { } b) return;
         lastCall[town] = world.Tick;
         bool said = TalkPacer.Exempt(() => talk.FireEvent(world, b.Crier, b.Listener, CrierEvent));
-        if (LwMod.Settings.LogChanges) LwMod.Log($"crier: {(said ? "called out" : "had nothing to say")} in {data.Sites[town].Town.Name}");
+        // a silent crier is logged once per town per game day (Meitou #3077: 14 lines); the daily summary counts the calls
+        if (LwMod.Settings.LogChanges && (said || SilentFirstToday(town, (int)(world.GameHours / 24))))
+            LwMod.Log($"crier: {(said ? "called out" : "had nothing to say")} in {data.Sites[town].Town.Name}");
+    }
+
+    static readonly Dictionary<int, int> silentDay = [];
+
+    /// <summary>True the first time a town's crier is silent on a game day.</summary>
+    internal static bool SilentFirstToday(int town, int day)
+    {
+        if (silentDay.TryGetValue(town, out int was) && was == day) return false;
+        silentDay[town] = day;
+        return true;
     }
 
     // The nearest local in reach. Resolve sleep only when a local could be picked.

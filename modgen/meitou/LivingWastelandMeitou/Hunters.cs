@@ -165,17 +165,22 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 continue;
             }
             PlatoonRetention.Track(world, p, tag, PlatoonRetention.Kind.Crew, crew.SentHours, crew.SentHours + HunterRules.GiveUpAfter);
-            if (Shelter(d, players) is { } town)
+            // like rivals (Bric3d, 2026-12-14): a crew goes for squad members outside any town and waits only while all of them are in one.
+            // Seen in a player's log (Meitou #3077, cz): with one member always at home in Fishing Village, a crew waited there all day
+            // while the others came and went.
+            Func<float, float, bool>? inTown = LwMod.Settings.BountyCrewsWaitOutside ? (x, z) => TownAround(d, [(x, z)]) is not null : null;
+            var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
+            if (prey.Count == 0 && Shelter(d, players) is { } town)
             {
-                Pursuit.WaitOutside(world, p, town.Centre, town.Radius);
+                Pursuit.WaitOutside(world, p, town.Centre, town.Radius, approach: true);
                 if (waitingOutside.Add(key))
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} is waiting outside {town.Name}");
             }
-            else
+            else if (prey.Count > 0)
             {
                 if (waitingOutside.Remove(key))
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} resumed the hunt");
-                Pursuit.Steer(world, p, players, BarkLines.Crew(crew.Town, (int)crew.SentHours));
+                Pursuit.Steer(world, p, prey, BarkLines.Crew(crew.Town, (int)crew.SentHours), null, rivalCue: false, inTown);
             }
             int i = crews.IndexOf(crew);
             crews[i] = crew with { X = p.Position.X, Z = p.Position.Y, Tagged = tagged };
@@ -962,18 +967,29 @@ public static class Pursuit
         }
     }
 
-    internal static void WaitOutside(World world, Platoon party, Vector2 centre, float radius)
+    /// <summary>Holds a pursuer outside a town the squad is in. With <paramref name="approach"/> (a town wait, not a walk-off), one still far
+    /// off comes on to the town's edge and waits there. Without it, seen in a player's log (Meitou #3077, cz): a bounty crew sent while the
+    /// squad was in Fishing Village stood 7 km off for 13 game hours, and a rival 2.7 km off, because "outside" kept any party already
+    /// beyond the town where it stood.</summary>
+    internal static void WaitOutside(World world, Platoon party, Vector2 centre, float radius, bool approach = false)
     {
         Vector2 Outside(Vector2 at)
         {
             var offset = at - centre;
             float distance = offset.Length();
-            if (distance >= radius) return at;
+            if (distance >= radius && (!approach || distance <= radius + EdgeBand)) return at;
             return centre + (distance > 0 ? offset / distance : Vector2.UnitX) * (radius + 100f);
         }
 
         if (HasCaptives(world, party)) { DropRoute(party); return; }
-        party.Point = Outside(party.Position);
+        var edge = Outside(party.Position);
+        if (approach && party.State == PlatoonState.Unloaded && edge != party.Position)
+        {
+            // off screen and far off: walked to the edge like a hunt (the engine's own walk, with the hand-walked fallback), stopping short
+            Steer(world, party, [(edge.X, edge.Y)], null, null, rivalCue: false);
+            return;
+        }
+        party.Point = edge;
         party.Job = PlatoonJob.PatrolShortRange;
         party.WaitLeft = 0;
         roadProgress.Remove(party);
@@ -995,6 +1011,9 @@ public static class Pursuit
                 TaskStart.Stand(table, slot);
         }
     }
+
+    /// <summary>How far beyond a town's edge a waiting pursuer may stand before it is brought nearer (the hand walk stops 300 m short).</summary>
+    internal const float EdgeBand = 400f;
 
     internal static void ReleaseCrew(Platoon p, string tag)
     {
