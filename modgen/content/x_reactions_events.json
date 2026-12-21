@@ -188,8 +188,7 @@
    "event": "EV_ASSASSINATION_FAILED",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -255,8 +254,7 @@
    "event": "EV_ASSASSINATION_FAILED",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc CIVILIAN Crime 3"
@@ -1605,8 +1603,7 @@
    "event": "EV_USING_MY_TRAINING_EQUIPMENT",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -2734,8 +2731,7 @@
    "event": "EV_INTRUDER_FOUND",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Law 3",
@@ -3432,8 +3428,7 @@
    "event": "EV_GIVE_UP_CHASE",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -3991,8 +3986,7 @@
    "event": "EV_LOOTING_WEAPON_ONLY",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -4465,8 +4459,7 @@
    "event": "EV_ALMOST_WOKE_UP",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc CIVILIAN Basic 1",

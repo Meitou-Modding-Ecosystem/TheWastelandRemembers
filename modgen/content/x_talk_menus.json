@@ -32,10 +32,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Bread"
    ],
@@ -159,10 +156,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Dustwich"
    ],
@@ -286,10 +280,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Dried Meat"
    ],
@@ -413,10 +404,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Raw Meat"
    ],
@@ -540,10 +528,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "note": "Fires when the player carries no listed food (food menus score 12). Money gate via DC_PLAYERMONEY.",
    "lines": [
     {
@@ -677,10 +662,7 @@
      "cmp": "<"
     }
    ],
-   "relation": [
-    ">",
-    -30
-   ],
+   "relation": [">", -30, "target"],
    "lines": [
     {
      "say": [
@@ -769,10 +751,7 @@
      "value": 1
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "lines": [
     {
      "say": [
@@ -961,10 +940,7 @@
      ]
     }
    ],
-   "relation": [
-    ">",
-    24
-   ]
+   "relation": [">", 24, "target"]
   },
   {
    "id": "tm_db_toll_hand",
@@ -997,7 +973,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -1028,10 +1004,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 80,
    "note": "Followers only; vanilla Bandit hold up needs a leader with squad >3. Gated on Dust Bandits heat < 15 so the pardon menu still shows.",
    "lines": [
@@ -1223,7 +1196,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -1260,10 +1233,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 80,
    "note": "Leaders of squads up to 3; vanilla Bandit hold up covers squads over 3.",
    "lines": [
@@ -1455,7 +1425,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -1481,10 +1451,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 80,
    "note": "Bandit outnumbered by the player squad; asks to leave. DA_GO_HOME copied from vanilla Starver interrupt.",
    "lines": [
@@ -1598,7 +1565,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 30,
      "cmp": "<"
     },
@@ -1614,10 +1581,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "target_has_item": [
     "Bread"
    ],
@@ -1722,7 +1686,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 30,
      "cmp": "<"
     },
@@ -1738,10 +1702,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "target_has_item": [
     "Dried Meat"
    ],
@@ -1846,7 +1807,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 30,
      "cmp": "<"
     },
@@ -1862,10 +1823,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 80,
    "lines": [
     {
@@ -1973,7 +1931,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -1993,10 +1951,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2187,7 +2142,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -2207,10 +2162,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2322,7 +2274,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -2342,10 +2294,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "note": "Refusal ('Come and take it') ends in DA_ATTACK_CHASE_FOREVER like vanilla refusals; the reply is labelled as a challenge.",
    "lines": [
@@ -2541,7 +2490,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -2561,10 +2510,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2676,7 +2622,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -2696,10 +2642,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2893,7 +2836,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -2913,10 +2856,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -3031,7 +2971,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -3051,10 +2991,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 55,
    "note": "Grass Pirates already have fd_gp_talk (no score); chance 55 leaves it reachable. Refusal ends in attack as the reply is a challenge.",
    "lines": [
@@ -3250,7 +3187,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -3270,10 +3207,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 55,
    "lines": [
     {
@@ -3385,7 +3319,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -3410,10 +3344,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "note": "Skipped while the player carries someone (vanilla/captives pc_buy_hunters handles that).",
    "lines": [
@@ -3605,7 +3536,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -3630,10 +3561,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -3745,7 +3673,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -3765,10 +3693,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 60,
    "lines": [
     {
@@ -3963,7 +3888,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -3983,10 +3908,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 60,
    "lines": [
     {

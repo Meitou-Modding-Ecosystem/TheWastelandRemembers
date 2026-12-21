@@ -6,8 +6,7 @@
    "id": "pc_hn_talk",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -67,8 +66,7 @@
    "id": "pc_hn_captive",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -126,8 +124,7 @@
    "id": "pc_hn_passing",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -186,8 +183,7 @@
    "id": "pc_hn_hostile",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -241,8 +237,7 @@
    "id": "pc_hn_lockpick",
    "event": "EV_UNLOCK_MY_CAGE_ATTEMPT",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -291,8 +286,7 @@
    "id": "pc_hn_freed",
    "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -351,8 +345,7 @@
    "id": "pc_hn_released",
    "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -442,8 +435,7 @@
    "id": "pc_hn_waking",
    "event": "EV_GET_UP_PEACE",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -490,8 +482,7 @@
    "id": "pc_hn_healed_captor",
    "event": "EV_BEING_HEALED_FINISHED",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -547,8 +538,7 @@
    "id": "pc_hn_healed_stranger",
    "event": "EV_BEING_HEALED_FINISHED",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -604,8 +594,7 @@
    "id": "pc_hn_marked",
    "event": "EV_MARKED_FOR_DEATH",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3446,8 +3435,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3505,8 +3493,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3563,8 +3550,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3621,8 +3607,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3673,8 +3658,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3721,8 +3705,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3779,8 +3762,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3847,8 +3829,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3893,8 +3874,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3944,8 +3924,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",

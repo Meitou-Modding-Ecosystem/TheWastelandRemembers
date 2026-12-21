@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).parent
-AUDITED = ["x_boss_voices.json", "skin_bandits.json", "faction_depth.json"]
+AUDITED = ["x_boss_voices.json", "skin_bandits.json", "faction_depth.json", "x_talk_menus.json", "dissent.json", "x_guild.json"]
 
 
 def speaker_side(pack):

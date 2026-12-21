@@ -75,7 +75,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Machinists",
     "Tech Hunters"
    ],
@@ -216,7 +215,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -379,7 +377,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -499,8 +496,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -648,8 +644,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -883,8 +878,7 @@
     "Mongrel",
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -967,8 +961,7 @@
     "Mongrel",
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -1157,7 +1150,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -1315,8 +1307,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -1433,7 +1424,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Machinists",
     "Tech Hunters"
    ],
@@ -1477,8 +1467,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 35,
    "repeat": 3,
@@ -1567,8 +1556,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "player_only": true,
    "chance": 15,
@@ -1632,7 +1620,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -1811,8 +1798,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -2584,7 +2570,6 @@
    "id": "uc_vault_uc2",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Imperial Lords",
     "Police"
    ],
    "chance": 35,

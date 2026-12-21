@@ -252,6 +252,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             ClearListeningBar();
             stagedAsk = null;
             kindnessTold.Clear();
+            hardshipTold.Clear();
             seen = world;
             byWorld.AddOrUpdate(world, this);
             NightlyHooks.Marks = [];
@@ -429,11 +430,19 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var (line, i) = NewsAskRules.Answer(live.Select(n => (n.Text, n.X, n.Z, n.Weight, n.Hours)).ToList(), at.X, at.Z,
             Math.Max(1, LwMod.Settings.NewsReach) * 10000f, (ulong)world.Tick ^ (ulong)s, squad,
             live.Select(n => toldAt.TryGetValue(n, out double h) ? h : double.MinValue).ToList(), world.GameHours, UiLanguage.Format);
-        if (i >= 0)
+        // a siege or hunger in the speaker's own town matters more to them than news from the roads; dear food or a short good comes after it
+        var hardship = LocalHardship(world, cold, at, (ulong)world.Tick ^ (ulong)s);
+        if (hardship is { Serious: true } urgent)
+        {
+            i = -1;
+            line = Said(world, urgent);
+        }
+        else if (i >= 0)
         {
             toldAt[live[i]] = world.GameHours;
             line = LeaderStories.Reply(data, cold, at, live[i], line);
         }
+        else if (hardship is { } mild) line = Said(world, mild);
         else if (LocalKindness(world, cold, at) is { } local) line = local;
         // the board has nothing: what they told the squad themselves lately, or what the town has been saying, never "Haven't heard a
         // thing" from someone who just told a rumour (seen in play, bv)
@@ -475,6 +484,35 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
 
     // The squad already knows the deed. Keep this as a local answer, outside the report board and its History.
     readonly Dictionary<int, double> kindnessTold = [];
+
+    readonly record struct Hardship(int Site, string Topic, string Line, bool Serious);
+    readonly Dictionary<(int Site, string Topic), double> hardshipTold = [];
+
+    /// <summary>
+    /// What a local would say about their own town's hardship, as an economy mod reports it (Supply Lines, roadmap 2.135 item 2): only a
+    /// local of the town's own faction that shares news, in a town not hostile to the squad, each topic once per town every 12 game hours.
+    /// </summary>
+    Hardship? LocalHardship(World world, CharacterCold speaker, Vector3 at, ulong roll)
+    {
+        if (!LwMod.Settings.OtherModsNews || data is null || world.Player.Faction < 0 || speaker.Faction < 0 ||
+            data.TownAt(at) is not (>= 0 and var site) || site >= data.SiteFactions.Count || TownHeatSite.Closed(data, site) ||
+            data.SiteFactions[site] != speaker.Faction || data.Relations.Get(world.Player.Faction, speaker.Faction) <= -30 ||
+            speaker.Faction >= data.Factions.Count || !WorldKinds.CanShareNews(data.Factions[speaker.Faction].Name, data.Factions[speaker.Faction].Id))
+            return null;
+        if (SupplyLinesLink.Hardship(NodeOf(data.Sites[site])) is not { } town || EconomyTalkRules.Topic(town) is not { } topic) return null;
+        if (hardshipTold.TryGetValue((site, topic), out double last) && world.GameHours >= last && world.GameHours - last < 12) return null;
+        if (EconomyTalkRules.Line(topic, roll) is not { } template) return null;
+        string line = UiLanguage.Format(template, TownNames.Clean(data.Sites[site].Town.Name), EconomyTalkRules.Words(town.ScarceGood) ?? "");
+        return new Hardship(site, topic, line, EconomyTalkRules.Serious(topic));
+    }
+
+    // a hardship line is said: logged, and not said again in that town for 12 game hours
+    string Said(World world, Hardship said)
+    {
+        hardshipTold[(said.Site, said.Topic)] = world.GameHours;
+        LwMod.Log($"ask for news: hardship in {data!.Sites[said.Site].Town.Name} ({said.Topic}, from Supply Lines)");
+        return said.Line;
+    }
 
     string? LocalKindness(World world, CharacterCold speaker, Vector3 at)
     {

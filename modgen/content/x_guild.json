@@ -28,7 +28,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -20
     }
@@ -181,7 +181,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -20
     }
@@ -335,7 +335,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -20
     }
@@ -488,7 +488,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -20
     }

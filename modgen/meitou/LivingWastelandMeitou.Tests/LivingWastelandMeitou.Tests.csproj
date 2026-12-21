@@ -16,6 +16,7 @@
     <Compile Include="../LivingWastelandMeitou/WorldKinds.cs" Link="WorldKinds.cs" />
     <Compile Include="../LivingWastelandMeitou/KindnessRules.cs" Link="KindnessRules.cs" />
     <Compile Include="../LivingWastelandMeitou/TownRemarkRules.cs" Link="TownRemarkRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/EconomyTalkRules.cs" Link="EconomyTalkRules.cs" />
     <Compile Include="../LivingWastelandMeitou/CageBeastRules.cs" Link="CageBeastRules.cs" />
     <Compile Include="../LivingWastelandMeitou/ChronicleRules.cs" Link="ChronicleRules.cs" />
     <Compile Include="../LivingWastelandMeitou/RecordView.cs" Link="RecordView.cs" />

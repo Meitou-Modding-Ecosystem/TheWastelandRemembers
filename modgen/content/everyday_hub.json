@@ -685,34 +685,6 @@
    ]
   },
   {
-   "id": "ev_hub_bar_medic_talk",
-   "event": "EV_BAR_TALK",
-   "chance": 55,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "lines": [
-    {
-     "say": [
-      "Every wound is a story, and most of them end the same.",
-      "A splint and a stern word fix most things. The rest, I charge extra.",
-      "A man came in with a bolt in his thigh and asked if it would scar. It did. He lived.",
-      "People think I'm kind. I'm thrifty. A man who lives pays twice.",
-      "I stitched three Shek last week. They didn't wince.",
-      "Wash your hands. Nobody ever does. That's how I make my living."
-     ]
-    }
-   ],
-   "packages": [
-    "bar:all"
-   ],
-   "factions": [
-    "Medics Guild"
-   ],
-   "in_town_of": [
-    "Holy Nation Outlaws"
-   ]
-  },
-  {
    "id": "ev_hub_bar_cops_off_duty",
    "event": "EV_BAR_TALK",
    "chance": 50,
@@ -1152,8 +1124,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -1192,8 +1163,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 12,
@@ -1752,8 +1722,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -2051,7 +2020,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -2295,8 +2263,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -2418,7 +2385,6 @@
    "id": "ev_starve_aid",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "Medics Guild",
     "Anti-Slavers",
     "Cannibal Hunters"
    ],
@@ -2606,8 +2572,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 18,
@@ -2679,7 +2644,6 @@
     "Empire Peasants",
     "Traders Guild",
     "Free Traders",
-    "Medics Guild",
     "Anti-Slavers",
     "Cannibal Hunters"
    ],
@@ -2827,7 +2791,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -3045,8 +3008,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -3249,8 +3211,7 @@
     "Slave Hunters",
     "Manhunters",
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -3278,8 +3239,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 24,
@@ -3394,7 +3354,6 @@
     "Hounds",
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Dust Bandits"
    ],
    "player_only": true,
@@ -3544,7 +3503,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -3638,8 +3596,7 @@
    "event": "EV_BOUNTY_SPOTTED",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 40,
@@ -3684,8 +3641,7 @@
    "event": "EV_BOUNTY_SPOTTED",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 45,
@@ -3727,8 +3683,7 @@
    "event": "EV_BOUNTY_SPOTTED",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 45,
@@ -4165,7 +4120,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -4356,8 +4310,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 14,
@@ -4524,8 +4477,7 @@
    "event": "EV_I_SEE_UNIFORM_IMPOSTER",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 45,
@@ -4882,7 +4834,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -4914,7 +4865,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -5005,8 +4955,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 18,
@@ -5107,7 +5056,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "The Holy Nation",
     "Dust Bandits",
     "Holy Nation Outlaws",
@@ -5216,7 +5164,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "The Holy Nation"
    ],
    "player_only": true,
@@ -5599,8 +5546,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 18,
@@ -5637,8 +5583,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -5675,8 +5620,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 24,
@@ -6956,115 +6900,6 @@
    ],
    "factions": [
     "Shek Kingdom"
-   ]
-  },
-  {
-   "id": "ev_mem_medic_new",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "chance": 18,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "Hurt? Bleeding? Either way, mind the blood. Not on my boots, please.",
-      "Medics Guild. We mend what we're paid to mend. Ask for a price before you ask for a favour.",
-      "If you're carrying anyone who can't walk, I'd see them first. The rest can wait their turn.",
-      "Bandages, splints, stitches. No miracles. Those are sold elsewhere, at a worse rate.",
-      "Show me the wound. Don't tell me how it happened. I'd rather work without the story."
-     ]
-    }
-   ],
-   "factions": [
-    "Medics Guild"
-   ],
-   "packages": [
-    "EV Medics Guild"
-   ],
-   "player_only": true,
-   "if": [
-    {
-     "cond": "DC_MET_TARGET_BEFORE",
-     "who": "me",
-     "value": 0
-    },
-    {
-     "cond": "DC_NUM_DIALOG_EVENT_REPEATS",
-     "who": "me",
-     "cmp": "<",
-     "value": 40
-    }
-   ]
-  },
-  {
-   "id": "ev_mem_medic_soon",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "chance": 15,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "Back already? Either you healed fast or you broke something new.",
-      "We only just spoke. Try to leave it a day before you come back bleeding.",
-      "Back again. Do try to keep yourself in one piece this time.",
-      "You look no worse than last time. That isn't praise. It's a low standard."
-     ]
-    }
-   ],
-   "factions": [
-    "Medics Guild"
-   ],
-   "packages": [
-    "EV Medics Guild"
-   ],
-   "player_only": true,
-   "if": [
-    {
-     "cond": "DC_MET_TARGET_BEFORE",
-     "who": "me",
-     "value": 1
-    },
-    {
-     "cond": "DC_TARGET_LAST_SEEN_X_HOURS_AGO",
-     "who": "me",
-     "cmp": "<",
-     "value": 8
-    }
-   ]
-  },
-  {
-   "id": "ev_mem_medic_while",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "chance": 17,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "Look who walked in under their own power. I had you down as a lesson in a ditch.",
-      "A while now. I don't keep charts, I keep faces. Yours I kept.",
-      "Still in one piece? I charge for pessimism, so I'll say nothing.",
-      "You look like you've had a busy season. Busy seasons are good for the guild."
-     ]
-    }
-   ],
-   "factions": [
-    "Medics Guild"
-   ],
-   "packages": [
-    "EV Medics Guild"
-   ],
-   "player_only": true,
-   "if": [
-    {
-     "cond": "DC_MET_TARGET_BEFORE",
-     "who": "me",
-     "value": 1
-    },
-    {
-     "cond": "DC_TARGET_LAST_SEEN_X_HOURS_AGO",
-     "who": "me",
-     "cmp": ">",
-     "value": 72
-    }
    ]
   },
   {

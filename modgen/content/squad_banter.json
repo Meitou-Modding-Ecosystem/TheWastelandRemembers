@@ -7069,8 +7069,7 @@
    ],
    "target_factions": [
     "The Holy Nation",
-    "Holy Nation Outlaws",
-    "Okranites"
+    "Holy Nation Outlaws"
    ],
    "lines": [
     {
@@ -7530,7 +7529,6 @@
     "United Cities",
     "Traders Guild",
     "Police",
-    "Mercenary Police",
     "Mercenary Guild"
    ],
    "lines": [
