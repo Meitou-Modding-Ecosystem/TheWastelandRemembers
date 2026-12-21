@@ -447,8 +447,7 @@
    "name": "Cuddy Pell",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "fresh_days": 4,
    "chance": 12,

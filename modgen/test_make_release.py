@@ -60,6 +60,11 @@ class SteamReleaseTests(TestCase):
         vdf = (self.out / "stage" / "twr.vdf").read_text(encoding="utf-8")
         self.assertIn('"contentfolder" "C:\\TWR\\mods\\LivingWasteland"', vdf)
 
+    def test_a_markdown_link_becomes_a_bbcode_link(self):
+        _, full = make_release.workshop_notes("## Build 1x\n\n- **Works with [Supply Lines](https://example.com/?id=1).** Yes.\n", "1x")
+        self.assertIn("[url=https://example.com/?id=1]Supply Lines[/url]", full)
+        self.assertNotIn("](", full)
+
     def test_a_plain_build_heading_keeps_the_first_bullet(self):
         note, _ = make_release.workshop_notes("## Build 20261125bp\n- First.\n- Second.\n", "20261125bp")
         self.assertEqual("First.", note)

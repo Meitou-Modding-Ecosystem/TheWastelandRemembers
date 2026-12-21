@@ -57,7 +57,7 @@
     {
       "id": "nt_uc_guard",
       "event": "EV_I_SEE_NEUTRAL_SQUAD",
-      "factions": ["United Cities", "Police", "Mercenary Police"],
+      "factions": ["United Cities", "Police"],
       "player_only": true,
       "in_town_of": ["United Cities"],
       "if": [

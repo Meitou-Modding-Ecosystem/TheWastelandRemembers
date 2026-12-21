@@ -6,10 +6,10 @@
    "id": "iq_road",
    "job_title": "The Missing Walkers",
    "job_steps": [["Ask the Traders Guild about the east road"], ["Ask a drifter what they saw near the flats"], ["Ask an Anti-Slaver who is taking the travellers"], ["Ask a Slave Trader about Harrow's old trade"]],
-   "job_payers": ["Fisher"],
+   "job_payers": ["Nomads"],
    "offer": {
     "factions": [
-     "Fisher"
+     "Nomads"
     ],
     "chance": 40,
     "say": [
@@ -306,7 +306,7 @@
   {
    "id": "iq_shore",
    "job_title": "The Convoy on the Tide Line",
-   "job_steps": [["Ask a Fisher who found the wagons"], ["Ask a mercenary about the hired guards"], ["Ask the Traders Guild who knew the convoy route"], ["Ask a drifter about the stakes on the Old Beach"]],
+   "job_steps": [["Ask a drifter who found the wagons"], ["Ask a mercenary about the hired guards"], ["Ask the Traders Guild who knew the convoy route"], ["Ask a drifter about the stakes on the Old Beach"]],
    "job_payers": ["Free Traders"],
    "offer": {
     "factions": [
@@ -334,7 +334,7 @@
     ],
     "accepted": [
      "Ask the shore folk who found them. Then the Mercenary Guild, who sold the guards. Then the Guild clerks who filed the route.",
-     "Fishers first, mercenaries second, the Guild third. Someone sold the route and the hour. That is a short list.",
+     "The drifter who found them first, mercenaries second, the Guild third. Someone sold the route and the hour. That is a short list.",
      "Find who knew the road and the tide. Then find who took the cargo. The two are not always the same.",
      "Walk the coast. Ask who saw wagons and who saw none. Come back with a name."
     ]
@@ -342,7 +342,7 @@
    "steps": [
     {
      "factions": [
-      "Fisher"
+      "Drifters"
      ],
      "say": [
       "I found the wagons at first light. The tide had been in and out again. The drivers were staked on the flat, facing the sea.",
@@ -1035,7 +1035,7 @@
   {
    "id": "iq_fog",
    "job_title": "Why the Fogmen Take the Living",
-   "job_steps": [["Ask someone in Mongrel about the missing boy"], ["Ask a Fisher about the north shore"], ["Ask the Western Hive about the Fogmen"], ["Ask a hive merchant where to find the Fog Prince"]],
+   "job_steps": [["Ask someone in Mongrel about the missing boy"], ["Ask a Mongrel guard about the poles"], ["Ask the Western Hive about the Fogmen"], ["Ask a hive merchant where to find the Fog Prince"]],
    "job_payers": ["Mongrel"],
    "offer": {
     "factions": [
@@ -1062,8 +1062,8 @@
      "I have other work."
     ],
     "accepted": [
-     "Ask the town. Ask the Fishers, who sail near the isles. Ask the Hive, who know what the Fogmen were. Then find the one at the heart.",
-     "Mongrel first, then the Fishers, then the Hive. Put the pieces together. Then find what sits at the middle.",
+     "Ask the town. Ask the guards, who watch the fog from the walls. Ask the Hive, who know what the Fogmen were. Then find the one at the heart.",
+     "Mongrel first, then the guards, then the Hive. Put the pieces together. Then find what sits at the middle.",
      "Anyone who has seen the poles can tell you more than I can. Listen. Then take it to the Prince.",
      "Begin with whoever lost someone. They will talk. Then end it where it starts."
     ]
@@ -1091,20 +1091,24 @@
       "Is that all?"
      ],
      "after": [
-      "The Fishers sail close to the isles. Ask them what stands on the shore.",
-      "Ask the Fishers. They have seen the poles.",
-      "A Fisher will tell you what the Fogmen build. I will not.",
-      "Ask a Fisher. They see the shore from the water, and the water does not lie."
+      "The guards watch the fog from the walls. Ask one what stands out there.",
+      "Ask a guard. They have seen the poles.",
+      "A guard will tell you what the Fogmen build. I will not.",
+      "Ask a guard. They see further into the fog than the rest of us want to."
      ]
     },
     {
      "factions": [
-      "Fisher"
+      "Mongrel"
      ],
+     "packages": [
+      "Mongrel Guard"
+     ],
+     "narrow": true,
      "say": [
-      "We don't fish the north shore. Tall poles stand there. Some are bare. Some aren't. The Fogmen sit round them and make a noise.",
-      "I saw a Deathyard once, from the water. Poles, stakes, bones tied together. Some Fogmen sang and some ate.",
-      "Prisoners are tied to the poles. Some are fed to the Princes. Some are worshipped. They don't seem to see a difference.",
+      "Nobody here goes past the walls if they can help it. Tall poles stand out in the fog. Some are bare. Some aren't.",
+      "I saw a Deathyard once, from a ridge. Poles and bones in the fog, and Fogmen crowded round them.",
+      "They tie their prisoners to the poles and the Princes eat them. Where there's no Prince, the big ones feast instead.",
       "I'll tell you what the fog is. It's a place where the dead aren't dead and the living aren't living. That's all I know."
      ],
      "reply": [
@@ -1333,7 +1337,6 @@
    "id": "iq_road_rum_1",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Drifters"
    ],
    "lines": [
@@ -1402,7 +1405,6 @@
    "id": "iq_road_rum_3",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Drifters",
     "Free Traders"
    ],
@@ -1472,7 +1474,6 @@
    "id": "iq_road_rum_5",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Drifters",
     "Traders Guild",
     "Anti-Slavers",
@@ -1484,7 +1485,7 @@
       "The Tallyman is dead. Somebody found the book and the names. The east road breathes again.",
       "Veldt Harrow is gone. They say his ledger went into the mud with him, then somebody dug it out.",
       "No more walkers lost on the east road. I'll believe it in a month.",
-      "They buried the Tallyman in his own soft ground. The fishers say it was a courtesy he didn't give."
+      "They buried the Tallyman in his own soft ground. The drifters say it was a courtesy he didn't give."
      ]
     }
    ],
@@ -1666,7 +1667,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Free Traders",
-    "Fisher",
     "Traders Guild"
    ],
    "lines": [
@@ -1735,7 +1735,6 @@
    "id": "iq_shore_rum_3",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Free Traders",
     "Drifters"
    ],
@@ -1743,7 +1742,7 @@
     {
      "say": [
       "The Mercenary Guild says the route was filed with the Traders. The Traders say everyone knows the tide table.",
-      "A fisher cut the ropes and buried what the sea left. He doesn't go near the flats anymore.",
+      "A drifter cut the ropes and buried what the sea left. He doesn't go near the flats anymore.",
       "Nobody talks about the stakes. Everybody has seen them. That's how you know it isn't an accident.",
       "A Reaver was seen near the old pits wearing a driver's boots. It's what I heard."
      ]
@@ -1771,7 +1770,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Traders Guild",
-    "Fisher",
     "Drifters",
     "Free Traders"
    ],
@@ -1807,7 +1805,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Traders Guild",
-    "Fisher",
     "Free Traders",
     "Drifters",
     "Mercenary Guild"
@@ -2516,8 +2513,7 @@
    "id": "iq_fog_rum_1",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Mongrel",
-    "Fisher"
+    "Mongrel"
    ],
    "lines": [
     {
@@ -2586,8 +2582,7 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Western Hive",
-    "Southern Hive",
-    "Fisher"
+    "Southern Hive"
    ],
    "lines": [
     {
@@ -2621,7 +2616,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Mongrel",
-    "Fisher",
     "Western Hive"
    ],
    "lines": [
@@ -2656,7 +2650,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Mongrel",
-    "Fisher",
     "Western Hive",
     "Drifters"
    ],

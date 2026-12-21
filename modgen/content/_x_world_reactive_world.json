@@ -6,8 +6,7 @@
    "id": "wc_hn_all_gone_a",
    "event": "EV_BAR_TALK",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "states": [
     [
@@ -65,8 +64,7 @@
    "id": "wc_hn_all_gone_face",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "states": [
     [
@@ -134,7 +132,6 @@
     "Kral's Chosen",
     "Berserkers",
     "The Holy Nation",
-    "Okranites",
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",

@@ -117,7 +117,7 @@ public sealed class LwSettings
     [Setting("Town heat (towns remember crimes)", Hint = "Towns remember your crimes: guards warn, gates react, heat fades with time. Off: nobody reacts to heat.")]
     public bool Heat { get; set; } = true;
 
-    [Setting("News from other mods", Hint = "Other mods can report what happens in the world (a town falls, a siege begins, a caravan is lost). Townsfolk near the place talk about it, and once your squad has heard it, it goes into History, the Atlas and Recap.")]
+    [Setting("News from other mods", Hint = "Other mods can report what happens in the world (a town falls, a siege begins, a caravan is lost). Townsfolk near the place talk about it, and once your squad has heard it, it goes into History, the Atlas and Recap. With an economy mod such as Supply Lines, a local you ask also tells you when their own town is under siege, going hungry, or short of food or goods.")]
     public bool OtherModsNews { get; set; } = true;
 
     [Setting("Cage Beast talk", Hint = "With Cage Beast - Roaming Fortress: slavers, Guild crews, caged prisoners and noble hunters on its beasts say a word when your squad comes close, and townsfolk notice your own cage beast.")]
@@ -293,7 +293,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261220de";
+    public const string HelperBuild = "20261221dg";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 

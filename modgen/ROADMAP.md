@@ -45,6 +45,13 @@ Players asked for the existing features to work properly before more are added, 
 - Criers with something to say in towns that are quiet now, starting with the Fishing Villages.
 
 ## Recently done
+- Three jobs can be finished again: their steps named a faction nobody in the game belongs to. A new check catches such lines (dg).
+- Bandit toll, parley and begging talk reads your standing again (dg).
+- A rival still far off is no longer called "waiting outside" before they reach the town (dg).
+- The Squad record's What's active tab no longer makes the window vanish (dg).
+- Locals asked for news talk about Supply Lines' sieges, hunger, prices and shortages, and its caravans stay its own (dg).
+- Wild-squad rivals use Meitou's TakeWildSquad when a Meitou build has it, and turn it off if it fails (dg).
+- Runs on Meitou up to 0.47 (dg).
 - Outlaws stay out of zones they outclass: Skin Bandits back in the Sonorous Dark, not next to the Hub (de).
 - Caravan traders trade again instead of offering jobs on every Trade click (de).
 - Works with Excavation: an outlaw's gang in one of its caves stays there (de).

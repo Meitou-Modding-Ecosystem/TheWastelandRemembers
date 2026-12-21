@@ -226,6 +226,40 @@ public class HuntersWorldTests
         }
     }
 
+    // Roadmap 2.135 item 4: Dustlife's besieging bands sit 1000 from a place's centre (Supply Lines passes its sieges on). A village's wait
+    // spot was about 340 past them, so a crew waiting outside a besieged village stood among the besiegers. It now waits clear of the ring.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_crew_waits_clear_of_a_siege_outside_a_besieged_village(bool besieged)
+    {
+        try
+        {
+            var siege = new TownHardship(true, 1, 0, 1, null);
+            SupplyLinesLink.Bind(node => besieged && node == "town:i-mongrel" ? siege : null);
+            var data = Data(other: TownType.Village);
+            var (world, hunters) = World(data);
+            using var close = world;
+            var leaf = W.Find(world, "Leaf");
+            world.Characters.Place(leaf.Slot, OtherAt + Vector3.UnitX * 4000, 0);
+            Assert.True(hunters.Request(Town, "test siege wait"));
+            world.RunTicks(300);
+            var crew = Assert.Single(Crews(world));
+
+            world.Characters.Place(leaf.Slot, OtherAt, 0);
+            world.RunTicks(300);
+            Assert.Contains("waiting outside town", hunters.Summary());
+            var at = crew.Point ?? crew.Position;
+            float off = Vector2.Distance(at, new Vector2(OtherAt.X, OtherAt.Z));
+            if (besieged) Assert.True(off >= Pursuit.SiegeRing, $"waits {off:0} from a besieged village");
+            else Assert.True(off < Pursuit.SiegeRing, $"waits {off:0} from a village at peace");
+        }
+        finally
+        {
+            SupplyLinesLink.Reset();
+        }
+    }
+
     // Meitou #3077's log (cz): a crew sent while the squad was in Fishing Village stood 7 km off for 13 game hours, "waiting outside town".
     // A crew far off now comes on to the town's edge and waits there, never inside.
     [Fact]

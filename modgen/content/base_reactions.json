@@ -5857,8 +5857,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },
@@ -5922,8 +5921,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },
@@ -5987,8 +5985,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },
@@ -6052,8 +6049,7 @@
    "chance": 24,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },
@@ -6093,8 +6089,7 @@
    "chance": 45,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },
@@ -6140,8 +6135,7 @@
    "chance": 27,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },
@@ -6181,8 +6175,7 @@
    "chance": 45,
    "repeat": 3,
    "factions": [
-    "Mercenary Guild",
-    "Mercenary Police"
+    "Mercenary Guild"
    ],
    "player_only": true
   },

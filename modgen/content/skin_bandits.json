@@ -3293,8 +3293,7 @@
     "United Cities",
     "Bounty Hunters",
     "Mercenary Guild",
-    "Anti-Slavers",
-    "Mercenary Police"
+    "Anti-Slavers"
    ],
    "chance": 60,
    "repeat": 3,
@@ -3372,7 +3371,6 @@
     "Bounty Hunters",
     "United Cities",
     "Mercenary Guild",
-    "Mercenary Police",
     "Anti-Slavers"
    ],
    "chance": 60,
@@ -4554,7 +4552,6 @@
    "factions": [
     "Bounty Hunters",
     "United Cities",
-    "Mercenary Police",
     "Mercenary Guild"
    ],
    "chance": 55,
@@ -4582,8 +4579,7 @@
     "Bounty Hunters",
     "Manhunters",
     "Mercenary Guild",
-    "Slave Hunters",
-    "Mercenary Police"
+    "Slave Hunters"
    ],
    "states": [
     [

@@ -138,6 +138,45 @@ public class RivalEscapeWorldTests
         Assert.Equal(new Vector2(-40000, 0), own.Point);                           // and the hunt comes on
     });
 
+    // Meitou #3210's log (de): "Word on the road: Callum the Unbowed is waiting outside The Hub" was told on the tick the hunt began, with
+    // Callum 11 km off on the road. The player hears it once the rival is at the town's edge.
+    [Fact]
+    public void A_rival_far_off_is_not_told_as_waiting_outside_until_they_reach_the_town() => Run(_ =>
+    {
+        var modTag = typeof(Platoon).GetProperty("ModTag");
+        if (modTag is null) return;
+        var town = W.Rec("town-t", FcsRecordType.Town, "Stack");
+        town.Ints["type"] = 2;
+        town.Floats["size radius"] = 300;
+        town.Floats["town radius mult"] = 1;
+        town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
+        var data = W.Data([town], [new TownPlacement("i-stack", "town-t", new Vector3(0, 150, 0), null)]);
+        var rivals = new RivalsSystem(data);
+        using var world = W.World(rivals);
+        var own = new Platoon { Id = world.Platoons.NextId(), Origin = default, Key = default, TemplateId = "rival-squad", Faction = W.Bandits, Position = new Vector2(11000, 0) };
+        modTag.SetValue(own, "lw:rival:Callum the Unbowed");
+        world.Platoons.Add(own);
+        rivals.Read(W.SavedRival("Callum the Unbowed", "lost an arm to your squad", Hunting, 11000, 0));
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));                  // in town
+        var log = new List<string>();
+        var keep = LwMod.Log;
+        LwMod.Log = log.Add;
+        try
+        {
+            world.RunTicks(301);
+            Assert.NotNull(own.Point);                                              // sent to wait outside
+            var said = world.TakeMessages();
+            Assert.DoesNotContain(said, m => m.Contains("waiting outside"));
+            Assert.Contains(log, l => l.Contains("is heading for Stack"));
+
+            own.Position = new Vector2(own.Point!.Value.X, own.Point.Value.Y);      // arrived at the wait spot
+            world.RunTicks(301);
+            said = world.TakeMessages();
+            Assert.Contains(said, m => m.Contains("Callum the Unbowed is waiting outside Stack"));
+        }
+        finally { LwMod.Log = keep; }
+    });
+
     // Bric3d (Discord, 2026-12-14): one member in a building in town, others at the copper mines outside; the rival went for the one in town
     [Fact]
     public void A_hunting_rival_goes_for_the_members_outside_town_not_the_one_in_it() => Run(_ =>

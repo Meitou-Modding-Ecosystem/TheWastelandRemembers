@@ -82,6 +82,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     readonly Dictionary<CharacterId, Hurt> hurt = [];
     readonly HashSet<int> inFight = [];
     readonly HashSet<int> waitingOutside = [];     // rival slots waiting outside the town the squad is in (logged once each way)
+    readonly HashSet<int> headingFor = [];         // rival slots told (in the log) they are on their way to wait outside a town
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RivalsSystem> byWorld = new();
     public static RivalsSystem? For(World world) => byWorld.TryGetValue(world, out var s) ? s : null;
@@ -376,7 +377,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         (r.X, r.Z) = (at.X, at.Z);
         cold.Name = r.Name;
         SaveCharacterTag(world, r);
-        if (Platoon(world, cold) is { } pl && pl.Faction == cold.Faction && !Pursuit.HasCaptives(world, pl))
+        if (Platoon(world, cold) is { } pl && pl.Faction == cold.Faction && !Pursuit.HasCaptives(world, pl) && !Pursuit.AnotherModsParty(pl))
         {
             pl.Persistent = true;
             r.PlatoonId = pl.Id;
@@ -459,12 +460,24 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         r.PlatoonId = -1; // stop retaining the former party and never steer it by a stale ID
         r.OfferUntil = 0;
         waitingOutside.Remove(r.Slot);
+        headingFor.Remove(r.Slot);
         r.MissingSince = null;
     }
 
     // Resolve once, before treatment, news or orders. The party can change while the actor
     // is away. A cached number or tag alone cannot overrule a different living roster.
     Platoon? CurrentParty(World world, Rival r, CharacterCold? cold)
+    {
+        var party = AnyParty(world, r, cold);
+        if (party is null || !Pursuit.AnotherModsParty(party)) return party;
+        // A party another mod runs (a Supply Lines caravan) is never steered or kept: the rival counts as having no party of their own
+        // until they leave it (sent at the squad in person while in the world).
+        if (Pursuit.ReadTag(party) == TagOf(r)) Pursuit.Mark(party, "");
+        Note(r, $"in party {party.Id}, which another mod runs: not steered or kept while they travel with it");
+        return null;
+    }
+
+    Platoon? AnyParty(World world, Rival r, CharacterCold? cold)
     {
         var own = cold is null ? null : Platoon(world, cold);
         var p = own ?? (r.PlatoonId >= 0 ? world.Platoons.Find(r.PlatoonId) : null) ?? TaggedPlatoon(world, r);
@@ -692,6 +705,17 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 if (cold is not null && Mend(cold) is { } m && (m.Leg || m.Arm))
                     LwMod.Log($"rivals: {r.Name} was fitted{(m.Leg ? " a leg" : "")}{(m.Leg && m.Arm ? " and" : "")}{(m.Arm ? " an arm" : "")} ({m.Tier.ToString().ToLowerInvariant()})");
                 var p = party;
+                // a rival in a squad of the wilds has no party: on a Meitou with TakeWildSquad that squad becomes their own party, in the
+                // world or kept off it, and is sent like any other (WildTake.cs)
+                // a rival from an older save may have no lasting id yet: granted while they're in the world, as for a jailed one
+                if (p is null && players.Count > 0 && WildTake.Available && r.ActorId == 0 && cold is not null)
+                    r.ActorId = LastingActors.Grant(world, r.Id);
+                if (p is null && players.Count > 0 && Population is { } pop && data is not null &&
+                    WildTake.Take(world, pop, data, r.ActorId, r.X, r.Z, cold?.Faction ?? -1) is { } taken)
+                {
+                    p = taken;
+                    Note(r, $"taken out of the wilds into party {taken.Id} (Meitou TakeWildSquad)");
+                }
                 string tag = TagOf(r);
                 r.PlatoonId = p?.Id ?? -1;
                 lost[r.Slot] = p is null && !table.TryResolveNext(r.Id, out _);
@@ -711,13 +735,23 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
                     if (prey.Count == 0 && HuntersSystem.TownAround(data!, players) is { } town)
                     {
-                        Pursuit.WaitOutside(world, p, town.Centre, town.Radius, approach: true);
-                        if (waitingOutside.Add(r.Slot)) LwMod.Log($"rivals: {r.Name} is waiting outside {town.Name} for the squad");
-                        if (waitTold.Add(r.Slot)) Tell(world, $"Word on the road: {r.Name} is waiting outside {town.Name} for your squad.", null, 0);
+                        float waitAt = Pursuit.WaitRadius(town.Radius, town.Node, out bool siege);
+                        Pursuit.WaitOutside(world, p, town.Centre, waitAt, approach: true);
+                        // Meitou #3210's log (de): "waiting outside The Hub" was told on the tick the hunt began, with the rival 11 km off on the
+                        // road. Waiting starts, and is told, once they are at the town's edge; on the way the log says where they are headed.
+                        if (Vector2.Distance(town.Centre, new Vector2(p.Position.X, p.Position.Y)) <= waitAt + Pursuit.EdgeBand)
+                        {
+                            if (waitingOutside.Add(r.Slot))
+                                LwMod.Log($"rivals: {r.Name} is waiting outside {town.Name} for the squad{(siege ? ", clear of the siege" : "")}");
+                            if (waitTold.Add(r.Slot)) Tell(world, $"Word on the road: {r.Name} is waiting outside {town.Name} for your squad.", null, 0);
+                        }
+                        else if (headingFor.Add(r.Slot))
+                            LwMod.Log($"rivals: {r.Name} is heading for {town.Name}, where the squad is, to wait outside");
                     }
                     else
                     {
                         if (waitingOutside.Remove(r.Slot)) LwMod.Log($"rivals: {r.Name} comes on again: the squad is out of town");
+                        headingFor.Remove(r.Slot);
                         steering = Pursuit.Steer(world, p, prey, BarkLines.Rival(r.Grudge, r.Returns, r.Wins, r.Slot + r.Returns, faction, tier, arm, leg), r.Name, rivalCue: true, inTown);
                     }
                     if (!table.TryResolveNext(r.Id, out _)) (r.X, r.Z) = (p.Position.X, p.Position.Y);   // off screen: where the stand-in is

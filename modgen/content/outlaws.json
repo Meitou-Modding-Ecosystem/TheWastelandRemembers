@@ -793,8 +793,7 @@
    "combat": 25,
    "bounty_factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "henchmen": [
     [
@@ -1628,7 +1627,7 @@
    "id": "ol_cuddy_pell_contract",
    "difficulty": "starter",
    "factions": [
-    "Fisher"
+    "Traders Guild"
    ],
    "state": "Cuddy Pell killed by player",
    "reward": 1800,
@@ -2537,7 +2536,6 @@
    ],
    "factions": [
     "Traders Guild",
-    "Fisher",
     "Nomads",
     "Shek Kingdom"
    ],
@@ -3813,8 +3811,7 @@
    "factions": [
     "Shek Kingdom",
     "Anti-Slavers",
-    "Nomads",
-    "Fisher"
+    "Nomads"
    ],
    "states": [
     [
@@ -4392,8 +4389,7 @@
     "Swampers",
     "Mongrel",
     "Tech Hunters",
-    "Drifters",
-    "Fisher"
+    "Drifters"
    ],
    "states": [
     [
@@ -4546,8 +4542,7 @@
    "factions": [
     "Shek Kingdom",
     "Anti-Slavers",
-    "Nomads",
-    "Fisher"
+    "Nomads"
    ],
    "states": [
     [
@@ -4729,8 +4724,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Red Sabres",
-    "Fisher"
+    "Red Sabres"
    ],
    "states": [
     [
@@ -4909,8 +4903,7 @@
    ],
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "states": [
     [
@@ -5428,7 +5421,6 @@
     }
    ],
    "factions": [
-    "Fisher",
     "Traders Guild"
    ],
    "states": [
@@ -5552,7 +5544,6 @@
     }
    ],
    "factions": [
-    "Fisher",
     "Traders Guild"
    ],
    "states": [
@@ -5579,7 +5570,6 @@
     }
    ],
    "factions": [
-    "Fisher",
     "Traders Guild"
    ],
    "states": [
@@ -6005,8 +5995,7 @@
    "factions": [
     "Traders Guild",
     "Shek Kingdom",
-    "Nomads",
-    "Fisher"
+    "Nomads"
    ],
    "states": [
     [

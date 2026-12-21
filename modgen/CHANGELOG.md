@@ -1,5 +1,48 @@
 # The Wasteland Remembers: changelog
 
+## Next build
+
+## Build 20261221dg (Steam release)
+
+- **The What's active tab opens again.** With "Panel icons" off, which is the default, opening What's active in the Squad record made
+  the whole window vanish, and it stayed gone each time you reopened it. TWR gave each running feature an empty icon, and Meitou
+  can't draw an empty icon. Running features now get no icon unless Panel icons is on. Thanks to grizz for the report.
+
+- **Three jobs can be finished again, and lines nobody could say are gone.** Some jobs and lines were given to factions that exist in
+  the game's files but have nobody in them, so they never came up. Why the Fogmen Take the Living was stuck at "Ask a Fisher": a Mongrel
+  guard now tells you about the poles. The Convoy on the Tide Line now starts with the drifter who found the wagons, The Missing Walkers
+  is offered by Nomads, and Cuddy Pell's bounty is posted by the Traders Guild. If you're stuck at the old step, go to the new speaker. 28
+  lines for factions nobody belongs to were removed, and a new check stops this from happening again. Thanks to Sonsee for the report.
+
+- **A rival is only "waiting outside town" once they're there.** With your squad in a town, a rival coming for you was announced as
+  waiting outside it right away, even while they were still 11 km off on the road. You now hear it when they reach the town's edge.
+  Thanks to grizz for the log.
+
+- **Bandit talk reads your standing again.** Bandit gangs' toll and parley offers, and hungry bandits begging for food, never came up:
+  their check read the gang's standing with itself. They now come up when the gang is wary of you but not out for blood. Starving
+  Bandits no longer greet everyone as "the one who fed us", people with doubts about their own faction confide only in a squad it
+  trusts, and guild license offers skip a squad the guild dislikes.
+
+- **Rivals leave other mods' caravans alone.** If someone from a [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634)
+  caravan became your rival, TWR could take over the whole caravan to chase you while Supply Lines was still driving it to the next town,
+  and the rival could vanish when the caravan arrived. TWR now leaves any party another mod is driving to that mod, and the rival comes for
+  you on their own once they're free of it. Found by reading Supply Lines' code, not seen in play.
+
+- **Townsfolk talk about how their town is doing.** With [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634)
+  running, ask a local for news and they'll tell you if their town is under siege or going hungry, if food has gotten expensive, or if
+  the shops can't get building materials, iron or weapons. A siege or hunger comes up before news from the roads. Each comes up once
+  every half day per town. Nothing changes without Supply Lines.
+
+- **Rivals and bounty crews will stay clear of sieges.** Supply Lines gets its sieges from PZA's Dustlife, which isn't out yet. Once it is,
+  a rival or crew waiting outside a besieged village for your squad to leave waits past the besiegers instead of among them. Towns
+  already had room.
+
+- **Rivals from wild squads can come after you (needs a Meitou update).** A rival who was part of a squad roaming the wilds had no party
+  TWR could send, so off screen they just stayed put and their return date passed. Once Meitou adds the change we've sent them, that squad
+  becomes the rival's own party and comes after you like any other. Until then nothing changes.
+
+- **Runs on Meitou up to 0.47.** Checked on Meitou 0.43, the newest release.
+
 ## Build 20261220de (Steam release)
 
 - **No more Skin Bandit gangs next to the Hub.** Aldous Peel and his Skin Bandits spawned in Skinner's Roam, right by the Hub, and

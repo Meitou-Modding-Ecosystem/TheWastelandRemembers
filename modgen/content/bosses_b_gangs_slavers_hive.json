@@ -3846,7 +3846,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Reavers",
-    "Fisher",
     "Deadcat",
     "Drifters",
     "Free Traders",
@@ -4004,7 +4003,6 @@
    "event": "EV_BAR_TALK",
    "factions": [
     "Reavers",
-    "Fisher",
     "Deadcat",
     "Drifters",
     "Free Traders",
@@ -4250,7 +4248,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Reavers",
-    "Fisher",
     "Deadcat",
     "Drifters",
     "Free Traders",
@@ -4339,7 +4336,6 @@
    "id": "bb_kg_k_local",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Deadcat"
    ],
    "chance": 65,
@@ -4493,7 +4489,6 @@
    "id": "bb_kg_i_local",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Deadcat"
    ],
    "chance": 60,
@@ -4563,7 +4558,6 @@
    "id": "bb_kg_alive_local",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Fisher",
     "Deadcat",
     "Crab Raiders"
    ],
@@ -4635,7 +4629,6 @@
    "id": "bb_kg_k_face_n",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "Fisher",
     "Deadcat",
     "Crab Raiders",
     "Free Traders",
@@ -4666,7 +4659,6 @@
    "id": "bb_kg_k_ally",
    "event": "EV_I_SEE_ALLY_PLAYER",
    "factions": [
-    "Fisher",
     "Crab Raiders"
    ],
    "chance": 30,
@@ -5198,8 +5190,7 @@
    "id": "bb_moll_k_hn",
    "event": "EV_BAR_TALK",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "chance": 65,
    "repeat": 4,
@@ -5330,8 +5321,7 @@
    "id": "bb_moll_i_hn",
    "event": "EV_BAR_TALK",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "chance": 55,
    "repeat": 3,
@@ -5430,8 +5420,7 @@
    "id": "bb_moll_k_face_hn",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "chance": 30,
    "repeat": 2,

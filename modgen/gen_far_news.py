@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "content", "x_far_news.json")
 NATION_HEADS = ("Holy Lord Phoenix", "Emperor Tengu", "Esata the Stone Golem")   # talked about everywhere: no far ring
 SPEAKERS = ["Drifters", "Free Traders", "Nomads", "Vagrants", "Mercenary Guild", "Traders Guild", "Bounty Hunters", "Tech Hunters",
-            "Empire Peasants", "United Cities", "The Holy Nation", "Shek Kingdom", "Okranites", "Anti-Slavers", "Slave Traders",
+            "Empire Peasants", "United Cities", "The Holy Nation", "Shek Kingdom", "Anti-Slavers", "Slave Traders",
             "Swampers", "Hounds", "Shinobi Thieves"]
 DEAD = ["Word {from_region} is that {who} is dead. Or gone. It changes every time it's told.",
         "Somebody big died {in_region}. {Who}, I think. Could be wrong.",

@@ -311,9 +311,12 @@ public sealed class RecordWindowWorldTests
     }
 
     // NopeGuy072 (Discord, 2026-12-12/13): opening the rightmost tab, What's active, left the window invisible and the top button gone
-    // until Esc. Every tab must draw its own page, with the panel icons on, never the failure note.
-    [Fact]
-    public void Every_tab_draws_its_page_with_the_panel_icons_on()
+    // until Esc. Every tab must draw its own page, never the failure note. grizz (Discord, 2026-12-20, build de): the same with the panel
+    // icons off, players' default: each running feature still got an image node, with a null image, and Meitou's layout read its length.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Every_tab_draws_its_page_with_the_panel_icons_on_or_off(bool panelIcons)
     {
         using var game = LongGame();
         var field = typeof(PanelLines).GetField("statusIcon", BindingFlags.Static | BindingFlags.NonPublic)!;
@@ -323,7 +326,7 @@ public sealed class RecordWindowWorldTests
         File.WriteAllBytes(png, Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
         field.SetValue(null, png);
-        LwMod.Settings.PanelIcons = true;
+        LwMod.Settings.PanelIcons = panelIcons;
         try
         {
             using var w = new Window();
@@ -356,8 +359,11 @@ public sealed class RecordWindowWorldTests
                         string.Join(" | ", w.All().Select(n => n.Text).Where(t => t.Length > 0).Take(40)));
                     Assert.False(w.All().Any(n => n.Text.EndsWith("page couldn't be drawn.", StringComparison.Ordinal)));
                     Assert.Empty(w.Arrange());
-                    if (started.Count > 0 && Enum.TryParse<UiNodeKind>("Image", out var image))
-                        Assert.Contains(w.All(), n => n.Kind == image);   // the "on" icon beside each running feature
+                    if (Enum.TryParse<UiNodeKind>("Image", out var image))
+                    {
+                        if (started.Count > 0 && panelIcons) Assert.Contains(w.All(), n => n.Kind == image);   // the "on" icon beside each running feature
+                        if (!panelIcons) Assert.DoesNotContain(w.All(), n => n.Kind == image);
+                    }
                 }
             }
             finally { ActiveFeatures.Clear(); }
@@ -367,5 +373,145 @@ public sealed class RecordWindowWorldTests
             field.SetValue(null, icon);
             LwMod.Settings.PanelIcons = icons;
         }
+    }
+
+    static IDisposable EmptyGame()
+    {
+        var before = (RecordHost.AtlasList, RecordHost.AtlasPages, RecordHost.HistoryText, RecordHost.Panel, RecordHost.FallenText,
+            RecordHost.Members, RecordHost.AtlasPins, RecordHost.AtlasSeen, RecordHost.AtlasNear);
+        RecordHost.AtlasList = "";
+        RecordHost.AtlasPages = new Dictionary<string, string>();
+        RecordHost.HistoryText = "";
+        RecordHost.Panel = "";
+        RecordHost.FallenText = "";
+        RecordHost.Members = [];
+        RecordHost.AtlasPins = new HashSet<string>();
+        RecordHost.AtlasSeen = null;
+        RecordHost.AtlasNear = new HashSet<string>();
+        return new Restore(() => (RecordHost.AtlasList, RecordHost.AtlasPages, RecordHost.HistoryText, RecordHost.Panel, RecordHost.FallenText,
+            RecordHost.Members, RecordHost.AtlasPins, RecordHost.AtlasSeen, RecordHost.AtlasNear) = before);
+    }
+
+    // grizz (2026-12-20): after NopeGuy072's fix the window still vanished on What's active with the icons off. Every tab, laid out by
+    // Meitou as the game does, in every state the icons and the feature list can be in, a long game and a new one, with and without a
+    // search: nothing Meitou reports, never the failure note, and the tab bar still there afterwards (the window didn't vanish).
+    [Theory]
+    [InlineData("on", true, true)]
+    [InlineData("on", false, false)]
+    [InlineData("off", true, true)]
+    [InlineData("off", false, false)]
+    [InlineData("missing", true, false)]
+    [InlineData("missing", false, true)]
+    public void Every_tab_lays_out_whatever_the_icons_features_and_game(string icons, bool longGame, bool allStarted)
+    {
+        using var game = longGame ? LongGame() : EmptyGame();
+        var field = typeof(PanelLines).GetField("statusIcon", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var icon = field.GetValue(null);
+        bool wasOn = LwMod.Settings.PanelIcons;
+        var png = Path.Combine(AppContext.BaseDirectory, "twr-active-sweep.png");
+        File.WriteAllBytes(png, Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
+        field.SetValue(null, icons == "missing" ? null : png);
+        LwMod.Settings.PanelIcons = icons != "off";
+        var systemsField = typeof(ActiveFeatures).GetField("systems", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var features = (Array)typeof(ActiveFeatures).GetField("Features", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        var names = features.Cast<object>().SelectMany(f => f.GetType().GetProperties().Where(p => p.PropertyType == typeof(string))
+            .Select(p => p.GetValue(f) as string)).OfType<string>().Where(n => n.StartsWith("lw-", StringComparison.Ordinal)).ToHashSet();
+        systemsField.SetValue(null, allStarted ? names : new HashSet<string>());
+        try
+        {
+            using var w = new Window();
+            foreach (string query in new[] { "", "zzz" })
+            {
+                UiInput.Query = query;
+                foreach (var tab in new[] { "Record", "Titles", "History", "Fallen", "Atlas", "Jobs", "Squads", "Settings", "What’s active" })
+                {
+                    w.Tab(tab);
+                    w.Forget();
+                    for (int frame = 0; frame < 3; frame++)
+                    {
+                        w.Draw();
+                        string where = $"{icons}/{longGame}/{allStarted}/'{query}'/{tab}";
+                        Assert.False(w.All().Any(n => n.Text.EndsWith("page couldn't be drawn.", StringComparison.Ordinal)), where);
+                        Assert.Empty(w.Arrange().Select(e => $"{where}: {e}"));
+                        Assert.True(w.All().Any(n => n.Text == "What’s active"), $"{where}: the tab bar is gone");
+                    }
+                }
+                // closed and opened again, as grizz did: it comes back on the same tab, still drawn
+                StatsUi.open = false;
+                w.Draw();
+                StatsUi.open = true;
+                w.Draw();
+                Assert.Empty(w.Arrange());
+                Assert.True(w.All().Any(n => n.Text == "What’s active"));
+            }
+        }
+        finally
+        {
+            UiInput.Query = "";
+            ActiveFeatures.Clear();
+            field.SetValue(null, icon);
+            LwMod.Settings.PanelIcons = wasOn;
+        }
+    }
+
+    // The guard behind every tab: a node string left null (Meitou's layout reads Image, Portrait, Tooltip, Text and Style without a
+    // null check) becomes empty before Meitou sees it, so one bad node can no longer take the whole window down.
+    [Fact]
+    public void A_null_node_string_is_drawn_empty_instead_of_hiding_the_window()
+    {
+        var reg = typeof(UiRegistration);
+        var hostType = reg.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
+        var host = Activator.CreateInstance(hostType, nonPublic: true)!;
+        var constructor = Assert.Single(reg.GetConstructors(Members));
+        using var registration = (UiRegistration)constructor.Invoke([host, "null-node-test",
+            .. constructor.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+        var kind = Enum.TryParse<UiNodeKind>("Image", out var image) ? image : UiNodeKind.Label;
+        var root = new UiNode(registration.Key("root"));
+        var bad = new UiNode(registration.Key("bad"), kind);
+        int nulled = 0;
+        foreach (var name in new[] { "Image", "Text", "Tooltip", "Style" })
+            if (typeof(UiNode).GetProperty(name) is { CanWrite: true } prop && prop.PropertyType == typeof(string))
+            {
+                prop.SetValue(bad, null);
+                nulled++;
+            }
+        root.Children.Add(bad);
+        Assert.True(nulled >= 2);                                   // Text and Style on every Meitou the mod supports
+        Assert.Equal(nulled, StatsUi.Sanitize(root));
+        foreach (var p in typeof(UiNode).GetProperties().Where(p => p.PropertyType == typeof(string) && p.GetIndexParameters().Length == 0))
+            Assert.NotNull(p.GetValue(bad));
+        Assert.Equal(0, StatsUi.Sanitize(root));
+    }
+
+    // Two kinds of null string in one window, frame after frame: each is logged once, not every frame (the old guard logged on each
+    // change of kind, so two kinds alternated and wrote two lines a frame).
+    [Fact]
+    public void Two_kinds_of_null_string_are_logged_once_each_not_every_frame()
+    {
+        var log = RecordHost.Log;
+        var logged = new List<string>();
+        try
+        {
+            RecordHost.Log = l => { if (l.Contains("drawn empty")) logged.Add(l); };
+            var reg = typeof(UiRegistration);
+            var host = Activator.CreateInstance(reg.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!, nonPublic: true)!;
+            var constructor = Assert.Single(reg.GetConstructors(Members));
+            using var registration = (UiRegistration)constructor.Invoke([host, "null-log-test",
+                .. constructor.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+            for (int frame = 0; frame < 5; frame++)
+            {
+                var root = new UiNode(registration.Key("root"));
+                var a = new UiNode(registration.Key("a"), UiNodeKind.Label);
+                var b = new UiNode(registration.Key("b"), UiNodeKind.Button);
+                typeof(UiNode).GetProperty("Text")!.SetValue(a, null);
+                typeof(UiNode).GetProperty("Style")!.SetValue(b, null);
+                root.Children.Add(a);
+                root.Children.Add(b);
+                Assert.Equal(2, StatsUi.Sanitize(root));
+            }
+            Assert.True(logged.Count <= 2, $"{logged.Count} lines for two kinds over five frames");
+        }
+        finally { RecordHost.Log = log; }
     }
 }

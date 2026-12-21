@@ -142,6 +142,8 @@ def workshop_notes(changelog, build):
             full.append("[list]" if bullet else "[/list]")
             in_list = bullet
         text = re.sub(r"\*\*(.+?)\*\*", r"[b]\1[/b]", line).replace(chr(96), "")
+        # Markdown links in the changelog become BBCode: Steam shows [text](url) as it is (Supply Lines in dg, 2026-12-21)
+        text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"[url=\2]\1[/url]", text)
         full.append(("[*]" if bullet else "") + text)
     if in_list:
         full.append("[/list]")

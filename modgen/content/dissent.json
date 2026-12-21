@@ -768,10 +768,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -1073,10 +1070,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -1401,10 +1395,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    15
-   ],
+   "relation": [">", 15, "target"],
    "lines": [
     {
      "say": [
@@ -1733,10 +1724,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -2079,10 +2067,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    15
-   ],
+   "relation": [">", 15, "target"],
    "lines": [
     {
      "say": [
@@ -2677,10 +2662,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3056,10 +3038,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3237,10 +3216,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3519,10 +3495,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3737,10 +3710,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [

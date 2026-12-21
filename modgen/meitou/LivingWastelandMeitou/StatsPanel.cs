@@ -595,7 +595,33 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (!open) whoOpen = false;
         if (RecordHotkey.TakeNotice() is { } notice) Notices.Controls(notice);
         AddNotices(root, ctx, s);
+        Sanitize(root);
         return root;
+    }
+
+    static readonly System.Reflection.PropertyInfo[] NodeStrings = typeof(UiNode).GetProperties()
+        .Where(p => p.PropertyType == typeof(string) && p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0).ToArray();
+    static readonly HashSet<string> nullFixesTold = [];
+
+    /// <summary>Meitou's layout reads every string of a node without a null check (Image, Portrait, Tooltip, Text, Style). A null one
+    /// throws after our build, outside SafeWindow, and Meitou then leaves out everything we drew, each frame: the window and its button
+    /// vanish (grizz, de: a null status icon on What's active). Every null string becomes empty, and each kind is logged once a session (logging
+    /// only a change of kind wrote two lines every frame while two kinds were null).</summary>
+    internal static int Sanitize(UiNode node)
+    {
+        int fixedCount = 0;
+        foreach (var prop in NodeStrings)
+        {
+            if (prop.GetValue(node) is not null) continue;
+            prop.SetValue(node, "");
+            fixedCount++;
+            if (nullFixesTold.Add($"{node.Kind} {prop.Name}"))
+            {
+                RecordHost.Log($"squad record: a {node.Kind} node had no {prop.Name}; drawn empty");
+            }
+        }
+        foreach (var child in node.Children) fixedCount += Sanitize(child);
+        return fixedCount;
     }
 
     /// <summary>The floating notices (Notices.cs): newest on top, each fading out over its last second.</summary>
@@ -857,9 +883,11 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                     win.Children.Add(Node(10 * s, y + 1 * s, textW, lineH - 2 * s, Style("row", s), UiNodeKind.Button, row.Text, pick, row.Key));
                     if (row.New) win.Children.Add(Node(10 * s + textW - 56 * s, y + 1 * s, 52 * s, lineH - 2 * s, Style("new", s), UiNodeKind.Label, "new"));
                     break;
-                case RowKind.Text when tab == 7 && row.New && ImageKind is not null && ImageProp is not null:
+                // only with an icon to show: Meitou's layout reads the image's length, so a null one (panel icons off, players' default)
+                // threw outside SafeWindow and the whole window vanished, every frame (grizz, de)
+                case RowKind.Text when tab == 7 && row.New && ImageKind is not null && ImageProp is not null && PanelLines.StatusIcon is { Length: > 0 } icon:
                     var marker = Node(10 * s, y + 3 * s, 16 * s, 16 * s, "", ImageKind!.Value);
-                    ImageProp!.SetValue(marker, PanelLines.StatusIcon);
+                    ImageProp!.SetValue(marker, icon);
                     win.Children.Add(marker);
                     win.Children.Add(Node(28 * s, y, textW - 18 * s, lineH, Style("text", s), UiNodeKind.Label, row.Text));
                     break;

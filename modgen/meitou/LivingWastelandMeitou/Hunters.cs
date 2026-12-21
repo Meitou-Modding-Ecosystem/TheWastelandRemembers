@@ -172,9 +172,9 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
             if (prey.Count == 0 && Shelter(d, players) is { } town)
             {
-                Pursuit.WaitOutside(world, p, town.Centre, town.Radius, approach: true);
+                Pursuit.WaitOutside(world, p, town.Centre, Pursuit.WaitRadius(town.Radius, town.Node, out bool siege), approach: true);
                 if (waitingOutside.Add(key))
-                    LwMod.Log($"bounty hunters: the crew from {crew.Town} is waiting outside {town.Name}");
+                    LwMod.Log($"bounty hunters: the crew from {crew.Town} is waiting outside {town.Name}{(siege ? ", clear of the siege" : "")}");
             }
             else if (prey.Count > 0)
             {
@@ -245,11 +245,11 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
     /// Any inhabited town the squad is in shelters it: a crew that followed the squad into a town that never hired it fought that town's
     /// people in its streets (Meitou report 2048's log, Mongrel, cd3).
     /// Ruins and nests are no shelter. With `only`, just that town (an employer holds back a new crew while the squad is in it).
-    static (Vector2 Centre, float Radius, string Name)? Shelter(PopulationData data, List<(float X, float Z)> players, string? only = null) =>
+    static (Vector2 Centre, float Radius, string Name, string Node)? Shelter(PopulationData data, List<(float X, float Z)> players, string? only = null) =>
         LwMod.Settings.BountyCrewsWaitOutside ? TownAround(data, players, only) : null;
 
     /// <summary>The inhabited town a player character is in (or near its walls), if any.</summary>
-    internal static (Vector2 Centre, float Radius, string Name)? TownAround(PopulationData data, List<(float X, float Z)> players, string? only = null)
+    internal static (Vector2 Centre, float Radius, string Name, string Node)? TownAround(PopulationData data, List<(float X, float Z)> players, string? only = null)
     {
         foreach (var site in data.Sites)
         {
@@ -258,7 +258,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             var centre = new Vector2(site.Position.X, site.Position.Z);
             float radius = site.Town.Radius + 300f;
             if (players.Any(p => Vector2.DistanceSquared(centre, new(p.X, p.Z)) <= radius * radius))
-                return (centre, radius, site.Town.Name);
+                return (centre, radius, site.Town.Name, NewsSystem.NodeOf(site));
         }
         return null;
     }
@@ -431,6 +431,30 @@ public static class Pursuit
     internal static string? ReadTag(Platoon platoon) =>
         Tags(platoon)?.TryGetValue(TagNamespace, out var own) == true && !string.IsNullOrEmpty(own)
             ? own : modTag?.GetValue(platoon) as string;
+
+    /// <summary>
+    /// A party another mod runs: held in that mod's name (<c>HoldOwner</c>), or held without a name while it carries another mod's mark and none
+    /// of ours. A mark alone is not enough: other mods tag parties they only note (a traveller, a party number) and leave the walking to the
+    /// game, and those stay the rival's own. PZA's Supply Lines (0.11.0, read 2026-12-20) holds and sends its caravans with an unnamed hold and
+    /// despawns them on arrival, marked "pza.supply:": steering one after a caravan guard turned rival would have both mods send the same party,
+    /// and it would vanish with the caravan.
+    /// </summary>
+    internal static bool AnotherModsParty(Platoon platoon)
+    {
+        if (OutlawCampsSystem.HeldByAnotherMod(platoon)) return true;
+        if (held?.GetValue(platoon) is not true) return false;
+        if (ReadTag(platoon) is { } own && IsTwrTag(own)) return false;
+        if (SharedTag(platoon) is { Length: > 0 } shared && !IsTwrTag(shared)) return true;
+        if (Tags(platoon) is { } tags)
+            foreach (var (mod, value) in tags)
+                if (mod != TagNamespace && !string.IsNullOrEmpty(value)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// <c>Platoon.Held</c>, read by reflection: Meitou before holds has none.
+    /// </summary>
+    static readonly PropertyInfo? held = typeof(Platoon).GetProperty("Held") is { CanRead: true } h && h.PropertyType == typeof(bool) ? h : null;
 
     // Proximity fallback must also exclude squads marked exclusively in another mod's namespace.
     internal static bool IsUntagged(Platoon platoon) =>
@@ -1038,6 +1062,19 @@ public static class Pursuit
 
     /// <summary>How far beyond a town's edge a waiting pursuer may stand before it is brought nearer (the hand walk stops 300 m short).</summary>
     internal const float EdgeBand = 400f;
+
+    /// <summary>How far from a besieged place's centre a pursuer waits, at least. Dustlife's besieging bands sit 1000 out (its
+    /// `WarfareConfig.SiegeOffset`, read in its source 2026-12-20) and become real squads near the player. A town (radius 2500, Meitou's
+    /// `TownData.Radius`) already has its wait spot far beyond them; a village's (937.5) was only about 340 past their ring, so a rival or
+    /// crew waiting there stood among the besiegers. 600 more keeps it out of their ring and the siege's fights.</summary>
+    internal const float SiegeRing = 1600f;
+
+    /// <summary>The radius a pursuer waits outside: the town's own, or clear of the siege ring while Supply Lines has the town besieged.</summary>
+    internal static float WaitRadius(float radius, string node, out bool siege)
+    {
+        siege = SupplyLinesLink.Besieged(node);
+        return siege ? Math.Max(radius, SiegeRing) : radius;
+    }
 
     internal static void ReleaseCrew(Platoon p, string tag)
     {

@@ -1193,14 +1193,14 @@
     "region": "Fog Islands and Floodlands",
     "outlaw": true,
     "about": "Cuddy Pell. Mad as a flooded fish and twice as slippery. He claims the road is his dinner plate and he sets a place for every traveller. He carries a goat head in a sack. We do not ask. He wanders the flooded coast with no plan anyone can follow.",
-    "wanted_for": "Wanted by United Cities, Traders Guild, Fisher."
+    "wanted_for": "Wanted by United Cities, Traders Guild."
    },
    "Little Pell": {
     "epithet": "who took over Cuddy Pell's gang",
     "region": "Fog Islands and Floodlands",
     "outlaw": true,
     "about": "Nobody's sure if he's Cuddy's son, his brother or just someone who started dressing like him. The flooded coast doesn't seem to care which. Took over Cuddy Pell's gang. For now the price on them is smaller than Pell's was.",
-    "wanted_for": "Wanted by United Cities, Traders Guild, Fisher."
+    "wanted_for": "Wanted by United Cities, Traders Guild."
    },
    "Tchik of Seven Voices": {
     "epithet": "a roaming hiveless drone",
@@ -16432,30 +16432,6 @@
    ],
    [
     "",
-    "Every wound is a story, and most of them end the same."
-   ],
-   [
-    "",
-    "A splint and a stern word fix most things. The rest, I charge extra."
-   ],
-   [
-    "",
-    "A man came in with a bolt in his thigh and asked if it would scar. It did. He lived."
-   ],
-   [
-    "",
-    "People think I'm kind. I'm thrifty. A man who lives pays twice."
-   ],
-   [
-    "",
-    "I stitched three Shek last week. They didn't wince."
-   ],
-   [
-    "",
-    "Wash your hands. Nobody ever does. That's how I make my living."
-   ],
-   [
-    "",
     "Nobody in the Hub calls for the law."
    ],
    [
@@ -23096,7 +23072,7 @@
    ],
    [
     "",
-    "They buried the Tallyman in his own soft ground. The fishers say it was a courtesy he didn't give."
+    "They buried the Tallyman in his own soft ground. The drifters say it was a courtesy he didn't give."
    ],
    [
     "",
@@ -23216,7 +23192,7 @@
    ],
    [
     "",
-    "A fisher cut the ropes and buried what the sea left. He doesn't go near the flats anymore."
+    "A drifter cut the ropes and buried what the sea left. He doesn't go near the flats anymore."
    ],
    [
     "",
