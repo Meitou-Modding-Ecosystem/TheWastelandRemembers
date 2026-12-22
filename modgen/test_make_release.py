@@ -25,7 +25,8 @@ class SteamReleaseTests(TestCase):
         self.dll.parent.mkdir(parents=True)
         self.dll.write_bytes(b"fixture")
         for name in ("save-logs.sh", "The_Wasteland_Remembers_features.txt", "MODDER_API.md"):
-            (self.root / name).write_text("", encoding="utf-8")
+            (self.root / name).write_text("- MeitouClient {meitou} (more)\n" if "features" in name else "", encoding="utf-8")
+        (self.dll.parent / "meitou.json").write_text('{"gameVersion": ">=0.17.3 <0.48.0"}', encoding="utf-8")
         self.here = mock.patch.object(make_release, "HERE", str(self.root))
         self.here.start()
         self.addCleanup(self.here.stop)
@@ -94,3 +95,5 @@ class SteamReleaseTests(TestCase):
         with ZipFile(self.out / (stem + ".zip")) as archive:
             self.assertEqual(archive.read("mods/LivingWasteland/" + self.dll.name), b"fixture")
             self.assertIn(b"<id>3839368189</id>", archive.read("mods/LivingWasteland/_LivingWasteland.info"))
+            for name in ("README.txt", "Features.txt"):         # the range comes from meitou.json, not typed by hand (it went stale)
+                self.assertIn(b"- MeitouClient 0.17.3 to 0.47 (", archive.read(name), name)

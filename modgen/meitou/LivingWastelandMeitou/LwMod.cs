@@ -293,7 +293,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261221dg";
+    public const string HelperBuild = "20261222dh";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -308,6 +308,7 @@ public sealed class LwMod : IMod
         }
         var table = JsonSerializer.Deserialize<CodeTable>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("lw_codes.json is empty");
+        WorldKinds.SilentInTheBaseGame = (table.Silent ?? []).ToHashSet(StringComparer.Ordinal);
         LwState.Initial = table.Variables.ToDictionary(v => v.Name, v => v.Initial);
         PlaytestLog.EngineLog = c.Log;
         Log = line => { PlaytestLog.Message(line); LogTally.Count(line); c.Log(line); };
@@ -340,6 +341,8 @@ public sealed class LwMod : IMod
         RegisterQuestRoutes(c, table.QuestRoutes);
         RegisterTakes(c, table.TakeItems);
         RegisterSquadItems(c, table.SquadItems);
+        foreach (var person in table.AboutPeople ?? [])
+            c.AddDialogueCondition(person.Code, check => check.Matches(StillAbout(check.World, person.Item)));
         RegisterCarried(c, table.Carried);
         Rumours = table.Rumours ?? [];
         foreach (var r in Rumours)
@@ -354,7 +357,7 @@ public sealed class LwMod : IMod
             c.AddDialogueCondition(contracts.Offer, check =>
             {
                 bool ok = ContractOffers.Allows(check.World, check.Subject, check.Condition.Value);
-                if (!ok) OfferWhy(check.World, check.Speaker, $"band {check.Condition.Value}", $"the squad isn't ready for band {check.Condition.Value} work (or is carrying someone)");
+                if (!ok) OfferWhy(check.World, check.Speaker, check.Subject, $"band {check.Condition.Value}", $"the squad isn't ready for band {check.Condition.Value} work (or is carrying someone)");
                 return check.Matches(ok);
             });
             c.AddDialogueCondition(contracts.Handin, check =>
@@ -374,6 +377,8 @@ public sealed class LwMod : IMod
         RegisterMemorials(c, table.Memorials);
         if (table.AtRebirth > 0)
             c.AddDialogueCondition(table.AtRebirth, check => check.Matches(AtRebirth(check.World, check.Speaker)));
+        if (table.LivedIn > 0)
+            c.AddDialogueCondition(table.LivedIn, check => check.Matches(LivedIn(check.World, check.Speaker)));
         if (table.Pacifier > 0)
             c.AddDialogueCondition(table.Pacifier, check =>
             {
@@ -393,6 +398,9 @@ public sealed class LwMod : IMod
         {
             var unlockable = new HashSet<string>(business.Roots ?? [], StringComparer.Ordinal);
             c.AddDialogueCondition(business.Code, check => check.Compare(UnlockedBusiness(check.World, check.Speaker, unlockable)));
+            var speakers = new BusinessSpeakers(business.Speakers, business.LeaderSquads, business.MemberSquads);
+            if (business.SpeakerCode > 0)
+                c.AddDialogueCondition(business.SpeakerCode, check => check.Compare(DoesBusiness(check.World, check.Speaker, speakers) ? 1 : 0));
         }
         if (table.Gear is { } gear)
         {
@@ -566,6 +574,7 @@ public sealed class LwMod : IMod
         {
             var population = ctx.Find<PopulationSystem>();
             JobsPage.StateTrue = population is null ? null : state => population.States.IsTrue(state);
+            JobsPage.NamedKilled = name => LwDeeds.Latest?.Record.KilledNamed(name) == true;
             return new LwSystem(population, ctx.Find<DialogueSystem>(), ctx.Data);
         }, SystemAnchor.End);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: quests"), _ => LwState.Latest?.Summary() ?? "no world yet", hasField: false);
@@ -838,18 +847,24 @@ public sealed class LwMod : IMod
         return cold.Faction >= 0 && cold.Faction < data.Factions.Count ? data.Factions[cold.Faction].Name : null;
     }
 
-    /// <summary>Gives `count` of an item to the effect's target (a barman's "on the house"); logged, nothing happens if there is no room.</summary>
+    /// <summary>Gives `count` of an item to the effect's target (a barman's "on the house") and says so; what doesn't fit is dropped at their feet,
+    /// as the game does with its own gifts.</summary>
     static void Give(DialogueAct act, string itemRecord, int count)
     {
         var data = LwState.For(act.World).Data;
         var table = act.World.Characters;
         if (data is null || !table.TryResolveNext(act.Target, out int slot) || table.Cold(slot)?.Inventory is not { } inventory) return;
-        int given = 0;
+        int given = 0, dropped = 0;
         for (; given < count; given++)
         {
-            if (data.Items.Create(itemRecord) is not { } item || !InventoryCompat.Add(inventory, item)) break;
+            if (data.Items.Create(itemRecord) is not { } item) break;
+            if (InventoryCompat.Add(inventory, item)) continue;
+            act.World.GroundItems.Drop(item, table.Next[slot].Position, 0);
+            dropped++;
         }
-        if (Settings.LogChanges) Log($"gift: {given} of {count} x {data.Db.Find(itemRecord)?.Name ?? itemRecord}");
+        string name = data.Db.Find(itemRecord)?.Name ?? itemRecord;
+        if (given > 0) act.World.Post($"Received {name}{(given > 1 ? $" x{given}" : "")}{(dropped > 0 ? " (no room: it's on the ground)" : "")}");
+        if (Settings.LogChanges) Log($"gift: {given} of {count} x {name}{(dropped > 0 ? $", {dropped} on the ground" : "")}");
     }
 
     /// <summary>How far a character stands from an outlaw's ground (float.MaxValue when unknown: then reach does not limit and no bonus is paid).</summary>
@@ -904,6 +919,26 @@ public sealed class LwMod : IMod
         return open;
     }
 
+    /// <summary>
+    /// Whether <paramref name="speaker"/> trades, hires or pays: from their own dialogue (their character record), or from the dialogue of the
+    /// squad they are in (its template, as its leader or a member, as Meitou picks what they speak from). A job offer on a package they share
+    /// with others waits for a speaker who does not, so their menu stays theirs.
+    /// </summary>
+    internal static bool DoesBusiness(World world, CharacterId speaker, BusinessSpeakers business)
+    {
+        if (!world.Characters.TryResolveNext(speaker, out int slot) || world.Characters.Cold(slot) is not { } cold) return false;
+        if ((world.Uniques.RecordOf(speaker) ?? cold.RecordId) is { } record && business.Records.Contains(record)) return true;
+        return cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { } squad
+            && (squad.Leader == speaker ? business.LeaderSquads : business.MemberSquads).Contains(squad.TemplateId);
+    }
+
+    internal sealed class BusinessSpeakers(IEnumerable<string>? records, IEnumerable<string>? leaderSquads = null, IEnumerable<string>? memberSquads = null)
+    {
+        public readonly HashSet<string> Records = new(records ?? [], StringComparer.Ordinal);
+        public readonly HashSet<string> LeaderSquads = new(leaderSquads ?? [], StringComparer.Ordinal);
+        public readonly HashSet<string> MemberSquads = new(memberSquads ?? [], StringComparer.Ordinal);
+    }
+
     internal static bool AtRebirth(World world, CharacterId speaker)
     {
         if (LwState.RegisteredIn(world)?.Data is not { } data || !world.Characters.TryResolveNext(speaker, out int slot)) return false;
@@ -911,11 +946,34 @@ public sealed class LwMod : IMod
         return site >= 0 && data.Sites[site].Record.Id == "18921-Newwworld.mod";
     }
 
-    static readonly HashSet<string> offerWhy = new(StringComparer.Ordinal);
+    /// <summary>Alive and not in the squad: people don't gossip about where to hire someone who already walks with you, or who died at your side
+    /// (SWEEP.md F19).</summary>
+    internal static bool StillAbout(World world, string record) =>
+        world.Uniques.StateOf(record) != Meitou.Simulation.Factions.UniqueState.Dead &&
+        !(world.Uniques.Find(record) is { Handle.IsNone: false } entry && world.Characters.TryResolveNext(entry.Handle, out int slot) &&
+            world.Characters.Cold(slot) is { IsPlayer: true });
 
-    /// <summary>Why a contract wasn't offered, to log.txt once per giver and reason (dialogue checks run every frame while hovering).</summary>
-    static void OfferWhy(World world, CharacterId speaker, string topic, string why)
+    /// <summary>Whether the speaker is in a town people live and trade in, and which would have them. The game's own "entered a town" event
+    /// also comes for wolf dens, ruins, labs and bandit camps (SWEEP.md F37).</summary>
+    internal static bool LivedIn(World world, CharacterId speaker)
     {
+        if (LwState.RegisteredIn(world)?.Data is not { } data || !world.Characters.TryResolveNext(speaker, out int slot)) return false;
+        int site = data.TownAt(world.Characters.Next[slot].Position);
+        if (site < 0 || site >= data.Sites.Count || !TownHeatSite.LivedIn(data.Sites[site])) return false;
+        int owner = site < data.SiteFactions.Count ? data.SiteFactions[site] : -1;
+        return owner >= 0 && owner < data.Factions.Count && owner != world.Player.Faction &&
+            !WorldKinds.ComesForYou(data.Factions[owner].Name, data.Relations.Get(owner, world.Player.Faction));
+    }
+
+    static readonly HashSet<string> offerWhy = new(StringComparer.Ordinal);
+    const double OfferWhyMetres = 10;
+
+    /// <summary>Why a contract wasn't offered, to log.txt once per giver and reason (dialogue checks run every frame while hovering).
+    /// Only for a giver the squad stands beside: after 0.43.3 Meitou asks everyone in sight whether they'd talk (its TalkCache), and a walk
+    /// through a town would log the lot (roadmap 2.141).</summary>
+    internal static void OfferWhy(World world, CharacterId speaker, CharacterId asker, string topic, string why)
+    {
+        if (MetresApart(world, speaker, asker) > OfferWhyMetres) return;
         string who = world.Characters.TryResolveNext(speaker, out int s) && world.Characters.Cold(s) is { } cold ? cold.Name : speaker.ToString();
         lock (offerWhy)
         {
@@ -960,16 +1018,21 @@ public sealed class LwMod : IMod
                 int index = o.Index;
                 string who = isSuccessor ? o.Successor!.Character : o.Character;
                 if (n.Successor > 0 && !isSuccessor)
-                    c.AddDialogueCondition(n.Successor, check => check.Matches(OutlawCampsSystem.For(check.World)?.SuccessorActive(check.World, index) == true));
+                    c.AddDialogueCondition(n.Successor, check => check.Matches(OutlawCampsSystem.For(check.World)?.SuccessorLeads(check.World, index) == true));
                 c.AddDialogueCondition(n.Town, check => check.Compare(OutlawCampsSystem.For(check.World)?.CampTown(index) ?? 0));
                 c.AddDialogueCondition(n.Dir, check => check.Compare(OutlawCampsSystem.For(check.World)?.CampDir(index) ?? 0));
                 if (n.Reach > 0)
                     c.AddDialogueCondition(n.Reach, check =>
                     {
+                        if (OutlawCampsSystem.For(check.World)?.StillWanted(check.World, who) == false)
+                        {
+                            OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name} is dead, caught or with the squad");
+                            return check.Matches(false);
+                        }
                         float d = GroundDistance(check.World, check.Speaker, index);
                         bool near = d == float.MaxValue || CampRules.InReach(d, Settings.ContractReach);
                         // cv test (2026-12-13): no guard in Stoat offered a contract and nothing said why; once per giver and outlaw
-                        if (!near) OfferWhy(check.World, check.Speaker, n.Name, $"{n.Name}'s ground is {d / CampRules.Km:0.0} km away (reach {Settings.ContractReach} km)");
+                        if (!near) OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name}'s ground is {d / CampRules.Km:0.0} km away (reach {Settings.ContractReach} km)");
                         return check.Matches(near);
                     });
                 if (n.NewsReach > 0)
@@ -1252,11 +1315,15 @@ public sealed class LwMod : IMod
     sealed record CodeTable(List<VariableCode> Variables, List<TakeCode> TakeItems, JobTable? Jobs, List<RumourCode>? Rumours, NotorietyTable? Notoriety,
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
-        List<TakeCode>? SquadItems = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
-        List<CarriedCode>? Carried = null, int AtRebirth = 0, int Night = 0, int CarryingStranger = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
-        BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0);
-    /// <summary>Game business lines that start locked, and the condition that counts how many are unlocked for the speaker.</summary>
-    sealed record BusinessTable(int Code, List<string>? Roots = null);
+        List<TakeCode>? SquadItems = null, List<TakeCode>? AboutPeople = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
+        List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
+        BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0, List<string>? Silent = null);
+    /// <summary>
+    /// Game business lines that start locked, and the condition that counts how many are unlocked for the speaker; and the condition that
+    /// tells whether the speaker's character record does business (Speakers), which job offers on shared packages wait on.
+    /// </summary>
+    sealed record BusinessTable(int Code, List<string>? Roots = null, int SpeakerCode = 0, List<string>? Speakers = null,
+        List<string>? LeaderSquads = null, List<string>? MemberSquads = null);
     sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
     sealed record NearPlaceCode(string Town, int Code);
     sealed record MarchTable(int Marching);
@@ -1516,6 +1583,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         var hot = table.Previous;
         var players = new Dictionary<string, CharacterId>();
         var patrons = new Dictionary<string, List<CharacterId>>();
+        var fighting = new HashSet<string>();              // buildings where one of the squad is in a fight (SWEEP.md F29)
         for (int s = 0; s < hot.Length; s++)
         {
             if (!hot[s].Alive || hot[s].Dormant || table.Cold(s) is not { } cold) continue;
@@ -1523,13 +1591,14 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (cold.IsPlayer)
             {
                 var listener = table.IdOf(s);
+                if (cold.InCombat) fighting.Add(building);
                 if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned) &&
                     WorldKinds.CanSpeak(hasBody: cold.Animal is null, unconscious: cold.Medical?.Incapacitated == true,
                         dead: cold.Medical?.Dead == true, playingDead: cold.Medical?.PlayingDead == true,
                         carried: !cold.CarriedBy.IsNone, inBed: Sleep.Is(world, listener)) && !CardTable.Busy(world, listener))
                     players.TryAdd(building, listener);
             }
-            else if (!BarTalkRules.Speaks(cold.IsImprisoned) || CardTable.Busy(world, table.IdOf(s)) || BathhouseGuests.Contains(world, cold.SquadId)) continue;
+            else if (!BarTalkRules.Speaks(cold.IsImprisoned, cold.InCombat, Enemy(cold.Faction)) || CardTable.Busy(world, table.IdOf(s)) || BathhouseGuests.Contains(world, cold.SquadId)) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
             else patrons[building] = [table.IdOf(s)];
         }
@@ -1540,7 +1609,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         foreach (var (building, player) in players)
         {
             if (said >= BarLinesPerPass) break;
-            if (!patrons.TryGetValue(building, out var here) || !bars.BuildingReady(building, world.Tick)) continue;
+            if (fighting.Contains(building) || !patrons.TryGetValue(building, out var here) || !bars.BuildingReady(building, world.Tick)) continue;
             bool spoke = false;
             foreach (var npc in BarPacer<CharacterId>.Order(here, world.Tick, building.Length))
             {
@@ -1556,6 +1625,9 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (!spoke) bars.Nothing(building, world.Tick, retry);
         }
         if (world.Tick % (BarPass * 100) == 0) bars.Prune(world.Tick);
+
+        bool Enemy(int faction) => data is not null && faction >= 0 && faction < data.Factions.Count &&
+            data.Relations.Get(faction, world.Player.Faction) <= WorldKinds.HostileRelation;
     }
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)

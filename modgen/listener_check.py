@@ -207,9 +207,28 @@ def dialogues(obj):
             yield from dialogues(v)
 
 
+def job_dialogues(pack):
+    """What job givers say (quest offers, steps and reports, contracts), shaped like dialogues: they were never checked (SWEEP.md), and called
+    a Shek a flatskin and a woman brother. "say", a contract's "offer" and the like are the giver's; "accept" and "decline" are the player's."""
+    GIVER, PLAYER = ("say", "offer", "accepted", "report", "handin", "say_alive"), ("accept", "decline")
+
+    def lines(part):
+        for key in GIVER + PLAYER:
+            said = part.get(key)
+            said = [said] if isinstance(said, str) else said
+            if isinstance(said, list) and all(isinstance(t, str) for t in said):
+                yield dict({"say": said}, **({"speaker": "T_TARGET_IF_PLAYER"} if key in PLAYER else {}))
+
+    for kind in ("quests", "contracts"):
+        for job in (pack.get(kind) or []) if isinstance(pack, dict) else []:
+            for part in [job, job.get("offer"), job.get("report"), *(job.get("steps") or [])]:
+                if isinstance(part, dict) and (found := list(lines(part))):
+                    yield dict({k: v for k, v in part.items() if k in ("races", "target_races", "if", "characters")}, id=job["id"], lines=found)
+
+
 def check_pack(name, pack):
     rows = []
-    for dlg in dialogues(pack):
+    for dlg in [*dialogues(pack), *job_dialogues(pack)]:
         did = dlg.get("id") or dlg.get("name") or "?"
         for line, chain in walk_lines(dlg.get("lines"), []):
             if line.get("silent"):

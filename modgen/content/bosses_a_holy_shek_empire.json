@@ -415,6 +415,10 @@
   },
   {
    "id": "ba_phoenix_dead_hn_succession",
+   "while_leads": [
+    "High Inquisitor Seta",
+    "High Inquisitor Valtena"
+   ],
    "event": "EV_BAR_TALK",
    "factions": [
     "The Holy Nation"
@@ -516,6 +520,7 @@
    "chance": 65,
    "repeat": 4,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -546,6 +551,10 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": [
+    "Emperor Tengu",
+    "High Inquisitor Valtena"
+   ],
    "lines": [
     {
      "say": [
@@ -629,6 +638,7 @@
   },
   {
    "id": "ba_phoenix_imp_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -717,12 +727,6 @@
       "Phoenix is dead and you're walking in Okran's light.",
       "Heretic. Killer. You'll burn for the Holy Lord, and I'll bring the wood.",
       "Do you hear them? The bells? They're tolling for what you did."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -751,12 +755,6 @@
       "I have a ledger for you, murderer. Phoenix's name at the top, yours underneath, and a price beside it.",
       "The Holy Lord is ash and you are worth a fortune. Do not take it personally.",
       "Every inquisitor in the Nation has your description. I have your face."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       4000
-      ]
      ]
     }
    ]
@@ -905,6 +903,7 @@
    "chance": 36,
    "repeat": 2,
    "player_only": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -946,12 +945,6 @@
       "Chains for the Holy Lord! I'll tear them off with my teeth if I must.",
       "Return him. Return him, and perhaps the pyre will be short.",
       "Chains on the Holy Lord! The Flame itself will answer for that insult, heretic."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -1014,6 +1007,7 @@
   },
   {
    "id": "ba_phoenix_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Holy Lord Phoenix"
@@ -1202,6 +1196,10 @@
    "chance": 40,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": [
+    "Holy Lord Phoenix",
+    "High Inquisitor Valtena"
+   ],
    "lines": [
     {
      "say": [
@@ -1232,6 +1230,7 @@
    "chance": 60,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -1385,6 +1384,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Moll",
    "lines": [
     {
      "say": [
@@ -1420,12 +1420,6 @@
       "Murderer. The Wrath of God is already on its way, and I am its herald.",
       "A man who commanded armies, put down by a nobody. I'll correct that mistake.",
       "Seta taught me every prayer I know. You will have the last one, and I will say it over you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -1558,18 +1552,13 @@
       "The High Inquisitor in your keeping. I will burn every road you walk until you free him.",
       "Release him. Release him, and I will pray for you. Keep him, and I will pray for you much harder.",
       "Chains on Seta. Chains on the Flame itself."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
   },
   {
    "id": "ba_seta_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "High Inquisitor Seta"
@@ -1761,6 +1750,7 @@
    "chance": 60,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Lord Inaba",
    "lines": [
     {
      "say": [
@@ -1791,6 +1781,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -1889,6 +1880,10 @@
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": [
+    "Esata the Stone Golem",
+    "Moll"
+   ],
    "lines": [
     {
      "say": [
@@ -1925,12 +1920,6 @@
       "Murderer of the Shield! Okran will see you broken!",
       "I knew him. I served him. I would have followed him into the Flame. Die, stranger.",
       "Valtena was the shield and you broke it. Okran will take your hands before He takes your head."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -2027,18 +2016,13 @@
       "Free him, heretic. Free him, and you will only die slowly.",
       "Your chains bind more than a man. They bind the whole east. Let him out, or watch it burn.",
       "He is Okran's sword. Unchain him, or lose your hand and then your life."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
   },
   {
    "id": "ba_valtena_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "High Inquisitor Valtena"
@@ -2291,6 +2275,7 @@
   },
   {
    "id": "ba_bug_imp_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -2374,6 +2359,7 @@
    "chance": 39,
    "repeat": 2,
    "player_only": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -2483,6 +2469,7 @@
    "chance": 30,
    "repeat": 2,
    "player_only": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -2518,6 +2505,7 @@
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Bayan",
    "lines": [
     {
      "say": [
@@ -2590,6 +2578,7 @@
    "chance": 75,
    "repeat": 5,
    "one_at_a_time": true,
+   "while_leads": "Mukai The Mountain",
    "lines": [
     {
      "say": [
@@ -2679,6 +2668,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -2772,6 +2762,7 @@
    "chance": 65,
    "repeat": 4,
    "one_at_a_time": true,
+   "while_leads": "Mukai The Mountain",
    "lines": [
     {
      "say": [
@@ -2847,12 +2838,6 @@
       "Say your final words quickly. The Kingdom has more to say than you can hear.",
       "Coward. Dog. You killed the Stone Golem and you still have the nerve to breathe my air?",
       "The Stone Golem is dead. I'll give my last breath to the sand if it means yours."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
@@ -2966,18 +2951,13 @@
       "I can hear her name in the wind. Open the cage, you faithless thing.",
       "Chains on Esata. You have a death-wish, /FLATSKIN/, and I am here to grant it.",
       "Free her. Free her and you will die quickly. Keep her and you will wish you had."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
   },
   {
    "id": "ba_esata_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Esata the Stone Golem"
@@ -3072,6 +3052,7 @@
    "chance": 35,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3102,6 +3083,7 @@
    "chance": 65,
    "repeat": 4,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3182,6 +3164,7 @@
   },
   {
    "id": "ba_seto_imp_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -3238,12 +3221,6 @@
       "You killed her and still you walk. I won't let you walk much further.",
       "Seto is dead and you wear no shame. I'll teach you some, with an axe.",
       "The Stone Golem's daughter. You'll answer to the Kingdom, and the Kingdom isn't patient."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
@@ -3304,6 +3281,7 @@
   },
   {
    "id": "ba_seto_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Seto"
@@ -3349,6 +3327,7 @@
    "chance": 25,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3446,6 +3425,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3484,12 +3464,6 @@
       "You killed Mukai. There is a debt the sand will collect. Not tonight, but the sand has patience.",
       "The Mountain fell, and you were there. The Kingdom will repay you, /FLATSKIN/.",
       "Look at me, killer of the Mountain. Look at what you left behind. I am what is left."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -3546,6 +3520,7 @@
    "chance": 25,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3576,6 +3551,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3639,6 +3615,7 @@
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -4052,6 +4029,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -4088,12 +4066,6 @@
       "You killed the one man who cared. Whatever you thought you were doing, you've done it wrong.",
       "Tinfist is gone and you stand there looking tired. I wish it were I who looked tired and you who lay still.",
       "Tinfist is dead and you wear no shame. Explain it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -4
-      ]
      ]
     }
    ]
@@ -4185,18 +4157,13 @@
       "Tinfist in your chains. Twist a link and I'll break your hand. Twist two and I'll break the rest.",
       "Release the Anti-Slaver. Release him now, or I'll make you wish you had never learned his name.",
       "Whatever you're doing to him, stop. Stop, or die as slowly as you can manage."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
   },
   {
    "id": "ba_tinfist_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Tinfist"
@@ -4612,12 +4579,6 @@
       "Arc is dead. Arc is dead and you're here. I don't know what we did to you.",
       "You killed the man who kept us alive. The fog will remember your face.",
       "Arc is dead and you stand there. There is a word for that, and it is not kind."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
@@ -5028,6 +4989,7 @@
    "chance": 75,
    "repeat": 5,
    "one_at_a_time": true,
+   "while_leads": "Longen",
    "lines": [
     {
      "say": [
@@ -5374,12 +5336,6 @@
       "Imperial law is clear. Whoever kills the Emperor, hangs. Come along, quietly.",
       "I have orders for you. They are short. Die.",
       "The Emperor's killer, in the flesh. I've waited my whole career for you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
@@ -5408,12 +5364,6 @@
       "Everyone in the Empire wants a piece of your reward. I mean to be first in line.",
       "Your head on a pole would pay for my retirement.",
       "The Emperor's bounty covers two lifetimes. Mine will be the first to benefit."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       5000
-      ]
      ]
     }
    ]
@@ -5583,18 +5533,13 @@
       "The Emperor in chains! This is treason, plain and simple. Free him, and perhaps I will forget your face.",
       "Eyegore has put a price on your head. Free the Emperor and perhaps it will fall.",
       "You've taken what isn't yours. The Empire will take what isn't yours in return."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ]
   },
   {
    "id": "ba_tengu_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Emperor Tengu"
@@ -5809,12 +5754,6 @@
       "The master of Stoat is dead and you're still breathing. The Empire will correct the second part.",
       "Murderer of the nobility! Draw your blade, commoner!",
       "Inaba was ours and you took him. Come, face the justice of the Empire."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -5967,6 +5906,7 @@
   },
   {
    "id": "ba_inaba_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Inaba"
@@ -6030,6 +5970,7 @@
   },
   {
    "id": "ba_nagata_dead_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
@@ -6155,12 +6096,6 @@
       "You killed Lord Nagata. The Empire will bring all its wrath to your door. I'll bring my sword.",
       "Guards! Guards! The killer of Lord Nagata is among us!",
       "Peasant. Murderer. Dead man walking. Pick one."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -6313,6 +6248,7 @@
   },
   {
    "id": "ba_nagata_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Nagata"
@@ -6501,12 +6437,6 @@
       "You killed Lord Ohta! The Empire's wrath is a hammer, and you have just drawn it down.",
       "Murderer of nobility! You'll be broken for this.",
       "Ohta wasn't much, but he was ours. You'll answer for it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -6659,6 +6589,7 @@
   },
   {
    "id": "ba_ohta_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Ohta"
@@ -6847,12 +6778,6 @@
       "You killed Shiro and now the coast is lost. I should cut you down for each house that falls.",
       "Murderer of the Empire! Seize him!",
       "The Empire has your face now, killer of Lord Shiro."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -7005,6 +6930,7 @@
   },
   {
    "id": "ba_shiro_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Shiro"
@@ -7054,6 +6980,7 @@
    "chance": 35,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -7068,6 +6995,7 @@
   },
   {
    "id": "ba_yoshinaga_dead_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
@@ -7194,12 +7122,6 @@
       "You killed Lord Yoshinaga. The blade has your name on it. The Skimsands won't let you pass.",
       "Murderer of the Empire! You'll hang in the sun!",
       "Blood of the Empire on your hands. You won't leave Heng unburned."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -7352,6 +7274,7 @@
   },
   {
    "id": "ba_yoshinaga_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Yoshinaga"
@@ -7542,12 +7465,6 @@
       "You killed Lady Kana and you stand before me smiling. I'll wipe the smile and then the rest.",
       "A peasant killed a lady! Seize him!",
       "The Empire doesn't forget, and neither will I. Lady Kana's death will be paid in full."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -7701,6 +7618,7 @@
   },
   {
    "id": "ba_kana_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Kana"
@@ -7860,7 +7778,7 @@
       "A noble in a cage. The Hook road is quieter than I have ever seen it.",
       "Merin in chains. The Hook is waiting, eyes wide, for someone to give the word.",
       "A mad lady in a cage. The rebels are sharpening their knives. Not for her.",
-      "They took Lady Merin alive. The Hook is a powder keg."
+      "They took Lady Merin alive. One spark and The Hook goes up."
      ]
     }
    ]
@@ -7890,12 +7808,6 @@
       "You killed Lady Merin. Mad she may have been, but she was ours.",
       "Murderer! The Hook will hunt you!",
       "Mad Merin was ours to hate. You took that from us. Now you can have the hate."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -8048,6 +7960,7 @@
   },
   {
    "id": "ba_merin_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Merin"
@@ -8111,6 +8024,7 @@
   },
   {
    "id": "ba_sanda_dead_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
@@ -8237,12 +8151,6 @@
       "Lady Sanda dead and you walking free!",
       "You killed her. You killed the Lady of Bark. I'll gut you for it.",
       "The Lady of Bark lies cold and you stand before me."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -8395,6 +8303,7 @@
   },
   {
    "id": "ba_sanda_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Sanda"
@@ -8458,6 +8367,7 @@
   },
   {
    "id": "ba_tsugi_dead_uc",
+   "while_leads": "Valamon",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
@@ -8584,12 +8494,6 @@
       "You killed Lady Tsugi. The south falls because of you. I will cut you for it.",
       "Murderer! The border bleeds, and you did it!",
       "The south is exposed, thanks to you. I'll make sure you share in the cost."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ]
@@ -8742,6 +8646,7 @@
   },
   {
    "id": "ba_tsugi_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Tsugi"

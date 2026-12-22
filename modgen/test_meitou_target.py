@@ -347,6 +347,34 @@ class ContractOffers(unittest.TestCase):
         self.assertEqual("heir", compiler.job_details[f"Contract {contract['id']}"]["targetRecord"])
         self.assertFalse(any(key == "contractoffer" for _, key, *_ in compiler.lw_marks))
 
+    def test_kill_jobs_ask_that_the_target_is_not_dead_already(self):
+        # SWEEP.md F1: "X killed by player" stays false when someone else killed X, so the job on X was offered for good.
+        # SWEEP.md F32: a quest that ends with an outlaw names them for "Find contract targets", as a contract does.
+        for already in (False, True):                       # with and without a state of the game's own to use
+            b = builder.ModBuilder("fixture")
+            char = {"sid": "outlaw", "type": T["character"], "name": "Outlaw", "ref": {}, "bool": {"unique": 1}}
+            recs = {"outlaw": char}
+            if already:
+                recs["gone"] = {"sid": "gone", "type": T["world_state"], "name": "outlaw gone", "bool": {}, "ref": {"NPC is": [("outlaw", 0, 0, 0)]}}
+            compiler = content.Compiler(b, types.SimpleNamespace(recs=recs, find=lambda kind, name: [char] if name == "Outlaw" else []))
+            compiler.target = "meitou"
+            compiler.make_state({"name": "Outlaw killed by player", "npc": "Outlaw", "is": "dead"})
+            compiler.packages_for = lambda *args, **kw: ["guards"]
+            compiler.make_contract({"id": "outlaw_contract", "state": "Outlaw killed by player", "reward": 3000,
+                                    "offer": ["Kill them for 3000 cats."], "accept": ["Yes."], "accepted": ["Good."], "report": ["Paid."]})
+            compiler.make_quest({"id": "outlaw_quest", "offer": {"say": ["Find them for 1000 cats."], "accept": ["Yes."], "accepted": ["Good."]},
+                                 "steps": [], "report": {"say": ["Paid."], "state": "Outlaw killed by player", "reward": 1000}})
+            records = {r["sid"]: r for r in b.records}
+            offers = [r for r in b.records if r["type"] == builder.T_DIALOGUE and r["name"].endswith("offer")]
+            self.assertEqual(2, len(offers))
+            for offer in offers:
+                asked = [(recs.get(sid) or records[sid], value) for sid, value, *_ in offer["ref"]["world state"]]
+                self.assertIn((False, 0), [(bool(s["bool"].get("player involvement")), v) for s, v in asked], offer["name"])
+                self.assertIn((True, 0), [(bool(s["bool"].get("player involvement")), v) for s, v in asked], offer["name"])
+            self.assertEqual(not already, "Outlaw is dead" in compiler.states)
+            self.assertEqual("outlaw", compiler.job_details["Quest outlaw_quest"]["targetRecord"])
+            self.assertFalse(compiler.errors)
+
     def test_contract_on_a_named_character_without_a_camp_checks_the_carried_body(self):
         # The cannibal leaders have no roaming camp; their hand-ins took any carried bounty and closed the contract (1.35 sweep).
         b = builder.ModBuilder("fixture")
@@ -560,6 +588,24 @@ class TalkBusinessPriority(unittest.TestCase):
 
         self.assertEqual({"ordinary package": [(offer, talk)]}, b._package_adds)
 
+    def test_our_own_people_keep_their_hiring_talk_on_a_trading_package(self):
+        # SWEEP.md F20: the twelve recruits speak from mercenary packages that hire and trade, so the build stripped "Join us"
+        # off every one of them from 2026-12-02 on.
+        base = builder.ModBuilder("base")
+        b = builder.ModBuilder("fixture")
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        hire = base.dialogue("hire", [(base.line("Need a merc?", effects=[("DA_TAKE_MONEY", 2000)]), 0)])
+        base.attach("mercenaries", hire, talk)
+        b.add(builder._rec(T["character"], "our-recruit", "Our recruit"))
+        join = [("DA_JOIN_SQUAD_FAST", 0)]
+        ours = b.dialogue("recruit", [(b.line("Room for one more?", effects=join), 0)], refs={"is character": [("our-recruit", 1)]})
+        theirs = b.dialogue("anyone", [(b.line("Room for one more?", effects=join), 0)])
+        for sid in (ours, theirs):
+            b.attach("mercenaries", sid, talk)
+        manifest = meitou_target.convert([b], base_records={r["sid"]: r for r in base.parsed()["records"]})
+        self.assertEqual([(ours, talk)], b._package_adds["mercenaries"])
+        self.assertEqual(["anyone"], meitou_target.hiring_left_out([b], manifest["protectedTalkRoots"]))   # and the build fails on that
+
     def test_business_that_starts_locked_keeps_casual_talk_behind_a_gate(self):
         # 20261213cv play test: the gate guards' only business line is the drug-bust bribe, locked until a bust. Counting it as
         # business stripped every offer and quest line from the package, so no Samurai Gate Guard in Stoat would talk at all.
@@ -590,6 +636,71 @@ class TalkBusinessPriority(unittest.TestCase):
         self.assertEqual(1, len(gates))
         self.assertIn((gates[0], 0, 0, 0), records[offer]["ref"]["conditions"])
 
+    def test_a_job_offer_on_a_package_shared_with_traders_waits_only_for_the_traders(self):
+        # Roadmap 2.139 (Sonsee's report): an offer on a package that a trader also carries was stripped from everyone who carries it,
+        # leaving 20 jobs and 12 contracts with nobody to offer them. It stays, behind a gate for speakers whose record does business.
+        base = builder.ModBuilder("base")
+        b = builder.ModBuilder("fixture")
+        talk = builder.EV["EV_PLAYER_TALK_TO_ME"]
+        sale = base.dialogue("shop", [(base.line("Let's trade.", effects=[("DA_TRADE", 0)]), 0)])
+        base.attach("trader desk", sale, talk)
+        data = {r["sid"]: r for r in base.parsed()["records"]}
+        data["swampers"] = builder._rec(builder.T_PACKAGE, "swampers", "swampers")
+        trader = builder._rec(T["character"], "trader", "Swamp Trader")
+        trader["ref"]["dialogue package"] = [("swampers", 0, 0, 0), ("trader desk", 0, 0, 0)]
+        villager = builder._rec(T["character"], "villager", "Swamper")
+        villager["ref"]["dialogue package"] = [("swampers", 0, 0, 0)]
+        data.update({c["sid"]: c for c in (trader, villager)})
+
+        offer = b.dialogue("q_hemp_offer", [(b.line("Got work, if you'll take it."), 0)])
+        casual = b.dialogue("casual talk", [(b.line("Wet one today."), 0)])
+        for package in ("swampers", "trader desk"):
+            b.attach(package, offer, talk)
+        b.attach("swampers", casual, talk)
+        score = {r["sid"]: r for r in b.records}[offer]["int"].get("score bonus", 0)
+
+        manifest = meitou_target.convert([b], base_records=data)
+
+        self.assertEqual({"swampers": [(offer, talk)]}, b._package_adds)   # not on the trader's own desk, nor the casual line
+        self.assertEqual(meitou_target.BUSINESS_SPEAKER_CODE, manifest["business"]["speakerCode"])
+        self.assertEqual(["trader"], manifest["business"]["speakers"])
+        records = {r["sid"]: r for r in b.records}
+        gates = [c for c, *_ in records[offer]["ref"]["conditions"]
+                 if records[c]["int"].get("condition name") == meitou_target.BUSINESS_SPEAKER_CODE]
+        self.assertEqual(1, len(gates))
+        self.assertEqual(0, records[gates[0]]["int"]["compare by"])
+        self.assertEqual(score - 1, records[offer]["int"]["score bonus"])   # the gate's own point cancelled
+
+    def test_a_death_meitou_keeps_no_state_for_asks_the_squads_own_record(self):
+        # A player's log (2026-12-21): the Fog Prince isn't unique, so "Fog Prince killed by player" never turned true and iq_fog never paid.
+        b = builder.ModBuilder("fixture")
+        data = {}
+        for sid, name, unique in (("prince", "Fog Prince", 0), ("king", "Dust King", 1)):
+            data[sid] = builder._rec(T["character"], sid, name)
+            data[sid]["bool"]["unique"] = unique
+            state = builder._rec(T["world_state"], sid + "-dead", name + " killed by player")
+            state["ref"]["NPC is"] = [(sid, 0, 0, 0)]
+            b.add(state)
+        made = {}
+        for name, state, wanted in (("report", "prince-dead", 1), ("alive", "prince-dead", 0), ("other", "king-dead", 1)):
+            made[name] = b.dialogue(name, [(b.line("Well?"), 0)], refs={"world state": [(state, wanted)]})
+        before = {r["sid"]: r["int"].get("score bonus", 0) for r in b.records}
+
+        manifest = meitou_target.convert([b], base_records=data, job_details={
+            "Quest fog": {"reportStateId": "prince-dead"}, "Quest dust": {"reportStateId": "king-dead"}})
+
+        records = {r["sid"]: r for r in b.records}
+        code = manifest["namedKills"][0]["killed"]
+        self.assertEqual(["Fog Prince"], [n["name"] for n in manifest["namedKills"]])
+        for name, wanted in (("report", 1), ("alive", 0)):
+            root = records[made[name]]
+            self.assertNotIn("world state", root["ref"])
+            self.assertEqual([(code, wanted)], [(records[c]["int"]["condition name"], v) for c, v, *_ in root["ref"]["conditions"]])
+            self.assertEqual(before[made[name]] + 1, root["int"]["score bonus"])      # scores as the world state did
+        self.assertEqual([("king-dead", 1)], [e[:2] for e in records[made["other"]]["ref"]["world state"]])
+        self.assertEqual("Fog Prince", manifest["jobDetails"]["Quest fog"]["reportNamed"])
+        self.assertNotIn("reportNamed", manifest["jobDetails"]["Quest dust"])
+
     def test_talk_steps_aside_for_carried_people_and_imprisoned_speakers(self):
         b = builder.ModBuilder("fixture")
         off = b.line("Have you heard?")
@@ -615,6 +726,32 @@ class TalkBusinessPriority(unittest.TestCase):
         self.assertNotIn((46, 1, 0), guards(ambient))
         self.assertIn((14, 0, 0), guards(handin))
         self.assertNotIn((46, 1, 0), guards(handin))
+
+    def test_a_prisoners_own_lines_ask_for_the_cage(self):
+        # SWEEP.md F21: every Talk To line was also given "I am not caged", so nobody in a cage ever said a word of ours.
+        b = builder.ModBuilder("fixture")
+        ruler = builder._rec(T["character"], "ruler", "Ruler")
+        ruler["bool"]["unique"] = 1                     # as every ruler is: Meitou keeps states for nobody else
+        b.add(ruler)
+        for sid, name, state in (("taken", "Ruler imprisoned by player", 2), ("dead", "Ruler killed by player", 0)):
+            record = builder._rec(T["world_state"], sid, name)
+            record["ref"]["NPC is"] = [("ruler", state, 0, 0)]
+            b.add(record)
+        line = b.line("Let me out.")
+        anyone = b.dialogue("a prisoner", [(line, 0)], conditions=[(b.condition("DC_IS_IMPRISONED"), 1)])
+        named = b.dialogue("the ruler, taken", [(line, 0)], refs={"is character": [("ruler", 1)], "world state": [("taken", 1)]})
+        news = b.dialogue("talk of the ruler", [(line, 0)], refs={"world state": [("taken", 1)]})
+        ghost = b.dialogue("the ruler, dead", [(line, 0)], refs={"is character": [("ruler", 1)], "world state": [("dead", 1)]})
+        for sid in (anyone, named, news, ghost):
+            b.attach("guard-package", sid, "EV_PLAYER_TALK_TO_ME")
+        meitou_target.convert([b])
+        records = {r["sid"]: r for r in b.records}
+
+        def caged(sid):
+            return [val for cond, val, *_ in records[sid]["ref"]["conditions"]
+                    if records[cond]["int"]["condition name"] == 14 and records[cond]["int"]["who"] == 0]
+
+        self.assertEqual([[1], [1], [0], [0]], [caged(s) for s in (anyone, named, news, ghost)])
 
 
     def test_existing_trade_recruitment_and_paid_quest_packages_keep_their_talk_menu(self):
@@ -922,11 +1059,28 @@ class HeatRemarksOnSightCostNothing(unittest.TestCase):
     on whoever they looked at (twice on the same man) and took 2 off the relations each time. A remark on sight reacts to the heat; it
     never adds a bounty or a relation hit (the crimes that raised the heat already did)."""
 
-    def test_no_sight_remark_in_the_heat_pack_posts_a_bounty_or_cuts_relations(self):
+    def test_no_sight_remark_in_any_pack_posts_a_bounty_or_cuts_relations(self):
+        # It read only heat.json until 2026-12-22, while the boss and everyday packs did the same thing (SWEEP.md F27). Remarks that add to a
+        # standing are left as they were; the title remarks (*_once) lock themselves.
         import json
-        pack = json.loads((Path(__file__).parent / "content" / "heat.json").read_text(encoding="utf-8"))
-        bad = [(d["id"], e[0]) for d in pack["dialogues"] if d["event"].startswith("EV_I_SEE")
-               for line in d.get("lines", []) for e in line.get("effects") or [] if e[0] in ("DA_ASSIGN_BOUNTY", "DA_AFFECT_RELATIONS")]
+        def effects(node):
+            if isinstance(node, list):
+                for x in node:
+                    yield from effects(x)
+            elif isinstance(node, dict):
+                yield from node.get("effects") or []
+                for key, x in node.items():
+                    if key != "effects":
+                        yield from effects(x)
+        bad, read = [], 0
+        for path in sorted((Path(__file__).parent / "content").glob("[!_]*.json")):
+            pack = json.loads(path.read_text(encoding="utf-8"))
+            for d in pack.get("dialogues", []) if isinstance(pack, dict) else []:
+                if d.get("event") in ("EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ENEMY_PLAYER", "EV_I_SEE_ALLY_PLAYER") and not d["id"].endswith("_once"):
+                    read += 1
+                    bad += [(path.name, d["id"], e[0]) for e in effects(d.get("lines", []))
+                            if e[0] == "DA_ASSIGN_BOUNTY" or e[0] == "DA_AFFECT_RELATIONS" and e[1] < 0]
+        self.assertGreater(read, 500)
         self.assertEqual([], bad)
 
     def test_witnessed_assaults_still_raise_the_price(self):
@@ -935,6 +1089,22 @@ class HeatRemarksOnSightCostNothing(unittest.TestCase):
         priced = [d["id"] for d in pack["dialogues"] if d["event"] == "EV_WITNESS_GENERIC_ASSAULT"
                   and any(e[0] == "DA_ASSIGN_BOUNTY" for line in d.get("lines", []) for e in line.get("effects") or [])]
         self.assertIn("ht_uc_bounty_hot", priced)
+
+
+class TrainingDummyRemarksAreOnlyWords(unittest.TestCase):
+    """SWEEP.md F34: vanilla warns someone at a practice dummy three or four times first. Our lines attacked and raised the alarm at once."""
+
+    def test_nobody_attacks_over_a_first_go_at_a_dummy(self):
+        import json
+        found, bad = 0, []
+        for path in sorted((Path(__file__).parent / "content").glob("[!_]*.json")):
+            pack = json.loads(path.read_text(encoding="utf-8"))
+            for d in pack.get("dialogues", []) if isinstance(pack, dict) else []:
+                if d.get("event") == "EV_USING_MY_TRAINING_EQUIPMENT":
+                    found += 1
+                    bad += [(d["id"], e[0]) for line in d["lines"] for e in line.get("effects") or [] if "ATTACK" in e[0] or e[0] == "DA_CRIME_ALARM"]
+        self.assertEqual(8, found)
+        self.assertEqual([], bad)
 
 
 class ContrabandChecksStayQuiet(unittest.TestCase):

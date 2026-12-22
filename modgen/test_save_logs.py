@@ -118,6 +118,7 @@ class SaveLogsTests(unittest.TestCase):
         self.write(source / "WORKSHOP_ID", "123")
         self.write(source / "CHANGELOG.md", "## Build fixture\n- Include both log collectors.\n")
         self.write(source / "meitou/LivingWastelandMeitou/LivingWastelandMeitou.dll", "fixture")
+        self.write(source / "meitou/LivingWastelandMeitou/meitou.json", '{"gameVersion": ">=0.17.3 <0.48.0"}')
         self.write(source / "The_Wasteland_Remembers_features.txt", "fixture")
         self.write(source / "MODDER_API.md", "fixture")
         (source / SCRIPT.name).write_bytes(SCRIPT.read_bytes())

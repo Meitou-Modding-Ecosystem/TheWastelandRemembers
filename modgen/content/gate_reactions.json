@@ -1143,6 +1143,7 @@
    ],
    "chance": 21,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [

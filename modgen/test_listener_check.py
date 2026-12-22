@@ -18,6 +18,15 @@ def dlg(say, **kw):
     return dict({"id": "d", "event": "EV_I_SEE_NEUTRAL_SQUAD", "lines": [{"say": say}]}, **kw)
 
 
+class JobTexts(unittest.TestCase):
+    def test_what_job_givers_say_is_read_too(self):
+        # SWEEP.md: "End him, flatskin." and "brother" sat in quests and contracts, which nothing read
+        pack = {"quests": [{"id": "q", "offer": {"say": ["Find him, flatskin."], "accept": ["Yes."]}, "steps": [{"say": ["Sit, brother."]}],
+                            "report": {"say": ["Take the cats, flatskin."]}}],
+                "contracts": [{"id": "c", "offer": ["End him, flatskin."], "report": ["Good."]}]}
+        self.assertEqual(["A-flatskin", "A-flatskin", "A-flatskin", "A-gender"], sorted(r["rule"] for r in lc.check_pack("t.json", pack)))
+
+
 class Flatskin(unittest.TestCase):
     def test_said_to_anyone_is_flagged(self):
         # roadmap 2.123: Shek squads were called flatskin (bd_rane_neutral)

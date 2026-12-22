@@ -1167,6 +1167,7 @@
   },
   {
    "id": "tm_db_toll_boss",
+   "while_leads": "Dust King",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
     "Dust Bandits"
@@ -1493,19 +1494,15 @@
       {
        "say": [
         "Who's your boss?",
-        "What do you want from travellers?",
-        "Do you work for the Dust King?",
-        "What's your camp like?"
+        "Do you work for somebody?"
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "pct": 0,
        "then": [
         {
          "say": [
-          "The Dust King gets the pile. We get the crumbs.",
-          "Cats. Boots. Whatever does not run.",
-          "Everyone works for him. Nobody likes him. It's a great arrangement.",
-          "Cold, dry, loud. You would hate it."
+          "The boss gets the pile. We get the crumbs.",
+          "Everyone works for somebody. Nobody likes them. It's a great arrangement."
          ]
         }
        ]

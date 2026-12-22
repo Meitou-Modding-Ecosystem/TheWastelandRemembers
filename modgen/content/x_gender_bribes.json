@@ -32,8 +32,8 @@
     {
      "say": [
       "A woman on this road with no man beside her. Explain yourself, or explain it to the Inquisitors.",
-      "Where's your escort? The Flame doesn't look kindly on a woman walking alone.",
-      "No brother, no husband. Those who walk alone are marked as tainted. Which are you?",
+      "Where's your escort? The Flame doesn't look kindly on a woman with no man beside her.",
+      "No brother, no husband. A woman nobody answers for is marked as tainted. Are you?",
       "Keep your head down and your business short. Women don't wander here unattended.",
       "You are far from a man's roof. That is how the Inquisitorium finds its work.",
       "I have no quarrel with you yet. See that I never do. Find a man to walk behind."
@@ -109,11 +109,11 @@
    "lines": [
     {
      "say": [
-      "Daughter, a woman alone is a door left open. Close it. Go home, and pray.",
+      "Daughter, a woman without a man is a door left open. Close it. Go home, and pray.",
       "Narko whispers to the unattended. Have you no one to speak for you, child?",
       "You walk without a man at your shoulder. The Lord of Light sees that.",
       "Humility, sister. Cover yourself and keep to a man's side.",
-      "A woman out alone is the most dangerous thing in the Nation.",
+      "A woman out without a man is the most dangerous thing in the Nation.",
       "Pray, and go home. I will pretend I did not see you, this once."
      ]
     }

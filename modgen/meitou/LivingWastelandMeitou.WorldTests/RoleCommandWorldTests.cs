@@ -6,10 +6,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class RoleCommandWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Choosing_an_autonomous_role_uses_the_engines_current_command_constructor()
     {
-        if (!SquadRoles.Available) return;
+        if (!SquadRoles.Available) throw new SkipException("can't run here: !SquadRoles.Available");
         var world = W.World();
         var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "test", Faction = W.Player, Name = "Guard" };
         world.Squads.Add(squad);
@@ -26,10 +26,10 @@ public sealed class RoleCommandWorldTests
 
     // Squad Autonomy (Workshop 3844431127) switches a squad's autonomy on with its own owner id. The Squads tab shows that squad as run by it
     // and leaves it alone: an off/on from here would clear that mod's hold on it.
-    [Fact]
+    [SkippableFact]
     public void A_squad_another_mod_runs_is_shown_and_left_alone()
     {
-        if (!SquadRoles.Available || typeof(Squad).GetProperty("AutonomyOwner") is not { } owner) return;
+        if (!SquadRoles.Available || typeof(Squad).GetProperty("AutonomyOwner") is not { } owner) throw new SkipException("can't run here: !SquadRoles.Available || typeof(Squad).GetProperty('AutonomyOwner') is not { } owner");
         var world = W.World();
         var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "test", Faction = W.Player, Name = "Scouts" };
         world.Squads.Add(squad);
@@ -53,10 +53,10 @@ public sealed class RoleCommandWorldTests
 
     // Fiefdom runs its town's guards, shops and homes as player-faction squads of its own (Independent). They are not squads the player
     // commands, so the Squads tab doesn't list them (a Fiefdom town would otherwise fill it).
-    [Fact]
+    [SkippableFact]
     public void A_squad_another_mod_runs_as_its_own_people_is_not_listed()
     {
-        if (!SquadRoles.Available || typeof(Squad).GetProperty("Independent") is not { } independent) return;
+        if (!SquadRoles.Available || typeof(Squad).GetProperty("Independent") is not { } independent) throw new SkipException("can't run here: !SquadRoles.Available || typeof(Squad).GetProperty('Independent') is not { } independent");
         var world = W.World();
         Squad Make(string name, string leader)
         {

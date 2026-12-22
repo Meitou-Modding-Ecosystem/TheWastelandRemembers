@@ -6,10 +6,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class CharacterRemovalWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Removal_invalidates_only_the_rows_for_that_world_and_character()
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue("Removed", out var watch)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Removed", out var watch)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Removed', out var watch)");
         var deeds = new LwDeeds([], W.Data([]));
         using var other = W.World((ITickSystem)Activator.CreateInstance(watch)!);
         using var world = W.World((ITickSystem)Activator.CreateInstance(watch)!);
@@ -42,12 +42,12 @@ public sealed class CharacterRemovalWorldTests
         finally { LwMod.Settings.RecordInPanels = panels; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_named_bleed_out_claim_survives_unloading_and_yields_to_a_new_hit(bool outsideHit)
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue("Removed", out var watch)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Removed", out var watch)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Removed', out var watch)");
         const string record = "named-outlaw";
         var tracker = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(tracker, (ITickSystem)Activator.CreateInstance(watch)!);

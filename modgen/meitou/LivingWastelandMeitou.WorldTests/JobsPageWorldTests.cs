@@ -1,5 +1,6 @@
 using System.Numerics;
 using LivingWasteland.MeitouMod;
+using Meitou.Data.Fcs;
 using Meitou.Simulation.Items;
 using Xunit;
 
@@ -53,6 +54,61 @@ public sealed class JobsPageWorldTests
             Assert.Equal("Kill or capture Boss Simion", JobsPage.Row(world, new LwCore(), id, 2).Objective);
         }
         finally { (JobsPage.Details, JobsPage.StateTrue) = (prior, priorStates); }
+    }
+
+    [Theory]
+    [InlineData(false, 1, null, null)]
+    [InlineData(true, 1, "Marta Cull is dead, and not by your hand. Only their body will pay now",
+        "Marta Cull is dead, and not by your hand. Nobody pays for that, so dismiss the job")]
+    [InlineData(true, 2, null, "Marta Cull is dead, and not by your hand. Nobody pays for that, so dismiss the job")]
+    public void A_target_someone_else_killed_says_so(bool dead, int step, string? contractSays, string? jobSays)
+    {
+        // SWEEP.md F1: a job already taken gave no sign that it could never be finished
+        const string job = "Quest convoy", contract = "Contract cull";
+        var prior = JobsPage.Details;
+        JobsPage.Details = new Dictionary<string, JobDetails>
+        {
+            [contract] = new("Marta Cull", "Marta Cull", 3000, ["United Cities"], TargetRecord: "cull"),
+            [job] = new("The Convoy", null, 13000, ["Tech Hunters"], [["A guard"]], ReportState: "Marta Cull killed by player", TargetRecord: "cull"),
+        };
+        try
+        {
+            using var world = W.World();
+            var who = W.Spawn(world, "Marta Cull", W.Bandits, default);
+            world.Uniques.Bind("cull", who);
+            if (dead) world.Uniques.Died("cull", false);
+            Assert.Equal(contractSays, JobsPage.Row(world, new LwCore(), contract, step).Objective);
+            Assert.Equal(jobSays, JobsPage.Row(world, new LwCore(), job, step).Objective);
+            if (!dead) return;
+            world.Uniques.Died("cull", true);          // the squad's own kill: nothing is lost
+            Assert.Null(JobsPage.Row(world, new LwCore(), contract, 1).Objective);
+            Assert.Equal("Kill Marta Cull", JobsPage.Row(world, new LwCore(), job, 2).Objective);
+        }
+        finally { JobsPage.Details = prior; }
+    }
+
+    [Theory]
+    [InlineData(true, "Fog Prince is dead. Do this step first, then report to Mongrel")]
+    [InlineData(false, null)]
+    public void A_target_who_is_not_unique_counts_as_dead_by_the_squads_own_record(bool killed, string? objective)
+    {
+        // Every fog nest has a Fog Prince, so Meitou keeps no world state for one (a player's log, 2026-12-21)
+        const string id = "Quest iq_fog";
+        var (prior, priorStates, priorNamed) = (JobsPage.Details, JobsPage.StateTrue, JobsPage.NamedKilled);
+        JobsPage.Details = new Dictionary<string, JobDetails>
+        {
+            [id] = new("Why the Fogmen Take the Living", null, 18000, ["Mongrel"], [["Ask a hive merchant"]],
+                ReportState: "Fog Prince killed by player", ReportStateId: "kill-state", ReportNamed: "Fog Prince"),
+        };
+        JobsPage.StateTrue = _ => false;
+        JobsPage.NamedKilled = name => killed && name == "Fog Prince";
+        try
+        {
+            using var world = W.World();
+            Assert.Equal(objective, JobsPage.Row(world, new LwCore(), id, 1).Objective);
+            Assert.Equal("Kill Fog Prince", JobsPage.Row(world, new LwCore(), id, 2).Objective);
+        }
+        finally { (JobsPage.Details, JobsPage.StateTrue, JobsPage.NamedKilled) = (prior, priorStates, priorNamed); }
     }
 
     [Fact]

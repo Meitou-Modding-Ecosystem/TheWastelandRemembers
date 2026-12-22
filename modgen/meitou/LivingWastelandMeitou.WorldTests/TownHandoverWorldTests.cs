@@ -50,10 +50,10 @@ public sealed class TownHandoverWorldTests
         Assert.Equal("other-placement", data.Sites[news.CourierOrigin(legacy)].InstanceId);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Two_handover_stories_survive_reload_and_each_is_learned_once()
     {
-        if (!TownSwitchWatch.Available) return;
+        if (!TownSwitchWatch.Available) throw new SkipException("can't run here: !TownSwitchWatch.Available");
         bool wasEnabled = LwMod.Settings.TownHandovers;
         LwMod.Settings.TownHandovers = true;
         try

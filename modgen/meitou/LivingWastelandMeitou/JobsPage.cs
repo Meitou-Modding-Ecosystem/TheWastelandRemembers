@@ -7,7 +7,7 @@ namespace LivingWasteland.MeitouMod;
 internal sealed record JobDetails(string? Title, string? Target, int Pay, string[]? Payers,
     string[][]? Steps = null, string[]? RewardItems = null, bool Replacement = false, int StandingLoss = 0, CargoTerms? Cargo = null,
     string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null, string? ReportHeldState = null,
-    string? ReportStateId = null, string? ReportHeldStateId = null);
+    string? ReportStateId = null, string? ReportHeldStateId = null, string? ReportNamed = null);
 
 internal sealed record JobItem(string Item, int Count);
 
@@ -26,6 +26,10 @@ internal static class JobsPage
 
     /// <summary>Whether a world state (record id) is true in this world: the population's states, set where lw-state is made.</summary>
     internal static Func<string, bool>? StateTrue;
+
+    /// <summary>Whether the squad killed someone of this name, for a target who isn't a unique character (JobDetails.ReportNamed): Meitou keeps
+    /// no world state for them.</summary>
+    internal static Func<string, bool>? NamedKilled;
 
     /// <summary>The Jobs tab's rows (LwState.PublishSummary), so a multiplayer player's window has them too (NetBridge).</summary>
     internal static volatile JobRow[] Rows = [];
@@ -66,15 +70,19 @@ internal static class JobsPage
         {
             var position = AtlasSystem.For(world)?.Locations.Position("camp:" + target, target);
             destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {position.Line(world.GameHours)}";
+            if (step == 1 && LostToOthers(world, detail, target)) objective = UiLanguage.Format(
+                "{0} is dead, and not by your hand. Only their body will pay now", target);
         }
         else if (detail is not null)
         {
             var steps = detail.Steps ?? [];
             destination = step <= steps.Length ? Describe(steps[step - 1], UiLanguage.Text("See the giver for the destination"))
                 : UiLanguage.Format("Report to {0}", payee);
-            if (step > steps.Length) objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
+            bool lost = TargetName(detail) is { } wanted && LostToOthers(world, detail, wanted);
+            if (lost) objective = UiLanguage.Format("{0} is dead, and not by your hand. Nobody pays for that, so dismiss the job", TargetName(detail)!);
+            else if (step > steps.Length) objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
             else if (TargetDealtWith(detail) is { } done) objective = UiLanguage.Format("{0}. Do this step first, then report to {1}", done, payee);
-            if (detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
+            if (!lost && detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
             {
                 string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
                 objective = objective is null ? UiLanguage.Format("Bring {0}", supplies)
@@ -100,12 +108,24 @@ internal static class JobsPage
             Objective: objective);
     }
 
+    const string Killed = " killed by player";
+
+    /// <summary>The person a job's report is about ("Marta Cull killed by player"), or null.</summary>
+    static string? TargetName(JobDetails detail) =>
+        detail.ReportState?.EndsWith(Killed, StringComparison.Ordinal) == true ? detail.ReportState[..^Killed.Length] : null;
+
+    /// <summary>The job's target is dead and the squad didn't do it, so the job can't be finished as it was given.</summary>
+    static bool LostToOthers(World world, JobDetails detail, string name) =>
+        detail.TargetRecord is { } record && world.Uniques.Find(record) is { State: Meitou.Simulation.Factions.UniqueState.Dead, Player: false }
+        && NamedKilled?.Invoke(name) != true;
+
     /// <summary>
     /// The job's target already dead or held while a step before the report is still open (Geotanasy, roadmap 2.109): the report
     /// needs the steps done in order, so the row says what is left.
     /// </summary>
     internal static string? TargetDealtWith(JobDetails detail)
     {
+        if (detail.ReportNamed is { } name) return NamedKilled?.Invoke(name) == true ? UiLanguage.Format("{0} is dead", name) : null;
         if (StateTrue is not { } isTrue) return null;
         const string killed = " killed by player", imprisoned = " imprisoned by player";
         if (detail.ReportStateId is { } kill && detail.ReportState?.EndsWith(killed, StringComparison.Ordinal) == true && isTrue(kill))

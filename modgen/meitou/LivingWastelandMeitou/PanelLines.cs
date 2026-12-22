@@ -55,8 +55,9 @@ public static class PanelLines
         {
             new(f.Killer is null && f.Cause is { } how ? how : "Fell", $"day {day} {PlaceWords.At(f.Place)}"),
         };
-        if (f.Killer is { } k) rows.Add(new Row("Killed by", string.IsNullOrEmpty(f.KillerFaction) ? k : $"{k} ({f.KillerFaction})"));
-        rows.Add(f.AvengedBy is { } a ? new Row("Avenged by", display(a)) : new Row("Not yet avenged", null));
+        if (f.Killer is { } k) rows.Add(new Row("Killed by", !PlaceWords.NamesPeople(f.KillerFaction) ? k : $"{k} ({f.KillerFaction})"));
+        if (f.AvengedBy is { } a) rows.Add(new Row("Avenged by", display(a)));
+        else if (f.Killer is not null) rows.Add(new Row("Not yet avenged", null));
         return rows;
     }
 

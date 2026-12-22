@@ -137,12 +137,12 @@ public sealed class RecordWindowWorldTests
 
     sealed class Restore(Action undo) : IDisposable { public void Dispose() => undo(); }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(1204)]
     [InlineData(1100)]
     public void The_Faithful_shortcut_shows_both_margins_of_its_plate(float x)
     {
-        if (typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiScreenContext") is null) return;
+        if (typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiScreenContext") is null) throw new SkipException("can't run here: typeof(UiRegistration).Assembly.GetType('Meitou.Game.Ui.UiScreenContext') is null");
         using var game = LongGame();
         using var w = new Window();
         var anchor = new UiRect(x, 615, 72, 52);
@@ -223,10 +223,10 @@ public sealed class RecordWindowWorldTests
         Assert.Equal(w.PageLabel.Split(' ')[3], w.PageLabel.Split(' ')[1]);
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_mouse_wheel_turns_the_page_where_Meitou_passes_it_on()
     {
-        if (typeof(UiNode).GetProperty("Pointer") is not { } pointer || typeof(UiActionContext).GetProperty("Wheel") is not { } wheel) return;
+        if (typeof(UiNode).GetProperty("Pointer") is not { } pointer || typeof(UiActionContext).GetProperty("Wheel") is not { } wheel) throw new SkipException("can't run here: typeof(UiNode).GetProperty('Pointer') is not { } pointer || typeof(UiActionContext).GetProperty('Wheel') is not { } wheel");
         using var game = LongGame();
         using var w = new Window();
         w.Tab("History");
@@ -511,6 +511,32 @@ public sealed class RecordWindowWorldTests
                 Assert.Equal(2, StatsUi.Sanitize(root));
             }
             Assert.True(logged.Count <= 2, $"{logged.Count} lines for two kinds over five frames");
+        }
+        finally { RecordHost.Log = log; }
+    }
+
+    // A de log (2026-12-21): a fault in the overlay's build reached Meitou's UiHost, which logged it every frame (19,645 lines). Our guard
+    // logs it once and draws nothing instead.
+    [Fact]
+    public void An_overlay_that_fails_every_frame_is_logged_once()
+    {
+        var log = RecordHost.Log;
+        var logged = new List<string>();
+        try
+        {
+            RecordHost.Log = logged.Add;
+            var told = new HashSet<string>();
+            var reg = typeof(UiRegistration);
+            var host = Activator.CreateInstance(reg.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!, nonPublic: true)!;
+            var constructor = Assert.Single(reg.GetConstructors(Members));
+            using var registration = (UiRegistration)constructor.Invoke([host, "guard-test",
+                .. constructor.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+            var empty = new UiNode(registration.Key("root"));
+            for (int frame = 0; frame < 5; frame++)
+                Assert.Same(empty, StatsUi.Guarded(() => throw new NullReferenceException(), () => empty, told));
+            Assert.Single(logged);
+            var drawn = new UiNode(registration.Key("drawn"));
+            Assert.Same(drawn, StatsUi.Guarded(() => drawn, () => empty, told));
         }
         finally { RecordHost.Log = log; }
     }

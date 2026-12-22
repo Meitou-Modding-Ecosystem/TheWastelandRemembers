@@ -14,14 +14,14 @@ public sealed class PartyVetoWorldTests
     const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
     static readonly Type? removal = typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.RemovalKind");
 
-    [Fact]
+    [SkippableFact]
     public void The_veto_reuses_the_existing_platoon_watch_instead_of_adding_a_tick_system()
     {
-        if (removal is null) return;
+        if (removal is null) throw new SkipException("can't run here: removal is null");
         Assert.Same(PlatoonFates.BuildWatch(), PlatoonRetention.BuildWatch());
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("bounty", "PlatoonDespawned")]
     [InlineData("bounty", "PlatoonOrphaned")]
     [InlineData("reprisal", "PlatoonDespawned")]
@@ -32,7 +32,7 @@ public sealed class PartyVetoWorldTests
     [InlineData("recovering rival", "PlatoonOrphaned")]
     public void Engine_keeps_only_the_tagged_party_with_a_live_job(string job, string kind)
     {
-        if (removal is null) return;
+        if (removal is null) throw new SkipException("can't run here: removal is null");
         var settings = LwMod.Settings;
         var old = (settings.BountyHunters, settings.OutlawReprisals, settings.Rivals, settings.OutlawCamps);
         try

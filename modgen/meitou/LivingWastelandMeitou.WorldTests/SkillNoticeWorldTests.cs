@@ -12,12 +12,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class SkillNoticeWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_modifier_coming_off_shows_no_level_up_but_training_does()
     {
-        if (Notices.LevelUpNotifyLoaded) return;
+        if (Notices.LevelUpNotifyLoaded) throw new SkipException("can't run here: Notices.LevelUpNotifyLoaded");
         // stat modifiers and CharacterStats.Stored are newer than the 0.17.3 floor: nothing to test before them
-        if (typeof(CharacterStats).GetProperty("Modifiers") is not { } modifiers || typeof(CharacterStats).GetMethod("Stored") is null) return;
+        if (typeof(CharacterStats).GetProperty("Modifiers") is not { } modifiers || typeof(CharacterStats).GetMethod("Stored") is null) throw new SkipException("can't run here: typeof(CharacterStats).GetProperty('Modifiers') is not { } modifiers || typeof(CharacterStats).GetMethod('Stored') is null");
         using var world = W.World();
         var glass = W.Spawn(world, "Notice fixture Glass", W.Player, Vector3.Zero);
         var stats = world.Characters.Cold(glass.Slot)!.Stats = new CharacterStats { [StatsEnumerated.Thieving] = 83, [StatsEnumerated.Cooking] = 3 };
@@ -47,10 +47,10 @@ public sealed class SkillNoticeWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_dead_squadmate_gets_no_level_up_notices()
     {
-        if (Notices.LevelUpNotifyLoaded) return;
+        if (Notices.LevelUpNotifyLoaded) throw new SkipException("can't run here: Notices.LevelUpNotifyLoaded");
         using var world = W.World();
         var body = W.Spawn(world, "Notice fixture Corpse", W.Player, Vector3.Zero);
         var cold = world.Characters.Cold(body.Slot)!;

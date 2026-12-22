@@ -11,12 +11,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class LookoutWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Fiefdom_residents_do_not_trigger_squad_town_or_lookout_calls(bool crier)
     {
-        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is not { } tags");
         var at = new Vector3(14000, 150, 14000);
         var locals = W.Rec("locals", FcsRecordType.Faction, "Locals");
         var market = W.Rec("market", FcsRecordType.Town, "Market");

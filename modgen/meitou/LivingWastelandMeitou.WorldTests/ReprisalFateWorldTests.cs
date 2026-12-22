@@ -20,13 +20,13 @@ public sealed class ReprisalFateWorldTests : IDisposable
         LwMod.Settings.OutlawCamps = camps;
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Dropped", true, false)]
     [InlineData("LostFight", false, false)]
     [InlineData("LostFight", false, true)]
     public void Reprisal_removals_are_told_apart_after_loading_an_old_save(string reason, bool restored, bool saveAfterNotice)
     {
-        if (!PlatoonFates.Available) return;
+        if (!PlatoonFates.Available) throw new SkipException("can't run here: !PlatoonFates.Available");
         LwMod.Settings.OutlawReprisals = true;
         LwMod.Settings.OutlawCamps = false;
         var squad = W.Rec(Squad, FcsRecordType.SquadTemplate, "Men sent by Kestrel");

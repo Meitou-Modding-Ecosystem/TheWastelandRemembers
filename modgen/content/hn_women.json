@@ -1601,7 +1601,7 @@
   {
    "id": "hw_q_name",
    "job_title": "A Name Between Women",
-   "job_steps": [["Pass the name to a Holy Nation woman who farms or keeps a shop"]],
+   "job_steps": [["Pass the name to a Holy Nation woman who works a farm"]],
    "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
@@ -1636,7 +1636,7 @@
     ],
     "accepted": [
      "Thank you. Ardis. Say it to a woman, quietly, and tell her it was given in good faith. Then come back. Please.",
-     "Ardis. She will know. Find a woman who keeps shop or tends the fields, and say it low. Then return.",
+     "Ardis. She will know. Find a woman who tends the fields, and say it low. Then return.",
      "The name is Ardis. Not a word more. A woman will understand. Return if you can, and I will owe you.",
      "Ardis. Keep it behind your teeth until you find a woman who can hear it. I will wait."
     ]
@@ -1695,7 +1695,7 @@
   {
    "id": "hw_q_bread",
    "job_title": "Bread for a Stranger",
-   "job_steps": [["Give the bread to a Holy Nation woman who farms or keeps a shop"]],
+   "job_steps": [["Give the bread to a Holy Nation woman who works a farm"]],
    "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
@@ -1729,8 +1729,8 @@
      "No."
     ],
     "accepted": [
-     "Thank you. Find a woman who keeps a shop or works the land, and put it into her hands. She will know what it is. Come back after.",
-     "Walk it to a woman who keeps a shop, or tends the crops. Say you found it. She will take it, and say nothing.",
+     "Thank you. Find a woman who works the land, and put it into her hands. She will know what it is. Come back after.",
+     "Walk it to a woman who tends the crops. Say you found it. She will take it, and say nothing.",
      "Do not stop to talk. Hand it over and go. It is a bowl of bread, no more. Return and I will see you right.",
      "Any woman who tends a stall or a field will do. Say a stranger left it. That is all you know."
     ]
@@ -1788,8 +1788,8 @@
   },
   {
    "id": "hw_q_phrase",
-   "job_title": "Six Words",
-   "job_steps": [["Repeat the six words to a Holy Nation woman who farms or keeps a shop"]],
+   "job_title": "Three Words",
+   "job_steps": [["Repeat the three words to a Holy Nation woman who works a farm"]],
    "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [
@@ -1805,7 +1805,7 @@
     ],
     "chance": 4,
     "say": [
-     "Stranger, will you say something to a woman for me? Only six words. Some things keep. She will understand, and nobody else will.",
+     "Stranger, will you say something to a woman for me? Only three words. Some things keep. She will understand, and nobody else will.",
      "I have a sentence I cannot speak to the right ears. Would you? It is neutral. Nothing a Paladin could object to.",
      "There is a thing to be said to another woman, quietly. It is a phrase, no more. I cannot say it myself, not safely.",
      "A message, harmless in itself. Some things keep. Say it to a woman and watch her face. That is all."
@@ -1883,7 +1883,7 @@
   {
    "id": "hw_q_pilgrim",
    "job_title": "Before the Inspection",
-   "job_steps": [["Pass word about the pilgrim route to a Holy Nation woman who farms or keeps a shop"]],
+   "job_steps": [["Pass word about the pilgrim route to a Holy Nation woman who works a farm"]],
    "job_payers": ["A Holy Nation civilian woman"],
    "offer": {
     "packages": [

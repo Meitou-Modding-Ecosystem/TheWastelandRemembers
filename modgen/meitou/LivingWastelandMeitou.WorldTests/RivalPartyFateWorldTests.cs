@@ -7,13 +7,13 @@ using Xunit;
 [Collection("settings")]
 public sealed class RivalPartyFateWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData("LostFight", true, "dead")]
     [InlineData("LostFight", false, "hunting")]
     [InlineData("Despawned", true, "hunting")]
     public void An_offscreen_rival_wipe_needs_the_exact_actor_on_the_removed_party(string reason, bool actorWasThere, string outcome)
     {
-        if (!LastingActors.Available || PlatoonFates.BuildWatch() is not { } watch) return;
+        if (!LastingActors.Available || PlatoonFates.BuildWatch() is not { } watch) throw new SkipException("can't run here: !LastingActors.Available || PlatoonFates.BuildWatch() is not { } watch");
         bool setting = LwMod.Settings.Rivals;
         LwMod.Settings.Rivals = true;
         try

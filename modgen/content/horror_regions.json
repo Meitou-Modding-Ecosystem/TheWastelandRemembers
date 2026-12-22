@@ -218,22 +218,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Please, no, not here, anywhere but here. Cut me loose, I'll walk, I'll run, I'll carry your bags.",
-      "This is the place. This is where they take you. Put me down. Put me DOWN.",
-      "I heard them talk about the plains in the cage. I'm not going in alive. Kill me first, please, kill me first.",
-      "You're carrying me to the Plains. I know it. Whatever you're paid, I'll double it. Triple.",
-      "I can't feel my hands. I can't feel anything but the smell. Is it burning? Is it me?"
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -391,22 +375,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "This is where they put people in cages. I have seen them, from far. Don't take me closer, please, don't take me closer.",
-      "Is that smoke the cooking pits? Is it? Oh no.",
-      "The First Village. I know it from the whispers. Take me back. Take me back and I will tell you anything, anything.",
-      "I can feel the heat of the fires from here. I know what's in the fires. Don't go closer.",
-      "They have a pit in the middle. I have never seen it. I have heard it, in my dreams."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -552,22 +520,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "I know this coast. Boats don't leave from here, they flee. Don't leave me here, I beg you.",
-      "I won't run. I won't run. I won't run. My legs are running anyway, if you would please put them down.",
-      "This coast is where they sell people. I know it. I've heard it in the ports.",
-      "I'll do anything. I'll carry your pack, I'll cook your meals. Don't leave me on this shore.",
-      "The tide is coming in. I can hear it. I can hear them coming in with it."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -709,22 +661,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "They take people into forests like this one. I was almost taken once. Please, no.",
-      "I have seen this forest from the inside of a sack, once. It was no better. Please hand me back to the Hunters.",
-      "I know these trees. They're the ones with the ropes. Please don't take me in among the ropes.",
-      "They hang people here by the feet. I saw one once, from a boat.",
-      "Take me back to the road. I'll go anywhere you want, only not into the dark."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -899,22 +835,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "The roam. They come in the night with machines. I have heard the machines. Please, not me, please.",
-      "If you hand me over here, I'll haunt you, I swear it. Leather and bone.",
-      "Please. Skin is the one thing I've never lent to anyone. Please. Don't lend it now.",
-      "I can hear needles. Quiet little clicks in the rocks.",
-      "Don't take me closer. I've heard what happens to those who go through the front door."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1072,22 +992,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Skinhouse. That's the name they whisper. Please don't take me to the Skinhouse, please.",
-      "I can hear a machine somewhere. It turns and turns and does not stop. Please, no.",
-      "Whatever you do, don't take me through the front gate. The gate is a mouth. I've heard what it eats.",
-      "I know the tune of the machine. I know it. Please, no, I've heard it in a dream.",
-      "They say you never come out the same size. Please don't take me inside."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1229,22 +1133,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "Don't leave me in the Pits. Please. I've seen what they leave behind.",
-      "I know a woman who disappeared from here. Her husband still sets a place for her. Please don't make my husband do that.",
-      "They keep the cut ones in the east crater. I won't go there. I won't.",
-      "I have a mother in the south. If you never see me again, tell her I wasn't afraid. A lie, but tell her.",
-      "Tell me you're taking me to the Guild. Tell me you aren't selling me."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -1419,22 +1307,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Fogmen. They find the ones on the ground and take them to poles. I've heard them chant over the poles. Don't drop me. Please don't drop me.",
-      "The mist smells of lamp oil and old meat. Carry me out of here. Carry me out and I swear I'll never ask for anything.",
-      "Don't pass through the pale ones. Walk round.",
-      "The poles. They put the poles up when the mist is thickest.",
-      "I can hear them chanting. They're close. Don't leave me for them."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1576,22 +1448,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "It's a quarry. They quarry us. Don't leave me in the ice, please, please don't leave me.",
-      "I've heard of this quarry. They bring the ones who don't wake. Please don't let me not wake.",
-      "I know this place by the cold. The cold has a smell. Please, don't leave me on the white.",
-      "There's a ring of poles ahead. I have dreamed it. I don't want to dream it any more.",
-      "Don't sell me to anyone near the ice. They keep their purchases in the stone."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -1753,22 +1609,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "That noise, the endless noise, that's what it sounds like when they open you up. Please, I can't, I can't.",
-      "It sounds like my sister. It sounds exactly like my sister. Please, please, do not leave me here.",
-      "That noise! That noise is coming for me! Please, I can't, I can't hear it any more!",
-      "Cover my ears. Please cover my ears and carry me out. I won't make a sound.",
-      "Don't let them have my voice. I need my voice."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1926,22 +1766,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Everyone who goes into the Ashlands is lost. I'd rather be a prisoner.",
-      "Don't bury me here. Bury me anywhere else. Even the sea.",
-      "This isn't a place for the living. Please don't leave me. I don't want to be a ghost.",
-      "They keep their prisoners in the domes. Please, turn around, I beg you, turn around.",
-      "Everything here's dead and wants company. I don't want to be company."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -2087,27 +1911,12 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Don't leave me for the Berserkers. They aren't what you think. They're worse.",
-      "I've seen what they do with the survivors. Please don't make me a survivor.",
-      "They gut the weak here. I can see the marks. Please, don't leave me with the weak.",
-      "The shouting never stops. I'd rather be in a cell than in the open under that noise.",
-      "Don't hand me to a Shek. Don't hand me to a cannibal. I don't know which is worse."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
   {
    "id": "hz_arrive_arach",
+   "while_leads": "Bugmaster",
    "event": "EV_ENTER_BIOME",
    "zones": [
     "Arach"
@@ -2248,27 +2057,15 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Please, not the webs. Not the spiders. I can't bear the little legs.",
-      "Spiders feed on the still ones. If they catch me, I'll be so still.",
-      "Please tell me we aren't going in. I've heard what they do with the still ones.",
-      "The webs are hung with the ones who tried to escape. I can't be one of those.",
-      "I'd rather be a slave. I'd rather be cattle."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
   {
    "id": "hz_can_camp_ritual",
+   "while_leads": [
+    "Cannibal Grand Wizard",
+    "Meat Lord"
+   ],
    "event": "EV_BAR_TALK",
    "factions": [
     "Cannibals"
@@ -2748,64 +2545,6 @@
    "note": "Was no_target_races, which neither Kenshi nor Meitou reads; now an explicit target_races list."
   },
   {
-   "id": "hz_shriek_see_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "chance": 70,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "AIEEEEE! AIEEEEE! HUNGRY! HUNGRY HUNGRY!",
-      "FLOOOP! FLOOOP! MEAT! MEEEAT!",
-      "EEEEK! EEEEK! AIYAAAH! FLOOOOP!",
-      "HUNGRY! HUNGRY! AIEEEEE!",
-      "EEEEE! HEAD! HEEEAD!"
-     ]
-    },
-    {
-     "say": [
-      "AAAAGH! AAAAGH! COME! COME COME COME!",
-      "SHEEE! SHEEEE! TEETH! TEEEEETH!",
-      "AIEEE! FLESH! FLEEEESH!",
-      "GRRAAAAH! NOW! NOW! NOW NOW NOW!",
-      "IIIIEEEE! BITE! BITE BITE BITE!"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_shriek_see_ragdoll_loot",
-   "event": "EV_LOOTING_EVERYTHING",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "chance": 70,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "MINE! MINE! MINE MINE MINE!",
-      "SHINY! GIVE! GIVE GIVE GIVE!",
-      "MMMMM! MMMM! SNIFF! SNIFFFF!",
-      "BRIGHT! BRIGHT! EEEEE!",
-      "TAKE! TAKE! AIEEEE!"
-     ]
-    },
-    {
-     "say": [
-      "EEEE! EEEE! BONES! BONES!",
-      "HA HA HA HA HA HA!",
-      "AIYAAAH! AIYAAAH! EEEEK!",
-      "SMELL! SMELL! BLOOD! BLOOD! BLOOD!",
-      "LAUGH! LAUGH! HAHAHAHAH!"
-     ]
-    }
-   ]
-  },
-  {
    "id": "hz_skin_see_enemy",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -3139,6 +2878,7 @@
   },
   {
    "id": "hz_skin_bar",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "factions": [
     "Skin Bandits"
@@ -3428,6 +3168,7 @@
   },
   {
    "id": "hz_uc_bar_cannibal",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities"
@@ -3458,6 +3199,7 @@
   },
   {
    "id": "hz_uc_bar_skinless",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities"
@@ -3495,6 +3237,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3638,6 +3381,7 @@
   },
   {
    "id": "hz_antislaver_bar",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "factions": [
     "Anti-Slavers"
@@ -3759,6 +3503,10 @@
   },
   {
    "id": "hz_uc_face",
+   "while_leads": [
+    "Savant",
+    "Cannibal Grand Wizard"
+   ],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities"
@@ -3808,6 +3556,7 @@
    "player_only": true,
    "chance": 21,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3832,10 +3581,10 @@
    "lines": [
     {
      "say": [
-      "If you came from inland, and alone, that's either brave or you're already someone's dinner and haven't noticed.",
+      "If you came from inland, that's either brave or you're already someone's dinner and haven't noticed.",
       "Don't light a fire after dark. They follow the smoke.",
       "I will sell you fish. I will not sell you directions.",
-      "A stranger on foot, alone. Either you're brave or you're bait.",
+      "A stranger, on foot, out here. Either you're brave or you're bait.",
       "Show your hands. Hands tell the truth. Faces lie."
      ]
     },

@@ -12,10 +12,10 @@ using SimWorld = Meitou.Simulation.World;
 [Collection("settings")]
 public class MultiplayerWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Players_can_reserve_a_lawful_delivery_and_stale_requests_are_rechecked()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         var previous = (LwMod.Settings.PrisonerCases, LwMod.Settings.PrisonerDeals);
         LwMod.Settings.PrisonerCases = LwMod.Settings.PrisonerDeals = true;
         try
@@ -53,10 +53,10 @@ public class MultiplayerWorldTests
         finally { (LwMod.Settings.PrisonerCases, LwMod.Settings.PrisonerDeals) = previous; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_acceptance_of_a_rival_offer_goes_back_to_the_server()
     {
-        if (!Networked || !RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        if (!Networked || !RivalOffers.CanJoin || !Pursuit.HasTags) throw new SkipException("can't run here: !Networked || !RivalOffers.CanJoin || !Pursuit.HasTags");
         var previous = (LwMod.Settings.RecruitRivals, LwMod.Settings.Rivals);
         LwMod.Settings.RecruitRivals = LwMod.Settings.Rivals = true;
         try
@@ -80,10 +80,10 @@ public class MultiplayerWorldTests
         finally { (LwMod.Settings.RecruitRivals, LwMod.Settings.Rivals) = previous; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Guest_bed_button_uses_the_server_menu_and_sends_a_registered_choice()
     {
-        if (!Networked || !GuestBeds.Available) return;
+        if (!Networked || !GuestBeds.Available) throw new SkipException("can't run here: !Networked || !GuestBeds.Available");
         bool previous = LwMod.Settings.GuestBeds;
         LwMod.Settings.GuestBeds = true;
         try
@@ -133,10 +133,10 @@ public class MultiplayerWorldTests
         finally { LwMod.Settings.GuestBeds = previous; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_verified_custody_status_reaches_the_client_and_clears_when_the_cage_is_empty()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         bool previous = LwMod.Settings.PrisonerCases;
         LwMod.Settings.PrisonerCases = true;
         try
@@ -167,10 +167,10 @@ public class MultiplayerWorldTests
         finally { LwMod.Settings.PrisonerCases = previous; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Grave_choices_reach_the_server_and_each_panel_shows_its_own_snapshot()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
             Graves.Register(new object(), GraveWorldTests.Table, _ => { });
@@ -312,10 +312,10 @@ public class MultiplayerWorldTests
         return (SimCommand)args[2]!;
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_server_publishes_the_record_and_a_single_player_world_does_not()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
             Assert.Equal(["record", "atlas", "settings", "notices", "panels", "map"], context.Extras.Select(e => e.Name));
@@ -336,10 +336,10 @@ public class MultiplayerWorldTests
         });
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_window_gets_the_servers_pages_through_the_wire()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
             FillRecord();
@@ -381,10 +381,10 @@ public class MultiplayerWorldTests
         });
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_asks_reach_the_servers_atlas_queue()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
             FillRecord();
@@ -408,10 +408,10 @@ public class MultiplayerWorldTests
         });
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_dismiss_goes_to_the_server()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
             FillRecord();
@@ -440,10 +440,10 @@ public class MultiplayerWorldTests
         return (settings, group);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Players_get_the_servers_settings_keep_their_own_window_and_get_theirs_back_alone()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         var before = SettingsFile.Group;
         try
         {
@@ -476,11 +476,19 @@ public class MultiplayerWorldTests
                 NetBridge.Received(server, LwState.For(server), ask);
                 Assert.True(settings.Rivals);
 
+                // a change to a setting of their own writes their settings, not the server's (SWEEP.md F26), and it stays theirs afterwards
+                settings.NeckSlotX = 350;
+                var file = SavedSettings();
+                Assert.Contains("NewsReach=3", file);
+                Assert.Contains("NeckSlotX=350", file);
+                Assert.DoesNotContain(file, l => l.StartsWith("Rivals=", StringComparison.Ordinal) || l.StartsWith("NewsReach=9", StringComparison.Ordinal));
+
                 // back to single player in the same game: their own values return
                 NetBridge.LocalWorld();
                 Assert.False(NetBridge.Replica);
                 Assert.Equal(3, settings.NewsReach);
                 Assert.True(settings.Rivals);
+                Assert.Equal(350, settings.NeckSlotX);
             });
         }
         finally
@@ -489,10 +497,69 @@ public class MultiplayerWorldTests
         }
     }
 
-    [Fact]
+    // A hosted game's server is a second process with the same settings file. The host changed the job cap for their game, then moved their own
+    // neck slot: the save wrote the cap from when they joined over it (a review of this build).
+    [SkippableFact]
+    public void A_hosts_change_to_the_servers_settings_survives_a_change_to_their_own_window()
+    {
+        if (!Networked) throw new SkipException("can't run here: !Networked");
+        var before = SettingsFile.Group;
+        var path = typeof(SettingsFile).GetField("path", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var save = typeof(SettingsFile).GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var pathBefore = path.GetValue(null);
+        var folder = Directory.CreateTempSubdirectory("twr-settings-");
+        try
+        {
+            Run(context =>
+            {
+                var (settings, _) = Settings();
+                using var server = Server();
+                string file = Path.Combine(folder.FullName, "settings.txt");
+                path.SetValue(null, file);
+                settings.NewsReach = 3;
+                save.Invoke(null, null);
+                NetBridge.Frame(ThroughTheWire(context, NetBridge.PublishSettings(server)!));
+                Assert.True(NetBridge.Replica);
+
+                File.WriteAllLines(file, ["NewsReach=3", "JobCap=9"]);            // the server's process saved the host's change
+                settings.NeckSlotX = 350;
+                save.Invoke(null, null);
+                Assert.Equal(["JobCap=9", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+
+                NetBridge.LocalWorld();
+                Assert.Equal((9, 3, 350), (settings.JobCap, settings.NewsReach, settings.NeckSlotX));
+                save.Invoke(null, null);
+                Assert.Contains("JobCap=9", File.ReadAllLines(file));
+            });
+        }
+        finally
+        {
+            path.SetValue(null, pathBefore);
+            folder.Delete(true);
+            if (before is not null) SettingsFile.Use(before);
+        }
+    }
+
+    /// <summary>What the settings page writes to the player's own file, through the real save.</summary>
+    static string[] SavedSettings()
+    {
+        var path = typeof(SettingsFile).GetField("path", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var before = path.GetValue(null);
+        var folder = Directory.CreateTempSubdirectory("twr-settings-");
+        try
+        {
+            var file = Path.Combine(folder.FullName, "settings.txt");
+            path.SetValue(null, file);
+            typeof(SettingsFile).GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
+            return File.ReadAllLines(file);
+        }
+        finally { path.SetValue(null, before); folder.Delete(true); }
+    }
+
+    [SkippableFact]
     public void A_player_cannot_set_another_players_window_settings_on_the_server()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         var before = SettingsFile.Group;
         try
         {
@@ -512,10 +579,10 @@ public class MultiplayerWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_screen_shows_the_servers_new_notices_once_and_not_old_ones_on_joining()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
             using var server = Server();
@@ -534,10 +601,10 @@ public class MultiplayerWorldTests
         });
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_squads_tab_shows_the_servers_squads_and_its_clicks_go_up()
     {
-        if (!Networked || !SquadRoles.Available) return;
+        if (!Networked || !SquadRoles.Available) throw new SkipException("can't run here: !Networked || !SquadRoles.Available");
         var saved = (SquadRoles.Squads, SquadRoles.Problem);
         try
         {
@@ -568,10 +635,10 @@ public class MultiplayerWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_players_game_shows_the_servers_titles_panel_rows_and_map_marks()
     {
-        if (!Networked) return;
+        if (!Networked) throw new SkipException("can't run here: !Networked");
         var leaf = new CharacterId(4, 2);
         var marks = NightlyHooks.Marks;
         var heat = NightlyHooks.MapHeat;

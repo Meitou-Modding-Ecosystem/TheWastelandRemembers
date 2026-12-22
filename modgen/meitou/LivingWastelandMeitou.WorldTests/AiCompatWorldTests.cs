@@ -44,12 +44,12 @@ public class AiCompatWorldTests
 
     // On API 3 the assault order is gone; a stalled bounty crew was then left following for good. The order queue's Assault row (DefeatSquad)
     // takes its place: the crew member gets the order, held in its queue until it can fight. Fails on bh's code (no order on API 3).
-    [Fact]
+    [SkippableFact]
     public void A_crew_member_can_be_ordered_to_attack_on_every_client()
     {
         Assert.NotEqual("none", AiCompat.AttackOrder);
         Assert.True(AiCompat.CanOrderAttack);
-        if (AiCompat.CanAssault) return;                             // older clients: the assault order, as before (the hunters' tests)
+        if (AiCompat.CanAssault) throw new SkipException("checked in part: older clients: the assault order, as before (the hunters' tests)");
         var data = W.Data([]);
         data.Relations.Add(W.Bandits, W.Player, -100);
         var world = W.World(new AiSystem(data));

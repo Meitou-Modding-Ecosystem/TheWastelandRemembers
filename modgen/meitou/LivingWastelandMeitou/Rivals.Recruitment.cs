@@ -65,7 +65,7 @@ public sealed partial class RivalsSystem
         !ArenaLink.IsTownFighter(r.OldName) && !ArenaLink.IsTownFighter(r.Name);
 
     static bool CanTalk(CharacterCold? cold) => cold is
-        { InCombat: false, IsImprisoned: false, Animal: null, Medical: { Dead: false, Incapacitated: false } } && cold.CarriedBy.IsNone;
+        { InCombat: false, IsImprisoned: false, Animal: null, Medical: { Dead: false, Incapacitated: false } } && cold.CarriedBy.IsNone && !WorldKinds.NeverSpeaks(cold.RecordId, playersOwn: false);
 
     static bool Near(World world, int a, int b) =>
         Vector3.DistanceSquared(world.Characters.Next[a].Position, world.Characters.Next[b].Position) <= OfferRange * OfferRange;

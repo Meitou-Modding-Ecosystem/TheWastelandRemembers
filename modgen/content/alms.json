@@ -12,7 +12,7 @@
    ],
    "personality": "Honorable",
    "score": 4,
-   "repeat": 24,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -130,7 +130,7 @@
    ],
    "personality": "Smart",
    "score": 4,
-   "repeat": 24,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -248,7 +248,7 @@
    ],
    "personality": "Fearful",
    "score": 4,
-   "repeat": 24,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -366,7 +366,7 @@
    ],
    "personality": "Dumb",
    "score": 4,
-   "repeat": 24,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -484,7 +484,7 @@
    ],
    "personality": "Brave",
    "score": 4,
-   "repeat": 24,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -601,7 +601,7 @@
    ],
    "personality": "Smart",
    "score": 4,
-   "repeat": 24,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",

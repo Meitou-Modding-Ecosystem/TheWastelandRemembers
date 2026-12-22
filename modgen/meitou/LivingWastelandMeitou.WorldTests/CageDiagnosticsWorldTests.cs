@@ -7,10 +7,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class CageDiagnosticsWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Meitou_imprisoned_transitions_log_cage_entry_and_exit_once()
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue("Held", out var adapter)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Held", out var adapter)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Held', out var adapter)");
         using var world = W.World((ITickSystem)Activator.CreateInstance(adapter)!);
         var id = W.Spawn(world, "Cage diagnostics witness", W.Bandits, Vector3.Zero);
         var captive = world.Characters.Cold(id.Slot)!;

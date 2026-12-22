@@ -41,6 +41,63 @@ def factions_with_members(db):
     return {recs[s]["name"] for s in sids if s in recs and recs[s]["type"] == FACTION}
 
 
+def member_squads(db):
+    """(faction sid, squad) for each squad that belongs to a faction: by naming it, or as a resident of the faction's town that names
+    no faction of its own (the same rule as factions_with_members)."""
+    recs = db.recs
+    for r in recs.values():
+        if r["type"] == SQUAD:
+            for e in r["ref"].get("faction", []):
+                yield e[0], r
+        elif r["type"] == TOWN:
+            own = [e[0] for e in r["ref"].get("faction", [])]
+            for key in RESIDENT_KEYS if own else ():
+                for e in r["ref"].get(key, []):
+                    squad = recs.get(e[0])
+                    if squad is not None and squad["type"] == SQUAD and not squad["ref"].get("faction"):
+                        yield from ((f, squad) for f in own)
+
+
+def faction_voices(db):
+    """Faction name -> (heard, all): how many member templates (squad leaders and members, each squad once) hear the packages a line written for
+    the faction alone goes on (content.py's by-faction packages, with their heirs). Roadmap 2.139: "Ask a drifter" reached one plastic
+    surgeon, because the roaming drifters carry their own "Drifter squad" package and only a bar squad carries a squad package."""
+    import collections
+    import content
+    c = content.Compiler.__new__(content.Compiler)
+    c.db, c._pkg_cache = db, None
+    by_fac = c._packages()[0]
+    heirs = collections.defaultdict(set)
+    for r in db.recs.values():
+        for e in r["ref"].get("inheritsFrom", []) if r["type"] == 73 else ():
+            heirs[e[0]].add(r["sid"])
+
+    def family(sid):
+        out, todo = {sid}, [sid]
+        while todo:
+            new = heirs[todo.pop()] - out
+            out |= new
+            todo.extend(new)
+        return out
+
+    heard = {f: set().union(*map(family, pk)) for f, pk in by_fac.items() if pk}
+    count = collections.defaultdict(lambda: [0, 0])
+    seen = set()
+    for f, squad in member_squads(db):
+        if (f, squad["sid"]) in seen or f not in db.recs:
+            continue
+        seen.add((f, squad["sid"]))
+        default = {e[0] for e in db.recs[f]["ref"].get("dialog default", [])}
+        packages = {e[0] for k in ("dialog leader", "dialog squad") for e in squad["ref"].get(k, [])}
+        for e in (e for k in ("leader", "squad", "squad2") for e in squad["ref"].get(k, [])):
+            own = {x[0] for x in db.recs.get(e[0], {"ref": {}})["ref"].get("dialogue package", [])}
+            tally = count[db.recs[f]["name"]]
+            tally[1] += 1
+            if (packages | own or default) & heard.get(f, set()):
+                tally[0] += 1
+    return {name: tuple(t) for name, t in count.items()}
+
+
 def all_factions(db):
     return {r["name"] for r in db.recs.values() if r["type"] == FACTION}
 

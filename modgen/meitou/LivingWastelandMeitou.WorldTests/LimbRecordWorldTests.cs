@@ -15,7 +15,7 @@ public sealed class LimbRecordWorldTests
         return arm;
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Blow", "to Hagar")]
     [InlineData("Wound", "to a worsening wound")]
     [InlineData("Eaten", "to an animal")]
@@ -24,7 +24,7 @@ public sealed class LimbRecordWorldTests
     {
         var changeType = typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.LimbChange");
         if (changeType?.GetProperty("Cause") is not { } cause ||
-            !LifecycleWatch.BuildWatches().TryGetValue("Limb", out var watch)) return;
+            !LifecycleWatch.BuildWatches().TryGetValue("Limb", out var watch)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Limb', out var watch))");
         var tracker = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(tracker, (ITickSystem)Activator.CreateInstance(watch)!);
         var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
@@ -40,10 +40,10 @@ public sealed class LimbRecordWorldTests
         Assert.Contains(tracker.Deeds.Record.History, entry => entry.Text == $"Leaf lost an arm {detail}.");
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_limb_notice_records_a_new_loss_once_before_the_next_squad_look()
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue("Limb", out var watch)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Limb", out var watch)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Limb', out var watch)");
         var rule = new TitleRule("survivor", "the Survivor", "member", "limbs_lost", null, null, 1);
         var tracker = new LwDeedsSystem([rule], W.Data([]));
         using var world = W.World(tracker, (ITickSystem)Activator.CreateInstance(watch)!);

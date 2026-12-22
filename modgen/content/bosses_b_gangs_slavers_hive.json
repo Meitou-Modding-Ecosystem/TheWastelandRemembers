@@ -763,12 +763,6 @@
       "You've got her blood on you and it hasn't dried.",
       "No cage, no mercy. You took our head, now we take yours.",
       "Grim gave this swamp its food and you gave it a hole. Come here and pay for it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -1111,6 +1105,7 @@
   },
   {
    "id": "bb_al_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -1120,7 +1115,7 @@
    "lines": [
     {
      "say": [
-      "Big Al is dead and the Stone Golem did not stir. It does not stir for such as that.",
+      "Big Al is dead and the Stone Golem did not stir. She does not stir for such as that.",
       "So Big Al is gone. Let the flatskins fight over what's left. They always do. The outposts will sleep better.",
       "Big Al fell, I heard. A warrior who falls in the open has had a better end than most flatskins earn.",
       "Word came over the border. Big Al is dead. We nodded, and went back to our cups. The Stone Rats will fight over the scraps."
@@ -1356,12 +1351,6 @@
       "Look at the hands on that one. Those did Al.",
       "The boss is dead and you walk past me? I'll make it worth your while to regret it.",
       "He was a madman, aye, but he was our madman. Come here."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -1577,6 +1566,7 @@
   },
   {
    "id": "bb_darkbrow_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -1587,7 +1577,7 @@
     {
      "say": [
       "They say Darkbrow fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "Darkbrow is dead and the Stone Golem didn't stir. It doesn't stir for such as that. The Blackshifters will quarrel over it.",
+      "Darkbrow is dead and the Stone Golem didn't stir. She doesn't stir for such as that. The Blackshifters will quarrel over it.",
       "So Darkbrow is gone. Let the flatskins fight over what is left.",
       "Darkbrow fell, they say. A warrior who falls in the open has had a better end than most flatskins earn. Nobody grieves in the swamp."
      ]
@@ -1961,6 +1951,7 @@
   },
   {
    "id": "bb_fang_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -1971,7 +1962,7 @@
     {
      "say": [
       "People say Fang fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "Fang is dead and the Stone Golem did not stir. It does not stir for such as that. The Twinblades will quarrel over it.",
+      "Fang is dead and the Stone Golem did not stir. She does not stir for such as that. The Twinblades will quarrel over it.",
       "So Fang is gone. Let the flatskins fight over what's left.",
       "Fang fell, they say. A warrior who falls in the open has had a better end than most flatskins earn. Swamp blades change hands quickly."
      ]
@@ -2139,12 +2130,6 @@
       "Two blades, one grudge. Come on, you!",
       "Fang's blood is on your hands. I'll settle it with mine.",
       "Fang's dead and I'm still sharpening mine. You'd better run."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -2356,6 +2341,7 @@
   },
   {
    "id": "bb_gray_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -2367,7 +2353,7 @@
      "say": [
       "Big Gray is dead. A flatskin matter, but a death by the blade is the only kind worth hearing of.",
       "Word is, Big Gray fell to an outsider. The Kingdom respects a fair challenge, whoever answers it. The Grayflayers are a swamp matter.",
-      "Big Gray is dead and the Stone Golem didn't stir. It doesn't stir for such as that.",
+      "Big Gray is dead and the Stone Golem didn't stir. She doesn't stir for such as that.",
       "So Big Gray is gone. Let the flatskins fight over what's left. They always do. Rot won't be quiet long."
      ]
     }
@@ -2534,12 +2520,6 @@
       "Honour dies hard in the Grayflayers.",
       "Gray's name is on your head now, stranger.",
       "Gray was the last of us who kept to the rules. Come, fight like it matters."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -3027,16 +3007,6 @@
       "There's a stain on your hands and it was a king's.",
       "You killed our friend. You killed best of friends.",
       "No tower, no throne, but we've still got knives."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ],
-      [
-       "DA_ASSIGN_BOUNTY",
-       3000
-      ]
      ]
     }
    ],
@@ -3356,6 +3326,7 @@
   },
   {
    "id": "bb_elder_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -3366,7 +3337,7 @@
     {
      "say": [
       "They say the Elder fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "The Elder is dead and the Stone Golem didn't stir. It doesn't stir for such as that. His masked followers will scatter.",
+      "The Elder is dead and the Stone Golem didn't stir. She doesn't stir for such as that. His masked followers will scatter.",
       "So the Elder is gone. Let the flatskins fight over what's left.",
       "The Elder fell, I heard. A warrior who falls in the open has had a better end than most flatskins earn."
      ]
@@ -3597,12 +3568,6 @@
       "You're flesh. You smell of it. And you killed our voice.",
       "The core. Where's the core? Give it back and I'll make it quick.",
       "Free of flesh, free of filth, free of you. Strike!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -3912,6 +3877,7 @@
   },
   {
    "id": "bb_cq_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -3922,9 +3888,9 @@
     {
      "say": [
       "Word is, the Crab Queen fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "The Crab Queen is dead and the Stone Golem didn't stir. It doesn't stir for such as that. Crab Town needs a new hand.",
+      "The Crab Queen is dead and the Stone Golem didn't stir. She doesn't stir for such as that. Crab Town needs a new hand.",
       "So the Crab Queen is gone. Let the flatskins fight over what is left. They always do.",
-      "The Crab Queen fell, they say. A warrior who falls in the open has had a better end than most flatskins earn. The Cities' bounty has been claimed."
+      "The Crab Queen fell, they say. A warrior who falls in the open has had a better end than most flatskins earn."
      ]
     }
    ],
@@ -3950,7 +3916,7 @@
       "I heard the Crab Queen fell. I don't ask by whose hand. The Nation doesn't need the names of the righteous.",
       "So the Crab Queen is dead. Another sin put out. The Flame burns clean, and the ash is sensible about it. Crab Town needs a new hand.",
       "The Crab Queen is gone. Say a prayer for the soul, if it had one. Then keep walking.",
-      "No tears from me for the Crab Queen. Okran's mercy has limits, and the road marks them. The Cities' bounty has been claimed."
+      "No tears from me for the Crab Queen. Okran's mercy has limits, and the road marks them."
      ]
     }
    ],
@@ -4184,16 +4150,6 @@
       "You took our mother. Come here, and meet our family.",
       "You killed the Queen and you walk through my town? Bold. Stupid.",
       "Every crab in Crab Town is looking at you. Every raider too."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -4
-      ],
-      [
-       "DA_ASSIGN_BOUNTY",
-       4000
-      ]
      ]
     }
    ],
@@ -4435,6 +4391,7 @@
   },
   {
    "id": "bb_kg_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -4447,7 +4404,7 @@
       "A flatskin name has gone quiet. I heard it from a trader. I did not ask for the rest.",
       "King Gurgler is dead. A flatskin matter, but a death by the blade is the only kind worth hearing of. The sea goes on without him.",
       "I heard King Gurgler fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "King Gurgler is dead and the Stone Golem did not stir. It does not stir for such as that. The Pits may breathe."
+      "King Gurgler is dead and the Stone Golem did not stir. She does not stir for such as that. The Pits may breathe."
      ]
     }
    ],
@@ -4602,16 +4559,10 @@
    "lines": [
     {
      "say": [
-      "GLURRRGH! King! King! KILL!",
-      "Blub. King dead. You. You. YOU.",
-      "KING! GLURGH! Meat. Revenge. MEAT!",
-      "Mine mine MINE king. You took."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+      "GLURRRGH! GLURRRGH! GLURGH!!!",
+      "*gurgle* *gurgle* GLURRRRGH!",
+      "GLURGH! *squelch* GLURGH! *snap*",
+      "*gargle* ... GLURRRRRRGH!"
      ]
     }
    ],
@@ -4698,7 +4649,7 @@
     "Western Hive"
    ],
    "chance": 80,
-   "repeat": 6,
+   "repeat": 2,
    "lines": [
     {
      "say": [
@@ -5044,10 +4995,6 @@
       "No-hive. No-hive. No-hive. Silence the no-hive."
      ],
      "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -5
-      ],
       [
        "DA_ATTACK_CHASE_FOREVER",
        0
@@ -5397,12 +5344,6 @@
       "She's dead because of you. The village won't forget your face.",
       "No hiding, outlander. The forest has eyes and every pair is looking at you.",
       "Moll's dead and we're still here."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -4
-      ]
      ]
     }
    ],
@@ -5540,6 +5481,7 @@
   },
   {
    "id": "bb_p_k_gossip_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -5550,7 +5492,7 @@
     {
      "say": [
       "They say Ponk fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "Ponk is dead and the Stone Golem didn't stir. It doesn't stir for such as that. The Tower won't be quiet long.",
+      "Ponk is dead and the Stone Golem didn't stir. She doesn't stir for such as that. The Tower won't be quiet long.",
       "So Ponk is gone. Let the flatskins fight over what is left.",
       "Ponk fell, I heard. A warrior who falls in the open has had a better end than most flatskins earn. The thralls will wander."
      ]
@@ -5831,16 +5773,10 @@
    "lines": [
     {
      "say": [
-      "Ponk's blood on you. His thralls won't forget the scent.",
+      "That's Ponk's oil on you. How careless.",
       "You took the maker. Now the made will have you.",
       "Ponk was my partner and my superior. I'll miss both.",
       "You're not the first to kill a man for a bounty. You're the first to kill Ponk."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -5873,8 +5809,8 @@
    "lines": [
     {
      "say": [
-      "Screamer is dead. The False, the loud one, the terror of the Eye.",
-      "No more shrieks from the control tower. Nobody quite knows how to breathe in the quiet.",
+      "Screamer is dead. The False, the clever one, the terror of the Eye.",
+      "No more orders from the control tower. Nobody told the thralls.",
       "Ponk will be furious. Ponk is always furious, but now he's furious alone.",
       "He carried a polearm longer than a man. It's in someone's hands now.",
       "Screamer the False, dead. The True never came."
@@ -5901,7 +5837,7 @@
     {
      "say": [
       "Screamer fell, I heard. A warrior who falls in the open has had a better end than most flatskins earn.",
-      "Word came over the border. Screamer is dead. We nodded, and went back to our cups. The Eye is quieter.",
+      "Word came over the border. Screamer is dead. We nodded, and went back to our cups. The Eye is safer.",
       "I did not know Screamer. I know the sort. The sort ends the way it ended.",
       "A flatskin name has gone quiet. I heard it from a trader. I didn't ask for the rest. His polearm is someone's now."
      ]
@@ -5927,7 +5863,7 @@
     {
      "say": [
       "No tears from me for Screamer. Okran's mercy has limits, and the road marks them.",
-      "Screamer is dead. The Flame does not weep for sinners. It does keep count. The Eye is quieter.",
+      "Screamer is dead. The Flame does not weep for machines. It does keep count. The Eye is cleaner.",
       "Word is, Screamer is dead. Okran sees all, and has now seen the end of that one.",
       "Screamer has been struck down. Pray the deed was clean, and pray it was not ours to answer for. His polearm is someone's now."
      ]
@@ -5960,8 +5896,8 @@
    "lines": [
     {
      "say": [
-      "Screamer the False is dead. The desert's less loud, which is the best I can say for it.",
-      "Heard the cries in the Tower of Abuse stopped. Whoever stopped them, thank them.",
+      "Screamer the False is dead. No more cures, no more voodoo. The desert's healthier for it.",
+      "Heard somebody walked into the Tower of Abuse and walked out again. Whoever they are, thank them.",
       "The False one fell. May the True stay as unborn as he has always been.",
       "Wanted by the Cities and the Holy Nation for twenty thousand, and nobody collected till now."
      ]
@@ -5994,10 +5930,10 @@
    "lines": [
     {
      "say": [
-      "Screamer's in a cage. A screaming cage, I'd imagine.",
+      "Screamer's in a cage. He'll have opinions about the cage, I'd imagine.",
       "Taken alive, people say. The thralls are waiting for orders that won't come.",
       "A man who breaks minds, locked in a room alone.",
-      "Screamer in chains. That must be a loud cage."
+      "Screamer in chains. He sneered at the jailer, I heard."
      ]
     }
    ],
@@ -6095,7 +6031,7 @@
       "Screamer's polearm is longer than the doorway.",
       "Nobody visits the Tower of Abuse and leaves the way they came.",
       "Screamer the False, they call him. Say that to his face and see who's false.",
-      "The thralls move when he screams. Make of that what you will."
+      "One word from him and the thralls move. He doesn't even raise his voice."
      ]
     }
    ],
@@ -6123,9 +6059,9 @@
     {
      "say": [
       "Screamer still stands. The flatskin lands have many such. The Kingdom keeps its own counsel.",
-      "I hear tales of Screamer. We've heard tales before. Most were shorter in person. The Eye keeps its shouter.",
+      "I hear tales of Screamer. We've heard tales before. Most were shorter in person. The Eye keeps its trickster.",
       "Screamer lives, and the road pays for it. A Shek would have settled it with one blade and a witness.",
-      "The flatskins fear Screamer. We have names the flatskins should fear more. The thralls answer to the noise."
+      "The flatskins fear Screamer. We have names the flatskins should fear more. He lets thralls fight for him."
      ]
     }
    ],
@@ -6153,9 +6089,9 @@
     {
      "say": [
       "Folk speak of Screamer as if it were weather. It isn't weather.",
-      "Screamer lives. The Flame sees all, and has, I assume, a plan. The Eye keeps its shouter.",
+      "Screamer lives. The Flame sees all, and has, I assume, a plan. The Eye keeps its false healer.",
       "Screamer walks free. A sin the Nation has not yet burned.",
-      "I hear Screamer prospers. The righteous wait. The Flame isn't in a hurry, though it should be. The thralls answer to the noise."
+      "I hear Screamer prospers. The righteous wait. The Flame isn't in a hurry, though it should be. The thralls answer to his word."
      ]
     }
    ],
@@ -6182,16 +6118,10 @@
    "lines": [
     {
      "say": [
-      "You killed Screamer. Now the whole tower screams for you.",
+      "You killed Screamer. Now the whole tower wants you.",
       "Control codes or not, we know your face.",
-      "Screamer was a loud fool. I'll still avenge him.",
-      "You silenced Screamer. Now let me silence you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+      "Screamer was forever sneering at my bench. I'll still avenge him.",
+      "You broke Screamer. I can't mend that. I can break you."
      ]
     }
    ],
@@ -6257,7 +6187,7 @@
      "say": [
       "The two masters of the Tower of Abuse are dead. The flatskins will say it was luck. I say it was a blade.",
       "Ponk and Screamer, gone. The thralls stand about like cattle with the herdsman dead.",
-      "Two bounties of twenty thousand, collected. The flatskins will talk of nothing else for a season.",
+      "Twenty thousand cats on each of their heads, and both heads down. The flatskins will talk of nothing else for a season.",
       "The Tower of Abuse has lost its masters. The roads nearby may be walked by someone brave, now."
      ]
     }
@@ -6286,7 +6216,7 @@
     {
      "say": [
       "Both masters of the Tower of Abuse are dead. The Flame has its due, if late.",
-      "Ponk and Screamer. One built abominations, one screamed over them. May their works be ash.",
+      "Ponk and Screamer. One built abominations, one gave them orders. May their works be ash.",
       "Two names struck from the Nation's lists. The Tower of Abuse is a hollow place, I hear.",
       "The thralls have lost their masters. Pray they find the Flame before they find another."
      ]
@@ -6358,7 +6288,7 @@
    "lines": [
     {
      "say": [
-      "Screamer's gone? He was loud, I'll give him that. Quiet bench, now. Hm.",
+      "Screamer's gone? Nobody to tell me I've been at the bench too long, then. Hm.",
       "You killed my partner. Fascinating. Do you know how many control codes that cost?",
       "Screamer's gone. I could finally think. Unfortunately the thinking is lonely.",
       "A vacancy in my tower. Do you apply?"
@@ -6383,9 +6313,9 @@
    "lines": [
     {
      "say": [
-      "PONK! You killed Ponk? Who will sneer at me now? Who?",
+      "You killed Ponk? Who am I supposed to sneer at now?",
       "Ponk's dead. I'll finish this myself.",
-      "Ponk! The bench! The bench is empty!",
+      "The bench is empty. I told him he'd been at it too long.",
       "Ponk is dead. Hm. That makes me the boss."
      ]
     }
@@ -6565,6 +6495,7 @@
   },
   {
    "id": "bb_sav_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -6577,7 +6508,7 @@
       "A flatskin name has gone quiet. I heard it from a trader. I did not ask for the rest.",
       "The Savant is dead. A flatskin matter, but a death by the blade is the only kind worth hearing of. The Skin Bandits will not forget it.",
       "Word is, the Savant fell to an outsider. The Kingdom respects a fair challenge, whoever answers it.",
-      "The Savant is dead and the Stone Golem did not stir. It does not stir for such as that. The Roam may be quieter."
+      "The Savant is dead and the Stone Golem did not stir. She does not stir for such as that. The Roam may be quieter."
      ]
     }
    ],
@@ -6699,22 +6630,10 @@
       "No hurry, no hurry. We'll tailor you slowly.",
       "You ruined the finest collection in the Ashlands.",
       "You've an excellent hide. Pity it's attached to you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     },
     {
      "say": "You killed the Savant. He would have loved your skin. I'll do it for him.",
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
-     ],
      "target_races": [
       "Greenlander",
       "Scorchlander"
@@ -6761,15 +6680,15 @@
     },
     {
      "say": "You killed the Savant? Remarkable. Keep your skin to yourself and walk on.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
+     ],
      "effects": [
       [
        "DA_AFFECT_RELATIONS",
        1
       ]
-     ],
-     "target_races": [
-      "Greenlander",
-      "Scorchlander"
      ]
     }
    ],
@@ -7152,12 +7071,6 @@
       "A good man in the dirt, and you smile? Come, we'll see how you like it.",
       "Simion fed half this country. You fed him to the worms. Die.",
       "Simion was a farmer, not a saint. Still, nobody kills him in front of me."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -7372,6 +7285,7 @@
    ],
    "chance": 35,
    "repeat": 3,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -7414,12 +7328,6 @@
       "Shek soil is red where you walk. Come and bleed on it.",
       "The Chosen remember. The Chosen carve.",
       "The Bull's axe will never rest. Come and bleed on it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -7622,6 +7530,7 @@
   },
   {
    "id": "bb_val_k_far_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -7633,7 +7542,7 @@
      "say": [
       "Valamon is dead. A flatskin matter, but a death by the blade is the only kind worth hearing of.",
       "Word is, Valamon fell to an outsider. The Kingdom respects a fair challenge, whoever answers it. The Reavers will scatter or turn.",
-      "Valamon is dead and the Stone Golem didn't stir. It doesn't stir for such as that.",
+      "Valamon is dead and the Stone Golem didn't stir. She doesn't stir for such as that.",
       "So Valamon is gone. Let the flatskins fight over what's left. They always do."
      ]
     }
@@ -7747,12 +7656,6 @@
       "Whelps, to me! This one killed our father!",
       "Blood for blood. That's the law we keep.",
       "Valamon freed us. You killed him. That's a debt in blood."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -7897,12 +7800,6 @@
       "The fort will have your head, stranger. Starting today.",
       "You killed the Chief. The fort won't forget.",
       "Yabuta's Outlaws don't run. Not even from you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -8097,12 +7994,6 @@
       "A noble of the Guild, and you left him cold. The Guild keeps better ledgers than you.",
       "Grande was owed a lot of favours. You're going to settle them.",
       "The Stormgap won't be your road any more. Not with me on it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -8361,12 +8252,6 @@
       "You scared the man into the grave. I'll scare you into a cage.",
       "Nobody gets near a Guild noble twice.",
       "Stone Camp's a ruin and you did it. I'll see you in the same condition."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -8625,12 +8510,6 @@
       "Sly was no friend of mine. But a Guild man is a Guild man.",
       "A tidy kill, I'll grant. A tidy grave is waiting.",
       "Sly Ruben was a rat, yes. But he was our rat. Come on."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -8889,12 +8768,6 @@
       "A smart man dies and a fool takes the credit. Come here, fool.",
       "Port South is broken because of you. Let's break something of yours.",
       "You burned the Port. I wonder if you counted the cost."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -9153,12 +9026,6 @@
       "Slave Farm South is ruin because of you. We'll make you a ruin too.",
       "Mistress Grace never begged. Neither will I.",
       "Grace was a better fighter than you. She fell anyway. Let's see how well I do."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -9417,12 +9284,6 @@
       "Slave Farm in Heng is ash.",
       "Ren was dumb. I am not. Come on.",
       "Ren couldn't read a ledger but she could read a threat."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -9681,12 +9542,6 @@
       "The Wetlands are quieter because of you.",
       "A noble dead and a market burned. Fine work. For someone else's funeral.",
       "The Markets are ruin because of you. Someone will pay."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],

@@ -11,10 +11,10 @@ public sealed class RecoverySaveWorldTests
 {
     static readonly Vector3 At = new(14000, 150, 14000);
 
-    [Fact]
+    [SkippableFact]
     public void A_reloaded_report_keeps_its_cell_delay_and_single_follow_up()
     {
-        if (!PrisonerHandover.Available) return;
+        if (!PrisonerHandover.Available) throw new SkipException("can't run here: !PrisonerHandover.Available");
         const string record = "sayo", original = "outpost:old", reported = "outpost:new", cell = "new-cell";
         const int episode = 7;
         var leads = new RecoveryLeads();
@@ -55,10 +55,10 @@ public sealed class RecoverySaveWorldTests
         Assert.False(restored.CanFollow(next, shifted, "outpost:third"));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_clue_survives_a_reload_and_only_barks_once()
     {
-        if (!PrisonerHandover.Available) return;
+        if (!PrisonerHandover.Available) throw new SkipException("can't run here: !PrisonerHandover.Available");
         bool old = LwMod.Settings.PrisonerRecovery;
         LwMod.Settings.PrisonerRecovery = true;
         try

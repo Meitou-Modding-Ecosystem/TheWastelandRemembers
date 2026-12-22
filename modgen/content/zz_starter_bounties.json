@@ -81,7 +81,7 @@
   {
    "id": "starter_nessa_reedfoot_contract",
    "difficulty": "starter",
-   "factions": ["Swampers"],
+   "factions": ["Swampers", "Hounds"],
    "state": "Nessa Reedfoot killed by player",
    "reward": 1200,
    "trust_rank": 0,

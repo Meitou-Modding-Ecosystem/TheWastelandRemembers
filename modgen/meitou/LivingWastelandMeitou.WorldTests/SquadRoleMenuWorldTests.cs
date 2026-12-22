@@ -5,10 +5,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class SquadRoleMenuWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void An_escort_choice_keeps_the_target_shown_when_the_menu_was_drawn()
     {
-        if (!SquadRoles.Available) return;
+        if (!SquadRoles.Available) throw new SkipException("can't run here: !SquadRoles.Available");
         static SquadRoles.Row Row(int id, string label) =>
             new(id, label, 1, false, 0, null, null, null, CharacterId.None, -1);
         var escort = Row(84000, "Escort squad");

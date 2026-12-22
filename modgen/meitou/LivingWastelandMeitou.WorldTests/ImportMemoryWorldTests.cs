@@ -5,12 +5,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class ImportMemoryWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void An_import_restores_squad_history_only_when_enabled(bool keep)
     {
-        if (typeof(World).GetProperty("Start") is not { } start) return;
+        if (typeof(World).GetProperty("Start") is not { } start) throw new SkipException("can't run here: typeof(World).GetProperty('Start') is not { } start");
         string folder = Path.Combine(Path.GetTempPath(), $"twr-import-{Guid.NewGuid():N}");
         var modData = Directory.CreateDirectory(Path.Combine(folder, "meitou-mods"));
         bool prior = LwMod.Settings.KeepImportMemory;

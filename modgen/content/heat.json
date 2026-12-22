@@ -297,7 +297,7 @@
     "United Cities"
    ],
    "player_only": true,
-   "repeat": 12,
+   "repeat": 2,
    "chance": 50,
    "if": [
     {
@@ -330,6 +330,7 @@
   },
   {
    "id": "ht_uc_t1_a",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities"
@@ -643,6 +644,7 @@
   },
   {
    "id": "ht_uc_t3_c",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
     "United Cities"
@@ -1243,7 +1245,7 @@
     "The Holy Nation"
    ],
    "player_only": true,
-   "repeat": 12,
+   "repeat": 2,
    "chance": 50,
    "if": [
     {
@@ -2190,7 +2192,7 @@
     "Shek Kingdom"
    ],
    "player_only": true,
-   "repeat": 12,
+   "repeat": 2,
    "chance": 50,
    "if": [
     {
@@ -2223,6 +2225,7 @@
   },
   {
    "id": "ht_shek_t1_a",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Shek Kingdom"
@@ -2335,6 +2338,7 @@
    "player_only": true,
    "chance": 30,
    "repeat": 3,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -4944,7 +4948,7 @@
     "Anti-Slavers"
    ],
    "player_only": true,
-   "repeat": 8,
+   "repeat": 2,
    "chance": 60,
    "if": [
     {
@@ -5012,6 +5016,7 @@
   },
   {
    "id": "ht_as_t1_b",
+   "while_leads": "Tinfist",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers"
@@ -5022,10 +5027,10 @@
    "lines": [
     {
      "say": [
-      "Keep an eye on that one. He has caused harm before.",
-      "He smells of trouble. Don't stand close.",
+      "Keep an eye on that one. There's harm in that one's past.",
+      "That one smells of trouble. Don't stand close.",
       "An enemy of the freed, or worse. Tell Tinfist.",
-      "I've seen him in bad company.",
+      "I've seen that one in bad company.",
       "Quiet. We watch. We wait."
      ]
     }
@@ -5360,6 +5365,7 @@
    "factions": [
     "Anti-Slavers"
    ],
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -6174,7 +6180,7 @@
       "Trouble! Everyone armed!",
       "Contact! The raider is back!",
       "Alert the crew! Get the guns!",
-      "He's here! The one we were warned about!",
+      "They're here! The ones we were warned about!",
       "Weapons up! Weapons up!"
      ],
      "effects": [
@@ -6784,6 +6790,7 @@
   },
   {
    "id": "ht_db_t1_a",
+   "while_leads": "Dust King",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Dust Bandits"
@@ -6969,8 +6976,8 @@
    "lines": [
     {
      "say": [
-      "Hey! Chumps! Let's get him!",
-      "He's alone! Take him!",
+      "Hey! Chumps! Let's get them!",
+      "That's the one! Take them!",
       "You owe us for what you did to the boys!",
       "Your gear, your cats, then your life.",
       "We were hoping you'd come back!"
@@ -7004,8 +7011,8 @@
    "lines": [
     {
      "say": [
-      "Kill him! Kill him slowly!",
-      "He's the one! Hit him!",
+      "Kill them! Kill them slowly!",
+      "That's the one! Hit them!",
       "You'll pay for every tooth!",
       "I'll take your boots and your bones!",
       "No more talk, outsider!"
@@ -7029,6 +7036,7 @@
   },
   {
    "id": "ht_db_t3_a",
+   "while_leads": "Dust King",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
     "Dust Bandits"
@@ -7074,11 +7082,11 @@
    "lines": [
     {
      "say": [
-      "It's him! Grab your blades!",
-      "It's him! All hands, now!",
-      "Sound the horn! He's here!",
+      "It's them! Grab your blades!",
+      "It's them! All hands, now!",
+      "Sound the horn! They're here!",
       "On me, all of you! That one's back!",
-      "He's right there! Get him!"
+      "They're right there! Get them!"
      ],
      "effects": [
       [
@@ -7163,6 +7171,7 @@
   },
   {
    "id": "ht_db_pardon",
+   "while_leads": "Dust King",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
     "Dust Bandits"
@@ -7843,6 +7852,7 @@
    "player_only": true,
    "chance": 30,
    "repeat": 3,
+   "while_leads": "Savant",
    "lines": [
     {
      "say": [
@@ -8093,6 +8103,7 @@
    "factions": [
     "Skin Bandits"
    ],
+   "while_leads": "Savant",
    "lines": [
     {
      "say": [

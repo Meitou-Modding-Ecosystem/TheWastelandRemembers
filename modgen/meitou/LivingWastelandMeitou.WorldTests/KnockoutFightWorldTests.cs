@@ -7,13 +7,13 @@ using Xunit;
 [Collection("settings")]
 public sealed class KnockoutFightWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(false, false)]
     public void Only_a_nearby_foe_with_a_short_knockout_keeps_the_fight_open(bool coma, bool nearby)
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue("Knockout", out var watch)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Knockout", out var watch)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Knockout', out var watch)");
         var tracker = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(tracker, (ITickSystem)Activator.CreateInstance(watch)!);
         var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);

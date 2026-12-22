@@ -31,12 +31,12 @@ public sealed class UiLanguageWorldTests
         Assert.Empty(Assert.IsType<Dictionary<string, string>>(read.Invoke(null, [text, "en_GB"])));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_real_mod_context_registers_the_shared_catalogue_when_supported()
     {
         var translate = typeof(ModContext).GetMethod("Tr", [typeof(string)]);
         var locale = typeof(ModContext).GetProperty("Language");
-        if (translate is null || locale is null) return;
+        if (translate is null || locale is null) throw new SkipException("can't run here: translate is null || locale is null");
         const BindingFlags all = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var create = Assert.Single(typeof(ModContext).GetConstructors(all));
         var parameters = create.GetParameters();

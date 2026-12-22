@@ -13,12 +13,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class PrisonerEscortsWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_homecoming_needs_the_actual_captive_and_escort_after_reload(bool originLost)
     {
-        if (!Couriers.Available || !PrisonerHandover.Available) return;
+        if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
         bool previous = LwMod.Settings.PrisonerEscorts, casesSetting = LwMod.Settings.PrisonerCases;
         LwMod.Settings.PrisonerEscorts = LwMod.Settings.PrisonerCases = true;
         try
@@ -106,10 +106,10 @@ public sealed class PrisonerEscortsWorldTests
             LwMod.Settings.PrisonerCases = casesSetting;
         }
     }
-    [Fact]
+    [SkippableFact]
     public void A_reloaded_extraction_routes_the_guide_and_captive_back_through_the_entered_gate()
     {
-        if (!Couriers.Available || !PrisonerHandover.Available) return;
+        if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
         bool previous = LwMod.Settings.PrisonerEscorts, casesSetting = LwMod.Settings.PrisonerCases;
         LwMod.Settings.PrisonerEscorts = false;   // The break-in gets out even if long-distance escorts are disabled.
         LwMod.Settings.PrisonerCases = true;
@@ -180,14 +180,14 @@ public sealed class PrisonerEscortsWorldTests
         }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true, "current")]
     [InlineData(false, "current")]
     [InlineData(true, "legacy")]
     [InlineData(true, "disabled")]
     public void A_saved_offscreen_escort_counts_only_the_exact_native_roster_at_home(bool exactRoster, string scenario)
     {
-        if (!Couriers.Available || !PrisonerHandover.Available) return;
+        if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
         bool previous = LwMod.Settings.PrisonerEscorts, casesSetting = LwMod.Settings.PrisonerCases;
         LwMod.Settings.PrisonerEscorts = LwMod.Settings.PrisonerCases = true;
         try

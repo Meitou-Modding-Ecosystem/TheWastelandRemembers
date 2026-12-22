@@ -13,7 +13,7 @@ using Xunit;
 [Collection("settings")]
 public sealed class RivalEligibilityWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData("own", true, false, true)]
     [InlineData("own", true, true, true)]
     [InlineData("enemy", true, false, false)]
@@ -23,7 +23,7 @@ public sealed class RivalEligibilityWorldTests
     public void A_bed_rescue_changes_the_grudge_only_for_a_foe_the_squad_downed(string rescue, bool downed, bool afterFight, bool credited)
     {
         var engine = typeof(World).Assembly;
-        if (engine.GetType("Meitou.Simulation.Locks.HeldCause") is null) return;
+        if (engine.GetType("Meitou.Simulation.Locks.HeldCause") is null) throw new SkipException("can't run here: engine.GetType('Meitou.Simulation.Locks.HeldCause') is null");
         var watch = LifecycleWatch.BuildWatches()[nameof(LifecycleWatch.Held)];
         var data = W.Data([]);
         var rivals = new RivalsSystem(data);

@@ -14,7 +14,7 @@
     "chance": 40,
     "say": [
      "Two of ours walked the east road to market and never arrived. No bodies, no carts, no word. It is the third time this month.",
-     "The flood road takes people and gives nothing back. Not even bones. Somebody is doing it neatly.",
+     "The desert road takes people and gives nothing back. Not even bones. Somebody is doing it neatly.",
      "My cousin took the east road with a sack of dried fish. The sack came back. She didn't. Ask along the road who's taking walkers.",
      "Walkers vanish where the road meets the flats. We can't spare men to watch it. You look like you could.",
      "Somebody is picking that road clean of travellers. Ask the traders, ask the drifters."
@@ -65,6 +65,11 @@
      "factions": [
       "Drifters"
      ],
+     "packages": [
+      "Drifter squad",
+      "civilian normal"
+     ],
+     "narrow": true,
      "say": [
       "We camp off the road now. Three nights ago a cart went by with no lantern and a man walking behind it, counting under his breath.",
       "There was a line of walkers at dusk, nine or ten. In the morning the road was empty and the dust was all one way.",
@@ -113,9 +118,9 @@
      ],
      "say": [
       "Harrow? He stopped selling to us two years ago. We don't know where the stock goes. He was good at the work, that's all I'll say.",
-      "Veldt Harrow works the floodwastes and the mud beyond. Where the ground is soft. I wouldn't ask what's under it.",
+      "Veldt Harrow works round Heng and the desert beyond. Where the ground is soft. I wouldn't ask what's under it.",
       "He was a fair dealer once. Then the markets thinned and so did he. I hear he writes down every head he keeps. It's bad for business.",
-      "A man who won't sell is no use to us. Find him on the flood roads. Where the mud is deepest, there he is."
+      "A man who won't sell is no use to us. Find him on the desert roads. Where the sand is deepest, there he is."
      ],
      "reply": [
       "Go on.",
@@ -124,10 +129,10 @@
       "I will look into it."
      ],
      "after": [
-      "The flood roads, the mud country, wherever a cart can still be pulled. He moves. The book does not.",
+      "Heng, the Great Desert, wherever a cart can still be pulled. He moves. The book does not.",
       "Four or five men with him, no more. He does not need more. The people go quietly.",
       "I have told you where. Do not tell the Cities I was the one.",
-      "Go to the flood roads. Do not walk them at dusk. That is when the book comes out."
+      "Go to the desert roads round Heng. Do not walk them at dusk. That is when the book comes out."
      ]
     }
    ],
@@ -160,7 +165,7 @@
      "An Inquisitor rode north after a runaway from Rebirth. He did not write and he did not return. The Nation would know what ate him.",
      "A servant of the Flame has vanished on the Nation's own roads. Don't tell me beasts. Beasts don't take the cloak.",
      "The Inquisition won't speak his name, which means they're afraid. Find where he went. We'll say the prayers after.",
-     "He was a hard man to lose, brother. Somebody managed it. Start at the gates and ask who saw him leave.",
+     "He was a hard man to lose. Somebody managed it. Start at the gates and ask who saw him leave.",
      "A runaway, an Inquisitor, and a road that swallowed both. I want to hear what the road knows."
     ],
     "accept": [
@@ -222,7 +227,7 @@
       "A man in a grey cloak asked me for water and who had fed a runaway. I said no one. He didn't believe me and I think he was right.",
       "I saw him at the edge of my field. He met a Sentinel there who was on no patrol. They spoke, and they went into the trees together.",
       "I fed a thin girl in dyed robes. I was afraid. The Inquisitor didn't ask me. A Sentinel did, and I told him yes.",
-      "The cloak and the Sentinel went into the hills together. Only the Sentinel came out. I am not saying anything else, brother."
+      "The cloak and the Sentinel went into the hills together. Only the Sentinel came out. I am not saying anything else."
      ],
      "reply": [
       "What else do you know?",
@@ -299,14 +304,14 @@
      "Morrow is dead? And the cloak? Then the Inquisitor won't be found, and the Nation will say he was lost. Take this for the truth.",
      "A deserter in a dead man's coat. The Fist won't speak of it. The Flame is grateful. Here's the Nation's coin.",
      "You followed the cloak to the end. The Inquisition thanks you quietly, which is the only way it thanks.",
-     "The pilgrim road is safe, brother. We'll say a prayer for the Inquisitor."
+     "The pilgrim road is safe. We'll say a prayer for the Inquisitor."
     ]
    }
   },
   {
    "id": "iq_shore",
    "job_title": "The Convoy on the Tide Line",
-   "job_steps": [["Ask a drifter who found the wagons"], ["Ask a mercenary about the hired guards"], ["Ask the Traders Guild who knew the convoy route"], ["Ask a drifter about the stakes on the Old Beach"]],
+   "job_steps": [["Ask a drifter who found the wagons"], ["Ask a mercenary about the hired guards"], ["Ask the Traders Guild who knew the convoy route"], ["Ask a drifter about the stakes on the Stormgap Coast"]],
    "job_payers": ["Free Traders"],
    "offer": {
     "factions": [
@@ -344,6 +349,11 @@
      "factions": [
       "Drifters"
      ],
+     "packages": [
+      "Drifter squad",
+      "civilian normal"
+     ],
+     "narrow": true,
      "say": [
       "I found the wagons at first light. The tide had been in and out again. The drivers were staked on the flat, facing the sea.",
       "I'll tell you what I saw and no more. Wagons, stakes, ropes tied by someone who knew the knots. Whoever it was knew the tide table better than I do.",
@@ -407,7 +417,7 @@
       "Is that all?"
      ],
      "after": [
-      "Ask someone who walks the coast. The Red Coast, the Old Beach, the Old Pits. A drifter will know where her people sit.",
+      "Ask someone who walks the coast. The Stormgap Coast, the Outlands, Stobe's Garden. A drifter will know where her people sit.",
       "We tried. We sent four. We sent the contract after them. Ask the drifters on the beaches. They live nearer to her than we do.",
       "She has Reavers with her, enough to fill a boat. The drifters know the beach. Ask them.",
       "Ask the drifters on the beaches. They live closer to her than a clerk ever will."
@@ -417,11 +427,16 @@
      "factions": [
       "Drifters"
      ],
+     "packages": [
+      "Drifter squad",
+      "civilian normal"
+     ],
+     "narrow": true,
      "say": [
-      "The Brine-Wife? We don't camp on the Old Beach. We've seen the stakes. Some are new.",
-      "She works the Red Coast and the Old Beach, wherever the tide leaves a salvager helpless. Her people are Reavers. They aren't kind to anyone.",
+      "The Brine-Wife? We don't camp on the Stormgap Coast. We've seen the stakes. Some are new.",
+      "She works the Stormgap Coast and the Outlands, wherever the tide leaves a salvager helpless. Her people are Reavers. They aren't kind to anyone.",
       "I saw the wagons from the dunes. I saw the stakes. I didn't stay to see who came back for the cargo.",
-      "Marta Cull keeps to the south shore and the old pits behind it. You'll know the place by the stakes at the tide line."
+      "Marta Cull keeps to the Stormgap Coast and the Outlands behind it. You'll know the place by the stakes at the tide line."
      ],
      "reply": [
       "What else do you know?",
@@ -432,7 +447,7 @@
      "after": [
       "South, along the coast. Follow the stakes. When you see rope in the sand, you are near.",
       "Reavers, a dozen. They do not sleep on watch. Come when the tide is out.",
-      "The Old Pits are behind her. Do not let the tide catch you there. She will not.",
+      "The Outlands are behind her. Do not let the tide catch you there. She will not.",
       "Do not wait for the tide. She does not. Take what you can carry and leave early."
      ]
     }
@@ -451,7 +466,7 @@
   {
    "id": "iq_talker",
    "job_title": "The Skeleton That Counts",
-   "job_steps": [["Ask the Traders Guild about the toll"], ["Ask a Tech Hunter about the repeating memory"], ["Ask the Skeleton Town barman about their missing collector"], ["Ask the Mercenary Guild about the Robot Graveyard"]],
+   "job_steps": [["Ask the Traders Guild about the toll"], ["Ask a Tech Hunter about the repeating memory"], ["Ask the Skeleton Town barman about their missing collector"], ["Ask the Mercenary Guild about the road through the Crags"]],
    "job_payers": ["A Skeleton town resident"],
    "offer": {
     "packages": [
@@ -551,7 +566,7 @@
       "Thank you."
      ],
      "after": [
-      "The old pits and the robot graveyard. He charges a penny a cart. He keeps the rest.",
+      "The Crags and the Deadlands. He charges a penny a cart. He keeps the rest.",
       "He does not like loose ends. The talker was the last. Ask the Mercenary Guild about the toll booth. They have paid it.",
       "Not alone. A handful of Skeleton bandits follow him. They are orderly. That is the worst of it.",
       "The Mercenary Guild escorts convoys down that road. Ask who has paid the toll."
@@ -566,10 +581,10 @@
      ],
      "narrow": true,
      "say": [
-      "We escorted a convoy past the Robot Graveyard. There's a toll there. A Skeleton in a hat, a ledger, and six others who don't blink.",
+      "We escorted a convoy past the Crags. There's a toll there. A Skeleton in a hat, a ledger, and six others who don't blink.",
       "Tuppence. We paid. The Guild's policy is to pay a penny when a penny will do. It was a great deal more than a penny.",
       "A fair-minded bandit. He counts every cart, every coin. If you haven't paid, he writes it down. If you don't pay, he writes you down.",
-      "The Robot Graveyard has a landlord. He wears a hat. He charges a toll. I advise you to carry a coin and not argue."
+      "The Crags have a landlord. He wears a hat. He charges a toll. I advise you to carry a coin and not argue."
      ],
      "reply": [
       "Go on.",
@@ -578,7 +593,7 @@
       "I will look into it."
      ],
      "after": [
-      "The Robot Graveyard, the old pits, the Blister Sands. He moves with the carts.",
+      "The Crags, the Deadlands, Venge. He moves with the carts.",
       "Six or seven. They do not need more. Their ledger is longer than your sword.",
       "He did not say much. He wrote it all down. That is how I knew we were in trouble.",
       "Carry a penny. If you must argue with him, argue after he has been paid."
@@ -600,16 +615,17 @@
    "id": "iq_machines",
    "job_title": "Machines on the March",
    "job_steps": [["Ask a Tech Hunter about the Ashlands march"], ["Ask a hive robotics shopkeeper about the old signal"], ["Ask a Black Desert City Skeleton about Cat-Lon"], ["Ask Finch or Iyo about the signal's source"]],
-   "job_payers": ["A robotics shopkeeper"],
+   "job_payers": ["A Black Desert City resident"],
    "offer": {
     "packages": [
+     "Skeleton town resident",
      "Robotics Black desert",
      "Shopkeep robotics"
     ],
     "chance": 40,
     "say": [
      "Old machines walk in the Ashlands. Not wandering. Walking, in one direction. I'd like to know who's calling them.",
-     "A cut limb came in with a signal burned into its joint. It isn't a code I know. It points toward the domes. Who gathers machines?",
+     "The robotics shop took in a cut limb with a signal burned into its joint. It isn't a code anyone here knows. It points toward the domes. Who gathers machines?",
      "Cat-Lon is exiled in the domes and has no army left. Yet machines gather there. Find what he wants with them.",
      "Machines don't choose a direction. Someone chose it for them. Ask the repairers, the scavengers, the old ones.",
      "A signal in the dead frame. A heading toward the Ashlands. I want to know what answers it."
@@ -887,9 +903,10 @@
    "id": "iq_domes",
    "job_title": "The First Dome to Fail",
    "job_steps": [["Ask a Tech Hunter about the first dome"], ["Ask Finch or Iyo what the Empire recorded"], ["Ask a Black Desert City Skeleton about the old officials"], ["Ask a Free Trader about the Ashlands approach"]],
-   "job_payers": ["A Skeleton barman or Junkyard resident"],
+   "job_payers": ["A Black Desert City resident"],
    "offer": {
     "packages": [
+     "Skeleton town resident",
      "Skeleton Town barman",
      "Skeleton Junkyard"
     ],
@@ -1153,7 +1170,9 @@
     },
     {
      "packages": [
-      "Hiver Merchant "
+      "Hiver Merchant ",
+      "Hiver Merchant Lantern",
+      "hive shopkeeper"
      ],
      "say": [
       "I've heard what you ask. The Fog Prince sits in the Tower of Fog, in the dark, with a feast of poles around him.",
@@ -1250,6 +1269,11 @@
      "factions": [
       "Drifters"
      ],
+     "packages": [
+      "Drifter squad",
+      "civilian normal"
+     ],
+     "narrow": true,
      "say": [
       "I saw someone in a grey robe at the edge of the ash. She didn't look back.",
       "A woman, alone, at dusk. She didn't carry food or water. I thought she was a ghost until she asked for the road.",
@@ -1314,7 +1338,7 @@
      ],
      "after": [
       "Burn the coat. The Nation will pay for it. Do not look at what is sewn into the lining.",
-      "He works the ashlands and the Roam. Go with the Flame, and take more than one blade.",
+      "He works the Sonorous Dark, where the ash begins. Go with the Flame, and take more than one blade.",
       "She was not the first. She will not be the last unless someone ends him.",
       "Go to the ash edge. Take more than a blade. Do not read what is sewn in the coat."
      ]
@@ -1379,7 +1403,7 @@
      "say": [
       "The east road has a toll nobody pays in cats. Drivers speak of a man at the bend, writing.",
       "Our drivers carry spare rope and a second lantern. They say it's for the road. It isn't for the road.",
-      "Someone on the flood road keeps a book of faces. I'd rather be a stranger to him.",
+      "Someone on the desert road keeps a book of faces. I'd rather be a stranger to him.",
       "The Guild is losing walkers it never hired. That's a rare kind of theft."
      ]
     }
@@ -1449,7 +1473,7 @@
       "Veldt Harrow sold to anyone once. He stopped. Nobody knows where the stock goes, and that bothers me more than the selling.",
       "A slaver who buries his goods. Some men can't stand a shrinking market.",
       "The Tallyman keeps count to the head. A man like that's frightening because he's orderly.",
-      "He moves between the flood roads and the mud. Where the ground is soft."
+      "He moves between Heng and the deep desert. Where the ground is soft."
      ]
     }
    ],
@@ -1744,7 +1768,7 @@
       "The Mercenary Guild says the route was filed with the Traders. The Traders say everyone knows the tide table.",
       "A drifter cut the ropes and buried what the sea left. He doesn't go near the flats anymore.",
       "Nobody talks about the stakes. Everybody has seen them. That's how you know it isn't an accident.",
-      "A Reaver was seen near the old pits wearing a driver's boots. It's what I heard."
+      "A Reaver was seen near Stobe's Garden wearing a driver's boots. It's what I heard."
      ]
     }
    ],
@@ -1876,7 +1900,7 @@
     {
      "say": [
       "A penny a cart on the robot roads. Pay it. Don't argue. Don't look at the hat.",
-      "There's a Skeleton on the Robot Graveyard road who charges tolls. The Guild pays. The Guild doesn't say how much.",
+      "There's a Skeleton on the Crags road who charges tolls. The Guild pays. The Guild doesn't say how much.",
       "A Skeleton with a ledger, collecting. It sounds orderly until you try not to pay.",
       "Forty carts protected, six killed. That's the arithmetic of a Skeleton who enjoys his work."
      ]
@@ -1947,7 +1971,7 @@
      "say": [
       "Mister Tuppence. A Skeleton in a hat, with a book and six who don't blink. Don't carry less than a penny.",
       "Tuppence took a collector and left his voice. A bandit who recycles. I can't decide what's worse.",
-      "The Robot Graveyard has a landlord. He wears a hat. The talker is his leftover.",
+      "The Crags have a landlord. He wears a hat. The talker is his leftover.",
       "He writes down every cart that doesn't pay. And then, if he feels like it, he writes down the carters."
      ]
     }
@@ -1983,7 +2007,7 @@
     {
      "say": [
       "Mister Tuppence is closed. The ledger was found and burned. The talker has stopped, people say. Or it has gone quiet.",
-      "The toll on the Robot Graveyard road is no more. Nobody believes it yet. I'll pay a penny anyway, out of habit.",
+      "The toll on the Crags road is no more. Nobody believes it yet. I'll pay a penny anyway, out of habit.",
       "A Skeleton in a hat is dead. The road is a little less orderly now. I find I miss the order.",
       "Tuppence fell with his ledger. They say the numbers kept adding after he was gone."
      ]
@@ -2789,7 +2813,7 @@
    "lines": [
     {
      "say": [
-      "The Tailor works the ash edge and the Roam. He takes the living and wears the work.",
+      "The Tailor works the ash edge, out in the Sonorous Dark. He takes the living and wears the work.",
       "Aldous Peel. The Nation marks him for burning and sends no one to burn him.",
       "A coat of skins, a coat of faces. The runaways don't come back from that road.",
       "The Holy Nation keeps a list of sins. The Tailor's name is at the top. Nobody has been sent to cross it out."

@@ -87,13 +87,13 @@ public sealed class CompanionMemorialWorldTests
         finally { setting.SetValue(settings, before); }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Capsule_tag_reconnects_a_restored_companion_but_a_namesake_stays_separate()
     {
         var tags = typeof(World).GetProperty("CharacterTags");
         var set = tags?.PropertyType.GetMethod("Set", [typeof(CharacterId), typeof(string), typeof(string)]);
         var get = tags?.PropertyType.GetMethod("Get", [typeof(CharacterId), typeof(string)]);
-        if (set is null || get is null) return;
+        if (set is null || get is null) throw new SkipException("can't run here: set is null || get is null");
 
         bool previous = LwMod.Settings.AnimalCompanions;
         LwMod.Settings.AnimalCompanions = true;

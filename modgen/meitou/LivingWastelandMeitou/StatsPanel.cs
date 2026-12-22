@@ -578,7 +578,29 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         return (-mx, -3 * my, pw, ph);   // plate top: its own margin, the button lifted by both plates' margins
     }
 
-    UiNode Build(UiFrameContext ctx)
+    /// <summary>The overlay for one frame. A throw here (outside the window's own guard: keys, the button, notices) would reach Meitou's
+    /// `UiHost`, which logs it and drops everything we drew, every frame: 19,645 lines in one session of a de log (2026-12-21). So it is
+    /// caught here, logged once, and the frame draws nothing.</summary>
+    UiNode Build(UiFrameContext ctx) =>
+        Guarded(() => BuildFrame(ctx), () => new UiNode(reg!.Key("root")) { Pickable = false }, buildFailures);
+
+    /// <summary>The overlay failures already logged this session (by exception type and message).</summary>
+    readonly HashSet<string> buildFailures = [];
+
+    /// <summary>Runs <paramref name="build"/>; on a throw, logs it the first time its type and message are seen and returns
+    /// <paramref name="fallback"/>'s node, so a fault that repeats each frame writes one line, not one a frame.</summary>
+    internal static UiNode Guarded(Func<UiNode> build, Func<UiNode> fallback, HashSet<string> told)
+    {
+        try { return build(); }
+        catch (Exception error)
+        {
+            var e = error.GetBaseException();
+            if (told.Add($"{e.GetType().Name}: {e.Message}")) RecordHost.Log($"squad record: the overlay failed to draw and is left out ({e})");
+            return fallback();
+        }
+    }
+
+    UiNode BuildFrame(UiFrameContext ctx)
     {
         ids = 0;
         var screen = ctx.Viewport;
@@ -1241,18 +1263,54 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     }
 
     /// <summary>Which part of the mod a setting belongs to (the Settings tab's sections, and words the search finds it by).</summary>
-    static readonly Dictionary<string, string> Sections = new(StringComparer.Ordinal)
-    {
-        ["Talk"] = "Talk", ["Gossip"] = "Talk", ["BarTalk"] = "Talk", ["BarTalkPause"] = "Talk", ["VictoryLines"] = "Talk",
-        ["EnemyVictoryLines"] = "Talk", ["LookoutCalls"] = "Talk", ["TownCriers"] = "Talk", ["Memorials"] = "Talk", ["TitleReactions"] = "Talk",
-        ["Jobs"] = "Jobs and outlaws", ["EntrustedCargo"] = "Jobs and outlaws", ["JobCap"] = "Jobs and outlaws", ["CapMessages"] = "Jobs and outlaws", ["ContractReach"] = "Jobs and outlaws", ["NewsReach"] = "Jobs and outlaws",
-        ["DistancePay"] = "Jobs and outlaws", ["GrowingBounties"] = "Jobs and outlaws", ["ContractFavours"] = "Jobs and outlaws", ["Alms"] = "The world",
-        ["OutlawCamps"] = "Jobs and outlaws", ["ContractTargets"] = "Jobs and outlaws", ["OutlawReprisals"] = "Jobs and outlaws", ["OutlawSuccessors"] = "Jobs and outlaws", ["Rivals"] = "Jobs and outlaws",
-        ["Heat"] = "The world", ["BountyHunters"] = "The world", ["HarassmentRaids"] = "The world", ["Trophies"] = "The world",
-        ["NeckSlotX"] = "The world", ["NeckSlotY"] = "The world",
-    };
+    /// <summary>The Settings tab's sections in the order they show, each with its settings. Every setting has a place here (a test sees to it).</summary>
+    internal static readonly (string Section, string[] Keys)[] SettingSections =
+    [
+        ("Talk", [
+            nameof(LwSettings.Talk), nameof(LwSettings.Gossip), nameof(LwSettings.RumoursFitSpeaker), nameof(LwSettings.BarTalk),
+            nameof(LwSettings.BarTalkPause), nameof(LwSettings.VictoryLines), nameof(LwSettings.EnemyVictoryLines),
+            nameof(LwSettings.LookoutCalls), nameof(LwSettings.TownCriers), nameof(LwSettings.AskForNews),
+            nameof(LwSettings.TitleReactions), nameof(LwSettings.CageBeastTalk), nameof(LwSettings.MarkTwrLines)]),
+        ("Jobs and outlaws", [
+            nameof(LwSettings.Jobs), nameof(LwSettings.EntrustedCargo), nameof(LwSettings.JobCap), nameof(LwSettings.CapMessages),
+            nameof(LwSettings.ContractReach), nameof(LwSettings.NewsReach), nameof(LwSettings.DistancePay),
+            nameof(LwSettings.GrowingBounties), nameof(LwSettings.ContractFavours), nameof(LwSettings.OutlawCamps),
+            nameof(LwSettings.ContractTargets), nameof(LwSettings.OutlawReprisals), nameof(LwSettings.OutlawSuccessors)]),
+        ("Rivals", [
+            nameof(LwSettings.Rivals), nameof(LwSettings.RecruitRivals), nameof(LwSettings.RivalMilestones)]),
+        ("The world", [
+            nameof(LwSettings.Heat), nameof(LwSettings.TheftHeat), nameof(LwSettings.WitnessesRememberFaces),
+            nameof(LwSettings.ReputationPrices), nameof(LwSettings.BountyHunters), nameof(LwSettings.BountyCrewsWaitOutside),
+            nameof(LwSettings.HarassmentRaids), nameof(LwSettings.Alms), nameof(LwSettings.KindnessRemembered),
+            nameof(LwSettings.KindnessReunionDays), nameof(LwSettings.RelationNews), nameof(LwSettings.OtherModsNews),
+            nameof(LwSettings.TownHandovers), nameof(LwSettings.FallenLeaderStories)]),
+        ("Prisoners", [
+            nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals), nameof(LwSettings.HiveEnvoys),
+            nameof(LwSettings.PrisonerRecovery), nameof(LwSettings.ShekGateRecovery), nameof(LwSettings.CovertRecovery),
+            nameof(LwSettings.PrisonerEscorts), nameof(LwSettings.GuestBeds)]),
+        ("Your squad", [
+            nameof(LwSettings.Memorials), nameof(LwSettings.BuildGraves), nameof(LwSettings.GraveRemembrance),
+            nameof(LwSettings.MemorialTownTalk), nameof(LwSettings.SquadMemories), nameof(LwSettings.Anniversaries),
+            nameof(LwSettings.Trophies), nameof(LwSettings.KeepsakeProvenance), nameof(LwSettings.VisibleNeckCharms),
+            nameof(LwSettings.NeckSlotX), nameof(LwSettings.NeckSlotY), nameof(LwSettings.AnimalCompanions),
+            nameof(LwSettings.RememberOutposts), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers)]),
+        ("Record and Atlas", [
+            nameof(LwSettings.RecordButton), nameof(LwSettings.HudButton), nameof(LwSettings.RecordLook), nameof(LwSettings.RecordHotkey),
+            nameof(LwSettings.NativeRecordHotkey), nameof(LwSettings.RecordInPanels), nameof(LwSettings.PanelIcons),
+            nameof(LwSettings.TitlesInCharacterNames), nameof(LwSettings.SavedCharacterTags), nameof(LwSettings.ChronicleChapters),
+            nameof(LwSettings.Atlas), nameof(LwSettings.LiveAtlasPortraits), nameof(LwSettings.HeardLately), nameof(LwSettings.MapMarks),
+            nameof(LwSettings.MapHeat), nameof(LwSettings.LastKnownPlaces), nameof(LwSettings.RecapMoments)]),
+        ("Notices", [
+            nameof(LwSettings.Notices), nameof(LwSettings.NoticesPlace), nameof(LwSettings.StoryAlertSounds)]),
+        ("Upkeep", [
+            nameof(LwSettings.LogChanges), nameof(LwSettings.PlaytestDiagnostics), nameof(LwSettings.LighterChecks),
+            nameof(LwSettings.KeepImportMemory)]),
+    ];
 
-    static string SectionOf(string key) => Sections.TryGetValue(key, out var v) ? v : "Squad record";
+    static readonly Dictionary<string, int> SectionOrder =
+        SettingSections.SelectMany((s, i) => s.Keys.Select(key => (key, i))).ToDictionary(x => x.key, x => x.i, StringComparer.Ordinal);
+
+    static string SectionOf(string key) => SectionOrder.TryGetValue(key, out int i) ? SettingSections[i].Section : "Other";
 
     /// <summary>A description cut into lines of about <paramref name="width"/> characters, at most <paramref name="max"/> lines.</summary>
     static List<string> Wrap(string text, int width, int max)
@@ -1297,7 +1355,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
         string[] words = q.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var shown = all.Where(st => words.Length == 0 || words.All(word =>
-            $"{st.Label} {st.Hint} {SectionOf(st.Key)}".Contains(word, StringComparison.OrdinalIgnoreCase))).ToList();
+            $"{st.Label} {st.Hint} {SectionOf(st.Key)}".Contains(word, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(st => SectionOrder.GetValueOrDefault(st.Key, int.MaxValue)).ToList();      // each heading once
 
         // rows: a section header before the first setting of each section
         var rows = new List<(string? Section, ModSetting? Setting)>();

@@ -6,12 +6,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class AidUseWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Medics_keep_their_own_charges_and_only_the_last_user_finishes_the_kit()
     {
         var payload = typeof(World).Assembly.GetType("Meitou.Simulation.Items.ItemUsed");
         var observer = typeof(World).Assembly.GetType("Meitou.Simulation.Items.IItemUseObserver");
-        if (payload is null || observer is null) return;
+        if (payload is null || observer is null) throw new SkipException("can't run here: payload is null || observer is null");
 
         var adapter = ObserverEmit.Build(observer, "ItemUsedUp", typeof(AidUseWatch).GetMethod(nameof(AidUseWatch.Used))!, "AidUseTest")!;
         var hook = Activator.CreateInstance(adapter)!;

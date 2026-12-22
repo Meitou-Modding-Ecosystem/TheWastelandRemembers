@@ -11,6 +11,7 @@ public static class BarTalkRules
     /// <summary>Whether a player character can be told bar talk.</summary>
     public static bool Listens(bool imprisoned) => !imprisoned;
 
-    /// <summary>Whether an NPC can tell bar talk.</summary>
-    public static bool Speaks(bool imprisoned) => !imprisoned;
+    /// <summary>Whether an NPC can tell bar talk: not from a cage, not in a fight, and not to someone their faction attacks on sight (being
+    /// indoors with those means a raid or a rescue, and a guard told the squad about Lord Ohta while swinging at them).</summary>
+    public static bool Speaks(bool imprisoned, bool fighting = false, bool enemy = false) => !imprisoned && !fighting && !enemy;
 }

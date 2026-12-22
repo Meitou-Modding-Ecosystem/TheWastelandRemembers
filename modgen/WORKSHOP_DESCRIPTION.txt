@@ -12,21 +12,36 @@
 [*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, an epitaph each.
 [*][b]Keepsakes:[/b] when someone falls, a squadmate keeps a keepsake that tells their story.
 [*][b]Notices[/b] for skill levels and for a faction's standing with you rising or falling.
-[*][b]Kindness remembered:[/b] people you free or save speak up when you pass.
-[*][b]Graves[/b] (new, in testing): a Stone Grave, Cairn or Memorial for one of the Fallen, in the CAMPING menu. Off by default: turn on "Build graves" in Settings.
+[*][b]Kindness remembered:[/b] people you free or save have a word for you when you visit their town.
 [*][b]Save chronicle:[/b] your story as a page for your browser.
 [/list]
 
 [h2]A world that talks[/h2]
 [list]
-[*]Thousands of new lines, checked against the lore, for people vanilla barely voices.
+[*]Thousands of new lines, checked against the lore, for people vanilla barely voices. Those who never speak in the base game, like the Fogmen, stay that way.
 [*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumors[/b] about what actually happened.
 [*][b]People notice what you carry:[/b] a boss's head, the Holy Seal, a boss's Meitou blade.
-[*][b]Lookouts[/b] call out hostiles; squads grieve their dead.
+[*][b]Prisoners[/b] have something to say from the cage, captured leaders like Tinfist and Tengu included.
+[*][b]Lookouts[/b] call out factions at war with you, and squads grieve their dead.
 [*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you overhear.
 [*][b]Ask for news:[/b] right-click someone in a town.
 [*][b]News from other mods:[/b] when another mod reports a town falling or an upset in the arena, people near it talk about it.
 [/list]
+
+[h2]Plays well with other mods[/h2]
+TWR reads what other mods do and shares its own story with them. The ones it works with most closely:
+[list]
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634]Supply Lines[/url]:[/b] sieges, famines and raided caravans become town news, and locals you ask talk about their town's hunger, prices and shortages. Your thefts, and the townsfolk you knock out or kill, cost the town in return.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url]:[/b] your squad's talk knows your heat, your rivals and who's hunting you. TWR tells it who you saved and who died, and leaves the after-fight and first-aid banter to it.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834435274]Guild & Quests[/url]:[/b] guild jobs, seals and rank count toward your titles and show up in History.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834270498]Raid Commander[/url]:[/b] raids on your base go into your record, whether you beat them off or they overran you.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837629983]Recap[/url]:[/b] your titles, last stands and the bounty hunters sent after you show up in "Previously on your adventure".
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841575072]Proving Grounds[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842016392]Sparring[/url]:[/b] bouts and spars are sport, so no heat and no rivals. Arena wins become news, and ten knockouts in training earn the Drillmaster.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838346946]Execution[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838915159]Brutality[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842289155]Amputations[/url]:[/b] finishing blows count toward the Headsman, a lost limb counts once, and surgery on an operating table is an amputation, not something the town holds against you.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837593428]Kenshi Ultimate Overhaul[/url]:[/b] TWR's raids stand aside for its wars, and the Atlas follows its town takeovers.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467]Apprenticeship[/url]:[/b] teaching your squad and graduating apprentices earns five titles.
+[/list]
+[b]More than 20 others[/b] are checked to run beside TWR, Rivalry Core and Fiefdom among them: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861057662]the TWR companion collection[/url].
 
 [h2]Rivals and bounty hunters[/h2]
 Leave someone alive and they may come back, renamed for what you did ([i]Hollin One-Arm[/i]) and stronger each time. Take a limb and they return on what their people can afford. Beat one often enough and they may ask to join you.
@@ -36,6 +51,7 @@ Leave someone alive and they may come back, renamed for what you did ([i]Hollin 
 [h2]Outlaws, crime and work[/h2]
 [list]
 [*][b]40 named outlaws[/b] with bounties that grow while they raid. When a big one falls, someone from their gang takes over.
+[*][b]12 recruits[/b] waiting in bars, each with their own story and their own job once they join.
 [*][b]Jobs tab:[/b] every open job, who gave it, where to go and the pay.
 [*][b]Witnesses and town heat:[/b] towns remember your crimes for a while.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction toward you.
@@ -45,25 +61,20 @@ Leave someone alive and they may come back, renamed for what you did ([i]Hollin 
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.47 (0.43.0 tested).[/b] Some features need a newer Meitou: grave stones 0.25, multiplayer 0.28.
+[*][b]MeitouClient 0.17.3 to 0.47 (0.44.1 tested).[/b] Multiplayer needs 0.28 or newer.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [*][b]Multiplayer:[/b] works for every player (same TWR version on all games). Not yet tested in a real game: logs welcome.
 [/list]
 
-[h2]Plays well with[/h2]
-Works alongside: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634]Supply Lines[/url] (locals talk about its sieges, hunger and prices), [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837629983]Recap[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841575072]Proving Grounds[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842016392]Sparring[/url], Rivalry Core and The Ashen Hand, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843652260]Fiefdom[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844431127]Squad Autonomy[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837593428]Kenshi Ultimate Overhaul[/url] (and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852999173]Standalone[/url]), [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834435274]Guild & Quests[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834270498]Raid Commander[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834157981]Quest Log & Town Map[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838346946]Execution[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838915159]Brutality[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842289155]Amputations[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840556699]Rent & Ruin[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841647147]Level Up Notify[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845651170]SlaverMod[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844431017]Extra Inventory Sections[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3848783775]Bath House[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851669500]Cage Beast[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845587706]Radiant Quests[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3849826856]Playable Hivers[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845474355]PZA's Minigames[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845303993]PZA's Service Record[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855327618]Husbandry[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467]Apprenticeship[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142]Excavation[/url].
-
-[h2]Reporting a bug[/h2]
-Quit Meitou, run [b]Save logs for a bug report.bat[/b] in TWR's Workshop folder, and post the zip here or on Discord.
+[h2]Help[/h2]
+[list]
+[*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam has kept the old download. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
+[*][b]Reporting a bug:[/b] quit Meitou, run [b]Save logs for a bug report.bat[/b] in TWR's Workshop folder, and post the zip in [url=https://discord.com/channels/1560771083626487908/1571024548898275428]TWR's thread on the Meitou Discord[/url].
+[/list]
 
 [h2]Made with generative AI[/h2]
 Made largely with Claude Code.
-
-[h2]Troubleshooting[/h2]
-[list]
-[*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam has kept the old download. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
-[/list]
 
 [h2]Credits and thanks[/h2]
 [list]

@@ -18,6 +18,14 @@ public sealed class SettingsProfileWorldTests
     }
 
     [Fact]
+    public void Every_setting_has_one_place_on_the_Settings_tab()
+    {
+        var keys = typeof(LwSettings).GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(m => m is FieldInfo or PropertyInfo { CanWrite: true }).Select(m => m.Name).Order();
+        Assert.Equal(keys, StatsUi.SettingSections.SelectMany(s => s.Keys).Order());
+    }
+
+    [Fact]
     public void Profiles_change_only_switches_and_the_player_can_still_edit_them()
     {
         const BindingFlags instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;

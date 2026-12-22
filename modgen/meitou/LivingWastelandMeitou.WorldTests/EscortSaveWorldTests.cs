@@ -49,10 +49,10 @@ public sealed class EscortSaveWorldTests
         return board;
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_escort_does_not_reset_its_contract_before_expiry()
     {
-        if (!SquadRoles.Available) return;
+        if (!SquadRoles.Available) throw new SkipException("can't run here: !SquadRoles.Available");
         using var world = W.World();
         world.GameHours = 0;
         var escort = AddSquad(world, "Escort");
@@ -79,10 +79,10 @@ public sealed class EscortSaveWorldTests
         finally { SquadRoles.Context = prior; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_escort_reports_its_distance_and_a_missing_target()
     {
-        if (!SquadRoles.Available) return;
+        if (!SquadRoles.Available) throw new SkipException("can't run here: !SquadRoles.Available");
         using var world = W.World();
         world.GameHours = 0;
         var escort = AddSquad(world, "Escort");
@@ -105,10 +105,10 @@ public sealed class EscortSaveWorldTests
         Assert.EndsWith("(target out of reach)", Status());
     }
 
-    [Fact]
+    [SkippableFact]
     public void Bodyguard_guards_the_contract_target_even_when_the_target_is_carried()
     {
-        if (!SquadRoles.Available || typeof(Squad).Assembly.GetName().Version < new Version(0, 24, 3)) return;
+        if (!SquadRoles.Available || typeof(Squad).Assembly.GetName().Version < new Version(0, 24, 3)) throw new SkipException("can't run here: !SquadRoles.Available || typeof(Squad).Assembly.GetName().Version < new Version(0, 24, 3)");
         using var world = W.World();
         world.GameHours = 0;
         var escort = AddSquad(world, "Escort");
@@ -130,11 +130,11 @@ public sealed class EscortSaveWorldTests
         Assert.EndsWith("(guarding)", SquadRoles.RoleLabel(Assert.Single(SquadRoles.Squads, r => r.Id == escort.Id)));
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_escort_follows_the_same_squad_after_runtime_numbers_change()
     {
         var property = typeof(Squad).GetProperty("ModTags");
-        if (!SquadRoles.Available || property is null) return;
+        if (!SquadRoles.Available || property is null) throw new SkipException("can't run here: !SquadRoles.Available || property is null");
         var system = new LwSystem(null, null, null);
         var world = W.World(system);
         var escort = AddSquad(world, "Escort");

@@ -22,9 +22,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 10
+      "value": -10
      }
     ],
     "say": [
@@ -115,9 +115,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 10
+      "value": -10
      }
     ],
     "say": [
@@ -219,14 +219,14 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 10
+      "value": -10
      }
     ],
     "say": [
      "A word for the Kingdom. A Shek who still wears his horns, who is not afraid of my name. Will you carry it?",
-     "I won't ask a flatskin for many things. I ask this one. Tell a Shek of the Kingdom that I live.",
+     "I don't ask strangers for many things. I ask this one. Tell a Shek of the Kingdom that I live.",
      "You go places I can't. There's a thing I'd have said to my own people. I can't say it.",
      "Listen, outlander. A message, spoken, not written. I won't put it on paper. Will you carry it north?"
     ],
@@ -264,10 +264,10 @@
      ],
      "narrow": true,
      "say": [
-      "Hrm. A flatskin with a face that wants to speak.",
+      "Hrm. A face that wants to speak.",
       "You come with words from outside the Kingdom. Say them.",
       "Do you carry a message? You carry it badly. Out with it.",
-      "State your purpose, flatskin. Quickly. I don't like to be kept from my post."
+      "State your purpose, /FLATSKIN/. Quickly. I don't like to be kept from my post."
      ],
      "reply": [
       "The one with the cut name is alive. He has not shamed you again.",
@@ -309,9 +309,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 10
+      "value": -10
      }
     ],
     "say": [
@@ -405,9 +405,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 10
+      "value": -10
      }
     ],
     "say": [

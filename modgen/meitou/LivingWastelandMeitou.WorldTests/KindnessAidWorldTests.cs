@@ -11,10 +11,10 @@ public sealed class KindnessAidWorldTests
 {
     static readonly Type? itemUse = typeof(World).Assembly.GetType("Meitou.Simulation.Items.ItemUsed");
 
-    [Fact]
+    [SkippableFact]
     public void Each_charge_is_attributed_to_its_current_patient_in_a_medic_chain()
     {
-        if (itemUse is null || !LastingActors.Available) return;
+        if (itemUse is null || !LastingActors.Available) throw new SkipException("can't run here: itemUse is null || !LastingActors.Available");
         var deeds = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(deeds);
         var medic = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
@@ -40,12 +40,12 @@ public sealed class KindnessAidWorldTests
             LastingActors.Of(world.Characters.Cold(second.Slot)!) }, deeds.Deeds.Kindness.People.Select(row => row.Actor));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Aid_remembers_one_critical_outsider_and_carries_the_exact_patient_through_a_save(bool squadDownedPatient)
     {
-        if (itemUse is null || !LastingActors.Available) return;
+        if (itemUse is null || !LastingActors.Available) throw new SkipException("can't run here: itemUse is null || !LastingActors.Available");
         var deeds = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(deeds);
         world.GameHours = 145;

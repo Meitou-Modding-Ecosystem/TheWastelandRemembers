@@ -6,10 +6,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class KindnessAtlasWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void The_atlas_lists_a_remembered_neighbour_and_only_their_own_death_closes_it()
     {
-        if (!KindnessWatch.Available || typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.CharacterDeath") is not { } payload) return;
+        if (!KindnessWatch.Available || typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.CharacterDeath") is not { } payload) throw new SkipException("can't run here: !KindnessWatch.Available || typeof(World).Assembly.GetType('Meitou.Simulation.Bodies.CharacterDeath') is not { } payload");
         var data = W.Data([]);
         var tracker = new LwDeedsSystem([], data);
         using var world = W.World(tracker, new AtlasSystem(new AtlasTable(), null, data));

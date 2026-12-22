@@ -21,13 +21,30 @@ public static class WorldKinds
         !fighting && !enslaved && !incapacitated && FreeToMove(imprisoned, carried);
 
     public static bool CanShareNews(string faction, string? record = null) => !(faction is "Thrall Masters" or "Skeleton Legion"
-        or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Fogmen"
+        or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Fogmen" or "Shrieking Bandits" or "Old Machines"
         || FactionAliases.Of("Cannibals").Contains(faction)
         || record is not null && SilentRecords.Contains(record));
 
     /// <summary>The vanilla records of the factions above, so a mod that renames one keeps it silent.</summary>
     static readonly HashSet<string> SilentRecords = ["97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod",
-        "56098-rebirth.mod", "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", FogmenRecord];
+        "56098-rebirth.mod", "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", FogmenRecord, "42235-rebirth.mod", "42085-rebirth.mod"];
+
+    /// <summary>People who only make noises in the base game, by character record: Fogmen, Fog Heavies and Princes, the Fishmen, Shrieking
+    /// Bandits, Ray and Garret's slave, Agnu, ErrorCode, and the headless thralls. No line with words is ever put over their heads, theirs or
+    /// a recruit's (content.py WORDLESS_PACKAGES is the same rule for dialogue).</summary>
+    static readonly HashSet<string> WordlessRecords = ["41587-rebirth.mod", "42035-rebirth.mod", "42028-rebirth.mod", "55636-Newwworld.mod",
+        "97659-rebirth.mod", "96407-Dialogue.mod", "42237-rebirth.mod", "51800-Dialogue.mod", "55056-Dialogue.mod", "97095-rebirth.mod",
+        "95514-rebirth.mod", "95998-rebirth.mod", "96399-rebirth.mod", "96411-rebirth.mod", "1533504-rebirth.mod", "1533515-rebirth.mod",
+        "1534015-rebirth.mod"];
+
+    /// <summary>People without a single line in the base game, by character record (lw_codes.json "silent", worked out from the game data by
+    /// speakers.py). We put no words over their heads. One who joins the player speaks from the player's own dialogue, so may.</summary>
+    public static IReadOnlySet<string> SilentInTheBaseGame { get; set; } = new HashSet<string>();
+
+    public static bool NeverSpeaks(string? characterRecord, bool playersOwn) =>
+        Wordless(characterRecord) || !playersOwn && characterRecord is not null && SilentInTheBaseGame.Contains(characterRecord);
+
+    public static bool Wordless(string? characterRecord) => characterRecord is not null && WordlessRecords.Contains(characterRecord);
 
     /// <summary>Mods that show their own popup for every skill level (assembly name -> what to call it in the log): with one loaded, TWR's
     /// skill notices stand down. dxseba's Level Up Notify port, and sbdg's Skill Level Up Info port (Workshop 3857956556, read 2026-12-19).</summary>
@@ -73,6 +90,22 @@ public static class WorldKinds
     /// <summary>Lookout distance in world units. Fogmen need to be close enough to see through the fog.</summary>
     public static float LookoutRange(string faction, string? record = null) =>
         faction == "Fogmen" || record == FogmenRecord ? 300 : 1500;
+
+    /// <summary>Meitou's line for a faction that attacks on sight.</summary>
+    public const float HostileRelation = -30, AllyRelation = 50;
+
+    // They start at 0 or -10 with a new squad and attack through their own talk, not through relations (SWEEP.md F11): each has a line in the
+    // vanilla data that picks a fight with a neutral squad on sight. Manhunters and slavers aren't here: theirs is for escaped slaves only.
+    static readonly HashSet<string> attackAnyone = new(StringComparer.Ordinal)
+    {
+        "Dust Bandits", "Starving Bandits", "Skin Bandits", "Reavers", "Kral's Chosen", "Black Dragon Ninjas", "Red Sabres", "Swamp Ninjas",
+        "Band of Bones", "Crab Raiders", "Sand ninjas", "Shrieking Bandits",
+    };
+
+    /// <summary>Whether people of this faction will come for the squad: hostile by the game's own line, or the kind who attack anyone who isn't
+    /// an ally.</summary>
+    public static bool ComesForYou(string faction, float relation) =>
+        relation <= HostileRelation || relation < AllyRelation && attackAnyone.Contains(faction);
 
     /// <summary>Roadmap 2.51: the few enemies called a second time when they close to <see cref="CloseCallRange"/> (30 m) before a fight
     /// starts, because being dragged off is the danger: cannibals (and their renamed overhauls) and Skin Bandits. Kept rare on purpose.</summary>

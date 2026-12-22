@@ -7,10 +7,10 @@ using World = Meitou.Simulation.World;
 [Collection("settings")]
 public sealed class KindnessReunionWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Two_ready_neighbours_speak_once_each_and_wait_for_the_world_cooldown_after_reload()
     {
-        if (!LastingActors.Available || !AidUseWatch.Available) return;
+        if (!LastingActors.Available || !AidUseWatch.Available) throw new SkipException("can't run here: !LastingActors.Available || !AidUseWatch.Available");
         var speech = typeof(LwMod).Assembly.GetType("LivingWasteland.MeitouMod.KindnessVoices");
         Assert.NotNull(speech);
         var current = speech.GetProperty("Current", BindingFlags.Static | BindingFlags.NonPublic)!;

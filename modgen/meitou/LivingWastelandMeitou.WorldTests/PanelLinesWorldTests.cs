@@ -14,12 +14,12 @@ public sealed class PanelLinesWorldTests
     static readonly TitleRule[] Rules = [new("butcher", "the Butcher", "member", "kills", null, null, 1)];
     sealed record PanelContext(CharacterId Id);
 
-    [Fact]
+    [SkippableFact]
     public void A_title_row_uses_the_installed_icon_only_when_the_preview_is_enabled()
     {
         var type = typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiCharacterLine");
         var style = type?.GetProperty("Style");
-        if (style?.PropertyType.GetProperty("Icon") is not { } icon) return;
+        if (style?.PropertyType.GetProperty("Icon") is not { } icon) throw new SkipException("can't run here: style?.PropertyType.GetProperty('Icon') is not { } icon");
         var folder = Directory.CreateTempSubdirectory("twr-panel-art-");
         var setting = typeof(LwSettings).GetProperty("PanelIcons");
         var old = setting?.GetValue(LwMod.Settings);
@@ -101,7 +101,7 @@ public sealed class PanelLinesWorldTests
         r.Avenge("Leaf", "nobody", null, null);
 
         Assert.Equal([new PanelLines.Row("Known as", "the Butcher"), new PanelLines.Row("Record", "1 kill, 0 of 0 fights won")], PanelLines.MemberRows(r, "Leaf"));
-        Assert.Equal([new PanelLines.Row("Bled out", "day 41 at Squin"), new PanelLines.Row("Not yet avenged", null)],
+        Assert.Equal([new PanelLines.Row("Bled out", "day 41 at Squin")],                   // nobody killed her, so there's nobody to avenge her on
             PanelLines.FallenRows(r.FallenMembers[0], r.Display));
 
         var (keepsakes, warrant) = (KeepsakeBook.Slots, Trophies.Warrant);
@@ -130,7 +130,7 @@ public sealed class PanelLinesWorldTests
                 return lines.Cast<object>().Select(l => $"{l.GetType().GetProperty("Label")!.GetValue(l)}|{l.GetType().GetProperty("Value")!.GetValue(l)}").ToArray();
             }
             Assert.Equal(["Signed in|Squin"], Tip("warrant-1", "Bounty warrant", "Squin"));
-            Assert.Equal(["Bled out|day 41 at Squin", "Not yet avenged|"], Tip("keep-1", "Keepsake of Ruka", ""));
+            Assert.Equal(["Bled out|day 41 at Squin"], Tip("keep-1", "Keepsake of Ruka", ""));
             Assert.Empty(Tip("other", "A katana", ""));
         }
         finally { (KeepsakeBook.Slots, Trophies.Warrant) = (keepsakes, warrant); }

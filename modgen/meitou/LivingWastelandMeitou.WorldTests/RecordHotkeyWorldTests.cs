@@ -29,10 +29,10 @@ public sealed class RecordHotkeyWorldTests
         Assert.True(new LwSettings().NativeRecordHotkey);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_claimed_default_uses_a_free_key_and_keeps_a_saved_unbind()
     {
-        if (typeof(ModContext).GetMethod("AddKeyAction") is not { } add) return;
+        if (typeof(ModContext).GetMethod("AddKeyAction") is not { } add) throw new SkipException("can't run here: typeof(ModContext).GetMethod('AddKeyAction') is not { } add");
         var ctx = Context();
         var assembly = add.ReturnType.Assembly;
         var bindingsType = assembly.GetType("Meitou.Game.Host.Input.InputBindings", throwOnError: true)!;

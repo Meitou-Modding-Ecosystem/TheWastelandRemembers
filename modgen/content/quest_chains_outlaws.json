@@ -6,12 +6,13 @@
    "id": "qc_inquisition",
    "job_title": "The Flame's Missing Sentinel",
    "job_steps": [["Ask a Holy Priest about the confession (Rebirth, Blister Hill or Stack)"], ["Ask a Holy Nation Paladin where the cell was seen (they lead the Holy Army's patrols)"]],
-   "job_payers": ["A Holy Nation Inquisitor"],
+   "job_payers": ["A Holy Sentinel or an Inquisitor"],
    "offer": {
     "factions": [
      "The Holy Nation"
     ],
     "packages": [
+     "Holy Nation Paladin",
      "Holy Nation Inquisitor"
     ],
     "narrow": true,
@@ -332,10 +333,11 @@
    "id": "qc_red_bandit",
    "job_title": "The Red Sabre Roads",
    "job_steps": [["Ask the barman at Shark where the Red Sabre Boss drinks"]],
-   "job_payers": ["Swampers"],
+   "job_payers": ["Swampers", "Hounds"],
    "offer": {
     "factions": [
-     "Swampers"
+     "Swampers",
+     "Hounds"
     ],
     "chance": 40,
     "say": [
@@ -555,22 +557,27 @@
    "id": "qc_dust_king",
    "job_title": "The Dust King's Road",
    "job_steps": [["Ask a mercenary in a town bar who has walked the Dust King's roads"]],
-   "job_payers": ["Mercenary Guild"],
+   "job_payers": ["Bounty Hunters and hired mercenaries who pass on Guild work", "Mercenary Guild"],
    "offer": {
     "factions": [
-     "Mercenary Guild"
+     "Mercenary Guild",
+     "Bounty Hunters",
+     "Swampers",
+     "Grayflayers"
     ],
     "packages": [
-     "mercenary guild"
+     "mercenary guild",
+     "Bounty Hunter --Needs fixes--",
+     "mercenary"
     ],
     "narrow": true,
     "chance": 50,
     "say": [
-     "The Dust King holds the dry roads with more men than the Guild can field. Speak to the mercenaries who have walked them, then take the contract.",
-     "Dust Bandits answer to a king. The Guild would see the crown removed. Ask the sellswords who have walked his roads.",
-     "A king of sand and thieves. The Guild pays well for his end. Learn how far he reaches before you try.",
-     "The Dust King is a business problem. Too many caravans paid him. Too many guards died. Learn from the ones who lived.",
-     "A contract for the Dust King's crown. Nobody has finished it. Talk to the veterans first."
+     "The Guild has posted the Dust King, open to anyone. He holds the dry roads with more men than they can field. Speak to the mercenaries who have walked them, then take the contract.",
+     "Dust Bandits answer to a king. The Mercenary Guild will pay to see the crown removed, and it needn't be a Guild man who does it. Ask the sellswords who have walked his roads.",
+     "I'm no Guild man, but I read what they post. They'll pay well for the Dust King's end. Learn how far he reaches before you try.",
+     "The Guild calls the Dust King a business problem. Too many caravans paid him. Too many guards died. They've put the job out to the likes of us. Learn from the ones who lived.",
+     "There's a Guild contract out for the Dust King's crown. Nobody has finished it, and I'm not daft enough to try. Talk to the veterans first."
     ],
     "accept": [
      "I will talk to the veterans.",
@@ -588,7 +595,7 @@
      "Find a sellsword who has been out there. They will tell you what the walls are like. Then end him.",
      "Ask the mercenaries what they saw. Then take the contract all the way to his throne.",
      "Listen to those who survived. That is the cheapest advice you will ever get.",
-     "Hear the veterans first. Then the Dust King. Then me."
+     "Hear the veterans first. Then the Dust King. Then me, or anyone with the Guild, for the cats."
     ]
    },
    "steps": [
@@ -672,9 +679,9 @@
      ],
      "narrow": true,
      "say": [
-      "He left. The Hive felt it. A cold place where a warm one was. He walks in the Dark Finger, I think, with the others.",
+      "He left. The Hive felt it. A cold place where a warm one was. He walks in Vain, I think, with the others.",
       "Tchik. We do not say the rest. Seven voices, one throat. It is an ugly sound.",
-      "I saw him once, in the desert. He didn't know me. He knew the others. He spoke in all their voices.",
+      "I saw him once, in Dreg. He didn't know me. He knew the others. He spoke in all their voices.",
       "He's lost. He's hungry. He's dangerous. I'm sorry for all of it."
      ],
      "reply": [
@@ -684,7 +691,7 @@
       "Is there any hope for him?"
      ],
      "after": [
-      "Desert and the Dark Finger. Where the paths split and the wind sings.",
+      "Vain and Dreg. Where the paths split and the wind sings.",
       "Seven, and a few more. They carry him as much as he carries them.",
       "No hope. We would rather he be at peace.",
       "Be gentle with him, if you can. The Hive is not gentle with itself."
@@ -989,6 +996,7 @@
   {
    "id": "qc_duel_rum_shek",
    "event": "EV_BAR_TALK",
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -1190,7 +1198,7 @@
      "say": [
       "Rebel Farmers lost their leader. Somebody killed Simion. The Empire will be insufferable.",
       "That farmers' rebellion in the north-east went quiet. They say the Boss fell.",
-      "Simion's gone. Whoever did it got paid by the Cities. It's a living.",
+      "Simion's gone. The Cities had good money on him. For somebody it's a living.",
       "Fort Simion is leaderless. The Empire's tax-men are heading back out, and nobody is cheering."
      ]
     }
@@ -1554,9 +1562,9 @@
     {
      "say": [
       "Savant, the Skin Bandit king, is dead. The Ashlands are quieter by one madman.",
-      "The Empire paid out the largest bounty ever. Somebody finally killed Savant.",
+      "The largest bounty the Empire ever posted, and somebody finally killed Savant.",
       "I heard the Skin Bandits will scatter now. Which means they'll spread.",
-      "Whoever collected Savant's bounty has more cats than a small town. I wouldn't walk the same road."
+      "Savant's head was worth more cats than a small town. Whoever took it, I wouldn't walk the same road."
      ]
     }
    ],
@@ -1640,7 +1648,7 @@
    "lines": [
     {
      "say": [
-      "The Dust King is dead. The Guild paid out. The dry roads are open, at least for a while.",
+      "The Dust King is dead. The dry roads are open, at least for a while.",
       "A sellsword did it, or someone who looked like one. The Guild is taking credit.",
       "Dust Bandits are fighting over the crown. Let them. It keeps them busy.",
       "The Dust King died and not one caravan master wept."
@@ -1725,7 +1733,7 @@
    "lines": [
     {
      "say": [
-      "Hive drone walking the Dark Finger with seven others. They speak all at once. I tried to answer and lost my train of thought.",
+      "Hive drone walking Vain with seven others. They speak all at once. I tried to answer and lost my train of thought.",
       "A Hiver who left the Hive. I didn't think that was possible. Apparently it is.",
       "Seven voices in one head. I wouldn't want to share a meal with it.",
       "The Hive wants one of its own dead. That should tell you something about the Hive."
@@ -1781,9 +1789,9 @@
    "lines": [
     {
      "say": [
-      "That Hiver with seven voices is dead. The Dark Finger is quiet again.",
+      "That Hiver with seven voices is dead. Vain is quiet again.",
       "Somebody put down Tchik. The Hive paid. They don't usually pay.",
-      "Seven voices fewer in the desert. I sleep a little better.",
+      "Seven voices fewer in Dreg. I sleep a little better.",
       "A Hiver gone wrong has been put right. That's the way the Hive puts it, anyway."
      ]
     }
@@ -1942,6 +1950,7 @@
   {
    "id": "qc_duel_rum_stone",
    "event": "EV_BAR_TALK",
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -2024,7 +2033,7 @@
    "lines": [
     {
      "say": [
-      "The barman at the swamp bars hears more than the Red Sabres think. He says nothing. For a price he says everything.",
+      "A barman hears more than the Red Sabres think. I say nothing. For a price I might say more.",
       "Red Sabres drink in the swamp towns on their boss's coin. Strange coin.",
       "Mind what you say in a swamper bar. Half the men at the tables are Red Sabres off the clock.",
       "I don't pour for Red Sabres on credit. I learned that the same way I learned most things: the hard way."
@@ -2262,7 +2271,7 @@
    "lines": [
     {
      "say": [
-      "Heard voices in the desert, seven at once, all saying the same thing a little different. I left my camp that night.",
+      "Heard voices in Dreg, seven at once, all saying the same thing a little different. I left my camp that night.",
       "A drone who left the Hive is a hungry thing, and a hungry thing is a dangerous one.",
       "Hivers do not fight each other, as a rule. Tchik broke the rule and the rule broke him.",
       "Seven bodies, one will. It sounds like a boast. It sounds worse when you hear it."

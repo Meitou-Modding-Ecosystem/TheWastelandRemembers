@@ -10,11 +10,11 @@ public sealed class RecordOverviewWorldTests
 {
     const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-    [Fact]
+    [SkippableFact]
     public void Overview_registers_a_button_that_opens_the_shared_record()
     {
         var ui = typeof(UiRegistration);
-        if (ui.GetMethod("AddScreenControls") is null) return;
+        if (ui.GetMethod("AddScreenControls") is null) throw new SkipException("can't run here: ui.GetMethod('AddScreenControls') is null");
         var hostType = ui.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
         var host = Activator.CreateInstance(hostType, nonPublic: true)!;
         var constructor = Assert.Single(ui.GetConstructors(Members));
@@ -60,11 +60,11 @@ public sealed class RecordOverviewWorldTests
         finally { StatsUi.open = wasOpen; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Hud_puts_a_square_button_just_above_the_build_button()
     {
         var ui = typeof(UiRegistration);
-        if (ui.GetMethod("AddScreenControls") is null) return;
+        if (ui.GetMethod("AddScreenControls") is null) throw new SkipException("can't run here: ui.GetMethod('AddScreenControls') is null");
         var hostType = ui.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
         var host = Activator.CreateInstance(hostType, nonPublic: true)!;
         var constructor = Assert.Single(ui.GetConstructors(Members));

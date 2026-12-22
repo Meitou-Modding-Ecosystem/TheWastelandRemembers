@@ -133,10 +133,10 @@ public sealed class PrisonerDealsWorldTests : IDisposable
         Assert.Equal(wallet, world.Player.Money);
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_native_desk_pays_once_and_its_live_receipt_supersedes_the_prisoner_route()
     {
-        if (!PrisonerHandover.Available) return;
+        if (!PrisonerHandover.Available) throw new SkipException("can't run here: !PrisonerHandover.Available");
         LwMod.Settings.PrisonerCases = LwMod.Settings.PrisonerDeals = true;
         var data = Data();
         int empire = data.FactionIndex("empire");

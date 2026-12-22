@@ -553,7 +553,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -20
     },
@@ -587,13 +587,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -627,7 +627,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -1090,13 +1090,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -1130,7 +1130,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -1659,7 +1659,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -20
     },
@@ -1693,13 +1693,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -1733,7 +1733,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -2252,13 +2252,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -2292,7 +2292,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -2733,13 +2733,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -2773,7 +2773,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -3097,13 +3097,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -3137,7 +3137,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -3553,13 +3553,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -4153,13 +4153,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -4194,7 +4194,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -4787,13 +4787,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -4837,7 +4837,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -5027,7 +5027,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -20
     },
@@ -5179,7 +5179,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -20
     },
@@ -5331,7 +5331,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -20
     },
@@ -5593,7 +5593,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -20
     },
@@ -5666,7 +5666,6 @@
    "repeat": 3,
    "factions": [
     "Reavers",
-    "Shrieking Bandits",
     "Crab Raiders",
     "Grass Pirates"
    ],
@@ -5709,7 +5708,6 @@
    "repeat": 3,
    "factions": [
     "Reavers",
-    "Shrieking Bandits",
     "Crab Raiders",
     "Grass Pirates"
    ],
@@ -5733,7 +5731,6 @@
    "repeat": 4,
    "factions": [
     "Reavers",
-    "Shrieking Bandits",
     "Crab Raiders",
     "Grass Pirates"
    ]
@@ -6155,13 +6152,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -6521,13 +6518,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -6562,7 +6559,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 39
     },
@@ -6808,13 +6805,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -7209,13 +7206,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -7488,13 +7485,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -7778,13 +7775,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -7949,13 +7946,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },
@@ -8351,13 +8348,13 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -21
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     },

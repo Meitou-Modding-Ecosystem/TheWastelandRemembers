@@ -10,10 +10,10 @@ public sealed class KindnessErrandWorldTests
 {
     static readonly PropertyInfo current = typeof(KindnessVoices).GetProperty("Current", BindingFlags.Static | BindingFlags.NonPublic)!;
 
-    [Fact]
+    [SkippableFact]
     public void The_giver_says_the_errands_line_and_a_neighbour_of_the_same_faction_says_nothing()
     {
-        if (!LastingActors.Available || !AidUseWatch.Available) return;
+        if (!LastingActors.Available || !AidUseWatch.Available) throw new SkipException("can't run here: !LastingActors.Available || !AidUseWatch.Available");
         var old = current.GetValue(null);
         try
         {
@@ -48,10 +48,10 @@ public sealed class KindnessErrandWorldTests
         finally { current.SetValue(null, old); }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_reused_id_under_another_name_is_not_remembered()
     {
-        if (!LastingActors.Available || !AidUseWatch.Available) return;
+        if (!LastingActors.Available || !AidUseWatch.Available) throw new SkipException("can't run here: !LastingActors.Available || !AidUseWatch.Available");
         var old = current.GetValue(null);
         try
         {

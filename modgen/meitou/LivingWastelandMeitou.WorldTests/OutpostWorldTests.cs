@@ -51,7 +51,7 @@ public sealed class OutpostWorldTests : IDisposable
         return W.Data([shack, bed, turret, assault, W.Rec("traders", FcsRecordType.Faction, "Traders Guild"), .. extra ?? []], towns);
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_outposts_first_generator_is_a_milestone_but_a_battery_is_not()
     {
         // the by play test: the owner's first generator went unremarked
@@ -67,7 +67,7 @@ public sealed class OutpostWorldTests : IDisposable
         LwMod.Settings.RememberOutposts = true;
         FinishShack(world, town);
         world.RunTicks(250);
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         Build(world, town, 5, "battery");
         world.RunTicks(250);
         Assert.DoesNotContain(Notes(world), line => line.Contains("has power"));
@@ -78,7 +78,7 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Single(Notes(world), line => line == "Rivergate has its first wind generator, built and ready to make power.");
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_outposts_first_turret_is_a_milestone_but_a_training_turret_is_not()
     {
         // the by play test: the owner's first harpoon turret ("getting your first defences") went unremarked
@@ -92,7 +92,7 @@ public sealed class OutpostWorldTests : IDisposable
         LwMod.Settings.RememberOutposts = true;
         FinishShack(world, town);
         world.RunTicks(250);
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         Build(world, town, 5, "training");
         world.RunTicks(250);
         Assert.DoesNotContain(Notes(world), line => line.Contains("first defences"));
@@ -103,10 +103,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Single(Notes(world), line => line == "Rivergate has its first defences: a harpoon turret stands ready.");
     }
 
-    [Fact]
+    [SkippableFact]
     public void Only_the_outpost_that_hosted_a_paying_guest_shows_the_milestone_in_the_atlas()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         var data = Data();
         var outposts = new OutpostMemories(data, null, ModId);
@@ -157,10 +157,10 @@ public sealed class OutpostWorldTests : IDisposable
         after.Read(save);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_defensive_wall_needs_a_delivery_and_completion_and_the_milestone_survives_reload()
     {
-        if (!OutpostMemories.Available || WallConstructionWatch.Build() is not { } adapter) return;
+        if (!OutpostMemories.Available || WallConstructionWatch.Build() is not { } adapter) throw new SkipException("can't run here: !OutpostMemories.Available || WallConstructionWatch.Build() is not { } adapter");
         LwMod.Settings.RememberOutposts = true;
         var wall = W.Rec("wall", FcsRecordType.Building, "Defensive Wall");
         wall.Bools["links together"] = true;
@@ -246,10 +246,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Contains("Founded on day", RecordHost.AtlasPages[key]);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_save_preserves_the_town_tag_and_its_foundation_through_rename_and_rebuild()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         var data = Data();
         var deeds = new LwDeedsSystem([], data);
@@ -312,7 +312,7 @@ public sealed class OutpostWorldTests : IDisposable
             raid.Faction, raid.Id, raid.CampaignId, kind, reached, fought)!);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Defeated", "Your squad defended Rivergate against raiders from the Dust Bandits. The raiders were beaten.")]
     [InlineData("Retreated", "Your squad defended Rivergate against raiders from the Dust Bandits. The raiders fell back.")]
     [InlineData("AssaultTimedOut", "Your squad defended Rivergate against raiders from the Dust Bandits. In the end the raiders gave up and went home.")]
@@ -320,7 +320,7 @@ public sealed class OutpostWorldTests : IDisposable
     [InlineData("NoAssault", Defence)]
     public void A_fought_raid_line_says_how_it_ended(string outcome, string line)
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         var scene = new RaidScene(Data());
         using var world = scene.World;
@@ -331,14 +331,14 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Single(Notes(world), note => note == line);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Defeated", true, "Raiders from the Dust Bandits came to Rivergate and were beaten off without the squad.")]
     [InlineData("Won", true, "Raiders from the Dust Bandits got into Rivergate.")]
     [InlineData("Won", false, null)]
     [InlineData("Retreated", true, null)]
     public void A_raid_the_squad_never_fought_is_recorded_only_when_it_reached_the_outpost_and_was_decided(string outcome, bool reached, string? line)
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         bool before = LwMod.Settings.OutpostDefenceRecord;
         try
         {
@@ -360,13 +360,13 @@ public sealed class OutpostWorldTests : IDisposable
         finally { LwMod.Settings.OutpostDefenceRecord = before; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Retreated", true)]
     [InlineData("Defeated", true)]
     [InlineData("NoAssault", false)]
     public void A_raider_shouts_as_the_raid_ends_and_word_of_it_says_how_it_ended(string outcome, bool shouts)
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         bool before = LwMod.Settings.OutpostDefenceRecord;
         int talk = LwMod.Settings.Talk;
         try
@@ -449,12 +449,12 @@ public sealed class OutpostWorldTests : IDisposable
         public void Hit(CharacterId attacker, CharacterId victim) => Outposts.HitResolved(World, W.Hit(World, attacker, victim));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void A_fiefdom_resident_cannot_start_or_add_a_casualty_to_a_squad_defence(bool squadAlsoFought)
     {
-        if (!OutpostMemories.Available || typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        if (!OutpostMemories.Available || typeof(Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: !OutpostMemories.Available || typeof(Squad).GetProperty('ModTags') is not { } tags");
         LwMod.Settings.RememberOutposts = true;
         var scene = new RaidScene(Data());
         using var world = scene.World;
@@ -473,10 +473,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.DoesNotContain(Notes(world), line => line.Contains("Local Guard", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_outpost_record_keeps_simultaneous_further_raids_and_their_fallen_across_a_save()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         var enabled = typeof(LwSettings).GetProperty("OutpostDefenceRecord");
         Assert.NotNull(enabled);
         var before = enabled.GetValue(LwMod.Settings);
@@ -519,10 +519,10 @@ public sealed class OutpostWorldTests : IDisposable
         finally { enabled.SetValue(LwMod.Settings, before); }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_real_defence_is_recorded_once_after_the_raid_ends_and_a_visitor_can_spread_it()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         LwMod.Settings.OtherModsNews = false;
         var data = Data();
@@ -553,10 +553,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Single(Notes(loaded.World), line => line.StartsWith(Defence, StringComparison.Ordinal));
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_outpost_resident_cannot_hear_a_report_on_behalf_of_an_absent_squad()
     {
-        if (!OutpostMemories.Available || typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        if (!OutpostMemories.Available || typeof(Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: !OutpostMemories.Available || typeof(Squad).GetProperty('ModTags') is not { } tags");
         LwMod.Settings.RememberOutposts = true;
         var scene = new RaidScene(Data());
         using var world = scene.World;
@@ -581,10 +581,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Contains("There's been fighting at Rivergate.", Assert.Single(scene.News.AtlasRows()).Row);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_road_fight_and_an_uncontested_raid_do_not_award_an_outpost_defence()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         var scene = new RaidScene(Data());
         var distant = W.Spawn(scene.World, "Traveller", W.Player, At + Vector3.UnitX * 7500);
@@ -596,10 +596,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.DoesNotContain(Assert.Single(scene.Outposts.AtlasRows()).Page, line => line.StartsWith("First defence", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_hit_on_a_captured_raider_does_not_count_as_a_defence()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         var scene = new RaidScene(Data());
         scene.World.Characters.Cold(scene.Enemy.Slot)!.InSomething = HeldState.Imprisoned;
@@ -609,10 +609,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.DoesNotContain(Notes(scene.World), line => line.StartsWith(Defence, StringComparison.Ordinal));
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_text_export_includes_outposts_and_clears_the_previous_world()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         var data = Data();
         using var world = W.World(new LwDeedsSystem([], data), new OutpostMemories(data, null, ModId));
@@ -692,10 +692,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Empty(Rows(scene.Town));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_first_trader_visit_requires_an_actual_public_stop_and_survives_a_reload()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         const string visit = "A trader from the Traders Guild visited Rivergate.";
         var data = Data();
@@ -731,10 +731,10 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.Single(Notes(loaded.World), text => text == visit);
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_outpost_save_from_before_trader_visits_keeps_its_first_defence()
     {
-        if (!OutpostMemories.Available) return;
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
         LwMod.Settings.RememberOutposts = true;
         using var stream = new MemoryStream();
         using var save = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
@@ -767,7 +767,7 @@ public sealed class OutpostWorldTests : IDisposable
         Assert.DoesNotContain(page, line => line.StartsWith("First trader", StringComparison.Ordinal));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]
@@ -775,7 +775,7 @@ public sealed class OutpostWorldTests : IDisposable
     public void A_courier_keeps_its_report_and_outpost_when_the_town_number_changes(bool close, bool hostileGuild, bool sharedTagChanged = false)
     {
         var scopedTags = typeof(Platoon).GetProperty("ModTags");
-        if (!Couriers.Available || sharedTagChanged && scopedTags is null) return;
+        if (!Couriers.Available || sharedTagChanged && scopedTags is null) throw new SkipException("can't run here: !Couriers.Available || sharedTagChanged && scopedTags is null");
         LwMod.Settings.RememberOutposts = LwMod.Settings.OtherModsNews = LwMod.Settings.OutpostCouriers = true;
         var sourceAt = new Vector3(150000, 150, 10000);
         var origin = W.Rec("source", FcsRecordType.Town, "Squin");
@@ -878,7 +878,7 @@ public sealed class OutpostWorldTests : IDisposable
             Assert.False(((IDictionary<string, string>)scopedTags!.GetValue(resumed)!).ContainsKey("LivingWastelandMeitou"));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false, false, 0)]
     [InlineData(true, false, 0)]
     [InlineData(false, true, 0)]
@@ -888,7 +888,7 @@ public sealed class OutpostWorldTests : IDisposable
     [InlineData(false, false, 4)]
     public void A_western_hive_envoy_keeps_its_destination_and_honours_prisoner_deals(bool closed, bool takeover, int deal)
     {
-        if (!Couriers.Available || deal != 0 && !PrisonerHandover.Available) return;
+        if (!Couriers.Available || deal != 0 && !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || deal != 0 && !PrisonerHandover.Available");
         bool oldCases = LwMod.Settings.PrisonerCases, oldEnvoys = LwMod.Settings.HiveEnvoys, oldDeals = LwMod.Settings.PrisonerDeals;
         LwMod.Settings.RememberOutposts = LwMod.Settings.PrisonerCases = LwMod.Settings.HiveEnvoys = true;
         LwMod.Settings.PrisonerDeals = deal != 0;
@@ -1169,7 +1169,7 @@ public sealed class OutpostWorldTests : IDisposable
         }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false, false, "release")]
     [InlineData(true, false, "leader")]
     [InlineData(false, true, "release")]
@@ -1180,7 +1180,7 @@ public sealed class OutpostWorldTests : IDisposable
     [InlineData(false, false, "missing captive")]
     public void A_dust_bandit_recovery_requires_the_shared_slot_and_the_exact_unlocked_cell(bool ruler, bool legacy, string outcome)
     {
-        if (!Couriers.Available || !PrisonerHandover.Available) return;
+        if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
         bool oldCases = LwMod.Settings.PrisonerCases, oldRecovery = LwMod.Settings.PrisonerRecovery;
         bool oldDeals = LwMod.Settings.PrisonerDeals;
         LwMod.Settings.PrisonerDeals = outcome == "lawful";
@@ -1441,13 +1441,13 @@ public sealed class OutpostWorldTests : IDisposable
             LwMod.Settings.PrisonerDeals = oldDeals;
         }
     }
-    [Theory]
+    [SkippableTheory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]
     public void The_scouts_pick_the_gate_or_search_an_old_cage_and_follow_a_witness_report(bool caught, bool moved)
     {
-        if (!Couriers.Available || !PrisonerHandover.Available) return;
+        if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
         Assert.True(CovertRecovery.Available, "Meitou's lock work spot must bind before the scout scenarios run.");
         bool oldCases = LwMod.Settings.PrisonerCases, oldRecovery = LwMod.Settings.PrisonerRecovery;
         bool oldQuiet = LwMod.Settings.CovertRecovery;

@@ -51,10 +51,10 @@ public sealed class RaidRestoreWorldTests : IDisposable
     public void Either_KUO_editions_war_layer_makes_our_raids_stand_aside(string? assembly, bool kuo) =>
         Assert.Equal(kuo, RaidsSystem.IsKuoWarLayer(assembly));
 
-    [Fact]
+    [SkippableFact]
     public void A_Fiefdom_guard_hit_does_not_count_as_the_squad_breaking_a_raid()
     {
-        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is not { } tags");
         OutlawCampsSystem.NewsTowns = ["Squin"];
         LwMod.Settings.HarassmentRaids = true;
         var (world, raids) = Scene(Data());
@@ -86,12 +86,12 @@ public sealed class RaidRestoreWorldTests : IDisposable
         Assert.False(before.SequenceEqual(SavedRaid()));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Despawned", true)]
     [InlineData("LostFight", false)]
     public void Raid_removals_preserve_the_party_or_report_an_offscreen_wipe(string reason, bool restored)
     {
-        if (!PlatoonFates.Available) return;
+        if (!PlatoonFates.Available) throw new SkipException("can't run here: !PlatoonFates.Available");
         OutlawCampsSystem.NewsTowns = ["Squin"];
         LwMod.Settings.HarassmentRaids = true;
         var data = Data();
@@ -141,10 +141,10 @@ public sealed class RaidRestoreWorldTests : IDisposable
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_observed_offscreen_raid_wipe_is_recorded_before_the_next_pass()
     {
-        if (PlatoonFates.BuildWatch() is not { } watch) return;
+        if (PlatoonFates.BuildWatch() is not { } watch) throw new SkipException("can't run here: PlatoonFates.BuildWatch() is not { } watch");
         OutlawCampsSystem.NewsTowns = ["Squin"];
         LwMod.Settings.HarassmentRaids = true;
         var data = Data();
@@ -211,13 +211,13 @@ public sealed class RaidRestoreWorldTests : IDisposable
         Assert.Equal(2, loaded.StateOf(next, 0));
         Assert.Single(Parties(next));
     }
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Saved_raids_ignore_other_parties_with_the_same_template(bool exactPartyInSave)
     {
         var modTag = typeof(Platoon).GetProperty("ModTag");
-        if (modTag is null) return;
+        if (modTag is null) throw new SkipException("can't run here: modTag is null");
         OutlawCampsSystem.NewsTowns = ["Squin"];
         LwMod.Settings.HarassmentRaids = true;
         var data = Data();

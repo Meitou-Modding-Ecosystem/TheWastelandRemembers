@@ -91,10 +91,10 @@ public sealed class WildTakeWorldTests
         return null;
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_rival_in_a_squad_of_the_wilds_gets_that_squad_as_their_own_party()
     {
-        if (!WildTake.Available || !LastingActors.Available) return;   // Meitou without TakeWildSquad
+        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without TakeWildSquad");
         bool on = LwMod.Settings.Rivals;
         var log = LwMod.Log;
         var logged = new List<string>();
@@ -129,10 +129,10 @@ public sealed class WildTakeWorldTests
     // Code sweep before dg: the take builds Meitou's LastingId by reflection, and an exception other than TargetInvocationException (a
     // released TakeWildSquad or LastingId shaped differently from the owner's branch) reached the rivals' pass, which stops rivals for the
     // session. Whatever the call throws now turns only the take off.
-    [Fact]
+    [SkippableFact]
     public void A_take_that_throws_turns_itself_off_and_rivals_keep_running()
     {
-        if (!LastingActors.Available) return;   // the floor has no lasting ids: nothing to take
+        if (!LastingActors.Available) throw new SkipException("the floor has no lasting ids: nothing to take");
         bool on = LwMod.Settings.Rivals;
         var log = LwMod.Log;
         var logged = new List<string>();

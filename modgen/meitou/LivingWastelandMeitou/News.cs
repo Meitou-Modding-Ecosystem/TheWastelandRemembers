@@ -410,6 +410,11 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             LwMod.Log($"ask for news: {cold.Name} is hostile to the squad and said nothing");
             return;
         }
+        if (cold.InCombat)                                  // a guard holding off bandits doesn't stop for a chat (SWEEP.md F29)
+        {
+            LwMod.Log($"ask for news: {cold.Name} is in a fight and said nothing");
+            return;
+        }
         // a captive is in no mood to pass on news to the one holding them (play test of bf: the caged Queen told the squad she'd been taken)
         if (cold.IsImprisoned)
         {
@@ -611,7 +616,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         {
             n.Text,
             "",
-            $"Heard on day {GameDay.FromHours(n.HeardHours)}, near {n.Place}.",
+            PlaceWords.Tidy($"Heard on day {GameDay.FromHours(n.HeardHours)}, near {n.Place}."),
         }));
 
     internal IEnumerable<(string Node, string Name, IEnumerable<string> History)> TownHistory() =>

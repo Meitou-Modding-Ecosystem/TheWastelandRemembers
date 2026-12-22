@@ -10,12 +10,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class StoryStatusWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_keepsake_heir_and_a_returning_rival_get_timed_status_with_no_stat_modifiers()
     {
         var engine = typeof(World).Assembly;
         var effect = engine.GetType("Meitou.Simulation.Bodies.StatusEffect");
-        if (effect is null) return;
+        if (effect is null) throw new SkipException("can't run here: effect is null");
         var tool = typeof(LwMod).Assembly.GetType("LivingWasteland.MeitouMod.StoryStatuses");
         Assert.NotNull(tool);
         var registry = engine.GetType("Meitou.Simulation.Bodies.StatusEffects", throwOnError: true)!;

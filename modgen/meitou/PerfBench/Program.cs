@@ -11,7 +11,7 @@ using Meitou.Simulation.Population;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("Usage: Check <Meitou DLL folder> <TWR mod folder> [profile|profile-full|retention|kindness|bench|details|busy|busy-budget|trade|heat|held|held-transitions|review-probes]");
+    Console.Error.WriteLine("Usage: Check <Meitou DLL folder> <TWR mod folder> [profile|profile-full|retention|kindness|bench|details|busy|busy-budget|talk|trade|heat|held|held-transitions|review-probes]");
     return 2;
 }
 
@@ -59,12 +59,16 @@ static int RunReview(string[] args)
     var db = new GameDatabase();
     db.Apply(file, "LivingWasteland.mod");
     var population = PopulationData.Create(db, []);
-    var context = (ModContext)ctx.Invoke([modInfo, registry, db, population, (Func<World?>)(() => null), null]);
+    var context = (ModContext)ctx.Invoke([.. new object?[] { modInfo, registry, db, population, (Func<World?>)(() => null), null }
+        .Concat(ctx.GetParameters().Skip(6).Select(p => p.HasDefaultValue ? p.DefaultValue : null))]);
     ((IMod)Activator.CreateInstance(entry)!).Initialize(context);
     var pending = typeof(ModContext).GetProperty("Pending", flags)!.GetValue(context)!;
     if (args.Length > 1 && args[1] is "profile" or "profile-full")
         return WorldProfile.Run(mod, (IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", flags)!.GetValue(pending)!,
             fullOnly: args[1] == "profile-full");
+    if (args.Length > 1 && args[1] == "talk")
+        return TalkBench.Run((IDictionary)pending.GetType().GetProperty("Conditions", flags)!.GetValue(pending)!,
+            (IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", flags)!.GetValue(pending)!, Path.Combine(release, "LivingWasteland.mod"));
     HashSet<int> Registered(string property) => ((IDictionary)pending.GetType().GetProperty(property, flags)!.GetValue(pending)!).Keys.Cast<int>().ToHashSet();
 
     var actions = file.Records.Where(r => r.Type == (int)FcsRecordType.DialogAction).ToDictionary(r => r.StringId);

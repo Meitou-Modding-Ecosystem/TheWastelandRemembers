@@ -169,6 +169,9 @@ if "$DOTNET" build "$world_project" "${world_args[@]}" >"$OUT/worldtests.log" 2>
   "$DOTNET" test "$world_project" "${world_args[@]}" --no-build "${world_logger[@]}" >>"$OUT/worldtests.log" 2>&1; then
   echo "   world tests use the shipped floor-built helper"
   grep -oE "Passed: +[0-9]+" "$OUT/worldtests.log" | head -1 | sed 's/^/   world tests: /'
+  skipped=$(grep -oE "Skipped: +[0-9]+" "$OUT/worldtests.log" | head -1 | grep -oE "[0-9]+")      # tests this release, or a missing DLL or setting, can't run
+  [ "${skipped:-0}" -gt 0 ] && { echo "   world tests not run here: $skipped"
+    grep -oE "^ *(Skipped|\[SKIP\]) +[A-Za-z]+Tests|[A-Za-z]+Tests\.[^ ]* \[SKIP\]" "$OUT/worldtests.log" | grep -oE "[A-Za-z]+Tests" | sort | uniq -c | sort -rn | head -12 | sed 's/^/     /'; }
 else
   echo "   world tests FAILED"; grep -E "\[FAIL\]|Failed |error" "$OUT/worldtests.log" | head -5 | sed 's/^/      /'; fail=1
 fi

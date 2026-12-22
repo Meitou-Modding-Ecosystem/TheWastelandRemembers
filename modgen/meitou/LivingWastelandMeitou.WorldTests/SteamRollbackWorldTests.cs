@@ -23,10 +23,10 @@ public sealed class SteamRollbackWorldTests
 
     public static IEnumerable<object[]> Systems => SteamSaveSamples.Names.Select(name => new object[] { name });
 
-    [Fact]
+    [SkippableFact]
     public void The_rollback_cache_contains_the_expected_Steam_helper()
     {
-        if (Previous.Value is not { } old) return;
+        if (Previous.Value is not { } old) throw new SkipException("can't run here: Previous.Value is not { } old");
         var expected = Environment.GetEnvironmentVariable("TWR_PREVIOUS_STEAM_BUILD") ?? "20261201cd2";
         var version = old.GetType(typeof(LwMod).FullName!, throwOnError: true)!
             .GetField(nameof(LwMod.HelperBuild), BindingFlags.Public | BindingFlags.Static)?.GetRawConstantValue();
@@ -34,7 +34,7 @@ public sealed class SteamRollbackWorldTests
         Assert.NotEqual(Current.ManifestModule.ModuleVersionId, old.ManifestModule.ModuleVersionId);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Every_saved_system_has_a_representative_nonempty_fixture()
     {
         static string[] Savers(Assembly assembly) => assembly.GetTypes()
@@ -47,7 +47,7 @@ public sealed class SteamRollbackWorldTests
             Assert.Empty(Savers(old).Except(covered, StringComparer.Ordinal));
     }
 
-    [Theory]
+    [SkippableTheory]
     [MemberData(nameof(Systems))]
     public void Save_round_trips_without_dropping_state_understood_by_either_build(string name)
     {
@@ -62,7 +62,7 @@ public sealed class SteamRollbackWorldTests
         Read(currentAgain, currentSave);
         Assert.Equal(currentSave, Write(currentAgain));
 
-        if (Previous.Value is not { } old || old.GetType(currentSample.GetType().FullName!) is null) return;
+        if (Previous.Value is not { } old || old.GetType(currentSample.GetType().FullName!) is null) throw new SkipException("checked in part: can't run here: Previous.Value is not { } old || old.GetType(currentSample.GetType().FullName!) is null");
 
         var previousSample = Create(old, name);
         Read(previousSample, seed);
@@ -81,7 +81,7 @@ public sealed class SteamRollbackWorldTests
         Assert.Equal(previousSave, Write(legacyRoundTrip));
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_Steam_reader_preserves_the_reprisal_flag()
     {
         const string name = nameof(OutlawCampsSystem);
@@ -93,7 +93,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(name, extended);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Sparring_wins_survive_saving_with_the_previous_Steam_DLL()
     {
         var current = new LwDeedsSystem([], null);
@@ -111,7 +111,7 @@ public sealed class SteamRollbackWorldTests
         Assert.Equal(2, restored.Deeds.Record.Member("Leaf").SparWins);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Rollback_preserves_kindness_and_existing_squad_and_town_records()
     {
         var current = new LwDeedsSystem([], null);
@@ -128,7 +128,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(nameof(LwDeedsSystem), saved);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Rollback_preserves_which_namesake_a_History_line_is_about()
     {
         // roadmap 2.90: the keys ride in the events set, which the last Steam build writes back unchanged
@@ -147,7 +147,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(nameof(LwDeedsSystem), saved);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Rollback_preserves_active_fights_and_existing_squad_records()
     {
         var seed = SteamSaveSamples.For(nameof(LwDeedsSystem));
@@ -164,7 +164,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(nameof(LwDeedsSystem), saved);
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_Steam_quest_reader_preserves_witness_memory()
     {
         const string name = nameof(LwSystem);
@@ -184,7 +184,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(name, appended.ToArray());
     }
 
-    [Fact]
+    [SkippableFact]
     public void Rollback_preserves_animal_memorials_and_witness_memory_in_the_same_save()
     {
         const string name = nameof(LwSystem);
@@ -207,7 +207,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(name, appended.ToArray());
     }
 
-    [Fact]
+    [SkippableFact]
     public void Rollback_preserves_raid_history_and_existing_outpost_records()
     {
         const string name = nameof(OutpostMemories);
@@ -229,7 +229,7 @@ public sealed class SteamRollbackWorldTests
         AssertPreviousPreserves(name, appended.ToArray());
     }
 
-    [Fact]
+    [SkippableFact]
     public void Rollback_preserves_last_known_locations_and_existing_atlas_entries()
     {
         const string name = nameof(AtlasSystem);
@@ -250,13 +250,13 @@ public sealed class SteamRollbackWorldTests
     // The baseline Steam build already understands these trailers. Require every fixture byte to survive.
     static void AssertPreviousPreserves(string name, byte[] save)
     {
-        if (Previous.Value is not { } old) return;
+        if (Previous.Value is not { } old) throw new SkipException("can't run here: (Previous.Value is not { } old)");
         var rollback = Create(old, name);
         Read(rollback, save);
         Assert.Equal(save, Write(rollback));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Missing", 7)]
     [InlineData("SquadReleased", 8)]
     [InlineData("Released", 9)]
@@ -273,7 +273,7 @@ public sealed class SteamRollbackWorldTests
         byte[] save = Write(current);
         Assert.Equal(sample, save);
 
-        if (Previous.Value is not { } previous) return;
+        if (Previous.Value is not { } previous) throw new SkipException("checked in part: can't run here: Previous.Value is not { } previous");
         var rollback = Create(previous, nameof(PrisonerCases));
         Read(rollback, save);
         Assert.Equal(save, Write(rollback));

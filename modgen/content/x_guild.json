@@ -278,6 +278,7 @@
   },
   {
    "id": "gl_member_anti_slavers",
+   "while_leads": "Tinfist",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers"
@@ -689,7 +690,7 @@
    "steps": [],
    "report": {
     "say": [
-     "Eight. Counted. The camp eats tonight because of a flatskin."
+     "Eight. Counted. The camp eats because of you."
     ],
     "reward": 1000,
     "target_has_item": [
@@ -836,10 +837,11 @@
    "id": "bg_sw_hemp",
    "job_title": "Hemp for the Den",
    "job_steps": [],
-   "job_payers": ["Swampers"],
+   "job_payers": ["Swampers", "Grayflayers"],
    "offer": {
     "factions": [
-     "Swampers"
+     "Swampers",
+     "Grayflayers"
     ],
     "chance": 40,
     "say": [
@@ -922,22 +924,31 @@
    "id": "bg_mg_sake",
    "job_title": "Sake for the Mercenary Guild",
    "job_steps": [],
-   "job_payers": ["Mercenary Guild"],
+   "job_payers": ["Bounty Hunters and hired mercenaries who pass on Guild work", "Mercenary Guild"],
    "offer": {
     "factions": [
-     "Mercenary Guild"
+     "Mercenary Guild",
+     "Bounty Hunters",
+     "Swampers",
+     "Grayflayers"
     ],
+    "packages": [
+     "mercenary guild",
+     "Bounty Hunter --Needs fixes--",
+     "mercenary"
+    ],
+    "narrow": true,
     "chance": 40,
     "say": [
-     "The lads are dry and the barman is slow. Four sake, and the Guild pays better than the bar sells.",
-     "Sake. Four bottles. It isn't a contract, it's a favour with cats attached."
+     "The Guild has put a job about that nobody with a sword will own up to wanting. Four sake for a dry company. They pay better than the bar sells.",
+     "Guild work, if you're not proud. Four bottles of sake. It isn't a contract, it's a favour with cats attached."
     ],
     "accept": [
      "Four sake.",
      "Easy."
     ],
     "accepted": [
-     "Four. Bring them to me before they start singing without it."
+     "Four. Bring them to me, or to any of the Guild lads, before they start singing without it."
     ],
     "decline": [
      "Not my trade.",

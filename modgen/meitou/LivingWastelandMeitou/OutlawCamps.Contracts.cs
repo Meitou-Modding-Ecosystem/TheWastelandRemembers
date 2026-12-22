@@ -27,14 +27,15 @@ public sealed partial class OutlawCampsSystem
 
     static string WordKey(string contract) => "@contract word " + contract;
 
-    /// <summary>The open contracts on the named outlaws (contract variable at 1), by outlaw.</summary>
+    /// <summary>The open contracts on the named outlaws (contract variable at 1), by outlaw. The longer jobs name their target too now, but only
+    /// contracts have a <c>Target</c>, and only theirs are placed (SWEEP.md F32 is held).</summary>
     internal List<(string Contract, CampCode Outlaw)> OpenTargets(World world)
     {
         var open = new List<(string, CampCode)>();
         var state = LwState.For(world);
         foreach (var (id, job) in JobsPage.Details)
         {
-            if (job.TargetRecord is not { } record || state.Get(id) != 1) continue;
+            if (job.Target is null || job.TargetRecord is not { } record || state.Get(id) != 1) continue;
             if (outlaws.FirstOrDefault(o => o.Character == record) is { } o) open.Add((id, o));
         }
         return open;
@@ -88,6 +89,13 @@ public sealed partial class OutlawCampsSystem
         }
         targetSummary = $"; {open.Count} open outlaw contracts, {out_} targets out" + (placed > 0 ? $", {placed} placed this pass" : "");
     }
+
+    /// <summary>Whether anyone would still put a price on them: not dead, not one of the squad, and not already in someone's cell or chains
+    /// (SWEEP.md F1).</summary>
+    internal bool StillWanted(World world, string record) =>
+        world.Uniques.StateOf(record) != UniqueState.Dead && !book.Custody.ContainsKey(record)
+        && !(world.Uniques.Find(record) is { } entry && !entry.Handle.IsNone && world.Characters.TryResolveNext(entry.Handle, out int slot)
+            && world.Characters.Cold(slot) is { IsPlayer: true });
 
     /// <summary>Whether the outlaw's own character is loaded and standing in the world (in someone else's squad, or alone).</summary>
     bool LoadedElsewhere(World world, CampCode o)

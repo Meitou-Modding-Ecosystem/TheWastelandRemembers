@@ -57,10 +57,10 @@ public class OtherModsPartyWorldTests
         return (world, party);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_rival_in_another_mods_caravan_leaves_the_caravan_to_that_mod() => Run(() =>
     {
-        if (typeof(Platoon).GetProperty("ModTag") is null || typeof(Platoon).GetProperty("Held") is null) return;   // marks and holds
+        if (typeof(Platoon).GetProperty("ModTag") is null || typeof(Platoon).GetProperty("Held") is null) throw new SkipException("marks and holds");
         var (world, party) = Caravan("pza.supply:7");
         using var _ = world;
         world.RunTicks(301);
@@ -70,12 +70,12 @@ public class OtherModsPartyWorldTests
         Assert.Contains(logged, l => l.Contains("Tarn Two-Coin") && l.Contains("which another mod runs"));
     });
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(null, true)]
     [InlineData("pza.supply:7", false)]
     public void A_party_unheld_or_unmarked_is_still_the_rivals_own(string? mark, bool hold) => Run(() =>
     {
-        if (typeof(Platoon).GetProperty("ModTag") is null || typeof(Platoon).GetProperty("Held") is null) return;
+        if (typeof(Platoon).GetProperty("ModTag") is null || typeof(Platoon).GetProperty("Held") is null) throw new SkipException("checked in part: can't run here: typeof(Platoon).GetProperty('ModTag') is null || typeof(Platoon).GetProperty('Held') is null");
         var (world, party) = Caravan(mark, hold);
         using var _ = world;
         world.RunTicks(301);
@@ -83,14 +83,14 @@ public class OtherModsPartyWorldTests
         Assert.StartsWith("lw:rival:", Pursuit.ReadTag(party));
     });
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("pza.supply:7", true, true)]
     [InlineData("pza.supply:7", false, false)]
     [InlineData("lw:rival:Tarn Two-Coin", true, false)]
     [InlineData("", true, false)]
     public void Another_mods_held_party_is_told_from_ours(string mark, bool hold, bool theirs)
     {
-        if (typeof(Platoon).GetProperty("ModTag") is null || typeof(Platoon).GetProperty("Held") is not { } held) return;
+        if (typeof(Platoon).GetProperty("ModTag") is null || typeof(Platoon).GetProperty("Held") is not { } held) throw new SkipException("checked in part: can't run here: typeof(Platoon).GetProperty('ModTag') is null || typeof(Platoon).GetProperty('Held') is not { } held");
         var party = new Platoon { Id = 1, Origin = 0, Key = 1, TemplateId = "caravan" };
         typeof(Platoon).GetProperty("ModTag")!.SetValue(party, mark);
         held.SetValue(party, hold);

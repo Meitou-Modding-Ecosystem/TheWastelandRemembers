@@ -733,8 +733,7 @@
    "id": "re_assassin_can_armed",
    "event": "EV_ASSASSINATION_FAILED",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -1396,8 +1395,7 @@
    "id": "re_kidnap_can_armed",
    "event": "EV_KIDNAPPING_MY_ALLY",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -1516,16 +1514,6 @@
       "Training is for the faithful. Leave it be, or I'll test it on you.",
       "That isn't a toy, outlander.",
       "Okran frowns on idle hands. I frown harder."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1584,16 +1572,6 @@
       "Keep your hands off it. A warrior earns the right to swing.",
       "Flatskins at the practice post. Next they'll want our swords.",
       "Touch it again. I invite you."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1653,16 +1631,6 @@
       "This is a place of work. Take your tinkering elsewhere.",
       "Hands off. If it breaks, it comes out of your pocket.",
       "Private property, stranger. The law is generous about it."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1723,16 +1691,6 @@
       "Touch that again and you're the new dummy.",
       "Nobody swings on that but us.",
       "You think we leave nice things out for strangers?"
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1791,16 +1749,6 @@
       "Hands off. Strangers who play with our tools get hurt.",
       "A dummy isn't a test.",
       "We practise for a reason. Don't ask which."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1859,16 +1807,6 @@
       "Practice gear isn't for sale, and not for borrowing.",
       "Step away. If it breaks I'm not scavenging another.",
       "You want to learn something? Pay for it."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1928,16 +1866,6 @@
       "That's Hound gear. Not yers.",
       "Who said ya could? Nobody. That's who.",
       "Stay off me stuff, /BASTARD/."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1998,16 +1926,6 @@
       "Practice is for the ones who do the work.",
       "Don't touch what I didn't sell you.",
       "Hands off, or we find a use for yours."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -2386,8 +2304,7 @@
    "id": "re_thief_can_armed",
    "event": "EV_THIEF_CAUGHT_STEALING_FROM_ME",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc Shek Warrior - Base 1",
@@ -3038,8 +2955,7 @@
    "id": "re_intruder_can_armed",
    "event": "EV_INTRUDER_FOUND",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Law 3",
@@ -3744,8 +3660,7 @@
    "id": "re_giveup_can",
    "event": "EV_GIVE_UP_CHASE",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -4254,8 +4169,7 @@
    "id": "re_looted_weapon_can",
    "event": "EV_LOOTING_WEAPON_ONLY",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -4697,8 +4611,7 @@
    "id": "re_woke_can",
    "event": "EV_ALMOST_WOKE_UP",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc CIVILIAN Basic 1",

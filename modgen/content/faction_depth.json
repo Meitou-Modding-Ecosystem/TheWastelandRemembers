@@ -119,9 +119,9 @@
    "lines": [
     {
      "say": [
-      "Evenin', citizen. Good to see an honest face for a change.",
+      "Alright, citizen. Good to see an honest face for a change.",
       "Another proper Empire man, eh? Nice. Mind yerself, there's /RACISTNAME/s about.",
-      "Keep walkin', friend. The League's got the streets tonight.",
+      "Keep walkin', friend. The League's got the streets.",
       "Aye. You look like one of ours.",
       "All's quiet, citizen. If it isn't, come find us.",
       "/OI/, you. Greenlander? Good. Good. Don't let them get ya riled."
@@ -318,7 +318,7 @@
    "lines": [
     {
      "say": [
-      "Evenin', miss. Keep to the lit streets. It ain't safe, not with all the foreigners.",
+      "Mind how ya go, miss. Keep to the busy streets. It ain't safe, not with all the foreigners.",
       "Careful on the road, lady. We watch for the likes of those who'd bother ya.",
       "If anyone gives ya trouble, ya call for the League.",
       "Take care, miss. The streets ain't what they were."
@@ -1022,7 +1022,7 @@
    "lines": [
     {
      "say": [
-      "Evenin', friend. Need somethin' from the League?",
+      "Alright, friend. Need somethin' from the League?",
       "Citizen. Good. What can we do?",
       "Greetings, patriot. Come for a chat, or trouble?",
       "Aye? We're listenin'.",
@@ -1333,30 +1333,6 @@
    "repeat": 2
   },
   {
-   "id": "fd_gp_neut_uc",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Grass Pirates"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Empire coin-counter. Yer people never pay for passage, do ya?",
-      "Cities man. Walk wide. The coast isn't yours.",
-      "You UC lot think the sea is a road.",
-      "The Empire sent another one. Ha.",
-      "I know that smell. Cats and cowardice."
-     ]
-    }
-   ],
-   "target_factions": [
-    "United Cities"
-   ],
-   "player_only": true,
-   "chance": 24,
-   "repeat": 3
-  },
-  {
    "id": "fd_gp_neut_gen",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
@@ -1567,30 +1543,6 @@
    ],
    "chance": 50,
    "repeat": 2
-  },
-  {
-   "id": "fd_hno_neut_hn",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Holy Nation Outlaws"
-   ],
-   "lines": [
-    {
-     "say": [
-      "You're one of them. Okranite. Don't come near me. I know what you do.",
-      "Holy Nation, aren't you? I'd rather starve than say a word to you.",
-      "Paladin? Inquisitor? Whatever you are, I won't go back.",
-      "Not again. I'm not going back.",
-      "Get away from me. I know the rags."
-     ]
-    }
-   ],
-   "target_factions": [
-    "The Holy Nation"
-   ],
-   "player_only": true,
-   "chance": 36,
-   "repeat": 3
   },
   {
    "id": "fd_hno_neut_gen",
@@ -2457,39 +2409,6 @@
    "repeat": 3
   },
   {
-   "id": "fd_rs_neut_hn",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Rebirth Slaves"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Paladin. Please. I've done my work. I've said the words. Please.",
-      "I'm not looking at you. See? I'm not looking.",
-      "Whatever I did, I repent. Whatever I didn't do, I repent twice.",
-      "Yes, sir. No, sir. I know the Flame. I know the Flame.",
-      "Don't hurt me. I'm very quiet. I'm a very good slave.",
-      "May Okran guide you. Say it for me. I would say it myself but my mouth is dry."
-     ]
-    }
-   ],
-   "target_factions": [
-    "The Holy Nation"
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_SLAVE",
-     "who": "me",
-     "cmp": "==",
-     "value": 1
-    }
-   ],
-   "player_only": true,
-   "chance": 33,
-   "repeat": 3
-  },
-  {
    "id": "fd_rs_neut_skel",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
@@ -2735,7 +2654,7 @@
    "lines": [
     {
      "say": [
-      "You came back. I thought you would not.",
+      "Somebody came for us. I had stopped believing anyone would.",
       "I owe you everything. Everything I've left, which isn't much.",
       "Free air tastes strange. Thank you for it.",
       "I will follow, if you will let me. Anywhere. Anything.",
@@ -3074,104 +2993,11 @@
       "AIYAAAAH! AIYAAAAH! FLOOOOP!",
       "EEEEEEK! EEEEEK! /SHRIEK/!",
       "/SHRIEK/!! /SHRIEK/!! AAAAAAAAH!",
-      "AIEEEE! AIEEEE! COME! COME! COME!",
+      "AIEEEE! AIEEEE! FNARRRRR!",
       "FLOOP! FLOOP! FLOOOOOOP!",
-      "AAAAAAAAH! HA HA HA HA!"
+      "AAAAAAAAH! HAHAHAHA!"
      ]
     }
-   ],
-   "chance": 70,
-   "repeat": 2
-  },
-  {
-   "id": "fd_sb_enemy_b",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "HEEEEE! HEEEE! TEETH! TEEEEETH!",
-      "AIYAAAH! MEAT! MEEAT! MEEEEAT!",
-      "ARR ARR ARR ARR! /SHRIEK/!",
-      "EEEEK! EEEEK! SNIFF! SNIFFFFF!",
-      "SQUEEE! SQUEEE! GIMME! GIMME GIMME GIMME!",
-      "AAAAAGH! MINE! MINE MINE MINE!"
-     ]
-    }
-   ],
-   "chance": 70,
-   "repeat": 2
-  },
-  {
-   "id": "fd_sb_enemy_shek",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "AIYAAAH! BIIIG! BIIIIG! /SHRIEK/!",
-      "EEEEK! TALL! TAAAAALL! FLOOP!",
-      "AIEEE! BIG MEAT! BIG BIG BIG MEAT!",
-      "/SHRIEK/! /SHRIEK/! BIIIIG ONE!",
-      "FLOOOP! HE'S HUGE! AIYAAAAH!"
-     ]
-    }
-   ],
-   "target_races": [
-    "Shek"
-   ],
-   "chance": 70,
-   "repeat": 2
-  },
-  {
-   "id": "fd_sb_enemy_skel",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "RATTLE! RATTLE! AIYAAAH! RATTLEBONES!",
-      "EEEEK! TIN! TIIIIN! FLOOP!",
-      "BONES! BOOOONES! AIEEEE!",
-      "CLANK! CLANK! /SHRIEK/!",
-      "AAAAAH! NO MEAT! NO MEAT! KILL IT!"
-     ]
-    }
-   ],
-   "target_races": [
-    "Skeleton",
-    "Skeleton Log-Head MKII"
-   ],
-   "chance": 70,
-   "repeat": 2
-  },
-  {
-   "id": "fd_sb_enemy_hive",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "EEEEK! BUG! BUUUUG! FLOOP!",
-      "AIYAAAH! STINGER! STINGER!",
-      "/SHRIEK/! HIVE! HIIIIVE! AAAAAH!",
-      "BZZZZ! BZZZZ! AIEEEE!",
-      "FLOOP! FLOOP! SQUISH THE BUG!"
-     ]
-    }
-   ],
-   "target_races": [
-    "Hive Prince",
-    "Hive Soldier Drone",
-    "Hive Worker Drone"
    ],
    "chance": 70,
    "repeat": 2
@@ -3185,11 +3011,10 @@
    "lines": [
     {
      "say": [
-      "Hnnn. Hnnn. EEEK? HURT? HURT!",
-      "SNIFF! SNIFF! BLOOD! BLOOOOD!",
-      "AIYAAAH! WEAK! WEAK ONE! /SHRIEK/!",
-      "EEEEEK! DOWN! DOWN IT GOES! HA HA HA!",
-      "HEHEHEHE! SOFT! SOOOOFT!"
+      "Hnnn. Hnnn. EEEK?",
+      "*sniff* *sniff* EEEEEK!",
+      "AIYAAAH! HEHEHEHE! /SHRIEK/!",
+      "*hiss* *hiss* FLOOOOP!"
      ]
     }
    ],
@@ -3205,56 +3030,6 @@
    "repeat": 2
   },
   {
-   "id": "fd_sb_enemy_unarmed",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "EEK? NO STICK? NO STICK! AIYAAAH!",
-      "HEHEHE! EMPTY HANDS! EMPTY EMPTY!",
-      "FLOOP? FLOOOOP! GOOD! GOOD GOOD!",
-      "/SHRIEK/? /SHRIEK/? HAHAHAHA!"
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_IM_UNARMED",
-     "who": "target",
-     "cmp": "==",
-     "value": 1
-    }
-   ],
-   "chance": 75,
-   "repeat": 2
-  },
-  {
-   "id": "fd_sb_neut_nomad",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "Hnnn. Eee. Eee. Friend. FRIEND.",
-      "Hmm. Eee? ... Eee. Okay okay okay.",
-      "SNIFF. SNIFFFF. Eee. Nomad? NOMAD. Eeee.",
-      "Hnn hnn hnn. Pat pat. Good."
-     ]
-    }
-   ],
-   "target_factions": [
-    "Nomads"
-   ],
-   "player_only": true,
-   "chance": 36,
-   "repeat": 3
-  },
-  {
    "id": "fd_sb_neut_sniff",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
@@ -3263,7 +3038,7 @@
    "lines": [
     {
      "say": [
-      "Hnnn? Hnnn? SNIFF. SNIIIFF.",
+      "Hnnn? Hnnn? *sniff* *sniff*",
       "Eeee? EEEEK? ... eeek.",
       "FLOOP? ... floop.",
       "/SHRIEK/? /SHRIEK/?",
@@ -3284,11 +3059,10 @@
    "lines": [
     {
      "say": [
-      "HAHAHAHA! FLOOP! FLOOP! DOWN! DOWN!",
-      "EEEEK! WE WON! WE WON WE WON WE WON!",
+      "HAHAHAHA! FLOOP! FLOOP!",
+      "EEEEK! EEEEK! HEHEHEHE!",
       "AIYAAAAAAAH! AIYAAAAH!",
-      "/SHRIEK/! /SHRIEK/! MEAT! MEEAT!",
-      "SQUEEE! SQUEEE! QUIET NOW! QUIET!"
+      "/SHRIEK/! /SHRIEK/! *wheeze*"
      ]
     }
    ],
@@ -3304,30 +3078,10 @@
    "lines": [
     {
      "say": [
-      "MINE! MINE! SHINY! SHINYYY!",
-      "EEEEE! BOOTS! BOOTS! HEHEHE!",
-      "SNIFF! SNIFF! CRACK! MMMM!",
-      "GIMME! GIMME! GIMME GIMME!",
-      "OOOOH! POCKETS! POCKETS HAVE THINGS!"
-     ]
-    }
-   ],
-   "chance": 65,
-   "repeat": 2
-  },
-  {
-   "id": "fd_sb_loot_weapon",
-   "event": "EV_LOOTING_WEAPON_ONLY",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "STICK! STICK! FLOOOP!",
-      "SHARP! SHAAAARP! EEEK!",
-      "MY STICK NOW! MINE MINE!",
-      "HEHEHE! BIGGER STICK! BIGGER!"
+      "EEEEE! HEHEHE! *sniff*",
+      "*sniff* *sniff* MMMM!",
+      "EEEEK! EEEEK! HEHEHE!",
+      "*rattle* *rattle* FLOOP!"
      ]
     }
    ],
@@ -3343,10 +3097,10 @@
    "lines": [
     {
      "say": [
-      "EEEEK? EEEK? ... SNIFF. SNIFF.",
-      "Hnnn. Hnnn. Sleeping? DEAD? /SHRIEK/?",
-      "POKE! POKE! HEHEHE! POKE POKE!",
-      "FLOOP! FLOOP! DINNER? DINNER!"
+      "EEEEK? EEEK? ... *sniff* *sniff*",
+      "Hnnn. Hnnn. /SHRIEK/?",
+      "*poke* *poke* HEHEHE!",
+      "FLOOP? FLOOP? EEEE!"
      ]
     }
    ],
@@ -3362,10 +3116,10 @@
    "lines": [
     {
      "say": [
-      "NO! NO! MINE! THAT'S MINE! AIYAAAH!",
-      "THIEF! THIEF! EEEEEEK!",
-      "/SHRIEK/! /SHRIEK/! LEAVE HIM! LEAVE!",
-      "BAD! BAD! BAAAAD! AIEEEEE!"
+      "EEEEEEK! /SHRIEK/! /SHRIEK/!",
+      "AIYAAAH! AIEEEEE! *hiss*",
+      "FNARRRRR! EEEEEK!",
+      "/SHRIEK/! *splutter* /SHRIEK/!"
      ]
     }
    ],
@@ -3598,33 +3352,6 @@
    "player_only": true,
    "chance": 24,
    "repeat": 3
-  },
-  {
-   "id": "fd_sb_enemy_carry",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "lines": [
-    {
-     "say": [
-      "EEEK! SLEEPER! SLEEPER! GIVE! GIVE!",
-      "AIYAAAH! MEAT ON THE BACK! MEAT MEAT MEAT!",
-      "/SHRIEK/! WHO'S THAT? WHO'S THAT?",
-      "SNIFF! SNIFF! SLEEPING! SLEEPING ONE! MINE!"
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-     "who": "target",
-     "cmp": "==",
-     "value": 1
-    }
-   ],
-   "chance": 75,
-   "repeat": 2
   },
   {
    "id": "fd_uhl_bar_thieves",

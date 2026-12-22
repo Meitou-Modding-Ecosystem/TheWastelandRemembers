@@ -72,10 +72,10 @@ public class RealRivalryCoreWorldTests
         return (bool)claim.Invoke(system, [ctor.Invoke(["ashen.hand.hunters", Enum.Parse(kind, "Hostile"), key, 6.0, -1])])!;
     }
 
-    [Fact]
+    [SkippableFact]
     public void Our_crews_and_Rivalry_Cores_parties_share_its_one_hostile_slot()
     {
-        if (Rivalry() is not { } rivalry) return;
+        if (Rivalry() is not { } rivalry) throw new SkipException("can't run here: Rivalry() is not { } rivalry");
         var system = Make(rivalry);
         var world = W.World(system);
         W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
@@ -94,10 +94,10 @@ public class RealRivalryCoreWorldTests
         Assert.False(RivalryLink.MaySend(world, crew));                                  // now ours waits for theirs
     }
 
-    [Fact]
+    [SkippableFact]
     public void Our_claim_comes_back_from_Rivalry_Cores_save()
     {
-        if (Rivalry() is not { } rivalry) return;
+        if (Rivalry() is not { } rivalry) throw new SkipException("can't run here: Rivalry() is not { } rivalry");
         var system = Make(rivalry);
         var world = W.World(system);
         W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));

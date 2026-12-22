@@ -228,11 +228,11 @@ public class BarkWorldTests
 
 public class ItemUseWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_right_click_on_a_warrant_reads_it_through_the_engines_own_handler_type()
     {
         var handlerType = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.ItemUseHandler");
-        if (handlerType is null) return;                                 // Meitou before 0.20.2: no item uses, nothing to check
+        if (handlerType is null) throw new SkipException("Meitou before 0.20.2: no item uses, nothing to check");
         Trophies.Warrant = "warrant";
         var world = W.World();
         var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);

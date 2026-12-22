@@ -83,10 +83,10 @@ public class RivalRoadWorldTests
         return p;
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_hunting_rivals_party_skips_the_fights_of_the_road() => Run(() =>
     {
-        if (typeof(Platoon).GetProperty("ModTag") is null) return;
+        if (typeof(Platoon).GetProperty("ModTag") is null) throw new SkipException("can't run here: (typeof(Platoon).GetProperty('ModTag') is null)");
         var rivals = new RivalsSystem(null);
         using var world = W.World(rivals);
         W.Spawn(world, "Leaf", W.Player, Vector3.Zero);

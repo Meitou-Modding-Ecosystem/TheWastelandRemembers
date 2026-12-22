@@ -73,7 +73,7 @@ internal static class KindnessWatch
             world.GameHours, default, false, false, Captor: quest);
         if (!deeds.Kindness.Add(memory)) return;
         string title = JobsPage.Details.GetValueOrDefault(quest)?.Title ?? "an errand";
-        deeds.Record.Note($"{helper} ran {title} for {giver.Name} of {giver.Place}.", world.GameHours, giver.Place);
+        deeds.Record.Note(PlaceWords.Tidy($"{helper} ran {title} for {giver.Name} of {giver.Place}."), world.GameHours, giver.Place);
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{giver.Actor}"), "Errand", $"{helper} ran {quest} for {giver.Name}");
         LogTally.Add("kindness deeds");

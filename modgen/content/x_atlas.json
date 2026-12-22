@@ -354,7 +354,7 @@
     "known": "The Rebel Farmers' fort in Sinkuun.",
     "explored": [
      "Swamp domes and shacks, and Boss Simion over them.",
-     "Farmers who stopped paying the Holy Nation, and lived."
+     "Farmers who stopped paying the Empire, and lived."
     ]
    },
    "Cult Village": {
@@ -663,7 +663,7 @@
    "Tinfist": {
     "epithet": "leader of the Anti-Slavers",
     "place": "Spring",
-    "about": "A man in a machine body who wants every slave freed and every slaver dead.",
+    "about": "A Skeleton who wants every slave freed and every slaver dead.",
     "wanted_for": "The United Cities want him for war on their slave trade."
    },
    "Moll": {
@@ -673,9 +673,9 @@
     "wanted_for": "The Holy Nation wants her for rebellion."
    },
    "High Inquisitor Valtena": {
-    "epithet": "the High Inquisitor",
-    "region": "the Holy Nation",
-    "about": "The Holy Nation's chief inquisitor. Sinners fear her; so do the faithful."
+    "epithet": "High Inquisitor of Okran's Shield",
+    "place": "Okran's Shield",
+    "about": "Holds Okran's Shield for the Holy Nation. Sinners fear him. So do the faithful."
    },
    "Lord Ohta": {
     "epithet": "a noble of Heft",
@@ -794,8 +794,8 @@
    "Boss Simion": {
     "epithet": "boss of the Rebel Farmers",
     "place": "Fort Simion",
-    "about": "Leads farmers who stopped paying the Holy Nation, and lived.",
-    "wanted_for": "The Holy Nation wants him for rebellion."
+    "about": "Leads farmers who stopped paying the Empire, and lived.",
+    "wanted_for": "The United Cities want him for rebellion."
    },
    "The Preacher": {
     "epithet": "the Preacher",
@@ -847,10 +847,10 @@
     "wanted_for": "Wanted by the Shek."
    },
    "Blue Eyes": {
-    "epithet": "an outlaw of the Holy Nation's borders",
-    "region": "the Holy Nation's borders",
-    "about": "Wanted by the Holy Nation for heresy. Says what the priests will not.",
-    "wanted_for": "Wanted by the Holy Nation."
+    "epithet": "a smuggler and con artist",
+    "place": "Mourn",
+    "about": "Drinks in Mourn on other people's cats, and always has something to sell.",
+    "wanted_for": "The United Cities want her for smuggling and fraud."
    },
    "Tora The Fearless": {
     "epithet": "a Shek outcast",
@@ -1080,7 +1080,7 @@
     "epithet": "a roaming crab raider",
     "region": "Greenbeach",
     "outlaw": true,
-    "about": "Teodric Clackjaw. He fought in the crab pits until he cut an opponent in half after the bell. Banned, he took a shell for armour and a grudge for a god. The Guild wants him quiet. His raiders come up the beaches and are gone before the patrols arrive.",
+    "about": "Teodric Clackjaw. He fought in the crab pits until he cut an opponent in half after the bell. Banned, he took a shell for armour and a grudge for a god. The Mercenary Guild has posted 3,800 cats to have him quiet. His raiders come up the beaches and are gone before the patrols arrive.",
     "wanted_for": "Wanted by United Cities, Traders Guild, Mercenary Guild."
    },
    "Snapper Dunne": {
@@ -1108,7 +1108,7 @@
     "epithet": "a travelling skin collector",
     "region": "Sonorous Dark",
     "outlaw": true,
-    "about": "Aldous Peel is a skinner in a coat of skins. He takes the living and strips them whole, and wears the work. Some call him the Tailor. The Nation calls him an abomination. I call him a client for you. He walks the Roam looking for new skins and never sleeps twice in the same place.",
+    "about": "Aldous Peel is a skinner in a coat of skins. He takes the living and strips them whole, and wears the work. Some call him the Tailor. The Nation calls him an abomination. I call him a client for you. He walks the ash edge looking for new skins and never sleeps twice in the same place.",
     "wanted_for": "Wanted by United Cities, The Holy Nation, Shek Kingdom."
    },
    "Merrin Stitch": {
@@ -1206,7 +1206,7 @@
     "epithet": "a roaming hiveless drone",
     "region": "Vain and Greyshelf",
     "outlaw": true,
-    "about": "Tchik of Seven Voices. A Hiver drone who left the hive and took seven others with him. They speak as one, and they speak to you in seven different voices. Bring them down. He leads his band through the northern wastes, never back the same way.",
+    "about": "Tchik of Seven Voices. A Hiver drone who left the hive and took seven others with him. They speak as one, and they speak to you in seven different voices. Bring them down. He leads his band through the Hive lands, never back the same way.",
     "wanted_for": "Wanted by United Cities, Shek Kingdom, Traders Guild."
    },
    "Tchak of Three Voices": {
@@ -1290,7 +1290,7 @@
     "epithet": "a roaming hiveless drone",
     "region": "Vain and Greyshelf",
     "outlaw": true,
-    "about": "A hiveless drone who runs a band of outcasts in the north. It trades fairly and fights unfairly. His band crosses the northern wastes and rarely stops.",
+    "about": "A hiveless drone who runs a band of outcasts in the western Hive lands. It trades fairly and fights unfairly. His band crosses the Hive lands and rarely stops.",
     "wanted_for": "Wanted by United Cities, Shek Kingdom."
    },
    "Veth of the Open Hand": {
@@ -1464,7 +1464,7 @@
    ],
    [
     "",
-    "You hear screaming from the second dome. The screamers, they say. Others say it's the children, still."
+    "Screamer Units guard the second dome. It's only a name for the model, they say. I'd still not go and listen."
    ],
    [
     "",
@@ -1876,7 +1876,7 @@
    ],
    [
     "",
-    "The screamers wail louder now. Without their keeper, they have only each other."
+    "His Screamer Units still have their orders. They've just nobody left to guard."
    ],
    [
     "",
@@ -1888,7 +1888,7 @@
    ],
    [
     "",
-    "Dead at last, the warden of the second dome. I'd say good riddance, but I knew the screams."
+    "Dead at last, the warden of the second dome. I'd say good riddance, but it came centuries late."
    ],
    [
     "",
@@ -6604,7 +6604,7 @@
    ],
    [
     "",
-    "They took Lady Merin alive. The Hook is a powder keg."
+    "They took Lady Merin alive. One spark and The Hook goes up."
    ],
    [
     "",
@@ -7340,7 +7340,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Big Al is dead and the Stone Golem did not stir. It does not stir for such as that."
+    "Big Al is dead and the Stone Golem did not stir. She does not stir for such as that."
    ],
    [
     "",
@@ -7516,7 +7516,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Darkbrow is dead and the Stone Golem didn't stir. It doesn't stir for such as that. The Blackshifters will quarrel over it."
+    "Darkbrow is dead and the Stone Golem didn't stir. She doesn't stir for such as that. The Blackshifters will quarrel over it."
    ],
    [
     "",
@@ -7652,7 +7652,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Fang is dead and the Stone Golem did not stir. It does not stir for such as that. The Twinblades will quarrel over it."
+    "Fang is dead and the Stone Golem did not stir. She does not stir for such as that. The Twinblades will quarrel over it."
    ],
    [
     "",
@@ -7804,7 +7804,7 @@
    ],
    [
     "Big Gray",
-    "Big Gray is dead and the Stone Golem didn't stir. It doesn't stir for such as that."
+    "Big Gray is dead and the Stone Golem didn't stir. She doesn't stir for such as that."
    ],
    [
     "Big Gray",
@@ -8328,7 +8328,7 @@
    ],
    [
     "Elder",
-    "The Elder is dead and the Stone Golem didn't stir. It doesn't stir for such as that. His masked followers will scatter."
+    "The Elder is dead and the Stone Golem didn't stir. She doesn't stir for such as that. His masked followers will scatter."
    ],
    [
     "Elder",
@@ -8620,7 +8620,7 @@
    ],
    [
     "Crab Queen",
-    "The Crab Queen is dead and the Stone Golem didn't stir. It doesn't stir for such as that. Crab Town needs a new hand."
+    "The Crab Queen is dead and the Stone Golem didn't stir. She doesn't stir for such as that. Crab Town needs a new hand."
    ],
    [
     "Crab Queen",
@@ -8628,7 +8628,7 @@
    ],
    [
     "Crab Queen",
-    "The Crab Queen fell, they say. A warrior who falls in the open has had a better end than most flatskins earn. The Cities' bounty has been claimed."
+    "The Crab Queen fell, they say. A warrior who falls in the open has had a better end than most flatskins earn."
    ],
    [
     "Crab Queen",
@@ -8644,7 +8644,7 @@
    ],
    [
     "Crab Queen",
-    "No tears from me for the Crab Queen. Okran's mercy has limits, and the road marks them. The Cities' bounty has been claimed."
+    "No tears from me for the Crab Queen. Okran's mercy has limits, and the road marks them."
    ],
    [
     "Crab Queen",
@@ -8896,7 +8896,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "King Gurgler is dead and the Stone Golem did not stir. It does not stir for such as that. The Pits may breathe."
+    "King Gurgler is dead and the Stone Golem did not stir. She does not stir for such as that. The Pits may breathe."
    ],
    [
     "",
@@ -9380,7 +9380,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Ponk is dead and the Stone Golem didn't stir. It doesn't stir for such as that. The Tower won't be quiet long."
+    "Ponk is dead and the Stone Golem didn't stir. She doesn't stir for such as that. The Tower won't be quiet long."
    ],
    [
     "",
@@ -9516,11 +9516,11 @@
    ],
    [
     "",
-    "Screamer is dead. The False, the loud one, the terror of the Eye."
+    "Screamer is dead. The False, the clever one, the terror of the Eye."
    ],
    [
     "",
-    "No more shrieks from the control tower. Nobody quite knows how to breathe in the quiet."
+    "No more orders from the control tower. Nobody told the thralls."
    ],
    [
     "",
@@ -9540,7 +9540,7 @@
    ],
    [
     "",
-    "Word came over the border. Screamer is dead. We nodded, and went back to our cups. The Eye is quieter."
+    "Word came over the border. Screamer is dead. We nodded, and went back to our cups. The Eye is safer."
    ],
    [
     "",
@@ -9556,7 +9556,7 @@
    ],
    [
     "",
-    "Screamer is dead. The Flame does not weep for sinners. It does keep count. The Eye is quieter."
+    "Screamer is dead. The Flame does not weep for machines. It does keep count. The Eye is cleaner."
    ],
    [
     "",
@@ -9568,11 +9568,11 @@
    ],
    [
     "",
-    "Screamer the False is dead. The desert's less loud, which is the best I can say for it."
+    "Screamer the False is dead. No more cures, no more voodoo. The desert's healthier for it."
    ],
    [
     "",
-    "Heard the cries in the Tower of Abuse stopped. Whoever stopped them, thank them."
+    "Heard somebody walked into the Tower of Abuse and walked out again. Whoever they are, thank them."
    ],
    [
     "",
@@ -9584,7 +9584,7 @@
    ],
    [
     "",
-    "Screamer's in a cage. A screaming cage, I'd imagine."
+    "Screamer's in a cage. He'll have opinions about the cage, I'd imagine."
    ],
    [
     "",
@@ -9596,7 +9596,7 @@
    ],
    [
     "",
-    "Screamer in chains. That must be a loud cage."
+    "Screamer in chains. He sneered at the jailer, I heard."
    ],
    [
     "",
@@ -9644,7 +9644,7 @@
    ],
    [
     "",
-    "The thralls move when he screams. Make of that what you will."
+    "One word from him and the thralls move. He doesn't even raise his voice."
    ],
    [
     "",
@@ -9652,7 +9652,7 @@
    ],
    [
     "",
-    "I hear tales of Screamer. We've heard tales before. Most were shorter in person. The Eye keeps its shouter."
+    "I hear tales of Screamer. We've heard tales before. Most were shorter in person. The Eye keeps its trickster."
    ],
    [
     "",
@@ -9660,7 +9660,7 @@
    ],
    [
     "",
-    "The flatskins fear Screamer. We have names the flatskins should fear more. The thralls answer to the noise."
+    "The flatskins fear Screamer. We have names the flatskins should fear more. He lets thralls fight for him."
    ],
    [
     "",
@@ -9668,7 +9668,7 @@
    ],
    [
     "",
-    "Screamer lives. The Flame sees all, and has, I assume, a plan. The Eye keeps its shouter."
+    "Screamer lives. The Flame sees all, and has, I assume, a plan. The Eye keeps its false healer."
    ],
    [
     "",
@@ -9676,7 +9676,7 @@
    ],
    [
     "",
-    "I hear Screamer prospers. The righteous wait. The Flame isn't in a hurry, though it should be. The thralls answer to the noise."
+    "I hear Screamer prospers. The righteous wait. The Flame isn't in a hurry, though it should be. The thralls answer to his word."
    ],
    [
     "",
@@ -9708,7 +9708,7 @@
    ],
    [
     "",
-    "Two bounties of twenty thousand, collected. The flatskins will talk of nothing else for a season."
+    "Twenty thousand cats on each of their heads, and both heads down. The flatskins will talk of nothing else for a season."
    ],
    [
     "",
@@ -9720,7 +9720,7 @@
    ],
    [
     "",
-    "Ponk and Screamer. One built abominations, one screamed over them. May their works be ash."
+    "Ponk and Screamer. One built abominations, one gave them orders. May their works be ash."
    ],
    [
     "",
@@ -9844,7 +9844,7 @@
    ],
    [
     "Savant",
-    "The Savant is dead and the Stone Golem did not stir. It does not stir for such as that. The Roam may be quieter."
+    "The Savant is dead and the Stone Golem did not stir. She does not stir for such as that. The Roam may be quieter."
    ],
    [
     "Savant",
@@ -10376,7 +10376,7 @@
    ],
    [
     "Valamon",
-    "Valamon is dead and the Stone Golem didn't stir. It doesn't stir for such as that."
+    "Valamon is dead and the Stone Golem didn't stir. She doesn't stir for such as that."
    ],
    [
     "Valamon",
@@ -13868,7 +13868,7 @@
    ],
    [
     "",
-    "The Empire put twenty-five thousand cats on her head and a stranger collected it free."
+    "The Empire put twenty-five thousand cats on her head, and it was a stranger who got to her."
    ],
    [
     "",
@@ -14024,7 +14024,7 @@
    ],
    [
     "",
-    "Ten thousand cats paid out, and all three kingdoms said thank you for once."
+    "Ten thousand cats on that head, and nobody in any of the three kingdoms is sorry."
    ],
    [
     "",
@@ -15044,11 +15044,11 @@
    ],
    [
     "Alder Quill",
-    "The bounty on the polite cannibal has been collected. Twenty thousand cats. The Cities are very quiet about who got it."
+    "The polite cannibal is dead. Twenty thousand cats, that head was worth. The Cities are very quiet about who did it."
    ],
    [
     "Alder Quill",
-    "I heard the man who did it did not even ask for the receipt. Just walked off. Where does one find that sort of person?"
+    "I heard whoever did it just walked off. Where does one find that sort of person?"
    ],
    [
     "Alder Quill",
@@ -15056,7 +15056,7 @@
    ],
    [
     "Alder Quill",
-    "The man who killed Quill walks like he owes the world a cat. I think it is a healthy thing."
+    "Whoever killed Quill has better table manners than he did. I think it is a healthy thing."
    ],
    [
     "Alder Quill",
@@ -15188,7 +15188,7 @@
    ],
    [
     "Mother Brine",
-    "The Salt Mother is dead, they say. The Holy Nation posted a bounty and a prayer. The prayer was not answered; the bounty was."
+    "The Salt Mother is dead, they say. The Holy Nation posted a bounty and a prayer. One of the two did the work."
    ],
    [
     "Mother Brine",
@@ -15196,7 +15196,7 @@
    ],
    [
     "Mother Brine",
-    "Eighteen thousand cats on the Mother. Collected at last. The Inquisition is satisfied."
+    "Eighteen thousand cats on the Mother, all those years. The Inquisition is satisfied at last."
    ],
    [
     "Mother Brine",
@@ -15204,7 +15204,7 @@
    ],
    [
     "Mother Brine",
-    "The Salt Mother's bounty was paid out. Eighteen thousand cats. A small fee for something so large."
+    "The Salt Mother is dead. Eighteen thousand cats, they offered. A small fee for something so large."
    ],
    [
     "Mother Brine",
@@ -19672,11 +19672,11 @@
    ],
    [
     "Ferrant Dray",
-    "The flats are Dray's court now. You'll know his hired men by the polished boots."
+    "The valley is Dray's court now. You'll know his hired men by the polished boots."
    ],
    [
     "",
-    "Some ruined noble is calling himself a lord of the northern flats. Wears a cape in this heat."
+    "Some ruined noble is calling himself a lord of Okran's Valley. Wears a cape in this heat."
    ],
    [
     "Ferrant Dray",
@@ -19716,7 +19716,7 @@
    ],
    [
     "Ferrant Dray",
-    "Lord Dray bled out in the flats like any peasant."
+    "Lord Dray bled out in the dirt like any peasant."
    ],
    [
     "",
@@ -19964,7 +19964,7 @@
    ],
    [
     "",
-    "Out in the flood country a man writes down the dead."
+    "Out in the desert a man writes down the dead."
    ],
    [
     "",
@@ -19988,7 +19988,7 @@
    ],
    [
     "",
-    "No more taps. The flood roads are very quiet tonight."
+    "No more taps. The desert roads are very quiet tonight."
    ],
    [
     "",
@@ -20020,7 +20020,7 @@
    ],
    [
     "",
-    "I saw Vahl in the canyons. He didn't draw. He didn't need to."
+    "I saw Vahl on the Spider Plains. He didn't draw. He didn't need to."
    ],
    [
     "",
@@ -20048,7 +20048,7 @@
    ],
    [
     "",
-    "A Shek exile hunts the canyons. It isn't a story I enjoy."
+    "A Shek exile hunts Berserker Country. It isn't a story I enjoy."
    ],
    [
     "",
@@ -20204,7 +20204,7 @@
    ],
    [
     "",
-    "A Hunter gone bad, out on the bone plains. That breaks even a cannibal hunter's heart."
+    "A Hunter gone bad, out on the Cannibal Plains. That breaks even a cannibal hunter's heart."
    ],
    [
     "",
@@ -20228,7 +20228,7 @@
    ],
    [
     "",
-    "A man called the Long Appetite is wandering the bone plains. Nobody wants to meet him."
+    "A man called the Long Appetite is wandering the Cannibal Plains. Nobody wants to meet him."
    ],
    [
     "",
@@ -20284,7 +20284,7 @@
    ],
    [
     "",
-    "Never leave anything shiny out near the Graveyard. The Magpie sees it from a mile away."
+    "Never leave anything shiny out in the Outlands. The Magpie sees it from a mile away."
    ],
    [
     "Pim Sillery",
@@ -20312,7 +20312,7 @@
    ],
    [
     "",
-    "Some thief out west steals tech for fun. They call him the Magpie."
+    "Some thief out in the Outlands steals tech for fun. They call him the Magpie."
    ],
    [
     "",
@@ -20380,7 +20380,7 @@
    ],
    [
     "",
-    "A ronin walks the northern flats, challenging whoever he meets. The Cities fear him."
+    "A ronin walks Okran's Gulf, challenging whoever he meets. The Cities fear him."
    ],
    [
     "Teshin Ro",
@@ -20428,7 +20428,7 @@
    ],
    [
     "",
-    "The wind is calm over the northern flats. Strange how loud that is."
+    "The wind is calm over Okran's Gulf. Strange how loud that is."
    ],
    [
     "",
@@ -20908,7 +20908,7 @@
    ],
    [
     "",
-    "A Skeleton bandit with a hat and a ledger. The pits are full of strange."
+    "A Skeleton bandit with a hat and a ledger. The Crags are full of strange."
    ],
    [
     "Mister Tuppence",
@@ -20928,7 +20928,7 @@
    ],
    [
     "",
-    "There's a Skeleton in the pits who sells protection with a knife. Don't ask me why."
+    "There's a Skeleton in the Crags who sells protection with a knife. Don't ask me why."
    ],
    [
     "Mister Tuppence",
@@ -20952,7 +20952,7 @@
    ],
    [
     "",
-    "I miss the receipts. They were the only honest part of the pits."
+    "I miss the receipts. They were the only honest part of the Crags."
    ],
    [
     "",
@@ -21456,7 +21456,7 @@
    ],
    [
     "",
-    "In the desert a drone leads a swarm with seven voices. I don't wish to hear more."
+    "Out past Vain a drone leads a swarm with seven voices. I don't wish to hear more."
    ],
    [
     "",
@@ -21952,7 +21952,7 @@
    ],
    [
     "",
-    "A Shek shopkeeper told me he's still waiting on iron. Four plates, he said. Four plates is a thing to wait for."
+    "I'm still waiting on iron. Four plates. Four plates is a thing to wait for."
    ],
    [
     "",
@@ -22064,7 +22064,7 @@
    ],
    [
     "",
-    "Shop trader here's short of bandages. The guards are coming back cut. He doesn't say by whom, but we all know."
+    "I'm short of bandages. The guards keep coming back cut. I won't say by whom, but we all know."
    ],
    [
     "",
@@ -22364,7 +22364,7 @@
    ],
    [
     "Boss Simion",
-    "Simion's gone. Whoever did it got paid by the Cities. It's a living."
+    "Simion's gone. The Cities had good money on him. For somebody it's a living."
    ],
    [
     "Boss Simion",
@@ -22568,7 +22568,7 @@
    ],
    [
     "Savant",
-    "The Empire paid out the largest bounty ever. Somebody finally killed Savant."
+    "The largest bounty the Empire ever posted, and somebody finally killed Savant."
    ],
    [
     "",
@@ -22576,7 +22576,7 @@
    ],
    [
     "Savant",
-    "Whoever collected Savant's bounty has more cats than a small town. I wouldn't walk the same road."
+    "Savant's head was worth more cats than a small town. Whoever took it, I wouldn't walk the same road."
    ],
    [
     "Dust King",
@@ -22612,7 +22612,7 @@
    ],
    [
     "Dust King",
-    "The Dust King is dead. The Guild paid out. The dry roads are open, at least for a while."
+    "The Dust King is dead. The dry roads are open, at least for a while."
    ],
    [
     "",
@@ -22660,7 +22660,7 @@
    ],
    [
     "",
-    "Hive drone walking the Dark Finger with seven others. They speak all at once. I tried to answer and lost my train of thought."
+    "Hive drone walking Vain with seven others. They speak all at once. I tried to answer and lost my train of thought."
    ],
    [
     "",
@@ -22692,7 +22692,7 @@
    ],
    [
     "",
-    "That Hiver with seven voices is dead. The Dark Finger is quiet again."
+    "That Hiver with seven voices is dead. Vain is quiet again."
    ],
    [
     "",
@@ -22700,7 +22700,7 @@
    ],
    [
     "",
-    "Seven voices fewer in the desert. I sleep a little better."
+    "Seven voices fewer in Dreg. I sleep a little better."
    ],
    [
     "",
@@ -22836,7 +22836,7 @@
    ],
    [
     "",
-    "The barman at the swamp bars hears more than the Red Sabres think. He says nothing. For a price he says everything."
+    "A barman hears more than the Red Sabres think. I say nothing. For a price I might say more."
    ],
    [
     "",
@@ -22980,7 +22980,7 @@
    ],
    [
     "",
-    "Heard voices in the desert, seven at once, all saying the same thing a little different. I left my camp that night."
+    "Heard voices in Dreg, seven at once, all saying the same thing a little different. I left my camp that night."
    ],
    [
     "",
@@ -23020,7 +23020,7 @@
    ],
    [
     "",
-    "Someone on the flood road keeps a book of faces. I'd rather be a stranger to him."
+    "Someone on the desert road keeps a book of faces. I'd rather be a stranger to him."
    ],
    [
     "",
@@ -23056,7 +23056,7 @@
    ],
    [
     "",
-    "He moves between the flood roads and the mud. Where the ground is soft."
+    "He moves between Heng and the deep desert. Where the ground is soft."
    ],
    [
     "",
@@ -23200,7 +23200,7 @@
    ],
    [
     "",
-    "A Reaver was seen near the old pits wearing a driver's boots. It's what I heard."
+    "A Reaver was seen near Stobe's Garden wearing a driver's boots. It's what I heard."
    ],
    [
     "Mother Brine",
@@ -23256,7 +23256,7 @@
    ],
    [
     "",
-    "There's a Skeleton on the Robot Graveyard road who charges tolls. The Guild pays. The Guild doesn't say how much."
+    "There's a Skeleton on the Crags road who charges tolls. The Guild pays. The Guild doesn't say how much."
    ],
    [
     "",
@@ -23292,7 +23292,7 @@
    ],
    [
     "",
-    "The Robot Graveyard has a landlord. He wears a hat. The talker is his leftover."
+    "The Crags have a landlord. He wears a hat. The talker is his leftover."
    ],
    [
     "",
@@ -23304,7 +23304,7 @@
    ],
    [
     "",
-    "The toll on the Robot Graveyard road is no more. Nobody believes it yet. I'll pay a penny anyway, out of habit."
+    "The toll on the Crags road is no more. Nobody believes it yet. I'll pay a penny anyway, out of habit."
    ],
    [
     "",
@@ -23684,7 +23684,7 @@
    ],
    [
     "",
-    "The Tailor works the ash edge and the Roam. He takes the living and wears the work."
+    "The Tailor works the ash edge, out in the Sonorous Dark. He takes the living and wears the work."
    ],
    [
     "Aldous Peel",
@@ -23724,7 +23724,7 @@
    ],
    [
     "",
-    "/LWRIVAL_0/ was in here two nights ago, telling anyone who'd listen what your squad did to them."
+    "/LWRIVAL_0/ came by two nights ago, telling anyone who'd listen what your squad did to them."
    ],
    [
     "",
@@ -23732,7 +23732,7 @@
    ],
    [
     "",
-    "/LWRIVAL_0/ sat in that corner for an hour sharpening a blade, muttering your squad's name."
+    "/LWRIVAL_0/ sat about for an hour sharpening a blade, muttering your squad's name."
    ],
    [
     "",
@@ -23744,7 +23744,7 @@
    ],
    [
     "",
-    "/LWRIVAL_0/ walked in here grinning, reckons your squad wasn't so hard after all."
+    "/LWRIVAL_0/ turned up here grinning, reckons your squad wasn't so hard after all."
    ],
    [
     "",
@@ -23756,7 +23756,7 @@
    ],
    [
     "",
-    "/LWRIVAL_1/ was in here two nights ago, telling anyone who'd listen what your squad did to them."
+    "/LWRIVAL_1/ came by two nights ago, telling anyone who'd listen what your squad did to them."
    ],
    [
     "",
@@ -23764,7 +23764,7 @@
    ],
    [
     "",
-    "/LWRIVAL_1/ sat in that corner for an hour sharpening a blade, muttering your squad's name."
+    "/LWRIVAL_1/ sat about for an hour sharpening a blade, muttering your squad's name."
    ],
    [
     "",
@@ -23776,7 +23776,7 @@
    ],
    [
     "",
-    "/LWRIVAL_1/ walked in here grinning, reckons your squad wasn't so hard after all."
+    "/LWRIVAL_1/ turned up here grinning, reckons your squad wasn't so hard after all."
    ],
    [
     "",
@@ -23788,7 +23788,7 @@
    ],
    [
     "",
-    "/LWRIVAL_2/ was in here two nights ago, telling anyone who'd listen what your squad did to them."
+    "/LWRIVAL_2/ came by two nights ago, telling anyone who'd listen what your squad did to them."
    ],
    [
     "",
@@ -23796,7 +23796,7 @@
    ],
    [
     "",
-    "/LWRIVAL_2/ sat in that corner for an hour sharpening a blade, muttering your squad's name."
+    "/LWRIVAL_2/ sat about for an hour sharpening a blade, muttering your squad's name."
    ],
    [
     "",
@@ -23808,7 +23808,7 @@
    ],
    [
     "",
-    "/LWRIVAL_2/ walked in here grinning, reckons your squad wasn't so hard after all."
+    "/LWRIVAL_2/ turned up here grinning, reckons your squad wasn't so hard after all."
    ],
    [
     "",
@@ -25228,11 +25228,11 @@
    ],
    [
     "Savant",
-    "They had a bounty on Savant for years and you collected it in an afternoon. I'm not jealous. I'm just very quiet."
+    "They had a bounty on Savant for years and you did it in an afternoon. I'm not jealous. I'm just very quiet."
    ],
    [
-    "",
-    "Forty men dead and the man you killed never lifted a hand. That is how it was always going to end."
+    "Savant",
+    "Savant never thought anyone would come in after him. That is how it was always going to end."
    ],
    [
     "Holy Lord Phoenix",
@@ -28460,7 +28460,7 @@
    ],
    [
     "",
-    "The Mongrel will have anyone, they say, so long as you can fight or fool somebody."
+    "Mongrel will have anyone, they say, so long as you can get there through the fog."
    ],
    [
     "",
@@ -28492,7 +28492,7 @@
    ],
    [
     "",
-    "I had a cousin who went to the Mongrel. We didn't write. I think we should have."
+    "I had a cousin who went to Mongrel. We didn't write. I think we should have."
    ],
    [
     "",
@@ -30024,15 +30024,19 @@
    ],
    [
     "Orsa Quillon",
+    "Smoke /LWDIR_0/ /LWNEAR_0/ these last nights. Orsa Quillon, they say."
+   ],
+   [
+    "Orsa Quillon",
     "You want Orsa Quillon? Try /LWDIR_0/ /LWNEAR_0/."
    ],
    [
     "Orsa Quillon",
-    "Orsa Quillon has a camp /LWDIR_0/ /LWNEAR_0/ these days."
+    "Orsa Quillon is camped /LWDIR_0/ /LWNEAR_0/, if you're asking."
    ],
    [
     "Orsa Quillon",
-    "Orsa Quillon is camped /LWDIR_0/ /LWNEAR_0/, if you're asking."
+    "Try /LWDIR_0/ /LWNEAR_0/ if you're looking for Orsa Quillon."
    ],
    [
     "Orsa Quillon",
@@ -30044,6 +30048,10 @@
    ],
    [
     "Orsa Quillon",
+    "Someone gave Orsa Quillon's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Orsa Quillon",
     "Orsa Quillon's crew got hurt recently. They've pulled back."
    ],
    [
@@ -30052,11 +30060,11 @@
    ],
    [
     "Orsa Quillon",
-    "Heard you roughed up Orsa Quillon's people."
+    "You're the ones who hit Orsa Quillon's crew, aren't you?"
    ],
    [
     "Orsa Quillon",
-    "You're the ones who hit Orsa Quillon's crew, aren't you?"
+    "Heard you roughed up Orsa Quillon's people."
    ],
    [
     "Orsa Quillon",
@@ -30136,15 +30144,19 @@
    ],
    [
     "Ferrant Dray",
+    "You want Ferrant Dray? Try /LWDIR_1/ /LWNEAR_1/."
+   ],
+   [
+    "Ferrant Dray",
     "A trader saw Ferrant Dray's fires /LWDIR_1/ /LWNEAR_1/."
    ],
    [
     "Ferrant Dray",
-    "If you're after Ferrant Dray, they've been sleeping /LWDIR_1/ /LWNEAR_1/."
+    "Try /LWDIR_1/ /LWNEAR_1/ if you're looking for Ferrant Dray."
    ],
    [
     "Ferrant Dray",
-    "Try /LWDIR_1/ /LWNEAR_1/ if you're looking for Ferrant Dray."
+    "Last I heard, Ferrant Dray was /LWDIR_1/ /LWNEAR_1/."
    ],
    [
     "Ferrant Dray",
@@ -30156,6 +30168,10 @@
    ],
    [
     "Ferrant Dray",
+    "Ferrant Dray's crew got hurt recently."
+   ],
+   [
+    "Ferrant Dray",
     "Heard Ferrant Dray lost some people in a fight."
    ],
    [
@@ -30164,11 +30180,11 @@
    ],
    [
     "Ferrant Dray",
-    "Was that you, with Ferrant Dray? They've pulled back since."
+    "Heard you roughed up Ferrant Dray's people."
    ],
    [
     "Ferrant Dray",
-    "Heard you roughed up Ferrant Dray's people."
+    "Was that you, with Ferrant Dray? They've pulled back since."
    ],
    [
     "Ferrant Dray",
@@ -30248,15 +30264,19 @@
    ],
    [
     "Hask Morrow",
+    "A trader saw Hask Morrow's fires /LWDIR_2/ /LWNEAR_2/."
+   ],
+   [
+    "Hask Morrow",
     "Hask Morrow has a camp /LWDIR_2/ /LWNEAR_2/ these days."
    ],
    [
     "Hask Morrow",
-    "Hask Morrow's lot are camped /LWDIR_2/ /LWNEAR_2/. Nobody's gone to look."
+    "Last I heard, Hask Morrow was /LWDIR_2/ /LWNEAR_2/."
    ],
    [
     "Hask Morrow",
-    "Last I heard, Hask Morrow was /LWDIR_2/ /LWNEAR_2/."
+    "Hask Morrow's people are holed up /LWDIR_2/ /LWNEAR_2/."
    ],
    [
     "Hask Morrow",
@@ -30268,11 +30288,11 @@
    ],
    [
     "Hask Morrow",
-    "Somebody bloodied Hask Morrow's crew. They've gone to ground."
+    "Heard Hask Morrow lost some people in a fight."
    ],
    [
     "Hask Morrow",
-    "Hask Morrow's crew got hurt recently. They've pulled back."
+    "Somebody bloodied Hask Morrow's crew. They've gone to ground."
    ],
    [
     "Hask Morrow",
@@ -30280,11 +30300,11 @@
    ],
    [
     "Hask Morrow",
-    "You're the ones who hit Hask Morrow's crew, aren't you?"
+    "Was that you, with Hask Morrow? They've pulled back since."
    ],
    [
     "Hask Morrow",
-    "Was that you, with Hask Morrow? They've pulled back since."
+    "You're the ones who hit Hask Morrow's crew, aren't you?"
    ],
    [
     "Hask Morrow",
@@ -30364,15 +30384,19 @@
    ],
    [
     "Sarn Ashvael",
+    "Sarn Ashvael has a camp /LWDIR_3/ /LWNEAR_3/ these days."
+   ],
+   [
+    "Sarn Ashvael",
     "If you're after Sarn Ashvael, they've been sleeping /LWDIR_3/ /LWNEAR_3/."
    ],
    [
     "Sarn Ashvael",
-    "Smoke /LWDIR_3/ /LWNEAR_3/ these last nights. Sarn Ashvael, so I hear."
+    "Sarn Ashvael's people are holed up /LWDIR_3/ /LWNEAR_3/."
    ],
    [
     "Sarn Ashvael",
-    "Sarn Ashvael's people are holed up /LWDIR_3/ /LWNEAR_3/."
+    "Sarn Ashvael is camped /LWDIR_3/ /LWNEAR_3/, if you're asking."
    ],
    [
     "Sarn Ashvael",
@@ -30384,6 +30408,10 @@
    ],
    [
     "Sarn Ashvael",
+    "Somebody bloodied Sarn Ashvael's crew. They've gone to ground."
+   ],
+   [
+    "Sarn Ashvael",
     "Someone gave Sarn Ashvael's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -30392,11 +30420,11 @@
    ],
    [
     "Sarn Ashvael",
-    "Heard you roughed up Sarn Ashvael's people."
+    "You're the ones who hit Sarn Ashvael's crew, aren't you?"
    ],
    [
     "Sarn Ashvael",
-    "You're the ones who hit Sarn Ashvael's crew, aren't you?"
+    "Heard you roughed up Sarn Ashvael's people."
    ],
    [
     "Sarn Ashvael",
@@ -30476,15 +30504,19 @@
    ],
    [
     "Veldt Harrow",
+    "If you're after Veldt Harrow, they've been sleeping /LWDIR_4/ /LWNEAR_4/."
+   ],
+   [
+    "Veldt Harrow",
     "Veldt Harrow's lot are camped /LWDIR_4/ /LWNEAR_4/."
    ],
    [
     "Veldt Harrow",
-    "You want Veldt Harrow? Try /LWDIR_4/ /LWNEAR_4/."
+    "Veldt Harrow is camped /LWDIR_4/ /LWNEAR_4/, if you're asking."
    ],
    [
     "Veldt Harrow",
-    "Veldt Harrow is camped /LWDIR_4/ /LWNEAR_4/, if you're asking."
+    "Try /LWDIR_4/ /LWNEAR_4/ if you're looking for Veldt Harrow."
    ],
    [
     "Veldt Harrow",
@@ -30496,6 +30528,10 @@
    ],
    [
     "Veldt Harrow",
+    "Someone gave Veldt Harrow's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Veldt Harrow",
     "Veldt Harrow's crew got hurt recently. They've pulled back."
    ],
    [
@@ -30504,11 +30540,11 @@
    ],
    [
     "Veldt Harrow",
-    "Was that you, with Veldt Harrow? They've pulled back since."
+    "Heard you roughed up Veldt Harrow's people."
    ],
    [
     "Veldt Harrow",
-    "Heard you roughed up Veldt Harrow's people."
+    "Was that you, with Veldt Harrow? They've pulled back since."
    ],
    [
     "Veldt Harrow",
@@ -30588,15 +30624,19 @@
    ],
    [
     "Borun Vahl",
+    "Borun Vahl's lot are camped /LWDIR_5/ /LWNEAR_5/. Nobody's gone to look."
+   ],
+   [
+    "Borun Vahl",
     "Smoke /LWDIR_5/ /LWNEAR_5/ these last nights. Borun Vahl, they say."
    ],
    [
     "Borun Vahl",
-    "A trader saw Borun Vahl's fires /LWDIR_5/ /LWNEAR_5/."
+    "Try /LWDIR_5/ /LWNEAR_5/ if you're looking for Borun Vahl."
    ],
    [
     "Borun Vahl",
-    "Try /LWDIR_5/ /LWNEAR_5/ if you're looking for Borun Vahl."
+    "Last I heard, Borun Vahl was /LWDIR_5/ /LWNEAR_5/."
    ],
    [
     "Borun Vahl",
@@ -30608,6 +30648,10 @@
    ],
    [
     "Borun Vahl",
+    "Borun Vahl's crew got hurt recently."
+   ],
+   [
+    "Borun Vahl",
     "Heard Borun Vahl lost some people in a fight."
    ],
    [
@@ -30616,11 +30660,11 @@
    ],
    [
     "Borun Vahl",
-    "You're the ones who hit Borun Vahl's crew, aren't you?"
+    "Was that you, with Borun Vahl? They've pulled back since."
    ],
    [
     "Borun Vahl",
-    "Was that you, with Borun Vahl? They've pulled back since."
+    "You're the ones who hit Borun Vahl's crew, aren't you?"
    ],
    [
     "Borun Vahl",
@@ -30700,15 +30744,19 @@
    ],
    [
     "Ilsa Hearthmourn",
+    "Smoke /LWDIR_6/ /LWNEAR_6/ these last nights. Ilsa Hearthmourn, I heard."
+   ],
+   [
+    "Ilsa Hearthmourn",
     "You want Ilsa Hearthmourn? Try /LWDIR_6/ /LWNEAR_6/."
    ],
    [
     "Ilsa Hearthmourn",
-    "Ilsa Hearthmourn has a camp /LWDIR_6/ /LWNEAR_6/ these days."
+    "Last I heard, Ilsa Hearthmourn was /LWDIR_6/ /LWNEAR_6/."
    ],
    [
     "Ilsa Hearthmourn",
-    "Last I heard, Ilsa Hearthmourn was /LWDIR_6/ /LWNEAR_6/."
+    "Ilsa Hearthmourn's people are holed up /LWDIR_6/ /LWNEAR_6/."
    ],
    [
     "Ilsa Hearthmourn",
@@ -30720,6 +30768,10 @@
    ],
    [
     "Ilsa Hearthmourn",
+    "Heard Ilsa Hearthmourn lost some people in a fight."
+   ],
+   [
+    "Ilsa Hearthmourn",
     "Somebody bloodied Ilsa Hearthmourn's crew. They've gone to ground."
    ],
    [
@@ -30728,11 +30780,11 @@
    ],
    [
     "Ilsa Hearthmourn",
-    "Heard you roughed up Ilsa Hearthmourn's people."
+    "You're the ones who hit Ilsa Hearthmourn's crew, aren't you?"
    ],
    [
     "Ilsa Hearthmourn",
-    "You're the ones who hit Ilsa Hearthmourn's crew, aren't you?"
+    "Heard you roughed up Ilsa Hearthmourn's people."
    ],
    [
     "Ilsa Hearthmourn",
@@ -30812,15 +30864,19 @@
    ],
    [
     "Hodd Crake",
+    "You want Hodd Crake? Try /LWDIR_7/ /LWNEAR_7/."
+   ],
+   [
+    "Hodd Crake",
     "A trader saw Hodd Crake's fires /LWDIR_7/ /LWNEAR_7/."
    ],
    [
     "Hodd Crake",
-    "If you're after Hodd Crake, they've been sleeping /LWDIR_7/ /LWNEAR_7/."
+    "Hodd Crake's people are holed up /LWDIR_7/ /LWNEAR_7/."
    ],
    [
     "Hodd Crake",
-    "Hodd Crake's people are holed up /LWDIR_7/ /LWNEAR_7/."
+    "Hodd Crake is camped /LWDIR_7/ /LWNEAR_7/, if you're asking."
    ],
    [
     "Hodd Crake",
@@ -30832,6 +30888,10 @@
    ],
    [
     "Hodd Crake",
+    "Somebody bloodied Hodd Crake's crew. They've gone to ground."
+   ],
+   [
+    "Hodd Crake",
     "Someone gave Hodd Crake's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -30840,11 +30900,11 @@
    ],
    [
     "Hodd Crake",
-    "Was that you, with Hodd Crake? They've pulled back since."
+    "Heard you roughed up Hodd Crake's people."
    ],
    [
     "Hodd Crake",
-    "Heard you roughed up Hodd Crake's people."
+    "Was that you, with Hodd Crake? They've pulled back since."
    ],
    [
     "Hodd Crake",
@@ -30924,15 +30984,19 @@
    ],
    [
     "Pim Sillery",
+    "A trader saw Pim Sillery's fires /LWDIR_8/ /LWNEAR_8/."
+   ],
+   [
+    "Pim Sillery",
     "Pim Sillery has a camp /LWDIR_8/ /LWNEAR_8/ these days."
    ],
    [
     "Pim Sillery",
-    "Pim Sillery's lot are camped /LWDIR_8/ /LWNEAR_8/."
+    "Pim Sillery is camped /LWDIR_8/ /LWNEAR_8/, if you're asking."
    ],
    [
     "Pim Sillery",
-    "Pim Sillery is camped /LWDIR_8/ /LWNEAR_8/, if you're asking."
+    "Try /LWDIR_8/ /LWNEAR_8/ if you're looking for Pim Sillery."
    ],
    [
     "Pim Sillery",
@@ -30944,6 +31008,10 @@
    ],
    [
     "Pim Sillery",
+    "Someone gave Pim Sillery's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Pim Sillery",
     "Pim Sillery's crew got hurt recently."
    ],
    [
@@ -30952,11 +31020,11 @@
    ],
    [
     "Pim Sillery",
-    "You're the ones who hit Pim Sillery's crew, aren't you?"
+    "Was that you, with Pim Sillery? They've pulled back since."
    ],
    [
     "Pim Sillery",
-    "Was that you, with Pim Sillery? They've pulled back since."
+    "You're the ones who hit Pim Sillery's crew, aren't you?"
    ],
    [
     "Pim Sillery",
@@ -31036,15 +31104,19 @@
    ],
    [
     "Teshin Ro",
+    "Teshin Ro has a camp /LWDIR_9/ /LWNEAR_9/ these days."
+   ],
+   [
+    "Teshin Ro",
     "If you're after Teshin Ro, they've been sleeping /LWDIR_9/ /LWNEAR_9/."
    ],
    [
     "Teshin Ro",
-    "Smoke /LWDIR_9/ /LWNEAR_9/ these last nights. Teshin Ro, so I hear."
+    "Try /LWDIR_9/ /LWNEAR_9/ if you're looking for Teshin Ro."
    ],
    [
     "Teshin Ro",
-    "Try /LWDIR_9/ /LWNEAR_9/ if you're looking for Teshin Ro."
+    "Last I heard, Teshin Ro was /LWDIR_9/ /LWNEAR_9/."
    ],
    [
     "Teshin Ro",
@@ -31056,6 +31128,10 @@
    ],
    [
     "Teshin Ro",
+    "Teshin Ro's crew got hurt recently. They've pulled back."
+   ],
+   [
+    "Teshin Ro",
     "Heard Teshin Ro lost some people in a fight."
    ],
    [
@@ -31064,11 +31140,11 @@
    ],
    [
     "Teshin Ro",
-    "Heard you roughed up Teshin Ro's people."
+    "You're the ones who hit Teshin Ro's crew, aren't you?"
    ],
    [
     "Teshin Ro",
-    "You're the ones who hit Teshin Ro's crew, aren't you?"
+    "Heard you roughed up Teshin Ro's people."
    ],
    [
     "Teshin Ro",
@@ -31148,15 +31224,19 @@
    ],
    [
     "Ysolde Gorehollow",
+    "If you're after Ysolde Gorehollow, they've been sleeping /LWDIR_10/ /LWNEAR_10/."
+   ],
+   [
+    "Ysolde Gorehollow",
     "Ysolde Gorehollow's lot are camped /LWDIR_10/ /LWNEAR_10/."
    ],
    [
     "Ysolde Gorehollow",
-    "You want Ysolde Gorehollow? Try /LWDIR_10/ /LWNEAR_10/."
+    "Last I heard, Ysolde Gorehollow was /LWDIR_10/ /LWNEAR_10/."
    ],
    [
     "Ysolde Gorehollow",
-    "Last I heard, Ysolde Gorehollow was /LWDIR_10/ /LWNEAR_10/."
+    "Ysolde Gorehollow's people are holed up /LWDIR_10/ /LWNEAR_10/."
    ],
    [
     "Ysolde Gorehollow",
@@ -31168,11 +31248,11 @@
    ],
    [
     "Ysolde Gorehollow",
-    "Somebody bloodied Ysolde Gorehollow's crew. They've gone to ground."
+    "Heard Ysolde Gorehollow lost some people in a fight."
    ],
    [
     "Ysolde Gorehollow",
-    "Ysolde Gorehollow's crew got hurt recently. They've pulled back."
+    "Somebody bloodied Ysolde Gorehollow's crew. They've gone to ground."
    ],
    [
     "Ysolde Gorehollow",
@@ -31180,11 +31260,11 @@
    ],
    [
     "Ysolde Gorehollow",
-    "Was that you, with Ysolde Gorehollow? They've pulled back since."
+    "Heard you roughed up Ysolde Gorehollow's people."
    ],
    [
     "Ysolde Gorehollow",
-    "Heard you roughed up Ysolde Gorehollow's people."
+    "Was that you, with Ysolde Gorehollow? They've pulled back since."
    ],
    [
     "Ysolde Gorehollow",
@@ -31264,15 +31344,19 @@
    ],
    [
     "Marta Cull",
+    "Marta Cull's lot are camped /LWDIR_11/ /LWNEAR_11/."
+   ],
+   [
+    "Marta Cull",
     "Smoke /LWDIR_11/ /LWNEAR_11/ these last nights. Marta Cull, they say."
    ],
    [
     "Marta Cull",
-    "A trader saw Marta Cull's fires /LWDIR_11/ /LWNEAR_11/."
+    "Marta Cull's people are holed up /LWDIR_11/ /LWNEAR_11/."
    ],
    [
     "Marta Cull",
-    "Marta Cull's people are holed up /LWDIR_11/ /LWNEAR_11/."
+    "Marta Cull is camped /LWDIR_11/ /LWNEAR_11/, if you're asking."
    ],
    [
     "Marta Cull",
@@ -31284,6 +31368,10 @@
    ],
    [
     "Marta Cull",
+    "Somebody bloodied Marta Cull's crew. They've gone to ground."
+   ],
+   [
+    "Marta Cull",
     "Someone gave Marta Cull's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -31292,11 +31380,11 @@
    ],
    [
     "Marta Cull",
-    "You're the ones who hit Marta Cull's crew, aren't you?"
+    "Was that you, with Marta Cull? They've pulled back since."
    ],
    [
     "Marta Cull",
-    "Was that you, with Marta Cull? They've pulled back since."
+    "You're the ones who hit Marta Cull's crew, aren't you?"
    ],
    [
     "Marta Cull",
@@ -31376,15 +31464,19 @@
    ],
    [
     "Teodric Clackjaw",
+    "Smoke /LWDIR_12/ /LWNEAR_12/ these last nights. Teodric Clackjaw, so I hear."
+   ],
+   [
+    "Teodric Clackjaw",
     "You want Teodric Clackjaw? Try /LWDIR_12/ /LWNEAR_12/."
    ],
    [
     "Teodric Clackjaw",
-    "Teodric Clackjaw has a camp /LWDIR_12/ /LWNEAR_12/ these days."
+    "Teodric Clackjaw is camped /LWDIR_12/ /LWNEAR_12/, if you're asking."
    ],
    [
     "Teodric Clackjaw",
-    "Teodric Clackjaw is camped /LWDIR_12/ /LWNEAR_12/, if you're asking."
+    "Try /LWDIR_12/ /LWNEAR_12/ if you're looking for Teodric Clackjaw."
    ],
    [
     "Teodric Clackjaw",
@@ -31396,6 +31488,10 @@
    ],
    [
     "Teodric Clackjaw",
+    "Someone gave Teodric Clackjaw's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Teodric Clackjaw",
     "Teodric Clackjaw's crew got hurt recently. They've pulled back."
    ],
    [
@@ -31404,11 +31500,11 @@
    ],
    [
     "Teodric Clackjaw",
-    "Heard you roughed up Teodric Clackjaw's people."
+    "You're the ones who hit Teodric Clackjaw's crew, aren't you?"
    ],
    [
     "Teodric Clackjaw",
-    "You're the ones who hit Teodric Clackjaw's crew, aren't you?"
+    "Heard you roughed up Teodric Clackjaw's people."
    ],
    [
     "Teodric Clackjaw",
@@ -31488,15 +31584,19 @@
    ],
    [
     "Maruka Tal-Khesh",
+    "You want Maruka Tal-Khesh? Try /LWDIR_13/ /LWNEAR_13/."
+   ],
+   [
+    "Maruka Tal-Khesh",
     "A trader saw Maruka Tal-Khesh's fires /LWDIR_13/ /LWNEAR_13/."
    ],
    [
     "Maruka Tal-Khesh",
-    "If you're after Maruka Tal-Khesh, they've been sleeping /LWDIR_13/ /LWNEAR_13/."
+    "Try /LWDIR_13/ /LWNEAR_13/ if you're looking for Maruka Tal-Khesh."
    ],
    [
     "Maruka Tal-Khesh",
-    "Try /LWDIR_13/ /LWNEAR_13/ if you're looking for Maruka Tal-Khesh."
+    "Last I heard, Maruka Tal-Khesh was /LWDIR_13/ /LWNEAR_13/."
    ],
    [
     "Maruka Tal-Khesh",
@@ -31508,6 +31608,10 @@
    ],
    [
     "Maruka Tal-Khesh",
+    "Maruka Tal-Khesh's crew got hurt recently."
+   ],
+   [
+    "Maruka Tal-Khesh",
     "Heard Maruka Tal-Khesh lost some people in a fight."
    ],
    [
@@ -31516,11 +31620,11 @@
    ],
    [
     "Maruka Tal-Khesh",
-    "Was that you, with Maruka Tal-Khesh? They've pulled back since."
+    "Heard you roughed up Maruka Tal-Khesh's people."
    ],
    [
     "Maruka Tal-Khesh",
-    "Heard you roughed up Maruka Tal-Khesh's people."
+    "Was that you, with Maruka Tal-Khesh? They've pulled back since."
    ],
    [
     "Maruka Tal-Khesh",
@@ -31600,15 +31704,19 @@
    ],
    [
     "Aldous Peel",
+    "A trader saw Aldous Peel's fires /LWDIR_14/ /LWNEAR_14/."
+   ],
+   [
+    "Aldous Peel",
     "Aldous Peel has a camp /LWDIR_14/ /LWNEAR_14/ these days."
    ],
    [
     "Aldous Peel",
-    "Aldous Peel's lot are camped /LWDIR_14/ /LWNEAR_14/."
+    "Last I heard, Aldous Peel was /LWDIR_14/ /LWNEAR_14/."
    ],
    [
     "Aldous Peel",
-    "Last I heard, Aldous Peel was /LWDIR_14/ /LWNEAR_14/."
+    "Aldous Peel's people are holed up /LWDIR_14/ /LWNEAR_14/."
    ],
    [
     "Aldous Peel",
@@ -31620,6 +31728,10 @@
    ],
    [
     "Aldous Peel",
+    "Heard Aldous Peel lost some people in a fight."
+   ],
+   [
+    "Aldous Peel",
     "Somebody bloodied Aldous Peel's crew. They've gone to ground."
    ],
    [
@@ -31628,11 +31740,11 @@
    ],
    [
     "Aldous Peel",
-    "You're the ones who hit Aldous Peel's crew, aren't you?"
+    "Was that you, with Aldous Peel? They've pulled back since."
    ],
    [
     "Aldous Peel",
-    "Was that you, with Aldous Peel? They've pulled back since."
+    "You're the ones who hit Aldous Peel's crew, aren't you?"
    ],
    [
     "Aldous Peel",
@@ -31712,15 +31824,19 @@
    ],
    [
     "Mister Tuppence",
+    "Mister Tuppence has a camp /LWDIR_15/ /LWNEAR_15/ these days."
+   ],
+   [
+    "Mister Tuppence",
     "If you're after Mister Tuppence, they've been sleeping /LWDIR_15/ /LWNEAR_15/."
    ],
    [
     "Mister Tuppence",
-    "Smoke /LWDIR_15/ /LWNEAR_15/ these last nights. Mister Tuppence, I heard."
+    "Mister Tuppence's people are holed up /LWDIR_15/ /LWNEAR_15/."
    ],
    [
     "Mister Tuppence",
-    "Mister Tuppence's people are holed up /LWDIR_15/ /LWNEAR_15/."
+    "Mister Tuppence is camped /LWDIR_15/ /LWNEAR_15/, if you're asking."
    ],
    [
     "Mister Tuppence",
@@ -31732,6 +31848,10 @@
    ],
    [
     "Mister Tuppence",
+    "Somebody bloodied Mister Tuppence's crew. They've gone to ground."
+   ],
+   [
+    "Mister Tuppence",
     "Someone gave Mister Tuppence's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -31740,11 +31860,11 @@
    ],
    [
     "Mister Tuppence",
-    "Heard you roughed up Mister Tuppence's people."
+    "You're the ones who hit Mister Tuppence's crew, aren't you?"
    ],
    [
     "Mister Tuppence",
-    "You're the ones who hit Mister Tuppence's crew, aren't you?"
+    "Heard you roughed up Mister Tuppence's people."
    ],
    [
     "Mister Tuppence",
@@ -31824,15 +31944,19 @@
    ],
    [
     "Ulla Weeper",
+    "If you're after Ulla Weeper, they've been sleeping /LWDIR_16/ /LWNEAR_16/."
+   ],
+   [
+    "Ulla Weeper",
     "Ulla Weeper's lot are camped /LWDIR_16/ /LWNEAR_16/. Nobody's gone to look."
    ],
    [
     "Ulla Weeper",
-    "You want Ulla Weeper? Try /LWDIR_16/ /LWNEAR_16/."
+    "Ulla Weeper is camped /LWDIR_16/ /LWNEAR_16/, if you're asking."
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper is camped /LWDIR_16/ /LWNEAR_16/, if you're asking."
+    "Try /LWDIR_16/ /LWNEAR_16/ if you're looking for Ulla Weeper."
    ],
    [
     "Ulla Weeper",
@@ -31844,6 +31968,10 @@
    ],
    [
     "Ulla Weeper",
+    "Someone gave Ulla Weeper's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Ulla Weeper",
     "Ulla Weeper's crew got hurt recently."
    ],
    [
@@ -31852,11 +31980,11 @@
    ],
    [
     "Ulla Weeper",
-    "Was that you, with Ulla Weeper? They've pulled back since."
+    "Heard you roughed up Ulla Weeper's people."
    ],
    [
     "Ulla Weeper",
-    "Heard you roughed up Ulla Weeper's people."
+    "Was that you, with Ulla Weeper? They've pulled back since."
    ],
    [
     "Ulla Weeper",
@@ -31915,24 +32043,12 @@
     "Keening Bel's people are on the roads now. They used to be Ulla Weeper's."
    ],
    [
-    "Ulla Weeper",
-    "Ulla Weeper remembers you. We're here to settle it."
-   ],
-   [
-    "Ulla Weeper",
-    "Ulla Weeper sends regards. You won't like them."
-   ],
-   [
-    "Ulla Weeper",
-    "You bloodied Ulla Weeper's people. Now it's your turn."
-   ],
-   [
-    "Ulla Weeper",
-    "There they are. Ulla Weeper wants them on the ground."
+    "Dunmar Quell",
+    "If you're after Dunmar Quell, they've been sleeping /LWDIR_17/ /LWNEAR_17/."
    ],
    [
     "Dunmar Quell",
-    "If you're after Dunmar Quell, they've been sleeping /LWDIR_17/ /LWNEAR_17/."
+    "Dunmar Quell's lot are camped /LWDIR_17/ /LWNEAR_17/."
    ],
    [
     "Dunmar Quell",
@@ -31940,11 +32056,11 @@
    ],
    [
     "Dunmar Quell",
-    "A trader saw Dunmar Quell's fires /LWDIR_17/ /LWNEAR_17/."
+    "Try /LWDIR_17/ /LWNEAR_17/ if you're looking for Dunmar Quell."
    ],
    [
     "Dunmar Quell",
-    "Try /LWDIR_17/ /LWNEAR_17/ if you're looking for Dunmar Quell."
+    "Last I heard, Dunmar Quell was /LWDIR_17/ /LWNEAR_17/."
    ],
    [
     "Dunmar Quell",
@@ -31956,6 +32072,10 @@
    ],
    [
     "Dunmar Quell",
+    "Dunmar Quell's crew got hurt recently."
+   ],
+   [
+    "Dunmar Quell",
     "Heard Dunmar Quell lost some people in a fight."
    ],
    [
@@ -31964,11 +32084,11 @@
    ],
    [
     "Dunmar Quell",
-    "You're the ones who hit Dunmar Quell's crew, aren't you?"
+    "Was that you, with Dunmar Quell? They've pulled back since."
    ],
    [
     "Dunmar Quell",
-    "Was that you, with Dunmar Quell? They've pulled back since."
+    "You're the ones who hit Dunmar Quell's crew, aren't you?"
    ],
    [
     "Dunmar Quell",
@@ -32048,15 +32168,19 @@
    ],
    [
     "Gammer Tuck",
+    "Smoke /LWDIR_18/ /LWNEAR_18/ these last nights. Gammer Tuck, they say."
+   ],
+   [
+    "Gammer Tuck",
     "You want Gammer Tuck? Try /LWDIR_18/ /LWNEAR_18/."
    ],
    [
     "Gammer Tuck",
-    "Gammer Tuck has a camp /LWDIR_18/ /LWNEAR_18/ these days."
+    "Last I heard, Gammer Tuck was /LWDIR_18/ /LWNEAR_18/."
    ],
    [
     "Gammer Tuck",
-    "Last I heard, Gammer Tuck was /LWDIR_18/ /LWNEAR_18/."
+    "Gammer Tuck's people are holed up /LWDIR_18/ /LWNEAR_18/."
    ],
    [
     "Gammer Tuck",
@@ -32068,6 +32192,10 @@
    ],
    [
     "Gammer Tuck",
+    "Heard Gammer Tuck lost some people in a fight."
+   ],
+   [
+    "Gammer Tuck",
     "Somebody bloodied Gammer Tuck's crew. They've gone to ground."
    ],
    [
@@ -32076,11 +32204,11 @@
    ],
    [
     "Gammer Tuck",
-    "Heard you roughed up Gammer Tuck's people."
+    "You're the ones who hit Gammer Tuck's crew, aren't you?"
    ],
    [
     "Gammer Tuck",
-    "You're the ones who hit Gammer Tuck's crew, aren't you?"
+    "Heard you roughed up Gammer Tuck's people."
    ],
    [
     "Gammer Tuck",
@@ -32160,15 +32288,19 @@
    ],
    [
     "Sayo of the Grey Ribbon",
+    "You want Sayo of the Grey Ribbon? Try /LWDIR_19/ /LWNEAR_19/."
+   ],
+   [
+    "Sayo of the Grey Ribbon",
     "A trader saw Sayo of the Grey Ribbon's fires /LWDIR_19/ /LWNEAR_19/."
    ],
    [
     "Sayo of the Grey Ribbon",
-    "If you're after Sayo of the Grey Ribbon, they've been sleeping /LWDIR_19/ /LWNEAR_19/."
+    "Sayo of the Grey Ribbon's people are holed up /LWDIR_19/ /LWNEAR_19/."
    ],
    [
     "Sayo of the Grey Ribbon",
-    "Sayo of the Grey Ribbon's people are holed up /LWDIR_19/ /LWNEAR_19/."
+    "Sayo of the Grey Ribbon is camped /LWDIR_19/ /LWNEAR_19/, if you're asking."
    ],
    [
     "Sayo of the Grey Ribbon",
@@ -32180,6 +32312,10 @@
    ],
    [
     "Sayo of the Grey Ribbon",
+    "Somebody bloodied Sayo of the Grey Ribbon's crew. They've gone to ground."
+   ],
+   [
+    "Sayo of the Grey Ribbon",
     "Someone gave Sayo of the Grey Ribbon's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -32188,11 +32324,11 @@
    ],
    [
     "Sayo of the Grey Ribbon",
-    "Was that you, with Sayo of the Grey Ribbon? They've pulled back since."
+    "Heard you roughed up Sayo of the Grey Ribbon's people."
    ],
    [
     "Sayo of the Grey Ribbon",
-    "Heard you roughed up Sayo of the Grey Ribbon's people."
+    "Was that you, with Sayo of the Grey Ribbon? They've pulled back since."
    ],
    [
     "Sayo of the Grey Ribbon",
@@ -32272,15 +32408,19 @@
    ],
    [
     "Cuddy Pell",
+    "A trader saw Cuddy Pell's fires /LWDIR_20/ /LWNEAR_20/."
+   ],
+   [
+    "Cuddy Pell",
     "Cuddy Pell has a camp /LWDIR_20/ /LWNEAR_20/ these days."
    ],
    [
     "Cuddy Pell",
-    "Cuddy Pell's lot are camped /LWDIR_20/ /LWNEAR_20/."
+    "Cuddy Pell is camped /LWDIR_20/ /LWNEAR_20/, if you're asking."
    ],
    [
     "Cuddy Pell",
-    "Cuddy Pell is camped /LWDIR_20/ /LWNEAR_20/, if you're asking."
+    "Try /LWDIR_20/ /LWNEAR_20/ if you're looking for Cuddy Pell."
    ],
    [
     "Cuddy Pell",
@@ -32292,6 +32432,10 @@
    ],
    [
     "Cuddy Pell",
+    "Someone gave Cuddy Pell's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Cuddy Pell",
     "Cuddy Pell's crew got hurt recently. They've pulled back."
    ],
    [
@@ -32300,11 +32444,11 @@
    ],
    [
     "Cuddy Pell",
-    "You're the ones who hit Cuddy Pell's crew, aren't you?"
+    "Was that you, with Cuddy Pell? They've pulled back since."
    ],
    [
     "Cuddy Pell",
-    "Was that you, with Cuddy Pell? They've pulled back since."
+    "You're the ones who hit Cuddy Pell's crew, aren't you?"
    ],
    [
     "Cuddy Pell",
@@ -32384,15 +32528,19 @@
    ],
    [
     "Tchik of Seven Voices",
+    "Tchik of Seven Voices has a camp /LWDIR_21/ /LWNEAR_21/ these days."
+   ],
+   [
+    "Tchik of Seven Voices",
     "If you're after Tchik of Seven Voices, they've been sleeping /LWDIR_21/ /LWNEAR_21/."
    ],
    [
     "Tchik of Seven Voices",
-    "Smoke /LWDIR_21/ /LWNEAR_21/ these last nights. Tchik of Seven Voices, so I hear."
+    "Try /LWDIR_21/ /LWNEAR_21/ if you're looking for Tchik of Seven Voices."
    ],
    [
     "Tchik of Seven Voices",
-    "Try /LWDIR_21/ /LWNEAR_21/ if you're looking for Tchik of Seven Voices."
+    "Last I heard, Tchik of Seven Voices was /LWDIR_21/ /LWNEAR_21/."
    ],
    [
     "Tchik of Seven Voices",
@@ -32404,6 +32552,10 @@
    ],
    [
     "Tchik of Seven Voices",
+    "Tchik of Seven Voices's crew got hurt recently. They've pulled back."
+   ],
+   [
+    "Tchik of Seven Voices",
     "Heard Tchik of Seven Voices lost some people in a fight."
    ],
    [
@@ -32412,11 +32564,11 @@
    ],
    [
     "Tchik of Seven Voices",
-    "Heard you roughed up Tchik of Seven Voices's people."
+    "You're the ones who hit Tchik of Seven Voices's crew, aren't you?"
    ],
    [
     "Tchik of Seven Voices",
-    "You're the ones who hit Tchik of Seven Voices's crew, aren't you?"
+    "Heard you roughed up Tchik of Seven Voices's people."
    ],
    [
     "Tchik of Seven Voices",
@@ -32496,15 +32648,19 @@
    ],
    [
     "Elric Vosk",
+    "If you're after Elric Vosk, they've been sleeping /LWDIR_22/ /LWNEAR_22/."
+   ],
+   [
+    "Elric Vosk",
     "Elric Vosk's lot are camped /LWDIR_22/ /LWNEAR_22/."
    ],
    [
     "Elric Vosk",
-    "You want Elric Vosk? Try /LWDIR_22/ /LWNEAR_22/."
+    "Last I heard, Elric Vosk was /LWDIR_22/ /LWNEAR_22/."
    ],
    [
     "Elric Vosk",
-    "Last I heard, Elric Vosk was /LWDIR_22/ /LWNEAR_22/."
+    "Elric Vosk's people are holed up /LWDIR_22/ /LWNEAR_22/."
    ],
    [
     "Elric Vosk",
@@ -32516,11 +32672,11 @@
    ],
    [
     "Elric Vosk",
-    "Somebody bloodied Elric Vosk's crew. They've gone to ground."
+    "Heard Elric Vosk lost some people in a fight."
    ],
    [
     "Elric Vosk",
-    "Elric Vosk's crew got hurt recently. They've pulled back."
+    "Somebody bloodied Elric Vosk's crew. They've gone to ground."
    ],
    [
     "Elric Vosk",
@@ -32528,11 +32684,11 @@
    ],
    [
     "Elric Vosk",
-    "Was that you, with Elric Vosk? They've pulled back since."
+    "Heard you roughed up Elric Vosk's people."
    ],
    [
     "Elric Vosk",
-    "Heard you roughed up Elric Vosk's people."
+    "Was that you, with Elric Vosk? They've pulled back since."
    ],
    [
     "Elric Vosk",
@@ -32612,15 +32768,19 @@
    ],
    [
     "Pyke Ludlow",
+    "Pyke Ludlow's lot are camped /LWDIR_23/ /LWNEAR_23/."
+   ],
+   [
+    "Pyke Ludlow",
     "Smoke /LWDIR_23/ /LWNEAR_23/ these last nights. Pyke Ludlow, they say."
    ],
    [
     "Pyke Ludlow",
-    "A trader saw Pyke Ludlow's fires /LWDIR_23/ /LWNEAR_23/."
+    "Pyke Ludlow's people are holed up /LWDIR_23/ /LWNEAR_23/."
    ],
    [
     "Pyke Ludlow",
-    "Pyke Ludlow's people are holed up /LWDIR_23/ /LWNEAR_23/."
+    "Pyke Ludlow is camped /LWDIR_23/ /LWNEAR_23/, if you're asking."
    ],
    [
     "Pyke Ludlow",
@@ -32632,6 +32792,10 @@
    ],
    [
     "Pyke Ludlow",
+    "Somebody bloodied Pyke Ludlow's crew. They've gone to ground."
+   ],
+   [
+    "Pyke Ludlow",
     "Someone gave Pyke Ludlow's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -32640,11 +32804,11 @@
    ],
    [
     "Pyke Ludlow",
-    "You're the ones who hit Pyke Ludlow's crew, aren't you?"
+    "Was that you, with Pyke Ludlow? They've pulled back since."
    ],
    [
     "Pyke Ludlow",
-    "Was that you, with Pyke Ludlow? They've pulled back since."
+    "You're the ones who hit Pyke Ludlow's crew, aren't you?"
    ],
    [
     "Pyke Ludlow",
@@ -32724,15 +32888,19 @@
    ],
    [
     "Orrin Vask",
+    "Smoke /LWDIR_24/ /LWNEAR_24/ these last nights. Orrin Vask, they say."
+   ],
+   [
+    "Orrin Vask",
     "You want Orrin Vask? Try /LWDIR_24/ /LWNEAR_24/."
    ],
    [
     "Orrin Vask",
-    "Orrin Vask has a camp /LWDIR_24/ /LWNEAR_24/ these days."
+    "Orrin Vask is camped /LWDIR_24/ /LWNEAR_24/, if you're asking."
    ],
    [
     "Orrin Vask",
-    "Orrin Vask is camped /LWDIR_24/ /LWNEAR_24/, if you're asking."
+    "Try /LWDIR_24/ /LWNEAR_24/ if you're looking for Orrin Vask."
    ],
    [
     "Orrin Vask",
@@ -32744,6 +32912,10 @@
    ],
    [
     "Orrin Vask",
+    "Someone gave Orrin Vask's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Orrin Vask",
     "Orrin Vask's crew got hurt recently. They've pulled back."
    ],
    [
@@ -32752,11 +32924,11 @@
    ],
    [
     "Orrin Vask",
-    "Heard you roughed up Orrin Vask's people."
+    "You're the ones who hit Orrin Vask's crew, aren't you?"
    ],
    [
     "Orrin Vask",
-    "You're the ones who hit Orrin Vask's crew, aren't you?"
+    "Heard you roughed up Orrin Vask's people."
    ],
    [
     "Orrin Vask",
@@ -32836,15 +33008,19 @@
    ],
    [
     "Aldric Roane",
+    "You want Aldric Roane? Try /LWDIR_25/ /LWNEAR_25/."
+   ],
+   [
+    "Aldric Roane",
     "A trader saw Aldric Roane's fires /LWDIR_25/ /LWNEAR_25/."
    ],
    [
     "Aldric Roane",
-    "If you're after Aldric Roane, they've been sleeping /LWDIR_25/ /LWNEAR_25/."
+    "Try /LWDIR_25/ /LWNEAR_25/ if you're looking for Aldric Roane."
    ],
    [
     "Aldric Roane",
-    "Try /LWDIR_25/ /LWNEAR_25/ if you're looking for Aldric Roane."
+    "Last I heard, Aldric Roane was /LWDIR_25/ /LWNEAR_25/."
    ],
    [
     "Aldric Roane",
@@ -32856,6 +33032,10 @@
    ],
    [
     "Aldric Roane",
+    "Aldric Roane's crew got hurt recently. They've pulled back."
+   ],
+   [
+    "Aldric Roane",
     "Heard Aldric Roane lost some people in a fight."
    ],
    [
@@ -32864,11 +33044,11 @@
    ],
    [
     "Aldric Roane",
-    "Was that you, with Aldric Roane? They've pulled back since."
+    "Heard you roughed up Aldric Roane's people."
    ],
    [
     "Aldric Roane",
-    "Heard you roughed up Aldric Roane's people."
+    "Was that you, with Aldric Roane? They've pulled back since."
    ],
    [
     "Aldric Roane",
@@ -32948,15 +33128,19 @@
    ],
    [
     "Karrash Red-Hand",
+    "A trader saw Karrash Red-Hand's fires /LWDIR_26/ /LWNEAR_26/."
+   ],
+   [
+    "Karrash Red-Hand",
     "Karrash Red-Hand has a camp /LWDIR_26/ /LWNEAR_26/ these days."
    ],
    [
     "Karrash Red-Hand",
-    "Karrash Red-Hand's lot are camped /LWDIR_26/ /LWNEAR_26/."
+    "Last I heard, Karrash Red-Hand was /LWDIR_26/ /LWNEAR_26/."
    ],
    [
     "Karrash Red-Hand",
-    "Last I heard, Karrash Red-Hand was /LWDIR_26/ /LWNEAR_26/."
+    "Karrash Red-Hand's people are holed up /LWDIR_26/ /LWNEAR_26/."
    ],
    [
     "Karrash Red-Hand",
@@ -32968,11 +33152,11 @@
    ],
    [
     "Karrash Red-Hand",
-    "Somebody bloodied Karrash Red-Hand's crew. They've gone to ground."
+    "Heard Karrash Red-Hand lost some people in a fight."
    ],
    [
     "Karrash Red-Hand",
-    "Karrash Red-Hand's crew got hurt recently. They've pulled back."
+    "Somebody bloodied Karrash Red-Hand's crew. They've gone to ground."
    ],
    [
     "Karrash Red-Hand",
@@ -32980,11 +33164,11 @@
    ],
    [
     "Karrash Red-Hand",
-    "You're the ones who hit Karrash Red-Hand's crew, aren't you?"
+    "Was that you, with Karrash Red-Hand? They've pulled back since."
    ],
    [
     "Karrash Red-Hand",
-    "Was that you, with Karrash Red-Hand? They've pulled back since."
+    "You're the ones who hit Karrash Red-Hand's crew, aren't you?"
    ],
    [
     "Karrash Red-Hand",
@@ -33064,15 +33248,19 @@
    ],
    [
     "Veth of the Closed Hand",
+    "Veth of the Closed Hand has a camp /LWDIR_27/ /LWNEAR_27/ these days."
+   ],
+   [
+    "Veth of the Closed Hand",
     "If you're after Veth of the Closed Hand, they've been sleeping /LWDIR_27/ /LWNEAR_27/."
    ],
    [
     "Veth of the Closed Hand",
-    "Smoke /LWDIR_27/ /LWNEAR_27/ these last nights. Veth of the Closed Hand, I heard."
+    "Veth of the Closed Hand's people are holed up /LWDIR_27/ /LWNEAR_27/."
    ],
    [
     "Veth of the Closed Hand",
-    "Veth of the Closed Hand's people are holed up /LWDIR_27/ /LWNEAR_27/."
+    "Veth of the Closed Hand is camped /LWDIR_27/ /LWNEAR_27/, if you're asking."
    ],
    [
     "Veth of the Closed Hand",
@@ -33084,6 +33272,10 @@
    ],
    [
     "Veth of the Closed Hand",
+    "Somebody bloodied Veth of the Closed Hand's crew."
+   ],
+   [
+    "Veth of the Closed Hand",
     "Someone gave Veth of the Closed Hand's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -33092,11 +33284,11 @@
    ],
    [
     "Veth of the Closed Hand",
-    "Heard you roughed up Veth of the Closed Hand's people."
+    "You're the ones who hit Veth of the Closed Hand's crew, aren't you?"
    ],
    [
     "Veth of the Closed Hand",
-    "You're the ones who hit Veth of the Closed Hand's crew, aren't you?"
+    "Heard you roughed up Veth of the Closed Hand's people."
    ],
    [
     "Veth of the Closed Hand",
@@ -33176,15 +33368,19 @@
    ],
    [
     "Hollis Gantry",
+    "If you're after Hollis Gantry, they've been sleeping /LWDIR_28/ /LWNEAR_28/."
+   ],
+   [
+    "Hollis Gantry",
     "Hollis Gantry's lot are camped /LWDIR_28/ /LWNEAR_28/. Nobody's gone to look."
    ],
    [
     "Hollis Gantry",
-    "You want Hollis Gantry? Try /LWDIR_28/ /LWNEAR_28/."
+    "Hollis Gantry is camped /LWDIR_28/ /LWNEAR_28/, if you're asking."
    ],
    [
     "Hollis Gantry",
-    "Hollis Gantry is camped /LWDIR_28/ /LWNEAR_28/, if you're asking."
+    "Try /LWDIR_28/ /LWNEAR_28/ if you're looking for Hollis Gantry."
    ],
    [
     "Hollis Gantry",
@@ -33196,6 +33392,10 @@
    ],
    [
     "Hollis Gantry",
+    "Someone gave Hollis Gantry's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Hollis Gantry",
     "Hollis Gantry's crew got hurt recently."
    ],
    [
@@ -33204,11 +33404,11 @@
    ],
    [
     "Hollis Gantry",
-    "Was that you, with Hollis Gantry? They've pulled back since."
+    "Heard you roughed up Hollis Gantry's people."
    ],
    [
     "Hollis Gantry",
-    "Heard you roughed up Hollis Gantry's people."
+    "Was that you, with Hollis Gantry? They've pulled back since."
    ],
    [
     "Hollis Gantry",
@@ -33288,15 +33488,19 @@
    ],
    [
     "Gaffer Marrowbone",
+    "Gaffer Marrowbone's lot are camped /LWDIR_29/ /LWNEAR_29/. Nobody's gone to look."
+   ],
+   [
+    "Gaffer Marrowbone",
     "Smoke /LWDIR_29/ /LWNEAR_29/ these last nights. Gaffer Marrowbone, so I hear."
    ],
    [
     "Gaffer Marrowbone",
-    "A trader saw Gaffer Marrowbone's fires /LWDIR_29/ /LWNEAR_29/."
+    "Try /LWDIR_29/ /LWNEAR_29/ if you're looking for Gaffer Marrowbone."
    ],
    [
     "Gaffer Marrowbone",
-    "Try /LWDIR_29/ /LWNEAR_29/ if you're looking for Gaffer Marrowbone."
+    "Last I heard, Gaffer Marrowbone was /LWDIR_29/ /LWNEAR_29/."
    ],
    [
     "Gaffer Marrowbone",
@@ -33308,6 +33512,10 @@
    ],
    [
     "Gaffer Marrowbone",
+    "Gaffer Marrowbone's crew got hurt recently."
+   ],
+   [
+    "Gaffer Marrowbone",
     "Heard Gaffer Marrowbone lost some people in a fight."
    ],
    [
@@ -33316,11 +33524,11 @@
    ],
    [
     "Gaffer Marrowbone",
-    "You're the ones who hit Gaffer Marrowbone's crew, aren't you?"
+    "Was that you, with Gaffer Marrowbone? They've pulled back since."
    ],
    [
     "Gaffer Marrowbone",
-    "Was that you, with Gaffer Marrowbone? They've pulled back since."
+    "You're the ones who hit Gaffer Marrowbone's crew, aren't you?"
    ],
    [
     "Gaffer Marrowbone",
@@ -33400,15 +33608,19 @@
    ],
    [
     "Rennik Salt",
+    "Smoke /LWDIR_30/ /LWNEAR_30/ these last nights. Rennik Salt, I heard."
+   ],
+   [
+    "Rennik Salt",
     "You want Rennik Salt? Try /LWDIR_30/ /LWNEAR_30/."
    ],
    [
     "Rennik Salt",
-    "Rennik Salt has a camp /LWDIR_30/ /LWNEAR_30/ these days."
+    "Last I heard, Rennik Salt was /LWDIR_30/ /LWNEAR_30/."
    ],
    [
     "Rennik Salt",
-    "Last I heard, Rennik Salt was /LWDIR_30/ /LWNEAR_30/."
+    "Rennik Salt's people are holed up /LWDIR_30/ /LWNEAR_30/."
    ],
    [
     "Rennik Salt",
@@ -33420,6 +33632,10 @@
    ],
    [
     "Rennik Salt",
+    "Heard Rennik Salt lost some people in a fight."
+   ],
+   [
+    "Rennik Salt",
     "Somebody bloodied Rennik Salt's crew. They've gone to ground."
    ],
    [
@@ -33428,11 +33644,11 @@
    ],
    [
     "Rennik Salt",
-    "Heard you roughed up Rennik Salt's people."
+    "You're the ones who hit Rennik Salt's crew, aren't you?"
    ],
    [
     "Rennik Salt",
-    "You're the ones who hit Rennik Salt's crew, aren't you?"
+    "Heard you roughed up Rennik Salt's people."
    ],
    [
     "Rennik Salt",
@@ -33512,15 +33728,19 @@
    ],
    [
     "Slate Fennick",
+    "You want Slate Fennick? Try /LWDIR_31/ /LWNEAR_31/."
+   ],
+   [
+    "Slate Fennick",
     "A trader saw Slate Fennick's fires /LWDIR_31/ /LWNEAR_31/."
    ],
    [
     "Slate Fennick",
-    "If you're after Slate Fennick, they've been sleeping /LWDIR_31/ /LWNEAR_31/."
+    "Slate Fennick's people are holed up /LWDIR_31/ /LWNEAR_31/."
    ],
    [
     "Slate Fennick",
-    "Slate Fennick's people are holed up /LWDIR_31/ /LWNEAR_31/."
+    "Slate Fennick is camped /LWDIR_31/ /LWNEAR_31/, if you're asking."
    ],
    [
     "Slate Fennick",
@@ -33532,6 +33752,10 @@
    ],
    [
     "Slate Fennick",
+    "Somebody bloodied Slate Fennick's crew. They've gone to ground."
+   ],
+   [
+    "Slate Fennick",
     "Someone gave Slate Fennick's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -33540,11 +33764,11 @@
    ],
    [
     "Slate Fennick",
-    "Was that you, with Slate Fennick? They've pulled back since."
+    "Heard you roughed up Slate Fennick's people."
    ],
    [
     "Slate Fennick",
-    "Heard you roughed up Slate Fennick's people."
+    "Was that you, with Slate Fennick? They've pulled back since."
    ],
    [
     "Slate Fennick",
@@ -33624,15 +33848,19 @@
    ],
    [
     "Brannoch Teel",
+    "A trader saw Brannoch Teel's fires /LWDIR_32/ /LWNEAR_32/."
+   ],
+   [
+    "Brannoch Teel",
     "Brannoch Teel has a camp /LWDIR_32/ /LWNEAR_32/ these days."
    ],
    [
     "Brannoch Teel",
-    "Brannoch Teel's lot are camped /LWDIR_32/ /LWNEAR_32/."
+    "Brannoch Teel is camped /LWDIR_32/ /LWNEAR_32/, if you're asking."
    ],
    [
     "Brannoch Teel",
-    "Brannoch Teel is camped /LWDIR_32/ /LWNEAR_32/, if you're asking."
+    "Try /LWDIR_32/ /LWNEAR_32/ if you're looking for Brannoch Teel."
    ],
    [
     "Brannoch Teel",
@@ -33644,6 +33872,10 @@
    ],
    [
     "Brannoch Teel",
+    "Someone gave Brannoch Teel's people a hiding. They're keeping their heads down now."
+   ],
+   [
+    "Brannoch Teel",
     "Brannoch Teel's crew got hurt recently."
    ],
    [
@@ -33652,11 +33884,11 @@
    ],
    [
     "Brannoch Teel",
-    "You're the ones who hit Brannoch Teel's crew, aren't you?"
+    "Was that you, with Brannoch Teel? They've pulled back since."
    ],
    [
     "Brannoch Teel",
-    "Was that you, with Brannoch Teel? They've pulled back since."
+    "You're the ones who hit Brannoch Teel's crew, aren't you?"
    ],
    [
     "Brannoch Teel",
@@ -33736,15 +33968,19 @@
    ],
    [
     "Hob Lenner",
+    "Hob Lenner has a camp /LWDIR_33/ /LWNEAR_33/ these days."
+   ],
+   [
+    "Hob Lenner",
     "If you're after Hob Lenner, they've been sleeping /LWDIR_33/ /LWNEAR_33/."
    ],
    [
     "Hob Lenner",
-    "Smoke /LWDIR_33/ /LWNEAR_33/ these last nights. Hob Lenner, I heard."
+    "Try /LWDIR_33/ /LWNEAR_33/ if you're looking for Hob Lenner."
    ],
    [
     "Hob Lenner",
-    "Try /LWDIR_33/ /LWNEAR_33/ if you're looking for Hob Lenner."
+    "Last I heard, Hob Lenner was /LWDIR_33/ /LWNEAR_33/."
    ],
    [
     "Hob Lenner",
@@ -33756,6 +33992,10 @@
    ],
    [
     "Hob Lenner",
+    "Hob Lenner's crew got hurt recently."
+   ],
+   [
+    "Hob Lenner",
     "Heard Hob Lenner lost some people in a fight."
    ],
    [
@@ -33764,11 +34004,11 @@
    ],
    [
     "Hob Lenner",
-    "Heard you roughed up Hob Lenner's people."
+    "You're the ones who hit Hob Lenner's crew, aren't you?"
    ],
    [
     "Hob Lenner",
-    "You're the ones who hit Hob Lenner's crew, aren't you?"
+    "Heard you roughed up Hob Lenner's people."
    ],
    [
     "Hob Lenner",
@@ -33848,15 +34088,19 @@
    ],
    [
     "Dolan Pike",
+    "If you're after Dolan Pike, they've been sleeping /LWDIR_34/ /LWNEAR_34/."
+   ],
+   [
+    "Dolan Pike",
     "Dolan Pike's lot are camped /LWDIR_34/ /LWNEAR_34/."
    ],
    [
     "Dolan Pike",
-    "You want Dolan Pike? Try /LWDIR_34/ /LWNEAR_34/."
+    "Last I heard, Dolan Pike was /LWDIR_34/ /LWNEAR_34/."
    ],
    [
     "Dolan Pike",
-    "Last I heard, Dolan Pike was /LWDIR_34/ /LWNEAR_34/."
+    "Dolan Pike's people are holed up /LWDIR_34/ /LWNEAR_34/."
    ],
    [
     "Dolan Pike",
@@ -33868,11 +34112,11 @@
    ],
    [
     "Dolan Pike",
-    "Somebody bloodied Dolan Pike's crew. They've gone to ground."
+    "Heard Dolan Pike lost some people in a fight."
    ],
    [
     "Dolan Pike",
-    "Dolan Pike's crew got hurt recently. They've pulled back."
+    "Somebody bloodied Dolan Pike's crew. They've gone to ground."
    ],
    [
     "Dolan Pike",
@@ -33880,11 +34124,11 @@
    ],
    [
     "Dolan Pike",
-    "Was that you, with Dolan Pike? They've pulled back since."
+    "Heard you roughed up Dolan Pike's people."
    ],
    [
     "Dolan Pike",
-    "Heard you roughed up Dolan Pike's people."
+    "Was that you, with Dolan Pike? They've pulled back since."
    ],
    [
     "Dolan Pike",
@@ -33964,15 +34208,19 @@
    ],
    [
     "Isolde Marr",
+    "Isolde Marr's lot are camped /LWDIR_35/ /LWNEAR_35/."
+   ],
+   [
+    "Isolde Marr",
     "Smoke /LWDIR_35/ /LWNEAR_35/ these last nights. Isolde Marr, I heard."
    ],
    [
     "Isolde Marr",
-    "A trader saw Isolde Marr's fires /LWDIR_35/ /LWNEAR_35/."
+    "Isolde Marr's people are holed up /LWDIR_35/ /LWNEAR_35/."
    ],
    [
     "Isolde Marr",
-    "Isolde Marr's people are holed up /LWDIR_35/ /LWNEAR_35/."
+    "Isolde Marr is camped /LWDIR_35/ /LWNEAR_35/, if you're asking."
    ],
    [
     "Isolde Marr",
@@ -33984,6 +34232,10 @@
    ],
    [
     "Isolde Marr",
+    "Somebody bloodied Isolde Marr's crew. They've gone to ground."
+   ],
+   [
+    "Isolde Marr",
     "Someone gave Isolde Marr's people a hiding. They're keeping their heads down now."
    ],
    [
@@ -33992,11 +34244,11 @@
    ],
    [
     "Isolde Marr",
-    "You're the ones who hit Isolde Marr's crew, aren't you?"
+    "Was that you, with Isolde Marr? They've pulled back since."
    ],
    [
     "Isolde Marr",
-    "Was that you, with Isolde Marr? They've pulled back since."
+    "You're the ones who hit Isolde Marr's crew, aren't you?"
    ],
    [
     "Isolde Marr",
@@ -34884,7 +35136,7 @@
    ],
    [
     "Emperor Tengu",
-    "The Emperor died and the Cities went on taxing. Some things outlive anyone."
+    "The Emperor died and what's left of the Cities went on taxing. Some things outlive anyone."
    ],
    [
     "Emperor Tengu",
@@ -34912,7 +35164,7 @@
    ],
    [
     "Esata the Stone Golem",
-    "Esata died and the Kingdom did not. The Shek are harder to kill than their queens."
+    "Esata died and Admag went with her. The Shek are harder to kill than their towns."
    ],
    [
     "Esata the Stone Golem",
@@ -34924,7 +35176,7 @@
    ],
    [
     "Longen",
-    "Longen is dead. Somebody got past the guards at Stack. Two days ago, they say."
+    "Longen is dead. Somebody got past the guards at Trader's Edge. Two days ago, they say."
    ],
    [
     "Longen",
@@ -34964,7 +35216,7 @@
    ],
    [
     "Lady Tsugi",
-    "Lady Tsugi died and the house went to a cousin. Same walls, same whips."
+    "Lady Tsugi died and nobody in the Cities likes to talk about Brink now."
    ],
    [
     "Lady Tsugi",
@@ -34980,7 +35232,7 @@
    ],
    [
     "Lord Inaba",
-    "Lord Inaba died and the Cities did not miss a single tax day."
+    "Lord Inaba died and Stoat never got over it. The tax men did."
    ],
    [
     "Lord Inaba",
@@ -38416,15 +38668,15 @@
    ],
    [
     "Ferrant Dray",
-    "Ferrant Dray hit a caravan in the Northern Flats this week. Nobody got their goods back."
+    "Ferrant Dray hit a caravan in Okran's Valley this week. Nobody got their goods back."
    ],
    [
     "Ferrant Dray",
-    "Travellers through the Northern Flats go in bigger groups now. Ferrant Dray is about."
+    "Travellers through Okran's Valley go in bigger groups now. Ferrant Dray is about."
    ],
    [
     "Ferrant Dray",
-    "Ferrant Dray's lot took a cart near the Northern Flats."
+    "Ferrant Dray's lot took a cart near Okran's Valley."
    ],
    [
     "Ferrant Dray",
@@ -38432,7 +38684,7 @@
    ],
    [
     "Ferrant Dray",
-    "Ferrant Dray has gone quiet. Holed up somewhere in the Northern Flats, I'd bet."
+    "Ferrant Dray has gone quiet. Holed up somewhere in Okran's Valley, I'd bet."
    ],
    [
     "Ferrant Dray",
@@ -38452,7 +38704,7 @@
    ],
    [
     "Ferrant Dray",
-    "Ferrant Dray took a beating, people say. Licking wounds somewhere in the Northern Flats."
+    "Ferrant Dray took a beating, people say. Licking wounds somewhere in Okran's Valley."
    ],
    [
     "Ferrant Dray",
@@ -38608,15 +38860,15 @@
    ],
    [
     "Borun Vahl",
-    "Borun Vahl hit a caravan in the desert mountains this week. Nobody got their goods back."
+    "Borun Vahl hit a caravan in Berserker Country this week. Nobody got their goods back."
    ],
    [
     "Borun Vahl",
-    "Travellers through the desert mountains go in bigger groups now. Borun Vahl is about."
+    "Travellers through Berserker Country go in bigger groups now. Borun Vahl is about."
    ],
    [
     "Borun Vahl",
-    "Borun Vahl's lot took a cart near the desert mountains."
+    "Borun Vahl's lot took a cart near Berserker Country."
    ],
    [
     "Borun Vahl",
@@ -38624,7 +38876,7 @@
    ],
    [
     "Borun Vahl",
-    "Borun Vahl has gone quiet. Holed up somewhere in the desert mountains, I'd bet."
+    "Borun Vahl has gone quiet. Holed up somewhere in Berserker Country, I'd bet."
    ],
    [
     "Borun Vahl",
@@ -38644,7 +38896,7 @@
    ],
    [
     "Borun Vahl",
-    "Borun Vahl took a beating, so I hear. Licking wounds somewhere in the desert mountains."
+    "Borun Vahl took a beating, so I hear. Licking wounds somewhere in Berserker Country."
    ],
    [
     "Borun Vahl",
@@ -38704,15 +38956,15 @@
    ],
    [
     "Hodd Crake",
-    "Hodd Crake hit a caravan in the Bonefields this week. Nobody got their goods back."
+    "Hodd Crake hit a caravan in the Cannibal Plains this week. Nobody got their goods back."
    ],
    [
     "Hodd Crake",
-    "Travellers through the Bonefields go in bigger groups now. Hodd Crake is about."
+    "Travellers through the Cannibal Plains go in bigger groups now. Hodd Crake is about."
    ],
    [
     "Hodd Crake",
-    "Hodd Crake's lot took a cart near the Bonefields."
+    "Hodd Crake's lot took a cart near the Cannibal Plains."
    ],
    [
     "Hodd Crake",
@@ -38720,7 +38972,7 @@
    ],
    [
     "Hodd Crake",
-    "Hodd Crake has gone quiet. Holed up somewhere in the Bonefields, I'd bet."
+    "Hodd Crake has gone quiet. Holed up somewhere in the Cannibal Plains, I'd bet."
    ],
    [
     "Hodd Crake",
@@ -38740,7 +38992,7 @@
    ],
    [
     "Hodd Crake",
-    "Hodd Crake took a beating, they say. Licking wounds somewhere in the Bonefields."
+    "Hodd Crake took a beating, they say. Licking wounds somewhere in the Cannibal Plains."
    ],
    [
     "Hodd Crake",
@@ -38752,15 +39004,15 @@
    ],
    [
     "Pim Sillery",
-    "Pim Sillery hit a caravan in the Robot Graveyard this week. Nobody got their goods back."
+    "Pim Sillery hit a caravan in the Outlands this week. Nobody got their goods back."
    ],
    [
     "Pim Sillery",
-    "Travellers through the Robot Graveyard go in bigger groups now. Pim Sillery is about."
+    "Travellers through the Outlands go in bigger groups now. Pim Sillery is about."
    ],
    [
     "Pim Sillery",
-    "Pim Sillery's lot took a cart near the Robot Graveyard."
+    "Pim Sillery's lot took a cart near the Outlands."
    ],
    [
     "Pim Sillery",
@@ -38768,7 +39020,7 @@
    ],
    [
     "Pim Sillery",
-    "Pim Sillery has gone quiet. Holed up somewhere in the Robot Graveyard, I would bet."
+    "Pim Sillery has gone quiet. Holed up somewhere in the Outlands, I would bet."
    ],
    [
     "Pim Sillery",
@@ -38788,7 +39040,7 @@
    ],
    [
     "Pim Sillery",
-    "Pim Sillery took a beating, they say. Licking wounds somewhere in the Robot Graveyard."
+    "Pim Sillery took a beating, they say. Licking wounds somewhere in the Outlands."
    ],
    [
     "Pim Sillery",
@@ -38800,15 +39052,15 @@
    ],
    [
     "Teshin Ro",
-    "Teshin Ro hit a caravan in the Great Desert this week. Nobody got their goods back."
+    "Teshin Ro hit a caravan in Okran's Gulf this week. Nobody got their goods back."
    ],
    [
     "Teshin Ro",
-    "Travellers through the Great Desert go in bigger groups now. Teshin Ro is about."
+    "Travellers through Okran's Gulf go in bigger groups now. Teshin Ro is about."
    ],
    [
     "Teshin Ro",
-    "Teshin Ro's lot took a cart near the Great Desert. Took the driver too."
+    "Teshin Ro's lot took a cart near Okran's Gulf. Took the driver too."
    ],
    [
     "Teshin Ro",
@@ -38816,7 +39068,7 @@
    ],
    [
     "Teshin Ro",
-    "Teshin Ro has gone quiet. Holed up somewhere in the Great Desert, I would bet."
+    "Teshin Ro has gone quiet. Holed up somewhere in Okran's Gulf, I would bet."
    ],
    [
     "Teshin Ro",
@@ -38836,7 +39088,7 @@
    ],
    [
     "Teshin Ro",
-    "Teshin Ro took a beating, people say. Licking wounds somewhere in the Great Desert."
+    "Teshin Ro took a beating, people say. Licking wounds somewhere in Okran's Gulf."
    ],
    [
     "Teshin Ro",
@@ -38896,15 +39148,15 @@
    ],
    [
     "Marta Cull",
-    "Marta Cull hit a caravan in the Red Coast this week. Nobody got their goods back."
+    "Marta Cull hit a caravan in Stobe's Garden this week. Nobody got their goods back."
    ],
    [
     "Marta Cull",
-    "Travellers through the Red Coast go in bigger groups now. Marta Cull is about."
+    "Travellers through Stobe's Garden go in bigger groups now. Marta Cull is about."
    ],
    [
     "Marta Cull",
-    "Marta Cull's lot took a cart near the Red Coast."
+    "Marta Cull's lot took a cart near Stobe's Garden."
    ],
    [
     "Marta Cull",
@@ -38912,7 +39164,7 @@
    ],
    [
     "Marta Cull",
-    "Marta Cull has gone quiet. Holed up somewhere in the Red Coast, I'd bet."
+    "Marta Cull has gone quiet. Holed up somewhere in Stobe's Garden, I'd bet."
    ],
    [
     "Marta Cull",
@@ -38932,7 +39184,7 @@
    ],
    [
     "Marta Cull",
-    "Marta Cull took a beating, so I hear. Licking wounds somewhere in the Red Coast."
+    "Marta Cull took a beating, so I hear. Licking wounds somewhere in Stobe's Garden."
    ],
    [
     "Marta Cull",
@@ -38992,15 +39244,15 @@
    ],
    [
     "Maruka Tal-Khesh",
-    "Maruka Tal-Khesh hit a caravan in the desert mountains this week. Nobody got their goods back."
+    "Maruka Tal-Khesh hit a caravan in the Stenn Desert this week. Nobody got their goods back."
    ],
    [
     "Maruka Tal-Khesh",
-    "Travellers through the desert mountains go in bigger groups now. Maruka Tal-Khesh is about."
+    "Travellers through the Stenn Desert go in bigger groups now. Maruka Tal-Khesh is about."
    ],
    [
     "Maruka Tal-Khesh",
-    "Maruka Tal-Khesh's lot took a cart near the desert mountains."
+    "Maruka Tal-Khesh's lot took a cart near the Stenn Desert."
    ],
    [
     "Maruka Tal-Khesh",
@@ -39008,7 +39260,7 @@
    ],
    [
     "Maruka Tal-Khesh",
-    "Maruka Tal-Khesh has gone quiet. Holed up somewhere in the desert mountains, I'd bet."
+    "Maruka Tal-Khesh has gone quiet. Holed up somewhere in the Stenn Desert, I'd bet."
    ],
    [
     "Maruka Tal-Khesh",
@@ -39028,7 +39280,7 @@
    ],
    [
     "Maruka Tal-Khesh",
-    "Maruka Tal-Khesh took a beating, people say. Licking wounds somewhere in the desert mountains."
+    "Maruka Tal-Khesh took a beating, people say. Licking wounds somewhere in the Stenn Desert."
    ],
    [
     "Maruka Tal-Khesh",
@@ -39040,15 +39292,15 @@
    ],
    [
     "Aldous Peel",
-    "Aldous Peel hit a caravan in the Ashlands this week. Nobody got their goods back."
+    "Aldous Peel hit a caravan in the Sonorous Dark this week. Nobody got their goods back."
    ],
    [
     "Aldous Peel",
-    "Travellers through the Ashlands go in bigger groups now. Aldous Peel is about."
+    "Travellers through the Sonorous Dark go in bigger groups now. Aldous Peel is about."
    ],
    [
     "Aldous Peel",
-    "Aldous Peel's lot took a cart near the Ashlands."
+    "Aldous Peel's lot took a cart near the Sonorous Dark."
    ],
    [
     "Aldous Peel",
@@ -39056,7 +39308,7 @@
    ],
    [
     "Aldous Peel",
-    "Aldous Peel has gone quiet. Holed up somewhere in the Ashlands, I would bet."
+    "Aldous Peel has gone quiet. Holed up somewhere in the Sonorous Dark, I would bet."
    ],
    [
     "Aldous Peel",
@@ -39076,7 +39328,7 @@
    ],
    [
     "Aldous Peel",
-    "Aldous Peel took a beating, they say. Licking wounds somewhere in the Ashlands."
+    "Aldous Peel took a beating, they say. Licking wounds somewhere in the Sonorous Dark."
    ],
    [
     "Aldous Peel",
@@ -39088,15 +39340,15 @@
    ],
    [
     "Mister Tuppence",
-    "Mister Tuppence hit a caravan in the Old Pits this week. Nobody got their goods back."
+    "Mister Tuppence hit a caravan in the Crags this week. Nobody got their goods back."
    ],
    [
     "Mister Tuppence",
-    "Travellers through the Old Pits go in bigger groups now. Mister Tuppence is about."
+    "Travellers through the Crags go in bigger groups now. Mister Tuppence is about."
    ],
    [
     "Mister Tuppence",
-    "Mister Tuppence's lot took a cart near the Old Pits. Took the driver too."
+    "Mister Tuppence's lot took a cart near the Crags. Took the driver too."
    ],
    [
     "Mister Tuppence",
@@ -39104,7 +39356,7 @@
    ],
    [
     "Mister Tuppence",
-    "Mister Tuppence has gone quiet. Holed up somewhere in the Old Pits, I'd bet."
+    "Mister Tuppence has gone quiet. Holed up somewhere in the Crags, I'd bet."
    ],
    [
     "Mister Tuppence",
@@ -39124,7 +39376,7 @@
    ],
    [
     "Mister Tuppence",
-    "Mister Tuppence took a beating, they say. Licking wounds somewhere in the Old Pits."
+    "Mister Tuppence took a beating, they say. Licking wounds somewhere in the Crags."
    ],
    [
     "Mister Tuppence",
@@ -39328,15 +39580,15 @@
    ],
    [
     "Cuddy Pell",
-    "Cuddy Pell hit a caravan in the Floodwastes this week. Nobody got their goods back."
+    "Cuddy Pell hit a caravan in the Floodlands this week. Nobody got their goods back."
    ],
    [
     "Cuddy Pell",
-    "Travellers through the Floodwastes go in bigger groups now. Cuddy Pell is about."
+    "Travellers through the Floodlands go in bigger groups now. Cuddy Pell is about."
    ],
    [
     "Cuddy Pell",
-    "Cuddy Pell's lot took a cart near the Floodwastes."
+    "Cuddy Pell's lot took a cart near the Floodlands."
    ],
    [
     "Cuddy Pell",
@@ -39344,7 +39596,7 @@
    ],
    [
     "Cuddy Pell",
-    "Cuddy Pell has gone quiet. Holed up somewhere in the Floodwastes, I'd bet."
+    "Cuddy Pell has gone quiet. Holed up somewhere in the Floodlands, I'd bet."
    ],
    [
     "Cuddy Pell",
@@ -39364,7 +39616,7 @@
    ],
    [
     "Cuddy Pell",
-    "Cuddy Pell took a beating, they say. Licking wounds somewhere in the Floodwastes."
+    "Cuddy Pell took a beating, they say. Licking wounds somewhere in the Floodlands."
    ],
    [
     "Cuddy Pell",
@@ -39376,15 +39628,15 @@
    ],
    [
     "Tchik of Seven Voices",
-    "Tchik of Seven Voices hit a caravan in the Dark Finger this week. Nobody got their goods back."
+    "Tchik of Seven Voices hit a caravan in Vain this week. Nobody got their goods back."
    ],
    [
     "Tchik of Seven Voices",
-    "Travellers through the Dark Finger go in bigger groups now. Tchik of Seven Voices is about."
+    "Travellers through Vain go in bigger groups now. Tchik of Seven Voices is about."
    ],
    [
     "Tchik of Seven Voices",
-    "Tchik of Seven Voices's lot took a cart near the Dark Finger."
+    "Tchik of Seven Voices's lot took a cart near Vain."
    ],
    [
     "Tchik of Seven Voices",
@@ -39392,7 +39644,7 @@
    ],
    [
     "Tchik of Seven Voices",
-    "Tchik of Seven Voices has gone quiet. Holed up somewhere in the Dark Finger, I'd bet."
+    "Tchik of Seven Voices has gone quiet. Holed up somewhere in Vain, I'd bet."
    ],
    [
     "Tchik of Seven Voices",
@@ -39412,7 +39664,7 @@
    ],
    [
     "Tchik of Seven Voices",
-    "Tchik of Seven Voices took a beating, I heard. Licking wounds somewhere in the Dark Finger."
+    "Tchik of Seven Voices took a beating, I heard. Licking wounds somewhere in Vain."
    ],
    [
     "Tchik of Seven Voices",
@@ -39472,15 +39724,15 @@
    ],
    [
     "Pyke Ludlow",
-    "Pyke Ludlow hit a caravan in the Great Desert this week. Nobody got their goods back."
+    "Pyke Ludlow hit a caravan in the Spider Plains this week. Nobody got their goods back."
    ],
    [
     "Pyke Ludlow",
-    "Travellers through the Great Desert go in bigger groups now. Pyke Ludlow is about."
+    "Travellers through the Spider Plains go in bigger groups now. Pyke Ludlow is about."
    ],
    [
     "Pyke Ludlow",
-    "Pyke Ludlow's lot took a cart near the Great Desert. Took the driver too."
+    "Pyke Ludlow's lot took a cart near the Spider Plains. Took the driver too."
    ],
    [
     "Pyke Ludlow",
@@ -39488,7 +39740,7 @@
    ],
    [
     "Pyke Ludlow",
-    "Pyke Ludlow has gone quiet. Holed up somewhere in the Great Desert, I'd bet."
+    "Pyke Ludlow has gone quiet. Holed up somewhere in the Spider Plains, I'd bet."
    ],
    [
     "Pyke Ludlow",
@@ -39508,7 +39760,7 @@
    ],
    [
     "Pyke Ludlow",
-    "Pyke Ludlow took a beating, they say. Licking wounds somewhere in the Great Desert."
+    "Pyke Ludlow took a beating, they say. Licking wounds somewhere in the Spider Plains."
    ],
    [
     "Pyke Ludlow",

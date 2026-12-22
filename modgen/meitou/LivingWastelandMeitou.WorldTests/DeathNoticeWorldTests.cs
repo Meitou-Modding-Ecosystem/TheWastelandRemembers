@@ -8,12 +8,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class DeathNoticeWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_squadmate_shot_out_of_sight_is_remembered_with_how_and_by_whom()
     {
         var payload = typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.CharacterDeath");
         Assert.Equal(payload is not null, DeathNotices.Available);
-        if (payload is null) return;
+        if (payload is null) throw new SkipException("checked in part: can't run here: payload is null");
 
         var data = W.Data([]);
         var world = W.World();

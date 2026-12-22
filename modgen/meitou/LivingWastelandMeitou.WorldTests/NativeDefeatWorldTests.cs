@@ -32,13 +32,13 @@ public sealed class NativeDefeatWorldTests
         finally { (settings.VictoryLines, settings.EnemyVictoryLines) = previous; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void Victory_fallback_yields_to_native_dialogue_for_the_same_opponent(bool native, bool otherTarget)
     {
-        if (native && typeof(World).Assembly.GetType("Meitou.Simulation.Combat.SquadDefeat") is null) return;
+        if (native && typeof(World).Assembly.GetType("Meitou.Simulation.Combat.SquadDefeat") is null) throw new SkipException("can't run here: native && typeof(World).Assembly.GetType('Meitou.Simulation.Combat.SquadDefeat') is null");
         var settings = LwMod.Settings;
         var (old, log, changes) = (settings.VictoryLines, RecordHost.Log, RecordHost.LogChanges);
         var lines = new List<string>();

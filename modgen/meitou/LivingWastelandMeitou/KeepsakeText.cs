@@ -68,9 +68,10 @@ public static class KeepsakeText
     static string Death(Fallen f, Func<string, string> display)
     {
         int day = GameDay.FromHours(f.Hours);
-        string how = f.Killer is null ? $"{f.Cause ?? "Died"} on day {day} at {f.Place}." :
-            $"Fell on day {day} at {f.Place}, killed by {f.Killer}{(string.IsNullOrEmpty(f.KillerFaction) ? "" : " of " + Faction(f.KillerFaction))}.";
-        return how + (f.AvengedBy is null ? " Not yet avenged." : $" Avenged by {display(f.AvengedBy)}.");
+        string how = f.Killer is null ? $"{f.Cause ?? "Died"} on day {day} {PlaceWords.At(f.Place)}." :
+            $"Fell on day {day} {PlaceWords.At(f.Place)}, killed by {f.Killer}{(PlaceWords.NamesPeople(f.KillerFaction) ? " of " + Faction(f.KillerFaction!) : "")}.";
+        // nobody to avenge them on when nobody killed them (SWEEP.md F15)
+        return how + (f.AvengedBy is null ? f.Killer is null ? "" : " Not yet avenged." : $" Avenged by {display(f.AvengedBy)}.");
     }
 
     static string Record(Fallen f, MemberRecord? m)

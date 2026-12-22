@@ -3,6 +3,7 @@ using System.Runtime.Loader;
 using LivingWasteland.MeitouMod;
 using Meitou.Content;
 using Meitou.Data.Fcs;
+using Meitou.Data.World;
 using Meitou.Data.Gameplay.Dialogue;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -44,13 +45,13 @@ public sealed class SystemRegistrationWorldTests
         }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void The_release_client_registers_and_creates_every_expected_twr_system(bool shipped)
     {
         var helper = shipped ? Environment.GetEnvironmentVariable("TWR_SHIPPED_HELPER_DLL") : typeof(LwMod).Assembly.Location;
-        if (string.IsNullOrWhiteSpace(helper)) return; // A standalone test run has no release artefact.
+        if (string.IsNullOrWhiteSpace(helper)) throw new SkipException("A standalone test run has no release artefact.");
         using var world = StartWorld(Path.GetFullPath(helper), out var conditions);
         var names = world.Systems.Select(SimulationExtensions.FactoryOf).OfType<SystemFactory>().Select(f => f.Name).ToArray();
         var version = typeof(World).Assembly.GetName().Version!;
@@ -93,6 +94,22 @@ public sealed class SystemRegistrationWorldTests
         Assert.True(giver(new DialogueCheck(world, townsperson, player, check)));
     }
 
+    // SWEEP.md: these conditions could all have gone missing and every world test still passed
+    [Fact]
+    public void Outlaw_and_war_talk_answers_through_the_registered_conditions()
+    {
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions, withTown: true);
+        var speaker = W.Spawn(world, "Speaker", W.Bandits, default);
+        W.Spawn(world, "Leaf", W.Player, default);
+        world.RunTicks(3);
+        bool Holds(int code, int value) => conditions[code](new DialogueCheck(world, speaker, speaker, new DialogueCondition(code, 0, 0, value)));
+
+        Assert.Single(Enumerable.Range(0, 6), doing => Holds(21000, doing));       // an outlaw is always up to exactly one thing
+
+        Assert.False(Holds(22000, 1));
+        Assert.False(Holds(24000, 1));                    // answered, and no: nobody is at war here
+    }
+
     [Fact]
     public void Optional_title_awards_and_tavern_tales_require_the_companion_record()
     {
@@ -117,10 +134,10 @@ public sealed class SystemRegistrationWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Victory_lines_require_a_nearby_squadmate()
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
         using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
         var speaker = W.Spawn(world, "Leaf", W.Player, default);
         SquadMembershipWorldTests.Resident(world);
@@ -195,10 +212,10 @@ public sealed class SystemRegistrationWorldTests
         Assert.StartsWith("said lw_fixture_talk by Barman to ", line);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Mourning_lines_require_a_fallen_squadmate()
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
         using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
         var speaker = W.Spawn(world, "Leaf", W.Player, default);
         var resident = SquadMembershipWorldTests.Resident(world);
@@ -233,7 +250,7 @@ public sealed class SystemRegistrationWorldTests
     }
 
     static World StartWorld(string helperPath, out IReadOnlyDictionary<int, DialogueConditionHandler> conditions,
-        bool includeCompanion = false)
+        bool includeCompanion = false, bool withTown = false)
     {
         var folder = Directory.CreateTempSubdirectory("twr-registration-");
         try
@@ -241,7 +258,12 @@ public sealed class SystemRegistrationWorldTests
             // Exercise the same data-gated registrations as a full TWR installation, without any game files.
             File.WriteAllText(Path.Combine(folder.FullName, "lw_codes.json"), """
                 {
-                  "variables": [], "takeItems": [], "build": "fixture", "night": 27921, "said": { "code": 27922, "roots": ["lw_fixture_talk"] },
+                  "variables": [], "takeItems": [], "build": "fixture",
+                  "outlaws": [{ "code": 21000, "index": 0, "name": "Fixture outlaw" }],
+                  "wars": [{ "code": 22000, "faction": "The Holy Nation", "player": false }],
+                  "warTowns": { "factions": ["The Holy Nation"], "towns": [{ "code": 24000, "town": "Stack" }] },
+                  "namedKills": [{ "name": "Fog Prince", "killed": 25000, "days": 25500 }],
+                  "night": 27921, "said": { "code": 27922, "roots": ["lw_fixture_talk"] },
                   "camps": [{ "index": 0, "name": "Fixture outlaw", "character": "camp-leader", "squad": "camp-squad", "biomes": [] }],
                   "atlas": {}, "hunters": { "squad": "hunt-fixture" },
                   "notoriety": { "titles": [
@@ -261,8 +283,12 @@ public sealed class SystemRegistrationWorldTests
                 W.Rec("r-Fixture speaker one", FcsRecordType.Character, "Starving Vagrant"),
                 W.Rec("r-Fixture speaker two", FcsRecordType.Character, "Town Trader"),
             };
+            records.Add(W.Rec("r-Fog Prince", FcsRecordType.Character, "Fog Prince"));
+            var town = W.Rec("town-stack", FcsRecordType.Town, "Stack");
+            town.References["faction"] = [new FcsReference("hn", 0, 0, 0)];
+            if (withTown) records.AddRange([town, W.Rec("hn", FcsRecordType.Faction, "The Holy Nation")]);
             if (includeCompanion) records.Add(W.Rec("rent-fixture", FcsRecordType.Faction, "Debt Collectors"));
-            var data = W.Data(records);
+            var data = W.Data(records, withTown ? [new TownPlacement("i-stack", "town-stack", new(10000, 150, 10000), null)] : null);
             var pending = Register(helperPath, folder.FullName, data);
             conditions = (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType().GetProperty("Conditions", Instance)!.GetValue(pending)!;
             LastEffects = (IReadOnlyDictionary<int, DialogueEffectHandler>)pending.GetType().GetProperty("Effects", Instance)!.GetValue(pending)!;

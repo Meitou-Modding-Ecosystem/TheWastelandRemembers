@@ -63,7 +63,7 @@ public static class ItemUses
                 return true;
             }
             if (KeepsakeBook.For(world)?.Remember(world, item, holder) is not { } said) return false;
-            world.Bark(user, said.Bark);
+            if (!Speech.Wordless(world, user)) world.Bark(user, said.Bark);
             world.Post(said.Message);
             LwMod.Log($"item uses: {holder} turned over {item.Record}: \"{said.Bark}\"");
             return true;

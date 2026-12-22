@@ -69,10 +69,10 @@ public class NewsHeardOnceWorldTests
         finally { (LwMod.Settings.OutlawCamps, OutlawCampsSystem.NewsTowns, LwMod.Log) = before; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Asking_about_another_mods_resident_can_return_the_news_about_them()
     {
-        if (typeof(Meitou.Simulation.Factions.Squad).GetProperty("ModTags") is not { } tags) return;
+        if (typeof(Meitou.Simulation.Factions.Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: typeof(Meitou.Simulation.Factions.Squad).GetProperty('ModTags') is not { } tags");
         using var world = Town();
         var residents = new Meitou.Simulation.Factions.Squad
             { Id = world.Squads.NextId(), TemplateId = "residents", Faction = W.Player };
