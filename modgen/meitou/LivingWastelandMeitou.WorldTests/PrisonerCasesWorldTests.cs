@@ -51,7 +51,7 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         return captive;
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Released", true, false, "The squad released Esata the Stone Golem from its cage.")]
     [InlineData("Released", false, false, "Esata the Stone Golem was freed from the squad's cage.")]
     [InlineData("GotOut", false, false, "Esata the Stone Golem escaped the squad's cage.")]
@@ -61,7 +61,7 @@ public sealed class PrisonerCasesWorldTests : IDisposable
     public void Native_cage_departures_record_the_cause_only_if_custody_ends(string cause, bool bySquad, bool recage, string? history)
     {
         var engine = typeof(SimWorld).Assembly;
-        if (engine.GetType("Meitou.Simulation.Locks.HeldCause") is null) return;
+        if (engine.GetType("Meitou.Simulation.Locks.HeldCause") is null) throw new SkipException("can't run here: engine.GetType('Meitou.Simulation.Locks.HeldCause') is null");
         var watch = LifecycleWatch.BuildWatches()[nameof(LifecycleWatch.Held)];
         LwMod.Settings.PrisonerCases = true;
         var data = Data();
@@ -104,12 +104,12 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Character_status_uses_only_verified_custody_from_its_own_snapshot()
     {
         var ui = typeof(UiRegistration);
         var hook = ui.GetMethod("AddCharacterStatusValue");
-        if (hook is null) return;
+        if (hook is null) throw new SkipException("can't run here: hook is null");
         const BindingFlags members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var hostType = ui.Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
         var host = Activator.CreateInstance(hostType, nonPublic: true)!;
@@ -179,13 +179,13 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         Assert.Null(OwnStatus(captive, world.Snapshot));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("town", false)]
     [InlineData("town:fixture", false)]
     [InlineData("town:fixture", true)]
     public void A_cage_in_a_Fiefdom_town_is_outside_squad_custody(string mark, bool indoor)
     {
-        if (typeof(PlayerTown).GetProperty("ModTags") is not { } tags) return;
+        if (typeof(PlayerTown).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: typeof(PlayerTown).GetProperty('ModTags') is not { } tags");
         LwMod.Settings.PrisonerCases = true;
         var data = Data();
         var cases = new PrisonerCases(data, []);
@@ -209,12 +209,12 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         Assert.True(cases.TryHeld(world, PrisonerCases.Esata, out _));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void A_prisoner_transfer_keeps_the_case_open_only_in_squad_custody(bool residentCarries)
     {
-        if (typeof(Meitou.Simulation.Factions.Squad).GetProperty("ModTags") is not { } tags) return;
+        if (typeof(Meitou.Simulation.Factions.Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: typeof(Meitou.Simulation.Factions.Squad).GetProperty('ModTags') is not { } tags");
         LwMod.Settings.PrisonerCases = true;
         var data = Data();
         var cases = new PrisonerCases(data, []);

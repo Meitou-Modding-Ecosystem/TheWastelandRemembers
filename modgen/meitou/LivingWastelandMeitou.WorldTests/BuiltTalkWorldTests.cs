@@ -22,21 +22,66 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
     const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     const string Suffix = "-LivingWasteland.mod";
 
-    [Fact]
+    [SkippableFact]
     public void Squad_acid_rain_warning_has_a_two_hour_root_cooldown()
     {
         var db = LoadFixture(out _);
-        if (db is null) return;
+        if (db is null) throw new SkipException("can't run here: db is null");
         var root = db.OfType((FcsRecordType)18).Single(r => r.Name == "sq_acid_rain_squad");
         var data = PopulationData.Create(db, []);
         Assert.Equal(2f, data.Dialogue.Node(root.StringId)!.CooldownHours);
     }
 
-    [Fact]
+    // roadmap 2.140: a player's log listed 15 of our own records as "game data problems"
+    [SkippableFact]
+    public void Meitou_finds_no_problem_with_our_records()
+    {
+        var db = LoadFixture(out string folder);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        var ours = db.Issues.Where(i => i.File == "LivingWasteland.mod").Select(i => $"{i.Kind}: {i.StringId} {i.Message}").ToArray();
+        output.WriteLine($"{db.Issues.Count} issues in all, {ours.Length} ours");
+        Assert.True(ours.Length == 0, string.Join("\n", ours.Take(20)));
+
+        var twice = FcsReader.ReadFile(Path.Combine(folder, "LivingWasteland.mod")).Records
+            .GroupBy(r => r.StringId).Where(g => g.Count() > 1).Select(g => g.Key).ToArray();
+        Assert.True(twice.Length == 0, "listed twice: " + string.Join(", ", twice.Take(20)));
+    }
+
+    // roadmap 1.41: the speaker's faction measured against itself is always 100
+    [SkippableFact]
+    public void No_built_line_measures_the_speakers_faction_against_itself()
+    {
+        var db = LoadFixture(out _);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        var bad = db.OfType(FcsRecordType.DialogAction).Where(r => r.StringId.EndsWith(Suffix, StringComparison.Ordinal)
+            && r.GetInt("condition name") is 1 or 24 or 25 && r.GetInt("who") == 0 && r.StringId.EndsWith(Suffix, StringComparison.Ordinal))
+            .Select(r => r.StringId).ToArray();
+        Assert.True(bad.Length == 0, string.Join(", ", bad.Take(20)));
+    }
+
+    // roadmap 2.141: after 0.43.3 Meitou asks everyone in sight whether they'd talk; a line that claims the talk pacer's turn when it is only
+    // asked would silence the town
+    [SkippableFact]
+    public void Talk_To_never_carries_the_talk_pacer()
+    {
+        var db = LoadFixture(out string folder);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        using var codes = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "lw_codes.json")));
+        int pacer = codes.RootElement.GetProperty("talk").GetProperty("code").GetInt32();
+        var data = PopulationData.Create(db, []);
+        var roots = db.OfType((FcsRecordType)18).Concat(db.OfType(FcsRecordType.DialoguePackage)).SelectMany(r => r.GetReferences("dialogs"))
+            .Where(r => r.Values.Value0 == DialogueEvents.PlayerTalkToMe).Select(r => r.TargetStringId).ToHashSet();
+        Assert.True(roots.Count > 500, $"only {roots.Count} Talk To dialogues found");
+        var seen = new HashSet<DialogueNode>();
+        bool Paces(DialogueNode n) => seen.Add(n) && (n.Conditions.Any(c => c.Condition == pacer) || n.Children.Any(Paces));
+        Assert.Empty(roots.Select(data.Dialogue.Node).OfType<DialogueNode>().Where(Paces).Select(n => n.StringId));
+    }
+
+    [SkippableFact]
     public void Built_standing_checks_read_the_travellers_faction()
     {
         var db = LoadFixture(out _);
-        if (db is null) return;
+        if (db is null) throw new SkipException("can't run here: db is null");
         (string Root, string Faction, int Passes, int Fails)[] probes =
         [
             ("bl_hn_cold", "1083-gamedata.base", 9, 10),
@@ -127,11 +172,11 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         Assert.False(MeetsStanding(fails), $"{rootName} should fail at {fails}.");
     }
 
-    [Fact]
+    [SkippableFact]
     public void Captives_keep_local_talk_and_skip_distant_service_gossip()
     {
         var db = LoadFixture(out _);
-        if (db is null) return;
+        if (db is null) throw new SkipException("can't run here: db is null");
         var data = PopulationData.Create(db, []);
         var talk = new DialogueSystem(data);
         using var world = W.World(talk);
@@ -172,11 +217,11 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         Assert.False(MayTell(captiveStory.StringId, 0));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Pacifier_offers_peace_before_veteran_advice_and_accepts_the_right_captive()
     {
         var db = LoadFixture(out string folder);
-        if (db is null) return;
+        if (db is null) throw new SkipException("can't run here: db is null");
         var data = PopulationData.Create(db, []);
         var pending = SystemRegistrationWorldTests.Register(typeof(LwMod).Assembly.Location, folder, data);
         var conditions = (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType()
@@ -239,11 +284,11 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Built_talk_to_preserves_guard_and_service_openings()
     {
         var db = LoadFixture(out string folder);
-        if (db is null) return;
+        if (db is null) throw new SkipException("can't run here: db is null");
         var data = PopulationData.Create(db, []);
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "lw_codes.json")));
         int offer = manifest.RootElement.GetProperty("contractOffers").GetProperty("offer").GetInt32();
@@ -340,7 +385,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         }
     }
 
-    static GameDatabase? LoadFixture(out string folder)
+    internal static GameDatabase? LoadFixture(out string folder)
     {
         folder = "";
         var masters = Environment.GetEnvironmentVariable("TWR_GAME_DATA");

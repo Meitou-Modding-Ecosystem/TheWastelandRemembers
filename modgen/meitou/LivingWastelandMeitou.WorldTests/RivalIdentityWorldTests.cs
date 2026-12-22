@@ -15,12 +15,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class RivalIdentityWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void A_second_hunt_after_disk_reload_only_steers_a_party_holding_the_rival(bool keepActor)
     {
-        if (typeof(World).Assembly.GetName().Version < new Version(0, 26)) return;
+        if (typeof(World).Assembly.GetName().Version < new Version(0, 26)) throw new SkipException("can't run here: typeof(World).Assembly.GetName().Version < new Version(0, 26)");
         Assert.True(LastingActors.Available);
         const string name = "Second hunt rival";
         const string bandits = "60-t";
@@ -108,10 +108,10 @@ public sealed class RivalIdentityWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_saved_party_with_the_exact_rival_beats_the_stored_namesake_and_dead_members()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         using var world = W.World();
         var actor = W.Spawn(world, "Hollin", W.Bandits, Vector3.Zero);
         ulong lasting = LastingActors.Grant(world, actor);
@@ -138,10 +138,10 @@ public sealed class RivalIdentityWorldTests
         Assert.NotNull(RivalsSystem.Holding(world, exact, rival));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_party_restored_from_disk_can_be_found_before_its_rival_is_materialised()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         using var world = W.World();
         const ulong actorId = 258;
         var quick = new SaveFile();
@@ -173,11 +173,11 @@ public sealed class RivalIdentityWorldTests
         Assert.Same(party, RivalsSystem.FindHolding(world, new RivalsSystem.Rival { Name = "Hollin", ActorId = actorId }));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Meitou_can_split_a_living_downed_rival_when_its_mates_unload()
     {
         var keepDowned = typeof(PopulationSystem).GetProperty("KeepDowned");
-        if (keepDowned is null || !LastingActors.Available) return;
+        if (keepDowned is null || !LastingActors.Available) throw new SkipException("can't run here: keepDowned is null || !LastingActors.Available");
         var population = new PopulationSystem(W.Data([]));
         keepDowned.SetValue(population, true);
         using var world = W.World(population);
@@ -209,10 +209,10 @@ public sealed class RivalIdentityWorldTests
         Assert.Same(separated, RivalsSystem.FindHolding(world, rival));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_saved_rival_uses_its_engine_id_instead_of_the_nearest_matching_name()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         bool setting = LwMod.Settings.Rivals;
         LwMod.Settings.Rivals = true;
         try

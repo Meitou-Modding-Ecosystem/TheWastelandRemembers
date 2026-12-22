@@ -10,13 +10,13 @@ using Xunit;
 [Collection("settings")]
 public sealed class HusbandryBirthWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Only_the_released_breeding_path_records_a_birth_even_when_the_post_is_full()
     {
         var path = Environment.GetEnvironmentVariable("TWR_TEST_HUSBANDRY_DLL");
         var spawn = typeof(PopulationSystem).GetMethod("SpawnIntoPlayerSquad",
             [typeof(World), typeof(int), typeof(string), typeof(Vector2), typeof(float)]);
-        if (string.IsNullOrWhiteSpace(path) || spawn is null) return;
+        if (string.IsNullOrWhiteSpace(path) || spawn is null) throw new SkipException("can't run here: string.IsNullOrWhiteSpace(path) || spawn is null");
 
         var animalBehaviors = Environment.GetEnvironmentVariable("TWR_TEST_ANIMAL_BEHAVIORS_DLL");
         Assert.False(string.IsNullOrWhiteSpace(animalBehaviors));

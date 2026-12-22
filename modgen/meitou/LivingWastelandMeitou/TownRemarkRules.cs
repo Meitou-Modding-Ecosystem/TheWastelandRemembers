@@ -81,7 +81,7 @@ public static class TownRemarkRules
     ];
     static readonly string[] Dead =
     [
-        "That one won't be robbing anyone again.", "Bringing in bodies now? Charming.", "Dead or alive, the bounty's the same.",
+        "That one won't be robbing anyone again.", "Bringing in bodies now? Charming.", "Dead pays half. Still pays.",
         "Leave it by the gate. Someone will see to it.", "No trial needed for that one, then.",
     ];
     static readonly string[] Cities =

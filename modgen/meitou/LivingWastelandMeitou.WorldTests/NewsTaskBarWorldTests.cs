@@ -7,11 +7,11 @@ using Xunit;
 [Collection("settings")]
 public sealed class NewsTaskBarWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_listening_request_leaves_the_inbound_queue_but_still_answers_on_schedule()
     {
         var bar = typeof(CharacterCold).GetProperty("ModTaskBar");
-        if (bar is null) return;
+        if (bar is null) throw new SkipException("can't run here: bar is null");
         var oldSession = NightlyHooks.CurrentAsks;
         bool enabled = LwMod.Settings.AskForNews;
         try
@@ -37,13 +37,13 @@ public sealed class NewsTaskBarWorldTests
         }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_queued_news_question_shows_a_bar_until_the_original_answer_tick(bool differentBar)
     {
         var bar = typeof(CharacterCold).GetProperty("ModTaskBar");
-        if (bar is null) return;
+        if (bar is null) throw new SkipException("can't run here: bar is null");
         var oldSession = NightlyHooks.CurrentAsks;
         bool enabled = LwMod.Settings.AskForNews;
         try

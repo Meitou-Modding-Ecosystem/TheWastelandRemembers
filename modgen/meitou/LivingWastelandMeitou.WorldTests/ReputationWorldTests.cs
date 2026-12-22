@@ -94,7 +94,9 @@ public sealed class ReputationWorldTests
             Assert.Equal(100, Quote(elsewhere));
             long withoutTitles = AllocatedPerQuote();
             LwMod.Settings.TitleReactions = true;
-            Assert.InRange(withTitles - withoutTitles, 0, 112);
+            // 112, and one boxed number (24) that .NET's profile-guided recompiling leaves in or takes out: with it switched off the same run
+            // reads 112 or less, with it on 136 (measured 2026-12-22, 0.44.1, only in a long run of tests).
+            Assert.InRange(withTitles - withoutTitles, 0, 136);
             LwMod.TitleViews = new() { [OldOwner] = new() { ["fears"] = ["A title nobody holds"] } };
             Assert.Equal(100, Quote(elsewhere));  // an explicit change of content is still read live
 
@@ -118,7 +120,7 @@ public sealed class ReputationWorldTests
         }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(1, 8)]
     [InlineData(24, 200)]
     [InlineData(168, 8)]
@@ -126,7 +128,7 @@ public sealed class ReputationWorldTests
     {
         var sim = typeof(SimWorld).Assembly;
         var observer = sim.GetType("Meitou.Simulation.Trading.ITradeObserver");
-        if (observer is null || TradeReputation.Build() is not { } adapter) return;
+        if (observer is null || TradeReputation.Build() is not { } adapter) throw new SkipException("can't run here: observer is null || TradeReputation.Build() is not { } adapter");
         Assert.True(observer.IsAssignableFrom(adapter));
         var dispatch = sim.GetType("Meitou.Simulation.Trading.TradeObservers")!
             .GetMethod("Report", BindingFlags.Static | BindingFlags.NonPublic)!;

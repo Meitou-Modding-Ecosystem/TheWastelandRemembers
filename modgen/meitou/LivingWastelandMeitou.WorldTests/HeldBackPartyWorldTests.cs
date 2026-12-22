@@ -15,11 +15,11 @@ using Xunit;
 [Collection("settings")]
 public sealed class HeldBackPartyWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_native_cage_stays_held_and_departed_prisoners_leave_no_live_diagnostic_entry()
     {
         var watches = LifecycleWatch.BuildWatches();
-        if (!watches.TryGetValue("Held", out var held) || !watches.TryGetValue("Removed", out var removed)) return;
+        if (!watches.TryGetValue("Held", out var held) || !watches.TryGetValue("Removed", out var removed)) throw new SkipException("can't run here: !watches.TryGetValue('Held', out var held) || !watches.TryGetValue('Removed', out var removed)");
         var data = W.Data([]);
         var deeds = new LwDeedsSystem([], data);
         var cases = new PrisonerCases(data, []);
@@ -69,11 +69,11 @@ public sealed class HeldBackPartyWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_stand_in_the_game_holds_back_until_the_squad_leaves_is_not_walked_on()
     {
         var awaits = typeof(Platoon).GetProperty("AwaitsLeave");
-        if (awaits is null) return;                                   // Meitou before 0.24 has no such hold
+        if (awaits is null) throw new SkipException("Meitou before 0.24 has no such hold");
         var data = W.Data([]);
         using var world = W.World(new PopulationSystem(data));
         W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
@@ -121,10 +121,10 @@ public sealed class HeldBackPartyWorldTests
         Assert.Same(holding, RivalsSystem.FindHolding(world, rival));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_prisoner_flickering_in_and_out_of_a_cage_logs_a_few_lines_not_one_a_tick()
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue("Held", out var adapter)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Held", out var adapter)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Held', out var adapter)");
         using var world = W.World((ITickSystem)Activator.CreateInstance(adapter)!);
         var id = W.Spawn(world, "Slowline", W.Bandits, Vector3.Zero);
         var captive = world.Characters.Cold(id.Slot)!;

@@ -436,11 +436,11 @@
    "lines": [
     {
      "say": [
-      "Good evening, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
+      "Well met, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
       "You have the look of someone who has been well raised. It is a shame what the Plains do to manners.",
       "Pardon the smell. It is not unkind; it is just salt, and time, and some small history.",
       "I read in a flame, once, that one should offer a stranger bread. I have only ever offered what I had.",
-      "You need not be anxious. Not tonight. Tonight I am only a man watching a road."
+      "You need not be anxious. Not now. For the moment I am only a man watching a road."
      ]
     }
    ]
@@ -1046,6 +1046,7 @@
   },
   {
    "id": "cn_wh_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Warden Hush"
@@ -1852,10 +1853,10 @@
    "lines": [
     {
      "say": [
-      "The bounty on the polite cannibal has been collected. Twenty thousand cats. The Cities are very quiet about who got it.",
-      "I heard the man who did it did not even ask for the receipt. Just walked off. Where does one find that sort of person?",
+      "The polite cannibal is dead. Twenty thousand cats, that head was worth. The Cities are very quiet about who did it.",
+      "I heard whoever did it just walked off. Where does one find that sort of person?",
       "They say the Quill fellow was educated. I hope the education was not wasted on the afterlife.",
-      "The man who killed Quill walks like he owes the world a cat. I think it is a healthy thing."
+      "Whoever killed Quill has better table manners than he did. I think it is a healthy thing."
      ]
     }
    ]
@@ -2111,9 +2112,9 @@
    "lines": [
     {
      "say": [
-      "The Salt Mother is dead, they say. The Holy Nation posted a bounty and a prayer. The prayer was not answered; the bounty was.",
+      "The Salt Mother is dead, they say. The Holy Nation posted a bounty and a prayer. One of the two did the work.",
       "A woman who keeps people like hams. May the Flame burn her house and her barrels together.",
-      "Eighteen thousand cats on the Mother. Collected at last. The Inquisition is satisfied.",
+      "Eighteen thousand cats on the Mother, all those years. The Inquisition is satisfied at last.",
       "The Salt Mother is no more. The Book calls such women witches. The Book was kind."
      ]
     }
@@ -2137,7 +2138,7 @@
    "lines": [
     {
      "say": [
-      "The Salt Mother's bounty was paid out. Eighteen thousand cats. A small fee for something so large.",
+      "The Salt Mother is dead. Eighteen thousand cats, they offered. A small fee for something so large.",
       "Funny thing: the price of salt in the north has crashed. Everyone is dumping stock they won't say they have.",
       "The Cities do not ask how she cured. Only that she is cured.",
       "Her cure-houses are being looted. By whom, nobody says. The Cities will tax whatever is left."
@@ -2473,12 +2474,6 @@
       "Hush dead by your hand. We remember.",
       "Murderer. Murderer on our road. Murderer with Hush's blood.",
       "No meat. No toll. No peace. Go!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -20
-      ]
      ]
     }
    ]
@@ -2512,12 +2507,6 @@
       "Hush dead by your hand. We remember.",
       "Murderer. Murderer on our road. Murderer with Hush's blood.",
       "No meat. No toll. No peace. Go!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -20
-      ]
      ]
     }
    ]
@@ -2580,12 +2569,6 @@
       "Hush not here. Everything quiet. Little ones ask where she is. We say: ask the stranger.",
       "Bring her back. Bring her back or we count your steps.",
       "We are patient. Hush taught us patience. Do not mistake it for forgiveness."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -10
-      ]
      ]
     }
    ]

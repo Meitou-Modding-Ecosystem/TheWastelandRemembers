@@ -218,7 +218,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_name", 
    "id": "ds_exile_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
@@ -394,6 +394,7 @@
    ],
    "chance": 3,
    "repeat": 3,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -737,6 +738,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -974,6 +976,7 @@
   },
   {
    "id": "ds_prag_bar_zealots",
+   "while_leads": ["Esata the Stone Golem", "Bayan"],
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -1040,6 +1043,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -1485,7 +1489,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_hum", 
    "id": "ds_ronin_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
@@ -1693,7 +1697,7 @@
     {
      "say": [
       "This one may ask a thing? What does the no-hive want, when there's no hum to ask?",
-      "No-hive. Why do you walk alone? We ask only to understand. We ask only once. We ask again.",
+      "No-hive. Why do you walk with no hum? We ask only to understand. We ask only once. We ask again.",
       "Trade is simple. Trade is good. ... What is it like, to choose what to carry?",
       "The warm ones choose. This one watches choosing.",
       "Buy, sell, go. Also: do you tire of deciding? We wonder.",
@@ -2373,15 +2377,7 @@
   {
    "id": "ds_sib_wanted",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "packages": [
-    "Holy Nation Civilian",
-    "Holy Nation Shopkeep",
-    "Holy farmer peasant",
-    "Holy Nation Gate Guard",
-    "holy nation guard",
-    "Holy Nation Paladin",
-    "Holy Priest"
-   ],
+   "packages": ["Holy Nation Civilian", "Holy farmer peasant", "Holy Priest"],
    "player_only": true,
    "if": [
     {
@@ -2400,7 +2396,7 @@
       "Hunted, are you? Move on. I didn't see where you went.",
       "Outlaws are vermin, we say. I have learned to say it with my eyes down.",
       "The Nation would burn you. I would feed you. Do not tell the Nation.",
-      "I do not see wanted men. I see tired ones. Go with Okran's blessing, if it will have you."
+      "I do not see anyone wanted. I see someone tired. Go with Okran's blessing, if it will have you."
      ]
     }
    ]
@@ -2471,7 +2467,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_sibling", 
    "id": "ds_sib_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
@@ -2741,7 +2737,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_page", 
    "id": "ds_doubter_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
@@ -3050,7 +3046,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_debt", 
    "id": "ds_tc_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
@@ -3456,6 +3452,7 @@
   },
   {
    "id": "ds_hash_stranger",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Swamper",
@@ -3509,6 +3506,7 @@
   },
   {
    "id": "ds_hash_wanted",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Swamper",
@@ -3599,6 +3597,7 @@
   },
   {
    "id": "ds_hash_foe",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "packages": [
     "Swamper",
@@ -3624,6 +3623,7 @@
   },
   {
    "id": "ds_hash_won",
+   "while_leads": "Big Grim",
    "event": "EV_I_DEFEATED_SQUAD",
    "packages": [
     "Swamper",
@@ -3648,6 +3648,7 @@
   },
   {
    "id": "ds_hash_bar_toast",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Swampers"

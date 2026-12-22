@@ -12,12 +12,12 @@ public sealed class StoryTaskBarWorldTests
 {
     static readonly PropertyInfo? bar = typeof(CharacterCold).GetProperty("ModTaskBar");
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_mourner_gets_one_bar_and_a_foreign_bar_is_left_alone(bool foreignBar)
     {
-        if (bar is null) return;
+        if (bar is null) throw new SkipException("can't run here: bar is null");
         const string keepsake = "keepsake-test";
         bool trophies = LwMod.Settings.Trophies, memorials = LwMod.Settings.Memorials;
         var previousKeepsake = Trophies.Keepsake;

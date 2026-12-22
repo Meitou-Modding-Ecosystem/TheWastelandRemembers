@@ -125,8 +125,10 @@ def main(argv=None):
             del builders[m.mod_name]
         elif m.mod_name in a.skip:
             del builders[m.mod_name]
+    written = []
     for m in builders.values():
         path = m.write(a.out, db)
+        written.append(path)
         problems += validate.check(path, db, extra=[b2.parsed(db)["records"] for b2 in builders.values() if b2 is not m],
                                    mod_codes=meitou_manifest is not None,
                                    protected_talk_roots=meitou_manifest["protectedTalkRoots"] if meitou_manifest else ())
@@ -136,6 +138,18 @@ def main(argv=None):
     heard_rows, stale = listener_check.run()
     problems += [f"listener: {r['file']} {r['id']}: {r['why']}: {r['text'][:80]!r}" for r in heard_rows if not r["reviewed"]]
     problems += [f"listener_allow.json: stale entry {s_['id']}: {s_['text'][:60]!r}" for s_ in stale]
+    # Nobody who is silent in the base game gets words from us (roadmap 1.0).
+    import speakers
+    from content import wordless
+    base = gamedb.GameDB(a.data_dir).recs
+    whole = gamedb.GameDB(a.data_dir, extra=written).recs
+    spoken = {}
+    for who, root in speakers.given_words(base, whole, wordless):
+        spoken.setdefault(who, []).append(root)
+    problems += [f"silent in the base game, but ours gives them words: {who}: {', '.join(sorted(r)[:5])} ({len(r)})" for who, r in sorted(spoken.items())]
+    if meitou_manifest:
+        problems += [f"nobody can be hired with {name}: the build left it unattached (SWEEP.md F20)"
+                     for name in meitou_target.hiring_left_out(builders.values(), meitou_manifest["protectedTalkRoots"])]
     for pr in problems:
         print("INVALID:", pr)
     if meitou_manifest is not None:

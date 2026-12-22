@@ -1,11 +1,5 @@
 [
  {
-  "rule": "F-size",
-  "id": "al_legion_carry",
-  "text": "You carry a living one through the ash. The ash will have both of you.",
-  "why": "both = the carrier and the one carried"
- },
- {
   "rule": "A-flatskin",
   "id": "al_arrive_bonefields",
   "text": "Skulls as long as a flatskin's arm. The Stone Golem would weep.",
@@ -64,12 +58,6 @@
   "id": "fd_uhl_bar_jobs",
   "text": "I had a good job, once. Then they came and worked for half. Now where am I? Drinkin' with you lot.",
   "why": "bar talk to fellow drinkers"
- },
- {
-  "rule": "A-gender",
-  "id": "fd_rs_neut_hn",
-  "text": "Yes, sir. No, sir. I know the Flame. I know the Flame.",
-  "why": "a Rebirth slave reciting drilled answers, not addressing the listener"
  },
  {
   "rule": "F-size",
@@ -302,7 +290,7 @@
  {
   "rule": "B-skeleton",
   "id": "cn_aq_neutral",
-  "text": "Good evening, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
+  "text": "Well met, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
   "why": "'if you are hungry': an offer, fine to a skeleton"
  },
  {
@@ -334,5 +322,23 @@
   "id": "gm_cannibal_bitter",
   "text": "Mine blood. Your blood. Same, soon.",
   "why": "a cannibal's threat; idiom"
+ },
+ {
+  "rule": "A-gender",
+  "id": "ol_gammer_tuck_contract",
+  "text": "Tuck, the Plough Captain. A funny old man, if you ignore the corpses. Find him in the green edges and bring him in.",
+  "why": "about the outlaw, a man, not to the listener"
+ },
+ {
+  "rule": "A-gender",
+  "id": "ol_gammer_tuck_contract",
+  "text": "I'll fetch the old man.",
+  "why": "about the outlaw, a man, not to the listener"
+ },
+ {
+  "rule": "A-gender",
+  "id": "rc_hale_q",
+  "text": "The Gaffer? He raids the coast in spring. Old man, big spoon, bigger appetite. He camps in the badlands.",
+  "why": "about the outlaw, a man, not to the listener"
  }
 ]

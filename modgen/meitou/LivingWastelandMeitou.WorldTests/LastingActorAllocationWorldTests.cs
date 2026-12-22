@@ -5,10 +5,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class LastingActorAllocationWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Repeated_lasting_id_reads_and_grants_keep_the_identity_without_boxing()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         using var world = W.World();
         var actor = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
         var cold = world.Characters.Cold(actor.Slot)!;

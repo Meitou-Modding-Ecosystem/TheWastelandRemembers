@@ -49,10 +49,10 @@ public class LeaveAloneWorldTests
 
     // Version 6: left alone by Meitou's lasting id (0.23+), which survives a rename: the same survivor, renamed by its own mod before the
     // fight, is still left alone. Older Meitou has no lasting ids: nothing to check.
-    [Fact]
+    [SkippableFact]
     public void A_survivor_left_alone_by_lasting_id_is_never_made_a_rival_even_renamed()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         var (world, _, _, foe) = Fight("Zokaa the Scarred");
         Assert.NotEqual("Zokaa the Scarred", world.Characters.Cold(foe.Slot)!.Name);   // control
 

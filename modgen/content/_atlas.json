@@ -350,7 +350,7 @@
    "known": "The Rebel Farmers' fort in Sinkuun.",
    "explored": [
     "Swamp domes and shacks, and Boss Simion over them.",
-    "Farmers who stopped paying the Holy Nation, and lived."
+    "Farmers who stopped paying the Empire, and lived."
    ]
   },
   "Cult Village": {
@@ -675,7 +675,7 @@
   "Tinfist": {
    "epithet": "leader of the Anti-Slavers",
    "place": "Spring",
-   "about": "A man in a machine body who wants every slave freed and every slaver dead.",
+   "about": "A Skeleton who wants every slave freed and every slaver dead.",
    "wanted_for": "The United Cities want him for war on their slave trade.",
    "rumours": [
     "ba_tinfist",
@@ -693,9 +693,9 @@
    ]
   },
   "High Inquisitor Valtena": {
-   "epithet": "the High Inquisitor",
-   "region": "the Holy Nation",
-   "about": "The Holy Nation's chief inquisitor. Sinners fear her; so do the faithful.",
+   "epithet": "High Inquisitor of Okran's Shield",
+   "place": "Okran's Shield",
+   "about": "Holds Okran's Shield for the Holy Nation. Sinners fear him. So do the faithful.",
    "rumours": [
     "ba_valtena",
     "bv_valtena"
@@ -889,8 +889,8 @@
   "Boss Simion": {
    "epithet": "boss of the Rebel Farmers",
    "place": "Fort Simion",
-   "about": "Leads farmers who stopped paying the Holy Nation, and lived.",
-   "wanted_for": "The Holy Nation wants him for rebellion.",
+   "about": "Leads farmers who stopped paying the Empire, and lived.",
+   "wanted_for": "The United Cities want him for rebellion.",
    "rumours": [
     "bb_sim",
     "bv_simion"
@@ -966,10 +966,10 @@
    ]
   },
   "Blue Eyes": {
-   "epithet": "an outlaw of the Holy Nation's borders",
-   "region": "the Holy Nation's borders",
-   "about": "Wanted by the Holy Nation for heresy. Says what the priests will not.",
-   "wanted_for": "Wanted by the Holy Nation.",
+   "epithet": "a smuggler and con artist",
+   "place": "Mourn",
+   "about": "Drinks in Mourn on other people's cats, and always has something to sell.",
+   "wanted_for": "The United Cities want her for smuggling and fraud.",
    "rumours": [
     "bd_blueeyes"
    ]

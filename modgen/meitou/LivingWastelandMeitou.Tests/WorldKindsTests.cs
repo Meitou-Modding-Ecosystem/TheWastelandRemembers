@@ -8,6 +8,10 @@ public class WorldKindsTests
     {
         Assert.False(WorldKinds.CanShareNews("Renamed Fogmen", "18893-rebirth.mod"));
         Assert.False(WorldKinds.HoldsGrudges("Renamed Fogmen", "18893-rebirth.mod", null, "unknown"));
+        Assert.False(WorldKinds.CanShareNews("Shrieking Bandits"));
+        Assert.False(WorldKinds.CanShareNews("Renamed machines", "42085-rebirth.mod"));
+        Assert.True(WorldKinds.Wordless("41587-rebirth.mod"));                 // a Fogman
+        Assert.False(WorldKinds.Wordless(null));
         Assert.False(WorldKinds.KeepsLaw("Fishmen"));
         Assert.False(WorldKinds.KeepsLaw("Painted Tribe"));
         Assert.False(WorldKinds.KeepsLaw("Blood Butcher Tribe"));

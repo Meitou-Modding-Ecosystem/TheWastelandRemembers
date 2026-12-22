@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-20 (build de, Meitou 0.17.3 through 0.44.x).
+Updated 2026-12-22 (build dh, Meitou 0.17.3 through 0.47.x).
 
 
 For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
@@ -45,6 +45,14 @@ Players asked for the existing features to work properly before more are added, 
 - Criers with something to say in towns that are quiet now, starting with the Fishing Villages.
 
 ## Recently done
+- The twelve recruits can be hired again, and pay is only taken when they join (dh).
+- Prisoners say the lines they were given (dh).
+- Jobs and contracts on an outlaw stop once they're dead (dh).
+- 15 jobs and 8 outlaw contracts that nobody offered can be found again (dh).
+- People who don't speak in the base game don't speak here (dh).
+- A warning before a fight over a training dummy, and no attack warnings about visitors (dh).
+- Remarks from people who see your squad don't cost standing or add bounties (dh).
+- In co-op, a friend's server no longer overwrites your own settings (dh).
 - Three jobs can be finished again: their steps named a faction nobody in the game belongs to. A new check catches such lines (dg).
 - Bandit toll, parley and begging talk reads your standing again (dg).
 - A rival still far off is no longer called "waiting outside" before they reach the town (dg).

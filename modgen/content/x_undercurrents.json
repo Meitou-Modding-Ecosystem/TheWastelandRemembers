@@ -164,6 +164,7 @@
   },
   {
    "id": "uc_phoenix_hn",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_BAR_TALK",
    "factions": [
     "The Holy Nation"
@@ -284,6 +285,7 @@
   },
   {
    "id": "uc_phoenix_hn_neut",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "The Holy Nation"
@@ -795,6 +797,7 @@
   },
   {
    "id": "uc_grim_hound",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Hounds"
@@ -839,6 +842,7 @@
   },
   {
    "id": "uc_grim_swamp",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Swampers",
@@ -868,6 +872,7 @@
   },
   {
    "id": "uc_grim_far",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -2148,6 +2153,7 @@
   },
   {
    "id": "uc_reb_bar",
+   "while_leads": "Boss Simion",
    "event": "EV_BAR_TALK",
    "factions": [
     "Rebel Farmers"
@@ -2303,6 +2309,7 @@
   },
   {
    "id": "uc_sw_hedon_bar",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Swampers",
@@ -2370,6 +2377,7 @@
   },
   {
    "id": "uc_sw_hedon_ally",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_ALLY_PLAYER",
    "factions": [
     "Swampers",
@@ -2568,6 +2576,7 @@
   },
   {
    "id": "uc_vault_uc2",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "Police"

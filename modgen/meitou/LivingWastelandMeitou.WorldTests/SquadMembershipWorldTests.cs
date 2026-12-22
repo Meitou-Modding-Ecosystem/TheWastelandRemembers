@@ -23,12 +23,12 @@ public sealed class SquadMembershipWorldTests
         return W.Spawn(world, "Resident", W.Player, Vector3.Zero, squad: residents.Id);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_settled_squadmate_keeps_their_record_and_is_remembered_on_death(bool nativeNotice)
     {
-        if (typeof(Squad).GetProperty("ModTags") is null || nativeNotice && !DeathNotices.Available) return;
+        if (typeof(Squad).GetProperty("ModTags") is null || nativeNotice && !DeathNotices.Available) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null || nativeNotice && !DeathNotices.Available");
         const string keepsake = "test-settled-keepsake";
         var previous = (Trophies.Keepsake, LwMod.Settings.Trophies, LwMod.Settings.Memorials);
         try
@@ -110,10 +110,10 @@ public sealed class SquadMembershipWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_import_uses_portraits_when_the_new_world_reassigns_lasting_ids()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         var oldTracker = new LwDeedsSystem([], null);
         using var old = W.World(oldTracker);
         var original = W.Spawn(old, "Leaf", W.Player, Vector3.Zero);
@@ -143,13 +143,13 @@ public sealed class SquadMembershipWorldTests
         Assert.Equal(3, importedTracker.Deeds.Record.Member(importedTracker.Deeds.Who(returningCold)).Kills);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("town")]
     [InlineData("caravan:town:rivergate:1")]
     [InlineData("patrol:town:rivergate:1")]
     public void A_courier_copy_carried_by_fiefdom_does_not_count_for_the_squad(string fiefdomTag)
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
         using var world = W.World();
         var resident = Resident(world, fiefdomTag);
         var bag = new Inventory();
@@ -166,10 +166,10 @@ public sealed class SquadMembershipWorldTests
         Assert.Equal(1, LwMod.SquadCarries(world, "page"));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Skill_notices_only_cover_squad_members()
     {
-        if (typeof(Squad).GetProperty("ModTags") is null || Notices.LevelUpNotifyLoaded) return;
+        if (typeof(Squad).GetProperty("ModTags") is null || Notices.LevelUpNotifyLoaded) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null || Notices.LevelUpNotifyLoaded");
         using var world = W.World();
         var resident = Resident(world);
         var leaf = W.Spawn(world, "Notice fixture Leaf", W.Player, Vector3.Zero);
@@ -195,6 +195,15 @@ public sealed class SquadMembershipWorldTests
 
     static object? fixtureSight;
 
+    /// <summary>Puts the stand-in below in place before any test runs. After about 30 calls the runtime compiles the engine's small BuildingOf
+    /// into the helper's BarTalk, and a patch made after that is never called: with enough tests before this one, it failed on working code.</summary>
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void PatchBeforeAnythingIsCompiled()
+    {
+        if (typeof(World).GetProperty("Sight")?.PropertyType.GetMethod("BuildingOf", [typeof(int)]) is { } buildingOf)
+            new Harmony("twr.test.bar-audience").Patch(buildingOf, prefix: new HarmonyMethod(typeof(SquadMembershipWorldTests), nameof(InFixtureBar)));
+    }
+
     static bool InFixtureBar(object __instance, ref string? __result)
     {
         if (!ReferenceEquals(__instance, fixtureSight)) return true;
@@ -202,7 +211,7 @@ public sealed class SquadMembershipWorldTests
         return false;
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("settled")]
     [InlineData("animal")]
     [InlineData("unconscious")]
@@ -210,7 +219,7 @@ public sealed class SquadMembershipWorldTests
     [InlineData("asleep")]
     public void Bar_talk_waits_for_a_squadmate_who_can_listen(string listener)
     {
-        if (listener == "settled" && typeof(Squad).GetProperty("ModTags") is null) return;
+        if (listener == "settled" && typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: listener == 'settled' && typeof(Squad).GetProperty('ModTags') is null");
         var voice = W.Rec("r-Patron", FcsRecordType.Character, "Patron");
         var pack = W.Rec("bar-pack", (FcsRecordType)73, "Bar talk");
         var root = W.Rec("bar-root", (FcsRecordType)18, "Bar chat");
@@ -245,25 +254,35 @@ public sealed class SquadMembershipWorldTests
                     typeof(CharacterCold).GetProperty(nameof(CharacterCold.CarriedBy))!.SetValue(cold, patron);
                     break;
                 case "asleep":
-                    if (typeof(CharacterCold).GetProperty("InSomething") is not { } held) return;
+                    if (typeof(CharacterCold).GetProperty("InSomething") is not { } held) throw new SkipException("can't run here: (typeof(CharacterCold).GetProperty('InSomething') is not { } held)");
                     held.SetValue(cold, Enum.Parse(held.PropertyType, "Bed"));
-                    if (!Sleep.Is(world, onlyListener)) return;  // the older clients cannot expose sleep
+                    if (!Sleep.Is(world, onlyListener)) throw new SkipException("the older clients cannot expose sleep");
                     break;
             }
         }
         world.RunTicks(2);
 
-        var buildingOf = world.Sight.GetType().GetMethod("BuildingOf", [typeof(int)])!;
-        var harmony = new Harmony("twr.test.bar-audience");
         try
         {
             fixtureSight = world.Sight;
-            harmony.Patch(buildingOf, prefix: new HarmonyMethod(typeof(SquadMembershipWorldTests), nameof(InFixtureBar)));
             bar.Invoke(state, [world]);
             world.RunTicks(12);
             Assert.DoesNotContain(dialogue.PublishSpeech(), bubble => bubble.Speaker == patron);
 
-            W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+            var talker = world.Characters.Cold(patron.Slot)!;
+            var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+            float peace = data.Relations.Get(W.Bandits, W.Player);
+            foreach (string trouble in new[] { "the speaker fights", "the squad fights", "they are enemies" })
+            {
+                talker.InCombat = trouble == "the speaker fights";
+                world.Characters.Cold(leaf.Slot)!.InCombat = trouble == "the squad fights";
+                if (trouble == "they are enemies") data.Relations.Add(W.Bandits, W.Player, -100);
+                bar.Invoke(state, [world]);
+                world.RunTicks(12);
+                Assert.DoesNotContain(dialogue.PublishSpeech(), bubble => bubble.Speaker == patron);
+            }
+            (talker.InCombat, world.Characters.Cold(leaf.Slot)!.InCombat) = (false, false);
+            data.Relations.Add(W.Bandits, W.Player, peace - data.Relations.Get(W.Bandits, W.Player));
             world.RunTicks(2);
             bar.Invoke(state, [world]);
             world.RunTicks(12);
@@ -272,14 +291,13 @@ public sealed class SquadMembershipWorldTests
         finally
         {
             fixtureSight = null;
-            harmony.Unpatch(buildingOf, HarmonyPatchType.Prefix, harmony.Id);
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_rumour_needs_a_squadmate_in_earshot()
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
         using var world = W.World();
         Resident(world);
         Assert.False(GossipLink.InEarshot(world, Vector3.Zero));
@@ -288,10 +306,10 @@ public sealed class SquadMembershipWorldTests
         Assert.True(GossipLink.InEarshot(world, Vector3.Zero));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_residents_blow_does_not_start_outlaw_retaliation_against_the_squad()
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
         using var world = W.World();
         var outlaw = new CampCode(0, "Fixture outlaw", "fixture-outlaw", "fixture-crew", []);
         var camps = new OutlawCampsSystem([outlaw], null, null);
@@ -313,12 +331,12 @@ public sealed class SquadMembershipWorldTests
         Assert.NotNull(book.StruckOf(0));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void Only_the_squad_carrying_an_unannounced_rival_ends_their_grudge(bool residentCarries)
     {
-        if (typeof(Squad).GetProperty("ModTags") is null) return;
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
         var rivals = new RivalsSystem(null);
         using var world = W.World(rivals);
         var resident = Resident(world);

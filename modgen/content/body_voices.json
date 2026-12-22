@@ -55,6 +55,17 @@
    ]
   },
   {
+   "races": [
+    "Greenlander",
+    "Scorchlander",
+    "Shek",
+    "Hive Prince",
+    "Hive Worker Drone",
+    "Hive Soldier Drone",
+    "Hive Prince South Hive",
+    "Hive Worker Drone South Hive",
+    "Hive Soldier Drone South Hive"
+   ],
    "id": "bv_hurt_stoic",
    "event": "EV_BEING_HEALED_START",
    "packages": [
@@ -137,9 +148,9 @@
    "lines": [
     {
      "say": [
-      "I can crawl. That will do.",
-      "Leave me a wall to lean on.",
-      "The legs are done. The rest isn't."
+      "Up. Slowly.",
+      "It holds. Barely.",
+      "I can limp. That will do."
      ]
     }
    ]
@@ -197,6 +208,17 @@
    ]
   },
   {
+   "races": [
+    "Greenlander",
+    "Scorchlander",
+    "Shek",
+    "Hive Prince",
+    "Hive Worker Drone",
+    "Hive Soldier Drone",
+    "Hive Prince South Hive",
+    "Hive Worker Drone South Hive",
+    "Hive Soldier Drone South Hive"
+   ],
    "id": "bv_hurt_dry",
    "event": "EV_BEING_HEALED_START",
    "packages": [
@@ -279,9 +301,9 @@
    "lines": [
     {
      "say": [
-      "I would walk, but they have other plans.",
-      "My legs have left the company.",
-      "Carry me or leave me. I'm not particular."
+      "One good leg. That's a quorum.",
+      "I'd race you, but let's not.",
+      "Standing. Let's call it that, anyway."
      ]
     }
    ]
@@ -339,6 +361,17 @@
    ]
   },
   {
+   "races": [
+    "Greenlander",
+    "Scorchlander",
+    "Shek",
+    "Hive Prince",
+    "Hive Worker Drone",
+    "Hive Soldier Drone",
+    "Hive Prince South Hive",
+    "Hive Worker Drone South Hive",
+    "Hive Soldier Drone South Hive"
+   ],
    "id": "bv_hurt_anxious",
    "event": "EV_BEING_HEALED_START",
    "packages": [
@@ -421,9 +454,9 @@
    "lines": [
     {
      "say": [
-      "I can't stand. I can't stand!",
-      "Don't leave me here.",
-      "My legs. Why will they not move?"
+      "It hurts to stand on it. Is it meant to do that?",
+      "Slow down, please. I can't keep up.",
+      "What if it gives way?"
      ]
     }
    ]
@@ -446,7 +479,7 @@
    "lines": [
     {
      "say": [
-      "Lost a leg. Fine. Bandage me.",
+      "Lost a leg. Fine. See to it.",
       "I'll hold a grudge about that one.",
       "Patch me up. I'm not done.",
       "That one cost me."
@@ -472,7 +505,7 @@
    "lines": [
     {
      "say": [
-      "Lost an arm. Fine. Bandage me.",
+      "Lost an arm. Fine. See to it.",
       "I'll hold a grudge about that one.",
       "Patch me up. I'm not done.",
       "That one cost me."
@@ -481,6 +514,17 @@
    ]
   },
   {
+   "races": [
+    "Greenlander",
+    "Scorchlander",
+    "Shek",
+    "Hive Prince",
+    "Hive Worker Drone",
+    "Hive Soldier Drone",
+    "Hive Prince South Hive",
+    "Hive Worker Drone South Hive",
+    "Hive Soldier Drone South Hive"
+   ],
    "id": "bv_hurt_blunt",
    "event": "EV_BEING_HEALED_START",
    "packages": [
@@ -563,9 +607,9 @@
    "lines": [
     {
      "say": [
-      "Legs are gone. Carry me.",
-      "Can't walk. Fix it.",
-      "Don't leave me. Fix me."
+      "Leg's bad. I'll limp.",
+      "Up. Don't rush me.",
+      "It bends. That's enough."
      ]
     }
    ]

@@ -19,17 +19,18 @@ public static class CaptiveTalk
             ["Feed me and I might remember something.", "Can't think on an empty belly."]),
         (["Dust Bandits", "Bloodraiders", "Black Dragon Ninjas", "Hounds"],
             ["Cut me loose and maybe we'll talk.", "Ask your mother for news."]),
-        (["Cannibals", "Cannibal Hunters"],
+        (["Cannibals"],
             ["Hrrh. No talk. Hungry.", "Soft one asks. Soft one gets nothing."]),
         (["Skin Bandits", "Skeleton Bandits"],
             ["Request refused. This unit is your prisoner.", "This unit has no news for its captor."]),
-        (["Sand Ninjas", "Shinobi Thieves", "Flotsam Ninjas", "Trade Ninjas"],
+        (["Sand Ninjas", "Shinobi Thieves", "Trade Ninjas"],
+            ["My people will be along. Ask them.", "A ninja in a cage keeps quiet. Remember that."]),
+        (["Flotsam Ninjas"],
             ["My sisters will be along. Ask them.", "A ninja in a cage keeps quiet. Remember that."]),
         (["Western Hive", "Southern Hive", "Hive Diaspora"],
             ["The hive does not speak to those who cage it.", "Let this one go home. Then it might remember."]),
         (["Tech Hunters", "Mercenary Guild"],
             ["I'm paid to talk. Nobody's paying.", "The Guild pays for what I know. You don't."]),
-        (["Fogmen"], ["Hrrrh."]),
     ];
 
     const string Default = "Open the cage and I might remember something.";

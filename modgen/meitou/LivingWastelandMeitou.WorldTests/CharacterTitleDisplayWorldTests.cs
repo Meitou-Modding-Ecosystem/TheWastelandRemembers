@@ -10,16 +10,16 @@ using Xunit;
 [Collection("settings")]
 public sealed class CharacterTitleDisplayWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Native_name_hook_only_adds_the_title_to_the_matching_actors_panel()
     {
         // WorldReady clears the cache even with titles disabled, before any UI has been registered.
         CharacterTitleDisplay.Clear();
         var core = Assembly.Load("Meitou.Core");
         var context = core.GetType("Meitou.Localisation.ShownTextContext");
-        if (context?.GetProperty("Character") is null) return;
+        if (context?.GetProperty("Character") is null) throw new SkipException("can't run here: context?.GetProperty('Character') is null");
         var hook = typeof(UiRegistration).GetMethod("AddText", [typeof(Func<,>).MakeGenericType(context, typeof(string))]);
-        if (hook is null) return;
+        if (hook is null) throw new SkipException("can't run here: hook is null");
         var setting = typeof(LwSettings).GetProperty("TitlesInCharacterNames");
         Assert.NotNull(setting);
         var settings = LwMod.Settings;

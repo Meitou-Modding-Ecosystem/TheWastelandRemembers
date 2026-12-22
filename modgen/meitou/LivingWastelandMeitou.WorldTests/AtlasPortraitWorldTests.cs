@@ -9,10 +9,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class AtlasPortraitWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Named_atlas_portraits_follow_a_verified_live_actor_and_keep_the_record_fallback()
     {
-        if (typeof(UiNode).GetProperty("PortraitOf") is null) return;
+        if (typeof(UiNode).GetProperty("PortraitOf") is null) throw new SkipException("can't run here: typeof(UiNode).GetProperty('PortraitOf') is null");
         var settings = LwMod.Settings;
         var enabled = typeof(LwSettings).GetProperty("LiveAtlasPortraits");
         Assert.NotNull(enabled);

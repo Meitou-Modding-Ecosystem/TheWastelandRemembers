@@ -7,11 +7,11 @@ using Xunit;
 [Collection("settings")]
 public sealed class SuccessorCharacterTagWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_named_outlaws_record_not_their_name_earns_the_optional_tag()
     {
         var tags = typeof(World).GetProperty("CharacterTags");
-        if (tags is null) return;
+        if (tags is null) throw new SkipException("can't run here: tags is null");
         var settings = LwMod.Settings;
         bool before = settings.SavedCharacterTags;
         try
@@ -34,13 +34,13 @@ public sealed class SuccessorCharacterTagWorldTests
         finally { settings.SavedCharacterTags = before; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void A_recognised_successor_gets_a_saved_character_tag_without_claiming_their_namesake(bool growingBounties)
     {
         var registry = typeof(World).GetProperty("CharacterTags");
-        if (registry is null) return;
+        if (registry is null) throw new SkipException("can't run here: registry is null");
         var set = registry.PropertyType.GetMethod("Set")!;
         var get = registry.PropertyType.GetMethod("Get", [typeof(CharacterId), typeof(string)])!;
         var settings = LwMod.Settings;

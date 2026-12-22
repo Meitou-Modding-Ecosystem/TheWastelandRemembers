@@ -9,10 +9,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class KeepsakeProvenanceWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_keepsakes_story_survives_a_transfer_slot_reuse_and_an_inventory_reload()
     {
-        if (typeof(ItemInstance).GetProperty("ModTag") is null) return;
+        if (typeof(ItemInstance).GetProperty("ModTag") is null) throw new SkipException("can't run here: typeof(ItemInstance).GetProperty('ModTag') is null");
         const string template = "keepsake-t";
         var slots = KeepsakeBook.Slots;
         var previousTemplate = Trophies.Keepsake;

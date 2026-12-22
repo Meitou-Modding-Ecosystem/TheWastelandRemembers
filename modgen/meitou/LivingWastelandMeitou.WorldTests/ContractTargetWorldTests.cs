@@ -109,6 +109,25 @@ public sealed class ContractTargetWorldTests
         Assert.Single(f.Bands());               // never placed again for a closed contract
     }
 
+    // SWEEP.md F1: nobody posts a new contract on the dead, on one of the squad, or on someone already in a cell or in chains
+    [Fact]
+    public void An_outlaw_who_is_dead_caught_or_one_of_yours_is_not_wanted_any_more()
+    {
+        using var f = new Fixture();
+        string who = f.Code.Character;
+        Assert.True(f.Camps.StillWanted(f.World, who));
+        var book = (CampBook)typeof(OutlawCampsSystem).GetFields(Instance).Single(x => x.FieldType == typeof(CampBook)).GetValue(f.Camps)!;
+        book.Custody[who] = OutlawHold.Enslaved;
+        Assert.False(f.Camps.StillWanted(f.World, who));
+        book.Custody.Remove(who);
+        var joined = W.Spawn(f.World, f.Code.Name, W.Player, new Vector3(-60000, 150, -60000));
+        f.World.Uniques.Bind(who, joined);
+        f.World.RunTicks(1);
+        Assert.False(f.Camps.StillWanted(f.World, who));
+        f.World.Uniques.Died(who, false);
+        Assert.False(f.Camps.StillWanted(f.World, who));
+    }
+
     [Fact]
     public void An_outlaw_already_out_is_not_copied_and_word_gives_where_they_are()
     {

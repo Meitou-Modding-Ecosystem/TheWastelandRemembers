@@ -77,6 +77,29 @@ SUCC_ACCEPTED = ["They keep to {o}'s old ground. Start there.", "Same roads {o} 
 SUCC_REPORT = ["{s} too? Then maybe that gang is finished. Here's your pay.", "That's two of that gang's bosses now. Here's your pay."]
 
 
+# Packages of people with no words of their own: their vanilla lines are screams, shrieks, gurgles, nods. A dialogue of ours with a word in it
+# never attaches to one, whatever the route. A Fogman getting back up said "Please don't hit me while I'm standing!" (a player's log on dg,
+# 2026-12-21) after two clean-ups that only looked at lines written for Fogmen. Lore: kenshi.wiki/fogmen, /shrieking-bandits
+# ("unintelligible"), /fishmen ("never speak"), /ray (no tongue), /agnu ("unable to speak"). test_silent_voices finds the silent speakers in
+# the vanilla data itself and checks the built mod.
+WORDLESS_PACKAGES = {"fogman", "Shrieking bandits", "Gurgler", "Ray", "Agnu (recruit)", "Agnu (player)", "cheat police", "screeee"}
+SOUND = re.compile(
+    r"^(?:/(?:WREE|SHRIEK|GLURGH|AGNU|POLICE)/|\*[^*]+\*|beep|w+r+e+|h*m+|m+|n+|h+n+|schlp|e+k*|ai+y*[ae]+h*|fl+o+p|fnar+|squ?e+|(?:he){2,}h?"
+    r"|(?:ha){2,}h?|g*r+g*h+|gr+a+h+|a+g*h+|gl+u+r+g+h+|s[ck]+r+e+)$", re.I)
+
+
+def wordless(text):
+    """Whether a line is only sounds: screams, hums, *actions*."""
+    tokens = [t for t in re.split(r"(\*[^*]+\*)|[\s!?.,]+", text) if t]
+    return bool(tokens) and all(SOUND.match(t) for t in tokens)
+
+
+def said(line):
+    yield from line.get("say") or []
+    for then in line.get("then") or []:
+        yield from said(then)
+
+
 def successor_contracts(pack):
     """A contract on each outlaw's successor, made from the outlaw's own contract (same givers, 60% of the pay), offered only once the
     successor has taken over (the "successor:" mark)."""
@@ -169,10 +192,13 @@ class Compiler:
         self.errors, self.warnings = [], []
         self.states = {}                     # name -> sid (ours or the game's)
         self.created = {}                    # (kind, name) -> sid of records this build creates (outlaws, squads)
+        self.hints = {}                      # quest id -> dialogue records that point at it ("until_taken")
         self.job_details = {}                # quest variable -> authored information for the Jobs page
         self.dialogue_explanations = []
         self.tokens = tokens if tokens is not None else {r["name"] for r in db.recs.values() if r["type"] == 84}
         self._pkg_cache = None
+        self._our_states = {}          # our world states by id
+        self._dead = None              # character -> the state that says they're dead, whoever did it
         self.stats = {"dialogues": 0, "lines": 0, "variants": 0, "states": 0, "attached": 0, "outlaws": 0, "contracts": 0, "clones": 0, "changes": 0}
 
     # ---- name lookups ----------------------------------------------------------------------------
@@ -209,6 +235,7 @@ class Compiler:
         r["str"] = {"notes": spec.get("notes", "")}
         r["ref"]["NPC is"] = [(char, is_, 0, 0)]
         self.b.add(r)
+        self._our_states[sid] = r
         self.states[name] = sid
         self.stats["states"] += 1
         return sid
@@ -222,6 +249,108 @@ class Compiler:
             return self.states[name]
         self.errors.append(f"{ctx}: unknown world state '{name}' (define it in world_states or use a game one)")
         return None
+
+    def killed_npc(self, sid):
+        """The one character a "killed by player" state is about, or None for any other state."""
+        state = (self._our_states.get(sid) or self.db.recs.get(sid)) if sid else None
+        who = state["ref"].get("NPC is", ()) if state else ()
+        if len(who) != 1 or who[0][1] != STATE_IS["dead"] or not state["bool"].get("player involvement"):
+            return None
+        return who[0][0]
+
+    # Leaders our people name in passing, by the words they use, for a dialogue's "while_leads" key.
+    LEADERS = {"Dust King": r"Dust King", "Big Grim": r"\bGrim\b", "Emperor Tengu": r"\bTengu\b|Emperor", "Holy Lord Phoenix": r"Phoenix|sixty-second",
+               "Esata the Stone Golem": r"Esata|Stone Golem|(?<!Crab )\bQueen\b", "Tinfist": r"Tinfist", "Bugmaster": r"Bugmaster", "Boss Simion": r"Simion",
+               "Valamon": r"Valamon", "Flying Bull": r"Flying Bull", "High Inquisitor Seta": r"\bSeta\b", "High Inquisitor Valtena": r"Valtena",
+               "Bayan": r"Bayan", "Big Fang": r"Big Fang", "Big Al": r"Big Al\b", "Big Gray": r"Big Gray", "Savant": r"Savant|[Ee]ighty thousand",
+               "Meat Lord": r"Meat Lord", "Cannibal Grand Wizard": r"Gran' Wizard", "Finch": r"Finch",
+               "Moll": r"\bMoll\b", "Mukai The Mountain": r"Mukai", "Longen": r"Longen", "Lord Inaba": r"Inaba"}
+
+    def leads_state(self, character, ctx):
+        """The state "this leader is alive and free", the game's own where it has one."""
+        who = self.look("character", character, ctx)
+        for r in self.db.recs.values():
+            npc = r["ref"].get("NPC is", ())
+            if len(npc) == 1 and npc[0][0] == who and npc[0][1] == STATE_IS["alive"] and not r["bool"].get("player involvement") \
+                    and not (set(r["ref"]) - {"NPC is"}):
+                return r["name"]
+        name = f"{character} is alive"
+        self.make_state({"name": name, "npc": character, "is": "alive", "player": False})
+        return name
+
+    def while_leads(self, d, ctx):
+        """Lines that name a leader as if they still rule are only for while they do (SWEEP.md F36). Each such line is made twice: every variant
+        while the leader is alive and free, and the ones that don't name them at any time. A world state scores +2, taken off again here: a line
+        that scored above the others in its dialogue would be the only one ever said."""
+        leaders = d["while_leads"] if isinstance(d["while_leads"], list) else [d["while_leads"]]
+        lines, found = [], set()
+        for ln in d["lines"]:
+            say = ln.get("say") if isinstance(ln.get("say"), list) else [ln.get("say") or ""]
+            named = [who for who in leaders if any(re.search(self.LEADERS[who], t) for t in say)]
+            if not named:
+                lines.append(ln)
+                continue
+            found |= set(named)
+            rest = [t for t in say if not any(re.search(self.LEADERS[who], t) for who in named)]
+            lines.append(dict(ln, states=list(ln.get("states") or []) + [[self.leads_state(who, ctx), True] for who in named],
+                              _bonus=ln.get("_bonus", 0) - 2 * len(named)))
+            if rest:
+                lines.append(dict(ln, say=rest))
+        for who in leaders:
+            if who not in found:
+                self.errors.append(f"{ctx}: while_leads, but no line names {who}")
+        return dict(d, lines=lines)
+
+    # Talk that says or shows it only just happened. A world state stays true for the rest of the save, so without a limit people were
+    # still "drinking tonight" to a death on day 20 when it was day 200 (SWEEP.md F28).
+    JUST_NOW = re.compile(r"\b(tonight|today|last night|yesterday|this morning|this week)\b|^You have him\b|We have the worst man", re.I)
+    JUST_NOW_DAYS = 5
+
+    def just_now(self, d):
+        """The same split for lines about a killing or a capture that say "tonight": those are only for the first days."""
+        news = next((s for s, true in d.get("states") or [] if true and re.search(r"\b(killed|imprisoned|dead)\b", s, re.I)), None)
+        if not news:
+            return d
+        lines = []
+        for ln in d["lines"]:
+            say = ln.get("say") if isinstance(ln.get("say"), list) else [ln.get("say") or ""]
+            rest = [t for t in say if not self.JUST_NOW.search(t)]
+            if len(rest) == len(say):
+                lines.append(ln)
+                continue
+            lines.append(dict(ln, _just_now=news, _bonus=ln.get("_bonus", 0) - 1))
+            if rest:
+                lines.append(dict(ln, say=rest))
+            self.stats["just_now"] = self.stats.get("just_now", 0) + 1
+        return dict(d, lines=lines)
+
+    def dead_state(self, killed):
+        """The state "this person is dead, whoever did it" for a "killed by player" state, made when neither the game nor we have one; None for
+        any other kind of state. Meitou's "killed by player" stays false when someone else did it, so a job that asked for only that went on
+        being offered on the dead (SWEEP.md F1)."""
+        npc = self.killed_npc(killed)
+        who = (self.db.recs.get(npc) or next((r for r in self.b.records if r["sid"] == npc), None)) if npc else None
+        if not who or not who["bool"].get("unique"):           # Meitou keeps no states for the many: every fog nest has a Fog Prince
+            return None
+        if self._dead is None:
+            self._dead = {}
+            for r in [*self.db.recs.values(), *self._our_states.values()]:
+                who = r["ref"].get("NPC is", ()) if r["type"] == 110 else ()
+                if len(who) == 1 and who[0][1] == STATE_IS["dead"] and not r["bool"].get("player involvement") \
+                        and not (set(r["ref"]) - {"NPC is"}):
+                    self._dead.setdefault(who[0][0], r["sid"])
+        if npc not in self._dead:
+            name = (self._our_states.get(killed) or self.db.recs[killed])["name"].removesuffix(" killed by player") + " is dead"
+            sid = self.b.sid()
+            r = B._rec(110, sid, name)
+            r["bool"] = {"player involvement": 0}
+            r["str"] = {"notes": ""}
+            r["ref"]["NPC is"] = [(npc, STATE_IS["dead"], 0, 0)]
+            self.b.add(r)
+            self._our_states[sid] = r
+            self.states[name] = self._dead[npc] = sid
+            self.stats["states"] += 1
+        return self._dead[npc]
 
     # ---- packages --------------------------------------------------------------------------------
     def _packages(self):
@@ -308,6 +437,9 @@ class Compiler:
             elif p == "bar:all":
                 out |= bars
             elif p == "all":
+                # Peoples speak too differently for one line to fit them all: "all" only reaches the packages of someone named.
+                if not any(spec.get(k) for k in ("factions", "races", "characters")):
+                    self.errors.append(f"{ctx}: a line for everybody; name the factions, races or characters who say it")
                 out |= every
             else:
                 made = self.created.get(("package", p))
@@ -319,6 +451,8 @@ class Compiler:
                 else:
                     self.errors.append(f"{ctx}: no dialogue package named '{p}'")
         out = {p for p in out if self.db.get(p) or p in self.b.known_names}
+        if not spec.get("lines") or not all(wordless(t) for line in spec["lines"] for t in said(line)):
+            out = {p for p in out if (self.db.get(p) or {}).get("name") not in WORDLESS_PACKAGES}
         out = {self.live_package(p) for p in out}
         if spec.get("event") == "EV_BAR_TALK" and spec.get("bar_only", True) and faction_sids:
             narrowed = out & bars
@@ -438,6 +572,10 @@ class Compiler:
             self.errors.append(f"{ctx}: unknown condition {cond}")
             return None
         who = WHO.get(str(c.get("who", "me")), c.get("who", 0))
+        if cond in ("DC_RELATIONS", "DC_IS_ALLY", "DC_IS_ENEMY") and who == 0:
+            # Meitou compares the speaker's faction with itself: always 100 (roadmap 1.41)
+            self.errors.append(f"{ctx}: {cond} must ask about the target (\"who\": \"target\"), not the speaker")
+            return None
         cmp_ = CMP.get(c.get("cmp", "=="), None)
         if cmp_ is None:
             self.errors.append(f"{ctx}: bad comparison {c.get('cmp')}")
@@ -537,6 +675,12 @@ class Compiler:
         lsid = self.b.line(say, speaker=ln.get("speaker", "T_ME"), effects=effects, conditions=conds,
                            children=children, chance=ln.get("chance", 100.0), refs=refs or None,
                            repetition=ln.get("repeat", 0))
+        if ln.get("_just_now"):
+            if not hasattr(self, "recent_marks"):
+                self.recent_marks = []
+            self.recent_marks.append((self.b.records[-1]["sid"], self.state_sid(ln["_just_now"], ctx), ln["_just_now"], 1, self.JUST_NOW_DAYS))
+        if ln.get("_bonus"):
+            self.b.records[-1]["int"]["score bonus"] = self.b.records[-1]["int"].get("score bonus", 0) + ln["_bonus"]
         if explanation := ln.get("explain"):
             for line in (explanation["question"], explanation["answer"]):
                 self.check_text(line, ctx)
@@ -630,16 +774,26 @@ class Compiler:
         return (i.startswith("rm_") and i.endswith("_fresh")) or i.startswith("wn_") or (
             i.startswith("on_") and i.endswith(("_1_sight", "_3_sight", "_out_sight", "_caught_sight")))
 
+    def check_pause(self, spec, ctx):
+        """The game's "repetition limit" is a code, not hours. Anything else is no pause at all (SWEEP.md: 154 dialogues said 24)."""
+        if spec.get("repeat", 0) not in range(7):
+            self.errors.append(f"{ctx}: repeat {spec['repeat']} is not a pause: 0 none, 6 twenty minutes, 1 two hours, 2 six hours, 3 two days, "
+                               "4 a week, 5 once")
+        for line in [*(spec.get("lines") or []), *(spec.get("then") or [])]:
+            if isinstance(line, dict):
+                self.check_pause(line, ctx)
+
     WANTED_HEAT = 14   # Heat.cs HeatMap.Tier: "wanted" from 14
 
     @staticmethod
     def friendly(d):
-        """Whether a dialogue is warmth from good standing: gated on relations or reputation above 20."""
-        return any(isinstance(c, dict) and c.get("cond") in ("DC_RELATIONS", "DC_REPUTATION") and c.get("cmp") in (">", ">=")
+        """Whether a dialogue is warmth from good standing: gated on relations or reputation above 20, or on the sight of an ally (50 and up)."""
+        return d.get("event") == "EV_I_SEE_ALLY_PLAYER" or any(isinstance(c, dict) and c.get("cond") in ("DC_RELATIONS", "DC_REPUTATION") and c.get("cmp") in (">", ">=")
                    and isinstance(c.get("value"), (int, float)) and c["value"] >= 20 for c in d.get("if") or [])
 
     def build_dialogue(self, d):
         ctx = f"dialogue '{d.get('id')}'"
+        self.check_pause(d, ctx)
         # Town criers (Meitou only, Criers.cs): every piece of news townsfolk pass on (rumours, outlaw news, war news, title talk) also gets a
         # crier's copy on EV_I_SEE_PLAYER_NICE_BUILDING, an event neither vanilla data nor Meitou uses, which the helper fires on a local
         # it picks as the town's crier: an opening call, then the news, always said when its conditions hold (same id prefix, so the gossip
@@ -651,7 +805,7 @@ class Compiler:
             facs = list(d.get("factions") or [])
             if facs:
                 cry["factions"] = facs + [a for f in facs for a in self.CRIER_ALIASES.get(f, []) if a not in facs]
-            cry.update({"id": f"{d['id']}_cry", "event": "EV_I_SEE_PLAYER_NICE_BUILDING", "chance": 100, "repeat": 24, "score": 10, "_cry": True,
+            cry.update({"id": f"{d['id']}_cry", "event": "EV_I_SEE_PLAYER_NICE_BUILDING", "chance": 100, "repeat": 3, "score": 10, "_cry": True,
                         "lines": [{"say": self.CRIER_OPENERS, "then": [dict(ln) for ln in d["lines"]]}]})
             self.build_dialogue(cry)
             self.stats["crier_news"] = self.stats.get("crier_news", 0) + 1
@@ -662,6 +816,12 @@ class Compiler:
                 and not d.get("_cry") and not str(d.get("id", "")).startswith("cr_")):
             self.stats["crier_event_kept_clear"] = self.stats.get("crier_event_kept_clear", 0) + 1
             return
+        if d.get("while_leads") and getattr(self, "target", "kenshi") == "meitou":
+            d = self.while_leads(d, ctx)
+        if getattr(self, "target", "kenshi") == "meitou":
+            d = self.just_now(d)
+        if d.get("about") and getattr(self, "target", "kenshi") == "meitou" and not any("about" in c for c in d.get("lw_if") or []):
+            d = dict(d, lw_if=list(d.get("lw_if") or []) + [{"about": self.look("character", d["about"], ctx)}])
         # Contraband (Meitou only): every DC_HAS_ILLEGAL_ITEM check that finds something posts "X has been discovered smuggling Y", so each
         # of our lines that checks is another public discovery (Discord 2026-12-08: UC nobles caught with their own Bloodrum again and
         # again). Lines from people who aren't the law ("I didn't see it") are left out, the rest go to the law's packages alone
@@ -738,10 +898,8 @@ class Compiler:
         extra = list(d.get("if", []))
         if d.get("player_only"):             # the line is aimed at the player, not at any passing NPC squad
             extra.append({"cond": "DC_IS_PLAYER", "who": "target", "value": 1})
-        if d.get("relation"):                # shorthand: ["<", -20] is my relation to the target; ["<", -20, "target"] reads the
-            # target's standing with my faction. On Meitou "me" compares my faction with itself and always reads 100 (test_relation_checks).
-            who = d["relation"][2] if len(d["relation"]) > 2 else "me"
-            extra.append({"cond": "DC_RELATIONS", "who": who, "cmp": d["relation"][0], "value": d["relation"][1]})
+        if d.get("relation"):                # shorthand: ["<", -20] is how the target stands with my faction
+            extra.append({"cond": "DC_RELATIONS", "who": "target", "cmp": d["relation"][0], "value": d["relation"][1]})
         if d.get("personality"):             # one personality tag name of the speaker (see PERSONALITY below)
             tag = PERSONALITY.get(d["personality"])
             if tag is None:
@@ -778,6 +936,10 @@ class Compiler:
                               repetition=d.get("repeat", 0), chance=chance,
                               one_at_a_time=d.get("one_at_a_time", d.get("event") in ("EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ENEMY_PLAYER", "EV_I_SEE_ALLY_PLAYER")), locked=d.get("locked", False), score_bonus=score,
                               for_enemies=d.get("for_enemies", False), target_type=d.get("target_type", 0))
+        if quest := d.get("until_taken"):                   # points at an errand: said until it's taken (make_quest adds the check)
+            root = self.b.records[-1]
+            root["int"]["score bonus"] -= 1                 # the check adds a point: keep the line's rank among its siblings
+            self.hints.setdefault(quest, []).append(root)
         if d.get("zones"):                 # a zone's arrival dialogue (the player squad speaks when it enters the zone)
             for z in d["zones"]:
                 zs = self.db.find("zone", z)
@@ -856,6 +1018,10 @@ class Compiler:
                     self.lw_marks.append((sid, "night", 0, 0, int(c["night"])))
                 elif "at_rebirth" in c:
                     self.lw_marks.append((sid, "atrebirth", 0, 0, int(c["at_rebirth"])))
+                elif "lived_in" in c:                # {"lived_in": 1}: the speaker is in a town with people in it who'd have them, not a den or a ruin
+                    self.lw_marks.append((sid, "livedin", 0, 0, int(c["lived_in"])))
+                elif "about" in c:                   # {"about": character}: that person is alive and hasn't joined the squad (SWEEP.md F19)
+                    self.lw_marks.append((sid, f"about:{c['about']}", 0, 0, 1))
                 elif "near_place" in c:              # {"near_place": town}: the speaker is near that town (talk about a boss, Atlas homes)
                     self.lw_marks.append((sid, "nearplace:" + c["near_place"], 0, 0, 1))
                     self.stats["near_place"] = self.stats.get("near_place", 0) + 1
@@ -1081,6 +1247,12 @@ class Compiler:
         self.b_ref_add(holder, "inventory", (token["sid"], 1, 0, 0))
         return token["sid"]
 
+    def without_trade(self, character, o, ctx):
+        """The outlaw's template sells something the outlaw doesn't: leave those dialogue packages off the copy."""
+        gone = {self.look("package", name, ctx) for name in o.get("drop_packages", [])}
+        if gone:
+            character["ref"]["dialogue package"] = [e for e in character["ref"].get("dialogue package", []) if e[0] not in gone]
+
     def make_outlaw(self, o):
         """A named, unique character with a bounty, its roaming squad, and spawn entries in the zones' ground biomes."""
         ctx = f"outlaw '{o.get('name')}'"
@@ -1106,6 +1278,7 @@ class Compiler:
             if o.get(field):
                 sids = self.looks(kind, o[field], ctx)
                 ch["ref"][key] = [(x, 1, 100, 0) for x in sids]
+        self.without_trade(ch, o, ctx)
         self.b.add(ch)
         self.created[("character", name)] = ch["sid"]
         squad = self.clone(sq_t[-1], f"{name} squad")
@@ -1215,6 +1388,7 @@ class Compiler:
                 for key in ("weapons", "clothing"):
                     if ch["ref"].get(key):
                         sch["ref"][key] = list(ch["ref"][key])
+                self.without_trade(sch, o, ctx)
                 self.b.add(sch)
                 self.created[("character", sc["name"])] = sch["sid"]
                 if src and (token := sc.get("token")) is not None:
@@ -1302,7 +1476,8 @@ class Compiler:
             offer_text = [f"{line} {c.get('risk', risk)}" for line in offer_text]
         offer_line = self.b.line(offer_text, children=[(accept, 0), (decline, 0)])
         refs = {"my faction": [(f, 1) for f in facs]} if facs else {}
-        refs["world state"] = [(state, 0)]
+        dead = self.dead_state(state)
+        refs["world state"] = [(state, 0)] + ([(dead, 0)] if dead else [])
         refs["variable equals"] = [(var, 0)]
         refs["variable less than"] = [(jobs, JOB_CAP)]
         for k, field, kind in (("in town of", "in_town_of", "faction"),):
@@ -1351,7 +1526,7 @@ class Compiler:
         # Meitou scores each required tag +2 (docs/game/dialogue.md "Score"): keep every contract offer at the one-tag score it always had,
         # so it neither wins nor loses more often against the other talk the giver has
         offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds,
-                                score_bonus=adjustment + 2 - 2 * len([t for t in tagcs if t]) if meitou else 0)
+                                score_bonus=(adjustment + 2 - 2 * len([t for t in tagcs if t]) if meitou else 0) - (2 if dead else 0))
         if getattr(self, "target", "kenshi") == "meitou":    # only someone with standing offers work (Meitou helper, GiverRules.cs)
             self.lw_marks.append((offer, "giver", 0, 0, 1))
         if difficulty:
@@ -1515,6 +1690,8 @@ class Compiler:
             return
         ev = "EV_PLAYER_TALK_TO_ME"
         var = self.new_var(f"Quest {qid}")      # 0 = not taken, 1..n+1 = on that step, 99 = paid
+        for hint in self.hints.pop(qid, ()):     # "until_taken": talk that points at this errand stops once it's taken
+            hint["ref"].setdefault("variable equals", []).append((var, 0, 0, 0))
 
         def targeting(spec):
             facs = self.looks("faction", spec.get("factions"), ctx)
@@ -1625,11 +1802,15 @@ class Compiler:
             self.check_text(t, ctx)
         ofacs, opk = targeting(offer)
         orefs = dlg_refs(offer, ofacs, extra_states=([(rep["state"], False)] if state else []) + ([(held_state, False)] if held_sid else []))
+        # everyone the offer needs not to have been killed must not be dead by someone else's hand either
+        dead = sorted({d for sid, value, *_ in orefs.get("world state", ()) if not value and (d := self.dead_state(sid))})
+        if dead:
+            orefs["world state"] = list(orefs["world state"]) + [(d, 0) for d in dead]
         accepted = self.b.line(offer["accepted"], refs=self.refs_from({"give_items": offer["give_items"]}, ctx) if offer.get("give_items") else None)
         self.quest_leg(accepted, qid, 1)                           # Meitou: the route starts where the job was taken
         jobs = self.jobs_var()
         accept = self.b.line(offer["accept"], speaker="T_TARGET_IF_PLAYER", children=[(accepted, 100)], refs={"set variable": [(var, 1)], "add to variable": [(jobs, 1)]})
-        orefs["variable equals"] = [(var, 0)]
+        orefs["variable equals"] = orefs.get("variable equals", []) + [(var, 0)]   # beside the offer's own ("RC flag dace": Dace rides with you)
         orefs["variable less than"] = [(jobs, JOB_CAP)]
         decline = self.b.line(offer.get("decline", ["Not now."]), speaker="T_TARGET_IF_PLAYER")
         offer_line = self.b.line(with_reward(offer["say"], int(rep.get("reward", 1000))), children=[(accept, 0), (decline, 0)])
@@ -1648,7 +1829,7 @@ class Compiler:
             ochance = min(float(offer.get("chance", 40.0)), 25.0)
         adjustment = self.guard_holy_offer(offer, ocs, ctx) if ev == "EV_PLAYER_TALK_TO_ME" else 0
         od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance,
-                             conditions=ocs, score_bonus=adjustment)
+                             conditions=ocs, score_bonus=adjustment - 2 * len(dead))   # a world state scores +2: keep the offer's rank
         if getattr(self, "target", "kenshi") == "meitou":       # no offers to a holder of a title the giver's faction despises
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
@@ -1693,6 +1874,7 @@ class Compiler:
                 "rewardItems": [name for name, _ in rep.get("give_items", [])],
                 "replacement": bool(offer.get("give_items")),
                 "reportState": rep.get("state"),
+                "targetRecord": self.killed_npc(self.state_sid(rep["state"], ctx)) if state else None,
                 "reportHeldState": held_state if held_sid else None,
                 "reportStateId": self.state_sid(rep["state"], f"quest '{qid}'") if rep.get("state") else None,
                 "reportHeldStateId": held_sid,

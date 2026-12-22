@@ -22,6 +22,7 @@ export PATH=$HOME/.dotnet:$PATH DOTNET_ROOT=$HOME/.dotnet DOTNET_TieredCompilati
 ENGINE=/tmp/meitou-releases/0.24.0                       # a Meitou release folder (release_check.sh fills the cache)
 TWR=modgen/release/stage/built/LivingWasteland          # a built mod folder (make_release.py), or one unzipped from a release
 dotnet build modgen/meitou/PerfBench/PerfBench.csproj -c Release -p:Engine="$ENGINE" -o /tmp/perfbench
+dotnet /tmp/perfbench/PerfBench.dll "$ENGINE" "$TWR" talk           # "would they talk?" over the game's own people, with and without TWR (needs TWR_GAME_DATA)
 dotnet /tmp/perfbench/PerfBench.dll "$ENGINE" "$TWR" bench          # small isolated operations (criers, panels)
 dotnet /tmp/perfbench/PerfBench.dll "$ENGINE" "$TWR" details        # developed Atlas, squad sample with panels, content digests
 dotnet /tmp/perfbench/PerfBench.dll "$ENGINE" "$TWR" profile-full   # 1,500 characters, 100 squads, per-system tick times

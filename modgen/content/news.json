@@ -102,7 +102,7 @@
     }
    ],
    "chance": 5,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "id": "wn_ext_1_bar",
@@ -176,7 +176,7 @@
     }
    ],
    "chance": 5,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "id": "wn_ext_2_bar",
@@ -250,7 +250,7 @@
     }
    ],
    "chance": 5,
-   "repeat": 6
+   "repeat": 2
   }
  ]
 }

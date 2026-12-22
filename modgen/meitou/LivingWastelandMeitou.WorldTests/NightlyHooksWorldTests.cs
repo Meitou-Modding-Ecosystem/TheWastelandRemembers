@@ -32,10 +32,10 @@ public sealed class FakeRegistration
 [Collection("settings")]
 public class NightlyHooksWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void The_map_heat_filter_registers_with_the_released_game()
     {
-        if (typeof(UiRegistration).GetMethod("AddMapMarkerFilter") is null) return;
+        if (typeof(UiRegistration).GetMethod("AddMapMarkerFilter") is null) throw new SkipException("can't run here: typeof(UiRegistration).GetMethod('AddMapMarkerFilter') is null");
         const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var hostType = typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
         var host = Activator.CreateInstance(hostType, nonPublic: true)!;
@@ -224,11 +224,11 @@ public class NightlyHooksWorldTests
         Assert.Single(news.AtlasRows());                                  // heard now, without going there
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_faction_turning_on_the_squad_goes_into_History_with_the_reason()
     {
         var observer = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Factions.IRelationChangeObserver");
-        if (observer is null) return;                                    // Meitou before v0.20.2-nightly.20261117: nothing to watch
+        if (observer is null) throw new SkipException("Meitou before v0.20.2-nightly.20261117: nothing to watch");
         var type = RelationWatch.Build(observer);
         Assert.NotNull(type);
         var data = W.Data([]);

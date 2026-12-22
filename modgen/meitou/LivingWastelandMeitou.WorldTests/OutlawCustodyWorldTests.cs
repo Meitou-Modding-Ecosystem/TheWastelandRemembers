@@ -17,7 +17,7 @@ public sealed class OutlawCustodyWorldTests
     static readonly CampCode Vask = new(1, "Orrin Vask", "vask", "vask-band", []);
     static readonly Vector3 Road = new(50000, 150, 50000);
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true, false, false)]
     [InlineData(false, false, false)]
     [InlineData(true, true, false)]
@@ -25,7 +25,7 @@ public sealed class OutlawCustodyWorldTests
     public void A_named_outlaw_taken_by_another_crew_makes_one_local_story(bool named, bool playerCaptor, bool viaKnockout)
     {
         var enslave = typeof(FixtureRegistry).GetMethods().FirstOrDefault(m => m.Name == "Enslave" && m.GetParameters().Length == 4);
-        if (enslave is null) return;
+        if (enslave is null) throw new SkipException("can't run here: enslave is null");
         var slaveTraders = W.Rec("1084-gamedata.base", FcsRecordType.Faction, "Slave Traders");
         var fogmen = W.Rec("18893-rebirth.mod", FcsRecordType.Faction, "Renamed Fogmen");
         var data = W.Data([slaveTraders, fogmen]);
@@ -99,14 +99,14 @@ public sealed class OutlawCustodyWorldTests
         Assert.Contains(news.AtlasRows(), row => row.Row.Contains("Elric Vosk is free again"));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void An_outlaws_police_caging_is_news_except_for_a_player_turn_in(bool byPlayer)
     {
-        if (!LifecycleWatch.BuildWatches().TryGetValue(nameof(LifecycleWatch.Held), out var watcher)) return;
+        if (!LifecycleWatch.BuildWatches().TryGetValue(nameof(LifecycleWatch.Held), out var watcher)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue(nameof(LifecycleWatch.Held), out var watcher)");
         var imprison = typeof(FixtureRegistry).GetMethod("Imprison", [typeof(World), typeof(CharacterId), typeof(Fixture), typeof(float), typeof(CharacterId?)]);
-        if (imprison is null) return;
+        if (imprison is null) throw new SkipException("can't run here: imprison is null");
         var city = W.Rec("test-city", FcsRecordType.Town, "Heft");
         city.Ints["type"] = (int)Meitou.Data.Gameplay.TownType.Town;
         city.References["faction"] = [new("60-t", 0, 0, 0)];

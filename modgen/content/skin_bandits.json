@@ -571,7 +571,7 @@
    "lines": [
     {
      "say": [
-      "Good evening. Don't mind my looking. I only appraise.",
+      "Hello there. Don't mind my looking. I only appraise.",
       "Fine hide. Fine, fine hide. You take good care of it, I can tell.",
       "You walk like someone who has never been cut. How rare, in these parts.",
       "I couldn't help noticing your hands. You must be careful with them.",
@@ -618,7 +618,7 @@
    "lines": [
     {
      "say": [
-      "Good morning, friend. Oh, don't look so startled. It's only a borrowed voice, and a kind one.",
+      "Hello, friend. Oh, don't look so startled. It's only a borrowed voice, and a kind one.",
       "I sound like a farmer, do I not? A good farmer. He insisted I wear it.",
       "Hello. This is my sister's voice. She was so cheerful. I try to keep it up.",
       "Funny how a voice keeps its warmth after the throat is cold. Do you not find?",
@@ -787,31 +787,6 @@
    ],
    "target_races": [
     "Scorchlander"
-   ],
-   "chance": 27,
-   "player_only": true,
-   "repeat": 2,
-   "factions": [
-    "Skin Bandits"
-   ]
-  },
-  {
-   "id": "sb_v_neutral_fogman",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "The painted ones don't come this far. Are you lost? Do be careful.",
-      "Mist-walker. I have always admired your masks. Do they come off? Never mind.",
-      "We aren't friends with the fog. We aren't enemies either. I hope that holds.",
-      "Your people leave faces on poles. We leave faces in wardrobes.",
-      "Do you ever take off the paint? I only ask because I'd so like to see the original.",
-      "The fog follows you like a pet. I wonder if it would follow me, if I wore you."
-     ]
-    }
-   ],
-   "target_factions": [
-    "Fogmen"
    ],
    "chance": 27,
    "player_only": true,
@@ -1821,7 +1796,7 @@
    "lines": [
     {
      "say": [
-      "Good morning, traveller. You have lovely skin. I say that to everyone, but today I mean it.",
+      "Welcome, traveller. You have lovely skin. I say that to everyone, but this time I mean it.",
       "I'm a gentle man. Ask anyone. They'll tell you. They'll tell you in my voice.",
       "Do sit. Don't sit there. That's a chair for the next arrival.",
       "You have my full attention. You have, in fact, my full admiration. It makes me hungry for neatness."
@@ -3222,6 +3197,7 @@
   {
    "id": "sb_rum_hiver_neigh",
    "event": "EV_BAR_TALK",
+   "while_leads": "Savant",
    "lines": [
     {
      "say": [
@@ -3302,6 +3278,7 @@
   {
    "id": "sb_rum_poster_neigh",
    "event": "EV_BAR_TALK",
+   "while_leads": "Savant",
    "lines": [
     {
      "say": [
@@ -4351,6 +4328,7 @@
   {
    "id": "sb_dead_face_shek",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -4509,6 +4487,7 @@
   },
   {
    "id": "sb_hunt_bar",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "lines": [
     {
@@ -4536,6 +4515,7 @@
   },
   {
    "id": "sb_hunt_office",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "lines": [
     {
@@ -4570,8 +4550,8 @@
       "You killed the Skinhouse master? Then the hunters' hall owes you three rounds and an apology.",
       "Half the old contracts ended with that one swing. The clerks cried.",
       "The Skinhouse is empty now. Hunters go in to loot. Some come back wearing nice coats.",
-      "They had a bounty on Savant for years and you collected it in an afternoon. I'm not jealous. I'm just very quiet.",
-      "Forty men dead and the man you killed never lifted a hand. That is how it was always going to end."
+      "They had a bounty on Savant for years and you did it in an afternoon. I'm not jealous. I'm just very quiet.",
+      "Savant never thought anyone would come in after him. That is how it was always going to end."
      ]
     }
    ],

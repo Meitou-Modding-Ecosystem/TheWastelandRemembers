@@ -32,7 +32,11 @@ public sealed class JailedOutlawWorldTests
             cold.Bounties = new BountyLedger();
             var posted = cold.Bounties.Get(W.Bandits, "Shek Kingdom");
             posted.Amount = 1;
-            if (jailed) world.Uniques.Captured(outlaw.StringId, false);
+            if (jailed)
+            {
+                world.Uniques.Captured(outlaw.StringId, false);
+                typeof(Meitou.Simulation.CharacterCold).GetProperty("InSomething")!.SetValue(cold, Meitou.Simulation.Locks.HeldState.Imprisoned);   // in the cage, not only called so (F2)
+            }
             world.RunTicks(320);
 
             int doing = OutlawCampsSystem.DoingIn(world, 0);

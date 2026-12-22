@@ -154,12 +154,12 @@ public class TheftsWorldTests
         Assert.Equal(("Squin", "2 Katana", 6000.0, "town:i-squin"), (p.Town, p.Items, p.Value, p.Node));
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_emitted_observer_forwards_the_engines_GoodsTaken()
     {
         var observer = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Crime.IGoodsTakenObserver");
         var takeType = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Crime.GoodsTaken");
-        if (observer is null || takeType is null) return;                // Meitou before 0.21: nothing to observe
+        if (observer is null || takeType is null) throw new SkipException("Meitou before 0.21: nothing to observe");
         var type = ObserverEmit.Build(observer, "GoodsTaken", typeof(Thefts).GetMethod(nameof(Thefts.Taken))!, "TheftWatchSystem");
         Assert.NotNull(type);
         var (world, thefts, leaf) = Town();

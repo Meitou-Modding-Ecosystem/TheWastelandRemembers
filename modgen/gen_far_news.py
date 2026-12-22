@@ -17,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "content", "x_far_news.json")
 NATION_HEADS = ("Holy Lord Phoenix", "Emperor Tengu", "Esata the Stone Golem")   # talked about everywhere: no far ring
+HELD = ("High Inquisitor Valtena", "Blue Eyes")   # homes corrected 2026-12-22, which would add new talk: held for a play-tested build (SWEEP.md)
 SPEAKERS = ["Drifters", "Free Traders", "Nomads", "Vagrants", "Mercenary Guild", "Traders Guild", "Bounty Hunters", "Tech Hunters",
             "Empire Peasants", "United Cities", "The Holy Nation", "Shek Kingdom", "Anti-Slavers", "Slave Traders",
             "Swampers", "Hounds", "Shinobi Thieves"]
@@ -87,7 +88,7 @@ def build():
         atlas = json.load(fh)
     places, d, out = atlas.get("places", {}), dialogues(), []
     for name, p in atlas.get("people", {}).items():
-        if name in NATION_HEADS or not p.get("rumours"):
+        if name in NATION_HEADS + HELD or not p.get("rumours"):
             continue
         town, f = anchor(p, places), fates(p["rumours"], d)
         if not town or not f:

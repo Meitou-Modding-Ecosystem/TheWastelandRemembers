@@ -26,10 +26,10 @@ public sealed class DialogueNewsWorldTests
 
     static readonly Vector3 Stack = new(10000, 150, 10000);
 
-    [Fact]
+    [SkippableFact]
     public void The_released_game_reply_hook_accepts_the_news_source_on_clients_that_have_it()
     {
-        if (typeof(UiRegistration).GetMethod("AddDialogueReplies") is null) return;
+        if (typeof(UiRegistration).GetMethod("AddDialogueReplies") is null) throw new SkipException("can't run here: typeof(UiRegistration).GetMethod('AddDialogueReplies') is null");
         const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var hostType = typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!;
         var host = Activator.CreateInstance(hostType, nonPublic: true)!;

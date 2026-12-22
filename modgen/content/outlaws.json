@@ -1,5 +1,8 @@
 {
  "pack": "outlaws",
+ "changes": [
+  {"kind": "character", "name": "Shrieking Bandit", "bool": {"dumb": true}}
+ ],
  "outlaws": [
   {
    "name": "Orsa Quillon",
@@ -242,6 +245,7 @@
   },
   {
    "name": "Ilsa Hearthmourn",
+   "drop_packages": ["Pacifier"],
    "token": {"name": "Hearthmourn's Well Stone", "description": "A smooth stone drilled for a cord. Hearthmourn carried it between the wells where she preached."},
    "template": "Holy Pacifier",
    "squad_template": "Holy Army bandits (override) diaspora",
@@ -990,8 +994,8 @@
    "chance": 45,
    "offer": [
     "Ferrant Dray was a lordling with a title, an estate and debts. Now he is a highwayman with a title and a sword. The Cities want the title removed, along with the head.",
-    "Dray. Third son of a failed house, dressed like a lord and robbing like a dog. He haunts the northern flats and the green edges. Bring him down.",
-    "A so-called Lord Dray holds court over travellers in the northern flats. Tolls, taxes, a fee for being looked at. The Cities pay for his absence."
+    "Dray. Third son of a failed house, dressed like a lord and robbing like a dog. He haunts Okran's Valley and the desert edge. Bring him down.",
+    "A so-called Lord Dray holds court over travellers in Okran's Valley. Tolls, taxes, a fee for being looked at. The Cities pay for his absence."
    ],
    "accept": [
     "I'll end his court.",
@@ -999,7 +1003,7 @@
    ],
    "accepted": [
     "He keeps hired swords near him. And he fights better than he governs. Be careful.",
-    "Look in the green edges and along the flats. He avoids the Holy roads."
+    "Look in Okran's Valley, or out by Heng. He keeps off the patrolled roads."
    ],
    "decline": [
     "Nobles are trouble even when ruined.",
@@ -1024,7 +1028,7 @@
    "chance": 45,
    "offer": [
     "A deserter named Hask Morrow walked off his post with his armour and his orders. He now plunders pilgrims on the roads. The Nation wants an example made.",
-    "Sentinel Morrow broke his oath, brother. He is somewhere in Okran's Pride, robbing the faithful on their way to prayer. Return him to the Flame.",
+    "Sentinel Morrow broke his oath. He is somewhere in Okran's Pride, robbing the faithful on their way to prayer. Return him to the Flame.",
     "There is no pardon for a deserter who preys on pilgrims. His name is Morrow. The Holy Nation pays for the correction."
    ],
    "accept": [
@@ -1095,7 +1099,7 @@
    "offer": [
     "Veldt Harrow was a slaver. A legal one, if you like. Then the markets thinned and he stopped selling and started burying. They call him the Tallyman. He counts every head he keeps.",
     "Harrow. He used to take people to market. Now he takes them to the ground, and he writes the numbers in a book. We want the book and the man.",
-    "A butcher walks the flood roads with a ledger. Harrow. Every caravan he stops, he marks. Do not carry that mark home."
+    "A butcher walks the desert roads with a ledger. Harrow. Every caravan he stops, he marks. Do not carry that mark home."
    ],
    "accept": [
     "I'll close his ledger.",
@@ -1103,7 +1107,7 @@
    ],
    "accepted": [
     "He keeps slave hunters with him, men who still think of themselves as honest. They are not.",
-    "Look along the flood roads and the desert south of them. He prefers wet ground, for the digging."
+    "Look round Heng and along the desert roads. He prefers soft ground, for the digging."
    ],
    "decline": [
     "I am no killer.",
@@ -1128,7 +1132,7 @@
    "offer": [
     "Borun Vahl, the Oathless. He broke his vow in the stone circle and was cast out. He kills those who cross his path, and calls it honour.",
     "A Shek who lost his name hunts the high stones. Vahl. The Kingdom does not wish his story told. We wish his bones in the sand.",
-    "Vahl was a warrior until he betrayed his duel. Now he challenges travellers, and does not honour the loser. End him, flatskin."
+    "Vahl was a warrior until he betrayed his duel. Now he challenges travellers, and does not honour the loser. End him."
    ],
    "accept": [
     "I'll end the Oathless.",
@@ -1136,7 +1140,7 @@
    ],
    "accepted": [
     "He fights without mercy. Do not offer a duel. Do not trust his word.",
-    "Look in the dry mountains and the canyons. He sleeps among the stones where nobody asks him questions."
+    "Look in Berserker Country and the Spider Plains. He sleeps among the stones where nobody asks him questions."
    ],
    "decline": [
     "Shek business is Shek business.",
@@ -1208,7 +1212,7 @@
    ],
    "accepted": [
     "He knows our tricks. He taught half of them. Stay out of the open ground.",
-    "Crake roams the bone plains and the badlands. Look for what he leaves behind."
+    "Crake roams the Cannibal Plains and the hills beyond. Look for what he leaves behind."
    ],
    "decline": [
     "Not a hunt I want.",
@@ -1240,7 +1244,7 @@
     "A thief with a taste for tech. Fine."
    ],
    "accepted": [
-    "He prowls the ruined fields and the old robot yards. He works with thieves who like his luck.",
+    "He prowls the Outlands and whatever ruins he finds there. He works with thieves who like his luck.",
     "Be quick. He runs on a shiny trinket and a bad conscience."
    ],
    "decline": [
@@ -1265,7 +1269,7 @@
    "chance": 45,
    "offer": [
     "Teshin Ro. A ronin. His lord died, and he has been paying for it ever since. He duels travellers and cuts the ones who refuse. Many dead, last season.",
-    "A masterless swordsman works the northern roads. Teshin Ro. He does not rob. He only challenges. And he does not leave.",
+    "A masterless swordsman works the roads by Okran's Gulf. Teshin Ro. He does not rob. He only challenges. And he does not leave.",
     "The ronin Ro has killed eleven men in duels that were not duels. Someone with a good blade and a clear head should end it. The Cities pay."
    ],
    "accept": [
@@ -1274,7 +1278,7 @@
    ],
    "accepted": [
     "He fights without anger, which is worse. Watch his shoulders. They speak before the sword.",
-    "He keeps to the flats and the desert. When the wind drops, he will find you."
+    "He keeps to Okran's Gulf and Shem. When the wind drops, he will find you."
    ],
    "decline": [
     "I don't duel for money.",
@@ -1340,7 +1344,7 @@
    ],
    "accepted": [
     "She keeps young Reavers about her. They obey and do not ask. Watch the beaches.",
-    "Look along the south coast and the old pits. Her camp stinks of fish and fear."
+    "Look along the Stormgap Coast and Stobe's Garden. Her camp stinks of fish and fear."
    ],
    "decline": [
     "I don't swim.",
@@ -1359,16 +1363,17 @@
    "id": "ol_teodric_clackjaw_contract",
    "difficulty": "regular",
    "factions": [
-    "Mercenary Guild"
+    "Mercenary Guild",
+    "Bounty Hunters"
    ],
    "state": "Teodric Clackjaw killed by player",
    "reward": 3800,
    "trust_rank": 0,
    "chance": 45,
    "offer": [
-    "Teodric Clackjaw. He fought in the crab pits until he cut an opponent in half after the bell. Banned, he took a shell for armour and a grudge for a god. The Guild wants him quiet.",
-    "A crab champion gone rogue works the south. Clackjaw. He clacks his teeth before he kills, and that is the only warning you get.",
-    "Clackjaw. Disgraced in the tournaments, loose on the roads. He still insists on fighting by the rules. Only his rules. Take him out."
+    "Teodric Clackjaw. He fought in the crab pits until he cut an opponent in half after the bell. Banned, he took a shell for armour and a grudge for a god. The Mercenary Guild has posted 3,800 cats to have him quiet.",
+    "The Guild has work out on a crab champion gone rogue in the south. Clackjaw. He clacks his teeth before he kills, and that is the only warning you get.",
+    "Clackjaw. Disgraced in the tournaments, loose on the roads. He still insists on fighting by the rules. Only his rules. It's Guild money, and anyone can earn it."
    ],
    "accept": [
     "I'll stop the clacking.",
@@ -1385,7 +1390,7 @@
    "report": [
     "Clackjaw is dead? The pits will sleep easier. Here is your Guild fee.",
     "No more clacking. A relief. Take your pay.",
-    "Good work. The Guild remembers. Your cats."
+    "Good work. The Guild will hear whose it was. Your cats."
    ]
   },
   {
@@ -1476,7 +1481,7 @@
    ],
    "accepted": [
     "He is very polite, and very armed. He will offer you a receipt. Do not sign.",
-    "He works the pits and the old robot yards. Listen for the little bell."
+    "He works the Crags and the Deadlands. Listen for the little bell."
    ],
    "decline": [
     "I cannot take a Skeleton seriously.",
@@ -1495,7 +1500,8 @@
    "id": "ol_ulla_weeper_contract",
    "difficulty": "regular",
    "factions": [
-    "Swampers"
+    "Swampers",
+    "Hounds"
    ],
    "state": "Ulla Weeper killed by player",
    "reward": 2800,
@@ -1528,7 +1534,8 @@
    "id": "ol_dunmar_quell_contract",
    "difficulty": "dangerous",
    "factions": [
-    "Swampers"
+    "Swampers",
+    "Hounds"
    ],
    "state": "Dunmar Quell killed by player",
    "reward": 6800,
@@ -1578,7 +1585,7 @@
    ],
    "accepted": [
     "He keeps farmhands with him, more loyal than sensible. Do not underestimate them.",
-    "He roams the green country and the northern flats. He sings when he marches."
+    "He roams the Hidden Forest and Okran's Valley. He sings when he marches."
    ],
    "decline": [
     "I will not kill a farmer.",
@@ -1678,7 +1685,7 @@
    ],
    "accepted": [
     "His drones fight as one. Break one and the rest will break with it. Or kill them, worse.",
-    "He prowls the fingers and the desert near them. Listen for the clicking."
+    "He prowls Vain and Dreg. Listen for the clicking."
    ],
    "decline": [
     "I would rather not meet a swarm.",
@@ -1697,7 +1704,8 @@
    "id": "ol_elric_vosk_contract",
    "difficulty": "regular",
    "factions": [
-    "Mercenary Guild"
+    "Mercenary Guild",
+    "Bounty Hunters"
    ],
    "state": "Elric Vosk killed by player",
    "reward": 3400,
@@ -1705,8 +1713,8 @@
    "chance": 45,
    "offer": [
     "Elric Vosk was hired to guard a caravan. His employer cut his pay. He killed the master, the drivers and the pack-beasts, and kept the bell. Now he sells the road he once guarded.",
-    "A deserter of our own. Vosk. He stands at crossroads with a bell and offers escort. Those who accept are never seen again. The Guild is ashamed.",
-    "Vosk broke the first rule of the Guild: never kill the client. He killed nine. The Guild wants him dead and the contract voided."
+    "Vosk. A deserter from the Mercenary Guild. He stands at crossroads with a bell and offers escort. Those who accept are never seen again. The Guild is ashamed enough to pay outsiders.",
+    "Vosk broke the first rule of any hired sword: never kill the client. He killed nine. The Guild has posted him dead, and they don't mind who collects."
    ],
    "accept": [
     "I'll bring the bell back.",
@@ -1747,7 +1755,7 @@
    ],
    "accepted": [
     "He is excellent in a fight and will not hear your side. Do not try.",
-    "He haunts the desert and flood roads where slavers once ran. Look for broken manacles."
+    "He haunts the Spider Plains and Okran's Gulf, where slavers once ran. Look for broken manacles."
    ],
    "decline": [
     "I side with him, a little.",
@@ -1955,7 +1963,7 @@
       "He bows to everyone before he cuts them. Manners were the only thing his father paid for.",
       "Ferrant Dray wears a signet ring that opens no doors anymore. He thinks it still does.",
       "Heard him demand a bow from a farm girl at sword point. Then he took her mother's ploughshare.",
-      "The flats are Dray's court now. You'll know his hired men by the polished boots."
+      "The valley is Dray's court now. You'll know his hired men by the polished boots."
      ]
     }
    ],
@@ -1979,7 +1987,7 @@
    "lines": [
     {
      "say": [
-      "Some ruined noble is calling himself a lord of the northern flats. Wears a cape in this heat.",
+      "Some ruined noble is calling himself a lord of Okran's Valley. Wears a cape in this heat.",
       "Dray, they call him. Titled, drunk on it, and quick with a blade.",
       "A noble gone bad is worse than a bandit born. He knows how to be cruel politely.",
       "Ferrant Dray was an Empire man once. Now he sells his own army's leftover insults.",
@@ -2077,7 +2085,7 @@
     {
      "say": [
       "Ferrant Dray is dead and his ring is missing. Somebody's wearing a dead house on their finger.",
-      "Lord Dray bled out in the flats like any peasant.",
+      "Lord Dray bled out in the dirt like any peasant.",
       "The fallen noble fell the last time. His hired swords went home to their mothers.",
       "He died owing the Cities, the Guild and his tailor. In that order."
      ]
@@ -2556,7 +2564,7 @@
     {
      "say": [
       "There's a slaver who stopped trading and started counting. That's all I'll say.",
-      "Out in the flood country a man writes down the dead.",
+      "Out in the desert a man writes down the dead.",
       "Some slaver killed his own market. They call him the Tallyman.",
       "A butcher with a book. Nobody can tell me where the pages end."
      ]
@@ -2626,7 +2634,7 @@
       "The Tallyman is dead. They found a ledger, half burned, with more names than the Cities ever had.",
       "Veldt Harrow bled on the same road he buried people on.",
       "I hear the pen is still in his hand. No one wants to take it.",
-      "No more taps. The flood roads are very quiet tonight."
+      "No more taps. The desert roads are very quiet tonight."
      ]
     }
    ],
@@ -2684,7 +2692,7 @@
       "Borun Vahl was the best of his circle, once. Now he is the thing mothers do not name.",
       "The Oathless will not take your purse. Only your name and your life, in that order.",
       "He cut the stone mark from his own arm and threw it at a priest's feet.",
-      "I saw Vahl in the canyons. He didn't draw. He didn't need to.",
+      "I saw Vahl on the Spider Plains. He didn't draw. He didn't need to.",
       "A flatskin asked him for passage and he gave it, and cut him down on the other side. His honour is a knife."
      ]
     }
@@ -2738,7 +2746,7 @@
    "lines": [
     {
      "say": [
-      "A Shek exile hunts the canyons. It isn't a story I enjoy.",
+      "A Shek exile hunts Berserker Country. It isn't a story I enjoy.",
       "Some Shek lost his stone and now fights without rules. They call him the Oathless.",
       "Vahl, I think. He doesn't take prisoners, nor coin.",
       "A warrior without a creed in the mountains. Keep your blade sheathed and your mouth shut."
@@ -3070,7 +3078,7 @@
    "lines": [
     {
      "say": [
-      "A Hunter gone bad, out on the bone plains. That breaks even a cannibal hunter's heart.",
+      "A Hunter gone bad, out on the Cannibal Plains. That breaks even a cannibal hunter's heart.",
       "Crake. Used to be one of those bastards in the Bastion. Now he eats what they send.",
       "A man who hunts cannibals and becomes one. Poetic, if you like cold poetry.",
       "Carries a cleaver as long as my arm. It isn't for the hunting.",
@@ -3101,7 +3109,7 @@
     {
      "say": [
       "Some cannibal hunter turned sides. That's all anyone tells me.",
-      "A man called the Long Appetite is wandering the bone plains. Nobody wants to meet him.",
+      "A man called the Long Appetite is wandering the Cannibal Plains. Nobody wants to meet him.",
       "I heard the Hunters lost one of their own to the thing they fought.",
       "A hunter with a cleaver and a lonely smile, they said. Stay on the roads."
      ]
@@ -3227,7 +3235,7 @@
       "Pim Sillery steals a man's boots, then comes back for the laces. Unpleasant, but never lethal.",
       "The Magpie leaves little glass beads where he lifted something. As a joke.",
       "He lifted a power core from a sleeping Tech Hunter and sold it back to her for double. She was grateful.",
-      "Never leave anything shiny out near the Graveyard. The Magpie sees it from a mile away.",
+      "Never leave anything shiny out in the Outlands. The Magpie sees it from a mile away.",
       "Sillery talks to himself as he steals. Argues with himself, actually."
      ]
     }
@@ -3281,7 +3289,7 @@
    "lines": [
     {
      "say": [
-      "Some thief out west steals tech for fun. They call him the Magpie.",
+      "Some thief out in the Outlands steals tech for fun. They call him the Magpie.",
       "A Tech Hunter went rogue and now robs ruins. Quite the nuisance.",
       "Heard of a scrap thief called Pim who steals more than he sells. Odd, that.",
       "A man with a hundred pockets, the story goes. Nobody tells me why."
@@ -3433,7 +3441,7 @@
    "lines": [
     {
      "say": [
-      "A ronin walks the northern flats, challenging whoever he meets. The Cities fear him.",
+      "A ronin walks Okran's Gulf, challenging whoever he meets. The Cities fear him.",
       "Ro, they call him. Teshin Ro. Worse than a bandit, because he's sorry afterwards.",
       "I heard he cried at a funeral. His own victim's. He's that kind of man.",
       "He bows before and after. Never in between.",
@@ -3534,7 +3542,7 @@
       "Teshin Ro has fallen. They say he was smiling at the end.",
       "The ronin's sword is gone. Some say it was buried with him, others that it was sold. I hope it was buried.",
       "Eleven men and one more. Ro settled his account at last.",
-      "The wind is calm over the northern flats. Strange how loud that is."
+      "The wind is calm over Okran's Gulf. Strange how loud that is."
      ]
     }
    ],
@@ -4531,7 +4539,7 @@
    "lines": [
     {
      "say": [
-      "A Skeleton bandit with a hat and a ledger. The pits are full of strange.",
+      "A Skeleton bandit with a hat and a ledger. The Crags are full of strange.",
       "Tuppence insures what he will later rob. At least he's honest about the interest.",
       "He has a scale, a coin, and a very sharp stare.",
       "Word is, his hat has a crossbow bolt through it. He just says, premium.",
@@ -4560,7 +4568,7 @@
    "lines": [
     {
      "say": [
-      "There's a Skeleton in the pits who sells protection with a knife. Don't ask me why.",
+      "There's a Skeleton in the Crags who sells protection with a knife. Don't ask me why.",
       "Some bandit in a hat. Tuppence. Pays his debts and collects yours.",
       "A polite Skeleton with a club. That's the whole story.",
       "People say he issues receipts for the dead."
@@ -4630,7 +4638,7 @@
      "say": [
       "Tuppence is scrap. His ledger shows the Guild still owes him two cats.",
       "Mister Tuppence fell, hat and all. They say the hat was the hardest part to finish.",
-      "I miss the receipts. They were the only honest part of the pits.",
+      "I miss the receipts. They were the only honest part of the Crags.",
       "Skeleton protection has gone out of business."
      ]
     }
@@ -5609,8 +5617,9 @@
    "chance": 60,
    "repeat": 4,
    "one_at_a_time": true,
-   "packages": [
-    "all"
+   "factions": [
+    "United Cities",
+    "Traders Guild"
    ]
   },
   {
@@ -5636,8 +5645,11 @@
    "chance": 50,
    "repeat": 4,
    "one_at_a_time": true,
-   "packages": [
-    "all"
+   "factions": [
+    "Shek Kingdom",
+    "Nomads",
+    "Anti-Slavers",
+    "Drifters"
    ]
   },
   {
@@ -5646,7 +5658,7 @@
    "lines": [
     {
      "say": [
-      "In the desert a drone leads a swarm with seven voices. I don't wish to hear more.",
+      "Out past Vain a drone leads a swarm with seven voices. I don't wish to hear more.",
       "A rogue Hiver. That's all anyone will say.",
       "Tchik, they call him. It sounds like a joke until he speaks.",
       "I heard the clicking from a mile away."
@@ -5662,8 +5674,12 @@
    "chance": 35,
    "repeat": 3,
    "one_at_a_time": true,
-   "packages": [
-    "all"
+   "factions": [
+    "The Holy Nation",
+    "Flotsam Ninjas",
+    "Swampers",
+    "Mongrel",
+    "Tech Hunters"
    ]
   },
   {
@@ -5684,10 +5700,7 @@
     "Tchik of Seven Voices"
    ],
    "chance": 100,
-   "repeat": 3,
-   "packages": [
-    "all"
-   ]
+   "repeat": 3
   },
   {
    "id": "ol_tchik_of_seven_voices_won",
@@ -5705,10 +5718,7 @@
     "Tchik of Seven Voices"
    ],
    "chance": 100,
-   "repeat": 3,
-   "packages": [
-    "all"
-   ]
+   "repeat": 3
   },
   {
    "id": "ol_tchik_of_seven_voices_killed",
@@ -5732,8 +5742,9 @@
    "chance": 60,
    "repeat": 4,
    "one_at_a_time": true,
-   "packages": [
-    "all"
+   "factions": [
+    "United Cities",
+    "Traders Guild"
    ]
   },
   {
@@ -5762,8 +5773,9 @@
    "chance": 60,
    "repeat": 4,
    "one_at_a_time": true,
-   "packages": [
-    "all"
+   "factions": [
+    "United Cities",
+    "Traders Guild"
    ]
   },
   {

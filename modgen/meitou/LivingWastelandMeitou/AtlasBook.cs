@@ -108,6 +108,20 @@ public sealed class AtlasBook
         return false;
     }
 
+    /// <summary>The names a line speaks of: whole names, and the longest where one holds another ("Holy Nation Outlaws" isn't news of the Holy
+    /// Nation, "Barkeeps" isn't Bark, the Bastion isn't Bast).</summary>
+    public static List<string> NamesIn(string text, IEnumerable<string> names)
+    {
+        var found = new List<string>();
+        foreach (var name in names.Where(n => text.Contains(n, StringComparison.Ordinal)).Distinct().OrderByDescending(n => n.Length))
+        {
+            if (!NamedIn(text, name)) continue;
+            found.Add(name);
+            text = text.Replace(name, new string('\0', name.Length), StringComparison.Ordinal);
+        }
+        return found;
+    }
+
     /// <summary>How much the squad knows of a person: 0 nothing, 1 a blur (hidden people after one rumour), 2 known, 3 met.</summary>
     public int Level(string name, AtlasPerson p, bool placeKnown)
     {
@@ -116,6 +130,9 @@ public sealed class AtlasBook
         if (p.Hidden) return n >= 3 ? 2 : n >= 1 ? 1 : 0;             // a hidden boss: a blur after one rumour, known after three
         return n >= 2 || placeKnown ? 2 : 0;                           // anyone else: listed once heard of twice, or once their town is known
     }
+
+    /// <summary>Whether a page that isn't theirs may name them: a hidden boss only once the squad knows who they are.</summary>
+    public bool MayName(string name, AtlasPerson p) => !p.Hidden || Level(name, p, false) >= 2;
 
     public void Write(BinaryWriter w)
     {

@@ -31,7 +31,9 @@ public class DeathCauseTests
         Assert.Equal("Bled out", f.Cause);
         Assert.Equal("Bled out.", SquadRecord.Epitaph(f));
         Assert.Contains(r.FallenLines(), l => l == "Ruka: bled out on day 3 at Squin.");
-        Assert.Contains("Bled out on day 3 at Squin. Not yet avenged.", KeepsakeText.For(f, null, "Leaf", s => s).Description);
+        var text = KeepsakeText.For(f, null, "Leaf", s => s).Description;
+        Assert.Contains("Bled out on day 3 at Squin.", text);
+        Assert.DoesNotContain("avenged", text);                                 // there is nobody to avenge them on (SWEEP.md F15)
     }
 
     [Fact]

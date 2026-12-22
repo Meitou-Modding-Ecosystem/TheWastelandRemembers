@@ -11,10 +11,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class OutlawCampArrivalWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_Fiefdom_resident_can_see_a_camp_without_visiting_for_the_squad()
     {
-        if (typeof(Squad).GetProperty("ModTags") is not { } tags) return;
+        if (typeof(Squad).GetProperty("ModTags") is not { } tags) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is not { } tags");
         var data = W.Data([]);
         var pop = new PopulationSystem(data);
         using var world = W.World(pop);
@@ -79,11 +79,11 @@ public sealed class OutlawCampArrivalWorldTests
         Assert.Equal(new Vector2(current.X, current.Z), party.Position);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_squad_of_the_outlaws_template_held_by_another_mod_is_not_taken_for_the_camp()
     {
         // Excavation settles a dug cave with squads from the zone's spawn list, which holds our outlaws' squads, and holds them as its own
-        if (typeof(PopulationSystem).GetMethod("HoldPlatoon", [typeof(World), typeof(int), typeof(string), typeof(bool)]) is not { } hold) return;
+        if (typeof(PopulationSystem).GetMethod("HoldPlatoon", [typeof(World), typeof(int), typeof(string), typeof(bool)]) is not { } hold) throw new SkipException("can't run here: typeof(PopulationSystem).GetMethod('HoldPlatoon', [typeof(World), typeof(int), typeof(string), typeof(bool)]) is not { } hold");
         var data = W.Data([]);
         var pop = new PopulationSystem(data);
         using var world = W.World(pop);

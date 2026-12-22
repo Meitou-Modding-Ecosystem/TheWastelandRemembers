@@ -244,6 +244,7 @@
   },
   {
    "id": "mem_as_hate",
+   "while_leads": "Tinfist",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers"

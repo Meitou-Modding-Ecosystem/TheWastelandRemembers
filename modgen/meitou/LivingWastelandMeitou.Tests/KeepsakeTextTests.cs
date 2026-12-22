@@ -4,6 +4,17 @@ using Xunit;
 public class KeepsakeTextTests
 {
     [Fact]
+    public void The_wilds_and_wildlife_read_as_people_would_say_them()
+    {
+        var eaten = new Fallen("Shaku", 30, "the wilds", "Beak Thing", "Wildlife", null, 0, 1.2, [], null);
+        Assert.Contains("Fell on day 1 in the wilds, killed by Beak Thing. Not yet avenged.", KeepsakeText.For(eaten, null, "Leaf", s => s).Description);
+        Assert.Equal("Beep freed Ono in the wilds.", PlaceWords.Tidy("Beep freed Ono at the wilds."));
+        Assert.Equal("Heard on day 5, on the road.", PlaceWords.Tidy("Heard on day 5, near the roads."));
+        Assert.Equal("Beep freed Ono at Squin.", PlaceWords.Tidy("Beep freed Ono at Squin."));
+        Assert.Equal("Avenged by Beep.", SquadRecord.Epitaph(eaten with { AvengedBy = "Maggie" }, key => key == "Maggie" ? "Beep" : key));
+    }
+
+    [Fact]
     public void A_veteran_keepsake_tells_their_life_death_and_record()
     {
         var m = new MemberRecord { Kills = 23, Fights = 17, FightsWon = 14, LastStands = 1, LimbsLost = 1, Distance = 4_120_000 };
@@ -35,7 +46,7 @@ public class KeepsakeTextTests
         var f = new Fallen("Shaku", 30, "the Hub", null, null, null, 0, 1.2, [], null);
         var (_, text) = KeepsakeText.For(f, null, "Leaf", s => s);
         Assert.Contains("Shaku was with the squad only 1 day.", text);
-        Assert.Contains("Died on day 1 at the Hub. Not yet avenged.", text);      // hour 30: the game's Day 1, as History says
+        Assert.Contains("Died on day 1 at the Hub.", text);      // hour 30: the game's Day 1, as History says
         Assert.Contains("Their record: 0 kills.", text);
     }
 

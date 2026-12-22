@@ -726,7 +726,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (world.Tick % 150 == 75) Say(CompanionLink.Poll(world, deeds));      // Guild & Quests and Raid Commander, when installed
         if (world.Tick % 30 == 20) Notices.Watch(world, data);                 // floating notices: skill levels, faction standing
         if (world.Tick % 90 == 45 && LwMod.Settings.LookoutCalls) lookout.Look(world, Talk, data);
-        if (world.Tick % 90 == 15 && data is not null) FallenName.Set(data, deeds.Record.FallenMembers.Count > 0 ? deeds.Record.FallenMembers[^1].Name : null);
+        if (world.Tick % 90 == 15 && data is not null) FallenName.Set(data, deeds.Record.FallenMembers.Count > 0 ? deeds.Record.Display(deeds.Record.FallenMembers[^1].Name) : null);
         if (world.Tick % LookEvery != 0) return;
 
         int panelEvery = PanelEvery;
@@ -786,15 +786,15 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             foreach (var memory in deeds.Kindness.People.OrderBy(m => m.Hours))
             {
                 string helper = deeds.Record.Display(memory.Helper);
-                lines.Add(memory.Kind switch
+                lines.Add(PlaceWords.Tidy(memory.Kind switch
                 {
                     KindnessKind.Freed => UiLanguage.Format("{0} freed {1} at {2}.", helper, memory.Name, memory.Place),
                     KindnessKind.Saved => UiLanguage.Format("{0} saved {1} at {2}.", helper, memory.Name, memory.Place),
                     KindnessKind.Errand => UiLanguage.Format("{0} ran an errand for {1} of {2}.", helper, memory.Name, memory.Place),
                     _ => UiLanguage.Format("{0} escaped with the squad at {1}.", memory.Name, memory.Place),
-                });
+                }));
                 if (deeds.Kindness.Home(memory.Actor) is { } home)
-                    lines.Add(UiLanguage.Format("{0} settled near {1}.", memory.Name, home.Place));
+                    lines.Add(PlaceWords.Tidy(UiLanguage.Format("{0} settled near {1}.", memory.Name, home.Place)));
             }
             chapters.Add((UiLanguage.Text("Kindness remembered"), string.Join("\n", lines)));
         }

@@ -36,13 +36,13 @@ public class ReviewFixesWorldTests
         Assert.Null(other.Point);                                         // not steered at the squad
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_hunting_rival_off_screen_after_a_load_is_found_by_its_tag_and_steered()
     {
         // seen in play (build bb): once the saved platoon number was dropped (build ba), a rival off screen after a load was never steered
         // and sat 5 km away for days. Meitou 0.20.2+ saves a platoon's ModTag: the rival's tag finds it again. Older Meitou: nothing to test.
         var modTag = typeof(Platoon).GetProperty("ModTag");
-        if (modTag is null) return;
+        if (modTag is null) throw new SkipException("can't run here: modTag is null");
         var rivals = new RivalsSystem(W.Data([]));
         var world = W.World(rivals);
         var own = new Platoon { Id = world.Platoons.NextId(), Origin = default, Key = default, TemplateId = "rival-squad", Faction = W.Bandits, Position = new Vector2(50000, 0) };

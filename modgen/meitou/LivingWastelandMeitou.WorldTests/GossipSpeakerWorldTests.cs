@@ -86,10 +86,10 @@ public sealed class GossipSpeakerWorldTests
         Assert.Equal(rumour, memory.LastBy(GossipLink.Key(world, speaker), world.GameHours));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_returning_speaker_keeps_their_last_rumour_and_quota()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         using var world = W.World();
         var speaker = W.Spawn(world, "Traveller", W.Bandits, Vector3.Zero);
         var lasting = LastingActors.Grant(world, speaker);

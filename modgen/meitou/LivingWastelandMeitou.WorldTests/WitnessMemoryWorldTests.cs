@@ -11,7 +11,7 @@ using Xunit;
 [Collection("settings")]
 public sealed class WitnessMemoryWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData("Witnessed", false, false, true)]
     [InlineData("Witnessed", true, false, true)]
     [InlineData("Pending", false, false, false)]
@@ -19,7 +19,7 @@ public sealed class WitnessMemoryWorldTests
     public void A_witness_needs_proven_sight_and_a_real_return_to_the_same_town(string notice, bool reload, bool otherMod, bool speaks)
     {
         var hook = typeof(World).Assembly.GetType("Meitou.Simulation.Crime.ICrimeObserver");
-        if (hook is null || !LastingActors.Available) return;
+        if (hook is null || !LastingActors.Available) throw new SkipException("can't run here: hook is null || !LastingActors.Available");
         var setting = typeof(LwSettings).GetProperty("WitnessesRememberFaces");
         Assert.NotNull(setting);
         var settings = LwMod.Settings;

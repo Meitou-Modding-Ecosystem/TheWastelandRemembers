@@ -288,7 +288,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         foreach (var o in outlaws)
         {
             var mark = book.StruckOf(o.Index);
-            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o)
+            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character)
                 || o.Reprisal is null || !ReprisalRules.Due(world.Seed, o.Index, mark, now, book.AnsweredOf(o.Index)) || book.Reprisals.Any(r => r.Outlaw == o.Index)) continue;
             var near = players[0];
             if (Pursuit.StartNear(world, $"reprisal:{o.Name}:{mark!.Hours}", near, players) is not { } at
@@ -412,7 +412,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         {
             if (book.Get(outlaw.Index) is not { } camp || speaker.RecordId == outlaw.Character ||
                 world.Uniques.StateOf(outlaw.Character) != UniqueState.Alive ||
-                JoinedPlayer(world, outlaw)) continue;
+                JoinedPlayer(world, outlaw) || InChains(outlaw.Character)) continue;
             float distance = Vector2.Distance(new Vector2(camp.X, camp.Z), new Vector2(at.X, at.Z));
             if (distance > best || CampTown(outlaw.Index) != townCode) continue;
             closest = outlaw;
@@ -502,6 +502,10 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         if (outlaws.FirstOrDefault(x => x.Index == index) is not { Successor: { } sc }) return false;
         return LwState.For(world).Core.Get(UpKey(index)) == 1 && world.Uniques.StateOf(sc.Character) == UniqueState.Alive;
     }
+
+    /// <summary>Whether they lead the gang now: a successor in slavers' chains doesn't, and there is no contract on them (SWEEP.md F4).</summary>
+    public bool SuccessorLeads(World world, int index) =>
+        SuccessorActive(world, index) && outlaws.First(x => x.Index == index).Successor is { } sc && !InChains(sc.Character);
 
     /// <summary>
     /// Places each successor whose outlaw has been dead or jailed long enough: one of the gang, under a new name, on the same ground (a camp-like

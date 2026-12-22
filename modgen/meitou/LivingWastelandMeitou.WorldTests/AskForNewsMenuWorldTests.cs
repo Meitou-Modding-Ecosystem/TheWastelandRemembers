@@ -25,10 +25,10 @@ public class AskForNewsMenuWorldTests
 
     static BodyStatus Body(bool unconscious = false, bool dead = false) => new(100, 100, 300, unconscious, dead);
 
-    [Fact]
+    [SkippableFact]
     public void Only_someone_awake_free_and_up_is_asked_for_news()
     {
-        if (typeof(BodyStatus).GetProperty("PlayingDead") is null) return;     // older Meitou: nothing more to read
+        if (typeof(BodyStatus).GetProperty("PlayingDead") is null) throw new SkipException("older Meitou: nothing more to read");
         Assert.True(Asked(new Snap { Body = Body() }));
         Assert.False(Asked(new Snap { Body = null }));                         // an animal: no body
         Assert.False(Asked(new Snap { Body = Body(unconscious: true) }));      // knocked out
@@ -45,12 +45,12 @@ public class AskForNewsMenuWorldTests
         Assert.True(Asked(new Snap { Body = Body(), Animal = false }));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Meitous_own_snapshot_of_an_animal_with_a_body_is_not_asked()
     {
         // The reader runs on Meitou's real CharacterSnapshot, with a body filled in for both, as newer Meitou does for animals.
         var snap = typeof(CharacterSnapshot);
-        if (snap.GetProperty("Animal") is null) return;                       // older Meitou: animals have no body there (the test above)
+        if (snap.GetProperty("Animal") is null) throw new SkipException("older Meitou: animals have no body there (the test above)");
         CharacterSnapshot Make(bool animal)
         {
             var s = (CharacterSnapshot)Activator.CreateInstance(snap, nonPublic: true)!;

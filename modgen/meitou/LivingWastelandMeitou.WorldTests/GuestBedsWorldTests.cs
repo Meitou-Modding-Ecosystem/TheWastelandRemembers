@@ -20,13 +20,13 @@ public sealed class GuestBedsWorldTests : IDisposable
 
     public void Dispose() => LwMod.Settings.GuestBeds = previous;
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true, false)]
     [InlineData(false, false)]
     [InlineData(true, true)]
     public void A_booked_trader_can_find_the_offered_bed_and_pays_once_after_arrival_and_reload(bool fundsOnArrival, bool pauseBeforeArrival)
     {
-        if (typeof(World).Assembly.GetName().Version < new Version(0, 26)) return;
+        if (typeof(World).Assembly.GetName().Version < new Version(0, 26)) throw new SkipException("can't run here: typeof(World).Assembly.GetName().Version < new Version(0, 26)");
         Assert.True(GuestBeds.Available);
         LwMod.Settings.GuestBeds = true;
         var data = W.Data([]);

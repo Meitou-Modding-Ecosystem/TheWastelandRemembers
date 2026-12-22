@@ -10,11 +10,11 @@ using Xunit;
 [Collection("settings")]
 public sealed class LivingVoicesWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void The_confirmed_release_uses_the_actual_releasers_lasting_id_once()
     {
         if (!LastingActors.Available || !KindnessReleases.NativeCauseAvailable ||
-            !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) return;
+            !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) throw new SkipException("can't run here: !LifecycleWatch.BuildWatches().TryGetValue('Held', out var watch))");
         var tracker = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(tracker, (ITickSystem)Activator.CreateInstance(watch)!);
         var at = PrisonerDealsWorldTests.At;
@@ -39,10 +39,10 @@ public sealed class LivingVoicesWorldTests
         Assert.NotEqual(0UL, received.Target);
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_observed_squad_death_reaches_living_voices_without_enabling_squad_chatter()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         var saved = LwMod.Settings.SquadMemories;
         try
         {
@@ -66,14 +66,14 @@ public sealed class LivingVoicesWorldTests
         finally { LwMod.Settings.SquadMemories = saved; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("new")]
     [InlineData("native")]
     [InlineData("unready")]
     [InlineData("uncovered")]
     public void Only_shared_death_memories_replace_the_squads_own_remembrance(string scene)
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         var tracker = new LwDeedsSystem([], W.Data([]));
         using var world = W.World(tracker);
         var speaker = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);

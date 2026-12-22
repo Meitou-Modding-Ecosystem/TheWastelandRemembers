@@ -11,10 +11,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class TrophyLooksWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_null_neck_fit_does_not_stop_a_valid_fit_from_loading()
     {
-        if (!TrophyLooks.Available) return;
+        if (!TrophyLooks.Available) throw new SkipException("can't run here: !TrophyLooks.Available");
         var item = W.Rec("600-LivingWasteland.mod", FcsRecordType.Item, "Kral's Mark");
         item.Ints["slot"] = Trophies.NeckSlot;
         var data = W.Data([item]);
@@ -32,10 +32,10 @@ public sealed class TrophyLooksWorldTests
         finally { folder.Delete(recursive: true); }
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_worn_charm_updates_or_clears_only_our_neck_attachment()
     {
-        if (!TrophyLooks.Available) return;
+        if (!TrophyLooks.Available) throw new SkipException("can't run here: !TrophyLooks.Available");
         var boneMesh = typeof(CharacterCold).Assembly.GetType("Meitou.Simulation.BoneMesh", true)!;
         object Mesh(string key, string filename) => Activator.CreateInstance(boneMesh, key, filename, "Bip01 Neck", Vector3.Zero, Quaternion.Identity)!;
         var looks = new TrophyLooks(new Dictionary<string, object>

@@ -131,6 +131,7 @@
   },
   {
    "id": "lk_dust",
+   "while_leads": "Dust King",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -391,6 +392,7 @@
   },
   {
    "id": "lk_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -548,6 +550,7 @@
   },
   {
    "id": "lk_reavers",
+   "while_leads": "Valamon",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -826,6 +829,7 @@
   },
   {
    "id": "lk_hounds",
+   "while_leads": "Big Grim",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -838,7 +842,7 @@
      "say": [
       "Hounds. Big Grim's lot.",
       "Hounds coming. Toughest gang in the swamp.",
-      "Hounds. Big Grim will be wanting his cut.",
+      "Hounds. Big Grim will be wanting her cut.",
       "Hounds. They fight twice as well as any Red Sabre.",
       "Hounds on the road. Smugglers, and hard ones.",
       "Big Grim's Hounds, coming this way. Steady.",

@@ -8,7 +8,7 @@ using Xunit;
 [Collection("settings")]
 public sealed class KindnessReleaseWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData("Released", true, true)]
     [InlineData("Released", false, false)]
     [InlineData("GotOut", true, false)]
@@ -17,7 +17,7 @@ public sealed class KindnessReleaseWorldTests
     {
         var assembly = typeof(World).Assembly;
         var causeType = assembly.GetType("Meitou.Simulation.Locks.HeldCause");
-        if (causeType is null || !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) return;
+        if (causeType is null || !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) throw new SkipException("can't run here: causeType is null || !LifecycleWatch.BuildWatches().TryGetValue('Held', out var watch)");
         var data = W.Data([]);
         var deeds = new LwDeedsSystem([], data);
         using var world = W.World(deeds, (ITickSystem)Activator.CreateInstance(watch)!);
@@ -45,7 +45,7 @@ public sealed class KindnessReleaseWorldTests
         if (credited) Assert.Equal("Leaf", Assert.Single(deeds.Deeds.Kindness.People).Helper);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true, true, false, true)]
     [InlineData(false, true, false, false)]
     [InlineData(true, false, false, false)]
@@ -54,7 +54,7 @@ public sealed class KindnessReleaseWorldTests
     {
         var hook = typeof(World).Assembly.GetType("Meitou.Simulation.Crime.ICrimeObserver");
         var report = typeof(CrimeSystem).GetMethods().FirstOrDefault(m => m.Name == "SetPending" && m.GetParameters().Length >= 6);
-        if (hook is null || report is null || !LastingActors.Available || !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) return;
+        if (hook is null || report is null || !LastingActors.Available || !LifecycleWatch.BuildWatches().TryGetValue("Held", out var watch)) throw new SkipException("can't run here: hook is null || report is null || !LastingActors.Available || !LifecycleWatch.BuildWatches().TryGetValue('Held', out var watch)");
         var data = W.Data([]);
         var crimes = new CrimeSystem(data.Relations);
         var deeds = new LwDeedsSystem([], data);

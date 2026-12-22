@@ -1,6 +1,77 @@
 # The Wasteland Remembers: changelog
 
-## Next build
+## Build 20261222dh (Steam release)
+
+Fixes only this time. Checked with automated tests, including loading a save from the last build, but not play tested yet.
+
+- **The twelve recruits can be hired again.** Venna Marsh and the others only had small talk, so nobody could take them on. You pay when
+  they join, and their own jobs come up once they're with you.
+
+- **Prisoners talk to you.** People in cages had lines of their own that never came up. Captured leaders such as the Phoenix, Tinfist and
+  Tengu have plenty to say now.
+
+- **Nobody hires you to kill the dead.** Jobs and contracts on an outlaw stop once they're dead. New contracts also stop while they're in
+  someone else's cell or in your squad. If someone else kills your target after you've taken the job, the Jobs page tells you.
+
+- **15 jobs and 8 outlaw contracts nobody offered can be found again.** Among them are Books for the University, Bread for a Stranger, The
+  Convoy on the Tide Line, Hemp for the Den, The Meat Lord's Table and the contracts on Hodd Crake, Ulla Weeper, Pim Sillery and Teodric
+  Clackjaw. The Hounds pass on the Swamp's work, any Cannibal Hunter who isn't leading a squad has the hunters' work, and freelance Bounty
+  Hunters have the Mercenary Guild's. Found in a check of every job after Sonsee's reports.
+
+- **Any hive merchant can point you to the Fog Prince.** The step "Ask a hive merchant" in Why the Fogmen Take the Living only worked on a
+  few caravan leaders. Thanks to Sonsee for the report.
+
+- **The Fogmen job pays, and talk about a Fog Prince you killed stops.** Meitou doesn't remember which Fog Prince died, so TWR does.
+
+- **"Ask a drifter" works across the wastes.** Four job steps only reached one plastic surgeon.
+
+- **People who don't speak in the base game don't speak in TWR.** Fogmen, Shrieking Bandits, the Fishmen, thralls, the Skeleton Legion and
+  the silent leaders of the Ashlands had been given spoken lines. They keep their own noises now.
+
+- **No more lines for everybody.** Acid rain, burning gas, a lost limb and getting back up used one shared set for every people in the
+  world. Only the plain-spoken factions use it now, and the hives have their own.
+
+- **Training dummies: a warning first.** Guards attacked the moment you touched someone's dummy. Now you get warned, as in the base game.
+
+- **Nobody warns of an attack when it's only a visitor.** Prayer Day, the tax man, Shek tribute and hive traders set off warnings that an
+  army was heading for your base.
+
+- **Being looked at no longer costs you.** Remarks from people who saw your squad could take standing off you or add thousands to your
+  bounty, again and again. They don't anymore.
+
+- **Co-op no longer overwrites your own settings.** Changing one of your settings on a friend's server saved the server's settings over
+  yours.
+
+- **An outlaw in chains sends nobody after you.** Outlaws taken by slavers could still send men to settle the score.
+
+- **Gifts can't vanish.** If your bag is full, the gift lands at your feet, and a message says what you got.
+
+- **People keep up with the news.** They stop drinking to a death "tonight" months later, talking about a dead or jailed leader as if
+  nothing happened, and telling you where to hire someone who already walks with you.
+
+- **Tips about outlaws point to the right region.** Several sent you to a place the outlaw never goes.
+
+- **Big Grim, Esata and the Phoenix get to their own business first.** Our small talk could come up in its place.
+
+- **The same speech doesn't come back every few minutes.** Beggars, town moods, reputation warnings and outlaw news wait hours or days.
+
+- **Lines that fit.** Cannibal Hunters don't talk like cannibals, Ilsa Hearthmourn no longer sells peace, job givers don't call a Shek
+  "flatskin", Skeletons don't ask for bandages, nobody chats at the bar in the middle of a fight, and a town that's hunting you doesn't greet
+  you like its best friend.
+
+- **Eleven quiet errands depend on how you're seen.** People whose faction dislikes the squad keep them to themselves.
+
+- **Your squad gets it right.** They don't look for a bar in a wolf den, they mourn people by the name you gave them, and keepsakes don't
+  say "Not yet avenged" about someone who starved.
+
+- **The Atlas has its people right.** It named the wrong side for two outlaws, described three people wrong, kept dead rulers on a town's
+  page and gave away hidden bosses.
+
+- **With Raid Commander, a beaten raid is told under your base's name.** History named a random town.
+
+- **Settings are filed under the right headings.** Most used to sit under "Squad record".
+
+- **Quieter log.txt.** A drawing fault is logged once and not every frame, and the "game data problems" from TWR's own records are gone.
 
 ## Build 20261221dg (Steam release)
 

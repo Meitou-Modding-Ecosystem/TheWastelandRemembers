@@ -7,10 +7,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class StorySoundWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Both_alerts_use_native_notification_events_and_respect_the_mute_setting()
     {
-        if (typeof(World).GetMethod("PostInterfaceSound", [typeof(string), typeof(string), typeof(string)]) is null) return;
+        if (typeof(World).GetMethod("PostInterfaceSound", [typeof(string), typeof(string), typeof(string)]) is null) throw new SkipException("can't run here: typeof(World).GetMethod('PostInterfaceSound', [typeof(string), typeof(string), typeof(string)]) is null");
         var settings = LwMod.Settings;
         var option = settings.GetType().GetProperty("StoryAlertSounds");
         Assert.NotNull(option);

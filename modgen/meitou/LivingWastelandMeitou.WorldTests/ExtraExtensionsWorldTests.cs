@@ -8,10 +8,10 @@ using Xunit;
 
 public sealed class ExtraExtensionsWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Native_variables_gate_one_local_thanks_after_verified_help()
     {
-        if (typeof(World).Assembly.GetName().Version is not { Major: 0, Minor: >= 24 }) return;
+        if (typeof(World).Assembly.GetName().Version is not { Major: 0, Minor: >= 24 }) throw new SkipException("can't run here: typeof(World).Assembly.GetName().Version is not { Major: 0, Minor: >= 24 }");
         const string variableId = "twr-prototype-squin-help";
         var variable = W.Rec(variableId, (FcsRecordType)1000, "TWR prototype Squin help");
         variable.Ints["value"] = 0;

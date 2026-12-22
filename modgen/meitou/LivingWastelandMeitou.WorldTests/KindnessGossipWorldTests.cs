@@ -9,10 +9,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class KindnessGossipWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void The_asked_townsperson_can_recall_a_deed_only_in_its_exact_home_town()
     {
-        if (!KindnessWatch.Available) return;
+        if (!KindnessWatch.Available) throw new SkipException("can't run here: !KindnessWatch.Available");
         var oldVoices = KindnessVoices.Current;
         bool oldSetting = LwMod.Settings.KindnessRemembered;
         try

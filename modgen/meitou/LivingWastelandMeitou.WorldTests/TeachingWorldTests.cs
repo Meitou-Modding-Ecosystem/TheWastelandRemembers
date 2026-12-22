@@ -33,10 +33,10 @@ public class TeachingWorldTests
     public void A_master_of_several_new_named_skills_reads_as_a_list() =>
         Assert.Equal("crossbow smithing, engineering and melee defence", MastersLink.Subjects(["Crossbow Smith", "Engineer", "Melee Defence"], "and"));
 
-    [Fact]
+    [SkippableFact]
     public void Teaching_reported_by_lasting_id_fills_the_record_and_its_titles()
     {
-        if (!LastingActors.Available) return;
+        if (!LastingActors.Available) throw new SkipException("can't run here: !LastingActors.Available");
         var teacher = new TitleRule("teacher", "the Teacher", "member", "hours:teaching", null, null, 1);
         var mentor = new TitleRule("mentor", "the Mentor", "member", "apprentices", null, null, 1);
         var pupil = new TitleRule("masterspupil", "the Master's Pupil", "member", "master_lessons", null, null, 1);

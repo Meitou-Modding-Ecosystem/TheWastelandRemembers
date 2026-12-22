@@ -33,12 +33,12 @@ public sealed class GuestCompatibilityWorldTests
         return (party, visitor);
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(GuestTag)]
     [InlineData(DinerTag)]
     public void A_hostile_bathhouse_patron_does_not_trigger_a_lookout(string tag)
     {
-        if (SharedTag is null) return;
+        if (SharedTag is null) throw new SkipException("can't run here: SharedTag is null");
         var data = W.Data([]);
         data.Relations.Add(W.Bandits, W.Player, -100);
         var talk = new DialogueSystem(data);
@@ -63,14 +63,14 @@ public sealed class GuestCompatibilityWorldTests
         finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true, GuestTag)]
     [InlineData(false, GuestTag)]
     [InlineData(true, DinerTag)]
     [InlineData(false, DinerTag)]
     public void The_news_menu_excludes_bathhouse_patrons_until_they_leave(bool atLoad, string tag)
     {
-        if (SharedTag is null || PlatoonFates.BuildWatch() is not { } watch) return;
+        if (SharedTag is null || PlatoonFates.BuildWatch() is not { } watch) throw new SkipException("can't run here: SharedTag is null || PlatoonFates.BuildWatch() is not { } watch");
         var data = W.Data([W.Rec("town-stack", FcsRecordType.Town, "Stack")], [new TownPlacement("i-stack", "town-stack", At, null)]);
         var news = new NewsSystem(data);
         using var world = W.World(news, (ITickSystem)Activator.CreateInstance(watch)!);
@@ -93,14 +93,14 @@ public sealed class GuestCompatibilityWorldTests
         finally { LwMod.Settings.AskForNews = wasEnabled; NightlyHooks.CurrentAsks = previousSession; }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(GuestTag, true)]
     [InlineData(DinerTag, true)]
     [InlineData("house.of.pancakes.staff.1", false)]
     [InlineData("", false)]
     public void A_hosted_guest_is_left_out_of_barks_until_the_party_leaves(string tag, bool hosted)
     {
-        if (SharedTag is null) return;
+        if (SharedTag is null) throw new SkipException("can't run here: SharedTag is null");
         using var world = W.World();
         var (party, visitor) = Visitors(world, "customers", tag);
         var local = W.Spawn(world, "Townsman", W.Bandits, At + Vector3.UnitX * 3);
@@ -111,10 +111,10 @@ public sealed class GuestCompatibilityWorldTests
         Assert.False(BathhouseGuests.Visiting(world, visitor));
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_already_queued_ask_does_not_make_a_new_patron_answer()
     {
-        if (SharedTag is null) return;
+        if (SharedTag is null) throw new SkipException("can't run here: SharedTag is null");
         var data = W.Data([W.Rec("town-stack", FcsRecordType.Town, "Stack")], [new TownPlacement("i-stack", "town-stack", At, null)]);
         var news = new NewsSystem(data);
         using var world = W.World(news);
@@ -137,10 +137,10 @@ public sealed class GuestCompatibilityWorldTests
         finally { LwMod.Settings.AskForNews = wasEnabled; NightlyHooks.CurrentAsks = previousSession; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_bathhouse_party_with_the_right_template_and_position_is_not_a_legacy_bounty_crew()
     {
-        if (SharedTag is null) return;
+        if (SharedTag is null) throw new SkipException("can't run here: SharedTag is null");
         const string template = "crew";
         using var world = W.World();
         var (party, _) = Visitors(world, template);

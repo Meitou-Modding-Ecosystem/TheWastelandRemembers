@@ -435,7 +435,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         double served = firstSeen.TryGetValue(name, out var since) ? Math.Max(0, (hours - since) / 24) : 0;
         var titles = m.Titles.Select(TitleName).Concat(crewTitles.Select(TitleName)).Distinct().ToList();
         fallen.Add(new Fallen(name, hours, place, killer, killerFaction, killerRecord, m.Kills, served, titles, null, cause, atHome));
-        string by = killer is null ? "" : killerFaction is null or "" ? $", killed by {killer}" : $", killed by {killer} of {killerFaction}";
+        string by = killer is null ? "" : !PlaceWords.NamesPeople(killerFaction) ? $", killed by {killer}" : $", killed by {killer} of {killerFaction}";
         string death = atHome ? $"died at home in {place}" : $"fell {PlaceWords.At(place)}";
         NoteAbout([name], $"{D(name)} {death}{by}.");
         // no Recap moment: Recap shows a squadmate's death itself, with a picture (seen in play: both "Knife died in the wild" and ours)
@@ -529,7 +529,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 : $"{D(f.Name)}: fell on day {GameDay.FromHours(f.Hours)} {PlaceWords.At(f.Place)}{by}.");
             lines.Add($"   served {(f.DaysServed < 1 ? "less than a day" : $"{f.DaysServed:0} days")}, {f.Kills} kills{(f.Titles.Count > 0 ? ", known as " + string.Join(", ", f.Titles) : "")}{(f.AvengedBy is null ? "" : $". Avenged by {D(f.AvengedBy)}")}.");
             // the epitaph only when it adds something (seen in bv: "served 0 days" then "Joined the squad only days before.")
-            if (Epitaph(f) is var epitaph && epitaph != JoinedLately) lines.Add($"   \"{epitaph}\"");
+            if (Epitaph(f, D) is var epitaph && epitaph != JoinedLately) lines.Add($"   \"{epitaph}\"");
         }
         return lines;
     }
@@ -537,9 +537,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     const string JoinedLately = "Joined the squad only days before.";
 
     /// <summary>A line for a fallen squadmate's grave, from how they lived and died (the same every time for the same record).</summary>
-    public static string Epitaph(Fallen f)
+    public static string Epitaph(Fallen f, Func<string, string>? display = null)
     {
-        if (f.AvengedBy is not null) return $"Avenged by {f.AvengedBy}.";
+        if (f.AvengedBy is not null) return $"Avenged by {display?.Invoke(f.AvengedBy) ?? f.AvengedBy}.";
         if (f.Titles.Count > 0) return $"Known as {f.Titles[^1]}.";
         if (f.Kills >= 10) return $"{f.Kills} kills in {Math.Max(1, (int)f.DaysServed)} days with the squad.";
         if (f.DaysServed < 3) return JoinedLately;
@@ -977,7 +977,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             string cause = f.Killer is null ? f.Cause ?? "Fell" : "Fell";
             string when = $"{cause} {(f.Place == "the wilds" ? "in" : "at")} {f.Place} on day {GameDay.FromHours(f.Hours)}";
             if (f.Killer is { Length: > 0 } killer)
-                when += $", killed by {killer}{(string.IsNullOrEmpty(f.KillerFaction) ? "" : $" of {f.KillerFaction}")}";
+                when += $", killed by {killer}{(PlaceWords.NamesPeople(f.KillerFaction) ? $" of {f.KillerFaction}" : "")}";
             string served = f.DaysServed < 1 ? "less than a day" : $"{f.DaysServed:0} days";
             string body = $"{when}.\nServed {served}, with {f.Kills} confirmed kills.";
             if (f.Titles.Count > 0) body += "\nKnown as " + string.Join(", ", f.Titles) + ".";
@@ -1448,4 +1448,12 @@ public static class PlaceWords
 
     public static string At(string? place) =>
         string.IsNullOrEmpty(place) || place == Wilds ? "in " + Wilds : "at " + place;
+
+    /// <summary>A finished line that names a place which may be "the wilds" or "the roads" (the news board's word for outside every town).
+    /// Works on the English words only: a translated line has neither.</summary>
+    public static string Tidy(string line) => line.Replace(" at the wilds", " in the wilds").Replace(" near the wilds", " in the wilds")
+        .Replace(" of the wilds", " in the wilds").Replace(" near the roads", " on the road");
+
+    /// <summary>Whose people a killer was: nothing for an animal ("killed by Beak Thing of the Wildlife").</summary>
+    public static bool NamesPeople(string? faction) => faction is not (null or "" or "Wildlife");
 }

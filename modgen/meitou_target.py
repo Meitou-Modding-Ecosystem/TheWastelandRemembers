@@ -29,7 +29,9 @@ from functools import cache
 import json
 import os
 
+import speakers
 import builder as B
+from content import wordless
 from gamedb import T
 
 CONDITION_BASE, SET_BASE, ADD_BASE, TAKE_BASE = 12000, 14000, 16000, 18000
@@ -56,6 +58,7 @@ CARRYING_STRANGER_CODE = 27926   # condition: the condition's character carries 
 GEAR_WEAPON_CODE = 27923     # condition: level of the best blade the condition's character has equipped (0: none; 2.52)
 GEAR_ARMOUR_CODE = 27924     # condition: level of the best armour piece the condition's character wears (0: none; 2.52)
 BUSINESS_OPEN_CODE = 27925   # condition: how many of the listed locked-at-start business lines (a bust bribe, a rescue's thanks) are unlocked for the speaker
+BUSINESS_SPEAKER_CODE = 27930   # condition: the speaker is made from a character record with business of its own (trade, hire, pay; 1) or not (0)
 SAID_CODE = 27922            # effect: logs "said <root>" (value = the Talk To root's index in "said.roots"); does nothing else (2.81)
 VOICES_CODES = {"AfterBattle": 27928, "PatchingUp": 27929}   # condition: Living Voices is running and voices this topic itself
                               # (LivingVoicesApi.CoveredTopics), value 1; TWR's own lines for it ask for 0 and stand down
@@ -68,6 +71,7 @@ ALMS_CODE = 27917            # effect: the squad gave `value` cats away (alms an
 MARCH_CODE = 27915           # condition: the target marches in a nation's campaign (lookout army lines; Marches.cs)
 TALE_BASE = 29700            # condition TALE_BASE + i (title order): anyone of the squad, or the squad itself, holds title i (tavern tales)
 QUESTLEG_BASE, QUESTPAY_BASE = 29000, 29500   # quest q: effect "note where this was said" (value 1: the route starts) / "pay the route's distance bonus on a reward of value"
+ABOUT_BASE = 28500            # condition ABOUT_BASE + i: person i is alive and not one of the squad (aboutPeople; LwMod.StillAbout)
 SQUADITEM_BASE = 30500        # condition SQUADITEM_BASE + i: how many of item i the whole squad carries (squadItems; a lost courier item)
 CARRIED_BASE = 31000          # condition CARRIED_BASE + i: how many of item set i the condition's character has on them ({"carries"}; at most 200)
 CARGO_BASE = 30800            # condition/effect per entrusted job, with the operation in the value
@@ -85,6 +89,8 @@ DISTPAY_BASE, REACH_BASE = 19600, 19700   # outlaw k (campNews order): effect "p
 GIFT_BASE = 19500             # effect GIFT_BASE + g: give `value` of gift item g to the target
 GOSSIP_CODE = 19102           # condition: passes with the chance set by the helper's "Gossip amount" slider (value 1 = must pass)
 GOSSIP_PREFIXES = ("rm_", "on_", "wn_", "nt_")
+STEPS_ASIDE = ("bv_grim_t_", "bv_esata_t_", "bv_phx_t_")
+STEPS_ASIDE_SCORE = -30
 OUTLAW_BAR_RUMOURS = ("_rum_local", "_rum_near", "_rum_far", "_killed", "_imprisoned")
 REGIONAL_BAR_RUMOURS = ("hz_far_", "cn_gw_r_", "cn_ml_r_", "cn_aq_r_", "cn_mb_r_", "cn_cc_r_", "cn_tribes_r_")
 GOSSIP_ROAD, GOSSIP_CIVIC, GOSSIP_UNCOUNTED, GOSSIP_DELIVERY, GOSSIP_RIVAL = range(19104, 19109)
@@ -92,6 +98,7 @@ CAMP_REPORT = 19109
 TALK_CODE = 19103             # condition: passes with the chance set by the helper's "Living Wasteland talk" slider (every dialogue of ours that is
                               # only ever said unprompted: not one the player starts by talking to someone)
 AT_REBIRTH_CODE = 19115       # condition: the speaker is at the vanilla Rebirth site
+LIVED_IN_CODE = 19117        # condition: the speaker is in a town people live in (not a den, a ruin or a camp) that would have the squad
 PACIFIER_CODE = 19116        # condition: the speaker is one of the vanilla peace brokers
 VICTORY_TALK_CODE = 19114      # pure event-15 dialogue respects the switch for the side that won
 FEATURE_CODES = {"jobs": 19110, "titles": 19111, "memorials": 19112, "alms": 19113}   # condition: the helper's switch for that feature is on
@@ -160,6 +167,8 @@ def _reputation_to_heat(builders):
     return n
 
 
+UNIQUE_IMPRISONED = 2        # a world state's "NPC is" value: 0 dead, 1 alive, 2 imprisoned
+
 HANDIN_ACTIONS = {B.DA[name] for name in (
     "DA_PAY_BOUNTY", "DA_ARREST_TARGETS_CARRIED_PERSON", "DA_ENSLAVE_TARGETS_CARRIED_PERSON")}
 
@@ -214,6 +223,12 @@ def _performs_action(root, records, actions):
     return False
 
 
+# Everyone who speaks from these does the same business, so whoever leads the squad keeps the menu and the others can offer our work. Every
+# Cannibal Hunter can be hired by the day, which had left the hunters' own jobs with nobody to give them.
+SHARED_MENU_PACKAGES = {"Cannibal Hunter"}
+SHARED_MENU_LINES = {"ht_ch_pardon", "pc_buy_hunters_cannibal"}         # beside the offers: only these packages carry them
+
+
 def _protect_business_packages(builders, base_records, talk_to_me, handin_actions, cargo_followups):
     """Keep casual Talk To out of packages with recorded trade, recruitment or payment paths.
 
@@ -221,9 +236,16 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
     something unlocks it for that character. Counting it as business left gate guards, scouts and townsfolk with nothing of ours to say
     (a play test, 20261213cv: no Samurai Gate Guard in Stoat would talk, so none offered a contract). Packages whose business is all
     locked keep our casual lines, and each such line gets a condition that steps aside while any of those lines is unlocked for the
-    speaker (BUSINESS_OPEN_CODE). Returns (protected packages, skipped attachments, suppressed roots, gated roots, unlockable roots)."""
+    speaker (BUSINESS_OPEN_CODE).
+
+    A job or contract offer stays on a package that is protected only because some of its speakers have business of their own (a shop
+    or hire package beside it), behind BUSINESS_SPEAKER_CODE: those speakers keep their menu and the rest can offer the work. Stripping
+    those offers left 20 jobs and 12 outlaw contracts with nobody to offer them (roadmap 2.139). An offer on a package that does business
+    itself is still stripped. Returns (protected packages, skipped attachments, suppressed roots, gated roots, unlockable roots,
+    speaker-gated offer roots, character records with business of their own, squads whose leader or whose members have business)."""
     business_actions = handin_actions | {B.DA[name] for name in (
-        "DA_TRADE", "DA_JOIN_SQUAD_WITH_EDIT", "DA_JOIN_SQUAD_FAST", "DA_TAKE_MONEY", "DA_GIVE_MONEY")}
+        "DA_TRADE", "DA_JOIN_SQUAD_WITH_EDIT", "DA_JOIN_SQUAD_FAST", "DA_TAKE_MONEY", "DA_GIVE_MONEY",
+        "CHOOSE_ANIMALS_BUYING")}                                        # a Goat Herder sells goats
 
     @cache
     def any_business(root):
@@ -269,14 +291,18 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
     # Meitou combines all of a character's active packages with their direct Talk To roots.
     # A package attachment applies to every speaker who uses it, so protect a shared package
     # when even one of its speakers has existing business alongside it.
+    shared_menus = {r["sid"] for r in base_records.values() if r.get("type") == T["package"] and r.get("name") in SHARED_MENU_PACKAGES}
     shared_business = set()
     shared_unlockable = {}
+    business_speakers, leader_squads, member_squads = set(), set(), set()
     for character in base_records.values():
         if character.get("type") != T["character"]:
             continue
         refs = character["ref"]
         packages = [sid for sid, *_ in refs.get("dialogue package", ())]
         if any(has_business(sid) for sid in packages) or any(is_business(sid) for sid, *_ in refs.get("dialogue", ())):
+            if any(has_business(sid) for sid in set(packages) - shared_menus) or any(is_business(sid) for sid, *_ in refs.get("dialogue", ())):
+                business_speakers.add(character["sid"])
             for sid in packages:
                 shared_business.update(package_family(sid))
         locked = set().union(*(unlockable_in(sid) for sid in packages)) | {sid for sid, *_ in refs.get("dialogue", ()) if is_unlockable(sid)}
@@ -285,12 +311,30 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
                 for member in package_family(sid):
                     shared_unlockable.setdefault(member, set()).update(locked)
 
+    # A squad's `dialog leader` / `dialog squad` package speaks for its leader / members too: business there counts for them.
+    for squad in base_records.values():
+        if squad.get("type") != T["squad"]:
+            continue
+        refs = squad["ref"]
+        # Only in that squad: one "Holy Slave Processing" must not silence every Paladin (the built talk test, 2026-12-22).
+        if any(has_business(sid) for sid, *_ in refs.get("dialog squad", ()) if sid not in shared_menus):
+            member_squads.add(squad["sid"])
+    for squad, who, lead, packages in speakers.voices(base_records):
+        # a leader's own business is on their character record already
+        if lead and who not in business_speakers and any(has_business(sid) for sid in packages):
+            leader_squads.add(squad["sid"])
+
+    def job_offer(sid, records):
+        return sid in records and FEATURE_GATES[0][1](records[sid].get("name", ""))
+
     protected = set()
     skipped = 0
+    speaker_gated = set()
     suppressed_roots = set()
     gated_roots = set()
     other_gates = set()
     unlockable = set()
+    ours = {r["sid"] for b in builders for r in b.records}
     for b in builders:
         records = {r["sid"]: r for r in b.records}
 
@@ -298,9 +342,16 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
             if event != talk_to_me or sid not in records:
                 return True
             root = records[sid]
+            # A character of our own has no menu of the game's to protect: these lines are their business (the twelve recruits' hiring talk was
+            # stripped from 2026-12-02 on, because the mercenary packages they speak from hire and trade: SWEEP.md F20).
+            only = root["ref"].get("is character", ())
+            if only and all(sid in ours for sid, *_ in only):
+                return True
+            if only and _for_a_prisoner(root, records, base_records):   # nobody trades or hires from inside a cage
+                return True
             # Active jobs still need their reports, follow-ups and body hand-ins.
             return (sid in cargo_followups
-                    or any(value > 0 for _, value, *_ in root["ref"].get("variable equals", ()))
+                    or not job_offer(sid, records) and any(value > 0 for _, value, *_ in root["ref"].get("variable equals", ()))
                     or _performs_action(root, records, handin_actions))
 
         for package, adds in list(b._package_adds.items()):
@@ -321,6 +372,10 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
             for sid, event in adds:
                 if keep(sid, event):
                     kept.append((sid, event))
+                elif ((job_offer(sid, records) and (package in shared_menus or not has_business(package)))
+                      or (package in shared_menus and records[sid].get("name") in SHARED_MENU_LINES)):
+                    kept.append((sid, event))
+                    speaker_gated.add(sid)
                 else:
                     suppressed_roots.add(sid)
                     skipped += 1
@@ -336,7 +391,38 @@ def _protect_business_packages(builders, base_records, talk_to_me, handin_action
             for r in b.records:
                 if r["sid"] in newly_gated:
                     r["int"]["score bonus"] -= 1
-    return len(protected), skipped, suppressed_roots, gated_roots, unlockable
+    # The speaker gate adds one point too: cancel it, so the offer ranks as it did for speakers who already heard it.
+    for b in builders:
+        for r in b.records:
+            if r["sid"] in speaker_gated:
+                r["int"]["score bonus"] -= 1
+    return len(protected), skipped, suppressed_roots - speaker_gated, gated_roots, unlockable, speaker_gated, business_speakers, leader_squads, member_squads
+
+
+def hiring_left_out(builders, suppressed):
+    """Names of our lines that join the squad but belong to nobody once the build has kept other people's menus clear."""
+    joins = {B.DA["DA_JOIN_SQUAD_WITH_EDIT"], B.DA["DA_JOIN_SQUAD_FAST"]}
+    out = []
+    for b in builders:
+        records = {r["sid"]: r for r in b.records}
+        out += [records[sid]["name"] for sid in suppressed if sid in records and _performs_action(records[sid], records, joins)]
+    return sorted(out)
+
+
+def _for_a_prisoner(root, records, base_records=None):
+    """Whether this Talk To root is written for a speaker in a cage: it asks for a caged speaker, or it belongs to one character
+    ("is character") and asks for the world state that says they were taken prisoner."""
+    refs = root["ref"]
+    if any(value == 1 and records.get(sid, {}).get("int", {}).get("condition name") == B.DC["DC_IS_IMPRISONED"]
+           and records[sid]["int"].get("who", 0) == 0 and records[sid]["int"].get("compare by", 0) == 0
+           for sid, value, *_ in refs.get("conditions", ())):
+        return True
+    who = {sid for sid, *_ in refs.get("is character", ())}
+    for state, value, *_ in refs.get("world state", ()):
+        record = records.get(state) or (base_records or {}).get(state)
+        if value == 1 and record and any(sid in who and v == UNIQUE_IMPRISONED for sid, v, *_ in record["ref"].get("NPC is", ())):
+            return True
+    return False
 
 
 def _add_alms_quotes(by_sid_builder, prices):
@@ -373,20 +459,58 @@ def _add_alms_quotes(by_sid_builder, prices):
                 record["ref"]["lines"] = [(variant, *args) for sid, *args in lines for variant in variants.get(sid, [sid])]
 
 
+def _named_death_states(builders, base_records):
+    """Our "<name> killed by player" world states on a character who isn't unique, state sid -> name. Meitou keeps world states for unique
+    characters only, so such a state never turns true: every fog nest has a Fog Prince, and iq_fog's report waited for ever (found in a
+    player's log, 2026-12-21). The helper's own record of named kills answers for them instead."""
+    ours = {r["sid"]: r for b in builders for r in b.records}
+    out = {}
+    for r in ours.values():
+        if r["type"] != T["world_state"] or not r["name"].endswith(" killed by player"):
+            continue
+        targets = [ours.get(e[0]) or base_records.get(e[0]) for e in r["ref"].get("NPC is", []) if e[1] == 0]
+        if len(targets) == 1 and targets[0] and not targets[0]["bool"].get("unique"):
+            out[r["sid"]] = targets[0]["name"]
+    return out
+
+
 def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effects=(), temperaments=None, hunters=None, trophies=None, var_moments=None, atlas=None, raids=None, title_views=None, base_records=None, job_details=None):
     """Rewrite every builder's records in place; returns the manifest dict for lw_codes.json."""
     talk_to_me = B.EV["EV_PLAYER_TALK_TO_ME"]
     handin_actions = HANDIN_ACTIONS
     cargo_followups = {sid for sid, key, _, _, operation in lw_marks if key.startswith("cargo:") and operation != 1}
-    protected, skipped, suppressed_roots, gated_roots, unlockable = _protect_business_packages(
+    protected, skipped, suppressed_roots, gated_roots, unlockable, speaker_gated, business_speakers, leader_squads, member_squads = _protect_business_packages(
         builders, base_records or {}, talk_to_me, handin_actions, cargo_followups)
     for b in builders:
-        gate = None
+        gate = speaker_gate = None
         for r in b.records:
             if r["sid"] in gated_roots:
                 if gate is None:
                     gate = _condition_record(b, BUSINESS_OPEN_CODE, 0)
                 r["ref"].setdefault("conditions", []).append((gate, 0, 0, 0))
+            if r["sid"] in speaker_gated:
+                if speaker_gate is None:
+                    speaker_gate = _condition_record(b, BUSINESS_SPEAKER_CODE, 0)
+                r["ref"].setdefault("conditions", []).append((speaker_gate, 0, 0, 0))
+    named_deaths = _named_death_states(builders, base_records or {})
+    if named_deaths:
+        lw_marks = list(lw_marks)
+        for b in builders:
+            for r in b.records:
+                for state, wanted, *_ in r["ref"].get("world state", []):
+                    if state in named_deaths:
+                        lw_marks.append((r["sid"], "named:" + named_deaths[state], 0, 0, int(bool(wanted))))
+                        r["int"]["score bonus"] = r["int"].get("score bonus", 0) + 1       # a world state scores 2, a condition 1
+                if any(e[0] in named_deaths for e in r["ref"].get("world state", [])):
+                    r["ref"]["world state"] = [e for e in r["ref"]["world state"] if e[0] not in named_deaths]
+                    if not r["ref"]["world state"]:
+                        del r["ref"]["world state"]
+        # our own record dates those too
+        lw_marks += [(sid, "nameddays:" + named_deaths[state], 0, compare_by, days) for sid, state, _, compare_by, days in recent_marks
+                     if state in named_deaths]
+        recent_marks = [mark for mark in recent_marks if mark[1] not in named_deaths]
+        job_details = {name: dict(job, reportNamed=named_deaths[job["reportStateId"]]) if job.get("reportStateId") in named_deaths else job
+                       for name, job in (job_details or {}).items()}
     variables, order = {}, []                      # sid -> (index, name, initial)
     for b in builders:
         for r in b.records:
@@ -510,6 +634,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     outlaws, wars = {}, {}                          # name -> code, (faction, player) -> code, in order of first use
     war_towns, war_factions, named = {}, [], {}     # town -> code, attacking factions (value - 1), named character -> index
     squad_items = {}                                # item sid -> index, for SQUADITEM_BASE
+    about_people = {}                               # character sid -> index, for ABOUT_BASE
     carried = {}                                    # "sid|sid" -> index, for CARRIED_BASE
     contract_targets = {}                          # exact character records for tiered contract hand-ins
     for dialogue_sid, key, who, compare_by, value in lw_marks:
@@ -534,6 +659,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = temper_key(tid, kind)
         elif key.startswith("squaditem:"):
             code = SQUADITEM_BASE + squad_items.setdefault(key[10:], len(squad_items))
+        elif key.startswith("about:"):
+            code = ABOUT_BASE + about_people.setdefault(key[6:], len(about_people))
+            assert len(about_people) <= 200, "too many people for ABOUT_BASE"
         elif key.startswith("carried:"):
             code = CARRIED_BASE + carried.setdefault(key[8:], len(carried))
             assert len(carried) <= 200, "too many carried item sets for CARRIED_BASE"
@@ -581,6 +709,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = SUCCESSOR_BASE + camp_outlaws.setdefault(key[10:], len(camp_outlaws))
         elif key == "atrebirth":
             code = AT_REBIRTH_CODE
+        elif key == "livedin":
+            code = LIVED_IN_CODE
         elif key == "night":
             code = NIGHT_CODE
         elif key == "carryingstranger":
@@ -726,23 +856,39 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                     r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [(_condition_record(b, FEATURE_CODES[feature], 0), 1, 0, 0)]
                     gated += 1
     stats["talk_dialogues"], stats["feature_gated"] = talk, gated
+    # Big Grim takes on Hounds, Esata goes to war and Phoenix hands out his seal in their own Talk To, which unlocks lines and gives items
+    # but trades nothing, so the business check above doesn't see it. Meitou says the highest score, and ours name the speaker and check more
+    # (SWEEP.md F33): our small talk with them ranks below anything of theirs.
+    for b in builders:
+        for r in b.records:
+            if r["type"] == B.T_DIALOGUE and talk_to_me in events.get(r["sid"], ()) and r["name"].startswith(STEPS_ASIDE):
+                r["int"]["score bonus"] = STEPS_ASIDE_SCORE
+                stats["steps_aside"] = stats.get("steps_aside", 0) + 1
     # Leaving a body with a bounty desk or slave trader takes priority over ambient talk.
     # Our hand-ins keep their own conditions. A caged speaker keeps the prisoner's Talk To menu.
     guarded = 0
     for b in builders:
         records = {r["sid"]: r for r in b.records}
         conditions = None
-        for r in records.values():
+        for r in list(records.values()):
             if r["type"] != B.T_DIALOGUE or talk_to_me not in events.get(r["sid"], ()):
                 continue
             if conditions is None:
                 conditions = (b.condition("DC_IS_IMPRISONED", who=0), b.condition("DC_IN_COMBAT", who=0),
                               b.condition("DC_CARRYING_SOMEONE_TO_ENSLAVE", who=1))
-            free_speaker, out_of_combat, empty_hands = conditions
+            imprisoned, out_of_combat, empty_hands = conditions
+            records.update((r["sid"], r) for r in b.records if r["sid"] in conditions)
             guards = r["ref"].setdefault("conditions", [])
-            for condition in (free_speaker, out_of_combat):
-                if (condition, 0, 0, 0) not in guards:
-                    guards.append((condition, 0, 0, 0))
+            # A prisoner's own lines need the cage the others need them out of. Asking for both at once kept every one of them silent
+            # from 2026-12-02 on (SWEEP.md F21).
+            caged = int(_for_a_prisoner(r, records, base_records))
+            for condition, value in ((imprisoned, caged), (out_of_combat, 0)):
+                if not any(records.get(sid, {}).get("int") == records[condition]["int"] and v == value for sid, v, *_ in guards):
+                    guards.append((condition, value, 0, 0))
+                elif (condition, value, 0, 0) not in guards:
+                    # asked already in its own words: no need to ask twice, but every condition is a point, and a noble's own lines without
+                    # theirs ranked below the game's "Bow before me!" (a review of this build)
+                    r["int"]["score bonus"] = r["int"].get("score bonus", 0) + 1
             if not _performs_action(r, records, handin_actions):
                 guards.append((empty_hands, 0, 0, 0))
             # A shared mercenary package also reaches the peace brokers. Keep its veteran advice at the mercenaries.
@@ -753,6 +899,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
     stats["talk_business_packages"] = protected
     stats["talk_business_attachments_skipped"] = skipped
     stats["talk_unlockable_business_gated"] = len(gated_roots)
+    stats["talk_offers_kept_behind_business_speakers"] = len(speaker_gated)
     defeat = B.EV["EV_I_DEFEATED_SQUAD"]
     for b in builders:
         records = {r["sid"]: r for r in b.records}
@@ -777,6 +924,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "variables": [{"name": variables[s][1], "initial": variables[s][2], "condition": CONDITION_BASE + variables[s][0],
                        "set": SET_BASE + variables[s][0], "add": ADD_BASE + variables[s][0]} for s in order],
         "takeItems": [{"code": TAKE_BASE + i, "item": sid} for sid, i in items.items()],
+        "aboutPeople": [{"code": ABOUT_BASE + i, "item": sid} for sid, i in about_people.items()],
         "squadItems": [{"code": SQUADITEM_BASE + i, "item": sid} for sid, i in squad_items.items()],
         "carried": [{"code": CARRIED_BASE + i, "items": k.partition("@")[0].split("|"), "company": k.partition("@")[2] or None}
                     for k, i in carried.items()],
@@ -797,11 +945,16 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "news": {"codes": [NEWS_BASE + k for k in range(max(news_slots) + 1)], "tokens": [f"LWNEWS_{k}" for k in range(max(news_slots) + 1)]} if news_slots else None,
         "rivals": {"codes": [RIVAL_BASE + k for k in range(max(rival_slots) + 1)], "tokens": [f"LWRIVAL_{k}" for k in range(max(rival_slots) + 1)]} if rival_slots else None,
         "atRebirth": AT_REBIRTH_CODE,
+        "livedIn": LIVED_IN_CODE,
         "pacifier": PACIFIER_CODE,
         "night": NIGHT_CODE,
         "carryingStranger": CARRYING_STRANGER_CODE,
         "animal": ANIMAL_CODE,
-        "business": {"code": BUSINESS_OPEN_CODE, "roots": sorted(unlockable)},
+        "business": {"code": BUSINESS_OPEN_CODE, "roots": sorted(unlockable),
+                     **({"speakerCode": BUSINESS_SPEAKER_CODE, "speakers": sorted(business_speakers),
+                        "leaderSquads": sorted(leader_squads), "memberSquads": sorted(member_squads)} if speaker_gated else {})},
+        # silent in the base game: Speech.cs puts no words over their heads either
+        "silent": sorted(speakers.silent(base_records, wordless)) if base_records else [],
         "gear": {"weapon": GEAR_WEAPON_CODE, "armour": GEAR_ARMOUR_CODE},
         "said": {"code": SAID_CODE, "roots": said_roots} if said_roots else None,
         "nearPlaces": [{"town": t, "code": NEARPLACE_BASE + i} for t, i in near_places.items()],

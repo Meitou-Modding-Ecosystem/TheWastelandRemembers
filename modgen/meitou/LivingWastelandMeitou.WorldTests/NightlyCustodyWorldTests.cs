@@ -23,10 +23,10 @@ public sealed class NightlyCustodyWorldTests
     static bool NewRules => Engine >= new Version(0, 26, 3);
     static readonly Vector3 At = new(10000, 150, 10000);
 
-    [Fact]
+    [SkippableFact]
     public void An_arrest_lifts_an_awake_crawler_on_the_new_client()
     {
-        if (Engine < new Version(0, 26)) return;
+        if (Engine < new Version(0, 26)) throw new SkipException("can't run here: Engine < new Version(0, 26)");
         var data = W.Data([]);
         var carry = new CarrySystem(GameConstants.Default, BodyOptions.Default, liftSeconds: 0.1f);
         var arrest = new ArrestSystem(new CrimeSystem(data.Relations), GameConstants.Default,
@@ -65,10 +65,10 @@ public sealed class NightlyCustodyWorldTests
         Assert.Equal(NewRules, body.CarriedBy == guard);
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_bail_desk_uses_site_ownership_even_when_another_towns_cage_is_closer()
     {
-        if (Engine < new Version(0, 26)) return;
+        if (Engine < new Version(0, 26)) throw new SkipException("can't run here: Engine < new Version(0, 26)");
         var faction = W.Rec("city", FcsRecordType.Faction, "City watch");
         faction.Bools["offers bounties"] = true;
         var data = W.Data([faction]);
@@ -105,13 +105,13 @@ public sealed class NightlyCustodyWorldTests
         }
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(-1)]
     [InlineData(0)]
     [InlineData(1)]
     public void A_recovering_rival_survives_on_both_clients_around_the_native_blood_threshold(int offset)
     {
-        if (Engine < new Version(0, 26)) return;
+        if (Engine < new Version(0, 26)) throw new SkipException("can't run here: Engine < new Version(0, 26)");
         var data = W.Data([]);
         var race = new RaceData { MinBlood = 75, MaxBlood = 150, HealRate = 0 };
         var context = new MedicalContext(GameConstants.Default, BodyOptions.Default, race) { HasStats = false };

@@ -11,10 +11,10 @@ public sealed class HeardLatelyWorldTests
 {
     const int Said = 27922;
 
-    [Fact]
+    [SkippableFact]
     public void Only_a_spoken_marked_opening_reaches_the_record()
     {
-        if (typeof(DialogueSystem).GetMethod("Line", BindingFlags.NonPublic | BindingFlags.Instance) is null) return;
+        if (typeof(DialogueSystem).GetMethod("Line", BindingFlags.NonPublic | BindingFlags.Instance) is null) throw new SkipException("can't run here: typeof(DialogueSystem).GetMethod('Line', BindingFlags.NonPublic | BindingFlags.Instance) is null");
         var settings = LwMod.Settings;
         LwMod.Settings = new LwSettings();
         try

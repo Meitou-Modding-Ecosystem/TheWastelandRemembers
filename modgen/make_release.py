@@ -11,6 +11,7 @@ saver for bug reports, in one zip.
 * the source DLL's stamp must match BUILD_ID, and a sibling folder holds the SteamCMD VDF and full change note.
 """
 import argparse
+import json
 from pathlib import Path
 import os
 import re
@@ -24,11 +25,20 @@ MODS = ["LivingWasteland"]
 TITLES = {"LivingWasteland": "[Meitou] The Wasteland Remembers"}
 CODE_KEEP = (".dll", ".mod", ".json", ".info", ".png")
 
+def meitou_versions():
+    """"0.17.3 to 0.47": the range the mod loads on, from its own meitou.json (typed by hand it went stale twice)."""
+    with open(os.path.join(HERE, "meitou", "LivingWastelandMeitou", "meitou.json"), encoding="utf-8") as fh:
+        m = re.fullmatch(r">=(\d+\.\d+\.\d+) <(\d+)\.(\d+)\.0", json.load(fh)["gameVersion"])
+    if not m:
+        raise SystemExit("meitou.json: gameVersion isn't '>=a.b.c <x.y.0', so the README can't say which Meitou versions work.")
+    return f"{m[1]} to {m[2]}.{int(m[3]) - 1}"
+
+
 README = """THE WASTELAND REMEMBERS  (early version {build})
 A Meitou mod for Kenshi. Early release: things will be rough in places, and feedback and bug reports are very welcome.
 
 REQUIREMENTS
-- MeitouClient 0.17.3 through 0.40.x (tested through 0.35.0; 0.21 or later: stolen goods, the right-click uses of keepsakes and warrants and the test features need
+- MeitouClient {meitou} (0.21 or later: stolen goods, the right-click uses of keepsakes and warrants and the test features need
   it; Atlas faces and squad roles need 0.19). It does not run on plain Kenshi.
 
 INSTALL
@@ -222,7 +232,7 @@ def main(argv):
         if f.endswith((".mesh", ".dds", ".material", ".json")):
             shutil.copy2(os.path.join(charms, f), os.path.join(pack, "mods", MODS[0]))
     with open(os.path.join(pack, "README.txt"), "w", encoding="utf-8", newline="\r\n") as fh:
-        fh.write(README.format(build=build))
+        fh.write(README.format(build=build, meitou=meitou_versions()))
     with open(os.path.join(pack, "Save logs for a bug report.bat"), "w", encoding="utf-8", newline="\r\n") as fh:
         fh.write(LOG_BAT)
     shutil.copy2(os.path.join(HERE, "save-logs.sh"), os.path.join(pack, "save-logs.sh"))
@@ -230,7 +240,10 @@ def main(argv):
     # put both collectors in the mod's own folder too. They find the logs by %LOCALAPPDATA% / $HOME, so where they sit doesn't matter.
     shutil.copy2(os.path.join(pack, "Save logs for a bug report.bat"), os.path.join(pack, "mods", MODS[0]))
     shutil.copy2(os.path.join(HERE, "save-logs.sh"), os.path.join(pack, "mods", MODS[0]))
-    shutil.copy2(os.path.join(HERE, "The_Wasteland_Remembers_features.txt"), os.path.join(pack, "Features.txt"))
+    with open(os.path.join(HERE, "The_Wasteland_Remembers_features.txt"), encoding="utf-8", newline="") as fh:
+        features = fh.read().replace("{meitou}", meitou_versions())
+    with open(os.path.join(pack, "Features.txt"), "w", encoding="utf-8", newline="") as fh:
+        fh.write(features)
     api = root / "MODDER_API.md"
     if not api.is_file():
         api = root / "interop" / "MODDER_API.md"

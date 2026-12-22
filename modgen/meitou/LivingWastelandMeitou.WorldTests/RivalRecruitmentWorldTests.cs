@@ -164,10 +164,10 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
         Assert.DoesNotContain(next.Core.Claims, c => c.Key == PartyClaims.Rival(Name));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Three_distinct_defeats_open_an_offer_and_the_same_actor_joins_after_reload()
     {
-        if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        if (!RivalOffers.CanJoin || !Pursuit.HasTags) throw new SkipException("can't run here: !RivalOffers.CanJoin || !Pursuit.HasTags");
         LwMod.Settings.RecruitRivals = true;
         var scene = new Scene(Legacy(returns: 8));
         Assert.Empty(scene.Verbs(scene.Apply)); // Old returns do not prove a defeat.
@@ -203,12 +203,12 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
         Assert.Contains(W.Page(saved), line => line == "Joined your squad.");
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Only_a_confirmed_kill_bars_recruitment_across_reload(bool bleedOut)
     {
-        if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        if (!RivalOffers.CanJoin || !Pursuit.HasTags) throw new SkipException("can't run here: !RivalOffers.CanJoin || !Pursuit.HasTags");
         LwMod.Settings.RecruitRivals = true;
         var scene = new Scene(Legacy());
         var dead = W.Spawn(scene.World, "Kite", W.Player, new Vector3(300, 150, 0));
@@ -238,10 +238,10 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_recruitment_click_cannot_take_a_rival_enslaved_since_the_menu_opened()
     {
-        if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        if (!RivalOffers.CanJoin || !Pursuit.HasTags) throw new SkipException("can't run here: !RivalOffers.CanJoin || !Pursuit.HasTags");
         LwMod.Settings.RecruitRivals = true;
         var scene = new Scene(Legacy());
         using var world = scene.World;
@@ -259,10 +259,10 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
         Assert.Empty(scene.Verbs(scene.Apply));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Declining_an_offer_leaves_the_slot_free_until_the_next_hunt()
     {
-        if (!RivalOffers.CanJoin || !Pursuit.HasTags) return;
+        if (!RivalOffers.CanJoin || !Pursuit.HasTags) throw new SkipException("can't run here: !RivalOffers.CanJoin || !Pursuit.HasTags");
         Assert.True(new LwSettings().RecruitRivals);                       // on by default from bx
         LwMod.Settings.RecruitRivals = true;
         var scene = new Scene(Legacy());

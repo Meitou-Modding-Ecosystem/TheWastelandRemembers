@@ -83,6 +83,7 @@ class CheckMatrixTest(unittest.TestCase):
             for file, code in {
                 "release_check.sh": 'printf "client %s\\n" "$@"',
                 "RefCheck/check_versions.sh": 'printf "reference %s\\n" "$@"',
+                "RefCheck/check_classes.sh": 'echo classes',
                 "dotnet": 'out="${@: -1}"; mkdir -p "$out"; touch "$out/${out##*/}.dll"',
             }.items():
                 path = meitou / file
@@ -94,8 +95,6 @@ class CheckMatrixTest(unittest.TestCase):
             previous = meitou / "cache/twr-steam-20261203cd3/LivingWastelandMeitou.dll"
             previous.parent.mkdir()
             previous.touch()
-            for name in ("meitou_target", "record_ids", "meitou_check", "make_release", "save_logs", "gen_atlas", "job_steps", "night_lines", "listener_check", "outlaw_zones", "speaker_factions"):
-                (root / f"test_{name}.py").touch()
             (root / "test_meitou_target.py").write_text(
                 "from unittest import TestCase\nclass Fixture(TestCase):\n    def test_compiler(self): pass\n")
             for name in ("detrope.py", "contractions.py", "listener_check.py"):
@@ -116,6 +115,11 @@ class CheckMatrixTest(unittest.TestCase):
                              ["client v0.27.0", "client v0.26.0", "client v0.25.0", "client v0.24.5", "client v0.23.2", "client v0.17.3"])
             self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("reference ")],
                              ["reference 0.24.0", "reference 0.23.2"])
+            self.assertIn("passed (1 files)", result.stdout)
+            (root / "test_never_listed.py").write_text("def test_written_for_another_runner(): pass\n")      # SWEEP.md: five files were never run
+            result = subprocess.run(["bash", str(meitou / "codex_check.sh")], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("FAILED: test_never_listed", result.stdout)
 
 
 if __name__ == "__main__":

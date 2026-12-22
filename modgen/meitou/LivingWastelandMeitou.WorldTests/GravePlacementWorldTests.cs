@@ -33,14 +33,14 @@ public sealed class GravePlacementWorldTests
         Assert.False(new LwSettings().BuildGraves);
     }
 
-    [Fact]
+    [SkippableFact]
     public void New_graves_are_refused_while_the_setting_is_off_and_other_buildings_never_are()
     {
         _ = typeof(Meitou.Modding.ModContext); // loads the client assembly
         var ruleType = Engine("Meitou.Modding.PlacementRule");
         var askType = Engine("Meitou.Modding.PlacementAsk");
         var buildingType = Engine("Meitou.Data.Gameplay.Construction.BuildingBuildData");
-        if (typeof(Meitou.Modding.ModContext).GetMethod("AddPlacementRule") is null) return; // this Meitou has no placement rules (0.17.3)
+        if (typeof(Meitou.Modding.ModContext).GetMethod("AddPlacementRule") is null) throw new SkipException("this Meitou has no placement rules (0.17.3)");
         Assert.NotNull(ruleType); Assert.NotNull(askType); Assert.NotNull(buildingType);
 
         Graves.Register(new object(), GraveWorldTests.Table, _ => { });

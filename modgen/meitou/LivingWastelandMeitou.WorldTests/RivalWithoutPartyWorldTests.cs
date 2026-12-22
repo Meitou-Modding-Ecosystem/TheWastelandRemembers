@@ -58,10 +58,10 @@ public class RivalWithoutPartyWorldTests
         finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_hunting_rival_with_no_party_is_sent_at_the_squad_nearby() => Run(() =>
     {
-        if (AiCompat.CanAssault || !AiCompat.CanOrderAttack) return;   // older clients use the old assault order (the hunters' tests)
+        if (AiCompat.CanAssault || !AiCompat.CanOrderAttack) throw new SkipException("older clients use the old assault order (the hunters' tests)");
         var (world, rivals, leaf, merrow) = Partyless(3000);           // 300 m off: past where the AI would see the squad itself
         using var _ = world;
         world.RunTicks(301);
@@ -71,10 +71,10 @@ public class RivalWithoutPartyWorldTests
         Assert.Contains(logged, l => l.Contains("Merrow the Unbowed has no party of their own; sent at the squad (300 m)"));
     });
 
-    [Fact]
+    [SkippableFact]
     public void One_far_beyond_reach_is_not_sent_but_still_shows_in_the_world() => Run(() =>
     {
-        if (AiCompat.CanAssault || !AiCompat.CanOrderAttack) return;
+        if (AiCompat.CanAssault || !AiCompat.CanOrderAttack) throw new SkipException("can't run here: (AiCompat.CanAssault || !AiCompat.CanOrderAttack)");
         var (world, rivals, leaf, merrow) = Partyless(RivalsSystem.SendReach + 2000);
         using var _ = world;
         world.RunTicks(301);
@@ -84,13 +84,13 @@ public class RivalWithoutPartyWorldTests
 
     // At walking pace (275 m a game hour) four days reach 26 km: a rival who set out from across the map gave up on the road. The hunt now
     // lasts the walk and two days more. Fails on dc's code (96 h whatever the distance).
-    [Theory]
+    [SkippableTheory]
     [InlineData(2000, 96)]                     // 200 m off: four days, as before
     [InlineData(400000, 193)]                  // 40 km off: 145 h of walking and two days
     public void A_rival_setting_out_from_far_off_has_the_time_to_walk_there(float units, int hours) => Run(() =>
     {
         var modTag = typeof(Platoon).GetProperty("ModTag");
-        if (modTag is null) return;                                  // the tag that finds an off-screen party (Meitou with ModTag)
+        if (modTag is null) throw new SkipException("the tag that finds an off-screen party (Meitou with ModTag)");
         var rivals = new RivalsSystem(W.Data([]));
         using var world = W.World(rivals);
         var own = new Platoon { Id = world.Platoons.NextId(), Origin = default, Key = default, TemplateId = "rival-squad", Faction = W.Bandits,

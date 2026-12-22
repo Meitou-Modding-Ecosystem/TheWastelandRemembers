@@ -33,12 +33,12 @@ public sealed class HiredBladesWorldTests
         Assert.False(LwDeedsSystem.IsHired(world, Contract(12, new CharacterId(player.Slot, player.Generation + 1))));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_party_TWR_sent_after_the_squad_is_not_hired_though_its_contract_names_a_squadmate()
     {
         // play log 2026-12-05: a Stack bounty crew (follow contract on a squadmate) fought Grey Ribbon ninjas, logged as "your squad struck"
         var tagProp = typeof(Meitou.Simulation.Factions.Platoon).GetProperty("ModTag");
-        if (tagProp is null) return;
+        if (tagProp is null) throw new SkipException("can't run here: tagProp is null");
         using var world = W.World();
         var at = new Vector3(10000, 150, 10000);
         var player = W.Spawn(world, "Leaf", W.Player, at);

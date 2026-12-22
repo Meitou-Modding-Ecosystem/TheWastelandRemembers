@@ -54,13 +54,13 @@ public sealed class CrimeEndingWorldTests
         return notice;
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("PaidFine", "Leaf paid a fine at Squin and the bounty was dropped.")]
     [InlineData("Bailed", "Leaf was bailed out of the cells at Squin.")]
     [InlineData("SentenceServed", "Leaf served their sentence at Squin and was let go.")]
     public void A_settled_bounty_halves_that_towns_crime_heat_and_is_recorded(string reason, string line)
     {
-        if (!Native) return;
+        if (!Native) throw new SkipException("can't run here: !Native");
         var (world, deeds, site, law, leaf, _) = Scene();
         using var _w = world;
         LifecycleWatch.Crime(world, Notice(world, "Cleared", leaf, law, reason, site));
@@ -68,10 +68,10 @@ public sealed class CrimeEndingWorldTests
         Assert.Contains(deeds.Record.History, h => h.Text == line);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_debt_settled_with_another_law_leaves_the_towns_heat_but_is_recorded()
     {
-        if (!Native) return;
+        if (!Native) throw new SkipException("can't run here: !Native");
         var (world, deeds, site, _, leaf, _) = Scene();
         using var _w = world;
         LifecycleWatch.Crime(world, Notice(world, "Cleared", leaf, W.Player, "PaidFine", site));
@@ -79,14 +79,14 @@ public sealed class CrimeEndingWorldTests
         Assert.Contains(deeds.Record.History, h => h.Text == "Leaf paid a fine at Squin and the bounty was dropped.");
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("Cleared", "Pardoned", true)]
     [InlineData("Cleared", "Dialogue", true)]
     [InlineData("Lapsed", "TimerElapsed", true)]
     [InlineData("Cleared", "PaidFine", false)]
     public void Other_endings_and_other_peoples_bounties_change_nothing(string kind, string reason, bool squadmate)
     {
-        if (!Native) return;
+        if (!Native) throw new SkipException("can't run here: !Native");
         var (world, deeds, site, law, leaf, local) = Scene();
         using var _w = world;
         int notes = deeds.Record.History.Count;
@@ -100,12 +100,12 @@ public sealed class CrimeEndingWorldTests
 
     static HashSet<string> Lines(Func<ulong, string> line) => Enumerable.Range(0, 64).Select(r => line((ulong)r)).ToHashSet();
 
-    [Theory]
+    [SkippableTheory]
     [InlineData("SentenceServed", 5000, false)]
     [InlineData("Bailed", 500, true)]
     public void A_squadmate_let_out_of_the_cells_speaks_then_a_local_remarks_and_a_second_stay_is_noticed(string reason, int bounty, bool reload)
     {
-        if (!Native) return;
+        if (!Native) throw new SkipException("can't run here: !Native");
         Assert.True(LastingActors.Available);
         var settings = LwMod.Settings;
         var old = (settings.WitnessesRememberFaces, settings.Talk);
@@ -162,13 +162,13 @@ public sealed class CrimeEndingWorldTests
         return copy;
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true, false)]
     [InlineData(false, true)]
     public void A_bounty_payout_is_remarked_on_and_someone_known_is_talked_about_later(bool known, bool dead)
     {
         var payment = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Crime.BountyPayment");
-        if (payment is null) return;
+        if (payment is null) throw new SkipException("can't run here: payment is null");
         Assert.True(LastingActors.Available);
         var settings = LwMod.Settings;
         var old = (settings.WitnessesRememberFaces, settings.Talk);
@@ -202,11 +202,11 @@ public sealed class CrimeEndingWorldTests
     }
 
     // a player's log (#2188): Bark's gate guards congratulated a squad Bark had marked hunted for burglary
-    [Fact]
+    [SkippableFact]
     public void A_town_hunting_the_squad_does_not_congratulate_it_on_a_bounty()
     {
         var payment = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Crime.BountyPayment");
-        if (payment is null) return;
+        if (payment is null) throw new SkipException("can't run here: payment is null");
         Assert.True(LastingActors.Available);
         var settings = LwMod.Settings;
         var old = (settings.WitnessesRememberFaces, settings.Talk);

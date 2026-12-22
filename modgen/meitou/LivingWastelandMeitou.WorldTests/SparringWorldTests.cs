@@ -56,10 +56,10 @@ public class SparringWorldTests
         finally { SparEnded -= listener; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_released_Sparring_event_binds_when_its_DLL_is_supplied()
     {
-        if (Environment.GetEnvironmentVariable("TWR_SPARRING_DLL") is not { Length: > 0 } dll) return;
+        if (Environment.GetEnvironmentVariable("TWR_SPARRING_DLL") is not { Length: > 0 } dll) throw new SkipException("can't run here: Environment.GetEnvironmentVariable('TWR_SPARRING_DLL') is not { Length: > 0 } dll");
         var context = new AssemblyLoadContext("released-sparring", isCollectible: true);
         try
         {

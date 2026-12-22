@@ -1,4 +1,4 @@
-"""Write TEST_CHEATSHEET.md: where to find the outlaws, contracts and the Gate camp, read straight from the content packs.
+"""Write TEST_CHEATSHEET.md: where to find the outlaws, contracts and the start squads, read straight from the content packs.
 
   python cheatsheet.py            (writes modgen/TEST_CHEATSHEET.md)
 """
@@ -20,7 +20,7 @@ def main():
             "| Outlaw | Faction | Bounty | Lives in | Contract from | Reward |", "|---|---|---|---|---|---|"]
     for x in o["outlaws"]:
         c = contracts.get(x["name"] + " killed by player", {})
-        out.append(f"| {x['name']} | {x['faction']} | {x['bounty']} | {', '.join(x['biomes'])} | "
+        out.append(f"| {x['name']} | {x['faction']} | {x['bounty']} | {', '.join(x['zones'])} | "
                    f"{', '.join(c.get('factions', []))} | {c.get('reward', '')} |")
     out += ["", "Contract offers appear in bars of the listed factions. Accept, kill the outlaw, then talk to the same kind of person to be paid.", ""]
     d = load("cannibals_data.json")
@@ -51,7 +51,6 @@ def main():
             "",
             "| To test | Go to |", "|---|---|",
             "| Bars, recruits, shops | The Hub, Heng, Bast, Shark, Mourn, World's End |",
-            "| The Gate camp, Warden Hush | Northern Coast or Hidden Forest edge (carry 3 Raw Meat) |",
             "| Grudges, tolls, starvers | Desert and Ancient Hills (Dust Bandits); Swamp (Red Sabres); coast (Reavers) |",
             "| Horror regions | Skinner's Roam, Cannibal Plains, Fog Islands, the Pits |",
             "| Domes | Ashlands (I: Head of Agriculture, II: Rhinobot, III: General Jang, IV: General Hat-12) |", ""]

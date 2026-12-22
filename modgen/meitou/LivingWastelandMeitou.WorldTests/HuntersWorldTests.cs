@@ -25,7 +25,7 @@ public class HuntersWorldTests
 
     static readonly Vector3 OtherAt = new(-5000, 150, 2000);   // a second town, which hires no one
 
-    static PopulationData Data(TownType townType = TownType.Town, TownType? other = null, string? townFaction = null)
+    internal static PopulationData Data(TownType townType = TownType.Town, TownType? other = null, string? townFaction = null)
     {
         var race = W.Rec("race-t", FcsRecordType.Race, "Testers");
         race.Ints["speed min skill"] = 70;
@@ -76,11 +76,11 @@ public class HuntersWorldTests
         protected override Assembly? Load(AssemblyName name) => null;
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_shipped_helper_can_place_a_manual_crew_on_this_client()
     {
         var helper = Environment.GetEnvironmentVariable("TWR_SHIPPED_HELPER_DLL");
-        if (string.IsNullOrWhiteSpace(helper)) return; // The release check always supplies the floor build.
+        if (string.IsNullOrWhiteSpace(helper)) throw new SkipException("The release check always supplies the floor build.");
 
         var shipped = new ShippedHelperContext().LoadFromAssemblyPath(Path.GetFullPath(helper));
         var target = shipped.GetCustomAttribute<System.Runtime.Versioning.TargetFrameworkAttribute>();
@@ -472,11 +472,11 @@ public class HuntersWorldTests
         Assert.Single(Crews(world2));
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_emitted_system_forwards_the_engines_world_ready()
     {
         var observer = WorldReady.Find();
-        if (observer is null) return;                                     // Meitou before 0.21
+        if (observer is null) throw new SkipException("Meitou before 0.21");
         var type = ObserverEmit.Build(observer, "Ready", typeof(WorldReady).GetMethod(nameof(WorldReady.Ready))!, "WorldReadySystem");
         Assert.NotNull(type);
         var (world, _) = Reloaded();
@@ -524,13 +524,13 @@ public class HuntersWorldTests
         Assert.Single(crews, p => Vector2.Distance(p.Position, survivor.Position) < 3000);  // and Squin's not doubled
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_native_crew_survives_an_engine_save_before_it_first_loads()
     {
         if (typeof(Platoon).GetProperty("ModSpawned") is not { } native ||
-            !typeof(PopulationSystem).GetMethods().Any(m => m.Name == "SpawnPlatoon" && m.GetParameters().Length == 9)) return;
+            !typeof(PopulationSystem).GetMethods().Any(m => m.Name == "SpawnPlatoon" && m.GetParameters().Length == 9)) throw new SkipException("can't run here: !typeof(PopulationSystem).GetMethods().Any(m => m.Name == 'SpawnPlatoon' && m.GetParameters().Length == 9))");
         string? physics = Environment.GetEnvironmentVariable("TWR_TEST_MEITOU_PHYSICS");
-        if (string.IsNullOrWhiteSpace(physics)) return;   // Like the escort save test, this requires a full release DLL directory.
+        if (string.IsNullOrWhiteSpace(physics)) throw new SkipException("Like the escort save test, this requires a full release DLL directory.");
 
         foreach (string name in new[] { "BepuUtilities", "BepuPhysics" })
             if (!AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == name))
@@ -569,11 +569,11 @@ public class HuntersWorldTests
         Assert.True(Vector2.Distance(restored.Position, Vector2.Zero) < Vector2.Distance(at, Vector2.Zero));
     }
 
-    [Fact]
+    [SkippableFact]
     public void An_expired_crew_releases_its_native_keep_flag()
     {
         if (typeof(Platoon).GetProperty("ModSpawned") is not { } native ||
-            !typeof(PopulationSystem).GetMethods().Any(m => m.Name == "SpawnPlatoon" && m.GetParameters().Length == 9)) return;
+            !typeof(PopulationSystem).GetMethods().Any(m => m.Name == "SpawnPlatoon" && m.GetParameters().Length == 9)) throw new SkipException("can't run here: !typeof(PopulationSystem).GetMethods().Any(m => m.Name == 'SpawnPlatoon' && m.GetParameters().Length == 9))");
         var (world, hunters) = World(Data());
         using var first = world;
         Assert.True(hunters.Request(Town, "test native pursuit"));
@@ -590,12 +590,12 @@ public class HuntersWorldTests
         Assert.Null(crew.Point);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_crew_load_finds_the_namespaced_party_after_the_shared_tag_changes()
     {
         var tags = typeof(Platoon).GetProperty("ModTags");
         var legacy = typeof(Platoon).GetProperty("ModTag");
-        if (tags is null || legacy is null) return;
+        if (tags is null || legacy is null) throw new SkipException("can't run here: tags is null || legacy is null");
         var data = Data();
         var (first, hunters) = World(data);
         using var firstWorld = first;
@@ -628,13 +628,13 @@ public class HuntersWorldTests
         Assert.Equal("other-mod:shared", legacy.GetValue(restored));
     }
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_saved_crew_is_not_confused_with_a_different_towns_missing_crew(bool survivorDied)
     {
         var tag = typeof(Platoon).GetProperty("ModTag");
-        if (tag is null) return; // Without tags, old saves continue to use the checked proximity fallback.
+        if (tag is null) throw new SkipException("Without tags, old saves continue to use the checked proximity fallback.");
         var data = Data();
         var (first, hunters) = World(data);
         hunters.Request(Town, "first test crew");

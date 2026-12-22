@@ -8,10 +8,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class KindnessHomeWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_remembered_actor_gets_a_home_only_after_settling_and_the_squad_has_to_approach_it()
     {
-        if (!LastingActors.Available || !AidUseWatch.Available) return;
+        if (!LastingActors.Available || !AidUseWatch.Available) throw new SkipException("can't run here: !LastingActors.Available || !AidUseWatch.Available");
         var at = new Vector3(12000, 150, 12000);
         var stack = W.Rec("town-stack", FcsRecordType.Town, "Stack");
         var data = W.Data([stack], [new TownPlacement("i-stack", stack.StringId, at, null)]);

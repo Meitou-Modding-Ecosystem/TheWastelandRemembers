@@ -11,11 +11,11 @@ using Xunit;
 [Collection("settings")]
 public sealed class NeckSlotWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void The_registered_neck_slot_has_a_caption_when_supported()
     {
         var slotType = typeof(World).Assembly.GetType("Meitou.Simulation.Items.ModSlot");
-        if (slotType?.GetProperty("Label") is not { } label) return;
+        if (slotType?.GetProperty("Label") is not { } label) throw new SkipException("can't run here: slotType?.GetProperty('Label') is not { } label");
         var context = RecordHotkeyWorldTests.Context();
 
         Trophies.AddSlot(context, 336, 224);
@@ -26,13 +26,13 @@ public sealed class NeckSlotWorldTests
         Assert.Equal("NECK", label.GetValue(Assert.Single(slots.Cast<object>())));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_neck_slot_already_taken_by_another_mod_still_takes_ours_as_a_second_section()
     {
         var asm = typeof(World).Assembly;
         var slotType = asm.GetType("Meitou.Simulation.Items.ModSlot");
         var slots = asm.GetType("Meitou.Simulation.Items.ModSlots");
-        if (slotType?.GetProperty("Secondary") is not { CanWrite: true } secondary || slots is null) return;
+        if (slotType?.GetProperty("Secondary") is not { CanWrite: true } secondary || slots is null) throw new SkipException("can't run here: slotType?.GetProperty('Secondary') is not { CanWrite: true } secondary || slots is null");
         var clear = slots.GetMethod("Clear", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!;
         var refusal = slots.GetMethod("Refusal")!;
         object Make(string section) => slotType.GetConstructors().Single(c => c.GetParameters().Length == 6)
@@ -51,13 +51,13 @@ public sealed class NeckSlotWorldTests
 
     // Extra Inventory Sections claims the neck slot itself and fails to start if it's taken (a player's log on cd3 and cm: "FCS slot 11
     // is taken by section 'lw_neck'"). With its data file loaded, TWR's neck goes in as a second section, leaving the slot to it.
-    [Fact]
+    [SkippableFact]
     public void With_Extra_Inventory_Sections_loaded_our_neck_leaves_the_slot_to_it()
     {
         var asm = typeof(World).Assembly;
         var slotType = asm.GetType("Meitou.Simulation.Items.ModSlot");
         var slots = asm.GetType("Meitou.Simulation.Items.ModSlots");
-        if (slotType?.GetProperty("Secondary") is not { CanWrite: true } secondary || slots is null) return;
+        if (slotType?.GetProperty("Secondary") is not { CanWrite: true } secondary || slots is null) throw new SkipException("can't run here: slotType?.GetProperty('Secondary') is not { CanWrite: true } secondary || slots is null");
         var context = RecordHotkeyWorldTests.Context();
         context.Data.Files.Add("gamedata.base");
         context.Data.Files.Add(@"C:\Steam\steamapps\workshop\content\233860\3844431017\ExtraInventorySections.mod");

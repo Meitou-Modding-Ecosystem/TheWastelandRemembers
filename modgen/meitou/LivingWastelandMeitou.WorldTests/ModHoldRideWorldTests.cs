@@ -36,20 +36,20 @@ public sealed class ModHoldRideWorldTests
         return (me.Ridden, me.Distance, mode);
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_Cage_Beast_deck_rider_rides()
     {
-        if (Hold(TransportLink.CageBeast) is null) return;
+        if (Hold(TransportLink.CageBeast) is null) throw new SkipException("can't run here: Hold(TransportLink.CageBeast) is null");
         var (ridden, walked, mode) = Ride(TransportLink.CageBeast);
         Assert.Equal(TransportLink.Riding, mode);
         Assert.True(ridden > 50, $"ridden {ridden}");
         Assert.True(walked < 10, $"walked {walked}");
     }
 
-    [Fact]
+    [SkippableFact]
     public void Another_mods_hold_is_neither_a_ride_nor_a_walk()
     {
-        if (Hold("some.other.mod") is null) return;
+        if (Hold("some.other.mod") is null) throw new SkipException("can't run here: Hold('some.other.mod') is null");
         var (ridden, walked, mode) = Ride("some.other.mod");
         Assert.Equal(TransportLink.Held, mode);
         Assert.Equal(0, ridden);

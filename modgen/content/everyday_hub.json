@@ -114,6 +114,7 @@
   },
   {
    "id": "ev_hub_bar_hounds_talk",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "chance": 60,
    "repeat": 3,
@@ -894,6 +895,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Holy Lord Phoenix",
    "lines": [
     {
      "say": [
@@ -965,6 +967,7 @@
   },
   {
    "id": "ev_hub_bar_holy_reach",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_BAR_TALK",
    "chance": 50,
    "repeat": 3,
@@ -1145,12 +1148,6 @@
       "Citizens declare. Visitors declare louder. You, I notice, haven't declared at all.",
       "Whatever is in that bag belongs in a ditch, or a ledger.",
       "Cities law is not complicated. Do not carry what is forbidden. You appear to be studying the exceptions."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -1258,12 +1255,6 @@
       "The Holy Nation burns what it must. It would be a pity to include you in the pile.",
       "I'll pray for the one who sold you that. For you, I'll pray quickly."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
-     ],
      "if": [
       {
        "cond": "DC_IS_FEMALE",
@@ -1280,12 +1271,6 @@
       "A pious man leaves that behind. A careless man leaves it in a ditch. A fool carries it past me.",
       "The Holy Nation burns what it must. It would be a pity to include you in the pile.",
       "I'll pray for the one who sold you that. For you, I'll pray quickly."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ],
      "if": [
       {
@@ -1362,12 +1347,6 @@
       "I do not care what you chew or smoke. I care when it makes a fool of someone near me.",
       "The Kingdom forbids that poison. I'd break it, but it would be a waste of a good strike.",
       "A warrior takes a fight when he wants dreams."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ]
@@ -1559,12 +1538,6 @@
       "Your kind has no soul to save. Don't look at me as if you could ask for one.",
       "Walk with the dead if you must. Do it elsewhere, where the faithful can't see.",
       "Do you sleep? Do you pray? No? Then there's nothing left to say to you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -1800,12 +1773,6 @@
       "I do not buy skeletons. I know three men who do. I know where they are.",
       "Quite the specimen. Don't run. I'd hate to ruin a good piece of merchandise.",
       "How much do you weigh? Not that I'm asking. Not that it matters."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -1866,12 +1833,6 @@
       "A man made of tools. The Holy Nation would sooner you burned than rusted.",
       "I see the shine of metal under that sleeve. Take it off, or take yourself off.",
       "Machine parts on a living man. The priests will have words with you, and the paladins will have more."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -2283,12 +2244,6 @@
       "Poverty is a crime, and hunger is its accomplice. Please correct both.",
       "There's a soup line in most cities. Find it, and don't mention my name.",
       "You're blocking the road, hungry as a dog. Move on, and mind your tone."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -2413,9 +2368,6 @@
       ]
      ]
     }
-   ],
-   "packages": [
-    "EV Medics Guild"
    ]
   },
   {
@@ -2674,9 +2626,6 @@
       ]
      ]
     }
-   ],
-   "packages": [
-    "EV Medics Guild"
    ]
   },
   {
@@ -4331,12 +4280,6 @@
       "Poverty is catching. Please stand somewhere else.",
       "I would offer you a coin. I would also offer you a lecture.",
       "You're one bad week from the gutter. You are, I suspect, in the bad week."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -4675,12 +4618,6 @@
       "Shek. Everyone fears you. Nobody respects you. Think on that.",
       "We were at war with your kind before your grandfather's grandfather was born. I am still a little tired.",
       "Your eyes are the colour of a war. Look elsewhere, I beg you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -4706,12 +4643,6 @@
       "I do not know how the hive prays, or if it does. I know that it does not pray to us.",
       "A drone walking free. I would feel sorrier if I did not feel afraid.",
       "The Holy Nation says your kind has no soul. I only say you have no business here."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -5183,12 +5114,6 @@
       "I see you crouching there. Stand up, and explain yourself.",
       "A man who hides is a man with something to hide.",
       "That isn't a walk. That's a plan. Whatever it is, don't plan it near me."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ]
@@ -6029,10 +5954,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_brave",
@@ -6050,10 +5997,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_smart",
@@ -6071,10 +6040,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_dumb",
@@ -6092,10 +6083,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Dumb",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Dumb"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_maniacal",
@@ -6113,10 +6126,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_shek",
@@ -6194,8 +6229,30 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
+   ],
+   "races": [
+    "Greenlander",
+    "Scorchlander"
    ]
   },
   {
@@ -6212,10 +6269,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_water_generic",
@@ -6233,8 +6312,30 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
+   ],
+   "races": [
+    "Greenlander",
+    "Scorchlander"
    ]
   },
   {
@@ -6251,10 +6352,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_fearful",
@@ -6271,10 +6394,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_brave",
@@ -6291,10 +6436,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_maniacal",
@@ -6311,10 +6478,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_hn",
@@ -6350,10 +6539,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_wind_dumb",
@@ -6370,10 +6581,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Dumb",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Dumb"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_wind_nomad",
@@ -6431,10 +6664,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_gas_smart",
@@ -6451,10 +6706,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_gas_brave",
@@ -6470,10 +6747,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_gas_skeleton",
@@ -6511,10 +6810,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_leg_fearful",
@@ -6531,10 +6852,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_leg_maniacal",
@@ -6551,10 +6894,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_leg_shek",
@@ -6609,10 +6974,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_arm_fearful",
@@ -6629,10 +7016,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_arm_hn",
@@ -6666,10 +7075,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Honorable",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Honorable"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_honorable",
@@ -6685,10 +7116,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Honorable",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Honorable"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_traitorous",
@@ -6704,10 +7157,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Traitorous",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Traitorous"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_smart",
@@ -6723,10 +7198,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_dumb",
@@ -6743,10 +7240,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Dumb",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Dumb"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_fearful",
@@ -6763,10 +7282,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_shek",
@@ -6801,10 +7342,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_maniacal",
@@ -6821,10 +7384,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_fearful",
@@ -6841,10 +7426,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_smart",
@@ -6860,10 +7467,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_hn",
@@ -6900,6 +7529,102 @@
    ],
    "factions": [
     "Shek Kingdom"
+   ]
+  },
+  {
+   "id": "ev_wx_rain_hive",
+   "event": "EV_ACID_RAIN",
+   "lines": [
+    {
+     "say": [
+      "The sky is burning us. Find a roof.",
+      "This rain eats shell. Slowly, but it eats.",
+      "We walk faster now. All of us.",
+      "The hive has roofs. This one misses them."
+     ]
+    }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
+   ]
+  },
+  {
+   "id": "ev_wx_burn_hive",
+   "event": "EV_BURNING",
+   "lines": [
+    {
+     "say": [
+      "Fire! Fire on this one!",
+      "It burns! Help this one put it out!",
+      "We are burning. We would like to stop."
+     ]
+    }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
+   ]
+  },
+  {
+   "id": "ev_wx_leg_hive",
+   "event": "EV_LOST_LEG",
+   "lines": [
+    {
+     "say": [
+      "The leg is gone. This one can still crawl.",
+      "Carry this one home. Please. It can still work sitting down.",
+      "One leg less. The hive will have to walk slower."
+     ]
+    }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
+   ]
+  },
+  {
+   "id": "ev_wx_arm_hive",
+   "event": "EV_LOST_ARM",
+   "lines": [
+    {
+     "say": [
+      "The arm is gone. This one has another.",
+      "This one can still carry. Less, but it can carry.",
+      "Tell the hive this one is coming home with less of itself."
+     ]
+    }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
+   ]
+  },
+  {
+   "id": "ev_wx_peace_hive",
+   "event": "EV_GET_UP_PEACE",
+   "lines": [
+    {
+     "say": [
+      "This one is up. This one can work.",
+      "Did we win? This one was asleep.",
+      "Still here. The hive is one more again."
+     ]
+    }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
    ]
   },
   {
@@ -7010,28 +7735,6 @@
      "value": 72
     }
    ]
-  }
- ],
- "packages_new": [
-  {
-   "name": "EV Medics Guild",
-   "tag": "Living Wasteland"
-  }
- ],
- "changes": [
-  {
-   "kind": "character",
-   "name": "Medics guard",
-   "ref_add": {
-    "dialogue package": [
-     [
-      "EV Medics Guild",
-      0,
-      0,
-      0
-     ]
-    ]
-   }
   }
  ]
 }

@@ -74,9 +74,16 @@ done
 
 echo "== 2b. RefCheck's engine-version check on a real DLL (RefCheck/check_versions.sh)"
 "$HERE/RefCheck/check_versions.sh" 0.24.0 0.23.2 || fail=1
+"$HERE/RefCheck/check_classes.sh" || fail=1
 
 echo "== 3. data compiler, packaging and log collector tests (python; with TWR_GAME_DATA also outlaw zones against the game data)"
-if (cd "$MODGEN" && python3 -m unittest -q test_meitou_target test_record_ids test_meitou_check test_make_release test_save_logs test_gen_atlas test_job_steps test_night_lines test_listener_check test_outlaw_zones test_speaker_factions >"$OUT/py.log" 2>&1); then echo "   passed"; else tail -15 "$OUT/py.log"; fail=1; fi
+pyfail=0; mkdir -p "$OUT/py"
+for f in "$MODGEN"/test_*.py; do   # every test file, each on its own (at once); one that holds no tests fails too
+  n=$(basename "$f" .py)
+  ( (cd "$MODGEN" && python3 -m unittest -q "$n") >"$OUT/py/$n.log" 2>&1 && ! grep -qE "^Ran 0 tests" "$OUT/py/$n.log" || touch "$OUT/py/$n.failed" ) &
+done; wait
+for f in "$OUT"/py/*.failed; do [ -e "$f" ] || continue; pyfail=1; n=$(basename "$f" .failed); echo "   FAILED: $n"; tail -15 "$OUT/py/$n.log"; done
+[ $pyfail -eq 0 ] && echo "   passed ($(ls "$OUT"/py/*.log | wc -l) files)" || fail=1
 
 echo "== 4. text checks (content/*.json)"
 bad=0

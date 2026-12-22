@@ -42,8 +42,8 @@ STRUCK_SIGHT = ["Was that you, with {n}? They've pulled back since.",
 
 
 def pick(pool, k, n=3):
-    """n entries of a pool for outlaw k, a different set per outlaw (rotating)."""
-    return [pool[(k + i * 2) % len(pool)] for i in range(min(n, len(pool)))]
+    """n different entries of a pool for outlaw k, a different set per outlaw (rotating)."""
+    return [pool[(k + i) % len(pool)] for i in range(min(n, len(pool)))]
 
 
 # a growing bounty, by tier; each outlaw gets two of the pool (a different two per outlaw), so the same sentence is not said of every outlaw
@@ -69,6 +69,8 @@ REPRISAL_CANNIBAL = ["{n} remember you. We come settle.",
                      "{n} send hello. You no like.",
                      "You hurt {n} people. Now your turn.",
                      "Dhere dhey are! {n} want dhem in pot."]
+REPRISALS = {"Cannibals": REPRISAL_CANNIBAL,
+             "Shrieking Bandits": ["AIEEEEE! /SHRIEK/! /SHRIEK/!", "EEEEEK! EEEEEK! AIYAAAAH!", "/SHRIEK/!!! FLOOOOP! /SHRIEK/!!!"]}      # no words (content.WORDLESS_PACKAGES)
 
 TOWN_CHECKS = [{"cond": "DC_IN_A_NON_PLAYER_TOWN", "who": "me", "value": 1},
                {"cond": "DC_IN_COMBAT", "who": "me", "value": 0},
@@ -142,7 +144,7 @@ def main():
                                       "chance": 1, "repeat": 2, "if": TOWN_CHECKS})
         if o.get("faction"):
             pack["dialogues"].append({"id": f"on_{s}_reprisal", "event": "EV_I_SEE_ENEMY_PLAYER", "factions": [o["faction"]],
-                                      "lw_if": [{"reprisal": name}], "lines": [{"say": [ln.format(n=name) for ln in (REPRISAL_CANNIBAL if o["faction"] == "Cannibals" else REPRISAL)]}],
+                                      "lw_if": [{"reprisal": name}], "lines": [{"say": [ln.format(n=name) for ln in REPRISALS.get(o["faction"], REPRISAL)]}],
                                       "chance": 100, "repeat": 2})
     path = os.path.join(CONTENT, "x_outlaw_gossip.json")
     with open(path, "w", encoding="utf-8") as fh:

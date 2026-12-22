@@ -111,11 +111,11 @@ public class RivalEscapeWorldTests
     });
 
     // Bric3d (Discord, 2026-12-14): hunting rivals followed the squad into the city and the gate guards cut them down
-    [Fact]
+    [SkippableFact]
     public void A_hunting_rival_waits_outside_the_town_the_squad_is_in() => Run(_ =>
     {
         var modTag = typeof(Platoon).GetProperty("ModTag");
-        if (modTag is null) return;
+        if (modTag is null) throw new SkipException("can't run here: (modTag is null)");
         var town = W.Rec("town-t", FcsRecordType.Town, "Stack");
         town.Ints["type"] = 2;
         town.Floats["size radius"] = 300;
@@ -140,11 +140,11 @@ public class RivalEscapeWorldTests
 
     // Meitou #3210's log (de): "Word on the road: Callum the Unbowed is waiting outside The Hub" was told on the tick the hunt began, with
     // Callum 11 km off on the road. The player hears it once the rival is at the town's edge.
-    [Fact]
+    [SkippableFact]
     public void A_rival_far_off_is_not_told_as_waiting_outside_until_they_reach_the_town() => Run(_ =>
     {
         var modTag = typeof(Platoon).GetProperty("ModTag");
-        if (modTag is null) return;
+        if (modTag is null) throw new SkipException("can't run here: (modTag is null)");
         var town = W.Rec("town-t", FcsRecordType.Town, "Stack");
         town.Ints["type"] = 2;
         town.Floats["size radius"] = 300;
@@ -178,11 +178,11 @@ public class RivalEscapeWorldTests
     });
 
     // Bric3d (Discord, 2026-12-14): one member in a building in town, others at the copper mines outside; the rival went for the one in town
-    [Fact]
+    [SkippableFact]
     public void A_hunting_rival_goes_for_the_members_outside_town_not_the_one_in_it() => Run(_ =>
     {
         var modTag = typeof(Platoon).GetProperty("ModTag");
-        if (modTag is null) return;
+        if (modTag is null) throw new SkipException("can't run here: (modTag is null)");
         var town = W.Rec("town-t", FcsRecordType.Town, "Stack");
         town.Ints["type"] = 2;
         town.Floats["size radius"] = 300;

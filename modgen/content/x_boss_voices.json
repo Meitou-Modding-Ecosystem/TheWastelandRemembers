@@ -4,6 +4,7 @@
  "dialogues": [
   {
    "id": "bv_esata_n_wary",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Esata the Stone Golem"
@@ -70,6 +71,7 @@
   },
   {
    "id": "bv_esata_n_resp",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Esata the Stone Golem"
@@ -249,6 +251,7 @@
   },
   {
    "id": "bv_esata_e_wary",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "characters": [
     "Esata the Stone Golem"
@@ -513,6 +516,7 @@
   },
   {
    "id": "bv_esata_t_host",
+   "while_leads": "Bayan",
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Esata the Stone Golem"
@@ -10190,6 +10194,7 @@
   },
   {
    "id": "bv_koin_n",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Koin"
@@ -10242,6 +10247,7 @@
   },
   {
    "id": "bv_koin_e",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "characters": [
     "Koin"

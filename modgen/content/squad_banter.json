@@ -294,6 +294,7 @@
    "zones": [
     "Okran's Gulf"
    ],
+   "while_leads": "High Inquisitor Seta",
    "lines": [
     {
      "say": [
@@ -587,6 +588,7 @@
   },
   {
    "id": "sq_arrive_stenn_desert",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_ENTER_BIOME",
    "zones": [
     "Stenn Desert"
@@ -785,6 +787,7 @@
   },
   {
    "id": "sq_arrive_watchers_rim",
+   "while_leads": "Bugmaster",
    "event": "EV_ENTER_BIOME",
    "zones": [
     "Watcher's Rim"
@@ -2888,7 +2891,7 @@
     },
     {
      "say": [
-      "Never-ending rain. Keep your powder dry and your blades oiled.",
+      "Never-ending rain. Keep your food dry and your blades oiled.",
       "Skeletons and iron spiders only. Everything else drowned.",
       "Ancient structures. Don't climb them, don't touch them.",
       "Footing is poor. Move in pairs."
@@ -4454,8 +4457,7 @@
    "id": "sq_arrive_grey_shem",
    "event": "EV_ENTER_BIOME",
    "zones": [
-    "Grey Desert",
-    "Shem"
+    "Grey Desert"
    ],
    "lines": [
     {
@@ -4551,17 +4553,115 @@
    "one_at_a_time": true
   },
   {
-   "id": "sq_arrive_stormgap_greenbeach",
+   "id": "sq_arrive_shem",
    "event": "EV_ENTER_BIOME",
    "zones": [
-    "Stormgap Coast",
-    "Greenbeach"
+    "Shem"
    ],
    "lines": [
     {
      "say": [
-      "UC frontier, and nothing past it but trouble. Grass pirates, crabs, beak things.",
-      "Crab Raiders hold the beach. Best leave them to it.",
+      "Flat ground, big sky, thin luck. You could walk all day and meet nobody.",
+      "Nomads and smugglers. They'll sell you anything, including your own boots.",
+      "Oasis ahead, they say. Oases always have a thief at the water.",
+      "Nothing to rob here. Which means nothing to defend."
+     ],
+     "has_package": [
+      "Player THUG"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "Sparse supplies. Fill every skin before you cross.",
+      "Bloodraiders and smugglers. Keep to the high ground.",
+      "Polluted ground borders this land. Mind the wind.",
+      "A quiet stretch is the dangerous kind."
+     ],
+     "has_package": [
+      "Player TOUGH Merc"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "It's so empty. There's nothing. There's just nothing.",
+      "Please, is there water? Real water?",
+      "I feel like we're the only ones alive.",
+      "Who would live out here?"
+     ],
+     "has_package": [
+      "Player CIVILIAN"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "Nothing, nothing, nothing. Let's stop and improve it with a drink.",
+      "An oasis would do nicely. A mirage will do for now.",
+      "Smugglers know the best vintages. Just a thought.",
+      "Pretty empty. Prettier with a cup."
+     ],
+     "has_package": [
+      "Player SUNDEMON"
+     ]
+    },
+    {
+     "say": [
+      "Sand and silence. I feel at home.",
+      "Nomads know the old ways. I'll listen.",
+      "Don't trust the smuggler's smile.",
+      "We rest at the oasis, if there's one."
+     ],
+     "has_package": [
+      "Player SHEK Warrior"
+     ]
+    },
+    {
+     "say": [
+      "The land is thin and quiet.",
+      "A few travel here, and they're wary. So are we.",
+      "We carry water for each other.",
+      "I like it quiet."
+     ],
+     "has_package": [
+      "Player HIVER Ronin"
+     ]
+    },
+    {
+     "say": [
+      "Resupply points: few. Plan accordingly.",
+      "Pollution detected at the borders. Organic exposure risk.",
+      "Smugglers and nomads present. Contact optional.",
+      "The land is sparse. So is my interest."
+     ],
+     "has_package": [
+      "Player SKELETON"
+     ]
+    }
+   ],
+   "one_at_a_time": true
+  },
+  {
+   "id": "sq_arrive_stormgap_greenbeach",
+   "event": "EV_ENTER_BIOME",
+   "zones": [
+    "Stormgap Coast"
+   ],
+   "lines": [
+    {
+     "say": [
+      "UC frontier, and nothing past it but trouble. Grass pirates, beak things, worse.",
+      "Rebels on the road, samurai looking for rebels. Best be neither.",
       "Wet, windy, wild. And every wave looks like a grin.",
       "Pirates in the long grass. I never trust long grass."
      ],
@@ -4575,9 +4675,9 @@
     },
     {
      "say": [
-      "Last UC outpost before the wild. Buy what you need now.",
-      "Crab Raiders and Reavers scrap on the sands.",
-      "Wind and rain. Crabs on the beach. Count on nothing.",
+      "Last UC country before the wild. Buy what you need now.",
+      "Samurai patrols are thin out here. Don't count on one.",
+      "Wind and rain. Beak things inland. Count on nothing.",
       "Pirates strike from cover. Watch the grass."
      ],
      "has_package": [
@@ -4591,7 +4691,7 @@
     {
      "say": [
       "It's so windy. It feels like the sea wants us.",
-      "Crabs! So many crabs.",
+      "Did the grass move? I think the grass moved.",
       "Are pirates here? Real pirates?",
       "I'd like to go home. Wherever that is."
      ],
@@ -4605,7 +4705,7 @@
     },
     {
      "say": [
-      "Salt air and sharp claws. A bracing walk.",
+      "Salt air and long grass. A bracing walk.",
       "Grass pirates! I'd love to meet one. I'd love more to avoid one.",
       "Last stop before the wild. Order double.",
       "Stormy coasts are the best for secrets."
@@ -4617,7 +4717,7 @@
     {
      "say": [
       "The sea is no friend of a desert man.",
-      "Crab raiders wear their shells with pride. I'll break them.",
+      "Beyond this the Empire stops pretending it rules.",
       "Pirates fight like thieves. We shall answer.",
       "Keep dry, keep close."
      ],
@@ -4628,7 +4728,7 @@
     {
      "say": [
       "The waves sing a lonely song.",
-      "Crabs click in the shallows. They don't like us.",
+      "Something breathes in the tall grass. Many somethings.",
       "The frontier is thin. We walk it carefully.",
       "We shall not stay."
      ],
@@ -4639,9 +4739,108 @@
     {
      "say": [
       "Coastal frontier. Salt corrosion probable.",
-      "Crab Raiders present in strength.",
+      "Imperial patrols: infrequent.",
       "Pirate activity in the grass. Evasion recommended.",
-      "UC jurisdiction ends here. Safety does too."
+      "UC jurisdiction ends near here. Safety does too."
+     ],
+     "has_package": [
+      "Player SKELETON"
+     ]
+    }
+   ],
+   "one_at_a_time": true
+  },
+  {
+   "id": "sq_arrive_greenbeach",
+   "event": "EV_ENTER_BIOME",
+   "zones": [
+    "Greenbeach"
+   ],
+   "lines": [
+    {
+     "say": [
+      "Crabs. Big ones, small ones, and people who like them too much.",
+      "Crab Raiders hold the beach. Best leave them to it.",
+      "That rock's got legs. Course it has.",
+      "Reavers come down here for a scrap. Let them have it."
+     ],
+     "has_package": [
+      "Player THUG"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "No shops on this shore. I hope you packed what you need.",
+      "Crab Raiders and Reavers scrap on the sands.",
+      "Wind and rain. Crabs on the beach. Count on nothing.",
+      "Go for the joints. Shell only blunts the blade."
+     ],
+     "has_package": [
+      "Player TOUGH Merc"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "Crabs! So many crabs.",
+      "Is that one wearing armour? Why is a crab wearing armour?",
+      "The sea's rather nice, if you don't look at the sand.",
+      "I'd like to go home. Wherever that is."
+     ],
+     "has_package": [
+      "Player CIVILIAN"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "Salt air and sharp claws. A bracing walk.",
+      "People who worship crabs. And they say I've got a problem.",
+      "Dinner's walking about on its own legs. All eight of them.",
+      "Stormy coasts are the best for secrets."
+     ],
+     "has_package": [
+      "Player SUNDEMON"
+     ]
+    },
+    {
+     "say": [
+      "The sea is no friend of a desert man.",
+      "Crab raiders wear their shells with pride. I'll break them.",
+      "A big crab is a fair fight. More than I can say for most.",
+      "Keep dry, keep close."
+     ],
+     "has_package": [
+      "Player SHEK Warrior"
+     ]
+    },
+    {
+     "say": [
+      "The waves sing a lonely song.",
+      "Crabs click in the shallows. They don't like us.",
+      "The beach is loud with claws. We walk softly.",
+      "We shall not stay."
+     ],
+     "has_package": [
+      "Player HIVER Ronin"
+     ]
+    },
+    {
+     "say": [
+      "Coastline. Salt corrosion probable.",
+      "Crab Raiders present in strength.",
+      "Crustacean density: excessive.",
+      "No law operates here. Neither does safety."
      ],
      "has_package": [
       "Player SKELETON"
@@ -4654,16 +4853,15 @@
    "id": "sq_arrive_purple_iron",
    "event": "EV_ENTER_BIOME",
    "zones": [
-    "Purple Sands",
-    "The Iron Trail"
+    "Purple Sands"
    ],
    "lines": [
     {
      "say": [
       "Purple sand. Purple! And half-buried satellites. Somebody was here before us.",
-      "Iron spiders along the trail, some dead, some pretending.",
+      "Nothing to rob for miles. Whoever built those dishes took it all with them.",
       "Shriekers and cannibals wander in from the forests.",
-      "Glass underfoot. Walk soft."
+      "No tracks but ours. I don't like being the only tracks."
      ],
      "has_package": [
       "Player THUG"
@@ -4676,8 +4874,8 @@
     {
      "say": [
       "Barren and sparse. Easy to spot enemies, easy to be spotted.",
-      "Spiders line the trail. Dead or alive, don't test them.",
-      "Cannibals and shriekers drift here from the west.",
+      "No patrols, no towns. We're our own rescue out here.",
+      "Cannibals and shriekers drift up here from the south.",
       "Old structures in the sand. Don't enter."
      ],
      "has_package": [
@@ -4692,7 +4890,7 @@
      "say": [
       "Why is the sand purple? Is it safe?",
       "Those things in the sand look like eyes.",
-      "I don't want to step on the glass.",
+      "I've got purple in my boots. I've got purple everywhere.",
       "It's like walking on a dream I can't wake from."
      ],
      "has_package": [
@@ -4706,8 +4904,8 @@
     {
      "say": [
       "Purple sand! Like a dye bath for the whole planet.",
-      "Glass floor, spider fences. A classy trail.",
       "Skip the satellites. They've got stories I don't want.",
+      "Now this is a colour. Someone spilled the good stuff.",
       "Quiet. Pretty. Suspicious."
      ],
      "has_package": [
@@ -4717,8 +4915,8 @@
     {
      "say": [
       "The sand has a strange colour. The Stone Golem would be curious.",
-      "Metal spiders on a glass road.",
-      "We keep to the trail and say nothing.",
+      "Great dishes, and nobody left to fill them.",
+      "We keep walking and say nothing.",
       "Cannibals roam here. Keep your spear near."
      ],
      "has_package": [
@@ -4728,8 +4926,8 @@
     {
      "say": [
       "The sand hums a faint, strange note.",
-      "The spiders sleep. We hope they stay asleep.",
-      "The trail is thin. We follow in single file.",
+      "The big metal flowers listen to the sky. Nobody answers them.",
+      "So much open ground. We stay close together.",
       "We hear the wind more than anything."
      ],
      "has_package": [
@@ -4739,9 +4937,108 @@
     {
      "say": [
       "Unusual sand composition. Origin: unknown.",
-      "Iron spider fragments abundant. Active units possible.",
       "Buried satellites detected. Don't disturb.",
-      "Glass ground reduces traction. Advise caution."
+      "Signal search: no reply. There is never a reply.",
+      "Fauna sparse. Hostiles transient."
+     ],
+     "has_package": [
+      "Player SKELETON"
+     ]
+    }
+   ],
+   "one_at_a_time": true
+  },
+  {
+   "id": "sq_arrive_iron_trail",
+   "event": "EV_ENTER_BIOME",
+   "zones": [
+    "The Iron Trail"
+   ],
+   "lines": [
+    {
+     "say": [
+      "Iron spiders along the trail, some dead, some pretending.",
+      "Glass underfoot. Walk soft.",
+      "Blue ground. Blue! What does that to dirt?",
+      "Kick a spider if you like. I'll watch from over there."
+     ],
+     "has_package": [
+      "Player THUG"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "Spiders line the trail. Dead or alive, don't test them.",
+      "Narrow ground, sea at the end of it. One way in, one way out.",
+      "No water worth a well. Drink sparingly.",
+      "If it's metal and it's still, leave it still."
+     ],
+     "has_package": [
+      "Player TOUGH Merc"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "I don't want to step on the glass.",
+      "Did that one move? The spider. The metal one.",
+      "It's blue all the way down. I looked.",
+      "Can we walk in the middle? Away from the legs?"
+     ],
+     "has_package": [
+      "Player CIVILIAN"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander"
+     ]
+    },
+    {
+     "say": [
+      "Glass floor, spider fences. A classy trail.",
+      "A blue floor and nobody to dance on it.",
+      "I've woken up next to worse than an iron spider. Not often.",
+      "Quiet. Pretty. Suspicious."
+     ],
+     "has_package": [
+      "Player SUNDEMON"
+     ]
+    },
+    {
+     "say": [
+      "Metal spiders on a glass road.",
+      "Machines that wait. I respect the patience. I don't trust it.",
+      "We keep to the trail and say nothing.",
+      "Ground like a blade's face. Mind your footing."
+     ],
+     "has_package": [
+      "Player SHEK Warrior"
+     ]
+    },
+    {
+     "say": [
+      "The spiders sleep. We hope they stay asleep.",
+      "The trail is thin. We follow in single file.",
+      "The glass sings under our feet. Very quietly.",
+      "We hear the wind more than anything."
+     ],
+     "has_package": [
+      "Player HIVER Ronin"
+     ]
+    },
+    {
+     "say": [
+      "Iron spider fragments abundant. Active units possible.",
+      "Glass ground reduces traction. Advise caution.",
+      "Those units still hold their posts. Nobody told them to stop.",
+      "Vitrified ground. Cause: heat. Source: not a question I enjoy."
      ],
      "has_package": [
       "Player SKELETON"
@@ -6021,6 +6318,7 @@
   },
   {
    "id": "sq_gu_fight_outnumbered",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_GET_UP_FIGHT",
    "packages": [
     "player:all"
@@ -6240,10 +6538,10 @@
    "lines": [
     {
      "say": [
-      "Wasn't even a fair hit. Guess I'm a sleeper.",
-      "Fell for nothing. Then someone's lucky.",
-      "That wasn't even a fight, was it? Embarrassing.",
-      "Don't tell anyone I went down for that."
+      "Up? Now? They're right there.",
+      "Fine. One more round.",
+      "Nobody else left, so it's me, is it?",
+      "This is a stupid idea. I'm doing it."
      ],
      "has_package": [
       "Player THUG"
@@ -6255,10 +6553,10 @@
     },
     {
      "say": [
-      "Down for no reason. I'll fix that habit.",
-      "Careless. I'll watch my footing.",
-      "Wasted time. Up and moving.",
-      "My fault. It won't happen twice."
+      "Nobody else standing. Right. Up.",
+      "On my feet. Maybe not for long.",
+      "I've this much left and no more.",
+      "Up. Where's my weapon?"
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -6270,10 +6568,10 @@
     },
     {
      "say": [
-      "I fell over. Again.",
-      "Did anyone see that? Please say no.",
-      "I'm clumsy. I'm so clumsy.",
-      "I'm sorry for the trouble."
+      "Do I have to? They're still here.",
+      "I was safer down there.",
+      "Please don't let them look this way.",
+      "My legs are shaking. I'm up. I'm up."
      ],
      "has_package": [
       "Player CIVILIAN"
@@ -6285,10 +6583,10 @@
     },
     {
      "say": [
-      "Dropped for a nap. Resumed.",
-      "I blame the drink. And the ground.",
-      "Must've tripped over a god's toe.",
-      "Well, that was undignified."
+      "Back for more. Did you miss me?",
+      "The dirt was just getting comfortable.",
+      "Only me left? I've had worse odds and better drinks.",
+      "Up we get. Badly."
      ],
      "has_package": [
       "Player SUNDEMON"
@@ -6296,10 +6594,10 @@
     },
     {
      "say": [
-      "I fell without an enemy. A bitter taste.",
-      "That wasn't a defeat. That was a misstep.",
-      "I'll remember this and not repeat.",
-      "Say nothing."
+      "I won't lie down while they stand.",
+      "On my feet. That is where a warrior falls from.",
+      "The fight isn't done with me.",
+      "Let them see me rise."
      ],
      "has_package": [
       "Player SHEK Warrior"
@@ -6307,10 +6605,10 @@
     },
     {
      "say": [
-      "We fell, for no good reason.",
-      "We're all right. We're all right.",
-      "We apologise for the delay.",
-      "Please don't tell the others."
+      "We get up. We're frightened, and we get up.",
+      "They're still near. We feel them.",
+      "The others are quiet. We'll stand for them.",
+      "We'll try. We can only try."
      ],
      "has_package": [
       "Player HIVER Ronin"
@@ -6318,10 +6616,10 @@
     },
     {
      "say": [
-      "Unexpected shutdown. Cause under review.",
-      "Balance sensors compromised.",
-      "Resume operation.",
-      "Fall unnecessary. Recorded."
+      "Restart under threat. Noted.",
+      "No other unit is standing. Resuming.",
+      "Hostiles nearby. Odds poor. Standing regardless.",
+      "Order received. Order questionable."
      ],
      "has_package": [
       "Player SKELETON"
@@ -6343,6 +6641,7 @@
   },
   {
    "id": "sq_win_alone",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_I_DEFEATED_SQUAD",
    "packages": [
     "player:all"
@@ -6461,6 +6760,7 @@
   },
   {
    "id": "sq_win_general",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_I_DEFEATED_SQUAD",
    "packages": [
     "player:all"
@@ -6647,6 +6947,17 @@
      ],
      "has_package": [
       "Player SUNDEMON"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Prince South Hive",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     },
     {
@@ -6658,6 +6969,17 @@
      ],
      "has_package": [
       "Player SHEK Warrior"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Prince South Hive",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     },
     {
@@ -6669,6 +6991,17 @@
      ],
      "has_package": [
       "Player HIVER Ronin"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Prince South Hive",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     },
     {
@@ -7068,8 +7401,7 @@
     "player:all"
    ],
    "target_factions": [
-    "The Holy Nation",
-    "Holy Nation Outlaws"
+    "The Holy Nation"
    ],
    "lines": [
     {
@@ -8345,6 +8677,17 @@
      ],
      "has_package": [
       "Player SUNDEMON"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Prince South Hive",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     },
     {
@@ -8356,6 +8699,17 @@
      ],
      "has_package": [
       "Player SHEK Warrior"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Prince South Hive",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     },
     {
@@ -8367,6 +8721,17 @@
      ],
      "has_package": [
       "Player HIVER Ronin"
+     ],
+     "races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Prince South Hive",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     },
     {

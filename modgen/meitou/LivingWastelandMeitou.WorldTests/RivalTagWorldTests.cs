@@ -12,13 +12,13 @@ public sealed class RivalTagWorldTests
     const string Namespace = "LivingWastelandMeitou";
     const string RivalTag = "lw:rival:Hollin One-Arm";
 
-    [Theory]
+    [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]
     public void Only_the_twr_character_tag_can_rebind_a_legacy_rival_after_a_rename(bool ownTag)
     {
         var tags = typeof(World).GetProperty("CharacterTags");
-        if (tags is null) return;
+        if (tags is null) throw new SkipException("can't run here: tags is null");
         var setting = typeof(LwSettings).GetProperty("SavedCharacterTags");
         var original = setting?.GetValue(LwMod.Settings);
         try
@@ -46,12 +46,12 @@ public sealed class RivalTagWorldTests
         finally { if (setting is not null) setting.SetValue(LwMod.Settings, original); }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_rival_load_uses_the_saved_namespace_and_leaves_a_foreign_only_party_alone()
     {
         var tags = typeof(Platoon).GetProperty("ModTags");
         var legacy = typeof(Platoon).GetProperty("ModTag");
-        if (tags is null || legacy is null) return;
+        if (tags is null || legacy is null) throw new SkipException("can't run here: tags is null || legacy is null");
 
         var rivals = new RivalsSystem(W.Data([]));
         using var world = W.World(rivals);
@@ -85,12 +85,12 @@ public sealed class RivalTagWorldTests
         Assert.False(Pursuit.IsUntagged(foreign));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Clearing_a_twr_tag_leaves_foreign_tags_in_place()
     {
         var tags = typeof(Platoon).GetProperty("ModTags");
         var legacy = typeof(Platoon).GetProperty("ModTag");
-        if (tags is null || legacy is null) return;
+        if (tags is null || legacy is null) throw new SkipException("can't run here: tags is null || legacy is null");
         var party = new Platoon { Id = 1, Origin = 0, Key = 1, TemplateId = "rival-squad" };
         var entries = (IDictionary<string, string>)tags.GetValue(party)!;
         entries["OtherMod"] = "traveller";
@@ -108,11 +108,11 @@ public sealed class RivalTagWorldTests
         Assert.Equal("other-mod:shared", legacy.GetValue(party));
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_rivals_platoon_keeps_the_tag_written_by_another_mod()
     {
         var tag = typeof(Platoon).GetProperty("ModTag");
-        if (tag is null) return;
+        if (tag is null) throw new SkipException("can't run here: tag is null");
         var rivals = new RivalsSystem(W.Data([]));
         var world = W.World(rivals);
         W.Spawn(world, "Leaf", W.Player, Vector3.Zero);

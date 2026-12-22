@@ -31,6 +31,11 @@ public static class Speech
     public static bool Say(World world, CharacterId who, string line)
     {
         if (string.IsNullOrWhiteSpace(line)) return false;
+        if (Wordless(world, who))
+        {
+            Log(world, $"speech: a speaker with no words said nothing ({line})");
+            return false;
+        }
         if (!Speaking(world, who))
         {
             world.Bark(who, line);
@@ -42,6 +47,10 @@ public static class Speech
         Log(world, $"speech: held a line for a speaker already talking ({line})");
         return false;
     }
+
+    /// <summary>Someone who only makes noises, a recruit included, or an NPC with no lines in the base game (<see cref="WorldKinds.NeverSpeaks"/>).</summary>
+    internal static bool Wordless(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold && WorldKinds.NeverSpeaks(cold.RecordId, cold.IsPlayer);
 
     /// <summary>Says the held lines whose speakers are now quiet and drops those that waited too long. Called once a tick (lw-state).</summary>
     public static void Flush(World world)

@@ -31,7 +31,7 @@ public sealed class AtlasPublishingWorldTests
             var data = W.Data([town, replacement, W.Rec("neighbours", FcsRecordType.Faction, "Neighbours")],
                 [new("in-squin", "squin", at, null)]);
             var atlas = new AtlasSystem(new AtlasTable(new() { ["Squin"] = new("Stenn Desert", "On the trade road.") },
-                new() { ["Guard"] = new(Epithet: "guard", Place: "Squin") }), null, data);
+                new() { ["Guard"] = new(Epithet: "guard", Place: "Squin"), ["Shade"] = new(Epithet: "a boss nobody has heard of", Place: "Squin", Hidden: true) }), null, data);
             using var world = W.World(atlas);
             world.Player.Know(0, TownKnowledge.Discovered);
             world.Player.Meet(data.FactionIndex("60-t"));

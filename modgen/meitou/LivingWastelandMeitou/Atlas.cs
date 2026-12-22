@@ -126,10 +126,10 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             if (!GossipLink.Preview) GossipLink.Remember(world, b.Speaker, cold, town, heard.Text);
             bool any = false;
             if (subject.Length > 0) any |= book.Note(subject, heard);
-            else foreach (var name in people.Keys.Where(n => b.Text.Contains(n, StringComparison.Ordinal))) any |= book.Note(name, heard);
-            foreach (var place in places.Keys.Where(p => b.Text.Contains(p, StringComparison.Ordinal))) any |= book.Note("@" + place, heard);
+            else foreach (var name in AtlasBook.NamesIn(b.Text, people.Keys)) any |= book.Note(name, heard);
+            foreach (var place in AtlasBook.NamesIn(b.Text, places.Keys)) any |= book.Note("@" + place, heard);
             if (data is not null)
-                foreach (var fname in data.Factions.Select(x => x.Name).Where(n => n.Length >= 5 && b.Text.Contains(n, StringComparison.Ordinal)).Distinct())
+                foreach (var fname in AtlasBook.NamesIn(b.Text, data.Factions.Select(x => x.Name).Where(n => n.Length >= 5)))
                     any |= book.Note("#" + fname, heard);
             if (any) Notices.AtlasUpdated();
             if (any && LwMod.Settings.LogChanges) LwMod.Log($"atlas: heard at {where}: {heard.Text}");
@@ -305,6 +305,9 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         Dictionary<string, CharacterId>? liveFaces = AtlasLiveFaces.Enabled ? new(StringComparer.Ordinal) : null;
         var list = new List<string>();
 
+        ownersNamed.Clear();
+        List<string>? gone = null;                          // worked out once a publication, not once a page
+
         bool ReusePage(string key)
         {
             if (refreshDetails || !lastPages.TryGetValue(key, out var text)) return false;
@@ -321,7 +324,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             int k = known.GetValueOrDefault(name);
             list.Add($"@@p:{name}|{name}  ({(k == 2 ? "visited" : k == 1 ? "on your map" : "only heard of")}, {p.Region})");
             string pageKey = "p:" + name;
-            if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", PlacePage(world, name, p, k, (!LwMod.Settings.TownHandovers || !TownSwitchWatch.Available) ? PublishedOwner(name) : null));
+            if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", PlacePage(world, name, p, k, gone ??= Gone(world), (!LwMod.Settings.TownHandovers || !TownSwitchWatch.Available) ? PublishedOwner(name) : null));
         }
 
         if (OutpostMemories.For(world) is { HasRecordedOutposts: true } outposts)
@@ -483,14 +486,24 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
     static string Cap(string s) => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s[1..] : s;
 
-    IEnumerable<string> PlacePage(World world, string name, AtlasPlace p, int k, string? owner)
+    /// <summary>The people who are dead or in chains.</summary>
+    List<string> Gone(World world) => people.Where(e => Fate(world, e.Key, e.Value, 2).Length > 0).Select(e => e.Key).ToList();
+
+    /// <summary>The factions each "Held by ..." sentence names, kept for one publication (it is asked for every person on every faction's page).</summary>
+    readonly Dictionary<string, List<string>> ownersNamed = new(StringComparer.Ordinal);
+
+    List<string> FactionsIn(string owner) =>
+        ownersNamed.TryGetValue(owner, out var named) ? named : ownersNamed[owner] = AtlasBook.NamesIn(owner, data!.Factions.Select(x => x.Name));
+
+    IEnumerable<string> PlacePage(World world, string name, AtlasPlace p, int k, List<string> gone, string? owner)
     {
         yield return $"-- {name} --";
         yield return $"{Cap(p.Region)}. {(k == 2 ? "You have been there." : k == 1 ? "On your map; you have not been there yet." : "You have only heard of it.")}";
-        yield return p.Known;
+        if (AtlasText.WithoutTheGone(p.Known, gone) is { Length: > 0 } known) yield return known;
         if (owner is not null) yield return owner;
         if (k == 2)
-            foreach (var line in p.Explored ?? []) yield return line;
+            foreach (var line in p.Explored ?? [])
+                if (AtlasText.WithoutTheGone(line, gone) is { Length: > 0 } still) yield return still;
         if (k == 2 && LandmarkLink.Line(data, name) is { } places) yield return places;   // with Landmark Banners installed
         var here = peopleByPlace[name];
         if (k == 2 && here.Any())
@@ -498,7 +511,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             yield return "";
             yield return "-- Who is there --";
             foreach (var (pn, pp) in here)
-                if (!pp.Hidden || book.Met(pn) || book.CountOf(pn) >= 2) yield return $"{pn}, {pp.Epithet}{Fate(world, pn, pp, 2)}";
+                if (book.MayName(pn, pp)) yield return $"{pn}, {pp.Epithet}{Fate(world, pn, pp, 2)}";
         }
         if (LwDeeds.For(world) is { } deeds)
         {
@@ -607,8 +620,10 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             if (LwMod.Settings.FallenLeaderStories)
                 foreach (var line in LeaderStories.FactionLines(data, deeds.Record, name)) yield return line;
         }
-        var leaders = peopleWithOwner.Where(person => person.Owner.Contains(name, StringComparison.Ordinal))
-            .Select(person => person.Name).Take(6).ToList();
+        // The owner is a sentence ("Held by X now; it was Y's."): whole names, or the Holy Nation gets the Holy Nation Outlaws' people.
+        var leaders = peopleWithOwner.Where(person => FactionsIn(person.Owner).Contains(name) && book.MayName(person.Name, people[person.Name]))
+            .Select(person => Fate(world, person.Name, people[person.Name], 2) is { Length: > 2 } fate ? $"{person.Name} ({fate[2..]})" : person.Name)
+            .Take(6).ToList();
         if (leaders.Count > 0) yield return "Their people of note you may know of: " + string.Join(", ", leaders) + ".";
         foreach (var l in HeardLines("#" + name)) yield return l;
     }

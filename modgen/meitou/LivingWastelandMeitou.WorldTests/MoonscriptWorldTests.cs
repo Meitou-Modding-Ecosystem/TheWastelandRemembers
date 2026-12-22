@@ -102,10 +102,10 @@ public sealed class MoonscriptWorldTests
         }
     }
 
-    [Fact]
+    [SkippableFact]
     public void The_shipped_optional_host_accepts_the_read_only_capability_when_provided()
     {
-        if (Environment.GetEnvironmentVariable("TWR_TEST_MOONSCRIPT_DLL") is not { Length: > 0 } path) return;
+        if (Environment.GetEnvironmentVariable("TWR_TEST_MOONSCRIPT_DLL") is not { Length: > 0 } path) throw new SkipException("can't run here: Environment.GetEnvironmentVariable('TWR_TEST_MOONSCRIPT_DLL') is not { Length: > 0 } path");
         Assembly asm = AssemblyLoadContext.Default.LoadFromAssemblyPath(path);
         var contract = asm.GetType("PZA.Moonscript.IPackExtensionHost", throwOnError: true)!;
         var hostType = asm.GetType("PZA.Moonscript.HostMod", throwOnError: true)!;

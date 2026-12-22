@@ -10,12 +10,12 @@ using Xunit;
 [Collection("settings")]
 public sealed class KindnessPaybackWorldTests
 {
-    [Theory]
+    [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_reunion_gives_one_nearby_report_or_a_small_gift_from_the_neighbours_own_purse(bool report)
     {
-        if (!KindnessWatch.Available) return;
+        if (!KindnessWatch.Available) throw new SkipException("can't run here: !KindnessWatch.Available");
         var oldVoices = KindnessVoices.Current;
         bool oldNews = LwMod.Settings.OtherModsNews;
         int oldReach = LwMod.Settings.NewsReach;

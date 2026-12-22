@@ -8,10 +8,10 @@ using Xunit;
 // Fiefdom's townsfolk, guards and caravans are player-faction squads it marks Independent (Meitou 0.21+).
 public class PursuitTargetWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void Crews_go_for_the_squad_not_a_Fiefdom_caravan_nearer_to_them()
     {
-        if (typeof(Squad).GetProperty("Independent") is not { } independent) return;
+        if (typeof(Squad).GetProperty("Independent") is not { } independent) throw new SkipException("can't run here: typeof(Squad).GetProperty('Independent') is not { } independent");
         var world = W.World();
         Squad Make(string name, string leader, Vector3 at)
         {

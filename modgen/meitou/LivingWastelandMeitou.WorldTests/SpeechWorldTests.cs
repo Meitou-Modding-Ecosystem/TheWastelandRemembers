@@ -30,6 +30,43 @@ public sealed class SpeechWorldTests
     }
 
     [Fact]
+    public void Someone_with_no_words_says_nothing()
+    {
+        // Fogmen only scream, and a recruited Ray still has no tongue (roadmap 1.0)
+        using var world = W.World();
+        foreach (string record in new[] { "41587-rebirth.mod", "51800-Dialogue.mod" })
+        {
+            var who = W.Spawn(world, "Wordless", W.Player, default);
+            Assert.True(world.Characters.TryResolveNext(who, out int slot));
+            world.Characters.Cold(slot)!.RecordId = record;
+            Assert.False(Speech.Say(world, who, "Heard about the Bad Teeth?"));
+            Assert.Null(BarkOf(world, who));
+            Assert.Equal(0, Speech.HeldCount(world));
+        }
+    }
+
+    [Fact]
+    public void Someone_silent_in_the_base_game_says_nothing_until_they_join_the_player()
+    {
+        // The owner's rule, 2026-12-22: no line in the base game, none from us. A recruit talks from the player's own dialogue.
+        const string silent = "silent-test.mod";
+        var before = WorldKinds.SilentInTheBaseGame;
+        WorldKinds.SilentInTheBaseGame = new HashSet<string> { silent };
+        try
+        {
+            using var world = W.World();
+            foreach (var (faction, speaks) in new[] { (W.Bandits, false), (W.Player, true) })
+            {
+                var who = W.Spawn(world, "Rhinobot", faction, default);
+                Assert.True(world.Characters.TryResolveNext(who, out int slot));
+                world.Characters.Cold(slot)!.RecordId = silent;
+                Assert.Equal(speaks, Speech.Say(world, who, "Heard about the Bad Teeth?"));
+            }
+        }
+        finally { WorldKinds.SilentInTheBaseGame = before; }
+    }
+
+    [Fact]
     public void A_line_waits_for_someone_already_talking_and_is_said_when_they_stop()
     {
         using var world = W.World();

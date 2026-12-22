@@ -21,8 +21,8 @@
     {
      "say": [
       "Orsa Quillon's lot are camped /LWDIR_0/ /LWNEAR_0/.",
-      "You want Orsa Quillon? Try /LWDIR_0/ /LWNEAR_0/.",
-      "Orsa Quillon has a camp /LWDIR_0/ /LWNEAR_0/ these days."
+      "Smoke /LWDIR_0/ /LWNEAR_0/ these last nights. Orsa Quillon, they say.",
+      "You want Orsa Quillon? Try /LWDIR_0/ /LWNEAR_0/."
      ]
     }
    ],
@@ -48,8 +48,8 @@
     {
      "say": [
       "Orsa Quillon is camped /LWDIR_0/ /LWNEAR_0/, if you're asking.",
-      "Last I heard, Orsa Quillon was /LWDIR_0/ /LWNEAR_0/.",
-      "Orsa Quillon is camped /LWDIR_0/ /LWNEAR_0/, if you're asking."
+      "Try /LWDIR_0/ /LWNEAR_0/ if you're looking for Orsa Quillon.",
+      "Last I heard, Orsa Quillon was /LWDIR_0/ /LWNEAR_0/."
      ]
     }
    ],
@@ -93,8 +93,8 @@
     {
      "say": [
       "Somebody bloodied Orsa Quillon's crew. They've gone to ground.",
-      "Orsa Quillon's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Orsa Quillon's crew. They've gone to ground."
+      "Someone gave Orsa Quillon's people a hiding. They're keeping their heads down now.",
+      "Orsa Quillon's crew got hurt recently. They've pulled back."
      ]
     }
    ],
@@ -122,8 +122,8 @@
     {
      "say": [
       "Was that you, with Orsa Quillon? They've pulled back since.",
-      "Heard you roughed up Orsa Quillon's people.",
-      "You're the ones who hit Orsa Quillon's crew, aren't you?"
+      "You're the ones who hit Orsa Quillon's crew, aren't you?",
+      "Heard you roughed up Orsa Quillon's people."
      ]
     }
    ],
@@ -339,8 +339,8 @@
     {
      "say": [
       "Smoke /LWDIR_1/ /LWNEAR_1/ these last nights. Ferrant Dray, I heard.",
-      "A trader saw Ferrant Dray's fires /LWDIR_1/ /LWNEAR_1/.",
-      "If you're after Ferrant Dray, they've been sleeping /LWDIR_1/ /LWNEAR_1/."
+      "You want Ferrant Dray? Try /LWDIR_1/ /LWNEAR_1/.",
+      "A trader saw Ferrant Dray's fires /LWDIR_1/ /LWNEAR_1/."
      ]
     }
    ],
@@ -366,8 +366,8 @@
     {
      "say": [
       "Try /LWDIR_1/ /LWNEAR_1/ if you're looking for Ferrant Dray.",
-      "Ferrant Dray's people are holed up /LWDIR_1/ /LWNEAR_1/.",
-      "Try /LWDIR_1/ /LWNEAR_1/ if you're looking for Ferrant Dray."
+      "Last I heard, Ferrant Dray was /LWDIR_1/ /LWNEAR_1/.",
+      "Ferrant Dray's people are holed up /LWDIR_1/ /LWNEAR_1/."
      ]
     }
    ],
@@ -411,8 +411,8 @@
     {
      "say": [
       "Someone gave Ferrant Dray's people a hiding. They're keeping their heads down now.",
-      "Heard Ferrant Dray lost some people in a fight.",
-      "Someone gave Ferrant Dray's people a hiding. They're keeping their heads down now."
+      "Ferrant Dray's crew got hurt recently.",
+      "Heard Ferrant Dray lost some people in a fight."
      ]
     }
    ],
@@ -440,8 +440,8 @@
     {
      "say": [
       "You're the ones who hit Ferrant Dray's crew, aren't you?",
-      "Was that you, with Ferrant Dray? They've pulled back since.",
-      "Heard you roughed up Ferrant Dray's people."
+      "Heard you roughed up Ferrant Dray's people.",
+      "Was that you, with Ferrant Dray? They've pulled back since."
      ]
     }
    ],
@@ -658,8 +658,8 @@
     {
      "say": [
       "You want Hask Morrow? Try /LWDIR_2/ /LWNEAR_2/.",
-      "Hask Morrow has a camp /LWDIR_2/ /LWNEAR_2/ these days.",
-      "Hask Morrow's lot are camped /LWDIR_2/ /LWNEAR_2/. Nobody's gone to look."
+      "A trader saw Hask Morrow's fires /LWDIR_2/ /LWNEAR_2/.",
+      "Hask Morrow has a camp /LWDIR_2/ /LWNEAR_2/ these days."
      ]
     }
    ],
@@ -686,8 +686,8 @@
     {
      "say": [
       "Last I heard, Hask Morrow was /LWDIR_2/ /LWNEAR_2/.",
-      "Hask Morrow is camped /LWDIR_2/ /LWNEAR_2/, if you're asking.",
-      "Last I heard, Hask Morrow was /LWDIR_2/ /LWNEAR_2/."
+      "Hask Morrow's people are holed up /LWDIR_2/ /LWNEAR_2/.",
+      "Hask Morrow is camped /LWDIR_2/ /LWNEAR_2/, if you're asking."
      ]
     }
    ],
@@ -732,8 +732,8 @@
     {
      "say": [
       "Hask Morrow's crew got hurt recently.",
-      "Somebody bloodied Hask Morrow's crew. They've gone to ground.",
-      "Hask Morrow's crew got hurt recently. They've pulled back."
+      "Heard Hask Morrow lost some people in a fight.",
+      "Somebody bloodied Hask Morrow's crew. They've gone to ground."
      ]
     }
    ],
@@ -762,8 +762,8 @@
     {
      "say": [
       "Heard you roughed up Hask Morrow's people.",
-      "You're the ones who hit Hask Morrow's crew, aren't you?",
-      "Was that you, with Hask Morrow? They've pulled back since."
+      "Was that you, with Hask Morrow? They've pulled back since.",
+      "You're the ones who hit Hask Morrow's crew, aren't you?"
      ]
     }
    ],
@@ -986,8 +986,8 @@
     {
      "say": [
       "A trader saw Sarn Ashvael's fires /LWDIR_3/ /LWNEAR_3/.",
-      "If you're after Sarn Ashvael, they've been sleeping /LWDIR_3/ /LWNEAR_3/.",
-      "Smoke /LWDIR_3/ /LWNEAR_3/ these last nights. Sarn Ashvael, so I hear."
+      "Sarn Ashvael has a camp /LWDIR_3/ /LWNEAR_3/ these days.",
+      "If you're after Sarn Ashvael, they've been sleeping /LWDIR_3/ /LWNEAR_3/."
      ]
     }
    ],
@@ -1015,8 +1015,8 @@
     {
      "say": [
       "Sarn Ashvael's people are holed up /LWDIR_3/ /LWNEAR_3/.",
-      "Try /LWDIR_3/ /LWNEAR_3/ if you're looking for Sarn Ashvael.",
-      "Sarn Ashvael's people are holed up /LWDIR_3/ /LWNEAR_3/."
+      "Sarn Ashvael is camped /LWDIR_3/ /LWNEAR_3/, if you're asking.",
+      "Try /LWDIR_3/ /LWNEAR_3/ if you're looking for Sarn Ashvael."
      ]
     }
    ],
@@ -1062,8 +1062,8 @@
     {
      "say": [
       "Heard Sarn Ashvael lost some people in a fight.",
-      "Someone gave Sarn Ashvael's people a hiding. They're keeping their heads down now.",
-      "Heard Sarn Ashvael lost some people in a fight."
+      "Somebody bloodied Sarn Ashvael's crew. They've gone to ground.",
+      "Someone gave Sarn Ashvael's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -1093,8 +1093,8 @@
     {
      "say": [
       "Was that you, with Sarn Ashvael? They've pulled back since.",
-      "Heard you roughed up Sarn Ashvael's people.",
-      "You're the ones who hit Sarn Ashvael's crew, aren't you?"
+      "You're the ones who hit Sarn Ashvael's crew, aren't you?",
+      "Heard you roughed up Sarn Ashvael's people."
      ]
     }
    ],
@@ -1321,8 +1321,8 @@
     {
      "say": [
       "Veldt Harrow has a camp /LWDIR_4/ /LWNEAR_4/ these days.",
-      "Veldt Harrow's lot are camped /LWDIR_4/ /LWNEAR_4/.",
-      "You want Veldt Harrow? Try /LWDIR_4/ /LWNEAR_4/."
+      "If you're after Veldt Harrow, they've been sleeping /LWDIR_4/ /LWNEAR_4/.",
+      "Veldt Harrow's lot are camped /LWDIR_4/ /LWNEAR_4/."
      ]
     }
    ],
@@ -1349,8 +1349,8 @@
     {
      "say": [
       "Veldt Harrow is camped /LWDIR_4/ /LWNEAR_4/, if you're asking.",
-      "Last I heard, Veldt Harrow was /LWDIR_4/ /LWNEAR_4/.",
-      "Veldt Harrow is camped /LWDIR_4/ /LWNEAR_4/, if you're asking."
+      "Try /LWDIR_4/ /LWNEAR_4/ if you're looking for Veldt Harrow.",
+      "Last I heard, Veldt Harrow was /LWDIR_4/ /LWNEAR_4/."
      ]
     }
    ],
@@ -1395,8 +1395,8 @@
     {
      "say": [
       "Somebody bloodied Veldt Harrow's crew. They've gone to ground.",
-      "Veldt Harrow's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Veldt Harrow's crew. They've gone to ground."
+      "Someone gave Veldt Harrow's people a hiding. They're keeping their heads down now.",
+      "Veldt Harrow's crew got hurt recently. They've pulled back."
      ]
     }
    ],
@@ -1425,8 +1425,8 @@
     {
      "say": [
       "You're the ones who hit Veldt Harrow's crew, aren't you?",
-      "Was that you, with Veldt Harrow? They've pulled back since.",
-      "Heard you roughed up Veldt Harrow's people."
+      "Heard you roughed up Veldt Harrow's people.",
+      "Was that you, with Veldt Harrow? They've pulled back since."
      ]
     }
    ],
@@ -1648,8 +1648,8 @@
     {
      "say": [
       "If you're after Borun Vahl, they've been sleeping /LWDIR_5/ /LWNEAR_5/.",
-      "Smoke /LWDIR_5/ /LWNEAR_5/ these last nights. Borun Vahl, they say.",
-      "A trader saw Borun Vahl's fires /LWDIR_5/ /LWNEAR_5/."
+      "Borun Vahl's lot are camped /LWDIR_5/ /LWNEAR_5/. Nobody's gone to look.",
+      "Smoke /LWDIR_5/ /LWNEAR_5/ these last nights. Borun Vahl, they say."
      ]
     }
    ],
@@ -1676,8 +1676,8 @@
     {
      "say": [
       "Try /LWDIR_5/ /LWNEAR_5/ if you're looking for Borun Vahl.",
-      "Borun Vahl's people are holed up /LWDIR_5/ /LWNEAR_5/.",
-      "Try /LWDIR_5/ /LWNEAR_5/ if you're looking for Borun Vahl."
+      "Last I heard, Borun Vahl was /LWDIR_5/ /LWNEAR_5/.",
+      "Borun Vahl's people are holed up /LWDIR_5/ /LWNEAR_5/."
      ]
     }
    ],
@@ -1722,8 +1722,8 @@
     {
      "say": [
       "Someone gave Borun Vahl's people a hiding. They're keeping their heads down now.",
-      "Heard Borun Vahl lost some people in a fight.",
-      "Someone gave Borun Vahl's people a hiding. They're keeping their heads down now."
+      "Borun Vahl's crew got hurt recently.",
+      "Heard Borun Vahl lost some people in a fight."
      ]
     }
    ],
@@ -1752,8 +1752,8 @@
     {
      "say": [
       "Heard you roughed up Borun Vahl's people.",
-      "You're the ones who hit Borun Vahl's crew, aren't you?",
-      "Was that you, with Borun Vahl? They've pulled back since."
+      "Was that you, with Borun Vahl? They've pulled back since.",
+      "You're the ones who hit Borun Vahl's crew, aren't you?"
      ]
     }
    ],
@@ -1975,8 +1975,8 @@
     {
      "say": [
       "Ilsa Hearthmourn's lot are camped /LWDIR_6/ /LWNEAR_6/. Nobody's gone to look.",
-      "You want Ilsa Hearthmourn? Try /LWDIR_6/ /LWNEAR_6/.",
-      "Ilsa Hearthmourn has a camp /LWDIR_6/ /LWNEAR_6/ these days."
+      "Smoke /LWDIR_6/ /LWNEAR_6/ these last nights. Ilsa Hearthmourn, I heard.",
+      "You want Ilsa Hearthmourn? Try /LWDIR_6/ /LWNEAR_6/."
      ]
     }
    ],
@@ -2003,8 +2003,8 @@
     {
      "say": [
       "Last I heard, Ilsa Hearthmourn was /LWDIR_6/ /LWNEAR_6/.",
-      "Ilsa Hearthmourn is camped /LWDIR_6/ /LWNEAR_6/, if you're asking.",
-      "Last I heard, Ilsa Hearthmourn was /LWDIR_6/ /LWNEAR_6/."
+      "Ilsa Hearthmourn's people are holed up /LWDIR_6/ /LWNEAR_6/.",
+      "Ilsa Hearthmourn is camped /LWDIR_6/ /LWNEAR_6/, if you're asking."
      ]
     }
    ],
@@ -2049,8 +2049,8 @@
     {
      "say": [
       "Ilsa Hearthmourn's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Ilsa Hearthmourn's crew. They've gone to ground.",
-      "Ilsa Hearthmourn's crew got hurt recently. They've pulled back."
+      "Heard Ilsa Hearthmourn lost some people in a fight.",
+      "Somebody bloodied Ilsa Hearthmourn's crew. They've gone to ground."
      ]
     }
    ],
@@ -2079,8 +2079,8 @@
     {
      "say": [
       "Was that you, with Ilsa Hearthmourn? They've pulled back since.",
-      "Heard you roughed up Ilsa Hearthmourn's people.",
-      "You're the ones who hit Ilsa Hearthmourn's crew, aren't you?"
+      "You're the ones who hit Ilsa Hearthmourn's crew, aren't you?",
+      "Heard you roughed up Ilsa Hearthmourn's people."
      ]
     }
    ],
@@ -2304,8 +2304,8 @@
     {
      "say": [
       "Smoke /LWDIR_7/ /LWNEAR_7/ these last nights. Hodd Crake, people say.",
-      "A trader saw Hodd Crake's fires /LWDIR_7/ /LWNEAR_7/.",
-      "If you're after Hodd Crake, they've been sleeping /LWDIR_7/ /LWNEAR_7/."
+      "You want Hodd Crake? Try /LWDIR_7/ /LWNEAR_7/.",
+      "A trader saw Hodd Crake's fires /LWDIR_7/ /LWNEAR_7/."
      ]
     }
    ],
@@ -2334,8 +2334,8 @@
     {
      "say": [
       "Hodd Crake's people are holed up /LWDIR_7/ /LWNEAR_7/.",
-      "Try /LWDIR_7/ /LWNEAR_7/ if you're looking for Hodd Crake.",
-      "Hodd Crake's people are holed up /LWDIR_7/ /LWNEAR_7/."
+      "Hodd Crake is camped /LWDIR_7/ /LWNEAR_7/, if you're asking.",
+      "Try /LWDIR_7/ /LWNEAR_7/ if you're looking for Hodd Crake."
      ]
     }
    ],
@@ -2382,8 +2382,8 @@
     {
      "say": [
       "Heard Hodd Crake lost some people in a fight.",
-      "Someone gave Hodd Crake's people a hiding. They're keeping their heads down now.",
-      "Heard Hodd Crake lost some people in a fight."
+      "Somebody bloodied Hodd Crake's crew. They've gone to ground.",
+      "Someone gave Hodd Crake's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -2414,8 +2414,8 @@
     {
      "say": [
       "You're the ones who hit Hodd Crake's crew, aren't you?",
-      "Was that you, with Hodd Crake? They've pulled back since.",
-      "Heard you roughed up Hodd Crake's people."
+      "Heard you roughed up Hodd Crake's people.",
+      "Was that you, with Hodd Crake? They've pulled back since."
      ]
     }
    ],
@@ -2647,8 +2647,8 @@
     {
      "say": [
       "You want Pim Sillery? Try /LWDIR_8/ /LWNEAR_8/.",
-      "Pim Sillery has a camp /LWDIR_8/ /LWNEAR_8/ these days.",
-      "Pim Sillery's lot are camped /LWDIR_8/ /LWNEAR_8/."
+      "A trader saw Pim Sillery's fires /LWDIR_8/ /LWNEAR_8/.",
+      "Pim Sillery has a camp /LWDIR_8/ /LWNEAR_8/ these days."
      ]
     }
    ],
@@ -2675,8 +2675,8 @@
     {
      "say": [
       "Pim Sillery is camped /LWDIR_8/ /LWNEAR_8/, if you're asking.",
-      "Last I heard, Pim Sillery was /LWDIR_8/ /LWNEAR_8/.",
-      "Pim Sillery is camped /LWDIR_8/ /LWNEAR_8/, if you're asking."
+      "Try /LWDIR_8/ /LWNEAR_8/ if you're looking for Pim Sillery.",
+      "Last I heard, Pim Sillery was /LWDIR_8/ /LWNEAR_8/."
      ]
     }
    ],
@@ -2721,8 +2721,8 @@
     {
      "say": [
       "Somebody bloodied Pim Sillery's crew. They've gone to ground.",
-      "Pim Sillery's crew got hurt recently.",
-      "Somebody bloodied Pim Sillery's crew. They've gone to ground."
+      "Someone gave Pim Sillery's people a hiding. They're keeping their heads down now.",
+      "Pim Sillery's crew got hurt recently."
      ]
     }
    ],
@@ -2751,8 +2751,8 @@
     {
      "say": [
       "Heard you roughed up Pim Sillery's people.",
-      "You're the ones who hit Pim Sillery's crew, aren't you?",
-      "Was that you, with Pim Sillery? They've pulled back since."
+      "Was that you, with Pim Sillery? They've pulled back since.",
+      "You're the ones who hit Pim Sillery's crew, aren't you?"
      ]
     }
    ],
@@ -2973,8 +2973,8 @@
     {
      "say": [
       "A trader saw Teshin Ro's fires /LWDIR_9/ /LWNEAR_9/.",
-      "If you're after Teshin Ro, they've been sleeping /LWDIR_9/ /LWNEAR_9/.",
-      "Smoke /LWDIR_9/ /LWNEAR_9/ these last nights. Teshin Ro, so I hear."
+      "Teshin Ro has a camp /LWDIR_9/ /LWNEAR_9/ these days.",
+      "If you're after Teshin Ro, they've been sleeping /LWDIR_9/ /LWNEAR_9/."
      ]
     }
    ],
@@ -3000,8 +3000,8 @@
     {
      "say": [
       "Try /LWDIR_9/ /LWNEAR_9/ if you're looking for Teshin Ro.",
-      "Teshin Ro's people are holed up /LWDIR_9/ /LWNEAR_9/.",
-      "Try /LWDIR_9/ /LWNEAR_9/ if you're looking for Teshin Ro."
+      "Last I heard, Teshin Ro was /LWDIR_9/ /LWNEAR_9/.",
+      "Teshin Ro's people are holed up /LWDIR_9/ /LWNEAR_9/."
      ]
     }
    ],
@@ -3045,8 +3045,8 @@
     {
      "say": [
       "Someone gave Teshin Ro's people a hiding. They're keeping their heads down now.",
-      "Heard Teshin Ro lost some people in a fight.",
-      "Someone gave Teshin Ro's people a hiding. They're keeping their heads down now."
+      "Teshin Ro's crew got hurt recently. They've pulled back.",
+      "Heard Teshin Ro lost some people in a fight."
      ]
     }
    ],
@@ -3074,8 +3074,8 @@
     {
      "say": [
       "Was that you, with Teshin Ro? They've pulled back since.",
-      "Heard you roughed up Teshin Ro's people.",
-      "You're the ones who hit Teshin Ro's crew, aren't you?"
+      "You're the ones who hit Teshin Ro's crew, aren't you?",
+      "Heard you roughed up Teshin Ro's people."
      ]
     }
    ],
@@ -3293,8 +3293,8 @@
     {
      "say": [
       "Ysolde Gorehollow has a camp /LWDIR_10/ /LWNEAR_10/ these days.",
-      "Ysolde Gorehollow's lot are camped /LWDIR_10/ /LWNEAR_10/.",
-      "You want Ysolde Gorehollow? Try /LWDIR_10/ /LWNEAR_10/."
+      "If you're after Ysolde Gorehollow, they've been sleeping /LWDIR_10/ /LWNEAR_10/.",
+      "Ysolde Gorehollow's lot are camped /LWDIR_10/ /LWNEAR_10/."
      ]
     }
    ],
@@ -3322,8 +3322,8 @@
     {
      "say": [
       "Last I heard, Ysolde Gorehollow was /LWDIR_10/ /LWNEAR_10/.",
-      "Ysolde Gorehollow is camped /LWDIR_10/ /LWNEAR_10/, if you're asking.",
-      "Last I heard, Ysolde Gorehollow was /LWDIR_10/ /LWNEAR_10/."
+      "Ysolde Gorehollow's people are holed up /LWDIR_10/ /LWNEAR_10/.",
+      "Ysolde Gorehollow is camped /LWDIR_10/ /LWNEAR_10/, if you're asking."
      ]
     }
    ],
@@ -3369,8 +3369,8 @@
     {
      "say": [
       "Ysolde Gorehollow's crew got hurt recently.",
-      "Somebody bloodied Ysolde Gorehollow's crew. They've gone to ground.",
-      "Ysolde Gorehollow's crew got hurt recently. They've pulled back."
+      "Heard Ysolde Gorehollow lost some people in a fight.",
+      "Somebody bloodied Ysolde Gorehollow's crew. They've gone to ground."
      ]
     }
    ],
@@ -3400,8 +3400,8 @@
     {
      "say": [
       "You're the ones who hit Ysolde Gorehollow's crew, aren't you?",
-      "Was that you, with Ysolde Gorehollow? They've pulled back since.",
-      "Heard you roughed up Ysolde Gorehollow's people."
+      "Heard you roughed up Ysolde Gorehollow's people.",
+      "Was that you, with Ysolde Gorehollow? They've pulled back since."
      ]
     }
    ],
@@ -3627,8 +3627,8 @@
     {
      "say": [
       "If you're after Marta Cull, they've been sleeping /LWDIR_11/ /LWNEAR_11/.",
-      "Smoke /LWDIR_11/ /LWNEAR_11/ these last nights. Marta Cull, they say.",
-      "A trader saw Marta Cull's fires /LWDIR_11/ /LWNEAR_11/."
+      "Marta Cull's lot are camped /LWDIR_11/ /LWNEAR_11/.",
+      "Smoke /LWDIR_11/ /LWNEAR_11/ these last nights. Marta Cull, they say."
      ]
     }
    ],
@@ -3654,8 +3654,8 @@
     {
      "say": [
       "Marta Cull's people are holed up /LWDIR_11/ /LWNEAR_11/.",
-      "Try /LWDIR_11/ /LWNEAR_11/ if you're looking for Marta Cull.",
-      "Marta Cull's people are holed up /LWDIR_11/ /LWNEAR_11/."
+      "Marta Cull is camped /LWDIR_11/ /LWNEAR_11/, if you're asking.",
+      "Try /LWDIR_11/ /LWNEAR_11/ if you're looking for Marta Cull."
      ]
     }
    ],
@@ -3699,8 +3699,8 @@
     {
      "say": [
       "Heard Marta Cull lost some people in a fight.",
-      "Someone gave Marta Cull's people a hiding. They're keeping their heads down now.",
-      "Heard Marta Cull lost some people in a fight."
+      "Somebody bloodied Marta Cull's crew. They've gone to ground.",
+      "Someone gave Marta Cull's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -3728,8 +3728,8 @@
     {
      "say": [
       "Heard you roughed up Marta Cull's people.",
-      "You're the ones who hit Marta Cull's crew, aren't you?",
-      "Was that you, with Marta Cull? They've pulled back since."
+      "Was that you, with Marta Cull? They've pulled back since.",
+      "You're the ones who hit Marta Cull's crew, aren't you?"
      ]
     }
    ],
@@ -3934,6 +3934,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -3946,8 +3947,8 @@
     {
      "say": [
       "Teodric Clackjaw's lot are camped /LWDIR_12/ /LWNEAR_12/. Nobody's gone to look.",
-      "You want Teodric Clackjaw? Try /LWDIR_12/ /LWNEAR_12/.",
-      "Teodric Clackjaw has a camp /LWDIR_12/ /LWNEAR_12/ these days."
+      "Smoke /LWDIR_12/ /LWNEAR_12/ these last nights. Teodric Clackjaw, so I hear.",
+      "You want Teodric Clackjaw? Try /LWDIR_12/ /LWNEAR_12/."
      ]
     }
    ],
@@ -3962,6 +3963,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -3974,8 +3976,8 @@
     {
      "say": [
       "Teodric Clackjaw is camped /LWDIR_12/ /LWNEAR_12/, if you're asking.",
-      "Last I heard, Teodric Clackjaw was /LWDIR_12/ /LWNEAR_12/.",
-      "Teodric Clackjaw is camped /LWDIR_12/ /LWNEAR_12/, if you're asking."
+      "Try /LWDIR_12/ /LWNEAR_12/ if you're looking for Teodric Clackjaw.",
+      "Last I heard, Teodric Clackjaw was /LWDIR_12/ /LWNEAR_12/."
      ]
     }
    ],
@@ -4006,6 +4008,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4020,8 +4023,8 @@
     {
      "say": [
       "Somebody bloodied Teodric Clackjaw's crew. They've gone to ground.",
-      "Teodric Clackjaw's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Teodric Clackjaw's crew. They've gone to ground."
+      "Someone gave Teodric Clackjaw's people a hiding. They're keeping their heads down now.",
+      "Teodric Clackjaw's crew got hurt recently. They've pulled back."
      ]
     }
    ],
@@ -4036,6 +4039,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4050,8 +4054,8 @@
     {
      "say": [
       "Was that you, with Teodric Clackjaw? They've pulled back since.",
-      "Heard you roughed up Teodric Clackjaw's people.",
-      "You're the ones who hit Teodric Clackjaw's crew, aren't you?"
+      "You're the ones who hit Teodric Clackjaw's crew, aren't you?",
+      "Heard you roughed up Teodric Clackjaw's people."
      ]
     }
    ],
@@ -4082,6 +4086,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4109,6 +4114,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4136,6 +4142,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4163,6 +4170,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4193,6 +4201,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4273,8 +4282,8 @@
     {
      "say": [
       "Smoke /LWDIR_13/ /LWNEAR_13/ these last nights. Maruka Tal-Khesh, I heard.",
-      "A trader saw Maruka Tal-Khesh's fires /LWDIR_13/ /LWNEAR_13/.",
-      "If you're after Maruka Tal-Khesh, they've been sleeping /LWDIR_13/ /LWNEAR_13/."
+      "You want Maruka Tal-Khesh? Try /LWDIR_13/ /LWNEAR_13/.",
+      "A trader saw Maruka Tal-Khesh's fires /LWDIR_13/ /LWNEAR_13/."
      ]
     }
    ],
@@ -4301,8 +4310,8 @@
     {
      "say": [
       "Try /LWDIR_13/ /LWNEAR_13/ if you're looking for Maruka Tal-Khesh.",
-      "Maruka Tal-Khesh's people are holed up /LWDIR_13/ /LWNEAR_13/.",
-      "Try /LWDIR_13/ /LWNEAR_13/ if you're looking for Maruka Tal-Khesh."
+      "Last I heard, Maruka Tal-Khesh was /LWDIR_13/ /LWNEAR_13/.",
+      "Maruka Tal-Khesh's people are holed up /LWDIR_13/ /LWNEAR_13/."
      ]
     }
    ],
@@ -4347,8 +4356,8 @@
     {
      "say": [
       "Someone gave Maruka Tal-Khesh's people a hiding. They're keeping their heads down now.",
-      "Heard Maruka Tal-Khesh lost some people in a fight.",
-      "Someone gave Maruka Tal-Khesh's people a hiding. They're keeping their heads down now."
+      "Maruka Tal-Khesh's crew got hurt recently.",
+      "Heard Maruka Tal-Khesh lost some people in a fight."
      ]
     }
    ],
@@ -4377,8 +4386,8 @@
     {
      "say": [
       "You're the ones who hit Maruka Tal-Khesh's crew, aren't you?",
-      "Was that you, with Maruka Tal-Khesh? They've pulled back since.",
-      "Heard you roughed up Maruka Tal-Khesh's people."
+      "Heard you roughed up Maruka Tal-Khesh's people.",
+      "Was that you, with Maruka Tal-Khesh? They've pulled back since."
      ]
     }
    ],
@@ -4601,8 +4610,8 @@
     {
      "say": [
       "You want Aldous Peel? Try /LWDIR_14/ /LWNEAR_14/.",
-      "Aldous Peel has a camp /LWDIR_14/ /LWNEAR_14/ these days.",
-      "Aldous Peel's lot are camped /LWDIR_14/ /LWNEAR_14/."
+      "A trader saw Aldous Peel's fires /LWDIR_14/ /LWNEAR_14/.",
+      "Aldous Peel has a camp /LWDIR_14/ /LWNEAR_14/ these days."
      ]
     }
    ],
@@ -4630,8 +4639,8 @@
     {
      "say": [
       "Last I heard, Aldous Peel was /LWDIR_14/ /LWNEAR_14/.",
-      "Aldous Peel is camped /LWDIR_14/ /LWNEAR_14/, if you're asking.",
-      "Last I heard, Aldous Peel was /LWDIR_14/ /LWNEAR_14/."
+      "Aldous Peel's people are holed up /LWDIR_14/ /LWNEAR_14/.",
+      "Aldous Peel is camped /LWDIR_14/ /LWNEAR_14/, if you're asking."
      ]
     }
    ],
@@ -4677,8 +4686,8 @@
     {
      "say": [
       "Aldous Peel's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Aldous Peel's crew. They've gone to ground.",
-      "Aldous Peel's crew got hurt recently. They've pulled back."
+      "Heard Aldous Peel lost some people in a fight.",
+      "Somebody bloodied Aldous Peel's crew. They've gone to ground."
      ]
     }
    ],
@@ -4708,8 +4717,8 @@
     {
      "say": [
       "Heard you roughed up Aldous Peel's people.",
-      "You're the ones who hit Aldous Peel's crew, aren't you?",
-      "Was that you, with Aldous Peel? They've pulled back since."
+      "Was that you, with Aldous Peel? They've pulled back since.",
+      "You're the ones who hit Aldous Peel's crew, aren't you?"
      ]
     }
    ],
@@ -4935,8 +4944,8 @@
     {
      "say": [
       "A trader saw Mister Tuppence's fires /LWDIR_15/ /LWNEAR_15/.",
-      "If you're after Mister Tuppence, they've been sleeping /LWDIR_15/ /LWNEAR_15/.",
-      "Smoke /LWDIR_15/ /LWNEAR_15/ these last nights. Mister Tuppence, I heard."
+      "Mister Tuppence has a camp /LWDIR_15/ /LWNEAR_15/ these days.",
+      "If you're after Mister Tuppence, they've been sleeping /LWDIR_15/ /LWNEAR_15/."
      ]
     }
    ],
@@ -4962,8 +4971,8 @@
     {
      "say": [
       "Mister Tuppence's people are holed up /LWDIR_15/ /LWNEAR_15/.",
-      "Try /LWDIR_15/ /LWNEAR_15/ if you're looking for Mister Tuppence.",
-      "Mister Tuppence's people are holed up /LWDIR_15/ /LWNEAR_15/."
+      "Mister Tuppence is camped /LWDIR_15/ /LWNEAR_15/, if you're asking.",
+      "Try /LWDIR_15/ /LWNEAR_15/ if you're looking for Mister Tuppence."
      ]
     }
    ],
@@ -5007,8 +5016,8 @@
     {
      "say": [
       "Heard Mister Tuppence lost some people in a fight.",
-      "Someone gave Mister Tuppence's people a hiding. They're keeping their heads down now.",
-      "Heard Mister Tuppence lost some people in a fight."
+      "Somebody bloodied Mister Tuppence's crew. They've gone to ground.",
+      "Someone gave Mister Tuppence's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -5036,8 +5045,8 @@
     {
      "say": [
       "Was that you, with Mister Tuppence? They've pulled back since.",
-      "Heard you roughed up Mister Tuppence's people.",
-      "You're the ones who hit Mister Tuppence's crew, aren't you?"
+      "You're the ones who hit Mister Tuppence's crew, aren't you?",
+      "Heard you roughed up Mister Tuppence's people."
      ]
     }
    ],
@@ -5254,8 +5263,8 @@
     {
      "say": [
       "Ulla Weeper has a camp /LWDIR_16/ /LWNEAR_16/ these days.",
-      "Ulla Weeper's lot are camped /LWDIR_16/ /LWNEAR_16/. Nobody's gone to look.",
-      "You want Ulla Weeper? Try /LWDIR_16/ /LWNEAR_16/."
+      "If you're after Ulla Weeper, they've been sleeping /LWDIR_16/ /LWNEAR_16/.",
+      "Ulla Weeper's lot are camped /LWDIR_16/ /LWNEAR_16/. Nobody's gone to look."
      ]
     }
    ],
@@ -5282,8 +5291,8 @@
     {
      "say": [
       "Ulla Weeper is camped /LWDIR_16/ /LWNEAR_16/, if you're asking.",
-      "Last I heard, Ulla Weeper was /LWDIR_16/ /LWNEAR_16/.",
-      "Ulla Weeper is camped /LWDIR_16/ /LWNEAR_16/, if you're asking."
+      "Try /LWDIR_16/ /LWNEAR_16/ if you're looking for Ulla Weeper.",
+      "Last I heard, Ulla Weeper was /LWDIR_16/ /LWNEAR_16/."
      ]
     }
    ],
@@ -5328,8 +5337,8 @@
     {
      "say": [
       "Somebody bloodied Ulla Weeper's crew. They've gone to ground.",
-      "Ulla Weeper's crew got hurt recently.",
-      "Somebody bloodied Ulla Weeper's crew. They've gone to ground."
+      "Someone gave Ulla Weeper's people a hiding. They're keeping their heads down now.",
+      "Ulla Weeper's crew got hurt recently."
      ]
     }
    ],
@@ -5358,8 +5367,8 @@
     {
      "say": [
       "You're the ones who hit Ulla Weeper's crew, aren't you?",
-      "Was that you, with Ulla Weeper? They've pulled back since.",
-      "Heard you roughed up Ulla Weeper's people."
+      "Heard you roughed up Ulla Weeper's people.",
+      "Was that you, with Ulla Weeper? They've pulled back since."
      ]
     }
    ],
@@ -5552,10 +5561,9 @@
    "lines": [
     {
      "say": [
-      "Ulla Weeper remembers you. We're here to settle it.",
-      "Ulla Weeper sends regards. You won't like them.",
-      "You bloodied Ulla Weeper's people. Now it's your turn.",
-      "There they are. Ulla Weeper wants them on the ground."
+      "AIEEEEE! /SHRIEK/! /SHRIEK/!",
+      "EEEEEK! EEEEEK! AIYAAAAH!",
+      "/SHRIEK/!!! FLOOOOP! /SHRIEK/!!!"
      ]
     }
    ],
@@ -5582,8 +5590,8 @@
     {
      "say": [
       "If you're after Dunmar Quell, they've been sleeping /LWDIR_17/ /LWNEAR_17/.",
-      "Smoke /LWDIR_17/ /LWNEAR_17/ these last nights. Dunmar Quell, so I hear.",
-      "A trader saw Dunmar Quell's fires /LWDIR_17/ /LWNEAR_17/."
+      "Dunmar Quell's lot are camped /LWDIR_17/ /LWNEAR_17/.",
+      "Smoke /LWDIR_17/ /LWNEAR_17/ these last nights. Dunmar Quell, so I hear."
      ]
     }
    ],
@@ -5611,8 +5619,8 @@
     {
      "say": [
       "Try /LWDIR_17/ /LWNEAR_17/ if you're looking for Dunmar Quell.",
-      "Dunmar Quell's people are holed up /LWDIR_17/ /LWNEAR_17/.",
-      "Try /LWDIR_17/ /LWNEAR_17/ if you're looking for Dunmar Quell."
+      "Last I heard, Dunmar Quell was /LWDIR_17/ /LWNEAR_17/.",
+      "Dunmar Quell's people are holed up /LWDIR_17/ /LWNEAR_17/."
      ]
     }
    ],
@@ -5658,8 +5666,8 @@
     {
      "say": [
       "Someone gave Dunmar Quell's people a hiding. They're keeping their heads down now.",
-      "Heard Dunmar Quell lost some people in a fight.",
-      "Someone gave Dunmar Quell's people a hiding. They're keeping their heads down now."
+      "Dunmar Quell's crew got hurt recently.",
+      "Heard Dunmar Quell lost some people in a fight."
      ]
     }
    ],
@@ -5689,8 +5697,8 @@
     {
      "say": [
       "Heard you roughed up Dunmar Quell's people.",
-      "You're the ones who hit Dunmar Quell's crew, aren't you?",
-      "Was that you, with Dunmar Quell? They've pulled back since."
+      "Was that you, with Dunmar Quell? They've pulled back since.",
+      "You're the ones who hit Dunmar Quell's crew, aren't you?"
      ]
     }
    ],
@@ -5916,8 +5924,8 @@
     {
      "say": [
       "Gammer Tuck's lot are camped /LWDIR_18/ /LWNEAR_18/.",
-      "You want Gammer Tuck? Try /LWDIR_18/ /LWNEAR_18/.",
-      "Gammer Tuck has a camp /LWDIR_18/ /LWNEAR_18/ these days."
+      "Smoke /LWDIR_18/ /LWNEAR_18/ these last nights. Gammer Tuck, they say.",
+      "You want Gammer Tuck? Try /LWDIR_18/ /LWNEAR_18/."
      ]
     }
    ],
@@ -5943,8 +5951,8 @@
     {
      "say": [
       "Last I heard, Gammer Tuck was /LWDIR_18/ /LWNEAR_18/.",
-      "Gammer Tuck is camped /LWDIR_18/ /LWNEAR_18/, if you're asking.",
-      "Last I heard, Gammer Tuck was /LWDIR_18/ /LWNEAR_18/."
+      "Gammer Tuck's people are holed up /LWDIR_18/ /LWNEAR_18/.",
+      "Gammer Tuck is camped /LWDIR_18/ /LWNEAR_18/, if you're asking."
      ]
     }
    ],
@@ -5988,8 +5996,8 @@
     {
      "say": [
       "Gammer Tuck's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Gammer Tuck's crew. They've gone to ground.",
-      "Gammer Tuck's crew got hurt recently. They've pulled back."
+      "Heard Gammer Tuck lost some people in a fight.",
+      "Somebody bloodied Gammer Tuck's crew. They've gone to ground."
      ]
     }
    ],
@@ -6017,8 +6025,8 @@
     {
      "say": [
       "Was that you, with Gammer Tuck? They've pulled back since.",
-      "Heard you roughed up Gammer Tuck's people.",
-      "You're the ones who hit Gammer Tuck's crew, aren't you?"
+      "You're the ones who hit Gammer Tuck's crew, aren't you?",
+      "Heard you roughed up Gammer Tuck's people."
      ]
     }
    ],
@@ -6235,8 +6243,8 @@
     {
      "say": [
       "Smoke /LWDIR_19/ /LWNEAR_19/ these last nights. Sayo of the Grey Ribbon, so I hear.",
-      "A trader saw Sayo of the Grey Ribbon's fires /LWDIR_19/ /LWNEAR_19/.",
-      "If you're after Sayo of the Grey Ribbon, they've been sleeping /LWDIR_19/ /LWNEAR_19/."
+      "You want Sayo of the Grey Ribbon? Try /LWDIR_19/ /LWNEAR_19/.",
+      "A trader saw Sayo of the Grey Ribbon's fires /LWDIR_19/ /LWNEAR_19/."
      ]
     }
    ],
@@ -6263,8 +6271,8 @@
     {
      "say": [
       "Sayo of the Grey Ribbon's people are holed up /LWDIR_19/ /LWNEAR_19/.",
-      "Try /LWDIR_19/ /LWNEAR_19/ if you're looking for Sayo of the Grey Ribbon.",
-      "Sayo of the Grey Ribbon's people are holed up /LWDIR_19/ /LWNEAR_19/."
+      "Sayo of the Grey Ribbon is camped /LWDIR_19/ /LWNEAR_19/, if you're asking.",
+      "Try /LWDIR_19/ /LWNEAR_19/ if you're looking for Sayo of the Grey Ribbon."
      ]
     }
    ],
@@ -6309,8 +6317,8 @@
     {
      "say": [
       "Heard Sayo of the Grey Ribbon lost some people in a fight.",
-      "Someone gave Sayo of the Grey Ribbon's people a hiding. They're keeping their heads down now.",
-      "Heard Sayo of the Grey Ribbon lost some people in a fight."
+      "Somebody bloodied Sayo of the Grey Ribbon's crew. They've gone to ground.",
+      "Someone gave Sayo of the Grey Ribbon's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -6339,8 +6347,8 @@
     {
      "say": [
       "You're the ones who hit Sayo of the Grey Ribbon's crew, aren't you?",
-      "Was that you, with Sayo of the Grey Ribbon? They've pulled back since.",
-      "Heard you roughed up Sayo of the Grey Ribbon's people."
+      "Heard you roughed up Sayo of the Grey Ribbon's people.",
+      "Was that you, with Sayo of the Grey Ribbon? They've pulled back since."
      ]
     }
    ],
@@ -6561,8 +6569,8 @@
     {
      "say": [
       "You want Cuddy Pell? Try /LWDIR_20/ /LWNEAR_20/.",
-      "Cuddy Pell has a camp /LWDIR_20/ /LWNEAR_20/ these days.",
-      "Cuddy Pell's lot are camped /LWDIR_20/ /LWNEAR_20/."
+      "A trader saw Cuddy Pell's fires /LWDIR_20/ /LWNEAR_20/.",
+      "Cuddy Pell has a camp /LWDIR_20/ /LWNEAR_20/ these days."
      ]
     }
    ],
@@ -6588,8 +6596,8 @@
     {
      "say": [
       "Cuddy Pell is camped /LWDIR_20/ /LWNEAR_20/, if you're asking.",
-      "Last I heard, Cuddy Pell was /LWDIR_20/ /LWNEAR_20/.",
-      "Cuddy Pell is camped /LWDIR_20/ /LWNEAR_20/, if you're asking."
+      "Try /LWDIR_20/ /LWNEAR_20/ if you're looking for Cuddy Pell.",
+      "Last I heard, Cuddy Pell was /LWDIR_20/ /LWNEAR_20/."
      ]
     }
    ],
@@ -6633,8 +6641,8 @@
     {
      "say": [
       "Somebody bloodied Cuddy Pell's crew. They've gone to ground.",
-      "Cuddy Pell's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Cuddy Pell's crew. They've gone to ground."
+      "Someone gave Cuddy Pell's people a hiding. They're keeping their heads down now.",
+      "Cuddy Pell's crew got hurt recently. They've pulled back."
      ]
     }
    ],
@@ -6662,8 +6670,8 @@
     {
      "say": [
       "Heard you roughed up Cuddy Pell's people.",
-      "You're the ones who hit Cuddy Pell's crew, aren't you?",
-      "Was that you, with Cuddy Pell? They've pulled back since."
+      "Was that you, with Cuddy Pell? They've pulled back since.",
+      "You're the ones who hit Cuddy Pell's crew, aren't you?"
      ]
     }
    ],
@@ -6880,8 +6888,8 @@
     {
      "say": [
       "A trader saw Tchik of Seven Voices's fires /LWDIR_21/ /LWNEAR_21/.",
-      "If you're after Tchik of Seven Voices, they've been sleeping /LWDIR_21/ /LWNEAR_21/.",
-      "Smoke /LWDIR_21/ /LWNEAR_21/ these last nights. Tchik of Seven Voices, so I hear."
+      "Tchik of Seven Voices has a camp /LWDIR_21/ /LWNEAR_21/ these days.",
+      "If you're after Tchik of Seven Voices, they've been sleeping /LWDIR_21/ /LWNEAR_21/."
      ]
     }
    ],
@@ -6908,8 +6916,8 @@
     {
      "say": [
       "Try /LWDIR_21/ /LWNEAR_21/ if you're looking for Tchik of Seven Voices.",
-      "Tchik of Seven Voices's people are holed up /LWDIR_21/ /LWNEAR_21/.",
-      "Try /LWDIR_21/ /LWNEAR_21/ if you're looking for Tchik of Seven Voices."
+      "Last I heard, Tchik of Seven Voices was /LWDIR_21/ /LWNEAR_21/.",
+      "Tchik of Seven Voices's people are holed up /LWDIR_21/ /LWNEAR_21/."
      ]
     }
    ],
@@ -6954,8 +6962,8 @@
     {
      "say": [
       "Someone gave Tchik of Seven Voices's people a hiding. They're keeping their heads down now.",
-      "Heard Tchik of Seven Voices lost some people in a fight.",
-      "Someone gave Tchik of Seven Voices's people a hiding. They're keeping their heads down now."
+      "Tchik of Seven Voices's crew got hurt recently. They've pulled back.",
+      "Heard Tchik of Seven Voices lost some people in a fight."
      ]
     }
    ],
@@ -6984,8 +6992,8 @@
     {
      "say": [
       "Was that you, with Tchik of Seven Voices? They've pulled back since.",
-      "Heard you roughed up Tchik of Seven Voices's people.",
-      "You're the ones who hit Tchik of Seven Voices's crew, aren't you?"
+      "You're the ones who hit Tchik of Seven Voices's crew, aren't you?",
+      "Heard you roughed up Tchik of Seven Voices's people."
      ]
     }
    ],
@@ -7195,6 +7203,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7207,8 +7216,8 @@
     {
      "say": [
       "Elric Vosk has a camp /LWDIR_22/ /LWNEAR_22/ these days.",
-      "Elric Vosk's lot are camped /LWDIR_22/ /LWNEAR_22/.",
-      "You want Elric Vosk? Try /LWDIR_22/ /LWNEAR_22/."
+      "If you're after Elric Vosk, they've been sleeping /LWDIR_22/ /LWNEAR_22/.",
+      "Elric Vosk's lot are camped /LWDIR_22/ /LWNEAR_22/."
      ]
     }
    ],
@@ -7223,6 +7232,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7235,8 +7245,8 @@
     {
      "say": [
       "Last I heard, Elric Vosk was /LWDIR_22/ /LWNEAR_22/.",
-      "Elric Vosk is camped /LWDIR_22/ /LWNEAR_22/, if you're asking.",
-      "Last I heard, Elric Vosk was /LWDIR_22/ /LWNEAR_22/."
+      "Elric Vosk's people are holed up /LWDIR_22/ /LWNEAR_22/.",
+      "Elric Vosk is camped /LWDIR_22/ /LWNEAR_22/, if you're asking."
      ]
     }
    ],
@@ -7267,6 +7277,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7281,8 +7292,8 @@
     {
      "say": [
       "Elric Vosk's crew got hurt recently.",
-      "Somebody bloodied Elric Vosk's crew. They've gone to ground.",
-      "Elric Vosk's crew got hurt recently. They've pulled back."
+      "Heard Elric Vosk lost some people in a fight.",
+      "Somebody bloodied Elric Vosk's crew. They've gone to ground."
      ]
     }
    ],
@@ -7297,6 +7308,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7311,8 +7323,8 @@
     {
      "say": [
       "You're the ones who hit Elric Vosk's crew, aren't you?",
-      "Was that you, with Elric Vosk? They've pulled back since.",
-      "Heard you roughed up Elric Vosk's people."
+      "Heard you roughed up Elric Vosk's people.",
+      "Was that you, with Elric Vosk? They've pulled back since."
      ]
     }
    ],
@@ -7343,6 +7355,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7370,6 +7383,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7397,6 +7411,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7424,6 +7439,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7454,6 +7470,7 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
+    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7533,8 +7550,8 @@
     {
      "say": [
       "If you're after Pyke Ludlow, they've been sleeping /LWDIR_23/ /LWNEAR_23/.",
-      "Smoke /LWDIR_23/ /LWNEAR_23/ these last nights. Pyke Ludlow, they say.",
-      "A trader saw Pyke Ludlow's fires /LWDIR_23/ /LWNEAR_23/."
+      "Pyke Ludlow's lot are camped /LWDIR_23/ /LWNEAR_23/.",
+      "Smoke /LWDIR_23/ /LWNEAR_23/ these last nights. Pyke Ludlow, they say."
      ]
     }
    ],
@@ -7560,8 +7577,8 @@
     {
      "say": [
       "Pyke Ludlow's people are holed up /LWDIR_23/ /LWNEAR_23/.",
-      "Try /LWDIR_23/ /LWNEAR_23/ if you're looking for Pyke Ludlow.",
-      "Pyke Ludlow's people are holed up /LWDIR_23/ /LWNEAR_23/."
+      "Pyke Ludlow is camped /LWDIR_23/ /LWNEAR_23/, if you're asking.",
+      "Try /LWDIR_23/ /LWNEAR_23/ if you're looking for Pyke Ludlow."
      ]
     }
    ],
@@ -7605,8 +7622,8 @@
     {
      "say": [
       "Heard Pyke Ludlow lost some people in a fight.",
-      "Someone gave Pyke Ludlow's people a hiding. They're keeping their heads down now.",
-      "Heard Pyke Ludlow lost some people in a fight."
+      "Somebody bloodied Pyke Ludlow's crew. They've gone to ground.",
+      "Someone gave Pyke Ludlow's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -7634,8 +7651,8 @@
     {
      "say": [
       "Heard you roughed up Pyke Ludlow's people.",
-      "You're the ones who hit Pyke Ludlow's crew, aren't you?",
-      "Was that you, with Pyke Ludlow? They've pulled back since."
+      "Was that you, with Pyke Ludlow? They've pulled back since.",
+      "You're the ones who hit Pyke Ludlow's crew, aren't you?"
      ]
     }
    ],
@@ -7851,8 +7868,8 @@
     {
      "say": [
       "Orrin Vask's lot are camped /LWDIR_24/ /LWNEAR_24/.",
-      "You want Orrin Vask? Try /LWDIR_24/ /LWNEAR_24/.",
-      "Orrin Vask has a camp /LWDIR_24/ /LWNEAR_24/ these days."
+      "Smoke /LWDIR_24/ /LWNEAR_24/ these last nights. Orrin Vask, they say.",
+      "You want Orrin Vask? Try /LWDIR_24/ /LWNEAR_24/."
      ]
     }
    ],
@@ -7878,8 +7895,8 @@
     {
      "say": [
       "Orrin Vask is camped /LWDIR_24/ /LWNEAR_24/, if you're asking.",
-      "Last I heard, Orrin Vask was /LWDIR_24/ /LWNEAR_24/.",
-      "Orrin Vask is camped /LWDIR_24/ /LWNEAR_24/, if you're asking."
+      "Try /LWDIR_24/ /LWNEAR_24/ if you're looking for Orrin Vask.",
+      "Last I heard, Orrin Vask was /LWDIR_24/ /LWNEAR_24/."
      ]
     }
    ],
@@ -7923,8 +7940,8 @@
     {
      "say": [
       "Somebody bloodied Orrin Vask's crew. They've gone to ground.",
-      "Orrin Vask's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Orrin Vask's crew. They've gone to ground."
+      "Someone gave Orrin Vask's people a hiding. They're keeping their heads down now.",
+      "Orrin Vask's crew got hurt recently. They've pulled back."
      ]
     }
    ],
@@ -7952,8 +7969,8 @@
     {
      "say": [
       "Was that you, with Orrin Vask? They've pulled back since.",
-      "Heard you roughed up Orrin Vask's people.",
-      "You're the ones who hit Orrin Vask's crew, aren't you?"
+      "You're the ones who hit Orrin Vask's crew, aren't you?",
+      "Heard you roughed up Orrin Vask's people."
      ]
     }
    ],
@@ -8169,8 +8186,8 @@
     {
      "say": [
       "Smoke /LWDIR_25/ /LWNEAR_25/ these last nights. Aldric Roane, they say.",
-      "A trader saw Aldric Roane's fires /LWDIR_25/ /LWNEAR_25/.",
-      "If you're after Aldric Roane, they've been sleeping /LWDIR_25/ /LWNEAR_25/."
+      "You want Aldric Roane? Try /LWDIR_25/ /LWNEAR_25/.",
+      "A trader saw Aldric Roane's fires /LWDIR_25/ /LWNEAR_25/."
      ]
     }
    ],
@@ -8196,8 +8213,8 @@
     {
      "say": [
       "Try /LWDIR_25/ /LWNEAR_25/ if you're looking for Aldric Roane.",
-      "Aldric Roane's people are holed up /LWDIR_25/ /LWNEAR_25/.",
-      "Try /LWDIR_25/ /LWNEAR_25/ if you're looking for Aldric Roane."
+      "Last I heard, Aldric Roane was /LWDIR_25/ /LWNEAR_25/.",
+      "Aldric Roane's people are holed up /LWDIR_25/ /LWNEAR_25/."
      ]
     }
    ],
@@ -8241,8 +8258,8 @@
     {
      "say": [
       "Someone gave Aldric Roane's people a hiding. They're keeping their heads down now.",
-      "Heard Aldric Roane lost some people in a fight.",
-      "Someone gave Aldric Roane's people a hiding. They're keeping their heads down now."
+      "Aldric Roane's crew got hurt recently. They've pulled back.",
+      "Heard Aldric Roane lost some people in a fight."
      ]
     }
    ],
@@ -8270,8 +8287,8 @@
     {
      "say": [
       "You're the ones who hit Aldric Roane's crew, aren't you?",
-      "Was that you, with Aldric Roane? They've pulled back since.",
-      "Heard you roughed up Aldric Roane's people."
+      "Heard you roughed up Aldric Roane's people.",
+      "Was that you, with Aldric Roane? They've pulled back since."
      ]
     }
    ],
@@ -8488,8 +8505,8 @@
     {
      "say": [
       "You want Karrash Red-Hand? Try /LWDIR_26/ /LWNEAR_26/.",
-      "Karrash Red-Hand has a camp /LWDIR_26/ /LWNEAR_26/ these days.",
-      "Karrash Red-Hand's lot are camped /LWDIR_26/ /LWNEAR_26/."
+      "A trader saw Karrash Red-Hand's fires /LWDIR_26/ /LWNEAR_26/.",
+      "Karrash Red-Hand has a camp /LWDIR_26/ /LWNEAR_26/ these days."
      ]
     }
    ],
@@ -8516,8 +8533,8 @@
     {
      "say": [
       "Last I heard, Karrash Red-Hand was /LWDIR_26/ /LWNEAR_26/.",
-      "Karrash Red-Hand is camped /LWDIR_26/ /LWNEAR_26/, if you're asking.",
-      "Last I heard, Karrash Red-Hand was /LWDIR_26/ /LWNEAR_26/."
+      "Karrash Red-Hand's people are holed up /LWDIR_26/ /LWNEAR_26/.",
+      "Karrash Red-Hand is camped /LWDIR_26/ /LWNEAR_26/, if you're asking."
      ]
     }
    ],
@@ -8562,8 +8579,8 @@
     {
      "say": [
       "Karrash Red-Hand's crew got hurt recently.",
-      "Somebody bloodied Karrash Red-Hand's crew. They've gone to ground.",
-      "Karrash Red-Hand's crew got hurt recently. They've pulled back."
+      "Heard Karrash Red-Hand lost some people in a fight.",
+      "Somebody bloodied Karrash Red-Hand's crew. They've gone to ground."
      ]
     }
    ],
@@ -8592,8 +8609,8 @@
     {
      "say": [
       "Heard you roughed up Karrash Red-Hand's people.",
-      "You're the ones who hit Karrash Red-Hand's crew, aren't you?",
-      "Was that you, with Karrash Red-Hand? They've pulled back since."
+      "Was that you, with Karrash Red-Hand? They've pulled back since.",
+      "You're the ones who hit Karrash Red-Hand's crew, aren't you?"
      ]
     }
    ],
@@ -8815,8 +8832,8 @@
     {
      "say": [
       "A trader saw Veth of the Closed Hand's fires /LWDIR_27/ /LWNEAR_27/.",
-      "If you're after Veth of the Closed Hand, they've been sleeping /LWDIR_27/ /LWNEAR_27/.",
-      "Smoke /LWDIR_27/ /LWNEAR_27/ these last nights. Veth of the Closed Hand, I heard."
+      "Veth of the Closed Hand has a camp /LWDIR_27/ /LWNEAR_27/ these days.",
+      "If you're after Veth of the Closed Hand, they've been sleeping /LWDIR_27/ /LWNEAR_27/."
      ]
     }
    ],
@@ -8843,8 +8860,8 @@
     {
      "say": [
       "Veth of the Closed Hand's people are holed up /LWDIR_27/ /LWNEAR_27/.",
-      "Try /LWDIR_27/ /LWNEAR_27/ if you're looking for Veth of the Closed Hand.",
-      "Veth of the Closed Hand's people are holed up /LWDIR_27/ /LWNEAR_27/."
+      "Veth of the Closed Hand is camped /LWDIR_27/ /LWNEAR_27/, if you're asking.",
+      "Try /LWDIR_27/ /LWNEAR_27/ if you're looking for Veth of the Closed Hand."
      ]
     }
    ],
@@ -8889,8 +8906,8 @@
     {
      "say": [
       "Heard Veth of the Closed Hand lost some people in a fight.",
-      "Someone gave Veth of the Closed Hand's people a hiding. They're keeping their heads down now.",
-      "Heard Veth of the Closed Hand lost some people in a fight."
+      "Somebody bloodied Veth of the Closed Hand's crew.",
+      "Someone gave Veth of the Closed Hand's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -8919,8 +8936,8 @@
     {
      "say": [
       "Was that you, with Veth of the Closed Hand? They've pulled back since.",
-      "Heard you roughed up Veth of the Closed Hand's people.",
-      "You're the ones who hit Veth of the Closed Hand's crew, aren't you?"
+      "You're the ones who hit Veth of the Closed Hand's crew, aren't you?",
+      "Heard you roughed up Veth of the Closed Hand's people."
      ]
     }
    ],
@@ -9141,8 +9158,8 @@
     {
      "say": [
       "Hollis Gantry has a camp /LWDIR_28/ /LWNEAR_28/ these days.",
-      "Hollis Gantry's lot are camped /LWDIR_28/ /LWNEAR_28/. Nobody's gone to look.",
-      "You want Hollis Gantry? Try /LWDIR_28/ /LWNEAR_28/."
+      "If you're after Hollis Gantry, they've been sleeping /LWDIR_28/ /LWNEAR_28/.",
+      "Hollis Gantry's lot are camped /LWDIR_28/ /LWNEAR_28/. Nobody's gone to look."
      ]
     }
    ],
@@ -9168,8 +9185,8 @@
     {
      "say": [
       "Hollis Gantry is camped /LWDIR_28/ /LWNEAR_28/, if you're asking.",
-      "Last I heard, Hollis Gantry was /LWDIR_28/ /LWNEAR_28/.",
-      "Hollis Gantry is camped /LWDIR_28/ /LWNEAR_28/, if you're asking."
+      "Try /LWDIR_28/ /LWNEAR_28/ if you're looking for Hollis Gantry.",
+      "Last I heard, Hollis Gantry was /LWDIR_28/ /LWNEAR_28/."
      ]
     }
    ],
@@ -9213,8 +9230,8 @@
     {
      "say": [
       "Somebody bloodied Hollis Gantry's crew. They've gone to ground.",
-      "Hollis Gantry's crew got hurt recently.",
-      "Somebody bloodied Hollis Gantry's crew. They've gone to ground."
+      "Someone gave Hollis Gantry's people a hiding. They're keeping their heads down now.",
+      "Hollis Gantry's crew got hurt recently."
      ]
     }
    ],
@@ -9242,8 +9259,8 @@
     {
      "say": [
       "You're the ones who hit Hollis Gantry's crew, aren't you?",
-      "Was that you, with Hollis Gantry? They've pulled back since.",
-      "Heard you roughed up Hollis Gantry's people."
+      "Heard you roughed up Hollis Gantry's people.",
+      "Was that you, with Hollis Gantry? They've pulled back since."
      ]
     }
    ],
@@ -9460,8 +9477,8 @@
     {
      "say": [
       "If you're after Gaffer Marrowbone, they've been sleeping /LWDIR_29/ /LWNEAR_29/.",
-      "Smoke /LWDIR_29/ /LWNEAR_29/ these last nights. Gaffer Marrowbone, so I hear.",
-      "A trader saw Gaffer Marrowbone's fires /LWDIR_29/ /LWNEAR_29/."
+      "Gaffer Marrowbone's lot are camped /LWDIR_29/ /LWNEAR_29/. Nobody's gone to look.",
+      "Smoke /LWDIR_29/ /LWNEAR_29/ these last nights. Gaffer Marrowbone, so I hear."
      ]
     }
    ],
@@ -9488,8 +9505,8 @@
     {
      "say": [
       "Try /LWDIR_29/ /LWNEAR_29/ if you're looking for Gaffer Marrowbone.",
-      "Gaffer Marrowbone's people are holed up /LWDIR_29/ /LWNEAR_29/.",
-      "Try /LWDIR_29/ /LWNEAR_29/ if you're looking for Gaffer Marrowbone."
+      "Last I heard, Gaffer Marrowbone was /LWDIR_29/ /LWNEAR_29/.",
+      "Gaffer Marrowbone's people are holed up /LWDIR_29/ /LWNEAR_29/."
      ]
     }
    ],
@@ -9534,8 +9551,8 @@
     {
      "say": [
       "Someone gave Gaffer Marrowbone's people a hiding. They're keeping their heads down now.",
-      "Heard Gaffer Marrowbone lost some people in a fight.",
-      "Someone gave Gaffer Marrowbone's people a hiding. They're keeping their heads down now."
+      "Gaffer Marrowbone's crew got hurt recently.",
+      "Heard Gaffer Marrowbone lost some people in a fight."
      ]
     }
    ],
@@ -9564,8 +9581,8 @@
     {
      "say": [
       "Heard you roughed up Gaffer Marrowbone's people.",
-      "You're the ones who hit Gaffer Marrowbone's crew, aren't you?",
-      "Was that you, with Gaffer Marrowbone? They've pulled back since."
+      "Was that you, with Gaffer Marrowbone? They've pulled back since.",
+      "You're the ones who hit Gaffer Marrowbone's crew, aren't you?"
      ]
     }
    ],
@@ -9786,8 +9803,8 @@
     {
      "say": [
       "Rennik Salt's lot are camped /LWDIR_30/ /LWNEAR_30/.",
-      "You want Rennik Salt? Try /LWDIR_30/ /LWNEAR_30/.",
-      "Rennik Salt has a camp /LWDIR_30/ /LWNEAR_30/ these days."
+      "Smoke /LWDIR_30/ /LWNEAR_30/ these last nights. Rennik Salt, I heard.",
+      "You want Rennik Salt? Try /LWDIR_30/ /LWNEAR_30/."
      ]
     }
    ],
@@ -9813,8 +9830,8 @@
     {
      "say": [
       "Last I heard, Rennik Salt was /LWDIR_30/ /LWNEAR_30/.",
-      "Rennik Salt is camped /LWDIR_30/ /LWNEAR_30/, if you're asking.",
-      "Last I heard, Rennik Salt was /LWDIR_30/ /LWNEAR_30/."
+      "Rennik Salt's people are holed up /LWDIR_30/ /LWNEAR_30/.",
+      "Rennik Salt is camped /LWDIR_30/ /LWNEAR_30/, if you're asking."
      ]
     }
    ],
@@ -9858,8 +9875,8 @@
     {
      "say": [
       "Rennik Salt's crew got hurt recently. They've pulled back.",
-      "Somebody bloodied Rennik Salt's crew. They've gone to ground.",
-      "Rennik Salt's crew got hurt recently. They've pulled back."
+      "Heard Rennik Salt lost some people in a fight.",
+      "Somebody bloodied Rennik Salt's crew. They've gone to ground."
      ]
     }
    ],
@@ -9887,8 +9904,8 @@
     {
      "say": [
       "Was that you, with Rennik Salt? They've pulled back since.",
-      "Heard you roughed up Rennik Salt's people.",
-      "You're the ones who hit Rennik Salt's crew, aren't you?"
+      "You're the ones who hit Rennik Salt's crew, aren't you?",
+      "Heard you roughed up Rennik Salt's people."
      ]
     }
    ],
@@ -10104,8 +10121,8 @@
     {
      "say": [
       "Smoke /LWDIR_31/ /LWNEAR_31/ these last nights. Slate Fennick, so I hear.",
-      "A trader saw Slate Fennick's fires /LWDIR_31/ /LWNEAR_31/.",
-      "If you're after Slate Fennick, they've been sleeping /LWDIR_31/ /LWNEAR_31/."
+      "You want Slate Fennick? Try /LWDIR_31/ /LWNEAR_31/.",
+      "A trader saw Slate Fennick's fires /LWDIR_31/ /LWNEAR_31/."
      ]
     }
    ],
@@ -10131,8 +10148,8 @@
     {
      "say": [
       "Slate Fennick's people are holed up /LWDIR_31/ /LWNEAR_31/.",
-      "Try /LWDIR_31/ /LWNEAR_31/ if you're looking for Slate Fennick.",
-      "Slate Fennick's people are holed up /LWDIR_31/ /LWNEAR_31/."
+      "Slate Fennick is camped /LWDIR_31/ /LWNEAR_31/, if you're asking.",
+      "Try /LWDIR_31/ /LWNEAR_31/ if you're looking for Slate Fennick."
      ]
     }
    ],
@@ -10176,8 +10193,8 @@
     {
      "say": [
       "Heard Slate Fennick lost some people in a fight.",
-      "Someone gave Slate Fennick's people a hiding. They're keeping their heads down now.",
-      "Heard Slate Fennick lost some people in a fight."
+      "Somebody bloodied Slate Fennick's crew. They've gone to ground.",
+      "Someone gave Slate Fennick's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -10205,8 +10222,8 @@
     {
      "say": [
       "You're the ones who hit Slate Fennick's crew, aren't you?",
-      "Was that you, with Slate Fennick? They've pulled back since.",
-      "Heard you roughed up Slate Fennick's people."
+      "Heard you roughed up Slate Fennick's people.",
+      "Was that you, with Slate Fennick? They've pulled back since."
      ]
     }
    ],
@@ -10422,8 +10439,8 @@
     {
      "say": [
       "You want Brannoch Teel? Try /LWDIR_32/ /LWNEAR_32/.",
-      "Brannoch Teel has a camp /LWDIR_32/ /LWNEAR_32/ these days.",
-      "Brannoch Teel's lot are camped /LWDIR_32/ /LWNEAR_32/."
+      "A trader saw Brannoch Teel's fires /LWDIR_32/ /LWNEAR_32/.",
+      "Brannoch Teel has a camp /LWDIR_32/ /LWNEAR_32/ these days."
      ]
     }
    ],
@@ -10449,8 +10466,8 @@
     {
      "say": [
       "Brannoch Teel is camped /LWDIR_32/ /LWNEAR_32/, if you're asking.",
-      "Last I heard, Brannoch Teel was /LWDIR_32/ /LWNEAR_32/.",
-      "Brannoch Teel is camped /LWDIR_32/ /LWNEAR_32/, if you're asking."
+      "Try /LWDIR_32/ /LWNEAR_32/ if you're looking for Brannoch Teel.",
+      "Last I heard, Brannoch Teel was /LWDIR_32/ /LWNEAR_32/."
      ]
     }
    ],
@@ -10494,8 +10511,8 @@
     {
      "say": [
       "Somebody bloodied Brannoch Teel's crew. They've gone to ground.",
-      "Brannoch Teel's crew got hurt recently.",
-      "Somebody bloodied Brannoch Teel's crew. They've gone to ground."
+      "Someone gave Brannoch Teel's people a hiding. They're keeping their heads down now.",
+      "Brannoch Teel's crew got hurt recently."
      ]
     }
    ],
@@ -10523,8 +10540,8 @@
     {
      "say": [
       "Heard you roughed up Brannoch Teel's people.",
-      "You're the ones who hit Brannoch Teel's crew, aren't you?",
-      "Was that you, with Brannoch Teel? They've pulled back since."
+      "Was that you, with Brannoch Teel? They've pulled back since.",
+      "You're the ones who hit Brannoch Teel's crew, aren't you?"
      ]
     }
    ],
@@ -10740,8 +10757,8 @@
     {
      "say": [
       "A trader saw Hob Lenner's fires /LWDIR_33/ /LWNEAR_33/.",
-      "If you're after Hob Lenner, they've been sleeping /LWDIR_33/ /LWNEAR_33/.",
-      "Smoke /LWDIR_33/ /LWNEAR_33/ these last nights. Hob Lenner, I heard."
+      "Hob Lenner has a camp /LWDIR_33/ /LWNEAR_33/ these days.",
+      "If you're after Hob Lenner, they've been sleeping /LWDIR_33/ /LWNEAR_33/."
      ]
     }
    ],
@@ -10767,8 +10784,8 @@
     {
      "say": [
       "Try /LWDIR_33/ /LWNEAR_33/ if you're looking for Hob Lenner.",
-      "Hob Lenner's people are holed up /LWDIR_33/ /LWNEAR_33/.",
-      "Try /LWDIR_33/ /LWNEAR_33/ if you're looking for Hob Lenner."
+      "Last I heard, Hob Lenner was /LWDIR_33/ /LWNEAR_33/.",
+      "Hob Lenner's people are holed up /LWDIR_33/ /LWNEAR_33/."
      ]
     }
    ],
@@ -10812,8 +10829,8 @@
     {
      "say": [
       "Someone gave Hob Lenner's people a hiding. They're keeping their heads down now.",
-      "Heard Hob Lenner lost some people in a fight.",
-      "Someone gave Hob Lenner's people a hiding. They're keeping their heads down now."
+      "Hob Lenner's crew got hurt recently.",
+      "Heard Hob Lenner lost some people in a fight."
      ]
     }
    ],
@@ -10841,8 +10858,8 @@
     {
      "say": [
       "Was that you, with Hob Lenner? They've pulled back since.",
-      "Heard you roughed up Hob Lenner's people.",
-      "You're the ones who hit Hob Lenner's crew, aren't you?"
+      "You're the ones who hit Hob Lenner's crew, aren't you?",
+      "Heard you roughed up Hob Lenner's people."
      ]
     }
    ],
@@ -11060,8 +11077,8 @@
     {
      "say": [
       "Dolan Pike has a camp /LWDIR_34/ /LWNEAR_34/ these days.",
-      "Dolan Pike's lot are camped /LWDIR_34/ /LWNEAR_34/.",
-      "You want Dolan Pike? Try /LWDIR_34/ /LWNEAR_34/."
+      "If you're after Dolan Pike, they've been sleeping /LWDIR_34/ /LWNEAR_34/.",
+      "Dolan Pike's lot are camped /LWDIR_34/ /LWNEAR_34/."
      ]
     }
    ],
@@ -11089,8 +11106,8 @@
     {
      "say": [
       "Last I heard, Dolan Pike was /LWDIR_34/ /LWNEAR_34/.",
-      "Dolan Pike is camped /LWDIR_34/ /LWNEAR_34/, if you're asking.",
-      "Last I heard, Dolan Pike was /LWDIR_34/ /LWNEAR_34/."
+      "Dolan Pike's people are holed up /LWDIR_34/ /LWNEAR_34/.",
+      "Dolan Pike is camped /LWDIR_34/ /LWNEAR_34/, if you're asking."
      ]
     }
    ],
@@ -11136,8 +11153,8 @@
     {
      "say": [
       "Dolan Pike's crew got hurt recently.",
-      "Somebody bloodied Dolan Pike's crew. They've gone to ground.",
-      "Dolan Pike's crew got hurt recently. They've pulled back."
+      "Heard Dolan Pike lost some people in a fight.",
+      "Somebody bloodied Dolan Pike's crew. They've gone to ground."
      ]
     }
    ],
@@ -11167,8 +11184,8 @@
     {
      "say": [
       "You're the ones who hit Dolan Pike's crew, aren't you?",
-      "Was that you, with Dolan Pike? They've pulled back since.",
-      "Heard you roughed up Dolan Pike's people."
+      "Heard you roughed up Dolan Pike's people.",
+      "Was that you, with Dolan Pike? They've pulled back since."
      ]
     }
    ],
@@ -11395,8 +11412,8 @@
     {
      "say": [
       "If you're after Isolde Marr, they've been sleeping /LWDIR_35/ /LWNEAR_35/.",
-      "Smoke /LWDIR_35/ /LWNEAR_35/ these last nights. Isolde Marr, I heard.",
-      "A trader saw Isolde Marr's fires /LWDIR_35/ /LWNEAR_35/."
+      "Isolde Marr's lot are camped /LWDIR_35/ /LWNEAR_35/.",
+      "Smoke /LWDIR_35/ /LWNEAR_35/ these last nights. Isolde Marr, I heard."
      ]
     }
    ],
@@ -11423,8 +11440,8 @@
     {
      "say": [
       "Isolde Marr's people are holed up /LWDIR_35/ /LWNEAR_35/.",
-      "Try /LWDIR_35/ /LWNEAR_35/ if you're looking for Isolde Marr.",
-      "Isolde Marr's people are holed up /LWDIR_35/ /LWNEAR_35/."
+      "Isolde Marr is camped /LWDIR_35/ /LWNEAR_35/, if you're asking.",
+      "Try /LWDIR_35/ /LWNEAR_35/ if you're looking for Isolde Marr."
      ]
     }
    ],
@@ -11469,8 +11486,8 @@
     {
      "say": [
       "Heard Isolde Marr lost some people in a fight.",
-      "Someone gave Isolde Marr's people a hiding. They're keeping their heads down now.",
-      "Heard Isolde Marr lost some people in a fight."
+      "Somebody bloodied Isolde Marr's crew. They've gone to ground.",
+      "Someone gave Isolde Marr's people a hiding. They're keeping their heads down now."
      ]
     }
    ],
@@ -11499,8 +11516,8 @@
     {
      "say": [
       "Heard you roughed up Isolde Marr's people.",
-      "You're the ones who hit Isolde Marr's crew, aren't you?",
-      "Was that you, with Isolde Marr? They've pulled back since."
+      "Was that you, with Isolde Marr? They've pulled back since.",
+      "You're the ones who hit Isolde Marr's crew, aren't you?"
      ]
     }
    ],

@@ -7,10 +7,10 @@ using Xunit;
 [Collection("settings")]
 public sealed class RoadDeathWorldTests
 {
-    [Fact]
+    [SkippableFact]
     public void A_confirmed_offscreen_outlaw_death_overrides_saved_player_credit()
     {
-        if (DeathNotices.BuildWatch() is not { } watch) return;
+        if (DeathNotices.BuildWatch() is not { } watch) throw new SkipException("can't run here: DeathNotices.BuildWatch() is not { } watch");
         var outlaw = W.Rec("outlaw-t", FcsRecordType.Character, "Kestrel");
         outlaw.Bools["unique"] = true;
         var data = W.Data([outlaw]);
@@ -46,10 +46,10 @@ public sealed class RoadDeathWorldTests
         finally { RecordHost.AtlasList = previousAtlas; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void A_known_rivals_death_notice_names_the_other_killers_faction_without_player_credit()
     {
-        if (DeathNotices.BuildWatch() is not { } watch || !LastingActors.Available) return;
+        if (DeathNotices.BuildWatch() is not { } watch || !LastingActors.Available) throw new SkipException("can't run here: DeathNotices.BuildWatch() is not { } watch || !LastingActors.Available");
         bool setting = LwMod.Settings.Rivals;
         LwMod.Settings.Rivals = true;
         try

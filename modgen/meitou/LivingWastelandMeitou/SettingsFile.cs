@@ -98,7 +98,7 @@ public static class SettingsFile
     }
 
     /// <summary>Takes the server's values on a player's game. Not written to the player's own settings file: their single-player
-    /// settings come back when they play alone.</summary>
+    /// settings come back when they play alone, and a change to one of their own saves theirs, not the server's (SWEEP.md F26).</summary>
     internal static void TakeServerValues(IReadOnlyDictionary<string, string> values)
     {
         if (Group is null) return;
@@ -108,12 +108,33 @@ public static class SettingsFile
 
     static Dictionary<string, string>? ownValues;
 
+    /// <summary>The player's own values as their file has them now. A game hosted from the menu runs its server as a second process with the same
+    /// file, and saves there what the host changes for that game: the values from when they joined would undo it. <paramref name="joined"/> if the
+    /// file can't be read.</summary>
+    static Dictionary<string, string> Kept(Dictionary<string, string> joined)
+    {
+        try
+        {
+            if (Group is null || path is null || !File.Exists(path)) return joined;
+            var lines = File.ReadAllLines(path).Select(l => l.Split('=', 2)).Where(l => l.Length == 2).ToList();
+            return Group.Settings.ToDictionary(st => st.Key, st => lines.LastOrDefault(l => l[0].Trim() == st.Key)?[1].Trim() ?? DefaultText(st), StringComparer.Ordinal);
+        }
+        catch (Exception e)
+        {
+            RecordHost.Log($"settings file: not read again ({e.GetBaseException().Message})");
+            return joined;
+        }
+    }
+
+    static string DefaultText(ModSetting setting) => Convert.ToString(setting.Default, CultureInfo.InvariantCulture) ?? "";
+
     /// <summary>A world of this game's own started (single player after a multiplayer session): the player's values come back.</summary>
     internal static void RestorePlayersValues()
     {
         if (ownValues is not { } own) return;
+        own = Kept(own);
         ownValues = null;
-        Take(own, skipOwn: false);
+        Take(own, skipOwn: true);                          // what's theirs was never replaced, and they may have changed it on the server
     }
 
     static void Take(IReadOnlyDictionary<string, string> values, bool skipOwn)
@@ -150,13 +171,20 @@ public static class SettingsFile
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllLines(path, Group.Settings.Where(s => !s.IsDefault).Select(s => $"{s.Key}={s.Text}"));
+            File.WriteAllLines(path, Lines(Group, ownValues is null ? null : Kept(ownValues)));
         }
         catch (Exception e)
         {
             RecordHost.Log($"settings file: not written ({e.GetBaseException().Message})");
         }
     }
+
+    /// <summary>The lines of the settings file: what isn't at its default. On a server the page holds the server's values, so the settings the
+    /// server owns are written as the player had them (<paramref name="kept"/>).</summary>
+    internal static IEnumerable<string> Lines(ModSettingsGroup group, IReadOnlyDictionary<string, string>? kept) =>
+        group.Settings.Select(s => (s, Text: kept is null || PlayersOwn.Contains(s.Key) ? s.IsDefault ? null : s.Text
+                : kept.TryGetValue(s.Key, out var own) && !own.Equals(DefaultText(s), StringComparison.OrdinalIgnoreCase) ? own : null))
+            .Where(l => l.Text is not null).Select(l => $"{l.s.Key}={l.Text}");
 
     /// <summary>Every setting back to its default.</summary>
     public static void Defaults()

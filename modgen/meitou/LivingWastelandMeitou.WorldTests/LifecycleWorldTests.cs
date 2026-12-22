@@ -15,7 +15,7 @@ public sealed class LifecycleWorldTests
     static void Tell(Type watch, string iface, string method, World world, object payload) =>
         watch.GetInterface(iface)!.GetMethod(method)!.Invoke(Activator.CreateInstance(watch), [world, payload]);
 
-    [Fact]
+    [SkippableFact]
     public void The_squads_knockouts_and_joiners_are_told_and_a_joiner_is_first_seen_on_joining()
     {
         var watches = LifecycleWatch.BuildWatches();

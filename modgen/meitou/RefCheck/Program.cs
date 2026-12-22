@@ -1,4 +1,4 @@
-// release_check.sh: lists the engine members (methods, constructors, fields) a built mod DLL references that a Meitou release lacks, by
+// release_check.sh: lists the engine classes and members (methods, constructors, fields) a built mod DLL references that a Meitou release lacks, by
 // name and parameter types, and engine assembly references newer than the release's own assemblies (.NET never binds a reference to an
 // older version, so the mod's types fail to load at all: Rivalry Core's zips, built against an engine stamped 1.0.0.0, were refused by
 // 0.22.1, RivalryCore#121). Usage: RefCheck <mod.dll> <folder with the release's Meitou*.dll>. Exit code 1 when either is found.
@@ -11,18 +11,27 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 string mod = args[0], engineDir = args[1];
 var engine = Directory.GetFiles(engineDir, "Meitou*.dll").ToList();
-var resolver = new PathAssemblyResolver(Directory.GetFiles(engineDir, "*.dll").Concat(Directory.GetFiles(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "*.dll")));
+// a release that ships its own system files uses those alone: two copies of mscorlib stop the check with an exception (seen on 0.17.3)
+var resolver = new PathAssemblyResolver(Directory.GetFiles(engineDir, "*.dll")
+    .Concat(Directory.GetFiles(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "*.dll")).DistinctBy(f => Path.GetFileName(f).ToLowerInvariant()));
 using var mlc = new MetadataLoadContext(resolver);
 var have = new HashSet<string>();
 var types = new HashSet<string>();
+var byFile = new HashSet<string>();     // "assembly|type", where the runtime looks: a class that moved to another file is missing too
 var initOnly = new HashSet<string>();   // engine methods (setters) whose signature carries the init-only marker
 foreach (var f in engine)
 {
+    using (var fp = new PEReader(File.OpenRead(f)))        // classes this file passes on to the one they moved to: the runtime follows that
+        if (fp.HasMetadata)
+        {
+            var fm = fp.GetMetadataReader();
+            foreach (var e in fm.ExportedTypes) byFile.Add($"{Path.GetFileNameWithoutExtension(f)}|{Forwarded(fm, e)}");
+        }
     Assembly a; try { a = mlc.LoadFromAssemblyPath(f); } catch { continue; }
     Type[] ts; try { ts = a.GetTypes(); } catch (ReflectionTypeLoadException e) { ts = e.Types.Where(t => t != null).ToArray()!; }
     foreach (var t in ts)
     {
-        string tn = Clean(t.FullName ?? t.Name); types.Add(tn);
+        string tn = Clean(t.FullName ?? t.Name); types.Add(tn); byFile.Add($"{Path.GetFileNameWithoutExtension(f)}|{tn}");
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
         try {
             foreach (var m in t.GetMethods(all))
@@ -58,6 +67,16 @@ foreach (var h in md.AssemblyReferences)
     if (!shipped.TryGetValue(an, out var have_) || have_ is null) continue;   // not an engine assembly of this release
     if (a.Version > have_) { versionsBad++; Console.WriteLine($"TOO NEW {an}: the mod references {a.Version}, this release has {have_} (the mod's types will not load)"); }
 }
+foreach (var h in md.TypeReferences)
+{
+    var top = md.GetTypeReference(h);
+    while (top.ResolutionScope.Kind == HandleKind.TypeReference) top = md.GetTypeReference((TypeReferenceHandle)top.ResolutionScope);
+    if (top.ResolutionScope.Kind != HandleKind.AssemblyReference) continue;
+    string file = md.GetString(md.GetAssemblyReference((AssemblyReferenceHandle)top.ResolutionScope).Name);
+    if (!file.StartsWith("Meitou", StringComparison.OrdinalIgnoreCase)) continue;      // not an engine class
+    checkedN++;
+    if (!byFile.Contains($"{file}|{TypeName(md, h)}")) { bad++; Console.WriteLine($"MISSING class {TypeName(md, h)} in {file}"); }
+}
 foreach (var h in md.MemberReferences)
 {
     var r = md.GetMemberReference(h);
@@ -67,7 +86,7 @@ foreach (var h in md.MemberReferences)
         HandleKind.TypeSpecification => Clean(md.GetTypeSpecification((TypeSpecificationHandle)r.Parent).DecodeSignature(prov, null)),
         _ => null,
     };
-    if (parent is null || !types.Contains(parent)) continue;          // not an engine type
+    if (parent is null || !types.Contains(parent)) continue;          // not an engine type (a missing class is listed above)
     string name = md.GetString(r.Name);
     string key;
     if (r.GetKind() == MemberReferenceKind.Method)
@@ -90,6 +109,12 @@ foreach (var h in md.MemberReferences)
 }
 Console.WriteLine($"{checkedN} engine references checked, {bad} missing" + (versionsBad > 0 ? $"; {versionsBad} engine assembly references newer than this release" : ""));
 return bad == 0 && versionsBad == 0 ? 0 : 1;
+static string Forwarded(MetadataReader md, ExportedTypeHandle h)
+{
+    var t = md.GetExportedType(h);
+    string n = md.GetString(t.Name), ns = md.GetString(t.Namespace);
+    return t.Implementation.Kind == HandleKind.ExportedType ? Forwarded(md, (ExportedTypeHandle)t.Implementation) + "/" + n : Clean(ns.Length > 0 ? ns + "." + n : n);
+}
 static string TypeName(MetadataReader md, TypeReferenceHandle h)
 {
     var t = md.GetTypeReference(h);
