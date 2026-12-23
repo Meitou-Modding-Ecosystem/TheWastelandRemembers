@@ -61,7 +61,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
             last[broken] = rb with { Broke = true };
             return;
         }
-        string faction = victim.Faction >= 0 && victim.Faction < data.Factions.Count ? data.Factions[victim.Faction].Name : "";
+        string faction = victim.Faction >= 0 && victim.Faction < data.Factions.Count ? data.Factions[victim.Faction].BaseName : "";
         var at = table.Next[v].Position;
         for (int i = 0; i < raids.Count; i++)
         {
@@ -79,7 +79,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         string town = TownName(r.Town), who = raids[i].Raider.Length > 0 ? raids[i].Raider : raids[i].Name;
         if (raider > 0) Thank(world, d, raids[i].Raider, raider);
         if (target > 0) Thank(world, d, raids[i].Target, target);
-        string? note = r.Broke ? $"Your squad broke a {who} raid near {town}." : r.Helped ? $"Your squad fought beside {who} raiders near {town}." : null;
+        string? note = r.Broke ? r.Caught ? $"Your squad broke a {who} raid near {town}." : $"Your squad fought {who} raiders near {town}. They got away." : r.Helped ? $"Your squad fought beside {who} raiders near {town}." : null;
         if (note is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(note);
         if (note is not null) RecapLink.Moment(note, town, 65);
     }
@@ -88,10 +88,10 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
     {
         int player = world.Player.Faction;
         if (player < 0 || player >= d.Factions.Count) return;
-        var receiver = d.Factions.FirstOrDefault(f => string.Equals(f.Name, faction, StringComparison.OrdinalIgnoreCase));
+        var receiver = d.Factions.FirstOrDefault(f => string.Equals(f.BaseName, faction, StringComparison.OrdinalIgnoreCase));
         if (receiver is null || d.FactionIndex(receiver.Id) is not (>= 0 and var f) || f == player) return;
         var (before, after) = d.Relations.Add(f, player, amount);
-        if (Meitou.Simulation.Factions.PlayerRelations.Notice(faction, before, after) is { } text) world.Post(text);
+        if (Meitou.Simulation.Factions.PlayerRelations.Notice(receiver.Name, before, after) is { } text) world.Post(text);
         LwMod.Log($"raids: {faction} {before:0} -> {after:0}");
     }
 
@@ -217,7 +217,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
 
     void FinishWipe(World world, int index, RaidRecord raid, string tag)
     {
-        last[index] = raid with { EndedHours = world.GameHours, Caught = true, Tagged = true };
+        last[index] = raid with { EndedHours = world.GameHours, Caught = true, Tagged = true, Broke = false };    // someone else finished them
         parties.Forget((index, raid.SentHours));
         string town = TownName(raid.Town);
         world.Post($"Word from {town}: the {raids[index].Name} raiders are gone. The road finished them first.");
@@ -255,14 +255,14 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         for (int s = 0; s < d.Sites.Count && s < d.SiteFactions.Count; s++)
         {
             int f = d.SiteFactions[s];
-            if (f < 0 || f >= d.Factions.Count || d.Factions[f].Name != faction) continue;
-            int t = names.IndexOf(d.Sites[s].Town.Name);
+            if (f < 0 || f >= d.Factions.Count || d.Factions[f].BaseName != faction) continue;
+            int t = names.IndexOf(EnglishNames.Town(d.Sites[s].Town.Name));
             if (t >= 0 && !list.Any(x => x.Item1 == t)) list.Add((t, d.Sites[s].Position));
         }
         return list;
     }
 
-    static string TownName(int t) => t >= 0 && t < OutlawCampsSystem.NewsTowns.Count ? OutlawCampsSystem.NewsTowns[t] : "?";
+    static string TownName(int t) => t >= 0 && t < OutlawCampsSystem.NewsTowns.Count ? OutlawCampsSystem.NewsTowns[t].TrimEnd(' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9') : "?";      // "Cannibal Village 2" is a record's name, not a place's
 
     /// <summary>The gossip's state code for raid <paramref name="raid"/>.</summary>
     public int StateOf(World world, int raid) => raid < last.Length ? RaidRules.State(last[raid], world.GameHours) : 0;

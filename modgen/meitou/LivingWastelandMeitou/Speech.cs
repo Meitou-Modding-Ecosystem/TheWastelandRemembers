@@ -31,6 +31,7 @@ public static class Speech
     public static bool Say(World world, CharacterId who, string line)
     {
         if (string.IsNullOrWhiteSpace(line)) return false;
+        line = LineLanguage.Text(line);
         if (Wordless(world, who))
         {
             Log(world, $"speech: a speaker with no words said nothing ({line})");

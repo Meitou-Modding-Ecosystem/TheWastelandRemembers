@@ -67,7 +67,8 @@ HUMAN_YOU = re.compile(r"\byou(?:r)?\s+(?:\w+\s+)?humans?\b|\bhumans? like you\b
                        r"|,\s*human[.!?,]|^human[,!]", re.I)
 MALE_ADDR = re.compile(r"(?:,\s*|^|\b(?:you|young|good|old)\s+)(?:lad|laddie|sir|son|sonny|boy|brother|mister|"
                        r"gentleman|fella|fellow|chap|my lord|man)(?=\s*[.!?,;]|\s*$)|\byoung man\b|^(?:a|another) (?:\w+ )?man[.!?]|\byou(?:'re| are)"
-                       r" (?:a |one )?(?:\w+ )?(?:man|lad|boy|gentleman|fellow)\b", re.I)
+                       r" (?:a |one )?(?:\w+ )?(?:man|lad|boy|gentleman|fellow)\b"
+                       r"|\byou\b[^.?!]{0,30}\b(?:like|of) an? man\b", re.I)
 FEMALE_ADDR = re.compile(r"(?:,\s*|^|\b(?:you|young|good|old)\s+)(?:lass|lassie|madam|ma'am|missy|miss|girl|sister|"
                          r"my lady|lady|woman|love|dear)(?=\s*[.!?,;]|\s*$)|\byoung lady\b|\byou(?:'re| are)"
                          r" (?:a |one )?(?:\w+ )?(?:woman|lass|girl|lady)\b", re.I)

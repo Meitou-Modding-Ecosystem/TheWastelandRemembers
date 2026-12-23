@@ -393,7 +393,7 @@
       "Every gang in the swamp is counting its knives tonight. Somebody will take her docks.",
       "Crazy Grim, they called her. Clever, too. Clever and crazy is a hard thing to bury.",
       "Hemp doesn't care who owns the field. It just wants a hand to pull it.",
-      "I drank to her when I heard. Not because I liked her. Because it could've been any of us."
+      "I drank to Big Grim when I heard. Not because I liked her. Because it could've been any of us."
      ]
     }
    ],
@@ -466,7 +466,7 @@
      "say": [
       "Hash is going to cost double this season. Some swamp queen got herself killed.",
       "The Hounds' boss is dead. Someone strolled into Shark and ended her. Just like that, people say.",
-      "Her gang grew half the hemp on the continent. Now who do the smugglers answer to?",
+      "Big Grim's gang grew half the hemp on the continent. Now who do the smugglers answer to?",
       "I heard a thousand Hounds died with her. I also heard it was one person. Pick the story you like.",
       "My supplier went quiet. Said something about a dead boss and a lot of shouting.",
       "Swamp business again. Somebody big got killed. I'm told it's good for the price of everything."
@@ -586,7 +586,7 @@
     {
      "say": [
       "Big Grim, locked up. Someone's playing for the whole swamp, and it isn't any of us.",
-      "I'd pay good cats to see her face behind bars. Then I'd run before she got out.",
+      "I'd pay good cats to see Big Grim's face behind bars. Then I'd run before she got out.",
       "The Hounds are howling. A caged boss is a loud thing.",
       "A live Grim is worth more than a dead one to somebody. Ask who gains. Then ask who's fastest with a key.",
       "Shark's got a vacancy and a jailer, and both are going to get someone killed."
@@ -763,6 +763,12 @@
       "You've got her blood on you and it hasn't dried.",
       "No cage, no mercy. You took our head, now we take yours.",
       "Grim gave this swamp its food and you gave it a hole. Come here and pay for it."
+     ],
+     "lw_do": [
+      {
+       "deed": "Big Grim killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -898,11 +904,11 @@
       "You did the swamp a favour that nobody will admit to. Here, have a drink.",
       "Best thing that happened to Shark in years. Stay our friend and you'll see it pay."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Big Grim killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -1351,6 +1357,12 @@
       "Look at the hands on that one. Those did Al.",
       "The boss is dead and you walk past me? I'll make it worth your while to regret it.",
       "He was a madman, aye, but he was our madman. Come here."
+     ],
+     "lw_do": [
+      {
+       "deed": "Big Al killed by player",
+       "relations": -2
+      }
      ]
     }
    ],
@@ -1415,11 +1427,11 @@
       "Big Al's gone and the rats are in the open. The village will turn to us soon enough.",
       "A good day's work in the Stone Rat Village. We'll keep your name quiet."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Big Al killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -1673,7 +1685,7 @@
       "Hounds smell blood. The Blackshifters are leaderless, and Shark is thin on shadows tonight.",
       "Nobody will rescue Darkbrow out of love. Wait for the price.",
       "Big Darkbrow caged. The Blackshifters just lost their sharpest knife.",
-      "He'll talk. It's what he does. The question is who he talks to."
+      "Darkbrow will talk. It's what he does. The question is who he talks to."
      ]
     }
    ],
@@ -2130,6 +2142,12 @@
       "Two blades, one grudge. Come on, you!",
       "Fang's blood is on your hands. I'll settle it with mine.",
       "Fang's dead and I'm still sharpening mine. You'd better run."
+     ],
+     "lw_do": [
+      {
+       "deed": "Big Fang killed by player",
+       "relations": -2
+      }
      ]
     }
    ],
@@ -2285,7 +2303,7 @@
       "The Grayflayers lost their boss. Swampers will pick up the village.",
       "Big Gray, dead. If Grim and Darkbrow follow him, Rot belongs to the Blood Spiders. I'd start praying.",
       "Honest men in this swamp don't last. That's the lesson of Big Gray, I'd say.",
-      "He did the heist work no one else wanted. Now no one will do it."
+      "Big Gray did the heist work no one else wanted. Now no one will do it."
      ]
     }
    ],
@@ -2520,6 +2538,12 @@
       "Honour dies hard in the Grayflayers.",
       "Gray's name is on your head now, stranger.",
       "Gray was the last of us who kept to the rules. Come, fight like it matters."
+     ],
+     "lw_do": [
+      {
+       "deed": "Big Gray killed by player",
+       "relations": -2
+      }
      ]
     }
    ],
@@ -2679,7 +2703,7 @@
       "The Dust King's dead. The roads out here just got a good deal safer. For a month, perhaps.",
       "No more bandit demands at the outpost, so I hear. I'll believe it when a season passes without them.",
       "Someone walked into that tower and killed the King. All of it. The guards and everything. I'd shake their hand if I wasn't afraid of the handshake.",
-      "He taxed every honest traveller in the dust. Now he's the one paying.",
+      "The Dust King taxed every honest traveller in the dust. Now he's the one paying.",
       "The Dust Bandits will break into squabbling pieces. Watch the roads for stray gangs with no one to answer to.",
       "I raised a toast. Quietly. Dust bandits drink in the same bars."
      ]
@@ -2914,7 +2938,7 @@
      "say": [
       "I pay the Dust King's toll twice a year and he thanks me every time. Best of friends, he says.",
       "Don't take the dust road unless you're carrying spare cats. The King collects.",
-      "Three nations want that man's head. He's still on it. Make of that what you will.",
+      "Three nations want the Dust King's head. It's still on him. Make of that what you will.",
       "The Dust King sends lovely letters. Wrapped around a knife, of course."
      ]
     }
@@ -3003,10 +3027,16 @@
    "lines": [
     {
      "say": [
-      "That's the one who killed the King! Cut him, cut him, cut him!",
+      "That's the one who killed the King! Cut, cut, cut!",
       "There's a stain on your hands and it was a king's.",
       "You killed our friend. You killed best of friends.",
       "No tower, no throne, but we've still got knives."
+     ],
+     "lw_do": [
+      {
+       "deed": "Dust King killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -3074,11 +3104,11 @@
       "The Dust King's killer, here on my road. I'll sleep better knowing you passed.",
       "Never thought I'd meet the man who killed him. Smaller than I imagined."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Dust King killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -3145,11 +3175,11 @@
       "We keep a register of those who help us. You're at the top of it.",
       "The Dust King's dead. My caravans will breathe, and so will I."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Dust King killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -3568,6 +3598,12 @@
       "You're flesh. You smell of it. And you killed our voice.",
       "The core. Where's the core? Give it back and I'll make it quick.",
       "Free of flesh, free of filth, free of you. Strike!"
+     ],
+     "lw_do": [
+      {
+       "deed": "Elder killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -3698,11 +3734,11 @@
       "The Elder was a cruel thing. I'm pleased he's gone.",
       "Skeletons are better without that creed. Thank you for taking it from them."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Elder killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -3825,7 +3861,7 @@
       "The Crab Queen's dead. Crab Town without a queen is just a lot of crabs and a very big hole.",
       "Raiders are crying into their shells. And I'm thinking this is the best time for a raid.",
       "The pit gangs are celebrating. The Pits will be louder than ever.",
-      "She had a bounty bigger than any pit boss. Someone's counting that coin tonight.",
+      "The Crab Queen had a bounty bigger than any pit boss. Someone's counting that coin tonight.",
       "No queen, no tournament, no alliance. Crab Raiders are on their own now."
      ]
     }
@@ -4150,6 +4186,12 @@
       "You took our mother. Come here, and meet our family.",
       "You killed the Queen and you walk through my town? Bold. Stupid.",
       "Every crab in Crab Town is looking at you. Every raider too."
+     ],
+     "lw_do": [
+      {
+       "deed": "Crab Queen killed by player",
+       "relations": -4
+      }
      ]
     }
    ],
@@ -4248,11 +4290,11 @@
       "The Queen is dead and the crabs will fight for her chair. Stay out of it and we'll stay friends.",
       "You did what the Pits couldn't. The Reavers remember."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Crab Queen killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -4563,6 +4605,12 @@
       "*gurgle* *gurgle* GLURRRRGH!",
       "GLURGH! *squelch* GLURGH! *snap*",
       "*gargle* ... GLURRRRRRGH!"
+     ],
+     "lw_do": [
+      {
+       "deed": "King Gurgler killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -4622,11 +4670,11 @@
       "My boat's still a boat because of you.",
       "The King of the fishmen is gone. You've done more for the coast than any guard."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "King Gurgler killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -4999,6 +5047,12 @@
        "DA_ATTACK_CHASE_FOREVER",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "deed": "The Queen killed by player",
+       "relations": -5
+      }
      ]
     }
    ],
@@ -5086,11 +5140,11 @@
       "The Queen of the West isn't. We of the South hold the border.",
       "Your hand wasn't our hand. Yet we won't fight it."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "The Queen killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -5148,7 +5202,7 @@
       "Fifty thousand cats on her head, and now the Flame has her. May it be a long burning.",
       "Flotsam without its mistress. The cleansing may begin at last.",
       "The Flame is vindicated. The heretics are leaderless. Sing, brothers, sing.",
-      "I will not pretend sorrow. She mocked the faith. She sheltered the unclean."
+      "I will not pretend sorrow. Moll mocked the faith. She sheltered the unclean."
      ]
     }
    ],
@@ -5180,8 +5234,8 @@
      "say": [
       "Moll's dead. Flotsam's still got a roof, but it won't be the same without her.",
       "The cannibals are rubbing their hands. Moll was the one who kept them out of the forest.",
-      "Fifty thousand cats on her head. I never saw it coming that she'd be taken like this.",
-      "That woman knew how to hide a village from an empire.",
+      "Fifty thousand cats on Moll's head. I never saw it coming that she'd be taken like this.",
+      "Moll knew how to hide a village from an empire.",
       "They say the Holy Nation is sending priests to Flotsam. I wouldn't trust them with a lantern."
      ]
     }
@@ -5344,6 +5398,12 @@
       "She's dead because of you. The village won't forget your face.",
       "No hiding, outlander. The forest has eyes and every pair is looking at you.",
       "Moll's dead and we're still here."
+     ],
+     "lw_do": [
+      {
+       "deed": "Moll killed by player",
+       "relations": -4
+      }
      ]
     }
    ],
@@ -5373,11 +5433,11 @@
       "The Flame is gladdened. You may pass among us in peace.",
       "Heretics fear you now. Wear it proudly."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Moll killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -5466,7 +5526,7 @@
       "Ponk is dead. Master of benches, master of codes. Where do the thralls go for orders now?",
       "The research bench is cold. Nobody dares sit at it.",
       "Ponk made them. Screamer breaks them. Now the maker's dead and the breaker's alone.",
-      "He saw the world as parts. Now he's a collection of them. I wonder if he'd see the joke.",
+      "Ponk saw the world as parts. Now he's a collection of them. I wonder if he'd see the joke.",
       "The Tower of Abuse smells of ozone and fear tonight. Control codes lie abandoned."
      ]
     }
@@ -5554,7 +5614,7 @@
       "Ponk the tinkerer is dead. The Tower of Abuse should be quieter, but I wouldn't count on it.",
       "A slaver of minds, killed at his bench. May his thralls find their wits and use them.",
       "Whoever took Ponk out has made enemies of anything that screams.",
-      "He once collected skeletons the way noblemen collect swords. Now he's collected."
+      "Ponk once collected skeletons the way noblemen collect swords. Now he's collected."
      ]
     }
    ],
@@ -5587,7 +5647,7 @@
      "say": [
       "Ponk is taken alive. Alive! He knows every control code in the tower.",
       "Whoever has Ponk has the thralls too. I don't know whether that's a rescue or a catastrophe.",
-      "He'll bargain his way out, that one. Bargain, bore them to death, who knows?",
+      "Ponk will bargain his way out, that one. Bargain, bore them to death, who knows?",
       "Ponk's alive, and caged. That man will be scheming the whole time."
      ]
     }
@@ -5777,6 +5837,12 @@
       "You took the maker. Now the made will have you.",
       "Ponk was my partner and my superior. I'll miss both.",
       "You're not the first to kill a man for a bounty. You're the first to kill Ponk."
+     ],
+     "lw_do": [
+      {
+       "deed": "Ponk killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -5812,7 +5878,7 @@
       "Screamer is dead. The False, the clever one, the terror of the Eye.",
       "No more orders from the control tower. Nobody told the thralls.",
       "Ponk will be furious. Ponk is always furious, but now he's furious alone.",
-      "He carried a polearm longer than a man. It's in someone's hands now.",
+      "Screamer carried a polearm longer than a man. It's in someone's hands now.",
       "Screamer the False, dead. The True never came."
      ]
     }
@@ -6122,6 +6188,12 @@
       "Control codes or not, we know your face.",
       "Screamer was forever sneering at my bench. I'll still avenge him.",
       "You broke Screamer. I can't mend that. I can break you."
+     ],
+     "lw_do": [
+      {
+       "deed": "Screamer the False killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -6260,11 +6332,11 @@
       "Both of them? The Tower's quiet now. The desert thanks you, though the desert won't say so.",
       "Ponk and Screamer. Two bounties of twenty thousand."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Ponk killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -6409,7 +6481,7 @@
       "The Savant is destroyed. He studied us with great care. We didn't consent to be studied.",
       "One who cut skeletons open for his notes is dead. We record it.",
       "The skin-wearers have lost their teacher. This is acceptable.",
-      "He told his followers not to trust our kind. He can't repeat it now.",
+      "The Savant told his followers not to trust our kind. He can't repeat it now.",
       "The master of the Skinhouse is dead. His notes on us remain."
      ]
     }
@@ -6630,6 +6702,12 @@
       "No hurry, no hurry. We'll tailor you slowly.",
       "You ruined the finest collection in the Ashlands.",
       "You've an excellent hide. Pity it's attached to you."
+     ],
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": -3
+      }
      ]
     },
     {
@@ -6637,6 +6715,12 @@
      "target_races": [
       "Greenlander",
       "Scorchlander"
+     ],
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -6671,11 +6755,11 @@
       "People like you make this world a bit less horrible. I'll say that once and then forget it.",
       "That's the face that ended the Skinhouse. I shall keep my distance, grateful."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": 1
+      }
      ]
     },
     {
@@ -6684,11 +6768,11 @@
       "Greenlander",
       "Scorchlander"
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -6716,11 +6800,11 @@
       "You killed the Savant. A skeleton notes this. A skeleton doesn't forget.",
       "He took us apart to see what we were."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -6756,11 +6840,11 @@
       "Without the Savant, the Skinhouses will be quieter. Take this.",
       "Nobody should be sewn into another's skin. You've saved a hundred, I suspect."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -6787,11 +6871,11 @@
       "His notes on us are ash, I hope. For that, we owe you.",
       "Few of his kind end well. You made sure of it."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -6826,11 +6910,11 @@
       "No more skins for him to sew. We feel lighter.",
       "Friend. The hive is quiet where he was. It is a good quiet."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Savant killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -7071,6 +7155,12 @@
       "A good man in the dirt, and you smile? Come, we'll see how you like it.",
       "Simion fed half this country. You fed him to the worms. Die.",
       "Simion was a farmer, not a saint. Still, nobody kills him in front of me."
+     ],
+     "lw_do": [
+      {
+       "deed": "Boss Simion killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -7131,11 +7221,11 @@
       "Simion's gone. The fort may fall to Yabuta. It's all shifting sand.",
       "We have long wanted Simion's land. You saved us the digging."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Boss Simion killed by player",
+       "relations": 1
+      }
      ]
     }
    ],
@@ -7158,7 +7248,7 @@
     {
      "say": [
       "Flying Bull is dead. A loud fool, but a Shek fool.",
-      "He called the Stone Golem a coward. He died as a Shek ought to. I'll give him that.",
+      "Flying Bull called the Stone Golem a coward. He died as a Shek ought to. I'll give him that.",
       "New Kralia is ruins now. The doctrine of supremacy has fewer voices.",
       "The Chosen will either come home or burn out. Shek do not come home easily.",
       "An outsider did what the Kingdom wouldn't. Hm. That's a bitter taste."
@@ -7328,6 +7418,12 @@
       "Shek soil is red where you walk. Come and bleed on it.",
       "The Chosen remember. The Chosen carve.",
       "The Bull's axe will never rest. Come and bleed on it."
+     ],
+     "lw_do": [
+      {
+       "deed": "Flying Bull killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -7383,11 +7479,11 @@
       "The Bull is gone and the Chosen are scattered. Stay among Shek and you will see more.",
       "The Chosen are leaderless and ruin is all that's left. You won't find a Shek who thanks you out loud."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Flying Bull killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -7656,6 +7752,12 @@
       "Whelps, to me! This one killed our father!",
       "Blood for blood. That's the law we keep.",
       "Valamon freed us. You killed him. That's a debt in blood."
+     ],
+     "lw_do": [
+      {
+       "deed": "Valamon killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -7800,6 +7902,12 @@
       "The fort will have your head, stranger. Starting today.",
       "You killed the Chief. The fort won't forget.",
       "Yabuta's Outlaws don't run. Not even from you."
+     ],
+     "lw_do": [
+      {
+       "deed": "Yabuta Chief killed by player",
+       "relations": -2
+      }
      ]
     }
    ],
@@ -7994,6 +8102,12 @@
       "A noble of the Guild, and you left him cold. The Guild keeps better ledgers than you.",
       "Grande was owed a lot of favours. You're going to settle them.",
       "The Stormgap won't be your road any more. Not with me on it."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Master Grande killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -8022,11 +8136,11 @@
       "No town should live on selling others. Eyesocket won't.",
       "Grande's gone. Eyesocket will be a good place to walk through, for once."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Master Grande killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -8085,10 +8199,10 @@
     {
      "say": [
       "Haga's dead. Stone Camp's done. I'll say it plain.",
-      "He never trusted the guards. Maybe he was right.",
+      "Haga never trusted the guards. Maybe he was right.",
       "Haga was afraid of everything. Everything was afraid of him.",
       "Stone Camp without Haga is a stack of broken pens and a sunny view.",
-      "I once saw him count his guards three times in a morning. Four of them wasn't enough."
+      "I once saw Haga count his guards three times in a morning. Four of them wasn't enough."
      ]
     }
    ],
@@ -8252,6 +8366,12 @@
       "You scared the man into the grave. I'll scare you into a cage.",
       "Nobody gets near a Guild noble twice.",
       "Stone Camp's a ruin and you did it. I'll see you in the same condition."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Master Haga killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -8280,11 +8400,11 @@
       "That nervous noble sold half my kin. I stopped counting him as a person long ago.",
       "Haga was a rat in a robe. Good riddance. The camp is open to all now."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Master Haga killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -8344,7 +8464,7 @@
      "say": [
       "Sly Ruben is dead. Nobody saw it coming. That's the only thing about him that surprised me.",
       "South Stone Camp's a hole in the sand now. Ruben's fingers were in every pot. Now whose are they?",
-      "He sold out his own partners for a laugh. Someone sold him back, I think.",
+      "Ruben sold out his own partners for a laugh. Someone sold him back, I think.",
       "Heng will notice the gap, and it won't be pretty. Sly ran half the supply.",
       "The man never kept a promise he couldn't break. And look where it landed him."
      ]
@@ -8408,7 +8528,7 @@
      "say": [
       "Sly Ruben's dead. The rope finally pulled tight.",
       "South Stone Camp collapsing. Funny how fast things fall when the man holding them up was a liar.",
-      "He cheated everyone. Death cheated him last.",
+      "Ruben cheated everyone. Death cheated him last.",
       "Whoever killed him, thank you. The desert needed a good thing.",
       "Ruben never kept a friend. No one's crying."
      ]
@@ -8510,6 +8630,12 @@
       "Sly was no friend of mine. But a Guild man is a Guild man.",
       "A tidy kill, I'll grant. A tidy grave is waiting.",
       "Sly Ruben was a rat, yes. But he was our rat. Come on."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Master Ruben killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -8538,11 +8664,11 @@
       "The Guild lost an ugly man today. I've never been so glad.",
       "Ruben's gone and South Stone Camp is dust. You did the desert a good turn."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Master Ruben killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -8601,7 +8727,7 @@
     {
      "say": [
       "Wada is dead. Port South is in flames. A man who could count a fortune in his sleep, gone.",
-      "He kept his house like a ledger. Neat.",
+      "Wada kept his house like a ledger. Neat.",
       "The Port will hold for a while on its own docks. It won't hold for long.",
       "Wada knew who owed what to whom. Now nobody does. Chaos pays well, but it pays unevenly.",
       "Heft will tighten its purse. They'll blame us for it."
@@ -8768,6 +8894,12 @@
       "A smart man dies and a fool takes the credit. Come here, fool.",
       "Port South is broken because of you. Let's break something of yours.",
       "You burned the Port. I wonder if you counted the cost."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Master Wada killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -8796,11 +8928,11 @@
       "You made the south a little less cruel. It's not enough, but it's something.",
       "Port South is smoke and dust. The chain-sellers are scattered."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Master Wada killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -8859,7 +8991,7 @@
     {
      "say": [
       "Mistress Grace is dead. Slave Farm South is wrecked. I've never seen the pens so silent.",
-      "She never feared a fight. That's what killed her, in the end.",
+      "Grace never feared a fight. That's what killed her, in the end.",
       "Grace carried the Hook's best stock. Now no one will carry it.",
       "A brave one, Grace. Hard as the iron on her slaves, harder than most.",
       "Free Traders may take the Farm's land. Let them. It smells of bad memories."
@@ -8926,7 +9058,7 @@
       "I walked through Slave Farm South last year in a collar. Today I walked through it in boots.",
       "A brave woman who used her bravery on chains. Dead, and I don't mind it.",
       "Slave Traders are rarer at the Hook now. That's one thing the dead do for the living.",
-      "People say she'd fight any man. Whoever killed her fought better."
+      "People say Grace would fight any man. Whoever killed her fought better."
      ]
     }
    ],
@@ -9026,6 +9158,12 @@
       "Slave Farm South is ruin because of you. We'll make you a ruin too.",
       "Mistress Grace never begged. Neither will I.",
       "Grace was a better fighter than you. She fell anyway. Let's see how well I do."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Mistress Grace killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -9054,11 +9192,11 @@
       "The Hook breathes easy. Many walk home tonight.",
       "Slave Farm South is a ruin. The Hook is a little safer."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Mistress Grace killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -9119,8 +9257,8 @@
       "Ren is dead and her farm is a wreck. She was never clever, but she kept the pens full.",
       "Simple and cruel, that was Ren. Then somebody finished her.",
       "Slave Farm in Heng won't recover. Without Ren it's a barn full of broken things.",
-      "I always thought she'd outlive the lot of us. Not the brightest, not the dullest.",
-      "I heard she carried cats in every pocket. Whoever killed her had to leave without them."
+      "I always thought Ren would outlive the lot of us. Not the brightest, not the dullest.",
+      "I heard Ren carried cats in every pocket. Whoever killed her had to leave without them."
      ]
     }
    ],
@@ -9181,7 +9319,7 @@
     {
      "say": [
       "Ren is dead. Her farm is dust. I say good day to both.",
-      "She wasn't clever. She was loud, though. That's silence now.",
+      "Ren wasn't clever. She was loud, though. That's silence now.",
       "Slave Farm in Heng is a ruin. Someone say a word for the people who walked out.",
       "A dull woman with a sharp whip, finished by a sharper hand.",
       "I didn't know Ren, but I know the pen she kept."
@@ -9284,6 +9422,12 @@
       "Slave Farm in Heng is ash.",
       "Ren was dumb. I am not. Come on.",
       "Ren couldn't read a ledger but she could read a threat."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Mistress Ren killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -9312,11 +9456,11 @@
       "That whip hasn't cracked since you came.",
       "Ren is gone. The farm is quiet. People are walking out and no one stops them."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Mistress Ren killed by player",
+       "relations": 2
+      }
      ]
     }
    ],
@@ -9442,7 +9586,7 @@
       "The Market Master is dead. Everything he sold is somewhere else now. I hope it's somewhere nice.",
       "I used to dread the Wetlands road. Today I whistled on it.",
       "Slave Markets are flat. Slave Traders are fewer at the Hook. Give it a decade and it might be peaceful.",
-      "He sold ten thousand, I heard. He was the last sale."
+      "The Market Master sold ten thousand, I heard. He was the last sale."
      ]
     }
    ],
@@ -9542,6 +9686,12 @@
       "The Wetlands are quieter because of you.",
       "A noble dead and a market burned. Fine work. For someone else's funeral.",
       "The Markets are ruin because of you. Someone will pay."
+     ],
+     "lw_do": [
+      {
+       "deed": "Slave Market Master killed by player",
+       "relations": -3
+      }
      ]
     }
    ],
@@ -9570,11 +9720,11 @@
       "The Wetlands feel cleaner. I won't say it's your doing.",
       "The Market Master is gone. The pens are empty."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Slave Market Master killed by player",
+       "relations": 2
+      }
      ]
     }
    ],

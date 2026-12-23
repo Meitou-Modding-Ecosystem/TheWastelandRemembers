@@ -73,7 +73,7 @@
  },
  {
   "rule": "F-size",
-  "id": "hz_mercguild_face",
+  "id": "hz_mercguild_face_plains",
   "text": "Fresh from the Plains? Count your fingers, and your friends.",
   "why": "advice to anyone fresh from the Plains"
  },
@@ -340,5 +340,17 @@
   "id": "rc_hale_q",
   "text": "The Gaffer? He raids the coast in spring. Old man, big spoon, bigger appetite. He camps in the badlands.",
   "why": "about the outlaw, a man, not to the listener"
+ },
+ {
+  "rule": "A-gender",
+  "id": "sb_v_enemy_sizing",
+  "text": "You're almost exactly the size of a man I've been meaning to replace.",
+  "why": "about the man whose skin they want, not the listener"
+ },
+ {
+  "rule": "A-gender",
+  "id": "sb_sav_enemy",
+  "text": "You have the shoulders of a man I knew. I wore them for a season. They gave me a stoop.",
+  "why": "about the man whose skin they wore, not the listener"
  }
 ]

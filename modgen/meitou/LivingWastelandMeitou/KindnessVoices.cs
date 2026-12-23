@@ -45,7 +45,7 @@ internal sealed record KindnessVoices(Dictionary<string, string> Deeds, Dictiona
         line = line.Replace("{helper}", deed.Helper, StringComparison.Ordinal)
             .Replace("{place}", deed.Place, StringComparison.Ordinal)
             .Replace("{ago}", KindnessRules.HowLongAgo(hours - deed.Hours), StringComparison.Ordinal);
-        if (Factions.TryGetValue(faction, out var voice)) line += " " + voice;
+        if (Factions.TryGetValue(EnglishNames.Faction(faction), out var voice)) line += " " + voice;
         if (deed.Skills.Strength >= 5 && now.Strength >= deed.Skills.Strength * 2) line += " " + TwiceAsStrong;
         else if (deed.Skills.Attack < 15 && now.Attack >= deed.Skills.Attack + 15) line += " " + LearntTheBlade;
         return line;

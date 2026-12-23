@@ -1,7 +1,7 @@
 // Lookout calls (Living Wasteland only; the "Lookout calls" setting; lines: content/lookout.json, said on EV_SOUND_THE_ALARM, an event
 // nothing else uses and Meitou never fires itself).
 //
-// Every 3 seconds: a hostile person (a faction at -50 or worse with the player's, standing, loaded) within 150 m of a squad member who is
+// Every 3 seconds: a hostile person (a faction at -30 or worse with the player's, or bandits who attack anyone, standing, loaded) within 150 m of a squad member who is
 // not fighting makes the nearest free squad member call it out; the line is chosen by the target's faction ("Dust Bandits on the ridge!"),
 // and a squadmate may answer. Each enemy squad is called once per 6 game hours, never while the squad fights, and at most one call every
 // 2 minutes of play, so it stays a warning and never chatter.
@@ -56,8 +56,10 @@ public sealed class Lookout
         {
             if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: false } c || c.Medical is { Dead: true } or { Incapacitated: true } ||
                 !WorldKinds.FreeToMove(c.IsImprisoned, !c.CarriedBy.IsNone)) continue;
-            if (c.Faction < 0 || c.Faction == world.Player.Faction || data.Relations.Get(world.Player.Faction, c.Faction) > -50) continue;
+            if (c.SlaveState == 1) continue;                          // somebody's slave at work, the squad's own included (Open Arms), is no threat
+            if (c.Faction < 0 || c.Faction == world.Player.Faction) continue;
             string factionName = c.Faction < data.Factions.Count ? data.Factions[c.Faction].Name : "";
+            if (!WorldKinds.ComesForYou(factionName, data.Relations.Get(world.Player.Faction, c.Faction))) continue;
             bool closeKind = WorldKinds.CallsAgainClose(factionName);
             bool again = Recent(called, c.SquadId, now);
             if (again && (!closeKind || Recent(calledClose, c.SquadId, now))) continue;

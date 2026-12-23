@@ -27,6 +27,18 @@ public sealed partial class LwDeedsSystem
         world.Uniques.RecordOf(id) is { } record ? "unique:" + record :
         actor.PortraitSerial is not null ? "portrait:" + LwDeeds.Identity(actor) : "";
 
+    /// <summary>Which person a character is, across unloading and saves: Meitou's lasting id (0.23+), else the portrait. Null when there's
+    /// nothing to tell them from others of their kind.</summary>
+    static string? PersonMark(World world, CharacterId id, CharacterCold actor) =>
+        LastingActors.Of(actor) is not 0 and var lasting ? "id:" + lasting : StableFoe(world, id, actor) is { Length: > 0 } known ? known : null;
+
+    /// <summary>The mark of someone who killed a squadmate, given a lasting id if they have none yet.</summary>
+    internal static string? KillerMark(World world, CharacterId id, CharacterCold actor)
+    {
+        LastingActors.Grant(world, id);
+        return PersonMark(world, id, actor);
+    }
+
     void BindSavedFoes(World world)
     {
         if (savedFoes is not { Count: > 0 } pending) return;

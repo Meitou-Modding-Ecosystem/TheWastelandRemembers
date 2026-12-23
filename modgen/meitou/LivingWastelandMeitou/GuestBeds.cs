@@ -59,6 +59,9 @@ public sealed class GuestBeds(PopulationData data) : ITickSystem, IModSaveData, 
         allowed || LwMod.Settings.GuestBeds && worlds.TryGetValue(world, out var system) &&
         Volatile.Read(ref system.admissions).TryGetValue(bed, out var booked) && booked == guest;
 
+    internal static bool Booked(World world, CharacterId guest) =>
+        LwMod.Settings.GuestBeds && worlds.TryGetValue(world, out var system) && Volatile.Read(ref system.admissions).ContainsValue(guest);
+
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         if (!LwMod.Settings.GuestBeds) return;

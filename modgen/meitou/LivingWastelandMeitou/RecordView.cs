@@ -94,6 +94,9 @@ public static class RecordView
 
     // ---- rows ----
 
+    /// <summary>"No places yet.": said in place of a list, so no count of it ("Places (1)" with nothing under it, 2026-12-23).</summary>
+    static bool Placeholder(string head) => !head.StartsWith("@@", StringComparison.Ordinal) && head.EndsWith(" yet.", StringComparison.Ordinal);
+
     /// <summary>The rows to draw: searched, then each section under its header (a fold header when foldable; a search opens every
     /// section it keeps).</summary>
     public static List<ViewRow> Rows(List<ViewSection> sections, ViewOptions options)
@@ -114,7 +117,7 @@ public static class RecordView
                     bool open = searching || (options.Folds is not null && options.Folds.TryGetValue(title, out var set) ? set
                         : options.DefaultOpen?.Invoke(titled, section) ?? true);
                     titled++;
-                    rows.Add(new(RowKind.Fold, $"{title} ({section.Items.Count})", title, open));
+                    rows.Add(new(RowKind.Fold, $"{title} ({section.Items.Count(i => !Placeholder(i.Head))})", title, open));
                     if (!open) { shut = true; continue; }
                 }
                 else rows.Add(new(RowKind.Section, $"-- {title} --"));

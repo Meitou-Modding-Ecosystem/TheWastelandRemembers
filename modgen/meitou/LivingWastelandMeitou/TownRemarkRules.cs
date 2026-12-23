@@ -51,6 +51,7 @@ public static class TownRemarkRules
     /// <summary>A local to a squadmate let out of the cells; <paramref name="times"/> counts their releases in this town, this one included.</summary>
     public static string Released(string faction, bool bailed, int bounty, int times, ulong roll)
     {
+        faction = EnglishNames.Faction(faction);
         if (times >= 2)
             return Mix(faction == "The Holy Nation" ? "Again? Okran's patience is long. Ours isn't." : null, Repeat, roll);
         bool serious = bounty >= Serious;
@@ -90,6 +91,7 @@ public static class TownRemarkRules
     /// <summary>A local as a squadmate is paid a bounty; <paramref name="name"/> is the target's name when they were someone known.</summary>
     public static string BountyPaid(string faction, string? name, bool dead, int amount, ulong roll)
     {
+        faction = EnglishNames.Faction(faction);
         if (amount >= Fortune) return Pick(["That's a fortune you've just been paid.", "Drinks are on you, then. All of them."], roll);
         if (name is not null)
             return Mix(faction == "The Holy Nation" ? $"{name}, brought to Okran's justice. Well done." : null,

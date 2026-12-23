@@ -14,7 +14,7 @@ public sealed partial class RivalsSystem
     object offerWorld = new();
     internal PopulationSystem? Population { get; init; }
 
-    static bool CanRecruitFrom(string faction) => faction is "Dust Bandits" or "Starving Bandits";
+    internal static bool CanRecruitFrom(string faction) => EnglishNames.Faction(faction) is "Dust Bandits" or "Starving Bandits";
 
     static string PortraitKey(CharacterCold actor) =>
         actor.PortraitSerial is not null ? LwDeeds.Identity(actor) : "";

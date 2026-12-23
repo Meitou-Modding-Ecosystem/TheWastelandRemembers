@@ -68,7 +68,7 @@ public sealed class SystemRegistrationWorldTests
             expected = [..expected, "lw-rival-road"];
         // Meitou 0.28.0 (API 9): the record window's networked extras (NetBridge, roadmap 2.91)
         if (typeof(World).Assembly.GetType("Meitou.Simulation.Network.ISnapshotExtraCodec`1") is not null)
-            expected = [..expected, "lw-net-record", "lw-net-atlas", "lw-net-settings", "lw-net-notices", "lw-net-panels", "lw-net-map"];
+            expected = [..expected, "lw-net-record", "lw-net-atlas", "lw-net-settings", "lw-net-notices", "lw-net-panels", "lw-net-map", "lw-net-news"];
         // Meitou 0.26.3 (VlcekM/MeitouClient#1989, #1987)
         if (typeof(World).Assembly.GetType("Meitou.Simulation.Crime.IBountyPaymentObserver") is not null)
             expected = [..expected, "lw-lifecycle-bountypaid"];
@@ -107,7 +107,36 @@ public sealed class SystemRegistrationWorldTests
         Assert.Single(Enumerable.Range(0, 6), doing => Holds(21000, doing));       // an outlaw is always up to exactly one thing
 
         Assert.False(Holds(22000, 1));
-        Assert.False(Holds(24000, 1));                    // answered, and no: nobody is at war here
+        Assert.False(Holds(24000, 1));
+        var news = Assert.Single(world.Systems, s => SimulationExtensions.FactoryOf(s)?.Name == "lw-news");
+        news.GetType().GetMethod("Report", Instance)!.Invoke(news, ["siege-began", "Stack", "The Holy Nation", "", 60, "test"]);
+        world.RunTicks(700);
+        Assert.True(Holds(22000, 1));
+        Assert.True(Holds(24000, 1));
+    }
+
+    // SWEEP.md: every fog nest has a Fog Prince, so Meitou keeps no state for one in a cage and the paid job never took a live one
+    [Fact]
+    public void One_of_many_counts_as_held_while_in_the_squads_own_cage()
+    {
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
+        var speaker = W.Spawn(world, "Speaker", W.Bandits, default);
+        var prince = W.Spawn(world, "Fog Prince", W.Bandits, default);
+        world.RunTicks(3);
+        bool Held(int value = 1) => conditions[25800](new DialogueCheck(world, speaker, speaker, new DialogueCondition(25800, 0, 0, value)));
+        Assert.False(Held());
+        Assert.True(Held(0));
+
+        var cage = PrisonerDealsWorldTests.Hold(world, prince);
+        world.RunTicks(90);
+        Assert.True(Held());
+        cage.Owner = W.Bandits;            // somebody else's cage
+        world.RunTicks(90);
+        Assert.False(Held());
+        cage.Owner = W.Player;
+        world.Characters.Cold(prince.Slot)!.Medical!.Kill();
+        world.RunTicks(90);
+        Assert.False(Held());
     }
 
     [Fact]
@@ -263,6 +292,7 @@ public sealed class SystemRegistrationWorldTests
                   "wars": [{ "code": 22000, "faction": "The Holy Nation", "player": false }],
                   "warTowns": { "factions": ["The Holy Nation"], "towns": [{ "code": 24000, "town": "Stack" }] },
                   "namedKills": [{ "name": "Fog Prince", "killed": 25000, "days": 25500 }],
+                  "namedHeld": [{ "code": 25800, "item": "Fog Prince" }],
                   "night": 27921, "said": { "code": 27922, "roots": ["lw_fixture_talk"] },
                   "camps": [{ "index": 0, "name": "Fixture outlaw", "character": "camp-leader", "squad": "camp-squad", "biomes": [] }],
                   "atlas": {}, "hunters": { "squad": "hunt-fixture" },

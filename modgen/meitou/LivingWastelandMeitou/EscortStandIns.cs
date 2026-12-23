@@ -1,6 +1,7 @@
 using System.Numerics;
 using Meitou.Simulation;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
 
@@ -8,6 +9,9 @@ namespace LivingWasteland.MeitouMod;
 internal static class EscortStandIns
 {
     static readonly System.Reflection.PropertyInfo? held = typeof(Platoon).GetProperty("Held");
+    static readonly System.Reflection.MethodInfo? splitOff = typeof(PopulationSystem).GetMethod("SplitOffMember",
+        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic,
+        [typeof(World), typeof(Squad), typeof(CharacterId)]);
 
     internal static Platoon? Tagged(World world, string tag)
     {
@@ -17,6 +21,7 @@ internal static class EscortStandIns
 
     internal static bool Link(World world, Platoon escort, CharacterCold actor, CharacterId exact, string tag)
     {
+        GiveRoad(world, actor, exact);
         if (world.Squads.Find(actor.SquadId) is not { } squad || squad.Faction != actor.Faction ||
             squad.Members is not [var sole] || sole != exact ||
             world.Platoons.Find(squad.PlatoonId) is not { State: PlatoonState.Loaded } ward ||
@@ -27,6 +32,26 @@ internal static class EscortStandIns
         if (Pursuit.Mark(ward, tag)) return true;
         Couriers.LeaveVisit(world, ward);
         return false;
+    }
+
+    /// <summary>
+    /// A captive's own party on the road, kept while nobody sees it. The game makes one as somebody with squad mates is caged; one whose guards are all
+    /// gone keeps the town's squad, with no party or one that isn't kept, and the walk home stopped where the squad lost sight of it (the test
+    /// bench, 2026-12-23). False where this Meitou has no such split (before 0.46).
+    /// </summary>
+    internal static bool GiveRoad(World world, CharacterCold actor, CharacterId exact)
+    {
+        if (world.Squads.Find(actor.SquadId) is not { } squad || squad.Members is not [var sole] || sole != exact) return false;
+        if (squad.PlatoonId < 0 && squad.Town >= 0 && splitOff is not null &&
+            world.Systems.OfType<PopulationSystem>().FirstOrDefault() is { } population)
+        {
+            splitOff.Invoke(population, [world, squad, exact]);
+            if (world.Squads.Find(actor.SquadId) is not { } own) return false;
+            squad = own;
+        }
+        if (world.Platoons.Find(squad.PlatoonId) is not { State: PlatoonState.Loaded, Wild: false, Campaign: null } road) return false;
+        if (!road.Persistent && road.Saved is null) road.Persistent = true;
+        return true;
     }
 
     internal static bool Eligible(Platoon ward, int faction) => ward.Faction == faction &&

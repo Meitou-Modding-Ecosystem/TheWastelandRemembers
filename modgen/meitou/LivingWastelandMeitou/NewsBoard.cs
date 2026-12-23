@@ -130,6 +130,17 @@ public sealed class NewsBoard
 
     /// <summary>What the towns talk about now: up to <see cref="Slots"/> pieces younger than <see cref="LiveDays"/>, weightiest first, then
     /// newest. Slot k is the k-th.</summary>
+    public const double SiegeHours = 72;
+
+    /// <summary>Who has laid siege to where, going by the reports: named besiegers only, until it is broken, the town falls, or three days pass.</summary>
+    internal List<(string Faction, string Place)> Sieges(double hours, Func<NewsItem, bool>? enabled = null) =>
+        items.Where(i => i.Kind == "siege-began" && i.Faction.Length > 0 && i.Hours <= hours + 1 && hours - i.Hours <= SiegeHours && enabled?.Invoke(i) != false
+                && !items.Any(o => o.Id > i.Id && o.Kind is ("siege-broken" or "town-fell") && SamePlace(o, i)))
+            .Select(i => (i.Faction, i.Place)).ToList();
+
+    static bool SamePlace(NewsItem a, NewsItem b) => a.Node.Length > 0 && b.Node.Length > 0 ? a.Node == b.Node
+        : string.Equals(a.Place, b.Place, StringComparison.OrdinalIgnoreCase);
+
     public List<NewsItem> Talked(double hours) => Talked(hours, null);
 
     internal List<NewsItem> Talked(double hours, Func<NewsItem, bool>? enabled) =>

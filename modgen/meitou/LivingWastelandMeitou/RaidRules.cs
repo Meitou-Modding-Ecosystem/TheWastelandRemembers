@@ -35,10 +35,10 @@ public static class RaidRules
     public const float Beside = 1500;       // 150 m: fighting the target's people this close to a raid party is helping it
     public const int Thanks = 6;            // relations for helping a raid, or breaking one
 
-    /// <summary>What the squad's part in a raid earns when it ends: (the raider's thanks, the target's thanks).</summary>
-    public static (int Raider, int Target) Settle(RaidRecord r) => r.Broke ? (0, Thanks) : r.Helped ? (Thanks, 0) : (0, 0);
+    /// <summary>What the squad's part in a raid earns when it ends: (the raider's thanks, the target's thanks). A party that was struck and got away anyway earns nothing.</summary>
+    public static (int Raider, int Target) Settle(RaidRecord r) => r.Broke ? (0, r.Caught ? Thanks : 0) : r.Helped ? (Thanks, 0) : (0, 0);
 
-    /// <summary>The state the gossip reads: 1 out, 2 caught, 3 got away (while talked about), else 0.</summary>
+    /// <summary>The state the gossip reads: 1 out, 2 caught by the town, 3 got away, 4 beaten by the player's squad (while talked about), else 0.</summary>
     public static int State(RaidRecord? r, double now) =>
-        r is null ? 0 : r.Out ? 1 : now - r.EndedHours < Talked && now >= r.EndedHours ? (r.Caught ? 2 : 3) : 0;
+        r is null ? 0 : r.Out ? 1 : now - r.EndedHours < Talked && now >= r.EndedHours ? (r.Caught ? r.Broke ? 4 : 2 : 3) : 0;
 }

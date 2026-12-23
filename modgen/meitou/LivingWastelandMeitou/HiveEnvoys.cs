@@ -9,8 +9,9 @@ namespace LivingWasteland.MeitouMod;
 /// <summary>One neutral Western Hive contact for a verified queen custody episode.</summary>
 internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem population) : ITickSystem, IModSaveData, IStateHashed
 {
-    const string Prefix = "lw:hive-envoy:";
-    const double JourneyHours = 72, RetryHours = 12;
+    const string Prefix = "lw:hive-envoy:", Hive = "Western Hive";
+    static readonly string[] GoBetweens = ["Nomads", "Traders Guild"];
+    const double RetryHours = 12, AgainHours = 72;
     sealed record Visit(int Episode, string Outpost, string Origin, double Until, int Price = 0, bool Contacted = false)
     {
         internal string Tag => FormattableString.Invariant($"{Prefix}{Episode}");
@@ -18,9 +19,8 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
 
     static string shown = "no enquiry";
     Visit? active;
-    int dispatched, orderedSquad = -1, orderedTown = 0;
+    int dispatched, orderedSquad = -1, orderedTown = 0, purseFilled = -1;
     double retry;
-    List<(string Template, int Faction)>? templates;
 
     internal static void Register(ModContext context)
     {
@@ -70,6 +70,11 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
 
             if (visit.Contacted)
             {
+                if (!Couriers.Wait(world, party, town, ref orderedSquad, ref orderedTown))
+                {
+                    Finish(world, party, "the route was refused");
+                    return;
+                }
                 AfterContact(world, cases, town, party, visit);
                 return;
             }
@@ -83,11 +88,15 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
                 var trader = Couriers.MetTrader(world, party, town);
                 if (!trader.IsNone)
                 {
-                    Speech.Say(world, trader, "The Queen. Is she alive? We need to hear it.");
-                    string line = "A Western Hive envoy came to ask about the Queen.";
+                    string from = data.Factions[party.Faction].Name;
+                    bool theirs = data.Factions[party.Faction].BaseName == Hive;
+                    Speech.Say(world, trader, theirs ? "The Queen. Is she alive? We need to hear it." : "The hive sent me, since they can't come themselves. Is their Queen alive?");
+                    string line = theirs ? "A Western Hive envoy came to ask about the Queen." : $"Traders of {KeepsakeText.Faction(from)} came to ask about the Queen, on the Western Hive's behalf.";
                     LwDeeds.For(world)?.Record.Note(line, world.GameHours, town.Name);
                     active = visit with { Contacted = true };
                     PlaytestLog.Event(world, "Hive envoy", visit.Tag, "contacted", town.Name);
+                    if (DealsAvailable && visit.Price > 0 && cases.CanRansom(PrisonerCases.WesternQueen, visit.Episode))
+                        world.Post(FormattableString.Invariant($"The envoy at {town.Name} offers {visit.Price:N0} cats for the Queen. Right-click {world.Characters.Cold(trader.Slot)?.Name ?? "them"} to accept."));
                     AfterContact(world, cases, town, party, active);
                     return;
                 }
@@ -109,11 +118,14 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         }
 
         retry = world.GameHours + RetryHours;
-        templates ??= Couriers.SafeTraders(data).Where(t => data.Factions[t.Faction].Name == "Western Hive").ToList();
-        var (template, faction) = templates.FirstOrDefault(t => data.Relations.Get(t.Faction, world.Player.Faction) > -30);
+        // The game sends none of the hive's own caravans while the Queen is caged (each hangs on "west hive queen okay"), and few squads that took
+        // her are still on speaking terms with the hive. So unless a mod's caravan of theirs still travels, someone the squad gets on with asks for them.
+        bool welcome(string who, (string Template, int Faction) t) => data.Factions[t.Faction].BaseName == who && data.Relations.Get(t.Faction, world.Player.Faction) > -30;
+        var (template, faction) = new[] { Hive }.Concat(GoBetweens).SelectMany(who =>
+            Couriers.SafeTraders(data, population).Where(t => welcome(who, t))).FirstOrDefault();
         if (template is null)
         {
-            Wait(templates.Count == 0 ? "no enquiry: no Western Hive trader to send" : "no enquiry: the Western Hive is hostile to you");
+            Wait("no enquiry: neither the Western Hive nor anyone who'd ask for them gets on with you");
             return;
         }
         if (world.Platoons.All.Any(p => p is not null && !p.Dead && Pursuit.ReadTag(p)?.StartsWith(Prefix, StringComparison.Ordinal) == true))
@@ -123,7 +135,7 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         }
 
         var home = Enumerable.Range(0, Math.Min(data.Sites.Count, data.SiteFactions.Count))
-            .Where(i => data.SiteFactions[i] == faction && NewsSystem.NodeOf(data.Sites[i]).Length > 0)
+            .Where(i => TheirGround(i) && NewsSystem.NodeOf(data.Sites[i]).Length > 0)
             .OrderBy(i => Vector2.DistanceSquared(Couriers.Flat(data.Sites[i].Position), Couriers.Flat(destination.Position)))
             .ThenBy(i => data.Sites[i].InstanceId, StringComparer.Ordinal).DefaultIfEmpty(-1).First();
         int price = DealsAvailable && prisoners.CanRansom(PrisonerCases.WesternQueen, episode) ? RansomCats : 0;
@@ -133,7 +145,8 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
             return;
         }
 
-        active = new Visit(episode, outpost.Key, NewsSystem.NodeOf(data.Sites[home]), world.GameHours + JourneyHours, price);
+        active = new Visit(episode, outpost.Key, NewsSystem.NodeOf(data.Sites[home]), world.GameHours +
+            Couriers.JourneyHours(Couriers.Flat(data.Sites[home].Position), Couriers.Flat(destination.Position)), price);
         dispatched = episode;
         Pursuit.Mark(spawned, active.Tag);
         if (!Couriers.Route(world, spawned, destination, ref orderedSquad, ref orderedTown))
@@ -145,7 +158,8 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "Hive envoy", active.Tag, "dispatched",
                 $"from {active.Origin} to {active.Outpost}, quote {active.Price}");
-        LwMod.Log($"envoys: a Western Hive caravan set out for {destination.Name}");
+        world.Post($"Word on the road: the Western Hive is sending someone to {destination.Name} about its Queen.");
+        LwMod.Log($"envoys: a caravan of {data.Factions[faction].Name} set out for {destination.Name}, for the Western Hive");
     }
 
     internal void Recall(World world, int episode)
@@ -157,11 +171,15 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
 
     static bool Enabled => LwMod.Settings.PrisonerCases && LwMod.Settings.HiveEnvoys && LwMod.Settings.RememberOutposts;
 
+    // By the town's own record, not by who holds it now: with their Queen in a cage, vanilla hands every village of theirs to the Fogmen (all eleven
+    // on the test bench, 2026-12-23), so a hive that still held one could never have needed to ask.
+    bool TheirGround(int site) => data.Sites[site].Record.Faction is { } owner && data.FactionIndex(owner) is >= 0 and var i && data.Factions[i].BaseName == Hive;
+
     bool IsAuthority(string node, int faction)
     {
-        if (faction < 0 || faction >= data.Factions.Count || data.Factions[faction].Name != "Western Hive") return false;
+        if (faction < 0 || faction >= data.Factions.Count || data.Factions[faction].BaseName is var who && who != Hive && !GoBetweens.Contains(who)) return false;
         for (int i = 0; i < data.Sites.Count && i < data.SiteFactions.Count; i++)
-            if (data.SiteFactions[i] == faction && NewsSystem.NodeOf(data.Sites[i]) == node) return true;
+            if (TheirGround(i) && NewsSystem.NodeOf(data.Sites[i]) == node) return true;
         return false;
     }
 
@@ -173,6 +191,13 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         {
             (PrisonerCases.For(world) ?? world.Systems.OfType<PrisonerCases>().FirstOrDefault())?.CancelRansom(visit.Episode);
             PlaytestLog.Event(world, "Hive envoy", visit.Tag, "ended", why);
+            // Nobody of the squad heard the offer (away on the road, say): the Hive asks again in a few days. One visit used to be all there was,
+            // and the ransom was lost without a word (review of di).
+            if (!visit.Contacted)
+            {
+                dispatched = Math.Min(dispatched, visit.Episode - 1);
+                retry = Math.Max(retry, world.GameHours + AgainHours);
+            }
         }
         active = null;
         PrisonerMenu.Ransom([]);
@@ -202,7 +227,7 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         active = null;
         dispatched = 0;
         retry = 0;
-        orderedSquad = -1;
+        orderedSquad = purseFilled = -1;
         orderedTown = 0;
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         ransomWorld = null;

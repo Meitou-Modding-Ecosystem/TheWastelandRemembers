@@ -95,6 +95,15 @@ public static class TheftRules
         return !drop && now - p.TakenHours >= MissedAfter;
     }
 
+    /// <summary>
+    /// Whether a town that finds goods gone blames the squad: only one it already knows for trouble (noticed or worse). Bric3d (Discord,
+    /// 2026-12-08): crimes nobody saw were counted all the same. The town reasons about who it suspects when it finds the loss.
+    /// </summary>
+    public static bool Blamed(double townHeat) => HeatMap.Tier(townHeat) != "quiet";
+
+    /// <summary>How near a local has to be to see the squad pick over a body (game units; 10 to a metre).</summary>
+    public const float ScavengeSight = 300;
+
     /// <summary>The History line for a notable missed theft, or null.</summary>
     public static string? Line(PendingTheft p) =>
         p.Value >= Notable ? $"{p.Town} is missing {p.Items} and wants to know who took it." : null;

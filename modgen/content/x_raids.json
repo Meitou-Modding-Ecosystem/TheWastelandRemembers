@@ -106,7 +106,7 @@
      "raid": "flotsam"
     },
     {
-     "say": "Cannibal Village 2",
+     "say": "Cannibal Village",
      "raidtown": "Cannibal Village 2",
      "raid": "flotsam"
     },
@@ -434,7 +434,7 @@
      "raid": "antislaver"
     },
     {
-     "say": "Cannibal Village 2",
+     "say": "Cannibal Village",
      "raidtown": "Cannibal Village 2",
      "raid": "antislaver"
     },
@@ -762,7 +762,7 @@
      "raid": "rebels"
     },
     {
-     "say": "Cannibal Village 2",
+     "say": "Cannibal Village",
      "raidtown": "Cannibal Village 2",
      "raid": "rebels"
     },
@@ -1090,7 +1090,7 @@
      "raid": "hunters"
     },
     {
-     "say": "Cannibal Village 2",
+     "say": "Cannibal Village",
      "raidtown": "Cannibal Village 2",
      "raid": "hunters"
     },
@@ -1604,6 +1604,80 @@
    ]
   },
   {
+   "id": "on_raid_flotsam_beaten_bar",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "The Holy Nation",
+    "Flotsam Ninjas",
+    "Traders Guild",
+    "Nomads",
+    "Drifters"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "flotsam",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Somebody broke that Flotsam raiding party near /LWRAID_FLOTSAM/, and it wasn't the paladins.",
+      "The Flotsam raiders near /LWRAID_FLOTSAM/ met a passing squad. The paladins are annoyed they missed it."
+     ]
+    }
+   ],
+   "chance": 10,
+   "repeat": 3
+  },
+  {
+   "id": "on_raid_flotsam_beaten_sight",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "The Holy Nation",
+    "Flotsam Ninjas",
+    "Traders Guild",
+    "Nomads",
+    "Drifters"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "flotsam",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Somebody broke that Flotsam raiding party near /LWRAID_FLOTSAM/, and it wasn't the paladins.",
+      "The Flotsam raiders near /LWRAID_FLOTSAM/ met a passing squad. The paladins are annoyed they missed it."
+     ]
+    }
+   ],
+   "chance": 4,
+   "repeat": 2,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ]
+  },
+  {
    "id": "on_raid_antislaver_out_bar",
    "event": "EV_BAR_TALK",
    "factions": [
@@ -1624,7 +1698,7 @@
     {
      "say": [
       "Anti-Slavers are out near /LWRAID_ANTISLAVER/. The slavers are moving their stock at night.",
-      "Tinfist's people are in the hills by /LWRAID_ANTISLAVER/. The slave caravans are waiting it out."
+      "The Anti-Slavers are in the hills by /LWRAID_ANTISLAVER/. The slave caravans are waiting it out."
      ]
     }
    ],
@@ -1653,7 +1727,7 @@
     {
      "say": [
       "Anti-Slavers are out near /LWRAID_ANTISLAVER/. The slavers are moving their stock at night.",
-      "Tinfist's people are in the hills by /LWRAID_ANTISLAVER/. The slave caravans are waiting it out."
+      "The Anti-Slavers are in the hills by /LWRAID_ANTISLAVER/. The slave caravans are waiting it out."
      ]
     }
    ],
@@ -1802,6 +1876,80 @@
      "say": [
       "Anti-Slavers broke a slave caravan near /LWRAID_ANTISLAVER/ and got clean away.",
       "Freed slaves walking out of the desert near /LWRAID_ANTISLAVER/."
+     ]
+    }
+   ],
+   "chance": 4,
+   "repeat": 2,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "on_raid_antislaver_beaten_bar",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Anti-Slavers",
+    "Slave Traders",
+    "United Cities",
+    "Traders Guild",
+    "Nomads"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "antislaver",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "An Anti-Slaver party went down near /LWRAID_ANTISLAVER/. A squad off the road did it, not the slavers.",
+      "Some travelling squad beat the Anti-Slavers near /LWRAID_ANTISLAVER/. The slavers call it good service."
+     ]
+    }
+   ],
+   "chance": 10,
+   "repeat": 3
+  },
+  {
+   "id": "on_raid_antislaver_beaten_sight",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "Anti-Slavers",
+    "Slave Traders",
+    "United Cities",
+    "Traders Guild",
+    "Nomads"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "antislaver",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "An Anti-Slaver party went down near /LWRAID_ANTISLAVER/. A squad off the road did it, not the slavers.",
+      "Some travelling squad beat the Anti-Slavers near /LWRAID_ANTISLAVER/. The slavers call it good service."
      ]
     }
    ],
@@ -2048,6 +2196,80 @@
    ]
   },
   {
+   "id": "on_raid_rebels_beaten_bar",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "United Cities",
+    "Rebel Farmers",
+    "Traders Guild",
+    "Nomads",
+    "Drifters"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "rebels",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "The rebels near /LWRAID_REBELS/ lost to a passing squad. The samurai arrived in time to count.",
+      "Some squad cut the rebels down near /LWRAID_REBELS/. Farmers with spears."
+     ]
+    }
+   ],
+   "chance": 10,
+   "repeat": 3
+  },
+  {
+   "id": "on_raid_rebels_beaten_sight",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "United Cities",
+    "Rebel Farmers",
+    "Traders Guild",
+    "Nomads",
+    "Drifters"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "rebels",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "The rebels near /LWRAID_REBELS/ lost to a passing squad. The samurai arrived in time to count.",
+      "Some squad cut the rebels down near /LWRAID_REBELS/. Farmers with spears."
+     ]
+    }
+   ],
+   "chance": 4,
+   "repeat": 2,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ]
+  },
+  {
    "id": "on_raid_hunters_out_bar",
    "event": "EV_BAR_TALK",
    "factions": [
@@ -2240,6 +2462,78 @@
      "say": [
       "The Hunters came back from /LWRAID_HUNTERS/ with heads on poles. Cannibal heads.",
       "A hunting party cleared the cannibals near /LWRAID_HUNTERS/. Drinks at the Bastion."
+     ]
+    }
+   ],
+   "chance": 4,
+   "repeat": 2,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "on_raid_hunters_beaten_bar",
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Cannibal Hunters",
+    "United Cities",
+    "The Holy Nation",
+    "Traders Guild"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "hunters",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "A hunting party was beaten near /LWRAID_HUNTERS/, and not by cannibals.",
+      "Somebody attacked the Hunters near /LWRAID_HUNTERS/. The cannibals must be laughing."
+     ]
+    }
+   ],
+   "chance": 10,
+   "repeat": 3
+  },
+  {
+   "id": "on_raid_hunters_beaten_sight",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "Cannibal Hunters",
+    "United Cities",
+    "The Holy Nation",
+    "Traders Guild"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "raid": "hunters",
+     "value": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "A hunting party was beaten near /LWRAID_HUNTERS/, and not by cannibals.",
+      "Somebody attacked the Hunters near /LWRAID_HUNTERS/. The cannibals must be laughing."
      ]
     }
    ],

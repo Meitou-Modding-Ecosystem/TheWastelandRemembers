@@ -77,21 +77,22 @@ public static class DeathNotices
                 return;
             }
             string? cause = SquadRecord.CausePhrase(causeOf!.GetValue(death)?.ToString() ?? "", site?.ToString() ?? "");
-            string? killer = null, faction = null, record = null;
+            string? killer = null, faction = null, record = null, mark = null;
             if (killerOf!.GetValue(death) is CharacterId k && !k.IsNone && !ArenaLink.Sport(world, k, victim)
                 && table.TryResolveNext(k, out int ks) && table.Cold(ks) is { IsPlayer: false } by)
             {
                 killer = by.Name;
                 faction = deeds.FactionName(killerFactionOf!.GetValue(death) is int f && f >= 0 ? f : by.Faction);
                 record = world.Uniques.RecordOf(k);
+                mark = LwDeedsSystem.KillerMark(world, k, by);
             }
             if (independent)
             {
-                deeds.Tracker?.RecordSettledDeath(world, victim, cold, table.Next[v].Position, cause, killer, faction, record);
+                deeds.Tracker?.RecordSettledDeath(world, victim, cold, table.Next[v].Position, cause, killer, faction, record, mark);
                 return;
             }
             if (cause is null && killer is null) return;
-            deeds.Record.DeathNoted(deeds.Who(cold), cause, killer, faction, record);
+            deeds.Record.DeathNoted(deeds.Who(cold), cause, killer, faction, record, mark);
             if (LwMod.Settings.LogChanges) LwMod.Log($"death notice: {cold.Name}: {cause ?? "a blow"}{(killer is null ? "" : $", by {killer}")}");
         }
         catch (Exception e) { LwMod.Log($"death notices: {e.GetBaseException().Message}"); }

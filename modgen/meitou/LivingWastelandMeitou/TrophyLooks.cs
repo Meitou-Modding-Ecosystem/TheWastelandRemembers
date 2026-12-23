@@ -92,6 +92,8 @@ internal sealed class TrophyLooks(IReadOnlyDictionary<string, object> resolved) 
         var looks = Volatile.Read(ref this.looks);
         if (!Available || looks.Count == 0 || world.Tick % 30 != 9) return;
         int gen = Volatile.Read(ref generation);
+        // the neck slot may be another mod's (Extra Inventory Sections): a charm worn there shows just the same
+        string? owner = Trophies.OwnerSection;
         bool enabled = LwMod.Settings.VisibleNeckCharms && LwMod.Settings.Trophies;
         var table = world.Characters;
         for (int i = 0; i < table.HighWater; i++)
@@ -100,7 +102,7 @@ internal sealed class TrophyLooks(IReadOnlyDictionary<string, object> resolved) 
             applied.TryGetValue(character, out var previous);
             string? current = enabled && character is { IsPlayer: true, Animal: null, Inventory: { } inventory } &&
                 table.Next[i].Alive && !table.Next[i].Dormant
-                ? inventory.Items.Find(item => item.Section == Trophies.Section)?.Record : null;
+                ? inventory.Items.Find(item => (item.Section == Trophies.Section || item.Section == owner) && looks.ContainsKey(item.Record))?.Record : null;
             if (current is not null && looks.TryGetValue(current, out var mesh))
             {
                 var at = appliedAt.GetValue(character, _ => new StrongBox<int>(-1));

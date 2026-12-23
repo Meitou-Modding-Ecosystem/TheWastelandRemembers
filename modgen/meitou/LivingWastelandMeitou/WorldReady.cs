@@ -65,18 +65,18 @@ public static class WorldReady
         var ready = told.GetOrCreateValue(world);
         ready.FromSave = save;
         ready.Taken.Clear();
-        if (save && !ready.ImportRead && LwMod.Settings.KeepImportMemory &&
+        if (save && !ready.ImportRead &&
             typeof(World).GetProperty("Start")?.GetValue(world) is { } start &&
             start.GetType().GetProperty("Kind")?.GetValue(start)?.ToString() == "Import")
         {
             ready.ImportRead = true;
-            ImportMemory(world, start.GetType().GetProperty("SaveFolder")?.GetValue(start) as string);
+            Imported(world, start.GetType().GetProperty("SaveFolder")?.GetValue(start) as string);
         }
         PlaytestLog.Event(world, "world", "", save ? "save loaded" : "new game");
         LwMod.Log($"world ready: {(save ? "a save has loaded" : "a new game")}");
     }
 
-    static void ImportMemory(World world, string? folder)
+    static void Imported(World world, string? folder)
     {
         if (string.IsNullOrEmpty(folder)) return;
         try
@@ -84,24 +84,49 @@ public static class WorldReady
             string path = Path.Combine(folder, "meitou-mods", "LivingWastelandMeitou.dat");
             var read = typeof(ModContext).Assembly.GetType("Meitou.Modding.ModSaveFile")?.GetMethod("Read", [typeof(byte[])]);
             if (!File.Exists(path) || read is null ||
-                read.Invoke(null, [File.ReadAllBytes(path)]) is not Dictionary<string, byte[]> entries ||
-                !entries.TryGetValue("lw-deeds", out byte[]? record) ||
-                world.Systems.OfType<LwDeedsSystem>().FirstOrDefault()?.ImportRecord(record, world.GameHours) != true)
+                read.Invoke(null, [File.ReadAllBytes(path)]) is not Dictionary<string, byte[]> entries)
                 return;
-
-            if (entries.TryGetValue("lw-keepsakes", out byte[]? saved) &&
-                world.Systems.OfType<KeepsakeBook>().FirstOrDefault() is { } keepsakes)
-            {
-                using var stream = new MemoryStream(saved, writable: false);
-                keepsakes.Read(stream);
-            }
-            LwMod.Log("import: kept squad memories. Town heat, factions and active stories start fresh.");
+            // read apart: a record this build can't read still leaves the jobs to tell, and the other way round
+            try { if (LwMod.Settings.KeepImportMemory) ImportMemory(world, entries); }
+            finally { TellEndedJobs(world, entries); }
         }
         catch (Exception e)
         {
             // File exceptions can include the player's save path.
             LwMod.Log($"import: could not finish reading the old squad memories ({e.GetBaseException().GetType().Name})");
         }
+    }
+
+    static void ImportMemory(World world, Dictionary<string, byte[]> entries)
+    {
+        if (!entries.TryGetValue("lw-deeds", out byte[]? record) ||
+            world.Systems.OfType<LwDeedsSystem>().FirstOrDefault()?.ImportRecord(record, world.GameHours) != true)
+            return;
+
+        if (entries.TryGetValue("lw-keepsakes", out byte[]? saved) &&
+            world.Systems.OfType<KeepsakeBook>().FirstOrDefault() is { } keepsakes)
+        {
+            using var stream = new MemoryStream(saved, writable: false);
+            keepsakes.Read(stream);
+        }
+        LwMod.Log("import: kept squad memories. Town heat, factions and active stories start fresh.");
+    }
+
+    /// <summary>
+    /// An import starts every job over, as it does the rest of the world's state, and the open ones went without a word (Geotanasy, Steam,
+    /// 2026-12-13; roadmap 2.94). Names them on screen and in the History, whether or not the squad's memories came along.
+    /// </summary>
+    static void TellEndedJobs(World world, Dictionary<string, byte[]> entries)
+    {
+        if (!entries.TryGetValue("lw-state", out byte[]? saved)) return;
+        var old = new LwCore();
+        using (var reader = new BinaryReader(new MemoryStream(saved, writable: false))) old.Read(reader);
+        var titles = old.OpenJobs().Select(job => JobsPage.TitleOf(job.Name)).Distinct(StringComparer.Ordinal).ToArray();
+        if (titles.Length == 0) return;
+        string jobs = titles.Length == 1 ? titles[0] : string.Join(", ", titles[..^1]) + " and " + titles[^1];
+        world.Post(UiLanguage.Format("Importing the save ended your open jobs: {0}.", jobs));
+        world.Systems.OfType<LwDeedsSystem>().FirstOrDefault()?.Deeds.Record.Note($"Open jobs ended with the import: {jobs}.", world.GameHours, "");
+        LwMod.Log($"import: {titles.Length} open job(s) ended: {jobs}");
     }
 
     /// <summary>

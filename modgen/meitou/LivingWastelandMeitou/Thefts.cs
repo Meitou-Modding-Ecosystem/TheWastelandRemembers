@@ -1,7 +1,7 @@
 // Towns miss stolen goods (Meitou 0.21+, setting "Towns miss stolen goods"): the engine reports every take of goods that are not the
 // player's characters' own (IGoodsTakenObserver, Meitou.Simulation.Crime). This mod can't name that interface at build time (it builds
 // against Meitou 0.17.3), so ObserverEmit makes a small system implementing it at load, forwarding each take to Thefts.Taken. Seen takes add
-// heat now; unseen ones wait in TheftsSystem (saved) until the town misses them. The pure part: TheftRules.cs.
+// heat now; unseen ones wait in TheftsSystem (saved) until the town misses them, and count only against a squad it already knows for trouble. The pure part: TheftRules.cs.
 using System.Runtime.CompilerServices;
 using Meitou.Data.World;
 using Meitou.Simulation.Population;
@@ -66,6 +66,15 @@ public static class Thefts
             }
             if (kind == TakeKind.Scavenging)
             {
+                // Meitou #3428 (2026-12-22): Mongrel "took against the squad" for stripping the Fogmen its own guards fight at the gates
+                if (WorldKinds.Fogman(deeds.FactionName(owner), owner < data.Factions.Count ? data.Factions[owner].Id : null)) return;
+                // Bric3d (Discord, 2026-12-08, roadmap 2.72): what nobody saw costs nothing. Meitou calls no body's loot a crime, so the
+                // witness is looked for here: one of the town's own, awake, near and with a clear view
+                if (!caught && !Seen(world, data, siteIndex, taker))
+                {
+                    LogTally.Add("scavenging unseen");
+                    return;
+                }
                 Scavenged(world, deeds, town, townFaction, node, rec?.Name ?? record, units, value);
                 return;
             }
@@ -119,7 +128,10 @@ public static class Thefts
         townFaction >= 0 && !who.IsNone && world.Characters.TryResolveNext(who, out int slot) &&
         world.Characters.Cold(slot)?.Bounties?.Entries.Any(b => b.Faction == townFaction) == true;
 
-    /// <summary>A body picked over in or near a town (TheftRules.Kind): a little heat, capped below "wanted", in the town's own name.</summary>
+    static bool Seen(World world, PopulationData data, int town, CharacterId taker) => world.Characters.TryResolveNext(taker, out int slot) &&
+        TownRemarks.Witness(world, data, town, world.Characters.Next[slot].Position, TheftRules.ScavengeSight) is not null;
+
+    /// <summary>A body picked over in or near a town with one of its own looking on (TheftRules.Kind): a little heat, capped below "wanted", in the town's own name.</summary>
     static void Scavenged(World world, LwDeeds deeds, string town, int townFaction, string node, string item, int units, double value)
     {
         double now = deeds.Heat.Here(town);
@@ -223,6 +235,11 @@ public sealed class TheftsSystem : ITickSystem, IModSaveData, IStateHashed
             if (TownHeatSite.Closed(deeds.Data, p.Town, p.Node)) { pending.Remove(Key(p)); continue; }
             if (!TheftRules.Missed(p, now, out bool drop)) { if (drop) pending.Remove(Key(p)); continue; }
             pending.Remove(Key(p));
+            if (!TheftRules.Blamed(deeds.Heat.Here(p.Town)))
+            {
+                LwMod.Log($"thefts: {p.Town} missed {p.Items} ({p.Value:0} cats); blamed on nobody, the squad isn't known for trouble there");
+                continue;
+            }
             double h = TheftRules.Heat(p.Value, seen: false);
             string tierBefore = HeatMap.Tier(deeds.Heat.Here(p.Town));
             deeds.Heat.AddCrime(p.Town, p.Faction, h, p.Node);

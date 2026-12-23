@@ -184,6 +184,7 @@ public static class LifecycleWatch
         KindnessReleases.Crime(world, crime);
         WitnessMemories.Crime(world, crime);
         CrimeEndings.Crime(world, crime);
+        Nicknames.Crime(world, crime);
     }
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<CharacterId, (long Tick, int Run, int Skipped)>> heldSeen = new();
@@ -200,6 +201,8 @@ public static class LifecycleWatch
                 var captured = Read<CharacterId>(change, "Character");
                 if (world.Uniques.RecordOf(captured) is { } record) camps.CageChanged(world, captured, record);
             }
+            if (Read<HeldState>(change, "Before") == HeldState.Imprisoned)
+                LwDeeds.For(world)?.Tracker?.Freed(world, Read<CharacterId>(change, "Character"), HeldActor(change));
             if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics && !KindnessReleases.Enabled &&
                 !PrisonerCases.NativeDeparturesEnabled && !rescue) return;
             var before = Read<HeldState>(change, "Before");
@@ -234,6 +237,8 @@ public static class LifecycleWatch
                 flips[id] = (world.Tick, 1, 0);
             }
             var unique = world.Uniques.RecordOf(id);
+            // the Fogmen stake out nameless prisoners and lose them again all day: 58 lines of a player's log (Meitou #3428)
+            if (unique is null && !c.IsPlayer && !LwMod.Settings.PlaytestDiagnostics && fixtureId?.StartsWith("nest-", StringComparison.Ordinal) == true) return;
             string fixture = fixtureId ?? "no fixture";
             string detail = $"{NameOf(world, id, c)}{(unique is null ? "" : " (named)")}: {before} to {after} at {fixture}" +
                 (skipped > 0 ? $" (after {skipped} quick changes not logged)" : "");

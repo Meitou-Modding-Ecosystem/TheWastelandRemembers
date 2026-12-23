@@ -4,6 +4,7 @@
  "quests": [
   {
    "id": "de_sibling",
+   "giver_pays": true,
    "job_title": "A Sibling Among Outlaws",
    "job_steps": [["Pass the message to a bandit or outlaw"]],
    "job_payers": ["Holy Nation townsfolk or guards"],
@@ -97,6 +98,7 @@
   },
   {
    "id": "de_hum",
+   "giver_pays": true,
    "job_title": "A Word for the Hive",
    "job_steps": [["Pass the message to a Hiver"]],
    "job_payers": ["A hive ronin"],
@@ -197,10 +199,12 @@
   },
   {
    "id": "de_name",
+   "giver_pays": true,
    "job_title": "A Name for the Kingdom",
    "job_steps": [["Carry the name to someone of the Shek Kingdom"]],
    "job_payers": ["A Shek exile"],
    "offer": {
+    "of_the_kingdom": 0,
     "races": [
      "Shek"
     ],
@@ -295,6 +299,7 @@
   },
   {
    "id": "de_page",
+   "giver_pays": true,
    "job_title": "The Page Beneath the Floor",
    "job_steps": [["Ask a Skeleton to read the old page"]],
    "job_payers": ["A Holy Nation civilian, farmer, or shopkeeper"],
@@ -387,6 +392,7 @@
   },
   {
    "id": "de_debt",
+   "giver_pays": true,
    "job_title": "A Debt Paid in Full",
    "job_steps": [["Tell an Anti-Slaver the debt is paid"]],
    "job_payers": ["An Empire bar patron, noble, or farmer"],

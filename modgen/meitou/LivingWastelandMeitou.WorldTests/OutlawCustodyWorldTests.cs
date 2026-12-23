@@ -17,6 +17,34 @@ public sealed class OutlawCustodyWorldTests
     static readonly CampCode Vask = new(1, "Orrin Vask", "vask", "vask-band", []);
     static readonly Vector3 Road = new(50000, 150, 50000);
 
+    [SkippableFact]
+    public void An_outlaw_the_squad_sells_has_a_new_master_and_was_not_taken_on_the_road()
+    {
+        var enslave = typeof(FixtureRegistry).GetMethods().FirstOrDefault(m => m.Name == "Enslave" && m.GetParameters().Length == 4);
+        if (enslave is null) throw new SkipException("can't run here: enslave is null");
+        var slaveTraders = W.Rec("1084-gamedata.base", FcsRecordType.Faction, "Slave Traders");
+        var data = W.Data([slaveTraders]);
+        var news = new NewsSystem(data);
+        var camps = new OutlawCampsSystem([Vosk, Vask], null, data);
+        using var world = W.World(camps, news);
+        W.Spawn(world, "Leaf", W.Player, Road);
+        int traders = data.FactionIndex(slaveTraders.StringId);
+        var buyers = new Squad { Id = world.Squads.NextId(), TemplateId = "slavers", Faction = traders };
+        world.Squads.Add(buyers);
+        W.Spawn(world, "Slaver", traders, Road, squad: buyers.Id);
+        var target = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, target);
+        var captive = world.Characters.Cold(target.Slot)!;
+        (captive.SlaveState, captive.SlaveOwner) = (1, W.Player);
+        world.RunTicks(181);
+        Assert.Empty(news.AtlasRows());
+        enslave.Invoke(null, [world, captive, traders, buyers.Id]);
+        world.RunTicks(181);
+        string row = Assert.Single(news.AtlasRows()).Row;
+        Assert.Contains("Elric Vosk has a new master", row);
+        Assert.Equal("enslaved", camps.ApiRows(world)[0]["Status"]);
+    }
+
     [SkippableTheory]
     [InlineData(true, false, false)]
     [InlineData(false, false, false)]
@@ -93,10 +121,52 @@ public sealed class OutlawCustodyWorldTests
             Assert.Single(news.AtlasRows());
             lockState.Locked = false;
         }
+        if (viaKnockout) typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(captive.Medical, false);   // out cold is not free
         world.RunTicks(121);
         Assert.Equal("alive", camps.ApiRows(world)[0]["Status"]);
         Assert.Equal(2, news.AtlasRows().Count());
         Assert.Contains(news.AtlasRows(), row => row.Row.Contains("Elric Vosk is free again"));
+    }
+
+    /// <summary>Meitou #3465 (2026-12-23): Orsa Quillon was jailed at Waystation, "free again" five minutes later while still out cold, and
+    /// counted as jailed ever after (the game waits for a friendly town, and an outlaw has none).</summary>
+    [Fact]
+    public void An_outlaw_out_of_the_cage_is_free_once_on_their_feet_and_no_longer_counts_as_jailed()
+    {
+        var data = W.Data([]);
+        var news = new NewsSystem(data);
+        var camps = new OutlawCampsSystem([Vosk], null, data);
+        using var world = W.World(camps, news);
+        W.Spawn(world, "Leaf", W.Player, Road);
+        var target = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, target);
+        world.Uniques.Captured(Vosk.Character, false);
+        var captive = world.Characters.Cold(target.Slot)!;
+        var unconscious = typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!;
+        unconscious.SetValue(captive.Medical, true);
+        world.RunTicks(181);
+        Assert.Equal("jailed", camps.ApiRows(world)[0]["Status"]);
+        Assert.Empty(news.AtlasRows());
+
+        unconscious.SetValue(captive.Medical, false);
+        world.RunTicks(181);
+        Assert.Equal("alive", camps.ApiRows(world)[0]["Status"]);
+    }
+
+    /// <summary>One the squad handed in stays the squad's prisoner, as in the game, for as long as they're behind bars.</summary>
+    [Fact]
+    public void An_outlaw_the_squad_turned_in_still_counts_as_jailed()
+    {
+        var data = W.Data([]);
+        var camps = new OutlawCampsSystem([Vosk], null, data);
+        using var world = W.World(camps, new NewsSystem(data));
+        W.Spawn(world, "Leaf", W.Player, Road);
+        var vosk = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, vosk);
+        world.Uniques.Captured(Vosk.Character, true);
+        world.Characters.Cold(vosk.Slot)!.InSomething = Meitou.Simulation.Locks.HeldState.Imprisoned;   // on their own feet they'd be free: HeldTruth
+        world.RunTicks(181);
+        Assert.Equal("jailed", camps.ApiRows(world)[0]["Status"]);
     }
 
     [SkippableTheory]

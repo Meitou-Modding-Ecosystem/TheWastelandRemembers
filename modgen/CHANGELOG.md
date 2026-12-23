@@ -1,5 +1,218 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261223di (Steam release)
+
+The big one. Checked with automated tests and by scripts in real Meitou games, including loading a save from the last build, but nobody has played it yet.
+
+New:
+- **Prisoners matter.** On by default. Keep a named Dust Bandit leader in your cage and after a day their gang may come to break them out. Kral's Chosen may
+  attack your gate for Maruka Tal-Khesh, and Sand Ninjas may slip in for Sayo of the Grey Ribbon. The Western Hive sends an envoy to buy back its Queen.
+  Switches are in Settings under Prisoners. If you had picked Light or Record only, they stay off, and so do the nicknames.
+- **Squad nicknames.** On by default. Squadmates call each other by names they've earned: Kipper for the one who's always flat out, Garru for the one who
+  carries everybody home. A couple a day at most.
+- **Five wanted outlaws show up at last.** Hask Morrow, Ilsa Hearthmourn, Aldric Roane, Tchik of Seven Voices and Veth of the Closed Hand had contracts, but
+  were never in the world. Morrow, Hearthmourn, Roane, Hodd Crake and Pyke Ludlow now attack your squad on sight, outside towns and if you don't outnumber them.
+- **People speak Russian.** Play Kenshi in Russian and the people of this mod speak it too. Nobody has proofread it yet and some short lines are still in
+  English, so tell us what reads wrong. Thanks to Beep Tofuson, who did the translation and the code behind it.
+- **Rivals go by their own name.** The bandit who lost a leg to you is just Fitch, and the news says why Fitch wants you. One in ten still gets a name like
+  Fitch Crutch. Jame's idea.
+- **Criers in more towns:** Deadcat's fishing villages, Flotsam Village, Mongrel, and every Tech Hunter waystation.
+- **A framed look for the Squad record.** In Settings. grizz's idea.
+- **Off until you turn them on** (Settings, search "test"): hunters who rob you and leave, your own bar with Jame's
+  [Building Variety](https://steamcommunity.com/sharedfiles/filedetails/?id=3846561746), visitors who notice how you build, trampled ground at outlaw camps, and
+  named outlaws who get the blame for caravan raids in PZA's [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634).
+
+Fixed:
+- **Tora knows about the duel.** Once a gate guard has told you the terms, call her out or walk away. Thanks to Sonsee.
+- **Jobs you can find.** About a dozen jobs were so picky about who offers them that almost nobody did. Thanks to Sonsee.
+- **One person in a squad has the work,** and holding Alt in a crowd is lighter. Thanks to Jame.
+- **Rescuers, traders and envoys arrive.** They turned back after three days, or stopped at the edge of your outpost. Rescuers can open the cage now, and the
+  Hive really pays.
+- **Hand an outlaw in at any police desk and the contract is settled.** One live outlaw pays once.
+- **Jailed means jailed.** An outlaw you knock out and put down isn't a prisoner, and one who gets out is really out.
+- **Works in games that aren't in English.** Much of the mod didn't know the translated names of factions. From a player's save.
+- **Fights are counted fairly.** Running from a lost fight isn't a win, and avenging a squadmate takes the one who killed them.
+- **People say what they were meant to.** Lookouts call out bandits, bandits have words when they spot you, and people you saved thank you.
+- **A beaten band that says it won't fight keeps to it,** for half a day or until you hit them. An outlaw's men wait outside town.
+- **Trouble at a guild's shop stays the town's business,** so paying the fine helps again.
+- **Rivals don't vanish** when their gang is off in the wilds. From a player's save.
+- **Personal errands are paid by whoever asked.** The Jobs page says who. From a player's log.
+- **"Ask for news" works in multiplayer** and says more. Thanks to Mask.
+- **Nobody holds it against you when nobody saw.** Looting the dead and missing goods need a witness. Bric3d's idea.
+- **An import tells you which jobs it ended.** Thanks to Geotanasy.
+- **The History keeps the good parts,** and remembers who got carried off. From players' saves.
+- **Extra Inventory Sections:** the neck slot no longer covers Hands. From a player's report.
+- **[Open Arms](https://steamcommunity.com/sharedfiles/filedetails/?id=3849771364):** a captive let out to work is still your captive.
+- **Recruits tell you when you've no room,** and nobody blesses Skeletons or calls every prisoner "he".
+- **Multiplayer:** prisoners last through a server restart, and your settings stay yours.
+- **Runs on Meitou up to 0.50.** Checked on 0.46.2, the newest.
+- **For mod makers:** API version 9, see MODDER_API.md.
+
+## Build 20261223di in full
+
+The change note above is short because Steam allows 8,000 characters.
+
+- **Prisoners matter now.** On by default for everyone. Keep a named Dust Bandit leader in your cage and after a day their gang may come to break them out.
+  Kral's Chosen may attack your gate for Maruka Tal-Khesh, and Sand Ninjas may slip in for Sayo of the Grey Ribbon. The Western Hive sends an envoy to
+  ransom its Queen, and freed captives are walked home. Each part has its own switch in Settings, under Prisoners. If you had picked Light or Record
+  only, they stay off, and so do the nicknames.
+- **Squad nicknames.** On by default. Squadmates who've been together a while call each other by names they've earned: Kipper for the one who's always flat
+  out, Garru for the one who carries everybody home, Spare Parts for four robotic limbs. A couple a day at most, never in the days after a death, and
+  not while someone is hurt, caged or taken.
+- **Five wanted outlaws show up at last, and they're after you.** Hask Morrow, Ilsa Hearthmourn, Aldric Roane, Tchik of Seven Voices and Veth of the Closed
+  Hand had contracts and stories, but their gangs were always made with nobody in them. Morrow, Hearthmourn, Roane, Hodd Crake and Pyke Ludlow also used to
+  walk right past you. Now they threaten your squad and attack. They leave everyone else alone, and won't start on a squad bigger than theirs.
+- **Rivals go by their own name.** The bandit who lost a leg to you is just Fitch now, and the news says "Fitch, who lost a leg to your squad". About one in
+  ten still gets a name like Fitch Crutch. Rivals already in your save keep the name they have. Jame's idea.
+- **A beaten band that says it won't fight keeps to it,** for half a day or until you hit them.
+- **Hand an outlaw in at any police desk and the contract on them is settled.** One live outlaw pays once.
+- **People say what they were meant to.** A lot of lines never came up. Lookouts now call out the bandits who attack anyone they meet. Those bandits have
+  their own words when they spot you. People you freed or saved thank you when you meet again. Someone who lost an arm in a town remembers it on coming
+  back. And a faction that likes you doesn't go quiet on you.
+- **Fights are counted fairly.** Running from a lost fight isn't a win. Avenging a squadmate takes the one who killed them, not any Dust Bandit. And you
+  broke a march only if your squad put down at least three of them.
+- **Trouble at a guild's shop stays the town's business.** Stealing from one used to hand the town's whole grudge to the guild, so paying the fine or doing
+  your time no longer helped.
+- **An outlaw's men wait outside town.** They used to follow you in and die to the guards.
+- **Longer jobs that end with a wanted outlaw tell you where to look,** and that outlaw is somewhere to be found. Marta Cull and The Convoy on the Tide
+  Line, for one.
+- **An outlaw you knock out and put down isn't a prisoner.** They only count as jailed in chains or a cage. If one gets out, whoever took over the gang
+  steps down after a few hours.
+- **Criers in more towns.** Deadcat's fishing villages, Flotsam Village and Mongrel have news of their own now, and Tech Hunter waystations call out every
+  time instead of half of it.
+- **Traders who stop at your outpost on their way to somewhere else count as visitors now.** Until now only ones who set out for your outpost did, so some
+  never made "first trader" on its Atlas page or took an offered guest bed.
+- **Your first bar, keep or hive mound goes on the record.** The first Swamp Bar, Swamp Inn, Hive Queen's Mound, Ancient Keep, Desert Manor, Stepped Keep
+  and metal Watchtower at each outpost gets a line in History and on its Atlas page. Ones you built before this show on the page without a day.
+- **A framed look for the Squad record.** In Settings, "Squad record window look", pick Framed for a shadowed frame and a parchment title band. Vanilla stays
+  the default. grizz's idea.
+- **New to try, off until you turn them on** (Settings, search "test"):
+  - **Hunters rob you and leave.** Bounty crews and the men an outlaw sends take half your cats, 5,000 at most, when they beat you, and walk away. Beat them
+    before they get away and you get it back. With it off they stay on you, as before.
+  - **Your own bar.** Build a Swamp Bar or Swamp Inn from Jame's
+    [Building Variety](https://steamcommunity.com/sharedfiles/filedetails/?id=3846561746) and squadmates inside talk over a drink. If the town and the bar are
+    open to the public and there's a stool free, one or two people from a visiting trade party come in for an hour. No money, no bonuses. Visitors need
+    Meitou 0.23 or newer.
+  - **Visitors notice how you build.** Hivers think your hive mound looks like home, and the Holy Nation has opinions about it. Once a day at most.
+  - **Outlaw camps leave a mark.** With moving outlaw camps on, the ground under a camp is trampled dirt and stays bare for three days after they leave.
+    Needs Meitou 0.27 or newer. It's kept in your save, so turn "Trampled ground at outlaw camps" off and save before you remove the mod.
+  - **Named outlaws get the blame for caravan raids.** With PZA's
+    [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634), people say whose lot raided a caravan, and the price on that outlaw grows.
+
+- **Tora knows about the duel.** The Shek sent you to duel Tora the Fearless, and she had nothing to say about it. Once a gate guard has told you the terms, talk
+  to her and she answers: call her out and it's a fight, or walk away. The guard now tells you where she lives, too. Her people still fight beside her. Thanks to Sonsee.
+- **Jobs you can find.** Tora's duel and about a dozen other jobs were so picky about who offers them that almost nobody did. Thanks to Sonsee.
+- **One person in a squad has the work.** Everyone in a squad used to offer you jobs and contracts. Now it's their leader, or one of them if the leader can't.
+  Holding Alt has less to work out in a crowd, too. Thanks to Jame.
+- **People speak Russian.** Play Kenshi in Russian and the people of this mod now speak it too: jobs, rumors, rivals and your own squad. Nobody has proofread it
+  yet, so if a line reads wrong, tell us which one and it gets fixed. A few lines, mostly short ones over people's heads, are still in English. More languages are planned. Thanks to Beep Tofuson,
+  who did the translation and the code behind it.
+
+- **People really come for your prisoners.** A gang only sent a rescue party if your squad had met whoever sent it, so almost none ever set out.
+  Those that did stood outside a locked cage with no way in. Now they come, they cut the lock if nobody can pick it, and you hear about it.
+
+- **Recruits tell you when you've no room.** Talk to one of our twelve recruits with a full squad and they used to say nothing at all.
+- **The Holy Nation doesn't bless Skeletons.** A few friendly greetings reached them too. Mercenaries also have more to say than two lines.
+- **People talk about your prisoner, whoever it is.** Buyers, bandits, bounty desks and your own squad called everyone you carried "he", women too.
+- **Rescuers from far away actually arrive.** Anyone walking to your outpost, be it a gang, a trader with news or the Hive's envoy, turned back after
+  three days however far they had to come. You could be told a gang was marching on you and never see them. They now get as long as the walk takes.
+- **The Western Hive really pays for its Queen.** While she's in your cage the game keeps every Hive caravan at home, so the envoy never set out,
+  and one who did had spent the ransom money on the way. Now the Hive sends an envoy, or a go-between if it can't, they ask you about her, they pay,
+  and they walk her home. Whoever is walked home gets there even when the last of their guards is dead.
+
+- **The envoy waits for your answer.** Save and load while an envoy stood there with the ransom and they walked off home with it. On the way to the
+  cage they took one step a second. And handing the Queen over from too far away now tells you to come closer. If nobody meets the envoy, the Hive sends
+  another three days later.
+
+- **Multiplayer: prisoners last through a restart.** A server that loaded its save wrote off everyone in your cages as missing, and sent away whoever
+  was on the road for them.
+
+- **Traders carry news again.** They stopped at the edge of your outpost, turned around and left. Now they come up to your squad and tell you.
+
+- **Outlaws are at their own camps.** Wandering squads could take the leader first, which left a gang with nobody to lead it.
+
+- **Nobody says you've been north unless you have.** Some people talked about your trip to the cannibals or the Fog Islands on day one. Now they
+  only do once your squad has been there. Squadmates also stop complaining about the acid rain and the dust a while after they've said it once, and
+  nobody barefoot complains about boots.
+
+- **Two deserters stopped preaching.** Hask Morrow and Aldric Roane walked away from the Holy Nation but still quoted Okran at everyone. And your own
+  squad no longer wonders what your own prisoner did.
+
+- **Multiplayer: your settings stay yours.** Joining a server put its settings into your own single player game. Settings you change while hosting
+  are saved now, and a dedicated server keeps its own through a restart.
+
+- **A squad's home is a house.** The Squads tab offered whatever you built closest to them, even a prisoner cage.
+
+- **Two towns with one name.** When the Fogmen take a village, the news says which one: "Hive Village near Stack".
+
+- **The Atlas doesn't count empty lists.** A page could say "Places (1)" with nothing under it.
+
+- **Works properly in games that aren't in English.** With a translation on, the world has other names for its factions, and much of the mod
+  didn't recognize them: titles for killing one kind of enemy never came, nobody talked about the wars, Dust and Starving Bandit rivals could never
+  be won over, and prices, warnings and some lines fell back to the plain ones. Kills you already have count.
+  From a player's save.
+
+- **"Ask for news" works in multiplayer.** The question never reached the server, so nobody answered. Thanks to Mask, who noticed.
+
+- **"Ask for news" only shows on people who can answer.** Someone who never speaks in the base game, like Scraphouse's Soldierbot Guards, still had
+  it and said nothing.
+
+- **An outlaw who gets out of jail is really out.** They went on counting as jailed for good, so their raids and contracts stopped and someone else
+  could take over their gang. And nobody is "free again" while still out cold on the floor. From a player's save.
+
+- **Two rivals won't share a nickname so easily.** Each has a second one now, so Flint the Unbowed can be followed by Edda the Unbroken. And a kill
+  goes into the History when it happened, not after things that came later. From a player's save.
+
+- **The neck slot no longer covers the Hands slot with Extra Inventory Sections.** With that mod on, keepsakes and charms go in its own neck
+  slot, and a right click puts them there. Anything already worn in ours moves across when you load your save, even with a full bag. Charms
+  worn there show on your character too. From a player's report.
+
+- **Rivals don't vanish.** A rival whose gang was somewhere off in the wilds could be written off as "never seen again" half a day after they
+  were due back. Now they get up to ten days to turn up. From a player's save.
+
+- **Nobody holds it against you when nobody saw.** Picking over the dead near a town only counts if one of its people is close and can see you.
+  Goods that go missing with no witness are only blamed on you if the town already knows you for trouble. And no town cares what you take off
+  a dead Fogman. Bric3d's idea.
+
+- **Ask for news gets you some.** With nothing else going on, people tell you which outlaws are out raiding or taking on men nearby, instead of
+  "Same as ever." From a player's log.
+
+- **The History keeps the good parts.** Scuffles nobody won aren't written down, the same rescue isn't told over and over, and when the History is
+  full, everyday fights drop off before the big moments do. From a player's save.
+
+- **Shek who serve the Kingdom don't talk like exiles.** Some guards in Squin had a message for home that they "couldn't carry" themselves. From a
+  player's log.
+
+- **Gossip says who it's about.** Around 150 tavern rumors talked about "he" or "she" and never gave a name. They do now. From players' logs.
+
+- **Personal errands go back to whoever asked.** If the Undertaker in Mongrel gives you a job, the Undertaker pays for it, not the nearest guard.
+  The Jobs page says who to see. If they're dead, jailed or nowhere to be found in their town, anyone like them will do. From a player's log.
+
+- **The History remembers who got carried off.** When Fogmen or slavers drag a squadmate away it goes in the History, along with who got them back.
+  From a player's log.
+
+- **One line when a faction can't make up its mind.** A faction that turns on you, warms to you and turns again on the same day gets one line in the
+  History, not three. From a player's save.
+
+- **Mongrel's guards have more to say,** and nobody in Mongrel talks about the town as somewhere they've only heard of. From a player's log.
+
+- **An import tells you which jobs it ended.** Importing a save starts every job over, and the open ones went without a word. Now a message names
+  them, and the History keeps the list. Thanks to Geotanasy for the report.
+
+- **Works better with Open Arms.** A captive your overseer lets out to work each morning is still your captive: no more "released" and "taken alive"
+  every day. Your squad stops calling out your own slaves as enemies, beating one isn't a won fight, and an outlaw you sell has "a new master"
+  instead of being taken on the road.
+
+- **Runs on Meitou up to 0.50.** Checked on Meitou 0.46.2, the newest release.
+
+- **For mod makers: API version 9.** A mod can say which squads are its guests, so TWR leaves them alone the way it does Bathhouse's and House
+  of Pancakes', and can let them join in bar talk. It can also read the live news. Details in `MODDER_API.md`.
+
+- **People leave a guest or a card game in peace.** Bathhouse's and House of Pancakes' guests, and anyone at a card table in PZA's Minigames, could
+  still get remarks from passers-by. Our lines leave them be now.
+
+- **A dozen remarks called whoever was listening "a man".** They fit anyone now.
+
 ## Build 20261222dh (Steam release)
 
 Fixes only this time. Checked with automated tests, including loading a save from the last build, but not play tested yet.

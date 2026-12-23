@@ -180,10 +180,38 @@ CONTRACT_OFFER_SPREAD = 3
 CONTRACT_LAW_CHARACTERS = {"United Cities": ("Samurai Police", "Police Sergeant")}
 
 
-def contract_offer_tags(key):
+# One person in a squad offers work (roadmap 2.154), so an errand takes two tags: about as many squads have it as when any of them could.
+JOB_OFFER_SPREAD = 2
+# Work whose own givers seldom or never roll the tags above also waits for one they do. Some people are always the same: every Anti-Slaver and
+# Hound is Brave, Finch and Iyo are Smart. (Sonsee, 2026-12-23: Tora's duel couldn't be found; 13 other jobs had nobody at all.) test_job_chances.py works
+# out each offer's chances from the built mod, and fails when a squad that carries it makes it too seldom.
+EXTRA_OFFER_TAGS = {
+    "de_hum": ("Smart",), "ol_veldt_harrow_contract": ("Brave",), "ol_teodric_clackjaw_contract": ("Traitorous",),
+    "ol_ulla_weeper_contract": ("Brave",), "ol_dunmar_quell_contract": ("Brave",), "ol_elric_vosk_contract": ("Traitorous",),
+    "ol_dunmar_quell_successor_contract": ("Brave",), "qc_caravan": ("Honorable",), "qc_hunt": ("Traitorous",), "qc_duel": ("Traitorous",),
+    "qc_red_bandit": ("Brave",), "qc_skeleton_bounty": ("Smart",), "qc_savant": ("Fearful",), "qc_hive_drone": ("Brave",),
+    "iq_shore": ("Honorable",), "iq_talker": ("Honorable", "Traitorous"), "iq_machines": ("Traitorous", "Smart"),
+    "iq_tinfist": ("Honorable", "Traitorous"), "iq_domes": ("Honorable", "Traitorous"), "iq_fog": ("Traitorous",),
+    "iq_rebirth": ("Honorable", "Dumb"), "rc_venna_q": ("Brave",), "rc_corvin_q": ("Honorable", "Traitorous"), "rc_dova_q": ("Traitorous",),
+    "rc_hale_q": ("Traitorous",), "rc_mara_q": ("Honorable",), "rc_nub_q": ("Brave",), "rc_wren_q": ("Honorable", "Brave"),
+    "cr_tally": ("Smart",), "cr_hide": ("Honorable",), "cr_note": ("Honorable",), "bg_as_splints": ("Brave",), "bg_sw_hemp": ("Honorable",),
+    "bg_tg_fabrics": ("Honorable",), "cargo_guild_gauges": ("Smart",),
+}
+
+
+def _offer_tags(key, spread):
     first = offer_tag(key)
     i = MEITOU_OFFER_TAGS.index(first)
-    return [MEITOU_OFFER_TAGS[(i + k) % len(MEITOU_OFFER_TAGS)] for k in range(CONTRACT_OFFER_SPREAD)]
+    tags = [MEITOU_OFFER_TAGS[(i + k) % len(MEITOU_OFFER_TAGS)] for k in range(spread)]
+    return tags + [PERSONALITY[name] for name in EXTRA_OFFER_TAGS.get(key, ()) if PERSONALITY[name] not in tags]
+
+
+def contract_offer_tags(key):
+    return _offer_tags(key, CONTRACT_OFFER_SPREAD)
+
+
+def job_offer_tags(key):
+    return _offer_tags(key, JOB_OFFER_SPREAD)
 
 
 class Compiler:
@@ -300,6 +328,11 @@ class Compiler:
             if who not in found:
                 self.errors.append(f"{ctx}: while_leads, but no line names {who}")
         return dict(d, lines=lines)
+
+    # Names for the regions a {"been_in": ...} condition asks about: talk that knows where the squad has been (Been.cs).
+    THE_NORTH = ["Cannibal Plains", "Darkfinger", "Northern Coast", "Hidden Forest", "Fog Islands", "Obedience"]
+    REGIONS = {"the north": THE_NORTH, "bad country": THE_NORTH + ["Skinner's Roam", "Sonorous Dark", "The Pits", "The Shrieking Forest", "Ashlands",
+                                                                   "Berserker Country", "Arach"]}
 
     # Talk that says or shows it only just happened. A world state stays true for the rest of the save, so without a limit people were
     # still "drinking tonight" to a death on day 20 when it was day 200 (SWEEP.md F28).
@@ -698,6 +731,11 @@ class Compiler:
                 self.lw_effects.append((lsid, f"tempermark:{e['mark']}:{e.get('kind', 'bump')}", 1))
             elif "favour" in e:                  # {"favour": n}: the speaker's faction thinks better of the squad by n (capped: contract favours)
                 self.lw_effects.append((lsid, "favour", int(e["favour"])))
+            elif "deed" in e:                    # {"deed": state, "relations": n}: once per faction and deed, however often it's remarked on
+                if self.state_sid(e["deed"], ctx):
+                    self.lw_effects.append((lsid, f"deed:{e['deed']}", int(e["relations"])))
+            elif "truce" in e:                   # {"truce": hours}: the speaker's band leaves the squad alone that long at most (Truces.cs);
+                self.lw_effects.append((lsid, "truce", int(e["truce"])))     # the engine's own DA_FLAG_TEMP_ALLY never wears off for the squad
             elif "alms" in e:                    # {"alms": cats}: the squad gave that many cats away (alms and offerings; squad titles count it)
                 self.lw_effects.append((lsid, "alms", int(e["alms"])))
             elif "gift" in e:
@@ -774,6 +812,79 @@ class Compiler:
         return (i.startswith("rm_") and i.endswith("_fresh")) or i.startswith("wn_") or (
             i.startswith("on_") and i.endswith(("_1_sight", "_3_sight", "_out_sight", "_caught_sight")))
 
+    # Meitou raises "I see an enemy" (66) only for a faction at -30 or worse with the squad, "I see an ally" (67) from 50 up, and "I see a
+    # neutral squad" (3) for everyone between. Robbers start at 0 or -10 and attack through their own talk on event 3, so what they say on
+    # sight goes there too (SWEEP.md F12). STRANGERS_ATTACK lines start the attack themselves, as vanilla's own shouts do: without that they
+    # would hold it up. They keep vanilla's restraint (not in town, not hurt, not outnumbered, never at someone jailed or already down).
+    ROBBERS = {"Skin Bandits", "Dust Bandits", "Starving Bandits", "Band of Bones", "Red Sabres", "Reavers", "Sand ninjas", "Black Dragon Ninjas",
+               "Black Desert Ninjas", "Swamp Ninjas", "Skeleton Bandits", "Shrieking Bandits", "Crab Raiders"}
+    STRANGERS_ATTACK = re.compile(
+        r"^(sb_v_enemy_(measure|polite|craft|patience|vanity|voice|name|stitch|tanning|sizing|shek|hiver|skeleton|greenlander|scorchlander|fogman|strangers)"
+        r"|hz_skin_see_enemy|hz_sv_dead_see_enemy|sb_sav_(jailed|dead)_enemy|b[a-d]_\w+_face(_\w+)?|fv_(bones|crabs|skelbandits)_enemy"
+        r"|fd_bdn_enemy_(gen|skel|shek|hive)|fd_sb_enemy_a|gb_toll_reaver_en\d|gm_\w+_(bitter|smug))$")
+    # An outlaw's men and the outlaws themselves come for the squad by other means; a beaten band's line calls the fight off by itself.
+    STRANGERS_SAY = re.compile(r"^(on_\w+_reprisal|ol_\w+_taunt|gm_\w+_wary)$")
+    # Whether these five are meant to be enemies at all is an open question (SWEEP.md question 4): they offer to work for the squad.
+    FOR_HIRE = {"Ferrant Dray", "Cuddy Pell", "Elric Vosk", "Slate Fennick", "Isolde Marr"}
+    # Wanted raiders copied from peaceful patrols, and whoever takes over from them: their taunt is where the fight with the squad starts. The job
+    # "attack enemies and neutrals" would have set them on every caravan and farmer they met, too (the user, 2026-12-23: only the squad).
+    HUNT_THE_SQUAD = {"Hask Morrow", "Tobin Ashe", "Ilsa Hearthmourn", "Brother Caddoc", "Hodd Crake", "Wenna Crake", "Pyke Ludlow", "Esme Ludlow",
+                      "Aldric Roane", "Brother Hale"}
+    ATTACK_GUARDS = [("me", c) for c in ("DC_IS_SLAVE", "DC_IS_IMPRISONED", "DC_IN_COMBAT", "DC_IS_OUTNUMBERED", "DC_BROKEN_LEG", "DC_BROKEN_ARM",
+                                         "DC_IN_A_NON_PLAYER_TOWN")] + [("target", c) for c in ("DC_IS_IMPRISONED", "DC_SQUAD_IS_DOWN", "DC_I_LOVE_THIS_GUY")]
+
+    def for_strangers(self, d):
+        """The copy of an "I see an enemy" dialogue for the neutral people who say it just as well, or None."""
+        i = str(d.get("id", ""))
+        if getattr(self, "target", "kenshi") != "meitou" or d.get("event") != "EV_I_SEE_ENEMY_PLAYER":
+            return None
+        hunts = i.startswith("ol_") and i.endswith("_taunt") and set(d.get("characters") or []) <= self.HUNT_THE_SQUAD
+        attack, says = hunts or self.STRANGERS_ATTACK.match(i), self.STRANGERS_SAY.match(i)
+        if not attack and not says or set(d.get("characters") or []) & self.FOR_HIRE:
+            return None
+        facs = list(d.get("factions") or [])
+        if not i.startswith(("on_", "ol_")):
+            facs = [f for f in facs if f in self.ROBBERS]
+            if not facs:
+                return None
+        have = {(c.get("cond"), c.get("who")) for c in d.get("if") or []}
+        conds = list(d.get("if") or [])
+        if not d.get("player_only"):
+            conds.append({"cond": "DC_IS_PLAYER", "who": "target", "value": 1})
+        copy = dict(d, id=f"{i}_stranger", event="EV_I_SEE_NEUTRAL_SQUAD", one_at_a_time=True)
+        if facs:
+            copy["factions"] = facs
+        if attack:
+            conds += [{"cond": c, "who": who, "value": 0} for who, c in self.ATTACK_GUARDS if (c, who) not in have]
+            copy["lines"] = [dict(ln, effects=list(ln.get("effects") or []) + [["DA_ATTACK_CHASE_FOREVER", 0]]) for ln in d["lines"]]
+            # The game's "outnumbered" counts enemies it can see, and someone it's still neutral to is none: three men took on twenty.
+            if hunts:
+                copy["lw_if"] = list(d.get("lw_if") or []) + [{"outnumbered": 0}]
+            copy["chance"] = 100 if hunts else min(d.get("chance", 100), 40)
+        elif i.startswith("gm_"):
+            copy["score"] = 20                       # over vanilla's own attack: the point is that this band lets the squad pass
+        copy["if"] = conds
+        return copy
+
+    # What a stranger remarks on, a friend does too: titles, gifts, news, gear, what someone carries (SWEEP.md F41). Left out: the wary,
+    # the cold, tolls, and whatever is only said below a relation of 50.
+    ALLIES_TOO = re.compile(
+        r"^(rm_\w+|wn_\w+|on_\w+|nt_(liked|town|legend|drifters)_\w+|nt_tm_\w+_admire|tm_\w+_(admire_once|gift)|ci_\w+|gq_\w+|gl_\w+|mm_\w+"
+        r"|rv_\d_sight|hz_far_\w+|ev_(starve_(aid|skeleton|lawless|hn)|leg_(generic|shek|hn)|ko_(generic|shek|hn)|limbs_(tech|shek|uc|hive)|bounty_\w+"
+        r"|escaped_free|shackles_free)|uc_(?!vault|gate)\w+|wc_(?!ally_|enemy_)\w+|wc_enemy_\w+_friends)$")
+
+    def for_allies_too(self, d):
+        """Whether an "I see a neutral squad" dialogue is also for allies of the speaker's faction."""
+        if getattr(self, "target", "kenshi") != "meitou" or d.get("event") != "EV_I_SEE_NEUTRAL_SQUAD" or str(d.get("id", "")).endswith(("_stranger", "_reprisal")):
+            return False
+        if any("despised" in c or c.get("heat") == ">" for c in d.get("lw_if") or []):
+            return False
+        for c in list(d.get("if") or []) + ([{"cond": "DC_RELATIONS", "cmp": d["relation"][0], "value": d["relation"][1]}] if d.get("relation") else []):
+            if c.get("cond") in ("DC_RELATIONS", "DC_REPUTATION") and c.get("cmp") in ("<", "=", "==") or c.get("cond") == "DC_IS_ALLY" and not c.get("value"):
+                return False
+        praise = any(e.get("relations", 0) > 0 for ln in d["lines"] for e in ln.get("lw_do", []) if "deed" in e)
+        return bool(praise or self.ALLIES_TOO.match(str(d.get("id", ""))))
+
     def check_pause(self, spec, ctx):
         """The game's "repetition limit" is a code, not hours. Anything else is no pause at all (SWEEP.md: 154 dialogues said 24)."""
         if spec.get("repeat", 0) not in range(7):
@@ -816,12 +927,15 @@ class Compiler:
                 and not d.get("_cry") and not str(d.get("id", "")).startswith("cr_")):
             self.stats["crier_event_kept_clear"] = self.stats.get("crier_event_kept_clear", 0) + 1
             return
-        if d.get("while_leads") and getattr(self, "target", "kenshi") == "meitou":
+        if d.get("while_leads") and getattr(self, "target", "kenshi") == "meitou" and not str(d["id"]).endswith("_stranger"):
             d = self.while_leads(d, ctx)
-        if getattr(self, "target", "kenshi") == "meitou":
+        if getattr(self, "target", "kenshi") == "meitou" and not str(d["id"]).endswith("_stranger"):
             d = self.just_now(d)
         if d.get("about") and getattr(self, "target", "kenshi") == "meitou" and not any("about" in c for c in d.get("lw_if") or []):
             d = dict(d, lw_if=list(d.get("lw_if") or []) + [{"about": self.look("character", d["about"], ctx)}])
+        if stranger := self.for_strangers(d):
+            self.build_dialogue(stranger)
+            self.stats["for_strangers"] = self.stats.get("for_strangers", 0) + 1
         # Contraband (Meitou only): every DC_HAS_ILLEGAL_ITEM check that finds something posts "X has been discovered smuggling Y", so each
         # of our lines that checks is another public discovery (Discord 2026-12-08: UC nobles caught with their own Bloodrum again and
         # again). Lines from people who aren't the law ("I didn't see it") are left out, the rest go to the law's packages alone
@@ -936,6 +1050,8 @@ class Compiler:
                               repetition=d.get("repeat", 0), chance=chance,
                               one_at_a_time=d.get("one_at_a_time", d.get("event") in ("EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ENEMY_PLAYER", "EV_I_SEE_ALLY_PLAYER")), locked=d.get("locked", False), score_bonus=score,
                               for_enemies=d.get("for_enemies", False), target_type=d.get("target_type", 0))
+        if any("of_the_kingdom" in c for c in lw_if):       # the check adds a point, as below
+            self.b.records[-1]["int"]["score bonus"] -= 1
         if quest := d.get("until_taken"):                   # points at an errand: said until it's taken (make_quest adds the check)
             root = self.b.records[-1]
             root["int"]["score bonus"] -= 1                 # the check adds a point: keep the line's rank among its siblings
@@ -957,7 +1073,15 @@ class Compiler:
             for pkg in pkgs:
                 self.b.attach(pkg, sid, d["event"])
                 self.stats["attached"] += 1
+            if self.for_allies_too(d):
+                for pkg in pkgs:
+                    self.b.attach(pkg, sid, "EV_I_SEE_ALLY_PLAYER")
+                self.stats["for_allies_too"] = self.stats.get("for_allies_too", 0) + 1
         self.stats["dialogues"] += 1
+        if feature := getattr(self, "feature", None):       # this whole pack goes by one of the helper's switches
+            if not hasattr(self, "lw_marks"):
+                self.lw_marks = []
+            self.lw_marks.append((sid, "feature:" + feature, 0, 0, 1))
         if lw_if:
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
@@ -995,7 +1119,7 @@ class Compiler:
                         self.lw_marks.append((sid, "voices:" + c["voices_cover"], 0, 0, int(c["value"])))
                 elif "target_near" in c:             # {"target_near": "<"|">"|"=", "value": m}: metres between the speaker and the target
                     self.lw_marks.append((sid, "targetnear", 1, {"=": 0, "<": 1, ">": 2}[c["target_near"]], int(c["value"])))
-                elif "raid" in c:                    # {"raid": name, "value": 1 out | 2 caught | 3 got away}: a harassment raid's state (Raids.cs)
+                elif "raid" in c:                    # {"raid": name, "value": 1 out | 2 caught | 3 got away | 4 beaten by the squad}: a harassment raid's state (Raids.cs)
                     self.lw_marks.append((sid, "raid:" + c["raid"], 0, 0, int(c["value"])))
                 elif "news" in c:                    # {"news": k}: news slot k (other mods' news, News.cs) is live near the speaker
                     self.lw_marks.append((sid, f"news:{int(c['news'])}", 0, 0, 1))
@@ -1020,6 +1144,22 @@ class Compiler:
                     self.lw_marks.append((sid, "atrebirth", 0, 0, int(c["at_rebirth"])))
                 elif "lived_in" in c:                # {"lived_in": 1}: the speaker is in a town with people in it who'd have them, not a den or a ruin
                     self.lw_marks.append((sid, "livedin", 0, 0, int(c["lived_in"])))
+                elif "of_the_kingdom" in c:          # {"of_the_kingdom": 0}: the speaker isn't one of the Shek Kingdom's own (or Kral's Chosen): an exile
+                    self.lw_marks.append((sid, "kingdom", 0, 0, int(c["of_the_kingdom"])))
+                elif "gave_job" in c:                # {"gave_job": quest id}: the speaker is the one who gave the squad that errand ("You have my coin")
+                    self.lw_marks.append((sid, f"gavejob:Quest {c['gave_job']}", 0, 0, 1))
+                elif "didnt_give_job" in c:          # {"didnt_give_job": quest id}: the speaker isn't that one ("Another told me of a hide")
+                    self.lw_marks.append((sid, f"notgavejob:Quest {c['didnt_give_job']}", 0, 0, 1))
+                elif "outnumbered" in c:             # {"outnumbered": 0}: the squad around the target isn't bigger than the speaker's own band
+                    self.lw_marks.append((sid, "outnumbered", 1, 0, int(c["outnumbered"])))
+                elif "been_in" in c:                 # {"been_in": "the north" | "bad country" | [zones], "days": n}: one of the squad was there less than n days ago
+                    names = self.REGIONS.get(c["been_in"], []) if isinstance(c["been_in"], str) else c["been_in"]
+                    ids = [z["sid"] for name in names for z in self.db.find("zone", name)[-1:]]
+                    if not ids or len(ids) != len(names):
+                        self.errors.append(f"{ctx}: been_in names a zone the game doesn't have: {c['been_in']}")
+                    self.lw_marks.append((sid, "been:" + "|".join(ids), 0, 1, int(c["days"])))
+                    if c.get("back"):                # and they're out of there: a whole day since ("Back from the north")
+                        self.lw_marks.append((sid, "been:" + "|".join(ids), 0, 2, 0))
                 elif "about" in c:                   # {"about": character}: that person is alive and hasn't joined the squad (SWEEP.md F19)
                     self.lw_marks.append((sid, f"about:{c['about']}", 0, 0, 1))
                 elif "near_place" in c:              # {"near_place": town}: the speaker is near that town (talk about a boss, Atlas homes)
@@ -1236,6 +1376,10 @@ class Compiler:
         r["id"] = 0
         r["flags"] = B.NEW
         r["tail"] = 0
+        if r.get("type") == 52:  # squad
+            # A squad with a world state that doesn't hold is made with nobody in it. Vanilla's templates carry them (Holy Nation Outlaws roam once
+            # the Phoenix, Seta and Valtena are gone), so Hask Morrow, Ilsa Hearthmourn, Aldric Roane, Tchik and Veth could never appear.
+            r["ref"].pop("world state", None)
         return r
 
     def _outlaw_token(self, template, holder, name, story, bounty, sid=None):
@@ -1252,6 +1396,9 @@ class Compiler:
         gone = {self.look("package", name, ctx) for name in o.get("drop_packages", [])}
         if gone:
             character["ref"]["dialogue package"] = [e for e in character["ref"].get("dialogue package", []) if e[0] not in gone]
+        # someone who left the template's life behind: Hask Morrow, a deserter, went on preaching to "heretics" like a paladin (the test bench, 2026-12-23)
+        if voice := [self.look("package", name, ctx) for name in o.get("voice", [])]:
+            character["ref"]["dialogue package"] = [[sid, 0, 0, 0] for sid in voice if sid]
 
     def make_outlaw(self, o):
         """A named, unique character with a bounty, its roaming squad, and spawn entries in the zones' ground biomes."""
@@ -1738,7 +1885,14 @@ class Compiler:
         self.quest_leg(rl, qid, int(rep.get("reward", 1000)), pay=True)   # Meitou: the long road pays (from the start through every step to here)
         self.stats["lines"] += 1
         self.stats["variants"] += len(rep["say"])
-        report = self.b.dialogue(f"{qid}_report", [(rl, 0)], monologue=True, refs=rrefs, score_bonus=10, conditions=conds_of(rep))
+        # "giver_pays": an errand run for one person is reported to that person, not to whoever of their kind is asked (Meitou #3428: a
+        # Shinobi Guard paid for the Undertaker's cut name and swore not to forget it). JobGivers.cs says who may stand in, and when.
+        in_person = bool(q.get("giver_pays")) and getattr(self, "target", "kenshi") == "meitou"
+        report = self.b.dialogue(f"{qid}_report", [(rl, 0)], monologue=True, refs=rrefs, score_bonus=10 - in_person, conditions=conds_of(rep))
+        if in_person:                                               # the check adds a point: keep the report's rank
+            if not hasattr(self, "lw_marks"):
+                self.lw_marks = []
+            self.lw_marks.append((report, f"jobgiver:Quest {qid}", 0, 0, 1))
         for pkg in rpk:
             self.b.attach(pkg, report, ev)
             self.stats["attached"] += 1
@@ -1762,6 +1916,14 @@ class Compiler:
                              refs=dict(rline_refs))
             self.quest_leg(hl, qid, int(rep.get("reward", 1000)), pay=True)
             held = self.b.dialogue(f"{qid}_report_held", [(hl, 0)], monologue=True, refs=hrefs, score_bonus=10, conditions=conds_of(rep))
+            taken = [e[0] for e in (self._our_states.get(held_sid) or self.db.recs.get(held_sid) or {"ref": {}})["ref"].get("NPC is", ())]
+            who_held = (self.db.recs.get(taken[0]) or next((r for r in self.b.records if r["sid"] == taken[0]), None)) if len(taken) == 1 else None
+            # one of many (a Fog Prince) has no state to doubt: meitou_target asks about the squad's cages instead
+            if getattr(self, "target", "kenshi") == "meitou" and who_held and who_held["bool"].get("unique"):
+                # the state turns true when anyone picks them up and stays true after they walk off (HeldTruth.cs)
+                if not hasattr(self, "lw_marks"):
+                    self.lw_marks = []
+                self.lw_marks.append((held, f"held:{taken[0]}", 0, 0, 1))
             for pkg in rpk:
                 self.b.attach(pkg, held, ev)
                 self.stats["attached"] += 1
@@ -1818,9 +1980,9 @@ class Compiler:
         self.stats["variants"] += len(offer["say"]) + len(offer["accept"]) + len(offer["accepted"]) + len(offer.get("decline", [1]))
         ocs = conds_of(offer)
         if ev == "EV_PLAYER_TALK_TO_ME":         # spread talk offers over characters by a stable personality tag, not by chance
-            tagc = self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(qid), "value": 1}, ctx)
-            if tagc:
-                ocs = ocs + [tagc]
+            tags = job_offer_tags(qid) if getattr(self, "target", "kenshi") == "meitou" else [offer_tag(qid)]
+            tagcs = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": t, "value": 1}, ctx) for t in tags]
+            ocs = ocs + [t for t in tagcs if t]
             notrader = self.condition({"cond": "DC_IS_A_TRADER", "who": "me", "value": 0}, ctx)   # barmen and shopkeepers never offer work
             if notrader:
                 ocs = ocs + [notrader]
@@ -1828,13 +1990,18 @@ class Compiler:
         else:
             ochance = min(float(offer.get("chance", 40.0)), 25.0)
         adjustment = self.guard_holy_offer(offer, ocs, ctx) if ev == "EV_PLAYER_TALK_TO_ME" else 0
+        if ev == "EV_PLAYER_TALK_TO_ME":
+            adjustment -= 2 * (len(tags) - 1)            # each tag scores +2: keep the rank one tag gave
+        kingdom = "of_the_kingdom" in offer and getattr(self, "target", "kenshi") == "meitou"    # the check adds a point: keep the offer's rank
         od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance,
-                             conditions=ocs, score_bonus=adjustment - 2 * len(dead))   # a world state scores +2: keep the offer's rank
+                             conditions=ocs, score_bonus=adjustment - 2 * len(dead) - (1 if kingdom else 0))   # a world state scores +2: keep the offer's rank
         if getattr(self, "target", "kenshi") == "meitou":       # no offers to a holder of a title the giver's faction despises
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
             self.lw_marks.append((od, "despised", 1, 0, 0))
             self.lw_marks.append((od, "giver", 0, 0, 1))          # errands too: never from a vagrant (GiverRules.cs)
+            if kingdom:                                           # an exile's errand isn't offered by someone who still serves the Kingdom
+                self.lw_marks.append((od, "kingdom", 0, 0, int(offer["of_the_kingdom"])))
         for pkg in (self.not_trade(opk) if ev == "EV_PLAYER_TALK_TO_ME" else opk):    # offers never go to shop and bar staff
             self.b.attach(pkg, od, ev)
             self.stats["attached"] += 1
@@ -1848,13 +2015,15 @@ class Compiler:
             rtext = ["You said you lost it? Here. Another. Keep it somewhere that is not full.", "Your hands were full, I think. Take it again. Do not drop it.",
                      "I thought so. Here, once more. Make room first.", "Another, then. Do not make me ask a third time."]
             rl2 = self.b.line(rtext, refs=self.refs_from({"give_items": offer["give_items"]}, ctx))
-            rd = self.b.dialogue(f"{qid}_again", [(rl2, 0)], monologue=True, refs=rrefs2, chance=100.0, score_bonus=10,
+            rd = self.b.dialogue(f"{qid}_again", [(rl2, 0)], monologue=True, refs=rrefs2, chance=100.0, score_bonus=10 - in_person,
                                  conditions=[x for x in (self.condition({"cond": "DC_IS_A_TRADER", "who": "me", "value": 0}, ctx),) if x])
             if getattr(self, "target", "kenshi") == "meitou":
                 # only when nobody in the squad carries the item any more: this line outranks the speaker's own talk, so without the
                 # check every possible giver opened with it (and handed out another) for as long as the job was open (TWR issue #31)
                 if not hasattr(self, "lw_marks"):
                     self.lw_marks = []
+                if in_person:
+                    self.lw_marks.append((rd, f"jobgiver:Quest {qid}", 0, 0, 1))
                 for name, _count in offer["give_items"]:
                     if (isid := self.look("item", name, ctx)):
                         self.lw_marks.append((rd, "squaditem:" + isid, 0, 0, 0))
@@ -1873,6 +2042,7 @@ class Compiler:
                 "payers": q.get("job_payers", destinations(rspec)), "pay": int(rep.get("reward", 1000)),
                 "rewardItems": [name for name, _ in rep.get("give_items", [])],
                 "replacement": bool(offer.get("give_items")),
+                "giverPays": in_person,
                 "reportState": rep.get("state"),
                 "targetRecord": self.killed_npc(self.state_sid(rep["state"], ctx)) if state else None,
                 "reportHeldState": held_state if held_sid else None,
@@ -1915,10 +2085,10 @@ class Compiler:
             reply = self.b.line([text["reply"]], speaker="T_TARGET_IF_PLAYER")
             decline = self.b.line(["Another time."], speaker="T_TARGET_IF_PLAYER")
             line = self.b.line([text["say"]], children=[(reply, 0), (decline, 0)])
-            tag = self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": offer_tag(qid), "value": 1}, ctx) if label == "offer" else None
+            tags = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": t, "value": 1}, ctx) for t in job_offer_tags(qid)] if label == "offer" else []
             dialogue = self.b.dialogue(f"{qid}_{label}", [(line, 0)], monologue=True,
-                                       refs={"my faction": [(faction_sid, 1)]}, chance=100.0, conditions=[tag] if tag else [],
-                                       score_bonus=0 if label == "offer" else 12 if label != "repay" else 11)
+                                       refs={"my faction": [(faction_sid, 1)]}, chance=100.0, conditions=[t for t in tags if t],
+                                       score_bonus=-2 * (len(tags) - 1) if label == "offer" else 12 if label != "repay" else 11)
             for pkg in self.not_trade(self.packages_for({"factions": [who], "event": event}, [faction_sid], ctx)):
                 self.b.attach(pkg, dialogue, event)
                 self.stats["attached"] += 1
@@ -2091,6 +2261,7 @@ class Compiler:
                 self.make_contract(c)
             except Exception as e:
                 self.errors.append(f"contract '{c.get('id')}': {type(e).__name__}: {e}")
+        self.feature = pack.get("feature") if getattr(self, "target", "kenshi") == "meitou" else None
         for d in pack.get("dialogues", []):
             try:
                 self.build_dialogue(d)

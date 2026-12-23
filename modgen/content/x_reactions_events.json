@@ -51,7 +51,7 @@
       "Sent by the heretics, were you? You won't walk back to tell them it failed.",
       "Okran guards his own. You should have prayed before you tried that.",
       "Murder in the street! Seize the heretic!",
-      "You failed. Okran preserve me, and may he be slow with you."
+      "You failed. Okran preserve me, and may He be slow with you."
      ],
      "effects": [
       [
@@ -100,7 +100,7 @@
      "say": [
       "Murder! Someone tried to murder me!",
       "Aah! Heretic! Help, somebody, help me!",
-      "He tried to kill me! Paladins!",
+      "They tried to kill me! Paladins!",
       "Not me, not me, I have done nothing! Okran, save me!",
       "Guards! There's a killer among the faithful!",
       "I'm a good believer! Why would anyone..."
@@ -286,7 +286,7 @@
       "I only sell boots! Why would anyone...",
       "I have a family! I have debts! I am not worth killing!",
       "Is there no law here? Someone, please!",
-      "He tried to cut me! Is no one going to do something?",
+      "They tried to cut me! Is no one going to do something?",
       "I knew I should have hired a bodyguard."
      ],
      "effects": [
@@ -712,7 +712,7 @@
      "say": [
       "Cutting up a trader? That will cost you your freedom.",
       "A knife for a slaver. Whoever hired you knows our trade. We know theirs.",
-      "Chains for him! Alive, if he runs. The price drops if he dies.",
+      "Chains for that one! Alive, even if there's running. The price drops with a corpse.",
       "Assassin! Get the shackles!",
       "I have sold better men than you for less. Now I'll sell you out of spite."
      ],
@@ -911,7 +911,7 @@
       "You carry one of ours. The paladins will have your legs for that.",
       "Drop them, heretic, or you'll meet Okran sooner than you meant.",
       "Thief of the faithful! You won't take them past me.",
-      "Okran sees you with them on your shoulder. Put them down. He's patient. I'm not."
+      "Okran sees you with one of ours on your shoulder. Put them down. He's patient. I'm not."
      ],
      "effects": [
       [
@@ -970,9 +970,9 @@
     {
      "say": [
       "They're taking them! Kidnapper! Guards!",
-      "Paladins! He has one of us!",
+      "Paladins! They've got one of us!",
       "Put them down! Okran have mercy, put them down!",
-      "Someone stop him! He's carrying them off!",
+      "Someone stop them! They're carrying one of us off!",
       "Where are the guards? Where are the guards?"
      ],
      "effects": [
@@ -1100,7 +1100,7 @@
    "lines": [
     {
      "say": [
-      "He has taken one of ours!",
+      "They've taken one of ours!",
       "Put them down! Please! They have done nothing!",
       "Kidnapper! Get the others! Get everyone!",
       "That's my neighbour! Let go!",
@@ -1165,7 +1165,7 @@
     {
      "say": [
       "Stop! That's my friend! Put them down!",
-      "He's carrying them off! Someone, anyone!",
+      "They're carrying one of us off! Someone, anyone!",
       "No, no, no! Not them! Please!",
       "Kidnapper! Run! Get help!",
       "Let them go! Please, let them go!"
@@ -2283,7 +2283,7 @@
      "say": [
       "Stealing from slavers? That's a bad business, friend.",
       "Put it back. Everything in here's already sold.",
-      "Thief! Shackles for him!",
+      "Thief! Shackles for that one!",
       "You take what isn't yours? Then you can be what isn't yours.",
       "I trade in people, and even I think that's low."
      ],
@@ -2509,7 +2509,7 @@
       "Hey! That's mine! Give it back!",
       "Thief! Please, I have so little!",
       "Put it down! Put it down, I'll scream!",
-      "Help! He's robbing me! Somebody!",
+      "Help! I'm being robbed! Somebody!",
       "I worked for that! Stop!"
      ],
      "effects": [
@@ -3126,7 +3126,7 @@
       "How the /FUCKING/ hell did you get in here?",
       "You're in the wrong place at the wrong time, /RUNT/.",
       "Nobody walks into our camp. Nobody walks out, either.",
-      "Not one of ours. Kill him!"
+      "Not one of ours. Kill them!"
      ],
      "effects": [
       [

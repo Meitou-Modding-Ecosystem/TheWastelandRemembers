@@ -57,6 +57,12 @@ public sealed class ContractOfferWorldTests
             LwMod.OfferWhy(world, beside, member, "band 2", "not ready");
             LwMod.OfferWhy(world, beside, member, "band 2", "not ready");
             Assert.Single(lines, l => l.Contains("Guard beside"));
+
+            // Meitou #3408: one line, not one from each guard in Squin
+            var next = W.Spawn(world, "Guard next to them", W.Bandits, Vector3.UnitX * 60);
+            LwMod.OfferWhy(world, beside, member, "band 3 (test)", "the squad isn't ready", squadWide: true);
+            LwMod.OfferWhy(world, next, member, "band 3 (test)", "the squad isn't ready", squadWide: true);
+            Assert.Single(lines, l => l.Contains("band 3 (test)"));
         }
         finally { LwMod.Log = previous; }
     }

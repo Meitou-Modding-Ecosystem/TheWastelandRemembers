@@ -184,10 +184,10 @@
     {
      "say": [
       "Hands off your weapons until I say, but be ready. If they come low in the grass, we do not talk. We run, then we fight.",
-      "Rope him short. If he stumbles, he drags us all. Cut him loose before you let him drag us.",
-      "Nobody talks to him. Nobody gives him water. If he's quiet, we're all quiet.",
-      "If it comes to a chase, he goes in the bushes. I am sorry. I do not like it either.",
-      "He's worth good money, and the Plains would pay in bones."
+      "Keep the rope short. One stumble drags us all. Cut the captive loose before it comes to that.",
+      "Nobody talks to the captive. Nobody gives the captive water. A quiet captive means a quiet road.",
+      "If it comes to a chase, the captive goes in the bushes. I am sorry. I do not like it either.",
+      "That one's worth good money, and the Plains would pay in bones."
      ],
      "has_package": [
       "Player THUG"
@@ -202,10 +202,10 @@
     },
     {
      "say": [
-      "Whoever you tied up is shaking so hard the rope sings. Even he knows where we are.",
-      "He wakes and sobs and sleeps. Better than the other thing. The other thing being what is coming for him.",
-      "He's tied and he's awake. I wish he weren't. I wish I weren't.",
-      "Make sure the knots hold. If he runs, he leads them to us.",
+      "Whoever you tied up is shaking so hard the rope sings. Even the captive knows where we are.",
+      "Wakes and sobs and sleeps, our captive. Better than the other thing. The other thing being what's out there.",
+      "The captive's tied, and awake. I wish only the first were true. I wish I were asleep too.",
+      "Make sure the knots hold. A runaway leads them straight to us.",
       "They'll smell a bound man across the whole plain."
      ],
      "has_package": [
@@ -359,11 +359,11 @@
     },
     {
      "say": [
-      "He can't stop crying through the gag. Good. Let him cry, but do it quietly, for all our sakes.",
-      "Mind your captive. Cannibals prize a fresh prisoner. We're close enough that he can smell the pot.",
-      "Don't look at him. If he sees a face he knows, he will cry out. Then we all cry out.",
-      "He knows this place. He knew it before we told him. That is the worst thing about him.",
-      "If they offer to buy him, we say no. If they offer to take him, we say we aren't selling."
+      "There's crying behind that gag. Fine. Cry, but quietly, for all our sakes.",
+      "Mind your captive. Cannibals prize a fresh prisoner. We're close enough to smell the pot.",
+      "Don't meet the captive's eyes. A kind face, and there'll be crying out. Then we all cry out.",
+      "The captive knows this place. Knew it before we said a word. That is the worst of it.",
+      "If they offer to buy our captive, we say no. If they offer to take our captive, we say we aren't selling."
      ],
      "has_package": [
       "Player THUG"
@@ -504,11 +504,11 @@
     },
     {
      "say": [
-      "He keeps staring inland. Good eyes. He knows what's out there. We're only passing, friend, only passing.",
+      "Our captive keeps staring inland. Good eyes. Knows what's out there. We're only passing, friend, only passing.",
       "If the sea gets quiet, they're coming. If it gets loud, they're coming.",
-      "He keeps looking at the water. I think he's hoping for a boat.",
-      "If he calls out, they will hear it on the whole coast. Hold something over his mouth.",
-      "Whatever we do with him, we do it before dark."
+      "The captive keeps looking at the water. Hoping for a boat, I think.",
+      "One shout from the captive and they'll hear it on the whole coast. Hold something over that mouth.",
+      "Whatever we do with the captive, we do it before dark."
      ],
      "has_package": [
       "Player THUG"
@@ -649,11 +649,11 @@
     },
     {
      "say": [
-      "Hush him. If he screams in these woods, we're lunch for whoever hears it.",
+      "Hush that one. A scream in these woods, and we're lunch for whoever hears it.",
       "We stop for a moment only, and nobody leaves his boots. Anything left on the ground tonight won't be found.",
-      "He isn't struggling any more. That's worse. A quiet man in a forest is a dinner bell.",
-      "Tie his hands to the rope, not to each other. If we are jumped, I can cut him loose.",
-      "The ninjas won't help. The tribes won't wait. He's on his own and so are we."
+      "The struggling's stopped. That's worse. Who goes quiet in a forest unless they've heard something?",
+      "Tie the captive's hands to the rope, not to each other. If we are jumped, that's one quick cut.",
+      "The ninjas won't help. The tribes won't wait. Our captive's got nobody, and neither have we."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -819,11 +819,11 @@
     },
     {
      "say": [
-      "Whatever happens, he lives or dies with his skin on. I want that clear. The skinners can have nothing.",
-      "His skin, his skin, his skin. Look after his skin. Remember we have to give it back whole.",
-      "He won't wake up for another hour. Good. If he wakes here, he will think of nothing else.",
-      "Don't let him see the ridge. He will start to count the skins.",
-      "If they want him, they'll take him, and us with him. Keep him hidden under the cloak."
+      "Whatever happens, our captive lives or dies with skin on. I want that clear. The skinners can have nothing.",
+      "The skin, the skin, the skin. Look after the captive's skin. Remember we have to give it back whole.",
+      "That one won't wake for another hour. Good. Wake here once, and you think of nothing else.",
+      "Don't let the captive see the ridge. Nobody should start counting the skins.",
+      "If they want our captive, they'll take the lot of us. Keep that one hidden under the cloak."
      ],
      "has_package": [
       "Player THUG"
@@ -976,11 +976,11 @@
     },
     {
      "say": [
-      "Look at him. He knows. He knows what this place does to people like him. We should have left him on the road.",
+      "Look at that face. That's somebody who knows what this place does to people. We should have left our captive on the road.",
       "It won't be worth the trouble. A man who has been through this isn't worth much on the market. I'm sorry.",
-      "He knows where we're headed. He kept quiet till now. He has started to shake.",
-      "If he screams, it will carry. If it carries, they will come to meet it.",
-      "I don't like how he looks at the gates. He looks at them like a man who has been before."
+      "The captive knows where we're headed. Not a sound till now. Now there's shaking.",
+      "One scream from our captive will carry. If it carries, they will come to meet it.",
+      "I don't like how our captive looks at the gates. That's the look of somebody who has been before."
      ],
      "has_package": [
       "Player THUG"
@@ -1121,11 +1121,11 @@
     },
     {
      "say": [
-      "He is awfully quiet, the one you carry. He has seen the skinless ones, I think. They look alike, from inside.",
-      "He isn't afraid. He's resigned. That's scarier.",
-      "He keeps staring at the pits. I think he has seen one from the inside.",
+      "Awfully quiet, the one you carry. Has seen the skinless ones, I think. They look alike, from inside.",
+      "That one isn't afraid. That one's resigned. That's scarier.",
+      "The captive keeps staring at the pits. Has seen one from the inside, I think.",
       "A fresh body is a finer commodity here than gold.",
-      "If we get jumped, throw him at them. It will buy us a minute."
+      "If we get jumped, throw the captive at them. It will buy us a minute."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -1291,11 +1291,11 @@
     },
     {
      "say": [
-      "He thrashes against the fog like it will save him. It won't. Hold him steady, he's worth more alive.",
-      "Look at his face. He has stopped struggling. That means he is listening to the humming. Tie his ears.",
-      "He is not fighting any more. He is humming. Hit him. Hit him before the others hear.",
-      "Cover his ears and cover his eyes. The fog works fastest on the ones who are listening.",
-      "If they find him, they find us. If they find us, we aren't leaving."
+      "The captive thrashes as if the fog were any help. It isn't. Hold that one steady, there's more money in alive.",
+      "Look at the captive's face. No more struggling. That means listening to the humming. Tie something over those ears.",
+      "The captive isn't fighting any more. That's humming. Put a stop to it. Put a stop to it before the others hear.",
+      "Cover the captive's ears, cover the captive's eyes. The fog works fastest on the ones who are listening.",
+      "If they find our captive, they find us. If they find us, we aren't leaving."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -1436,11 +1436,11 @@
     },
     {
      "say": [
-      "Keep his legs tied. The big ice is where Fogmen drag the ones they take. I don't intend to give them one.",
-      "The deathyard is up ahead. I can smell its torches. We shouldn't be here, with him, and we are.",
-      "He is getting heavier. Or I am getting weaker. Either way, we must not set him down on the ice.",
-      "Drag him if you must, but don't let him sprawl. The Fogmen read the marks.",
-      "Gag him tight. A shout in this quarry echoes for a mile and brings every pole-bearer with it."
+      "Keep the captive's legs tied. The big ice is where Fogmen drag the ones they take. I don't intend to give them one.",
+      "The deathyard is up ahead. I can smell its torches. We shouldn't be here with a captive, and we are.",
+      "The load is getting heavier. Or I am getting weaker. Either way, we must not set it down on the ice.",
+      "Drag the captive if you must, but no sprawling. The Fogmen read the marks.",
+      "Pull that gag tight. A shout in this quarry echoes for a mile and brings every pole-bearer with it."
      ],
      "has_package": [
       "Player THUG"
@@ -1593,11 +1593,11 @@
     },
     {
      "say": [
-      "He answered the shriek, did you hear? With a shriek of his own. I have gagged him now. Forgive me.",
-      "Remember, he hasn't made a sound yet. When he does, we run.",
-      "He's going to wake up and scream, and they'll answer him.",
-      "If he starts to scream, they come. If he stops, they come. Dump him in a ditch if you must.",
-      "The Shriekers will want him. They love fresh voices."
+      "Our captive answered the shriek, did you hear? Shrieked right back. I've tied the gag on now. Forgive me.",
+      "Remember, the captive hasn't made a sound yet. At the first one, we run.",
+      "That one's going to wake up and scream, and something will answer.",
+      "If the captive starts to scream, they come. If the screaming stops, they come. There's always the ditch, if you must.",
+      "The Shriekers will want our captive. They love fresh voices."
      ],
      "has_package": [
       "Player THUG"
@@ -1750,11 +1750,11 @@
     },
     {
      "say": [
-      "If he dies on the way, bury him here. The ash won't mind.",
+      "If the captive dies on the way, dig the grave here. The ash won't mind.",
       "I know you want to rest. Don't rest. Anyone left here will be found by the wrong people.",
-      "He's too heavy for this ground. Let him walk if he can, drag him if he can't, but don't stop.",
-      "If the dust takes him, it takes him. Don't turn back for a captive. Don't turn back for anything.",
-      "He's not worth dying for. Walk faster."
+      "Too heavy for this ground, that one. Walk the captive or drag the captive, but don't stop.",
+      "What the dust takes, it takes. Don't turn back for a captive. Don't turn back for anything.",
+      "No captive's worth dying for. Walk faster."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -1895,11 +1895,11 @@
     },
     {
      "say": [
-      "Mind him. A bleeding man in this country is a dinner bell.",
-      "He's going to scream and bring half the hills down on us.",
-      "He's dead weight and hot blood, a finer lure than any I could set. Hold him in the back.",
-      "The Berserkers couldn't care less about a prisoner. The tribes would like to have him.",
-      "If he wakes, he screams. If he screams, they roar. Shut his mouth and keep moving."
+      "Mind the captive. Fresh blood in this country is a dinner bell.",
+      "One scream out of that one and half the hills come down on us.",
+      "Dead weight and hot blood, a finer lure than any I could set. Keep the captive at the back.",
+      "The Berserkers couldn't care less about a prisoner. The tribes would love to have one.",
+      "If the captive wakes, there's screaming. If there's screaming, there's roaring. Shut that mouth and keep moving."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -2041,11 +2041,11 @@
     },
     {
      "say": [
-      "He will be bait if we have to. I'm sorry. I didn't want to say it.",
-      "He's meat on a leash. I'm sorry. If the spiders come, I'll cut the leash.",
-      "He's wriggling. Stop that. Every wriggle is a message. The web hears messages.",
-      "If we leave him tied, he's a lure. If we take him, he's a rope. Either way, he's spiders' business.",
-      "I can't trust him to keep still. Gag him and sit on him."
+      "The captive will be bait if we have to. I'm sorry. I didn't want to say it.",
+      "That's meat on a leash. I'm sorry. If the spiders come, I'll cut the leash.",
+      "The captive's wriggling. Stop that. Every wriggle is a message. The web hears messages.",
+      "Leave the captive tied, and that's a lure. Take the captive along, and that's a rope. Either way, it's spiders' business.",
+      "I can't trust that one to keep still. Get a gag in and sit on top."
      ],
      "has_package": [
       "Player THUG"
@@ -3226,7 +3226,12 @@
       "An unpleasant business, the skin trade. The Guild declined to regulate it."
      ]
     }
-   ]
+   ],
+   "packages": [
+    "civilian normal",
+    "Empire bar patron"
+   ],
+   "packages_only": true
   },
   {
    "id": "hz_shek_bar_neighbours",
@@ -3483,11 +3488,7 @@
    "lines": [
     {
      "say": [
-      "You have been north, heretic? I can smell it. Smoke and grease. Stand upwind of the temple.",
-      "If you carry the stink of the Fog Islands into a holy town, you will be burned for it. Wash first. Burn your coat.",
-      "Don't tell me what you saw. I have my own sleep to guard.",
-      "The Flame keeps us. Without it, the Fog and the painted tribes would sit at our table. Tell me, traveller, was the north bad?",
-      "You smell of the unclean. Stand back, and speak of nothing you've seen."
+      "If you carry the stink of the Fog Islands into a holy town, you will be burned for it. Wash first. Burn your coat."
      ]
     },
     {
@@ -3497,6 +3498,54 @@
       "Did you pass the Plains? Then you are filthy in more ways than one.",
       "The north is a sin that feeds on its own sin. Pray you did not bring any home.",
       "If you carry anything from that land, leave it at the gate. If it is alive, leave it twice."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_hn_face_north",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "The Holy Nation"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "been_in": "the north",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You have been north, heretic? I can smell it. Smoke and grease. Stand upwind of the temple.",
+      "The Flame keeps us. Without it, the Fog and the painted tribes would sit at our table. Tell me, traveller, was the north bad?"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_hn_face_back",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "The Holy Nation"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "been_in": "bad country",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Don't tell me what you saw. I have my own sleep to guard.",
+      "You smell of the unclean. Stand back, and speak of nothing you've seen."
      ]
     }
    ]
@@ -3527,9 +3576,7 @@
      "say": [
       "Those who come back from the north are never quite the same. They stop haggling.",
       "The Guild would pay for information on the northern routes. But I'd advise you to be vague.",
-      "Insurance, my friend, doesn't cover some places. Don't inform the clerk.",
-      "I suppose you saw things you won't describe. Good. I don't pay for nightmares.",
-      "Whatever you did up there, keep the receipts out of sight."
+      "Insurance, my friend, doesn't cover some places. Don't inform the clerk."
      ]
     },
     {
@@ -3548,7 +3595,100 @@
    ]
   },
   {
-   "id": "hz_shek_face",
+   "id": "hz_uc_face_north",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "United Cities"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": "the north",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Whatever you did up there, keep the receipts out of sight."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_uc_face_back",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "United Cities"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": "bad country",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "I suppose you saw things you won't describe. Good. I don't pay for nightmares."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_shek_face_roam",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Shek Kingdom"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": ["Skinner's Roam"],
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You walk like one who has been in the Roam, /FLATSKIN/. I don't ask. I only wish you luck you don't have."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_shek_face_north",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Shek Kingdom"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "while_leads": "Esata the Stone Golem",
+   "lw_if": [
+    {
+     "been_in": "the north",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "The Stone Golem would ask what honour you left in the north. I will not ask. I do not wish to hear."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_shek_face_back",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Shek Kingdom"
@@ -3557,14 +3697,18 @@
    "chance": 21,
    "repeat": 2,
    "while_leads": "Esata the Stone Golem",
+   "lw_if": [
+    {
+     "been_in": "bad country",
+     "days": 3
+    }
+   ],
    "lines": [
     {
      "say": [
-      "You walk like one who has been in the Roam, /FLATSKIN/. I don't ask. I only wish you luck you don't have.",
       "Your eyes are too wide. That is the look of a warrior who saw something that did not fight back.",
       "The Stone Golem sees all. It didn't look at what you have seen.",
-      "Don't tell me your tale. A Shek's ear doesn't need your nightmares.",
-      "The Stone Golem would ask what honour you left in the north. I will not ask. I do not wish to hear."
+      "Don't tell me your tale. A Shek's ear doesn't need your nightmares."
      ]
     }
    ]
@@ -3617,6 +3761,15 @@
       "Don't tell the children what you saw. We tell them it was a bad dream. It's better if it stays a bad dream.",
       "You went in and came out. Do you know how few can say that? Drink."
      ]
+    },
+    {
+     "say": [
+      "Count your people out and count them back in. We do.",
+      "If they carry one of yours off, go at once. They don't keep anyone long.",
+      "You get used to the fog. That's the part that worries me.",
+      "Most of this town came here running from something. The fog keeps the something out. Mostly.",
+      "Fogmen don't bargain and they don't tire. The gate's the only argument they listen to."
+     ]
     }
    ]
   },
@@ -3649,11 +3802,33 @@
    ],
    "player_only": true,
    "chance": 21,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
      "say": [
-      "If you came out of the Ashlands, I owe you a drink and a sword. If you came out of Sonorous Dark, I owe you silence.",
+      "If you came out of the Ashlands, I owe you a drink and a sword. If you came out of Sonorous Dark, I owe you silence."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_techhunter_face_back",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Tech Hunters"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "been_in": "bad country",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
       "Nobody carries anything useful out of there. If you did, don't tell me.",
       "Look at me, friend. Your eyes are red. Whatever you saw is in them.",
       "You have the glaze of someone who has walked into the wrong thing and out the other side.",
@@ -3670,15 +3845,81 @@
    ],
    "player_only": true,
    "chance": 21,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
      "say": [
-      "You smell of the Pits. Come to Spring, we have beds, and a bath that won't ask what you were doing.",
-      "You have the thousand-yard look. Seen a skinless one, have you? Don't nod. Just drink.",
-      "Another one back from the dark. Come, there's soup, and you can tell me nothing.",
-      "Your hands are shaking. Mine did the same the first time. It does not stop, but it does change.",
       "We keep a chair empty at every table for the ones who don't come back. Sit anywhere but there."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_antislaver_face_pits",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Anti-Slavers"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": ["The Pits"],
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You smell of the Pits. Come to Spring, we have beds, and a bath that won't ask what you were doing."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_antislaver_face_skins",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Anti-Slavers"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": ["Skinner's Roam", "The Pits"],
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You have the thousand-yard look. Seen a skinless one, have you? Don't nod. Just drink."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_antislaver_face_back",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Anti-Slavers"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "been_in": "bad country",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Another one back from the dark. Come, there's soup, and you can tell me nothing.",
+      "Your hands are shaking. Mine did the same the first time. It does not stop, but it does change."
      ]
     }
    ]
@@ -3696,10 +3937,66 @@
    "lines": [
     {
      "say": [
-      "Fresh from the Plains? Count your fingers, and your friends.",
       "I took a contract on the Coast once. I took the money, I never took the contract. I am here, aren't I?",
-      "You've been in the red grass. The look in your eye tells me. Take a drink and a seat.",
       "Your contract is open for as long as you can bear to carry it.",
+      "They pay double to walk the Cannibal Plains. I asked the last lad who took it what for. He's still not back to say.",
+      "I'll guard a cart, a door or your back. I'll not guard a camp in the Fog Islands. There's no price for that, and I've looked.",
+      "First rule of the trade: get half before you set out. Second rule: if it's the Fog, get all of it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_mercguild_face_plains",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Mercenary Guild",
+    "Cannibal Hunters"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "been_in": ["Cannibal Plains"],
+     "days": 3
+    }
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Fresh from the Plains? Count your fingers, and your friends.",
+      "You've been in the red grass. The look in your eye tells me. Take a drink and a seat."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_mercguild_face_north",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Mercenary Guild",
+    "Cannibal Hunters"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": "the north",
+     "days": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
       "If you want my advice, quit the north. If you want my coin, I'll take your report."
      ]
     }
@@ -4184,6 +4481,61 @@
    ]
   },
   {
+   "id": "hz_far_drifter_back",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Traders Guild",
+    "Free Traders"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "been_in": "the north",
+     "days": 4,
+     "back": 1
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "There's a look people get when they come back from the north. You have it. Like a coin that has been boiled.",
+      "Back from the north and still walking. I'd call that a profit."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hz_far_drifter_cannibals",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Traders Guild",
+    "Free Traders"
+   ],
+   "player_only": true,
+   "chance": 21,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "been_in": ["Cannibal Plains", "Darkfinger", "Northern Coast"],
+     "days": 4,
+     "back": 1
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You've been up among the cannibals. It's in how you look at a cooking pot."
+     ]
+    }
+   ]
+  },
+  {
    "id": "hz_far_drifter_north",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
@@ -4198,7 +4550,6 @@
    "lines": [
     {
      "say": [
-      "There's a look people get when they come back from the north. You have it. Like a coin that has been boiled.",
       "I've been to a lot of places and I've never wanted to be sick as often as when someone talks about the north.",
       "The north changes people. I'm told it does the opposite of what you'd expect. It makes them very polite.",
       "I've got a friend who went north and wrote me one letter. It was blank."
@@ -4222,7 +4573,7 @@
    ],
    "player_only": true,
    "chance": 21,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
      "say": [
@@ -4247,7 +4598,7 @@
    ],
    "player_only": true,
    "chance": 21,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
      "say": [
@@ -4313,7 +4664,7 @@
    ],
    "player_only": true,
    "chance": 18,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
      "say": [
@@ -4583,11 +4934,11 @@
       "The Wizard is gone and the grass is quiet. For the first time, I can hear the wind.",
       "We keep your name quiet. Small letters, small voice, so the tribes never hear it."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Cannibal Grand Wizard killed by player",
+       "relations": 2
+      }
      ]
     }
    ]

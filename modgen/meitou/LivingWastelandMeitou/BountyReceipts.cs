@@ -70,11 +70,46 @@ internal static class BountyReceipts
         // Earlier data tables have the target's name only. Resolve it from the exact camp record.
         var camp = Camps.FirstOrDefault(c => c.Character == record || c.Successor?.Character == record);
         string? legacyName = camp is null ? null : camp.Character == record ? camp.Name : camp.Successor?.Name;
-        var matching = JobsPage.Details.Where(job => record.Length > 0 &&
+        var about = JobsPage.Details.Where(job => record.Length > 0 &&
                 (job.Value.TargetRecord == record || job.Value.TargetRecord is null && legacyName is not null && job.Value.Target == legacyName))
-            .Select(job => $"{job.Key}={ContractState(state.Get(job.Key))}{(job.Value.Payers?.Contains(faction) == true ? "" : " (other payer)")}");
+            .ToList();
+        var matching = about.Select(job => $"{job.Key}={ContractState(state.Get(job.Key))}{(job.Value.Payers?.Contains(EnglishNames.Faction(faction)) == true ? "" : " (other payer)")}");
         string jobs = string.Join(", ", matching);
         LwMod.Log(FormattableString.Invariant($"bounty receipt: {captive.Name} [{record}], payer {faction}, {amount} cats, tick {world.Tick}; TWR {((jobs.Length == 0) ? "no matching contract" : jobs)}"));
+        if (amount > 0)
+            foreach (var (id, job) in about)
+                if (Settles(world, state, id, job, record, captive)) waiting.GetOrCreateValue(world).Add((world.Tick, id, faction, job.Target!));
+    }
+
+    // Contracts whose outlaw a desk just paid for, until the paying line has done everything it does.
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<(long Tick, string Contract, string Payer, string Outlaw)>> waiting = new();
+
+    /// <summary>
+    /// Whether a desk's payment for this outlaw should close the contract. It used to stay open for good when the desk wasn't the contract's
+    /// own, since a live outlaw in someone's cell can't be brought to the giver or reported dead (SWEEP.md F43). A target the squad killed is
+    /// left alone: that is still reported to the giver. The other jobs have their own ending for "taken alive".
+    /// </summary>
+    static bool Settles(World world, LwState state, string id, JobDetails job, string record, CharacterCold captive) =>
+        job.Target is not null && state.Get(id) == 1 &&
+        (captive.Medical?.Dead != true || world.Uniques.Find(record) is { State: Meitou.Simulation.Factions.UniqueState.Dead, Player: false });
+
+    /// <summary>
+    /// Closes the contracts still open a tick after their outlaw was paid for. The contract's own hand-in line pays the bounty first and closes
+    /// the contract itself right after, in the same line: closing it on the payment as well took two jobs off the count.
+    /// </summary>
+    internal static void SettleWaiting(World world)
+    {
+        if (!waiting.TryGetValue(world, out var paid) || paid.Count == 0) return;
+        var state = LwState.For(world);
+        foreach (var (_, id, payer, outlaw) in paid.Where(p => p.Tick < world.Tick).ToList())
+        {
+            if (state.Get(id) != 1) continue;                   // the line that paid was the contract's own
+            state.Set(world, id, 2);
+            state.Add(world, LwMod.JobVariable, -1);
+            world.Post(UiLanguage.Format("{0} paid you for {1}. That settles the contract too.", UiLanguage.Text(payer), outlaw));
+            LwMod.Log($"bounty receipt: {id} is settled, {payer} has {outlaw}");
+        }
+        paid.RemoveAll(p => p.Tick != world.Tick);
     }
 
     static string ContractState(int stage) => stage switch { 0 => "unaccepted", 1 => "open", 2 => "completed", _ => $"stage {stage}" };

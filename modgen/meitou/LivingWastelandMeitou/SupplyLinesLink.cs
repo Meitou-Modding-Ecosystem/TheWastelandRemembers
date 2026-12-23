@@ -18,6 +18,7 @@ public static class SupplyLinesLink
     static bool off, told;
     static Func<string, TownHardship?>? hardship;
     static Func<HashSet<string>>? besiegedNodes;
+    static Func<string, string?>? raidedRoadEnd;
     static HashSet<string> besiegedSeen = [];
     static long besiegedAt = long.MinValue;
 
@@ -25,15 +26,15 @@ public static class SupplyLinesLink
     const long BesiegedFor = 10_000;
 
     /// <summary>For tests: binds a stand-in (or nothing) instead of looking Supply Lines up.</summary>
-    internal static void Bind(Func<string, TownHardship?>? stand)
+    internal static void Bind(Func<string, TownHardship?>? stand, Func<string, string?>? roadEnd = null)
     {
-        lock (gate) { hardship = stand; besiegedNodes = null; off = false; assembliesSeen = int.MaxValue; }
+        lock (gate) { hardship = stand; besiegedNodes = null; raidedRoadEnd = roadEnd; off = false; assembliesSeen = int.MaxValue; }
     }
 
     /// <summary>For tests: forgets the binding, so the next call looks Supply Lines up again.</summary>
     internal static void Reset()
     {
-        lock (gate) { hardship = null; besiegedNodes = null; besiegedSeen = []; besiegedAt = long.MinValue; off = false; told = false; assembliesSeen = -1; }
+        lock (gate) { hardship = null; besiegedNodes = null; raidedRoadEnd = null; besiegedSeen = []; besiegedAt = long.MinValue; off = false; told = false; assembliesSeen = -1; }
     }
 
     /// <summary>How the town at <paramref name="node"/> ("town:" and its instance id) is doing; null without Supply Lines or for a place it doesn't know.</summary>
@@ -64,6 +65,14 @@ public static class SupplyLinesLink
             Off(e);
             return false;
         }
+    }
+
+    /// <summary>The town at the other end of the road its latest raided caravan was on, for one raided out of <paramref name="node"/>; null when it doesn't say.</summary>
+    public static string? RaidedRoadEnd(string node)
+    {
+        if (string.IsNullOrEmpty(node) || !Find() || raidedRoadEnd is not { } read) return null;
+        try { return read(node); }
+        catch (Exception e) { Off(e); return null; }
     }
 
     static bool Find()
@@ -112,6 +121,11 @@ public static class SupplyLinesLink
         var priceOf = price.CreateDelegate<Func<string?, string?, double>>();
         hardship = node => isActive() ? Read(node, rows(), fedOf, shortOf, priceOf) : null;
         besiegedNodes = () => isActive() ? BesiegedOf(rows()) : [];
+        if (api.GetMethod("News", flags, null, [typeof(long)], null) is { } news && news.ReturnType == typeof(IReadOnlyList<IReadOnlyDictionary<string, object>>))
+        {
+            var newsSince = news.CreateDelegate<Func<long, IReadOnlyList<IReadOnlyDictionary<string, object>>>>();
+            raidedRoadEnd = node => isActive() ? RoadEnd(node, newsSince(0)) : null;
+        }
         if (!told) { told = true; RecordHost.Log($"Supply Lines: EconomyApi version {version}; locals talk about sieges, hunger and prices in their town"); }
         return true;
     }
@@ -138,6 +152,11 @@ public static class SupplyLinesLink
             if (row.TryGetValue("Besieged", out var b) && b is true && row.TryGetValue("Node", out var id) && id is string node) nodes.Add(node);
         return nodes;
     }
+
+    // where the latest caravan raided out of a town was heading
+    static string? RoadEnd(string node, IReadOnlyList<IReadOnlyDictionary<string, object>> news) =>
+        news.LastOrDefault(e => e.TryGetValue("Key", out var key) && key is "caravan_raided" && e.TryGetValue("Node", out var at) && at as string == node)
+            is { } raid && raid.TryGetValue("OtherNode", out var end) ? end as string : null;
 
     static void Off(Exception e)
     {

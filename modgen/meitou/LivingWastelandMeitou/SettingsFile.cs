@@ -20,14 +20,25 @@ public static class SettingsFile
         Use(group);
         try
         {
-            path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meitou", "mods", modId + ".settings.txt");
-            Load();
+            string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meitou");
+            (path, string from) = Place(Environment.GetEnvironmentVariable("MEITOU_DATA_DIR"), home, modId, File.Exists);
+            Load(from);
         }
         catch (Exception e)
         {
             RecordHost.Log($"settings file: not read ({e.GetBaseException().Message})");
         }
         group.Changed += _ => Save();
+    }
+
+    /// <summary>Where the settings are kept, and the file to read now. In Meitou's data folder: a dedicated server is told which with
+    /// MEITOU_DATA_DIR, and its image keeps nothing outside it. Settings saved in the usual place by an earlier build are still read.</summary>
+    internal static (string Path, string From) Place(string? dataFolder, string home, string modId, Func<string, bool> exists)
+    {
+        string name = modId + ".settings.txt", usual = Path.Combine(home, "mods", name);
+        if (string.IsNullOrWhiteSpace(dataFolder)) return (usual, usual);
+        string own = Path.Combine(dataFolder, "mods", name);
+        return (own, exists(own) ? own : usual);
     }
 
     /// <summary>Takes <paramref name="group"/> as our settings (Attach; world tests without the file).</summary>
@@ -38,13 +49,19 @@ public static class SettingsFile
         group.Changed += _ => revision++;
     }
 
-    static void Load()
+    /// <summary>Our file decides where there is one: what it doesn't name is at its default. Meitou keeps mods' settings too, and keeps a server's
+    /// values as the player's own when they join one (seen on a real server, 2026-12-23).</summary>
+    static void Load(string from)
     {
-        if (path is null || !File.Exists(path) || Group is null) return;
+        if (!File.Exists(from) || Group is null) return;
         loading = true;
         try
         {
-            foreach (var line in File.ReadAllLines(path))
+            var named = File.ReadAllLines(from).Select(l => l.Split('=', 2)[0].Trim()).ToHashSet(StringComparer.Ordinal);
+            foreach (var setting in Group.Settings.Where(s => !named.Contains(s.Key) && s.Text != DefaultText(s)))
+                try { if (Parse(setting, DefaultText(setting)) is { } value) setting.Set(value); }
+                catch (Exception e) { RecordHost.Log($"settings file: {setting.Key} not put back ({e.GetBaseException().Message})"); }
+            foreach (var line in File.ReadAllLines(from))
             {
                 int eq = line.IndexOf('=');
                 if (eq <= 0 || Group.Settings.FirstOrDefault(s => s.Key == line[..eq].Trim()) is not { } setting) continue;
@@ -63,7 +80,39 @@ public static class SettingsFile
         {
             loading = false;
         }
+        var before = File.ReadAllLines(from);
+        if (FlippedOn(before) is { } off)
+        {
+            loading = true;
+            try { foreach (var setting in Group.Settings.Where(s => off.Contains(s.Key))) setting.Set(false); }
+            finally { loading = false; }
+            if (off.Count > 0) RecordHost.Log("settings file: from an older build with a quiet profile, the prisoner features and nicknames stay off");
+            Save();     // with the mark: asked once
+        }
     }
+
+    /// <summary>The line that says which build's defaults the file was written against. Older builds skip a name they don't know.</summary>
+    internal const string DefaultsMark = "Defaults=2";
+
+    /// <summary>Only what differs from the defaults is kept, so a default that changes changes under everyone who had picked it with a button.
+    /// Build di turned the prisoner features and nicknames on: a file from before it that was set to Light or to Record only means them off.
+    /// Null: the file is from this build or later.</summary>
+    internal static IReadOnlySet<string>? FlippedOn(IReadOnlyCollection<string> lines)
+    {
+        if (lines.Any(l => l.Trim() == DefaultsMark)) return null;
+        bool Has(string key, bool value) => lines.Any(l => l.Split('=', 2) is [var k, var v] && k.Trim() == key && bool.TryParse(v.Trim(), out bool b) && b == value);
+        bool light = Has(nameof(LwSettings.LighterChecks), true) && Has(nameof(LwSettings.BarTalk), false) && Has(nameof(LwSettings.TownCriers), false) &&
+            Has(nameof(LwSettings.LookoutCalls), false) && Has(nameof(LwSettings.RecordInPanels), false);
+        bool recordOnly = Has(nameof(LwSettings.Jobs), false) && Has(nameof(LwSettings.Rivals), false) && Has(nameof(LwSettings.Heat), false) &&
+            Has(nameof(LwSettings.Memorials), false) && Has(nameof(LwSettings.RememberOutposts), false);
+        return light || recordOnly ? OnFromDi.Where(key => !Has(key, true)).ToHashSet(StringComparer.Ordinal) : new HashSet<string>();
+    }
+
+    static readonly string[] OnFromDi =
+    [
+        nameof(LwSettings.SquadNicknames), nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals), nameof(LwSettings.HiveEnvoys),
+        nameof(LwSettings.PrisonerRecovery), nameof(LwSettings.ShekGateRecovery), nameof(LwSettings.CovertRecovery), nameof(LwSettings.PrisonerEscorts),
+    ];
 
     static object? Parse(ModSetting setting, string text) => setting.Kind switch
     {
@@ -102,7 +151,11 @@ public static class SettingsFile
     internal static void TakeServerValues(IReadOnlyDictionary<string, string> values)
     {
         if (Group is null) return;
-        ownValues ??= Group.Settings.ToDictionary(st => st.Key, st => st.Text, StringComparer.Ordinal);
+        if (ownValues is null)
+        {
+            if (path is not null && !File.Exists(path)) Save();     // the next start needs a file to tell the player's own values by
+            ownValues = Group.Settings.ToDictionary(st => st.Key, st => st.Text, StringComparer.Ordinal);
+        }
         Take(values, skipOwn: true);
     }
 
@@ -171,7 +224,7 @@ public static class SettingsFile
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllLines(path, Lines(Group, ownValues is null ? null : Kept(ownValues)));
+            File.WriteAllLines(path, Lines(Group, ownValues is null ? null : Kept(ownValues)).Append(DefaultsMark));
         }
         catch (Exception e)
         {
@@ -217,12 +270,12 @@ public static class SettingsFile
     static readonly HashSet<string> PreviewSwitches =
     [
         nameof(LwSettings.SavedCharacterTags), nameof(LwSettings.PanelIcons),
-        nameof(LwSettings.AnimalCompanions), nameof(LwSettings.WitnessesRememberFaces), nameof(LwSettings.SquadMemories), nameof(LwSettings.FallenLeaderStories), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers),
+        nameof(LwSettings.AnimalCompanions), nameof(LwSettings.SquadMemories), nameof(LwSettings.FallenLeaderStories), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutlawCampGround), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers),
+        nameof(LwSettings.OwnBar), nameof(LwSettings.BuildingStyleRemarks),
         nameof(LwSettings.TownHandovers), nameof(LwSettings.MapMarks), nameof(LwSettings.LastKnownPlaces),
-        nameof(LwSettings.ReputationPrices), nameof(LwSettings.HarassmentRaids),
-        nameof(LwSettings.KeepsakeProvenance), nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals),
-        nameof(LwSettings.HiveEnvoys), nameof(LwSettings.PrisonerRecovery), nameof(LwSettings.ShekGateRecovery),
-        nameof(LwSettings.CovertRecovery), nameof(LwSettings.PrisonerEscorts), nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames),
+        nameof(LwSettings.ReputationPrices), nameof(LwSettings.HuntersRob), nameof(LwSettings.HarassmentRaids),
+        nameof(LwSettings.KeepsakeProvenance),
+        nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames),
         nameof(LwSettings.GuestBeds),   // review 2026-12-04: Light and Standard left it as it was; on only in Full. Entrusted cargo stays opt-in
     ];
 
@@ -230,7 +283,9 @@ public static class SettingsFile
     static bool? ProfileWants(string key, string name) => key switch
     {
         nameof(LwSettings.BarTalk) or nameof(LwSettings.TownCriers) or nameof(LwSettings.LookoutCalls)
-            or nameof(LwSettings.RecordInPanels) => name != "light",
+            or nameof(LwSettings.RecordInPanels) or nameof(LwSettings.WitnessesRememberFaces) or nameof(LwSettings.SquadNicknames) or nameof(LwSettings.PrisonerCases)
+            or nameof(LwSettings.PrisonerDeals) or nameof(LwSettings.HiveEnvoys) or nameof(LwSettings.PrisonerRecovery)
+            or nameof(LwSettings.ShekGateRecovery) or nameof(LwSettings.CovertRecovery) or nameof(LwSettings.PrisonerEscorts) => name != "light",
         nameof(LwSettings.LighterChecks) => name == "light",
         _ => PreviewSwitches.Contains(key) ? name == "full" : null,
     };

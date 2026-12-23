@@ -76,6 +76,7 @@ def handlers(build):
     conds |= {t["code"] for t in m["takeItems"]}    # LwMod.RegisterTakes answers each take code as a condition too (how many the bag holds)
     conds |= {t["code"] for t in m.get("squadItems", [])}   # LwMod.RegisterSquadItems: how many the whole squad carries
     effects |= {t["code"] for t in m.get("deeds", [])}      # LwMod.Register: DeedOpinion
+    conds |= {b["code"] for b in m.get("been", [])}         # LwMod.Register: Been.DaysSince
     conds |= {t["code"] for t in m.get("aboutPeople", [])}  # LwMod.Register: StillAbout
     conds |= {t["code"] for t in m.get("heldTargets", [])}  # LwMod.Register: HeldTruth.Held
     if n := m.get("notoriety"):
@@ -98,24 +99,28 @@ def handlers(build):
     conds |= {r[k] for r in m.get("raids", []) for k in ("state", "town")}
     effects |= {r[k] for r in m.get("questRoutes", []) for k in ("leg", "pay")}
     effects |= {m["favours"]["code"], m["favours"].get("alms", m["favours"]["code"])} if m.get("favours") else set()
+    if code := m.get("favours", {}).get("truce"):
+        effects.add(code)
     if code := m.get("favours", {}).get("almsQuote"):
         conds.add(code)
     if code := (m.get("talk") or {}).get("victory"):
         conds.add(code)
     if offers := m.get("contractOffers"):
         conds |= {offers["offer"], offers["handin"]}
+    if givers := m.get("jobGivers"):                           # JobGivers.cs: who may be told a personal errand is done
+        conds.add(givers["code"])
     cargo = {job["cargo"]["code"] for job in m.get("jobDetails", {}).values() if "cargo" in job}
     conds |= cargo
     effects |= cargo
     conds |= ({m["talk"]["code"]} | set(m["talk"]["features"].values())) if m.get("talk") else set()
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())
-    for key in ("atRebirth", "livedIn", "pacifier"):
+    for key in ("atRebirth", "livedIn", "ofTheKingdom", "pacifier"):
         if code := m.get(key):
             conds.add(code)
     if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
         conds.add(code)
-    for key in ("carryingStranger", "animal"):                 # LwMod: carries someone not of their own faction (#3031); is an animal
+    for key in ("carryingStranger", "animal", "outnumbered"):               # LwMod: carries someone not of their own faction (#3031); is an animal
         if code := m.get(key):
             conds.add(code)
     conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)

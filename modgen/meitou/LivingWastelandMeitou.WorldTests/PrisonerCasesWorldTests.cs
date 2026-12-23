@@ -17,11 +17,11 @@ using SimWorld = Meitou.Simulation.World;
 public sealed class PrisonerCasesWorldTests : IDisposable
 {
     static readonly Vector3 Cell = new(14000, 150, 14000);
-    readonly bool previous = LwMod.Settings.PrisonerCases;
+    readonly bool previous = LwMod.Settings.PrisonerCases, stories = LwMod.Settings.FallenLeaderStories;
     static readonly CampCode[] Known = Enumerable.Range(1, 4)
         .Select(i => new CampCode(i, $"Outlaw {i}", $"t-outlaw-{i}", "", [])).ToArray();
 
-    public void Dispose() => LwMod.Settings.PrisonerCases = previous;
+    public void Dispose() => (LwMod.Settings.PrisonerCases, LwMod.Settings.FallenLeaderStories) = (previous, stories);
 
     internal static PopulationData Data()
     {
@@ -102,6 +102,53 @@ public sealed class PrisonerCasesWorldTests : IDisposable
             Assert.True(cases.TryHeld(world, PrisonerCases.Esata, out var held));
             Assert.Equal("transfer", held.Cage.Id);
         }
+    }
+
+    // Open Arms (0.4.97): an overseer lets the squad's slaves out each morning and locks them in at night. Custody ends when they get away.
+    [Theory]
+    [InlineData("escaped")]
+    [InlineData("sold")]
+    [InlineData("freed")]
+    public void A_slave_let_out_to_work_is_still_the_squads_captive(string end)
+    {
+        LwMod.Settings.PrisonerCases = true;
+        LwMod.Settings.FallenLeaderStories = false;                       // on in a play test build: the capture's news would be a second line
+        var data = Data();
+        var deeds = new LwDeedsSystem([], data);
+        var cases = new PrisonerCases(data, []);
+        using var world = W.World([deeds, cases, .. LifecycleWatch.BuildWatches().Where(w => w.Key == nameof(LifecycleWatch.Held))
+            .Select(w => (ITickSystem)Activator.CreateInstance(w.Value)!)]);
+        var overseer = W.Spawn(world, "Overseer", W.Player, Cell);
+        var captive = Arrest(world, PrisonerCases.Esata, "Esata");
+        bool caused = typeof(SimWorld).Assembly.GetType("Meitou.Simulation.Locks.HeldCause") is not null;
+        bool LetOut() => world.Fixtures.Release(world, captive, W.Player);                 // as its overseer opens the cage
+        var cage = Cage(world, "owned", captive);
+        var cold = world.Characters.Cold(captive.Slot)!;
+        (cold.SlaveState, cold.SlaveOwner) = (1, W.Player);
+        world.RunTicks(150);
+        string[] Told() => [.. deeds.Deeds.Record.History.Select(h => h.Text)];
+        Assert.Equal(["The squad took Esata the Stone Golem alive."], Told());
+
+        for (int day = 0; day < 3; day++)
+        {
+            Assert.True(LetOut());
+            world.RunTicks(300);
+            Assert.Single(cases.AtlasRows());
+            (cold.InWhat, cold.InSomething, cage.Occupant) = (cage.Id, HeldState.Imprisoned, captive);
+            world.RunTicks(300);
+        }
+        Assert.Single(Told());
+
+        if (end == "freed" && caused) Assert.True(W.FreePrisoner(world, overseer, W.Player, captive));     // the player's own hand on the lock
+        else Assert.True(LetOut());
+        world.RunTicks(300);
+        if (end == "escaped" || !caused) cold.SlaveState = 2;
+        else if (end == "sold") cold.SlaveOwner = W.Bandits;
+        world.RunTicks(300);
+        Assert.Equal(end == "freed" && caused ? "The squad released Esata the Stone Golem from its cage."
+            : "Esata the Stone Golem is no longer in the squad's custody.", Told()[^1]);
+        Assert.Equal(2, Told().Length);
+        Assert.Empty(cases.AtlasRows());
     }
 
     [SkippableFact]
@@ -238,6 +285,90 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         world.RunTicks(150);
 
         Assert.Equal(!residentCarries, cases.QueenEpisode > 0);
+    }
+
+    // review of di: turning the cases on in an old save announced every captive as taken today
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Someone_caged_before_anyone_kept_track_is_no_news(bool nearby)
+    {
+        LwMod.Settings.PrisonerCases = true;
+        var data = Data();
+        using var earlier = new MemoryStream();
+        new PrisonerCases(data, Known).Write(earlier);                  // what a save holds that never had the setting on
+        earlier.Position = 0;
+        var cases = new PrisonerCases(data, Known);
+        cases.Read(earlier);
+        using var world = W.World(new LwSystem(null, null, data), new LwDeedsSystem([], data), new NewsSystem(data), cases);
+        world.GameHours = 2400;
+        var esata = Arrest(world, PrisonerCases.Esata, "Esata");
+        world.Uniques.Captured(PrisonerCases.Esata, true);
+        if (!nearby) world.RunTicks(300);                               // the squad comes home later
+        Cage(world, "owned", esata);
+        world.RunTicks(150);
+        Assert.Empty(LwDeeds.For(world)!.Record.History);
+        Assert.DoesNotContain(world.TakeMessages(), m => m.Contains("Esata"));
+        Assert.Contains("Held since before day 1", Assert.Single(cases.AtlasRows()).Page);
+
+        // the next one is news again, and so is Esata taken a second time
+        var second = Arrest(world, Known[0].Character, Known[0].Name);
+        Cage(world, "owned-2", second);
+        world.Fixtures.Release(world, esata);
+        world.RunTicks(300);
+        Cage(world, "owned-3", esata);
+        world.GameHours += 7;
+        world.RunTicks(300);
+        Assert.Contains(LwDeeds.For(world)!.Record.History, h => h.Text == $"The squad took {Known[0].Name} alive.");
+        Assert.Contains(LwDeeds.For(world)!.Record.History, h => h.Text == "The squad took Esata the Stone Golem alive.");
+    }
+
+    [Fact]
+    public void A_captive_there_was_no_room_for_is_not_announced_weeks_later()
+    {
+        LwMod.Settings.PrisonerCases = true;
+        var data = Data();
+        var cases = new PrisonerCases(data, Known);
+        using var world = W.World(new LwDeedsSystem([], data), new NewsSystem(data), cases);
+        var people = Known.Select(c => Arrest(world, c.Character, c.Name)).ToArray();
+        for (int i = 0; i < people.Length; i++) Cage(world, $"owned-{i}", people[i]);
+        world.RunTicks(150);
+        world.GameHours += 7;
+        world.RunTicks(150);
+        world.GameHours += 240;
+        world.RunTicks(150);
+        world.Fixtures.Release(world, people[0]);
+        world.RunTicks(300);
+        Assert.Contains(cases.AtlasRows(), r => r.Name == "Outlaw 4");
+        Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, h => h.Text == "The squad took Outlaw 4 alive.");
+    }
+
+    [Fact]
+    public void A_captive_laid_down_by_the_cage_and_put_back_is_the_same_case()
+    {
+        LwMod.Settings.PrisonerCases = true;
+        var data = Data();
+        var cases = new PrisonerCases(data, []);
+        using var world = W.World(new LwDeedsSystem([], data), new NewsSystem(data), cases);
+        var esata = Arrest(world, PrisonerCases.Esata, "Esata");
+        Cage(world, "owned", esata);
+        world.RunTicks(150);
+        Assert.True(cases.TryHeld(world, PrisonerCases.Esata, out var before));
+        world.Fixtures.Release(world, esata);
+        typeof(Meitou.Simulation.Bodies.MedicalState).GetProperty("Unconscious")!.SetValue(world.Characters.Cold(esata.Slot)!.Medical, true);
+        world.RunTicks(450);
+        Cage(world, "owned-2", esata);
+        world.GameHours += 30;
+        world.RunTicks(150);
+        Assert.True(cases.TryHeld(world, PrisonerCases.Esata, out var after));
+        Assert.Equal((before.Episode, before.Since), (after.Episode, after.Since));
+        Assert.Single(LwDeeds.For(world)!.Record.History);
+
+        world.Fixtures.Release(world, esata);                          // and one who gets up and walks is gone
+        typeof(Meitou.Simulation.Bodies.MedicalState).GetProperty("Unconscious")!.SetValue(world.Characters.Cold(esata.Slot)!.Medical, false);
+        world.RunTicks(300);
+        Assert.False(cases.TryHeld(world, PrisonerCases.Esata, out _));
+        Assert.Empty(cases.AtlasRows());
     }
 
     [Fact]

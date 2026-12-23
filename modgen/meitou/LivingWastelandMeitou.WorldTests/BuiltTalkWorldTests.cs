@@ -217,6 +217,131 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         Assert.False(MayTell(captiveStory.StringId, 0));
     }
 
+    // Sonsee, 2026-12-23: the job promised a duel, and Tora only had the talk every one of her people has
+    [SkippableFact]
+    public void Tora_answers_the_duel_once_its_terms_are_heard()
+    {
+        var db = LoadFixture(out string folder);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        var data = PopulationData.Create(db, []);
+        var pending = SystemRegistrationWorldTests.Register(typeof(LwMod).Assembly.Location, folder, data);
+        var talk = new DialogueSystem(data) { Extensions = new SimulationExtensions() };
+        foreach (var (code, handler) in (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType().GetProperty("Conditions", Instance)!.GetValue(pending)!)
+            talk.Extensions.DialogueConditions.Add(code, handler);
+        var stateSystem = ((IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", Instance)!.GetValue(pending)!)
+            .Single(f => f.Name == "lw-state").Create(new SystemBuildContext(data, [talk]))!;
+        using var world = W.World(talk, stateSystem);
+        world.Player.Faction = data.PlayerFaction;
+        const string toraRecord = "98164-Dialogue.mod";
+        var shek = RaceData.From(db.OfType(FcsRecordType.Race).Single(r => r.BaseName == "Shek"), db);
+        int band = data.Factions.Select((f, index) => (f, index)).Single(p => p.f.Name == "Band of Bones").index;
+        var traveller = world.Characters.Spawn(new CharacterHot { Alive = true },
+            new CharacterCold { Name = "Traveller", Race = shek, IsPlayer = true, Faction = data.PlayerFaction, Medical = new MedicalState([]) }, world.Tick);
+        var tora = world.Characters.Spawn(new CharacterHot { Alive = true, Position = Vector3.UnitX },
+            new CharacterCold { Name = "Tora The Fearless", Race = shek, Faction = band, RecordId = toraRecord, Medical = new MedicalState([]) }, world.Tick);
+        world.RunTicks(2);
+        var stateType = stateSystem.GetType().Assembly.GetType(typeof(LwState).FullName!, throwOnError: true)!;
+        var state = stateType.GetMethod(nameof(LwState.For))!.Invoke(null, [world]);
+        var set = data.Dialogue.SetFor(toraRecord, null, leader: true, player: false, animal: false);
+
+        Assert.DoesNotContain("qc_duel", Opens() ?? "");            // no job: her own vanilla talk
+        Step(1);
+        Assert.DoesNotContain("qc_duel", Opens() ?? "");            // taken, the terms not heard yet
+        Step(2);
+        Assert.Equal("qc_duel_tora_talk", Opens());
+        world.Characters.Cold(tora.Slot)!.InSomething = Meitou.Simulation.Locks.HeldState.Imprisoned;
+        world.RunTicks(1);
+        Assert.Equal("qc_duel_tora_held", Opens());
+        world.Characters.Cold(tora.Slot)!.InSomething = Meitou.Simulation.Locks.HeldState.None;
+        Step(99);
+        Assert.DoesNotContain("qc_duel", Opens() ?? "");            // paid
+
+        // "(Fight)" draws the swords, and only that
+        var root = set.For(DialogueEvents.PlayerTalkToMe).Single(r => r.Record.Name == "qc_duel_tora_talk");
+        foreach (var reply in root.Children.SelectMany(line => line.Children))
+            Assert.Equal(reply.Texts.Any(s => s.EndsWith("(Fight)", StringComparison.Ordinal)),
+                reply.Children.Any(answer => answer.Effects.Any(e => (int)e.Action == 6)));
+
+        void Step(int step)
+        {
+            stateType.GetMethod(nameof(LwState.Set))!.Invoke(state, [world, "Quest qc_duel", step]);
+            world.RunTicks(1);
+        }
+
+        string? Opens()
+        {
+            var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
+            var pick = typeof(DialogueSystem).GetMethod("Pick", Instance)!;
+            var turn = Activator.CreateInstance(conversation, nonPublic: true)!;
+            conversation.GetField("Npc", Instance)!.SetValue(turn, tora);
+            conversation.GetField("Player", Instance)!.SetValue(turn, traveller);
+            conversation.GetField("Event", Instance)!.SetValue(turn, DialogueEvents.PlayerTalkToMe);
+            conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
+            object?[] args = [world, turn, set.For(DialogueEvents.PlayerTalkToMe), 0, null];
+            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            var chosen = pick.Invoke(talk, args);
+            return ((DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen))?.Record.Name;
+        }
+    }
+
+    // SWEEP.md F30: these walked past the squad. They start the fight themselves now, but only with the squad: a trader, a farmer or a guard
+    // they meet is left alone (the user, 2026-12-23).
+    [SkippableTheory]
+    [InlineData("Hask Morrow"), InlineData("Tobin Ashe"), InlineData("Ilsa Hearthmourn"), InlineData("Brother Caddoc"), InlineData("Hodd Crake")]
+    [InlineData("Wenna Crake"), InlineData("Pyke Ludlow"), InlineData("Esme Ludlow"), InlineData("Aldric Roane"), InlineData("Brother Hale")]
+    public void A_wanted_raider_goes_for_the_squad_and_for_nobody_else(string name)
+    {
+        var db = LoadFixture(out string folder);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        var data = PopulationData.Create(db, []);
+        var pending = SystemRegistrationWorldTests.Register(typeof(LwMod).Assembly.Location, folder, data);
+        var talk = new DialogueSystem(data) { Extensions = new SimulationExtensions() };
+        foreach (var (code, handler) in (IReadOnlyDictionary<int, DialogueConditionHandler>)pending.GetType().GetProperty("Conditions", Instance)!.GetValue(pending)!)
+            talk.Extensions.DialogueConditions.Add(code, handler);
+        var stateSystem = ((IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", Instance)!.GetValue(pending)!)
+            .Single(f => f.Name == "lw-state").Create(new SystemBuildContext(data, [talk]))!;
+        using var world = W.World(talk, stateSystem);
+        world.Player.Faction = data.PlayerFaction;
+        var record = db.OfType(FcsRecordType.Character).Single(r => r.BaseName == name);
+        var person = RaceData.From(db.OfType(FcsRecordType.Race).Single(r => r.BaseName == "Greenlander"), db);
+        int Faction(string named) => data.Factions.Select((f, index) => (f, index)).Single(p => p.f.Name == named).index;
+        int own = Faction(name is "Hodd Crake" or "Wenna Crake" or "Pyke Ludlow" or "Esme Ludlow" ? "Outlaw" : "Holy Nation Outlaws");
+        CharacterId Spawn(string called, int faction, float x, bool player = false, string? id = null) => world.Characters.Spawn(
+            new CharacterHot { Alive = true, Position = new Vector3(x, 0, 0) },
+            new CharacterCold { Name = called, Race = person, IsPlayer = player, Faction = faction, RecordId = id, Medical = new MedicalState([]) }, world.Tick);
+        var raider = Spawn(name, own, 0, id: record.StringId);
+        var squad = Spawn("Traveller", data.PlayerFaction, 30, player: true);
+        var others = new[] { "Traders Guild", "The Holy Nation", "United Cities", "Drifters" }.Select((f, i) => Spawn(f, Faction(f), 40 + i)).ToList();
+        world.RunTicks(2);
+        var set = data.Dialogue.SetFor(record.StringId, null, leader: true, player: false, animal: false);
+
+        var threat = Says(squad);
+        Assert.Equal($"ol_{name.ToLowerInvariant().Replace(' ', '_')}_taunt_stranger", threat?.Record.Name);
+        Assert.All(threat!.Children, line => Assert.Contains(line.Effects, e => (int)e.Action == 6));
+        foreach (var other in others)
+            Assert.DoesNotContain(Says(other)?.Children ?? [], line => line.Effects.Any(e => (int)e.Action == 6));
+
+        // one of them alone doesn't start on a crowd: the game's own "outnumbered" only counts people it already calls enemies
+        for (int i = 0; i < 4; i++) Spawn($"Traveller {i}", data.PlayerFaction, 32 + i, player: true);
+        world.RunTicks(2);
+        Assert.False(Says(squad)?.Record.Name.EndsWith("_taunt_stranger") ?? false);
+
+        DialogueNode? Says(CharacterId to)
+        {
+            var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
+            var pick = typeof(DialogueSystem).GetMethod("Pick", Instance)!;
+            var turn = Activator.CreateInstance(conversation, nonPublic: true)!;
+            conversation.GetField("Npc", Instance)!.SetValue(turn, raider);
+            conversation.GetField("Player", Instance)!.SetValue(turn, to);
+            conversation.GetField("Event", Instance)!.SetValue(turn, 3);
+            conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
+            object?[] args = [world, turn, set.For(3), 0, null];
+            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            var chosen = pick.Invoke(talk, args);
+            return (DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen);
+        }
+    }
+
     [SkippableFact]
     public void Pacifier_offers_peace_before_veteran_advice_and_accepts_the_right_captive()
     {

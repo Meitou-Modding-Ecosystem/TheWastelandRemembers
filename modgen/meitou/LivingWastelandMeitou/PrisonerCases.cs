@@ -29,7 +29,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
 
     sealed record Case(int Episode, string Record, string Name, string Faction, string Cage, string Node, string Place,
         double Since, string Warrant, bool Told = false, End Outcome = End.Open, Route Deal = Route.Open, string Claimant = "",
-        End PendingDeparture = End.Open)
+        End PendingDeparture = End.Open, bool Old = false)
     {
         // Keep the previous byte layout. Older clients can close an unknown outcome with the generic custody line.
         public End SavedOutcome => Outcome == End.Open ? PendingDeparture : Outcome;
@@ -113,16 +113,54 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
 
         string warrant = Warrant(captive, deeds);
         if (cases.TryGetValue(record, out var existing))
-            return existing with { Cage = cage.Id, Warrant = warrant, PendingDeparture = End.Open };
+        {
+            // moved to another cage: the case says where they are now, not where they were first held
+            var (movedNode, movedTo) = existing.Cage == cage.Id ? (existing.Node, existing.Place) : Whereabouts(world, site);
+            return existing with { Cage = cage.Id, Node = movedNode, Place = movedTo, Warrant = warrant, PendingDeparture = End.Open };
+        }
         if (!IsLeader(record) && !named.Contains(record) && warrant.Length == 0) return null;
 
+        // Meitou keeps a paid bounty on the character for good. One paid the last time says nothing about this time.
+        LwState.For(world).Core.Set(PaidBeforeKey(record), PaidClaims(captive));
+        var (node, place) = Whereabouts(world, site);
+        return new Case(nextEpisode++, record, data?.Db.Find(record)?.Name ?? captive.Name, deeds.FactionName(captive.Faction),
+            cage.Id, node, place, world.GameHours, warrant, Told: LwState.For(world).Core.Get(BeforeKey(record)) == 1);
+    }
+
+    /// <summary>1: in a cell already when the squad's captives began to be kept track of (an update, or the setting turned on). That is no news.</summary>
+    static string BeforeKey(string record) => "@held before " + record;
+    const string Began = "@prisoner cases began";
+    /// <summary>This game went on for a while without anyone keeping track: it was loaded, or the setting was off.</summary>
+    bool unwatched;
+
+    /// <summary>Once per game: whoever is held by now was not "taken alive" today (a ruler caged for a hundred days was announced as a fresh capture
+    /// after an update).</summary>
+    void Begin(World world)
+    {
+        var core = LwState.For(world).Core;
+        if (core.Get(Began) != 0) return;
+        core.Set(Began, 1);
+        if (!unwatched || nextEpisode > 1 || cases.Count > 0) return;      // a new game, or a save that kept track already
+        // also those at a base nobody is near: the game knows who the player's side took
+        foreach (var (record, unique) in world.Uniques.All)
+            if (unique is { State: UniqueState.Imprisoned, Player: true }) core.Set(BeforeKey(record), 1);
+        foreach (var cage in world.Fixtures.All)
+            if (cage.Kind == FixtureKind.Cage && cage.Owner == world.Player.Faction && !cage.Occupant.IsNone &&
+                world.Uniques.RecordOf(cage.Occupant) is { } record) core.Set(BeforeKey(record), 1);
+    }
+
+    static string PaidBeforeKey(string record) => "@paid before " + record;
+
+    static int PaidClaims(CharacterCold captive) => captive.Bounties?.Entries.Count(b => b.Claimed && b.Amount > 0) ?? 0;
+
+    (string Node, string Place) Whereabouts(World world, BuildSite site)
+    {
         var anchor = data?.Sites.Where(town => NewsSystem.NodeOf(town).Length > 0)
             .MinBy(town => Vector2.DistanceSquared(new(site.Position.X, site.Position.Z), new(town.Position.X, town.Position.Z)));
         // the place is the player's own outpost where the cage stands; the node (the nearest town on the news roads) only carries the news
         // (play test of bf: "News from Rebel Base" for a Queen caged at the squad's outpost)
         string place = world.Buildings.FindTown(site.Town)?.Name is { Length: > 0 } own ? own : anchor?.Town.Name ?? "the wastes";
-        return new Case(nextEpisode++, record, data?.Db.Find(record)?.Name ?? captive.Name, deeds.FactionName(captive.Faction),
-            cage.Id, anchor is null ? "" : NewsSystem.NodeOf(anchor), place, world.GameHours, warrant);
+        return (anchor is null ? "" : NewsSystem.NodeOf(anchor), place);
     }
 
     World? registeredWorld;
@@ -132,12 +170,14 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         StartDealWorld(world);
         if (world.Tick % 150 != 115) return;
         bool casesOn = LwMod.Settings.PrisonerCases, leadersOn = LwMod.Settings.FallenLeaderStories;
+        unwatched |= !casesOn;
         if (!casesOn && !leadersOn || LwDeeds.For(world) is not { } deeds) return;
         if (casesOn && !ReferenceEquals(registeredWorld, world))
         {
             systems.AddOrUpdate(world, this);
             registeredWorld = world;
         }
+        if (casesOn) Begin(world);
         var held = new HashSet<string>(StringComparer.Ordinal);
         var table = world.Characters;
         foreach (var cage in world.Fixtures.All)
@@ -155,14 +195,20 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
 
         if (!casesOn) return;
         ConfirmNativeClaims(world, deeds);
+        LapseReservations(world);
         foreach (var entry in cases.Values.ToArray())
         {
             if (entry.Outcome == End.Open && held.Contains(entry.Record)) continue;
             var outcome = entry.Outcome == End.Open ? Recheck(world, entry) : entry.Outcome;
-            if (outcome == End.Open) continue;
+            if (outcome == End.Open)
+            {
+                if (AtWork(world, entry)) held.Add(entry.Record);     // still the squad's captive: kept in the Atlas and not told anew at night
+                continue;
+            }
             if (outcome is End.Left or End.Missing && entry.PendingDeparture != End.Open)
                 outcome = entry.PendingDeparture;
             Finish(world, deeds, entry, outcome);
+            LwState.For(world).Core.Forget(BeforeKey(entry.Record));
             cases.Remove(entry.Record);
             held.Remove(entry.Record);
         }
@@ -170,7 +216,11 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         foreground = held.Select(record => cases[record])
             .Where(c => IsLeader(c.Record) || world.GameHours - c.Since >= OrdinaryWait)
             .OrderByDescending(c => IsLeader(c.Record)).ThenByDescending(c => c.Warrant.Length > 0)
-            .ThenBy(c => c.Since).ThenBy(c => c.Record, StringComparer.Ordinal).Take(Foreground).ToList();
+            .ThenBy(c => c.Since).ThenBy(c => c.Record, StringComparer.Ordinal).Take(Foreground)
+            .Select(c => c with { Old = LwState.For(world).Core.Get(BeforeKey(c.Record)) == 1 }).ToList();
+        // One who found no room among the three for a day is old news: no "taken alive" weeks later, when a place comes free.
+        foreach (var c in cases.Values.Where(c => !c.Told && world.GameHours - c.Since >= OrdinaryWait + 24 && !foreground.Exists(f => f.Record == c.Record)).ToArray())
+            cases[c.Record] = c with { Told = true };
         for (int i = 0; i < foreground.Count; i++)
         {
             var c = foreground[i];
@@ -184,6 +234,14 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             + string.Concat(foreground.Select(c => $"; {c.Name}{(c.Warrant.Length > 0 ? $" (warrant from {c.Warrant})" : "")}")));
     }
 
+    static bool AtWork(World world, Case c) => world.Uniques.Find(c.Record) is { } unique &&
+        world.Characters.TryResolveNext(unique.Handle, out int slot) && world.Characters.Cold(slot) is { IsImprisoned: false } actor &&
+        OwnSlaves.Obeys(world, actor);
+
+    /// <summary>A party that waits in a cage until it loads (<c>Platoon.Captive</c>; older Meitou has only <c>Imprisoned</c>, or neither).</summary>
+    static readonly PropertyInfo? CagedP = typeof(Platoon).GetProperty("Captive") ?? typeof(Platoon).GetProperty("Imprisoned");
+    static bool InCage(Platoon party) => CagedP?.GetValue(party) is true;
+
     static End Recheck(World world, Case c)
     {
         var unique = world.Uniques.Find(c.Record);
@@ -195,15 +253,25 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             if (world.Fixtures.Find(c.Cage) is not { Occupant.IsNone: true } empty ||
                 SquadCageSite(world, empty) is null) return End.Open;
             var at = new Vector2(empty.Position.X, empty.Position.Z);
+            // The squad can load before its captive. A server loads its save with nobody there, and every captive was "missing" as the first player
+            // joined: the envoy already on the road was called off (seen on a real server, 2026-12-23).
+            if (world.Platoons.All.Any(p => p is { State: not PlatoonState.Loaded } && InCage(p) &&
+                    Vector2.DistanceSquared(p.Position, at) <= 250 * 250)) return End.Open;
             return Pursuit.Players(world).Any(p => Vector2.DistanceSquared(new(p.X, p.Z), at) <= 250 * 250)
                 ? End.Missing : End.Open;
         }
         if (actor.Medical is { Dead: true }) return End.Died;
         if (actor.IsImprisoned && (actor.InWhat is not { } cage || world.Fixtures.Find(cage) is null)) return End.Open;
+        if (!actor.IsImprisoned && OwnSlaves.Obeys(world, actor)) return End.Open;    // let out to work or walked on a caravan (Open Arms)
 
         // Carrying between cells does not end the case. Unloaded actors are never announced as released.
         if (table.TryResolveNext(actor.CarriedBy, out int keeper) && table.Cold(keeper) is { IsPlayer: true } carrier &&
             !OtherModsPeople.Runs(world, carrier)) return End.Open;
+        // Lifted out to be treated and laid down beside the cage: still the squad's. Closing the case here told of a new capture when they went
+        // back in, and began the rescuers' wait afresh.
+        if (actor.CarriedBy.IsNone && actor.Medical is { Incapacitated: true } && world.Fixtures.Find(c.Cage) is { } own &&
+            SquadCageSite(world, own) is not null &&
+            Vector3.DistanceSquared(world.Characters.Next[slot].Position, own.Position) <= 250 * 250) return End.Open;
         return End.Left;
     }
 
@@ -227,7 +295,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
     static void Announce(World world, LwDeeds deeds, Case c)
     {
         bool leader = IsLeader(c.Record);
-        string line = $"The squad took {c.Name} alive.";
+        string line = $"The squad took {Inside(c)} alive.";
         string rumour = c.Record switch
         {
             Esata => "The Stone Golem's been taken alive. The Kingdom will feel that.",
@@ -248,23 +316,26 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
                 $"{c.Name} / {c.Record} at {c.Node}, cage {c.Cage}");
         if (outcome == End.CovertRecovered || (!c.Told && outcome != End.Executed)) return;
         string line = CustodyLine(c, outcome);
-        Record(world, deeds, c, line, outcome is End.Executed or End.Ransomed or End.Recovered ? 80 : 45,
+        Record(world, deeds, c, line, outcome is End.Executed or End.Recovered ? 80 : 45,   // the envoy tells of a ransom, with the price
             offerRecap: outcome is not (End.Ransomed or End.Recovered));
         if (outcome == End.Executed)
             NewsSystem.For(world)?.ReportPrisoner(c.Node, c.Place, c.Episode, "executed", $"{c.Name} was executed after being taken alive.", 75);
     }
 
+    /// <summary>Their name in the middle of a sentence: "handed over the Queen", not "The Queen".</summary>
+    static string Inside(Case c) => LwMod.FactionInSentence(c.Name);
+
     static string CustodyLine(Case c, End outcome) => outcome switch
     {
-        End.Executed => $"The squad executed {c.Name} in custody.",
-        End.Died => $"The custody case closed when {c.Name} died.",
+        End.Executed => $"The squad executed {Inside(c)} in custody.",
+        End.Died => $"The custody case closed when {Inside(c)} died.",
         End.Missing => $"{c.Name} was missing when the squad checked the cage.",
-        End.SquadReleased => $"The squad released {c.Name} from its cage.",
+        End.SquadReleased => $"The squad released {Inside(c)} from its cage.",
         End.Released => $"{c.Name} was freed from the squad's cage.",
         End.Escaped => $"{c.Name} escaped the squad's cage.",
         End.Bailed => $"{c.Name} left the squad's cage on bail.",
         End.Bought => $"{c.Name} was bought free from the squad's cage.",
-        End.Ransomed => $"The Western Hive paid a ransom and the squad handed over {c.Name}.",
+        End.Ransomed => $"The Western Hive paid a ransom and the squad handed over {Inside(c)}.",
         End.Recovered => $"{c.Name}'s gang freed them from the squad's cage.",
         _ => $"{c.Name} is no longer in the squad's custody.",
     };
@@ -288,7 +359,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
     }
 
     internal IEnumerable<(string Key, string Name, string Page)> AtlasRows() => LwMod.Settings.PrisonerCases
-        ? foreground.Select(c => (c.Record, c.Name, $"{c.Name}\n{c.Faction}{(IsLeader(c.Record) ? " ruler" : "")}\nHeld since day {GameDay.FromHours(c.Since)}."
+        ? foreground.Select(c => (c.Record, c.Name, $"{c.Name}\n{c.Faction}{(IsLeader(c.Record) ? " ruler" : "")}\nHeld since {(c.Old ? "before " : "")}day {GameDay.FromHours(c.Since)}."
             + (c.Warrant.Length > 0 ? $"\nWarrant from {KeepsakeText.Faction(c.Warrant)}." : "") + DealNote(c)))
         : [];
 
@@ -337,6 +408,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
     public void Read(Stream stream)
     {
         cases.Clear();
+        unwatched = true;
         settledPayments.Clear();
         foreground.Clear();
         nextEpisode = 1;

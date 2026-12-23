@@ -1,8 +1,11 @@
 using System.Collections;
 using System.Reflection;
 using LivingWasteland.MeitouMod;
+using Meitou.Data.Fcs;
+using Meitou.Data.World;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Factions;
 using Xunit;
 using SimWorld = Meitou.Simulation.World;
 
@@ -318,9 +321,9 @@ public class MultiplayerWorldTests
         if (!Networked) throw new SkipException("can't run here: !Networked");
         Run(context =>
         {
-            Assert.Equal(["record", "atlas", "settings", "notices", "panels", "map"], context.Extras.Select(e => e.Name));
+            Assert.Equal(["record", "atlas", "settings", "notices", "panels", "map", "news"], context.Extras.Select(e => e.Name));
             Assert.Equal("ask", Assert.Single(context.Commands).Name);
-            Assert.Equal(["lw-net-record", "lw-net-atlas", "lw-net-settings", "lw-net-notices", "lw-net-panels", "lw-net-map"], context.Systems.Select(e => e.Name));
+            Assert.Equal(["lw-net-record", "lw-net-atlas", "lw-net-settings", "lw-net-notices", "lw-net-panels", "lw-net-map", "lw-net-news"], context.Systems.Select(e => e.Name));
             var publish = Sim.GetType("Meitou.Simulation.ISnapshotSource")!.GetMethod("Publish")!;
             FillRecord();
             using var single = W.World();
@@ -500,6 +503,100 @@ public class MultiplayerWorldTests
     // A hosted game's server is a second process with the same settings file. The host changed the job cap for their game, then moved their own
     // neck slot: the save wrote the cap from when they joined over it (a review of this build).
     [SkippableFact]
+    public void A_servers_settings_are_gone_from_the_players_next_game()
+    {
+        // Meitou keeps what a mod's settings are set to in its own file, a server's values too: a real player's next game started with them (2026-12-23)
+        if (!Networked) throw new SkipException("can't run here: !Networked");
+        var before = SettingsFile.Group;
+        var path = typeof(SettingsFile).GetField("path", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var load = typeof(SettingsFile).GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var pathBefore = path.GetValue(null);
+        var folder = Directory.CreateTempSubdirectory("twr-settings-");
+        try
+        {
+            Run(context =>
+            {
+                var (settings, _) = Settings();
+                using var server = Server();
+                string file = Path.Combine(folder.FullName, "mods", "settings.txt");
+                path.SetValue(null, file);                                            // a player who never changed anything has no file
+                bool usual = settings.Rivals;
+                settings.Rivals = !usual;
+                SettingsFile.Step(nameof(LwSettings.JobCap), 1);
+                var sent = ThroughTheWire(context, NetBridge.PublishSettings(server)!);
+                (settings.Rivals, settings.JobCap) = (usual, 5);
+                NetBridge.Frame(sent);
+                Assert.Equal(!usual, settings.Rivals);
+
+                load.Invoke(null, [file]);                                            // the next start, with Meitou's kept values set on the group
+                Assert.Equal((usual, 5), (settings.Rivals, settings.JobCap));
+            });
+        }
+        finally
+        {
+            path.SetValue(null, pathBefore);
+            folder.Delete(true);
+            if (before is not null) SettingsFile.Use(before);
+        }
+    }
+
+    [Fact]
+    public void Settings_are_kept_in_meitous_data_folder_and_read_from_the_old_place_once()
+    {
+        string home = Path.Combine("home", "Meitou"), usual = Path.Combine(home, "mods", "twr.settings.txt"), own = Path.Combine("data", "mods", "twr.settings.txt");
+        Assert.Equal((usual, usual), SettingsFile.Place(null, home, "twr", _ => true));
+        Assert.Equal((usual, usual), SettingsFile.Place(" ", home, "twr", _ => true));
+        Assert.Equal((own, own), SettingsFile.Place("data", home, "twr", _ => true));        // a dedicated server's image keeps nothing else
+        Assert.Equal((own, usual), SettingsFile.Place("data", home, "twr", path => path == usual));
+    }
+
+    [SkippableFact]
+    public void A_server_is_not_a_players_game_to_itself()
+    {
+        // a server runs mods' frames as well, with its own snapshot's extras: seen on a real one on 2026-12-23, when no question for news was answered
+        if (!Networked) throw new SkipException("can't run here: !Networked");
+        var before = (SettingsFile.Group, NightlyHooks.CurrentAsks);
+        var path = typeof(SettingsFile).GetField("path", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var pathBefore = path.GetValue(null);
+        var folder = Directory.CreateTempSubdirectory("twr-settings-");
+        try
+        {
+            Run(context =>
+            {
+                var (settings, _) = Settings();
+                using var server = Server();
+                string file = Path.Combine(folder.FullName, "settings.txt");
+                path.SetValue(null, file);
+                var asks = NightlyHooks.CurrentAsks = new NightlyHooks.AskSession([(0f, 0f)]);
+                object[] Shown() => new[] { NetBridge.PublishRecord(server), NetBridge.PublishAtlas(server), NetBridge.PublishSettings(server),
+                    NetBridge.PublishNotices(server), NetBridge.PublishPanels(server), NetBridge.PublishMap(server), NetBridge.PublishNews(server) }.OfType<object>().ToArray();
+                var shown = Shown();
+                Assert.Equal(7, shown.Length);
+                foreach (var one in shown) NetBridge.Frame([one]);
+                Assert.False(NetBridge.Replica);
+
+                var ask = CommandThroughTheWire(context, new TwrAsk("ask-news", "3,1", 0, 0) { Tick = 1 });
+                NetBridge.Received(server, LwState.For(server), Assert.IsType<TwrAsk>(ask));
+                NetBridge.Received(server, LwState.For(server), new TwrAsk("setting", nameof(LwSettings.JobCap), 1, 0) { Tick = 1 });
+                Assert.NotSame(shown[2], NetBridge.PublishSettings(server));
+                NetBridge.Frame(shown);                                               // the snapshot shown is a tick or more behind the newest
+                NetBridge.Frame(Shown());
+                Assert.Empty(context.Queued);                                         // nothing sent to itself
+                Assert.Single(asks.Asks);                                             // and the question waits for the news pass
+                typeof(SettingsFile).GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
+                Assert.Contains($"JobCap={settings.JobCap}", File.ReadAllLines(file)); // the change is kept for the next time the server runs
+            });
+        }
+        finally
+        {
+            NightlyHooks.CurrentAsks = before.CurrentAsks;
+            if (before.Group is not null) SettingsFile.Use(before.Group);
+            path.SetValue(null, pathBefore);
+            folder.Delete(true);
+        }
+    }
+
+    [SkippableFact]
     public void A_hosts_change_to_the_servers_settings_survives_a_change_to_their_own_window()
     {
         if (!Networked) throw new SkipException("can't run here: !Networked");
@@ -524,7 +621,7 @@ public class MultiplayerWorldTests
                 File.WriteAllLines(file, ["NewsReach=3", "JobCap=9"]);            // the server's process saved the host's change
                 settings.NeckSlotX = 350;
                 save.Invoke(null, null);
-                Assert.Equal(["JobCap=9", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+                Assert.Equal(["Defaults=2", "JobCap=9", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
 
                 NetBridge.LocalWorld();
                 Assert.Equal((9, 3, 350), (settings.JobCap, settings.NewsReach, settings.NeckSlotX));
@@ -633,6 +730,102 @@ public class MultiplayerWorldTests
         {
             (SquadRoles.Squads, SquadRoles.Problem) = saved;
         }
+    }
+
+    // The user, 2026-12-23: "Does our squad autonomy work in MP?" A player's pick in a co-op game, through Meitou's own autonomy rules. A clan's
+    // squads are not the server faction's: they aren't in the tab, and nobody can change them from it.
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_players_role_for_a_squad_reaches_meitous_autonomy(bool clansSquad)
+    {
+        var rules = Sim.GetType("Meitou.Simulation.Ai.SquadAutonomy");
+        if (!Networked || !SquadRoles.Available || rules is null) throw new SkipException("can't run here: !Networked || !SquadRoles.Available || rules is null");
+        var saved = (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context);
+        try
+        {
+            Run(context =>
+            {
+                using var server = Server();
+                int faction = clansSquad ? W.Bandits : W.Player;           // any faction but the server's stands in for a clan
+                var squad = new Squad { Id = server.Squads.NextId(), TemplateId = "test", Faction = faction, Name = "Guard" };
+                server.Squads.Add(squad);
+                squad.Leader = W.Spawn(server, "Leaf", faction, default, squad: squad.Id);
+                squad.Members.Add(squad.Leader);
+                server.RunTicks(1);
+                SquadRoles.Context = EscortSaveWorldTests.ContextFor(server);
+                SquadRoles.Refresh(server, new LwCore());
+                Assert.Equal(clansSquad ? 0 : 1, SquadRoles.Squads.Count);
+
+                NetBridge.Received(server, LwState.For(server), Assert.IsType<TwrAsk>(CommandThroughTheWire(context,
+                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 })));      // Guard home
+                var autonomy = Activator.CreateInstance(rules, W.Data([]))!;
+                var orders = server.Commands.TakeDue(server.Tick).ToList();
+                foreach (var order in orders) rules.GetMethod("Apply")!.Invoke(autonomy, [server, order, null]);
+                Assert.Equal(!clansSquad, typeof(Squad).GetProperty("Autonomous")!.GetValue(squad));
+                Assert.Equal(clansSquad ? 0 : 1, orders.Count(o => o.GetType().Name == "ChangeAi"));
+            });
+        }
+        finally { (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context) = saved; }
+    }
+
+    [SkippableFact]
+    public void A_players_question_for_news_is_answered_by_the_server()
+    {
+        // Mask, 2026-12-23: in multiplayer "Ask for news" did nothing. The row was left over from a world of their own.
+        if (!Networked) throw new SkipException("can't run here: !Networked");
+        var before = (NightlyHooks.CurrentAsks, LwMod.Settings.AskForNews);
+        try
+        {
+            Run(context =>
+            {
+                LwMod.Settings.AskForNews = true;
+                var at = new System.Numerics.Vector3(2000, 150, 2000);
+                var data = W.Data([W.Rec("town-stack", FcsRecordType.Town, "Stack")], [new TownPlacement("i-stack", "town-stack", at, null)]);
+                using var server = Server(new NewsSystem(data));
+                var local = W.Spawn(server, "Barman", W.Bandits, at);
+                server.RunTicks(61);
+                var serversAsks = NightlyHooks.CurrentAsks!;
+                var news = NetBridge.PublishNews(server);
+                Assert.NotNull(news);
+                server.RunTicks(60);
+                Assert.Same(news, NetBridge.PublishNews(server));      // nothing changed: nothing to send again
+                using (var single = W.World()) Assert.Null(NetBridge.PublishNews(single));
+
+                // the player's game: a row left from their own world, whose queue nobody reads
+                var menu = new FakeRegistration();
+                NightlyHooks.RegisterUi(menu, _ => { });
+                var target = new FakeMenuContext(new global::FakeSnapshot { Id = local, Position = at });
+                var stale = new NightlyHooks.AskSession([(at.X, at.Z)]);
+                NightlyHooks.CurrentAsks = stale;
+                NetBridge.Replica = true;
+                context.Frame!(new FakeFrame { Snapshot = new FakeSnapshot { Extras = [] } });
+                Assert.Empty(menu.Verbs!(target));
+
+                context.Frame(new FakeFrame { Snapshot = new FakeSnapshot { Extras = ThroughTheWire(context, news!) } });
+                var row = Assert.Single(menu.Verbs(target));
+                // someone else changes while the menu is open
+                context.Frame(new FakeFrame { Snapshot = new FakeSnapshot { Extras = [new NetNews { Towns = [(at.X, at.Z)], Silent = new HashSet<CharacterId> { new(900, 1) } }] } });
+                row.Choose();
+                context.Frame(new FakeFrame { Snapshot = new FakeSnapshot { Extras = [] } });
+                Assert.Empty(stale.Asks);
+                var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued)));
+
+                NightlyHooks.CurrentAsks = serversAsks;                // the server's process has its own
+                NetBridge.Received(server, LwState.For(server), new TwrAsk("ask-news", "not,anyone", 0, 0) { Tick = 1 });
+                Assert.Empty(serversAsks.Asks);
+                NetBridge.Received(server, LwState.For(server), ask);
+                server.RunTicks(61);
+                Assert.NotNull(BarkOf(server, local));
+            });
+        }
+        finally { (NightlyHooks.CurrentAsks, LwMod.Settings.AskForNews) = before; }
+    }
+
+    static string? BarkOf(SimWorld world, CharacterId who)
+    {
+        var barks = (IDictionary)typeof(SimWorld).GetField("_barks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(world)!;
+        return barks.Contains(who) ? barks[who]!.ToString() : null;
     }
 
     [SkippableFact]

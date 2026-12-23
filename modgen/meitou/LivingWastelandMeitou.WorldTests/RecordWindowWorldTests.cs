@@ -396,14 +396,28 @@ public sealed class RecordWindowWorldTests
     // Meitou as the game does, in every state the icons and the feature list can be in, a long game and a new one, with and without a
     // search: nothing Meitou reports, never the failure note, and the tab bar still there afterwards (the window didn't vanish).
     [Theory]
-    [InlineData("on", true, true)]
-    [InlineData("on", false, false)]
-    [InlineData("off", true, true)]
-    [InlineData("off", false, false)]
-    [InlineData("missing", true, false)]
-    [InlineData("missing", false, true)]
-    public void Every_tab_lays_out_whatever_the_icons_features_and_game(string icons, bool longGame, bool allStarted)
+    [InlineData("on", true, true, "Vanilla")]
+    [InlineData("on", false, false, "Vanilla")]
+    [InlineData("off", true, true, "Vanilla")]
+    [InlineData("off", false, false, "Vanilla")]
+    [InlineData("missing", true, false, "Vanilla")]
+    [InlineData("missing", false, true, "Vanilla")]
+    [InlineData("on", true, true, "Plain")]
+    [InlineData("on", false, false, "Plain")]
+    [InlineData("off", true, true, "Plain")]
+    [InlineData("off", false, false, "Plain")]
+    [InlineData("missing", true, false, "Plain")]
+    [InlineData("missing", false, true, "Plain")]
+    [InlineData("on", true, true, "Framed")]
+    [InlineData("on", false, false, "Framed")]
+    [InlineData("off", true, true, "Framed")]
+    [InlineData("off", false, false, "Framed")]
+    [InlineData("missing", true, false, "Framed")]
+    [InlineData("missing", false, true, "Framed")]
+    public void Every_tab_lays_out_whatever_the_icons_features_and_game(string icons, bool longGame, bool allStarted, string look)
     {
+        string wasLook = StatsUi.Look;
+        StatsUi.Look = look;
         using var game = longGame ? LongGame() : EmptyGame();
         var field = typeof(PanelLines).GetField("statusIcon", BindingFlags.Static | BindingFlags.NonPublic)!;
         var icon = field.GetValue(null);
@@ -449,10 +463,43 @@ public sealed class RecordWindowWorldTests
         finally
         {
             UiInput.Query = "";
+            StatsUi.Look = wasLook;
             ActiveFeatures.Clear();
             field.SetValue(null, icon);
             LwMod.Settings.PanelIcons = wasOn;
         }
+    }
+
+    // Roadmap 2.136: the framed look keeps every tab's content inside its frame, under a parchment band with the title written as a heading.
+    [Fact]
+    public void The_framed_look_draws_its_frame_first_and_keeps_the_page_inside_it()
+    {
+        using var game = LongGame();
+        string look = StatsUi.Look;
+        try
+        {
+            StatsUi.Look = "Framed";
+            using var w = new Window();
+            foreach (var (tab, title) in new[] { ("Record", "Squad Record"), ("Fallen", "Squad Record: The Fallen"), ("Squads", "Squads: Roles"), ("Atlas", "Atlas") })
+            {
+                w.Tab(tab);
+                Assert.Contains(w.All(), n => n.Text == title && n.Kind == UiNodeKind.Label);
+                var win = w.All().First(n => n.Children.Count > 5 && n.Children[0].Style?.StartsWith("f-frameShadow") == true || n.Children.Any(c => c.Text == title));
+                static (float Left, float Top, float Right, float Bottom) Box(UiNode n) => (n.Placement.Left.Pixels, n.Placement.Top.Pixels,
+                    n.Placement.Left.Pixels + n.Placement.Width.Pixels, n.Placement.Top.Pixels + n.Placement.Height.Pixels);
+                var body = Box(win.Children[3]);
+                foreach (var node in win.Children.Skip(4))
+                {
+                    var at = Box(node);
+                    Assert.True(at.Left >= body.Left - 0.5f && at.Top >= body.Top - 0.5f && at.Right <= body.Right + 0.5f && at.Bottom <= body.Bottom + 0.5f,
+                        $"{tab}: \"{node.Text}\" at {at}, outside {body}");
+                }
+            }
+            StatsUi.Look = "Vanilla";
+            w.Draw();
+            Assert.DoesNotContain(w.All(), n => n.Text == "Squad Record");
+        }
+        finally { StatsUi.Look = look; }
     }
 
     // The guard behind every tab: a node string left null (Meitou's layout reads Image, Portrait, Tooltip, Text and Style without a

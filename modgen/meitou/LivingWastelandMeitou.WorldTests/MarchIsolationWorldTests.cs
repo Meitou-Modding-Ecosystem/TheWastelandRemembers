@@ -18,7 +18,7 @@ public sealed class MarchIsolationWorldTests
         var data = W.Data([town], [new TownPlacement("i-stack", "town-stack", stack, null)]);
         var firstDeeds = new LwDeedsSystem([], data);
         var secondDeeds = new LwDeedsSystem([], data);
-        var first = W.World(firstDeeds);
+        var first = W.World(new LwSystem(null, null, data), firstDeeds);
         var second = W.World(secondDeeds);
         first.RunTicks(31);
         second.RunTicks(31);
@@ -29,6 +29,7 @@ public sealed class MarchIsolationWorldTests
         var oldPopulation = new PopulationSystem(data);
         var wars = typeof(PopulationSystem).GetField("_wars", BindingFlags.Instance | BindingFlags.NonPublic)!;
         wars.SetValue(oldPopulation, new WarManager[] { oldWar });
+        LwState.For(first).Core.Set("@downed march:1:0:campaign", Marches.BrokenBy);      // the squad put enough of them down (MarchCreditWorldTests)
         Marches.Watch(first, oldPopulation, data);
 
         Marches.Watch(second, new PopulationSystem(data), data);

@@ -70,4 +70,19 @@ public sealed class SuccessorCharacterTagWorldTests
         }
         finally { (settings.GrowingBounties, settings.OutlawSuccessors) = before; }
     }
+
+    // Meitou #3428 (2026-12-22): Sarn Ashvael was killed by wolves on day 60 and the log still had them "raiding" on day 70. Fails on dh.
+    [Fact]
+    public void The_outlaw_log_speaks_of_whoever_leads_the_gang_now()
+    {
+        var data = W.Data([W.Rec("old", FcsRecordType.Character, "Sarn"), W.Rec("next", FcsRecordType.Character, "Gristle")]);
+        var camp = new CampCode(0, "Sarn", "old", "old-squad", [], Successor: new("Gristle", "next", "next-squad"));
+        using var world = W.World(new LwSystem(null, null, data), new OutlawCampsSystem([camp], null, data));
+        world.RunTicks(2);
+        Assert.Equal("Sarn", OutlawCampsSystem.LoggedAs(world, 0, "Sarn"));
+        world.Uniques.Died("old", byPlayer: false);
+        Assert.Null(OutlawCampsSystem.LoggedAs(world, 0, "Sarn"));                      // dead, and nobody has taken over yet
+        LwState.For(world).Core.Set("@succup 0", 1);
+        Assert.Equal("Gristle (after Sarn)", OutlawCampsSystem.LoggedAs(world, 0, "Sarn"));
+    }
 }

@@ -19,10 +19,11 @@ public static class WastelandApi
     /// 3: SendHunters (a crew now), LeaveAlone (another mod's named characters). 4: Outlaws, OutlawAt, HideoutStruck, TownNode, and a Node
     /// column in HeatTowns. 5: Titles (one squad member's titles, with their names). 6: LeaveAloneId (by Meitou's lasting id),
     /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw). 7: TownImpacts and TownImpactsLatest (what the squad did
-    /// to towns, for economy mods). 8: Teaching, Graduated and MasterLesson (Apprenticeship's teaching, kept in the squad record).</summary>
+    /// to towns, for economy mods). 8: Teaching, Graduated and MasterLesson (Apprenticeship's teaching, kept in the squad record).
+    /// 9: HostGuests (which squads are your mod's guests) and News (the live news, to read).</summary>
     // Read by other mods by reflection (keep names and shapes): Living Voices 0.6.4 reads Ready, HeatTier, Hunts (Kind, Name) and Rivals
     // (Name, Phase); PZA's Minigames calls Note and Report; Proving Grounds calls Report and LeaveAlone. COMPATIBILITY.md has each.
-    public const int Version = 8;
+    public const int Version = 9;
 
     /// <summary>The mod's build id, e.g. "20261115ai".</summary>
     public static string Build => LwMod.HelperBuild;
@@ -220,6 +221,38 @@ public static class WastelandApi
     /// <summary>Reports news at a specific placed town. The node is the exact town:&lt;InstanceId&gt; returned by TownNode.</summary>
     public static bool ReportAtNode(string node, string kind, string faction, string text, int weight, string source) =>
         NewsSystem.Latest?.ReportAtNode(node ?? "", kind ?? "", faction ?? "", text ?? "", weight, source ?? "") ?? false;
+
+    /// <summary>
+    /// <b>Version 9.</b> The live news, oldest first: what other mods reported (<see cref="Report"/>) and TWR's own (towns changing hands,
+    /// outlaws caught, memorials...). One row each: <c>Id</c> (long), <c>Hours</c> (game hours), <c>Kind</c>, <c>Place</c>, <c>Node</c>
+    /// (<c>town:&lt;InstanceId&gt;</c>, or ""), <c>Faction</c>, <c>Text</c> (as the towns say it), <c>Weight</c> (int, 0 to 100),
+    /// <c>Source</c> (who reported it: skip your own) and <c>Heard</c> (bool, the squad knows). Rows with an <c>Id</c> above
+    /// <paramref name="sinceId"/>; 0 for all. News that is too old, or of a kind switched off in the settings, is left out. Ids are saved
+    /// with the game, so an earlier save gives later ids out again, to other news: keep your last id in the same save, or start from 0
+    /// after each load. Not the rumours written into dialogue. Empty before a game loads.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyDictionary<string, object>> News(long sinceId) =>
+        NewsSystem.Latest?.Live(sinceId).Select(n => Row(("Id", (long)n.Id), ("Hours", n.Hours), ("Kind", n.Kind), ("Place", n.Place),
+            ("Node", n.Node), ("Faction", n.Faction), ("Text", n.Text), ("Weight", n.Weight), ("Source", n.Source), ("Heard", n.Heard))).ToList() ?? [];
+
+    // ---- guests (version 9) ----
+
+    /// <summary>
+    /// <b>Version 9.</b> Squads whose shared tag (<c>Platoon.ModTag</c>) starts with <paramref name="tagPrefix"/> are your mod's guests, for
+    /// as long as they carry it: TWR leaves their orders and tags alone, and keeps them out of Ask for news, lookout calls, guest beds and
+    /// its barks. With <paramref name="barTalk"/> they may still say its bar talk. Works before a game is loaded and holds until the game is
+    /// closed; nothing is saved, so call it on every start. Calling it again is harmless (the last <paramref name="barTalk"/> counts).
+    /// False when the prefix is empty, under 8 characters or TWR's own ("lw:"), or on Meitou before 0.21, which has no shared tag.
+    /// </summary>
+    public static bool HostGuests(string tagPrefix, bool barTalk, string source)
+    {
+        source = string.IsNullOrWhiteSpace(source) ? "another mod" : source.Trim();
+        string? refused = Pursuit.HasSharedTag ? GuestHosts.Refusal(tagPrefix) : "this Meitou has no shared tag (0.21 or newer)";
+        if (refused is null && GuestHosts.Add(tagPrefix, barTalk, source))
+            LwMod.Log($"api: {source} hosts the parties marked \"{tagPrefix}\" ({(barTalk ? "they may join bar talk" : "no bar talk")})");
+        else if (refused is not null && GuestHosts.FirstRefusal(source, refused)) LwMod.Log($"api: guests not taken from {source}: {refused}");
+        return refused is null;
+    }
 
     // ---- outlaws and places (version 4) ----
 

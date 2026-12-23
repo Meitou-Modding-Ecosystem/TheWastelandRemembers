@@ -64,8 +64,8 @@ THE ATLAS
 RIVALS
 ------
 - Win a fight and leave someone alive, and they may come back for you. The survivor (the actual person
-  your squad beat) is renamed for what happened: Hollin One-Arm, Tesk Crutch, Mara the Unbowed. Once you've
-  walked away, word reaches you that they crawled off and swore to come back.
+  your squad beat) keeps their own name, and the news says what you did to them. About one in ten gets a name
+  for it, like Hollin One-Arm. Once you've walked away, word reaches you that they crawled off and swore to come back.
 - A day or two later they hunt your squad across the map, a little stronger each time. One who lost a leg
   comes back on an iron leg. Beat them and they may get away again; lose, and they boast about it in every
   bar. Kill them or put them in chains to end it.
@@ -76,7 +76,7 @@ RIVALS
 
 OUTLAWS AND WORK
 ----------------
-- 36 named outlaws, each with a home ground, contracts on their heads, and news about what they
+- 40 named outlaws, each with a home ground, contracts on their heads, and news about what they
   are up to (raiding, lying low, gathering men, licking wounds). News of an outlaw stays near
   their ground (5 km by default), and talk about a boss stays near their home.
 - Successors: a few days after a named outlaw dies or is jailed, one of their gang takes over the
@@ -100,10 +100,13 @@ OUTLAWS AND WORK
   near it talk about it and your squad's History keeps it once heard.
 - Ask townsfolk for news (Meitou 0.20.2+): right-click someone in a town and ask. They tell you the
   biggest news that has reached them, and your squad remembers it.
+- Prisoners: keep a named Dust Bandit leader in your cage and their gang may come for them, Kral's
+  Chosen may attack for Maruka Tal-Khesh, Sand Ninjas may slip in for Sayo of the Grey Ribbon, and
+  the Western Hive buys back its Queen.
+- Squadmates who've been together a while call each other by nicknames they've earned.
 - Optional, off by default (still being tested, search "test" in Settings): moving outlaw camps,
-  harassment raids, marks on the world map, factions' change of heart in History, outpost history
-  and couriers, town handovers, prices by reputation, recruiting beaten rivals, keepsake stories,
-  prisoner cases, deals and recovery parties, Western Hive envoys, and visible neck charms.
+  small factions' raids, marks on the world map, outpost couriers, town handovers, prices by
+  reputation, keepsake stories, hunters who rob a beaten squad, your own bar, and visible neck charms.
 
 
 SQUAD ROLES (Meitou 0.19+)

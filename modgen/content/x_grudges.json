@@ -169,6 +169,11 @@
        "Grudge Shek Kingdom",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -314,6 +319,11 @@
        "Grudge Shek Kingdom",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -527,6 +537,11 @@
        "Grudge Dust Bandits",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -741,6 +756,11 @@
        "Grudge Reavers",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -954,6 +974,11 @@
        "Grudge Red Sabres",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1168,6 +1193,11 @@
        "Grudge Starving Bandits",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1388,6 +1418,11 @@
        "Grudge Band of Bones",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1484,7 +1519,7 @@
       "We beat you once and left you the breath to learn from it.",
       "The Band took you apart. It wasn't even hard.",
       "Don't stand so proud. The ground remembers where you lay.",
-      "You walk like a man who forgot."
+      "You walk like someone who forgot."
      ],
      "var_set": [
       [
@@ -1608,6 +1643,11 @@
        "Grudge Grass Pirates",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1825,6 +1865,11 @@
        "Grudge Slavers",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1973,6 +2018,11 @@
        "Grudge Slavers",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2139,6 +2189,11 @@
        "Grudge Holy Nation Outlaws",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2353,6 +2408,11 @@
        "Grudge Cannibals",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2567,6 +2627,11 @@
        "Grudge Hounds",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2787,6 +2852,11 @@
        "Grudge Blackshifters",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -3013,6 +3083,11 @@
        "Grudge Twinblades",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]

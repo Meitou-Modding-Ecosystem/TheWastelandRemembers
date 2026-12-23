@@ -162,4 +162,63 @@ public sealed class WildTakeWorldTests
         }
         finally { LwMod.Settings.Rivals = on; LwMod.Log = log; WildTake.Bind(null, real: true); }
     }
+
+    // Meitou #3428 and #3408 (2026-12-22): Kell, Edda and Arlo recovered while an unloaded sector of the wilds kept their squad, and half a
+    // day later each was "never seen again". The sector still had them. Fails on dh's code (lost).
+    [SkippableFact]
+    public void A_rival_whose_squad_an_unloaded_sector_keeps_is_not_written_off()
+    {
+        if (!LastingActors.Available) throw new SkipException("read by the lasting id");
+        bool on = LwMod.Settings.Rivals;
+        var log = LwMod.Log;
+        var logged = new List<string>();
+        try
+        {
+            LwMod.Log = l => { lock (logged) logged.Add(l); };
+            LwMod.Settings.Rivals = true;
+            var (world, population, rivals) = WildWorld(WildData());
+            using var _ = world;
+            W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));   // rivals wait for a squad in the world
+            world.RunTicks(300);
+            var squad = LoadedWildSquad(world, population);
+            Assert.NotNull(squad);
+            var cold = world.Characters.Cold(squad.Leader.Slot)!;
+            cold.Name = Rival;
+            ulong actor = LastingActors.Grant(world, squad.Leader);
+            var at = world.Characters.Next[squad.Leader.Slot].Position;
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24));
+            world.RunTicks(301);                                             // seen in the world: bound to this character
+            Assert.False(WildTake.Keeps(population, c => LastingActors.Of(c) == actor));
+
+            world.Commands.Enqueue(new FocusCommand(Origin + new Vector3(100000, 0, 100000)) { Tick = world.Tick });
+            world.RunTicks(600);
+            Assert.True(LastingActors.Find(world, actor).IsNone, "the sector never unloaded");
+            Assert.True(WildTake.Keeps(population, c => LastingActors.Of(c) == actor), "the sector does not keep them");
+            Assert.False(WildTake.Keeps(population, c => c.Name == "Nobody"));
+
+            world.GameHours += 30;
+            world.RunTicks(301);
+            world.GameHours += 13;
+            world.RunTicks(301);
+            Assert.Equal("recovering", Assert.Single(rivals.Told()).Phase);
+            Assert.Contains(logged, l => l.Contains("their squad is kept by an unloaded sector of the wilds"));
+
+            // back where they were: the sector makes the same people again, and the hunt starts
+            world.Commands.Enqueue(new FocusCommand(Origin) { Tick = world.Tick });
+            world.RunTicks(601);
+            Assert.False(LastingActors.Find(world, actor).IsNone, "the sector did not bring them back");
+            Assert.Equal("hunting", Assert.Single(rivals.Told()).Phase);
+
+            // one the squad never goes back to does not hold a slot for ever
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24));
+            world.Commands.Enqueue(new FocusCommand(Origin + new Vector3(100000, 0, 100000)) { Tick = world.Tick });
+            world.RunTicks(600);
+            world.GameHours += 25;
+            world.RunTicks(301);
+            world.GameHours += RivalsSystem.WildWait + 13;
+            world.RunTicks(301);
+            Assert.Contains(logged, l => l.Contains("no longer knows them: lost"));
+        }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
+    }
 }
