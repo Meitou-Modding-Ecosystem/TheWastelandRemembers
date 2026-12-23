@@ -84,7 +84,8 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         }
         try
         {
-            matcher ??= new AtlasMatcher((table.Lines ?? []).Where(l => l.Count == 2).Select(l => (l[0], l[1])));
+            matcher ??= new AtlasMatcher((table.Lines ?? []).Where(l => l.Count == 2)
+                .SelectMany(l => LineLanguage.BothForms(l[1]).Select(t => (l[0], t))));
             var players = Pursuit.Players(world);
             if (players.Count > 0)
             {

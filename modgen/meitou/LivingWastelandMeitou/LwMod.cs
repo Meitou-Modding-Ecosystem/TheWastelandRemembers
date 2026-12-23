@@ -325,6 +325,7 @@ public sealed class LwMod : IMod
         RecapLink.Source = "LivingWasteland";
         Settings.JobCap = table.Jobs?.Cap ?? 5;
         UiLanguage.Register(c);
+        DialogueLanguage.Register(c, Log);
         PanelLines.LoadArt(c.Folder);
         MoonscriptLink.Register(c);
         var settings = c.AddSettings(Settings);
