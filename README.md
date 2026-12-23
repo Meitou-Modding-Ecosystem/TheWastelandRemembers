@@ -9,6 +9,13 @@ really happened, outlaws react, rivals come back for the squad, towns hire bount
 - What's planned: `modgen/ROADMAP.md`.
 - For other mod makers: `modgen/interop/README.md` (what the mod does, the API, engine notes) and `modgen/interop/MODDER_API.md`.
 
+## Branches
+
+- [main](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers/tree/main) tracks the source for the latest confirmed live Steam Workshop build.
+- [beta](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers/tree/beta) receives development and release candidates. It can be ahead of Steam.
+
+After a Workshop upload is confirmed, promote the exact tested source commit in a dedicated PR to main. Leave later beta changes for the next release.
+
 ## Layout
 
 - `modgen/content/*.json`: the authored content packs (dialogue, outlaws, quests, rivals, titles...). The pack format is documented at the
