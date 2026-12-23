@@ -2,9 +2,11 @@ using System.Numerics;
 using LivingWasteland.MeitouMod;
 using Meitou.Data.Gameplay;
 using Meitou.Simulation;
+using Meitou.Simulation.Locks;
 using Xunit;
 
 /// <summary>Who a line is about, and where it is said: the checks behind the talk that names a recruit or a town (SWEEP.md F19, F37, F29).</summary>
+[Collection("settings")]
 public sealed class PeopleAndPlacesWorldTests
 {
     [Fact]
@@ -41,6 +43,46 @@ public sealed class PeopleAndPlacesWorldTests
         world.RunTicks(2);
         Assert.Equal(said, LwMod.LivedIn(world, inside));
         Assert.False(LwMod.LivedIn(world, outside));
+    }
+
+    public sealed record HeldLike(CharacterId Character, HeldState Before, HeldState After, string? Fixture);
+
+    // Meitou #3428: 58 lines about the nameless prisoners Fogmen stake out at their nests
+    [Fact]
+    public void A_nameless_prisoner_at_a_nest_is_not_logged_but_a_squad_member_is()
+    {
+        using var world = W.World(new LwSystem(null, null, W.Data([])));
+        var servant = W.Spawn(world, "Escaped Servant", W.Bandits, new Vector3(5000, 150, 2000));
+        var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(5010, 150, 2000));
+        world.RunTicks(1);
+        var (log, changes, diagnostics) = (LwMod.Log, LwMod.Settings.LogChanges, LwMod.Settings.PlaytestDiagnostics);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges, LwMod.Settings.PlaytestDiagnostics) = (lines.Add, true, false);
+            foreach (var who in new[] { servant, leaf })
+                LifecycleWatch.Held(world, new HeldLike(who, HeldState.None, HeldState.Imprisoned, "nest-1,2:3"));
+            LifecycleWatch.Held(world, new HeldLike(servant, HeldState.Imprisoned, HeldState.None, "cage-7"));
+            Assert.Single(lines, l => l.Contains("Escaped Servant"));
+            Assert.Contains(lines, l => l.Contains("Escaped Servant") && l.Contains("cage-7"));
+            Assert.Contains(lines, l => l.Contains("Leaf") && l.Contains("nest-1"));
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges, LwMod.Settings.PlaytestDiagnostics) = (log, changes, diagnostics); }
+    }
+
+    [Theory]
+    [InlineData("Shek Kingdom", true)]
+    [InlineData("Kral's Chosen", true)]
+    [InlineData("Mongrel", false)]                                   // the Shek who guard Mongrel are the exiles these words are for
+    public void Someone_who_serves_the_Kingdom_does_not_talk_like_an_exile(string faction, bool theirs)
+    {
+        var data = HuntersWorldTests.Data(townFaction: faction);
+        int index = Enumerable.Range(0, data.Factions.Count).Last(i => data.Factions[i].Name == faction);
+        using var world = W.World(new LwSystem(null, null, data));
+        var guard = W.Spawn(world, "Bangs", index, new Vector3(5000, 150, 2000));
+        world.RunTicks(1);
+        Assert.Equal(theirs, LwMod.OfTheKingdom(world, guard));
+        Assert.False(LwMod.OfTheKingdom(world, W.Spawn(world, "Leaf", W.Player, new Vector3(5010, 150, 2000))));
     }
 
     [Theory]

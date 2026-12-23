@@ -21,7 +21,8 @@ public class TheftsWorldTests
 {
     static readonly Vector3 Squin = new(10000, 150, 10000);
 
-    static (SimWorld World, TheftsSystem Thefts, CharacterId Leaf) Town(Vector3? takerAt = null, TownType townType = TownType.Town, bool combat = false)
+    static (SimWorld World, TheftsSystem Thefts, CharacterId Leaf) Town(Vector3? takerAt = null, TownType townType = TownType.Town, bool combat = false,
+        string raiders = "Reavers")
     {
         var sword = W.Rec("sword-t", FcsRecordType.Item, "Katana");
         sword.Ints["value"] = 3000;
@@ -30,7 +31,7 @@ public class TheftsWorldTests
         var town = W.Rec("town-squin", FcsRecordType.Town, "Squin");
         town.Ints["type"] = (int)townType;
         town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
-        var reavers = W.Rec("61-t", FcsRecordType.Faction, "Reavers");
+        var reavers = W.Rec("61-t", FcsRecordType.Faction, raiders);
         var data = W.Data([reavers, sword, bread, town], [new TownPlacement("i-squin", "town-squin", Squin, null)]);
         var thefts = new TheftsSystem();
         var world = combat
@@ -40,6 +41,21 @@ public class TheftsWorldTests
         var leaf = W.Spawn(world, "Leaf", W.Player, takerAt ?? Squin + new Vector3(100, 0, 0));
         world.RunTicks(31);
         return (world, thefts, leaf);
+    }
+
+    /// <summary>One of Squin's own, awake and looking on.</summary>
+    static CharacterId Local(SimWorld world)
+    {
+        // Meitou 0.20 on; the theft notices themselves start with 0.21, so no player has the one without the other
+        if (!PrisonerHandover.Available) throw new SkipException("can't run here: !PrisonerHandover.Available");
+        return W.Spawn(world, "Guard", W.Bandits, Squin + new Vector3(120, 0, 40));
+    }
+
+    /// <summary>The town already knows the squad for trouble (noticed): it blames them for what it finds gone.</summary>
+    static double Known(SimWorld world)
+    {
+        LwDeeds.For(world)!.Heat.AddCrime("Squin", LwDeeds.For(world)!.FactionName(W.Bandits), 6.5, "town:i-squin");
+        return Heat(world);
     }
 
     static double Heat(SimWorld world) => LwDeeds.For(world)!.Heat.Here("Squin");
@@ -78,8 +94,9 @@ public class TheftsWorldTests
             Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "sword-t", 1, Caught: false));
             Assert.Equal(0, Heat(world));                                    // nobody knows yet
             Assert.Single(thefts.Waiting);
+            double known = Known(world);
             thefts.Settle(world, world.GameHours + TheftRules.MissedAfter);
-            Assert.Equal(TheftRules.Heat(3000, seen: false), Heat(world), 3);
+            Assert.Equal(known + TheftRules.Heat(3000, seen: false), Heat(world), 3);
             Assert.Contains(LwDeeds.For(world)!.Record.History, h => h.Text == "Squin is missing Katana and wants to know who took it.");
             Assert.Empty(thefts.Waiting);
 
@@ -183,8 +200,9 @@ public class TheftsWorldTests
             world.GameHours = t0 + 11;
             Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "sword-t", 1, Caught: false));
             Assert.Equal(2, thefts.Waiting.Count);
+            double known = Known(world);
             thefts.Settle(world, t0 + TheftRules.MissedAfter);
-            Assert.Equal(TheftRules.Heat(3000, seen: false), Heat(world), 3);              // only the first is missed yet
+            Assert.Equal(known + TheftRules.Heat(3000, seen: false), Heat(world), 3);              // only the first is missed yet
             Assert.Single(thefts.Waiting);
             world.GameHours = t0 + 11.5;
             Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "sword-t", 1, Caught: false));
@@ -218,14 +236,16 @@ public class TheftsWorldTests
         else
             Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, site, "sword-t", 1, caught));
 
+        double known = 0;
         if (!caught)
         {
             Assert.Equal("Squin", Assert.Single(thefts.Waiting).Town);
+            known = Known(world);
             thefts.Settle(world, world.GameHours + TheftRules.MissedAfter);
         }
-        Assert.Equal(TheftRules.Heat(3000, caught), Heat(world), 3);
+        Assert.Equal(known + TheftRules.Heat(3000, caught), Heat(world), 3);
         var deeds = LwDeeds.For(world)!;
-        Assert.Equal(TheftRules.Heat(3000, caught), deeds.Heat.HereOwned("town:i-squin", deeds.FactionName(W.Bandits)), 3);
+        Assert.Equal(known + TheftRules.Heat(3000, caught), deeds.Heat.HereOwned("town:i-squin", deeds.FactionName(W.Bandits)), 3);
     }
 
     const int Reavers = 2;
@@ -237,13 +257,14 @@ public class TheftsWorldTests
         return who;
     }
 
-    [Fact]
+    [SkippableFact]
     public void Picking_over_a_dead_Reaver_at_the_gates_is_scavenging_capped_below_wanted_never_theft()
     {
         var (world, thefts, leaf) = Town();
         try
         {
             LwMod.Settings.TheftHeat = true;
+            Local(world);
             Assert.Equal(Reavers, world.Characters.Cold(Body(world, "Reaver", Reavers, Squin).Slot)!.Faction);
             var reaver = Body(world, "Reaver two", Reavers, Squin + new Vector3(150, 0, 0));
             Thefts.Taken(world, new FakeTake(leaf, Reavers, reaver, "", "sword-t", 1, Caught: false));
@@ -260,13 +281,14 @@ public class TheftsWorldTests
     }
 
     // a player's log (#2172): stripping Manhunters the Cities had a bounty on, at Sho-Battai's gate, took its heat to just below wanted
-    [Fact]
+    [SkippableFact]
     public void Stripping_a_body_the_town_had_a_bounty_on_is_not_scavenging()
     {
         var (world, thefts, leaf) = Town();
         try
         {
             LwMod.Settings.TheftHeat = true;
+            Local(world);
             int townFaction = LwDeeds.For(world)!.Data!.SiteFactions[0];
             Assert.True(townFaction >= 0);
             var wanted = Body(world, "Manhunter", Reavers, Squin + new Vector3(150, 0, 0));
@@ -287,13 +309,14 @@ public class TheftsWorldTests
 
     // a player's log (#2188): Veldt Harrow, wanted by the Cities, awake in the squad's cage at Bark; taking his gear before turning him in
     // counted as theft there
-    [Fact]
+    [SkippableFact]
     public void Taking_gear_from_a_wanted_captive_who_is_awake_is_not_theft()
     {
         var (world, thefts, leaf) = Town();
         try
         {
             LwMod.Settings.TheftHeat = true;
+            Local(world);
             int townFaction = LwDeeds.For(world)!.Data!.SiteFactions[0];
             var captive = W.Spawn(world, "Veldt Harrow", Reavers, Squin + new Vector3(150, 0, 0));
             var ledger = new Meitou.Simulation.Crime.BountyLedger();
@@ -313,13 +336,14 @@ public class TheftsWorldTests
 
     // Meitou nightly 20261208 (c32e9faa6): a carried character counts as down, awake or not, so taking from one is no theft. TWR read only
     // dead or knocked-out owners as bodies, so stripping an awake captive the squad carried near a town was a theft to be missed.
-    [Fact]
+    [SkippableFact]
     public void Taking_from_a_captive_the_squad_carries_is_picking_over_a_body_not_theft()
     {
         var (world, thefts, leaf) = Town();
         try
         {
             LwMod.Settings.TheftHeat = true;
+            Local(world);
             var captive = W.Spawn(world, "Reaver", Reavers, Squin + new Vector3(150, 0, 0));    // awake
             world.Characters.Cold(captive.Slot)!.CarriedBy = leaf;
             Thefts.Taken(world, new FakeTake(leaf, Reavers, captive, "", "sword-t", 1, Caught: false));
@@ -383,13 +407,14 @@ public class TheftsWorldTests
         finally { LwMod.Settings.TheftHeat = true; }
     }
 
-    [Fact]
+    [SkippableFact]
     public void Picking_over_someone_the_towns_own_guards_put_down_costs_nothing()
     {
         // #2207: a Sand Ninja Jounin attacked a samurai in Sho-Battai, the town's headhunters cut him down, and stripping him took the
         // town's heat from 0 to 5.3 as "scavenging"
         var (world, thefts, leaf) = Town(combat: true);
         LwMod.Settings.TheftHeat = true;
+        Local(world);
         var guard = W.Spawn(world, "Headhunter", W.Bandits, Squin + new Vector3(140, 0, 0));
         var raider = Body(world, "Sand Ninja Jounin", Reavers, Squin + new Vector3(150, 0, 0));
         var other = Body(world, "Reaver", Reavers, Squin + new Vector3(160, 0, 0));
@@ -403,5 +428,64 @@ public class TheftsWorldTests
         LastHitBy(world, other, leaf);                                                     // put down by someone else: scavenging, as before
         Thefts.Taken(world, new FakeTake(leaf, Reavers, other, "", "sword-t", 1, Caught: false));
         Assert.True(Heat(world) > 0);
+    }
+
+    // Bric3d (Discord, 2026-12-08, roadmap 2.72): "it might be counting crimes with no witnesses in general". The user's call that day: what
+    // nobody saw costs nothing. Found not built when Meitou #3428 and #3408 (2026-12-22) had five towns "took against the squad for picking
+    // over the dead at its gates". Both fail on dh's code.
+    [SkippableFact]
+    public void Picking_over_a_body_counts_only_with_a_local_looking_on()
+    {
+        var (world, _, leaf) = Town();
+        LwMod.Settings.TheftHeat = true;
+        var stranger = W.Spawn(world, "Traveller", Reavers, Squin + new Vector3(110, 0, 0));   // awake, but not one of the town's own
+        var body = Body(world, "Reaver", Reavers, Squin + new Vector3(150, 0, 0));
+        Thefts.Taken(world, new FakeTake(leaf, Reavers, body, "", "sword-t", 1, Caught: false));
+        Assert.Equal(0, Heat(world));
+        Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, h => h.Text == TheftRules.ScavengeLine("Squin"));
+        Assert.False(stranger.IsNone);
+
+        var guard = Local(world);
+        world.Characters.Next[guard.Slot].Position = Squin + new Vector3(100 + TheftRules.ScavengeSight + 50, 0, 0);   // too far off to see
+        Thefts.Taken(world, new FakeTake(leaf, Reavers, body, "", "sword-t", 1, Caught: false));
+        Assert.Equal(0, Heat(world));
+
+        world.Characters.Next[guard.Slot].Position = Squin + new Vector3(120, 0, 40);
+        Thefts.Taken(world, new FakeTake(leaf, Reavers, body, "", "sword-t", 1, Caught: false));
+        Assert.Equal(TheftRules.ScavengeHeat(3000, 0), Heat(world), 3);
+    }
+
+    [Fact]
+    public void An_unseen_theft_is_blamed_on_nobody_where_the_squad_isnt_known_for_trouble()
+    {
+        var (world, thefts, leaf) = Town();
+        LwMod.Settings.TheftHeat = true;
+        Thefts.Taken(world, new FakeTake(leaf, W.Bandits, CharacterId.None, "", "sword-t", 1, Caught: false));
+        thefts.Settle(world, world.GameHours + TheftRules.MissedAfter);
+        Assert.Empty(thefts.Waiting);
+        Assert.Equal(0, Heat(world));
+        Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, h => h.Text.Contains("is missing"));
+    }
+
+    // Meitou #3428: Mongrel took against the squad for stripping Fogmen, whom its own guards fight at the gates every night
+    [Fact]
+    public void No_town_minds_what_is_taken_off_a_Fogman()
+    {
+        Assert.True(WorldKinds.Fogman("Fogmen", null));
+        Assert.True(WorldKinds.Fogman("Nebelmenschen", "18893-rebirth.mod"));                     // a translated game
+        Assert.False(WorldKinds.Fogman("Reavers", "61-t"));
+    }
+
+    [SkippableTheory]
+    [InlineData("Reavers", true)]
+    [InlineData("Fogmen", false)]
+    public void Stripping_a_dead_Fogman_in_front_of_the_guards_heats_no_town(string raiders, bool heats)
+    {
+        var (world, _, leaf) = Town(raiders: raiders);
+        LwMod.Settings.TheftHeat = true;
+        Local(world);
+        var body = Body(world, "Raider", Reavers, Squin + new Vector3(110, 0, 0));
+        Thefts.Taken(world, new FakeTake(leaf, Reavers, body, "", "sword-t", 1, Caught: false));
+        Assert.Equal(heats, Heat(world) > 0);
     }
 }

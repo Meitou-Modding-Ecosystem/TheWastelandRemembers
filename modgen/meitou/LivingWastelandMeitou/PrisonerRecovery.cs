@@ -13,7 +13,7 @@ namespace LivingWasteland.MeitouMod;
 internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem population, IReadOnlyList<CampCode> outlaws) : ITickSystem, IModSaveData, IStateHashed
 {
     const string Prefix = "custody-recovery:";
-    const double HoldHours = 24, JourneyHours = 72;
+    const double HoldHours = 24;
     internal enum Approach : byte { OpenCell, Siege, Covert }
 
     sealed record Trip(int Episode, string Captive, string Second, string Template, string Outpost, double Until,
@@ -81,6 +81,12 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
         context.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: prisoner recovery"), _ => Inspect(), hasField: false);
     }
 
+    /// <summary>Someone in a loud party is working the cage's lock: looked at as often as a scout is, or the lock gets a fifteenth of the time.
+    /// Not saved: the next slow pass finds them at it again.</summary>
+    bool atLock;
+    /// <summary>How far they've cut into the lock of the cage they're at (not saved: after a load they start over).</summary>
+    (string Cage, float Done) cut = ("", 0);
+
     static bool Enabled => LwMod.Settings.PrisonerCases && LwMod.Settings.RememberOutposts && LwMod.Settings.PrisonerRecovery;
 
     public void SlowWorld(World world)
@@ -91,9 +97,11 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             inspectedWorld = world;
             Report(world, trip is null ? "no recovery underway" : "restoring the recovery party", trip);
         }
-        if (trip is { Method: Approach.Covert } quiet)
+        if (trip is { } close && (close.Method == Approach.Covert || atLock))
         {
-            if (world.Tick % CovertRecovery.Cadence == 7) Continue(world, quiet);
+            if (world.Tick % CovertRecovery.Cadence != 7) return;
+            atLock = false;
+            Continue(world, close);
             return;
         }
         if (!PlayTestShortcuts.TakeRecoveryPass(world) && world.Tick % 150 != 127) return;
@@ -129,7 +137,8 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             if (Pursuit.Players(world).Any(p => Vector2.DistanceSquared(new(p.X, p.Z), source) < 4500 * 4500)) continue;
             int origin = Pursuit.OriginFor(data, source.X, source.Y, faction);
             if (origin < 0) continue;
-            var planned = new Trip(captive.Episode, camp.Character, second.Character, template, destination.Key, world.GameHours + JourneyHours, method)
+            var planned = new Trip(captive.Episode, camp.Character, second.Character, template, destination.Key, world.GameHours +
+                Couriers.JourneyHours(source, Couriers.Flat(captive.Cage.Position)), method)
             { Cage = captive.Cage.Id, CageAt = captive.Cage.Position, FollowUp = followUp };
             if (!RivalryLink.MaySend(world, planned.Claim)) continue;
             if (Couriers.Dispatch(world, population, faction, template, origin, source) is not { } party)
@@ -158,7 +167,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
                 return;
             }
             if (method != Approach.Covert) world.Post(method == Approach.Siege
-                ? $"Word on the road: {second.Name} is marching on {town.Name} to take {captive.Name} back."
+                ? $"Word on the road: {second.Name} has set out for {town.Name} to take {captive.Name} back by force."
                 : $"Word on the road: {second.Name} has sent people for {captive.Name}.");
             Report(world, "on the road", planned, captive.Cage.Id);
             LwMod.Log($"prisoner recovery: {second.Name} sent a party for {captive.Name} at {town.Name}");
@@ -210,7 +219,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             ". Party claims and the engine’s route are checked at dispatch.";
     }
 
-    internal static Approach? MethodFor(string? faction, string outlaw) => (faction, outlaw) switch
+    internal static Approach? MethodFor(string? faction, string outlaw) => (EnglishNames.Faction(faction), outlaw) switch
     {
         ("Dust Bandits", _) => Approach.OpenCell,
         ("Kral's Chosen", "Maruka Tal-Khesh") => Approach.Siege,
@@ -237,7 +246,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             Approach.Covert => "Sand ninjas",
             _ => null,
         };
-        return owner is not null && world.Player.Faction >= 0 && FactionName(faction) == owner &&
+        return owner is not null && world.Player.Faction >= 0 && EnglishNames.Faction(FactionName(faction)) == owner &&
             data.Relations.Get(faction, world.Player.Faction) <= -30;
     }
 
@@ -247,13 +256,14 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
         return template?.Faction is { } owner && data.FactionIndex(owner) == faction;
     }
 
-    bool Source(World world, SuccessorCode second, int faction, out Vector2 source)
+    internal bool Source(World world, SuccessorCode second, int faction, out Vector2 source)
     {
         source = default;
-        if (world.Uniques.Find(second.Character) is not { Claimed: true, State: UniqueState.Alive } issuer ||
+        if (world.Uniques.StateOf(second.Character) != UniqueState.Alive ||
             !TryFactionTemplate(second.Squad, faction, out var template) || template!.Leader?.Id != second.Character) return false;
+        var issuer = world.Uniques.Find(second.Character);
         var table = world.Characters;
-        if (table.TryResolveNext(issuer.Handle, out int slot))
+        if (issuer is not null && table.TryResolveNext(issuer.Handle, out int slot))
         {
             if (table.Cold(slot) is not { IsPlayer: false, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false } } captain ||
                 captain.Faction != faction || !captain.CarriedBy.IsNone) return false;
@@ -263,6 +273,10 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
 
         var camps = world.Platoons.All.Where(p => p is { Dead: false } && p.TemplateId == second.Squad && p.Faction == faction).Take(2).ToArray();
         if (camps.Length != 1) return false;
+        // The game makes the successor when their gang first loads, near the squad. Until then nobody has them, and that is no reason not to send:
+        // it used to be, so a rescue only ever came from a successor the squad had already met (the test bench, 2026-12-23). A gang that was
+        // made without them has nobody to send it.
+        if (issuer is not { Claimed: true } && camps[0].Stored is { Members.Count: > 0 }) return false;
         source = camps[0].Position;
         return true;
     }
@@ -360,10 +374,9 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             LoseObjective(world, party, active, "the Shek withdrew after heavy losses");
             return;
         }
-        LockSystem? locks = null;
+        var locks = world.Systems.OfType<LockSystem>().FirstOrDefault();
         if (quiet)
         {
-            locks = world.Systems.OfType<LockSystem>().FirstOrDefault();
             if (locks is null || squad.Members.Count is not (1 or 2) || CovertRecovery.Interrupted(world, squad))
             {
                 if ((active.Entry.Length != 0 || active.Rally is not null) && locks is not null)
@@ -381,6 +394,10 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
         var table = world.Characters;
         bool defended = !quiet && Defended(world, held.Cage.Position);
         int picker = quiet ? CovertRecovery.Picker(world, squad) : -1;
+        // A cage locks itself on whoever is put in, so the loud parties walked up to it and could do nothing (the test bench, 2026-12-23).
+        // Their best hand at locks opens it by the game's own rules; the others wait.
+        int opener = !quiet && locks is not null && CovertRecovery.Available && held.Cage.Lock is { EffectivelyLocked: true }
+            ? CovertRecovery.Picker(world, squad) : -1;
         var bashers = assault ? PrisonerSiege.Bashers(world, squad) : null;
         foreach (var member in squad.Members)
         {
@@ -445,6 +462,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             if (!PrisonerHandover.AtExit(world, slot, held.Cage))
             {
                 var result = CovertRecovery.Approach(world, slot, PrisonerHandover.Exit(held.Cage));
+                if (opener >= 0 && slot != opener) continue;
                 Report(world, result == CovertRecovery.LockAttempt.BlockedApproach ? "approach to cage refused" : "approaching cage", active, held.Cage.Id);
                 continue;
             }
@@ -452,20 +470,34 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             {
                 if (!quiet)
                 {
-                    Report(world, "cage is locked", active, held.Cage.Id);
-                    continue;
+                    if (opener >= 0 && slot != opener) continue;
+                    if (opener < 0 || defended)
+                    {
+                        Report(world, defended ? "standing defenders near the cage" : "cage is locked", active, held.Cage.Id);
+                        continue;
+                    }
                 }
                 var result = CovertRecovery.PickCage(world, locks!, slot, held.Cage);
+                if (!quiet && result == CovertRecovery.LockAttempt.Unable)
+                {
+                    if (cut.Cage != held.Cage.Id)
+                    {
+                        cut = (held.Cage.Id, 0);
+                        world.Post($"{held.Name}'s gang is cutting through the lock of the cage.");
+                    }
+                    result = CovertRecovery.CutCage(world, slot, held.Cage, ref cut.Done);
+                }
+                atLock = !quiet && result == CovertRecovery.LockAttempt.Working;
                 Report(world, LockStage(result), active, held.Cage.Id);
                 if (result != CovertRecovery.LockAttempt.Picked) continue;
             }
             if (defended || !cases.Recover(world, held, quiet))
             {
-                Report(world, defended ? "standing defenders near the cage" : "native custody release refused", active, held.Cage.Id);
+                Report(world, defended ? "standing defenders near the cage" : held.Captive.Medical is { Incapacitated: true }
+                    ? "waiting for the captive to come round" : "native custody release refused", active, held.Cage.Id);
                 continue;
             }
             RecoveryClues.Notice(world, active.Episode, held.Cage, RecoveryClues.Kind.EmptyCage);
-            if (!quiet) world.Post($"{held.Name}'s gang got them out of the cage.");
             if (!quiet || active.Entry.Length == 0) ClearObjectives(world, active, squad);
             var second = outlaws.FirstOrDefault(c => c.Character == active.Captive)?.Successor;
             bool escorted = second is not null && Source(world, second, party.Faction, out var home) &&
@@ -526,10 +558,11 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
         return active;
     }
 
-    static bool IssuerSurvives(World world, string record, int faction)
+    /// <summary>Whether whoever sent the party is still there to answer to (one the game hasn't made yet is: see Source).</summary>
+    internal static bool IssuerSurvives(World world, string record, int faction)
     {
-        if (world.Uniques.Find(record) is not { Claimed: true, State: UniqueState.Alive } entry) return false;
-        return !world.Characters.TryResolveNext(entry.Handle, out int slot) || world.Characters.Cold(slot) is
+        if (world.Uniques.StateOf(record) != UniqueState.Alive) return false;
+        return world.Uniques.Find(record) is not { } entry || !world.Characters.TryResolveNext(entry.Handle, out int slot) || world.Characters.Cold(slot) is
             { IsPlayer: false, IsImprisoned: false, Medical.Dead: false, Faction: var owner } && owner == faction;
     }
 
@@ -590,6 +623,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             Couriers.Release(world, party, clearTraderVisit: ownsSquad);
         }
         siege.Forget();
+        cut = ("", 0);
         Report(world, why, trip);
         trip = null;
         RivalryLink.Keep(world, Prefix, []);

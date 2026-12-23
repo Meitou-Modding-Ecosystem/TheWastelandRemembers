@@ -15,7 +15,7 @@ internal static class PrisonerMenu
     internal sealed record Row(object Session, int Episode, CharacterId Target, string Name, string Caption, PrisonerAction Action, string Issuer = "");
     static Row[] lawful = [], ransom = [];
     internal static IEnumerable<Row> NetworkRows() => Volatile.Read(ref lawful).Concat(Volatile.Read(ref ransom));
-    internal static bool Available { get; private set; }
+    internal static bool Available { get; set; }
 
     internal static void Lawful(Row[] rows) => Volatile.Write(ref lawful, rows);
     internal static void Ransom(Row[] rows) => Volatile.Write(ref ransom, rows);

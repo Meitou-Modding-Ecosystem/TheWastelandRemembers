@@ -127,6 +127,7 @@ public sealed class TradeReputation(PopulationData? data) : ITickSystem
 
     bool HasWorryingTitle(World world, LwDeeds deeds, CharacterId who, string owner)
     {
+        owner = EnglishNames.Faction(owner);
         var views = LwMod.TitleViews;
         var rules = deeds.Record.Rules;
         if (titleIndex is { } index && ReferenceEquals(views, index.Views) && ReferenceEquals(rules, index.Rules))
@@ -174,7 +175,7 @@ public sealed class TradeReputation(PopulationData? data) : ITickSystem
                 { IsPlayer: false, InCombat: false, Animal: null, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false } } cold ||
             !cold.CarriedBy.IsNone || world.Squads.Find(cold.SquadId) is not { } trader || !state.TownShop(trader) ||
             d.TownAt(world.Characters.Next[slot].Position) != trader.Town) return false;
-        string faction = LwDeeds.For(world)?.FactionName(trader.Faction) ?? "";
+        string faction = EnglishNames.Faction(LwDeeds.For(world)?.FactionName(trader.Faction) ?? "");
         if (faction is not ("The Holy Nation" or "United Cities" or "Shek Kingdom" or "Tech Hunters" or "Trade Ninjas")) return false;
         var key = (trader.Town, trader.Faction);
         if (state.remarked.TryGetValue(key, out double last) && world.GameHours - last < 24) return false;

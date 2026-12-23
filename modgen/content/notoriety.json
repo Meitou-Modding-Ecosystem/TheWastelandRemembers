@@ -1,6 +1,7 @@
 {
  "pack": "notoriety",
  "mod": "LivingWasteland",
+ "feature": "titles",
  "note": "Meitou only: titles are kept by the LivingWastelandMeitou helper from real kills and deeds (catalog in its Squad record window); dialogues with lw_if are left out of the Kenshi build.",
  "titles": [
   {
@@ -2478,7 +2479,7 @@
    "id": "nt_liked_fogcutter",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "Hounds",
+    "Mongrel",
     "Shek Kingdom"
    ],
    "player_only": true,
@@ -2870,7 +2871,7 @@
    "id": "nt_liked_princesend",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "Hounds"
+    "Mongrel"
    ],
    "player_only": true,
    "chance": 25,

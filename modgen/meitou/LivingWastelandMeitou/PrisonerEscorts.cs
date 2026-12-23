@@ -11,19 +11,22 @@ namespace LivingWasteland.MeitouMod;
 internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSaveData, IStateHashed
 {
     const float HomeReach = 350, EscortReach = 900;
-    const double ReturnHours = 72;
 
     sealed record Trip(string Captive, int Episode, string Faction, string Town, string Issuer, Vector3 Destination, double Until)
     {
         internal RecoveryGate.Crossing[] Entry { get; init; } = [];
         internal bool StandIns { get; init; }
         internal bool Covert { get; init; }
+        /// <summary>The faction walking them home, when it isn't their own: a go-between who paid the Queen's ransom. Empty: their own people.</summary>
+        internal string Guide { get; init; } = "";
+        internal string Party => Guide.Length > 0 ? Guide : Faction;
         internal string WardTag => Tag + ":ward";
         internal string Tag => FormattableString.Invariant($"lw:prisoner-escort:{Episode}:{Captive}");
     }
 
     readonly SortedDictionary<string, Trip> trips = new(StringComparer.Ordinal);
     static string summary = "no captive escorts";
+    PopulationData Data => data;
 
     internal static void Register(ModContext context)
     {
@@ -36,14 +39,18 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
         string town = "", string issuer = "", RecoveryGate.Crossing[]? entry = null, bool covert = false)
     {
         if ((!LwMod.Settings.PrisonerEscorts && entry is not { Length: > 0 }) || !Couriers.Available ||
-            world.Systems.OfType<PrisonerEscorts>().FirstOrDefault() is not { } escorts ||
+            world.Systems.OfType<PrisonerEscorts>().FirstOrDefault() is not { Data: var data } escorts ||
             escorts.trips.ContainsKey(held.Record) || party is not { Dead: false, State: PlatoonState.Loaded } ||
             !world.Characters.TryResolveNext(held.Actor, out int slot) ||
             world.Characters.Cold(slot) is not { IsPlayer: false, IsImprisoned: false, Medical.Dead: false } actor ||
-            actor.Faction != party.Faction || faction.Length == 0 || !float.IsFinite(destination.X) || !float.IsFinite(destination.Z))
+            actor.Faction != data.FactionIndex(faction) || faction.Length == 0 || !float.IsFinite(destination.X) || !float.IsFinite(destination.Z))
             return false;
 
-        var trip = new Trip(held.Record, held.Episode, faction, town, issuer, destination, world.GameHours + ReturnHours) { Entry = entry ?? [], Covert = covert };
+        var trip = new Trip(held.Record, held.Episode, faction, town, issuer, destination, world.GameHours +
+            Couriers.JourneyHours(party.Position, Couriers.Flat(destination)))
+        {
+            Entry = entry ?? [], Covert = covert, Guide = actor.Faction == party.Faction ? "" : data.Factions[party.Faction].Id,
+        };
         Couriers.LeaveVisit(world, party);
         if (!Couriers.SendHeld(world, party, party.Position) || !Pursuit.Mark(party, trip.Tag)) return false;
         escorts.trips.Add(held.Record, trip);
@@ -65,15 +72,15 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
     void Advance(World world, Trip trip)
     {
         var party = EscortStandIns.Tagged(world, trip.Tag);
-        int faction = data.FactionIndex(trip.Faction);
+        int faction = data.FactionIndex(trip.Faction), guides = data.FactionIndex(trip.Party);
         if (!LwMod.Settings.PrisonerEscorts && trip.Entry.Length == 0)
         {
-            Finish(world, trip, party?.Faction == faction ? party : null, "escort setting is off");
+            Finish(world, trip, party?.Faction == guides ? party : null, "escort setting is off");
             return;
         }
-        if (faction < 0 || party is not { Dead: false } || party.Faction != faction)
+        if (faction < 0 || guides < 0 || party is not { Dead: false } || party.Faction != guides)
         {
-            Finish(world, trip, party?.Faction == faction ? party : null, "tagged guide party missing, dead, or faction mismatch");
+            Finish(world, trip, party?.Faction == guides ? party : null, "tagged guide party missing, dead, or faction mismatch");
             return;
         }
         if (world.GameHours >= trip.Until)
@@ -150,7 +157,7 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
         {
             if (!table.TryResolveNext(person, out int slot) || !table.Next[slot].Alive ||
                 table.Cold(slot) is not { IsPlayer: false, IsImprisoned: false, InCombat: false, Medical: { Dead: false, Incapacitated: false } } member ||
-                member.Faction != faction || member.SquadId != squad.Id || !member.CarriedBy.IsNone) continue;
+                member.Faction != guides || member.SquadId != squad.Id || !member.CarriedBy.IsNone) continue;
             float distance = Vector2.DistanceSquared(Couriers.Flat(at), Couriers.Flat(table.Next[slot].Position));
             if (distance < closest) (guide, closest) = (slot, distance);
         }
@@ -254,9 +261,11 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
 
     bool HasHome(World world, Trip trip, int faction)
     {
-        if (trip.Issuer.Length > 0) return world.Uniques.Find(trip.Issuer) is { Claimed: true, State: UniqueState.Alive };
+        if (trip.Issuer.Length > 0) return world.Uniques.StateOf(trip.Issuer) == UniqueState.Alive;
         for (int i = 0; i < data.Sites.Count && i < data.SiteFactions.Count; i++)
-            if (data.SiteFactions[i] == faction && NewsSystem.NodeOf(data.Sites[i]) == trip.Town) return true;
+            // a go-between takes them to their own people's town, whoever holds it by now (the Fogmen take the Hive's villages while the Queen is caged)
+            if (NewsSystem.NodeOf(data.Sites[i]) == trip.Town &&
+                (trip.Guide.Length > 0 ? data.Sites[i].Record.Faction == trip.Faction : data.SiteFactions[i] == faction)) return true;
         return false;
     }
 
@@ -295,6 +304,7 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
             w.Write(trip.StandIns);
             w.Write(trip.Covert);
         }
+        foreach (var trip in trips.Values) w.Write(trip.Guide);     // after everything a build before 2026-12-23 reads, so it keeps the rest
     }
 
     public void Read(Stream stream)
@@ -304,6 +314,7 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
         if (stream.Position == stream.Length) return;
         int version = r.ReadInt32();
         if (version is not (1 or 2 or 3 or 4)) return;
+        var read = new List<string>();
         for (int n = r.ReadInt32(); n > 0; n--)
         {
             var trip = new Trip(r.ReadString(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString(),
@@ -312,6 +323,12 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
             if (version >= 3) trip = trip with { StandIns = r.ReadBoolean() };
             trip = trip with { Covert = version >= 4 ? r.ReadBoolean() : trip.Entry.Length > 0 };
             trips[trip.Captive] = trip;
+            read.Add(trip.Captive);
+        }
+        foreach (string captive in read)
+        {
+            if (stream.Position == stream.Length) break;
+            trips[captive] = trips[captive] with { Guide = r.ReadString() };
         }
     }
 
@@ -332,6 +349,7 @@ internal sealed class PrisonerEscorts(PopulationData data) : ITickSystem, IModSa
             RecoveryGate.Crossing.Hash(ref h, trip.Entry);
             h.Add(trip.StandIns ? 1 : 0);
             h.Add(trip.Covert ? 1 : 0);
+            h.Add(SquadRecord.StableHash(trip.Guide));
         }
     }
 }

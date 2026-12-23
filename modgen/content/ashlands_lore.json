@@ -2314,9 +2314,9 @@
     {
      "say": [
       "Dragging a prisoner across the ash. The ash will eat the evidence. And us, if we linger.",
-      "We could drop the dead weight and let the ash take him. I'm only saying it aloud.",
+      "We could drop the dead weight and let the ash take it. I'm only saying it aloud.",
       "The prisoner is silent. That's a mercy. The ash doesn't like noise.",
-      "Someone will want him badly in these domes. We shouldn't be the ones to find out who.",
+      "Someone will want this one badly in these domes. We shouldn't be the ones to find out who.",
       "Every domed lord could use a new captive."
      ],
      "has_package": [
@@ -2332,11 +2332,11 @@
     },
     {
      "say": [
-      "He weighs more every step. The ash is in his clothes. We should have left him at the road.",
-      "He won't wake until we're out of the ash. Good. I hate arguing with sleepers.",
-      "Keep him quiet, keep him covered. The Legion does not care who it takes.",
-      "He's dead weight in all the senses. I carry him anyway.",
-      "I once carried a man farther than this. He didn't thank me either."
+      "This one weighs more every step. The ash gets in the clothes. We should have left the load at the road.",
+      "No waking until we're out of the ash. Good. I hate arguing with sleepers.",
+      "Keep that one quiet, keep that one covered. The Legion does not care who it takes.",
+      "Dead weight in all the senses. I carry it anyway.",
+      "I once carried somebody farther than this. I got no thanks then either."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -2351,11 +2351,11 @@
     },
     {
      "say": [
-      "Please don't hand him to the domes. I've heard what lives in the second one.",
-      "I don't want to hear about the domes any more. I want to leave. With him.",
-      "He's breathing. I keep checking that he's breathing.",
-      "Every shadow looks like it wants him. Why do the shadows want him?",
-      "We don't belong here. Neither does he. Let us go."
+      "Please don't hand anyone to the domes. I've heard what lives in the second one.",
+      "I don't want to hear about the domes any more. I want to leave. All of us, the captive too.",
+      "Still breathing. I keep checking. Still breathing.",
+      "Every shadow looks like it wants our captive. Why do the shadows want our captive?",
+      "We don't belong here. Neither does our captive. Let us go."
      ],
      "has_package": [
       "Player CIVILIAN"
@@ -2372,7 +2372,7 @@
      "say": [
       "A captive in the ash. Even the Legion would find this tasteless.",
       "Cargo secure. Environment poor. Likelihood of seizure by hostile units: high.",
-      "The captive is awake. He has stopped speaking. I'll take that as acceptance.",
+      "The captive is awake, and not speaking any more. I'll take that as acceptance.",
       "I've been taken before. It doesn't make this easier.",
       "The plain remembers prisoners. It's reminded each time one crosses it."
      ],

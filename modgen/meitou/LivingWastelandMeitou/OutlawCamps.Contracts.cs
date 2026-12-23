@@ -27,15 +27,16 @@ public sealed partial class OutlawCampsSystem
 
     static string WordKey(string contract) => "@contract word " + contract;
 
-    /// <summary>The open contracts on the named outlaws (contract variable at 1), by outlaw. The longer jobs name their target too now, but only
-    /// contracts have a <c>Target</c>, and only theirs are placed (SWEEP.md F32 is held).</summary>
+    /// <summary>The open jobs that need a named outlaw now, by outlaw: a contract while it's open, and a longer job from its last step before
+    /// the outlaw on. Those jobs had no word of their outlaw at all, and the outlaw may not have been in the world (SWEEP.md F32).</summary>
     internal List<(string Contract, CampCode Outlaw)> OpenTargets(World world)
     {
         var open = new List<(string, CampCode)>();
         var state = LwState.For(world);
         foreach (var (id, job) in JobsPage.Details)
         {
-            if (job.Target is null || job.TargetRecord is not { } record || state.Get(id) != 1) continue;
+            int steps = job.Steps?.Length ?? 0, at = state.Get(id);
+            if (job.TargetRecord is not { } record || at < Math.Max(1, steps) || at > steps + 1) continue;
             if (outlaws.FirstOrDefault(o => o.Character == record) is { } o) open.Add((id, o));
         }
         return open;
@@ -56,6 +57,11 @@ public sealed partial class OutlawCampsSystem
             var o = group.First().Outlaw;
             if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character)) continue;
             var platoon = Find(world, o, null);
+            if (platoon is not null && Remade(world, o, platoon, players))
+            {
+                platoon = null;
+                targetPresent.Remove(o.Index);
+            }
             if (platoon is null && LoadedElsewhere(world, o)) continue;   // the outlaw stands somewhere outside their own squad: leave them be
             if (platoon is not null)
             {

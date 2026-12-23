@@ -234,7 +234,7 @@
      ],
      "after": [
       "She will not run. She never did. That is the tragedy of her.",
-      "She keeps to the wastes. Go with a clean blade and a clear head.",
+      "She keeps to the Exile Camp, south-west of Squin. Go with a clean blade and a clear head.",
       "If she asks your name, give it. She will want to know whom she kills.",
       "The Stone Golem does not speak of her. We speak of her when she cannot hear."
      ]
@@ -2292,6 +2292,356 @@
    ],
    "chance": 45,
    "repeat": 3
+  },
+  {
+   "id": "qc_duel_tora_talk",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Tora The Fearless"
+   ],
+   "player_only": true,
+   "vars": [
+    [
+     "Quest qc_duel",
+     "==",
+     2
+    ]
+   ],
+   "states": [
+    [
+     "Tora killed by player",
+     false
+    ]
+   ],
+   "score": 30,
+   "chance": 100,
+   "repeat": 0,
+   "note": "Sonsee, 2026-12-23: the job promised a duel and Tora knew nothing of it. Optional: the report pays however she falls. Vanilla has her challenge people the same way (Band Of Bones, 'Shek attack').",
+   "if": [
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "target",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "target",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You've stood at a gate and been told the terms. I know that walk. One blade, in the open. So the Kingdom sends a stranger to do it.",
+      "They sent you with the terms, didn't they? They took my horns and couldn't take my sword. Now they want you to try.",
+      "A duel. At last. I'd begun to think the Kingdom had forgotten how to ask.",
+      "You didn't creep in, and you didn't bring a net. That's more honour than they showed me. You've come for the duel."
+     ],
+     "then": [
+      {
+       "say": [
+        "Draw your sword, Tora. (Fight)"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "Tell me your name first. I'd know who I kill... Good. Now, FOR KRAL!",
+          "No horns, no home, no fear. Come on, then!",
+          "Then stand where you said you'd stand. FOR KRAL!",
+          "Let them hear at the gate how this one ended!"
+         ],
+         "effects": [
+          [
+           "DA_ATTACK_CHASE_FOREVER",
+           0
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "say": [
+        "Why didn't you give up the blade?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "Because it was mine. They can cut the horn from a warrior. They can't cut the warrior out.",
+          "I lost one fight. One. For that they'd have had me carry water till I died.",
+          "Would you? A Shek with no sword is only waiting. I don't wait."
+         ],
+         "then": [
+          {
+           "say": [
+            "Then let's finish it. (Fight)"
+           ],
+           "speaker": "T_TARGET_IF_PLAYER",
+           "pct": 0,
+           "then": [
+            {
+             "say": [
+              "Good. Do not disappoint me!",
+              "That's the first honest thing anyone's said to me in years. FOR KRAL!"
+             ],
+             "effects": [
+              [
+               "DA_ATTACK_CHASE_FOREVER",
+               0
+              ]
+             ]
+            }
+           ]
+          },
+          {
+           "say": [
+            "Keep it a while longer."
+           ],
+           "speaker": "T_TARGET_IF_PLAYER",
+           "pct": 0,
+           "then": [
+            {
+             "say": [
+              "I mean to. You know where I am.",
+              "Come back when your hands are steady."
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "say": [
+        "Not today."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "Then go, and come back when you've found your spine.",
+          "I've waited this long. The sword won't rust before you do.",
+          "Walk away while I'm letting you."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qc_duel_tora_sees",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "characters": [
+    "Tora The Fearless"
+   ],
+   "player_only": true,
+   "vars": [
+    [
+     "Quest qc_duel",
+     "==",
+     2
+    ]
+   ],
+   "states": [
+    [
+     "Tora killed by player",
+     false
+    ]
+   ],
+   "score": 30,
+   "chance": 100,
+   "repeat": 1,
+   "if": [
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "target",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You. You've the look of someone the gates sent. Come here and say it to my face.",
+      "The Kingdom's answer walks in on two feet. Speak, or draw.",
+      "So it's to be a duel. Come closer. I won't shout terms across the sand.",
+      "I know why you're here. Come and say it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qc_duel_tora_enemy",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "characters": [
+    "Tora The Fearless"
+   ],
+   "player_only": true,
+   "vars": [
+    [
+     "Quest qc_duel",
+     "==",
+     2
+    ]
+   ],
+   "states": [
+    [
+     "Tora killed by player",
+     false
+    ]
+   ],
+   "score": 30,
+   "chance": 100,
+   "repeat": 1,
+   "if": [
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "There's my duel! One blade, in the open. Come and be answered!",
+      "The gates sent you? Then let's give them something to whisper about!",
+      "No horns, no home, no fear. Draw!",
+      "You've come to settle the Kingdom's shame. Settle this first!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qc_duel_tora_held",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Tora The Fearless"
+   ],
+   "player_only": true,
+   "vars": [
+    [
+     "Quest qc_duel",
+     "==",
+     2
+    ]
+   ],
+   "states": [
+    [
+     "Tora killed by player",
+     false
+    ]
+   ],
+   "score": 30,
+   "chance": 100,
+   "repeat": 0,
+   "if": [
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "target",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You came for a duel and you brought a cage. Open it, give me my sword, and we'll do it properly.",
+      "One blade, in the open. Those were the terms. Do you see any open here?",
+      "If you want the coin, take me to them. If you want the duel, let me out.",
+      "I was promised a sword. This is a box."
+     ],
+     "then": [
+      {
+       "say": [
+        "You'll have your duel."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "Then stop talking and open the door.",
+          "Good. Stand well back when you do."
+         ]
+        }
+       ]
+      },
+      {
+       "say": [
+        "You're worth the same in there."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "Hah. And they call me Gutless.",
+          "Then that's all you'll ever be. Someone who got paid."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

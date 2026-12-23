@@ -8964,6 +8964,7 @@
   },
   {
    "id": "sq_dust_storm",
+   "repeat": 1,
    "event": "EV_WINDY",
    "packages": [
     "player:all"
@@ -9063,6 +9064,7 @@
   },
   {
    "id": "sq_dust_storm_starving",
+   "repeat": 1,
    "event": "EV_WINDY",
    "packages": [
     "player:all"
@@ -9269,6 +9271,7 @@
   },
   {
    "id": "sq_acid_feet",
+   "repeat": 1,
    "event": "EV_ACID_FEET",
    "packages": [
     "player:all"
@@ -9276,7 +9279,7 @@
    "lines": [
     {
      "say": [
-      "My boots! The ground's eating them!",
+      "My feet! The ground's eating them!",
       "Get off the acid! Move your feet!",
       "Ow! It's burning through!",
       "Don't stand still! Walk!"
@@ -9292,8 +9295,8 @@
     {
      "say": [
       "Acid ground. Keep moving.",
-      "Boots compromised. Leave the area.",
-      "Don't stop. Don't take off your boots.",
+      "Bare feet on acid. Leave the area.",
+      "Don't stop. Boots at the next shop.",
       "Back to safe ground. Now."
      ],
      "has_package": [
@@ -9354,7 +9357,7 @@
     },
     {
      "say": [
-      "Acid ground detected. Footwear integrity check recommended.",
+      "Acid ground detected. Footwear is recommended.",
       "Resume course away from hazard.",
       "Not affected. Organics advised to move.",
       "Avoid standing in contaminated area."
@@ -9368,6 +9371,7 @@
   },
   {
    "id": "sq_acid_water",
+   "repeat": 1,
    "event": "EV_ACID_WATER",
    "packages": [
     "player:all"
@@ -9467,6 +9471,7 @@
   },
   {
    "id": "sq_burning",
+   "repeat": 6,
    "event": "EV_BURNING",
    "packages": [
     "player:all"
@@ -9566,6 +9571,7 @@
   },
   {
    "id": "sq_poison_gas",
+   "repeat": 1,
    "event": "EV_POISON_GAS",
    "packages": [
     "player:all"
@@ -11163,7 +11169,7 @@
     },
     {
      "say": [
-      "Friend's had a few. He's sleeping it off.",
+      "Friend's had a few. Sleeping it off.",
       "Nothing to see. Just a heavy drunk.",
       "Wave. Smile. Don't stare.",
       "Easy now."
@@ -11237,9 +11243,9 @@
     {
      "say": [
       "That's worth something. Keep walking, don't gloat.",
-      "Strangers. Don't let them see how much he's worth.",
-      "Don't drop him. Don't drop the money.",
-      "Bounty on his head, cash in our hands."
+      "Strangers. Don't let them see how much this one's worth.",
+      "Don't drop the captive. Don't drop the money.",
+      "Bounty on that head, cash in our hands."
      ],
      "has_package": [
       "Player THUG"
@@ -11252,7 +11258,7 @@
     {
      "say": [
       "Bounty cargo. Keep it quiet.",
-      "Deliver him intact. Ignore the strangers.",
+      "Deliver the goods intact. Ignore the strangers.",
       "No stops. Payment is waiting.",
       "Eyes forward."
      ],
@@ -11269,7 +11275,7 @@
       "Walking payday, boys. Don't make a fuss.",
       "Smile at the stranger. Count the cats later.",
       "Easy money, easy walk.",
-      "Hold on to him. He's our dinner."
+      "Hold on tight. That's our dinner."
      ],
      "has_package": [
       "Player SUNDEMON"
@@ -11277,9 +11283,9 @@
     },
     {
      "say": [
-      "The bounty is a debt of his own making.",
-      "He pays. We collect.",
-      "I hold him with honour.",
+      "Nobody earns a bounty by accident.",
+      "Crime pays. We collect.",
+      "I hold my prisoner with honour.",
       "Keep going."
      ],
      "has_package": [
@@ -11289,7 +11295,7 @@
     {
      "say": [
       "We carry a person to be sold.",
-      "He's afraid. We're sorry.",
+      "This one's afraid. We're sorry.",
       "We pass quietly.",
       "It's the work."
      ],
@@ -12317,9 +12323,9 @@
     {
      "say": [
       "New land. Same dead weight on my shoulders.",
-      "Keep walking. He's not getting lighter.",
+      "Keep walking. This one's not getting lighter.",
       "Somebody take a turn with the sack.",
-      "Bring him along. He'll be worth something."
+      "Bring the captive along. Has to be worth something."
      ],
      "has_package": [
       "Player THUG"
@@ -12333,8 +12339,8 @@
      "say": [
       "Keep the cargo covered. Move through quietly.",
       "New region. Keep your voices down.",
-      "Hold on to him. We're nearly there.",
-      "Don't let him slip."
+      "Hold on tight. We're nearly there.",
+      "Don't let the captive slip."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -12346,9 +12352,9 @@
     },
     {
      "say": [
-      "I don't like this. I don't like carrying him.",
-      "Please, can we put him down?",
-      "Is he breathing? He's breathing.",
+      "I don't like this. I don't like carrying people.",
+      "Please, can we put this one down?",
+      "Still breathing? Yes. Still breathing.",
       "I feel awful about this."
      ],
      "has_package": [
@@ -12363,7 +12369,7 @@
      "say": [
       "Heavy sleeper, this one.",
       "Passing through with luggage. Nothing to declare.",
-      "Easy now. Don't wake him.",
+      "Easy now. Don't wake our guest.",
       "A friend in need. Maybe."
      ],
      "has_package": [
@@ -12373,7 +12379,7 @@
     {
      "say": [
       "We carry the captive. We do it with honour.",
-      "He weighs little. Our conscience, more.",
+      "The body weighs little. Our conscience, more.",
       "Onward.",
       "Don't speak of this."
      ],
@@ -12383,8 +12389,8 @@
     },
     {
      "say": [
-      "We carry a sleeper. We hum for him.",
-      "He's frightened. We're sorry for it.",
+      "We carry a sleeper. We hum a little.",
+      "This one's frightened. We're sorry for it.",
       "Gently.",
       "We walk softly."
      ],
@@ -12588,7 +12594,7 @@
      "say": [
       "Stop whimpering. You make more noise than the wind.",
       "If you faint, I'm leaving you where you fall.",
-      "You walk like a man heading to his own funeral.",
+      "You walk like someone heading to their own funeral.",
       "Pull yourself together. Nobody here has time for it."
      ],
      "has_package": [

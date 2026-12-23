@@ -111,7 +111,8 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         catch (Exception e) { LwMod.Log($"outpost memory: skipped a survey ({e.GetBaseException().Message})"); }
     }
 
-    bool IsShelter(BuildSite site) => site.Parent is null && data?.Db.Find(site.Record) is { } record &&
+    /// <summary>A house: something to go into, so no cage, bed or wall.</summary>
+    internal bool IsShelter(BuildSite site) => site.Parent is null && data?.Db.Find(site.Record) is { } record &&
         record.GetReferences("interior").Count > 0 && !record.GetBool("links together") && !record.GetBool("is wall gate");
 
     /// <summary>A finished building that makes power (a generator of any kind: "power output" with no "power capacity", so not a battery).</summary>
@@ -192,6 +193,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
                 string what = data?.Db.Find(turret.Record)?.Name is { Length: > 0 } n ? n.ToLowerInvariant() : "turret";
                 Record(world, deeds, town.Position, post.Name, $"{post.Name} has its first defences: a {what} stands ready.", 55);
             }
+            if (post.HasShelter) Landmarks(world, deeds, town, key, post, sites, silent: firstLook && post.Existing);
             if (wallsWithMaterials.Count > 0 && post.HasShelter)
             {
                 bool finishedWall = false;
@@ -223,6 +225,30 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         shown.Set(() => $"{outposts.Count} recorded, {outposts.Values.Count(p => p.HasShelter)} with shelter, " +
             $"{outposts.Values.Count(p => p.FirstDefence?.Ended is not null)} with a first defence");
     }
+
+    static string LandmarkStat(string kind, string key) => $"@outpost {kind} {key}";
+
+    /// <summary>
+    /// The first bar, keep, hive mound and so on at an outpost (roadmap 2.112, content/_own_bar.json), kept with its hour in the squad's saved
+    /// record. What already stood the first time this looks at an outpost the squad had before is kept without an hour and without a line.
+    /// </summary>
+    static void Landmarks(World world, LwDeeds deeds, PlayerTown town, string key, Outpost post, IEnumerable<BuildSite> sites, bool silent)
+    {
+        if (OwnBar.Table?.Landmarks is not { Count: > 0 } kinds) return;
+        // an outpost recorded by an earlier build: today's look only says what is there
+        silent |= deeds.Record.NewEvent("@outpost landmarks " + key) && post.Founded < world.GameHours;
+        foreach (var kind in kinds)
+        {
+            string stat = LandmarkStat(kind.Kind, key);
+            if (deeds.Record.HasCrewStat(stat) || !sites.Any(s => kind.Buildings.Contains(s.Record))) continue;
+            _ = deeds.Record.SetCrewStat(stat, silent ? -1 : world.GameHours);
+            if (!silent) Record(world, deeds, town.Position, post.Name, kind.Line.Replace("{outpost}", post.Name), 60);
+        }
+    }
+
+    /// <summary>How many raids the squad fought at one of its towns.</summary>
+    internal int RaidsAt(PlayerTown town) =>
+        Tags(town)?.TryGetValue(modId, out var key) == true && outposts.TryGetValue(key, out var post) ? post.RaidsFought : 0;
 
     public void HitResolved(World world, in CombatHit hit)
     {
@@ -361,16 +387,20 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
             }
             if (actor.Faction >= 0 && actor.Faction < data.Factions.Count &&
                 data.Relations.Get(actor.Faction, world.Player.Faction) > -30 &&
-                WitnessFactions.Contains(data.Factions[actor.Faction].Name) && !Sleep.Is(world, table.IdOf(slot)))
+                WitnessFactions.Contains(data.Factions[actor.Faction].BaseName) && !Sleep.Is(world, table.IdOf(slot)))
                 locals.Add((actor, hot.Position));
         }
         return new(players, locals);
     }
 
+    /// <summary>
+    /// Whether this trader's party is stopping at one of the squad's towns. Meitou has a trader stay 5 to 8 hours in any town it comes through, the
+    /// one it set out for or not, and drops its destination when it leaves. Until 2026-12-22 only the town it set out for counted here.
+    /// </summary>
     internal static bool TraderIsVisiting(World world, CharacterCold witness, PlayerTown town) =>
         witness.SquadId >= 0 && world.Squads.Find(witness.SquadId)?.Ai is
             { TraderState: 1 or 2, CurrentClass: PackageClass.WanderingTrader or PackageClass.Bar or PackageClass.BarOutdoors } board &&
-        board.InTown.PlayerTown == town.Number && board.Destination == board.InTown;
+        board.InTown.PlayerTown == town.Number && !board.Destination.IsNone;
 
     static string RaidsLine(Outpost post) => post.RaidsFought == 1 ? "1 raid fought." : $"{post.RaidsFought} raids fought.";
 
@@ -490,6 +520,9 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
                 post.HasShelter ? "A finished shelter stands here." : "There is no finished shelter here now." };
             if (post.FirstWall is { } wall)
                 page.Add($"First defensive wall recorded on day {GameDay.FromHours(wall)}.");
+            foreach (var kind in OwnBar.Table?.Landmarks ?? [])
+                if (record?.HasCrewStat(LandmarkStat(kind.Kind, key)) == true)
+                    page.Add(record.CrewStat(LandmarkStat(kind.Kind, key)) is >= 0 and var built ? $"{kind.Page}, day {GameDay.FromHours(built)}." : $"{kind.Page}.");
             if (post.FirstVisit is { } visit)
                 page.Add($"First trader from {KeepsakeText.Faction(visit.Faction)}, day {GameDay.FromHours(visit.Hours)}.");
             if (record?.HasEvent(FirstGuestMilestone(key)) == true)
@@ -522,20 +555,29 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
                 yield return (key, town);
     }
 
-    internal static bool CanHearCourier(World world, PlayerTown town, CharacterId trader)
+    internal static bool CanHearCourier(World world, PlayerTown town, CharacterId trader) =>
+        CanSpeakIn(world, town, trader) && world.Characters.TryResolveNext(trader, out int slot) && world.Characters.Next[slot].Position is var at &&
+        NearestListener(world, town, at) is { } listener && Vector3.DistanceSquared(listener, at) <= 500 * 500;
+
+    internal static bool CanSpeakIn(World world, PlayerTown town, CharacterId trader) =>
+        world.Characters.TryResolveNext(trader, out int slot) && Standing(world, town, slot, trader, player: false);
+
+    /// <summary>Where the nearest of the squad who could hear a visitor stands in the outpost.</summary>
+    internal static Vector3? NearestListener(World world, PlayerTown town, Vector3 from)
     {
         var table = world.Characters;
-        if (!table.TryResolveNext(trader, out int slot) || !Standing(slot, trader, player: false)) return false;
+        Vector3? nearest = null;
         for (int i = 0; i < table.HighWater; i++)
-            if (Standing(i, table.IdOf(i), player: true) &&
-                Vector3.DistanceSquared(table.Next[i].Position, table.Next[slot].Position) <= 500 * 500) return true;
-        return false;
-
-        bool Standing(int s, CharacterId id, bool player) => table.Next[s].Alive && !table.Next[s].Dormant &&
-            table.Cold(s) is { Animal: null, InCombat: false, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false } } cold &&
-            cold.IsPlayer == player && cold.CarriedBy.IsNone && Within(table.Next[s].Position, town) &&
-        (!player || !OtherModsPeople.Runs(world, cold)) && !Sleep.Is(world, id);
+            if (Standing(world, town, i, table.IdOf(i), player: true) && table.Next[i].Position is var at &&
+                (nearest is not { } known || Vector3.DistanceSquared(at, from) < Vector3.DistanceSquared(known, from))) nearest = at;
+        return nearest;
     }
+
+    static bool Standing(World world, PlayerTown town, int s, CharacterId id, bool player) =>
+        world.Characters is var table && table.Next[s].Alive && !table.Next[s].Dormant &&
+        table.Cold(s) is { Animal: null, InCombat: false, IsImprisoned: false, Medical: { Dead: false, Incapacitated: false } } cold &&
+        cold.IsPlayer == player && cold.CarriedBy.IsNone && Within(table.Next[s].Position, town) &&
+        (!player || !OtherModsPeople.Runs(world, cold)) && !Sleep.Is(world, id);
 
     public void Write(Stream stream)
     {

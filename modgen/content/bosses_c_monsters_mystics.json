@@ -186,10 +186,10 @@
     {
      "say": [
       "Eyegore doesn't argue with a problem. He ends it, and then the problem is a report.",
-      "I've seen him once, on the Heng road. The crows moved to the other side.",
+      "I've seen Eyegore once, on the Heng road. The crows moved to the other side.",
       "The Captain-General has never once been late. Think about what that means.",
       "Nobles whisper that the Empire has one answer to every question, and it's armoured.",
-      "He was bred in the South and sent north to be useful. He is very useful.",
+      "Eyegore was bred in the South and sent north to be useful. He is very useful.",
       "Pay your taxes. Eyegore is what the taxes are for."
      ]
     }
@@ -331,7 +331,7 @@
       "Eyegore is dead. Say it again and tell me it still sounds like a thing that can happen.",
       "The Captain-General fell and the barracks went so quiet I could hear a ledger turning.",
       "Somebody has to tell Lord Tengu's court. I'm glad it won't be me.",
-      "They carried him in on a gate. A samurai wept and tried to pass it off as dust.",
+      "They carried Eyegore in on a gate. A samurai wept and tried to pass it off as dust.",
       "The Empire leaned on him for a lifetime. Now we all lean on nothing.",
       "Whatever was coming for the next trouble, it just lost its edge."
      ]
@@ -414,7 +414,7 @@
       "Eyegore, the Empire's mad dog, in the dirt. I'd buy the one who did it a drink and then keep a wall between us.",
       "The Cities lost their great blade. I won't call it a mercy aloud, but it's one.",
       "Someone put Eyegore down. Whoever it was, the Cities will be watching the roads for them.",
-      "He was a slave too, in his way, bent to the Empire's will. I won't mourn him. I won't cheer either.",
+      "Eyegore was a slave too, in his way, bent to the Empire's will. I won't mourn him. I won't cheer either.",
       "One less leash in the Empire's hand. Spring will hear of it tonight."
      ]
     }
@@ -442,7 +442,7 @@
       "The Empire's mad dog is dead. A Shek would have done it with more ceremony, but I will not complain.",
       "Hiveless in life, nameless in death. Even a warrior deserves a name on the stone.",
       "The Cities lost their great blade. Their soldiers will want revenge. Honour won't be theirs.",
-      "I'd have met him sword to sword. Whoever did it took that from me, and I'm almost grateful."
+      "I'd have met Eyegore sword to sword. Whoever did it took that from me, and I'm almost grateful."
      ]
     }
    ],
@@ -509,7 +509,7 @@
       "Eyegore in a cage. I have to say it twice to make my mouth believe it.",
       "The Captain-General is a prisoner. There's a price on his return, and a bigger one on those who took him.",
       "I keep waiting for a samurai squad to ride out and settle it. Perhaps they're waiting too.",
-      "They didn't kill him. They kept him. That's worse, in the way it leaves a door open.",
+      "They didn't kill Eyegore. They kept him. That's worse, in the way it leaves a door open.",
       "Taken alive, gods help us. Whoever has Eyegore has the Empire's undivided attention."
      ]
     }
@@ -833,11 +833,11 @@
       "Many of us marched into his spears in the old days. You marched out.",
       "A great weight left the world when he fell. I won't say the name again, to save us the shiver."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Eyegore killed by player",
+       "relations": 2
+      }
      ]
     },
     {
@@ -887,7 +887,7 @@
       "I heard you're holding Eyegore. Don't tell me where. Don't tell me anything.",
       "A cage with that inside it must be heavy to keep. I almost envy you the weight.",
       "You took the Captain-General alive and walk about with that face? Brave.",
-      "I'd feed him well, if it were me. A well-fed monster is only half a monster."
+      "I'd feed Eyegore well, if it were me. A well-fed monster is only half a monster."
      ]
     }
    ],
@@ -968,8 +968,8 @@
      "say": [
       "Longen counts the cats and the cats are afraid to be counted wrong.",
       "The throne room in Trader's Edge has a view of everything that's for sale.",
-      "I've never seen him, but I have paid him. Every merchant has. That's its own kind of seeing.",
-      "He doesn't tax, he assesses. There's a difference, and he will explain it very slowly.",
+      "I've never seen Longen, but I have paid him. Every merchant has. That's its own kind of seeing.",
+      "Longen doesn't tax, he assesses. There's a difference, and he will explain it very slowly.",
       "There's a story the Guild has no door he can't open. Another says he has no door he can't close.",
       "The nobles swear to him before they swear to anyone. Tengu holds the sword."
      ]
@@ -1006,8 +1006,8 @@
       "When a chain breaks in the Cities, I think somewhere Longen frowns and writes down the cost.",
       "Tinfist rails against him and Longen yawns. The yawn is more frightening than the rails.",
       "Everyone owes the Guild something. Longen only collects.",
-      "He's smart. That's what you must remember. A fool on a throne can be forgotten, he can't.",
-      "I won't speak of him within sight of a Guild shop. Even walls there carry weight."
+      "Longen is smart. That's what you must remember. A fool on a throne can be forgotten, he can't.",
+      "I won't speak of Longen within sight of a Guild shop. Even walls there carry weight."
      ]
     }
    ],
@@ -1039,7 +1039,7 @@
       "Every collar I have cut was paid for with Guild coin.",
       "When a chain breaks in the Cities, I think somewhere Longen frowns and writes down the cost.",
       "Tinfist rails against him and Longen yawns. The yawn is more frightening than the rails.",
-      "He's smart. That's what we must remember. A fool on a throne can be forgotten, he can't."
+      "Longen is smart. That's what we must remember. A fool on a throne can be forgotten, he can't."
      ]
     }
    ],
@@ -1071,7 +1071,7 @@
       "Every collar I have ever worn was warmed by a Guild coin.",
       "When a chain breaks in the Cities, I think somewhere Longen frowns and writes down the cost.",
       "Tinfist rails against him and Longen yawns. The yawn is more frightening than the rails.",
-      "I won't speak of him within sight of a Guild shop. Even walls there carry weight."
+      "I won't speak of Longen within sight of a Guild shop. Even walls there carry weight."
      ]
     }
    ],
@@ -1112,7 +1112,7 @@
       "You can buy anything from his people. Anything. Ask a slave if you doubt it.",
       "A trader from Heng told me the king of commerce never leaves his chair.",
       "There are men who run empires and men who own them. I am told Longen is the second kind.",
-      "He would sell a flood to a fish, and the fish would sign."
+      "Longen would sell a flood to a fish, and the fish would sign."
      ]
     }
    ],
@@ -1277,8 +1277,8 @@
       "The Guild's master is held. For once, someone else is setting a price.",
       "Taken alive, I heard. A hostage worth a thousand slaves. What would you ask for?",
       "Longen caged. The jokes write themselves, and every one of them costs a coin to tell.",
-      "I hope he is learning the weight of the iron he sold.",
-      "They kept him breathing. Someone is very patient, or very greedy.",
+      "I hope Longen is learning the weight of the iron he sold.",
+      "They kept Longen breathing. Someone is very patient, or very greedy.",
       "A man who can buy anything finally finds something that isn't for sale: his own door."
      ]
     }
@@ -1427,11 +1427,11 @@
       "Thousands wore his collars. Few will ever tell you his name without spitting after.",
       "You cut the largest chain in the world. We'll carry the thanks of it as far as our own can go."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Longen killed by player",
+       "relations": 3
+      }
      ]
     }
    ],
@@ -1674,9 +1674,9 @@
    "lines": [
     {
      "say": [
-      "They put him in a cage. A cage! Can you imagine what holds that?",
+      "They put Gorrillo in a cage. A cage! Can you imagine what holds that?",
       "Gorrillo held. I'd pay to watch that hold, from very far away.",
-      "He isn't killed. He's simply unhappy, and unhappy is the more dangerous.",
+      "Gorrillo isn't killed. He's simply unhappy, and unhappy is the more dangerous.",
       "The bandits are leaderless and nervous. They keep looking at the horizon for a roar.",
       "The big one is somebody's now. May whoever has him love him better than the Old Prison did."
      ]
@@ -1812,11 +1812,11 @@
     {
      "say": [
       "Go to Spring and speak to Grey. He asks who your enemy is.",
-      "He turns people away. Not cruelly. He asks what you would do if the collar were on your own neck.",
+      "Grey turns people away. Not cruelly. He asks what you would do if the collar were on your own neck.",
       "I was a slave. Grey didn't ask what I had done. He asked what I'd do next. That was all.",
-      "They say he never raises his voice. They also say few raise theirs at him.",
+      "They say Grey never raises his voice. They also say few raise theirs at him.",
       "Tinfist is the face of the thing.",
-      "He guides the new ones. If the ones he guides survive, the movement survives."
+      "Grey guides the new ones. If the ones he guides survive, the movement survives."
      ]
     }
    ],
@@ -1932,7 +1932,7 @@
      "say": [
       "Grey in chains. The irony would be funny if it weren't so exact.",
       "They took the man who frees slaves. Whoever did it has made a lot of enemies in Spring.",
-      "He won't break. Men like that don't.",
+      "Grey won't break. Men like that don't.",
       "The recruiters have gone to ground. The camp at Spring is waiting, and counting hours.",
       "Grey in a cage. Spring won't sit still for that."
      ]
@@ -2015,6 +2015,12 @@
      "say": [
       "You killed Grey. You're a dead thing walking, and I'll see it done.",
       "Grey believed in second chances. I'm not nearly as kind."
+     ],
+     "lw_do": [
+      {
+       "deed": "Grey killed by player",
+       "relations": -3
+      }
      ]
     },
     {
@@ -2163,10 +2169,10 @@
     {
      "say": [
       "There was a warrior once named Suchon. We don't say it. The one who walks out there's called by something else.",
-      "He lost, they say. That's all the Kingdom says. A warrior who loses should die.",
+      "The Ghost lost, they say. That's all the Kingdom says. A warrior who loses should die.",
       "Go east of Last Stand and the Berserkers sing for him. It's a song with no words.",
-      "I have seen him once. He did not fight. He looked at the horizon as if it owed him an answer.",
-      "Some say he wants to be struck down. Some say the blade will not finish him. Neither helps.",
+      "I have seen the Ghost once. He did not fight. He looked at the horizon as if it owed him an answer.",
+      "Some say the Ghost wants to be struck down. Some say the blade will not finish him. Neither helps.",
       "A Shek without a Kingdom is a ghost. The name came easily to the people who gave it."
      ]
     }
@@ -2208,7 +2214,7 @@
       "A Shek exile who can't die properly. Sounds like a story.",
       "East of Last Stand there's a camp where nobody sleeps well. You'll know the horns.",
       "The Ghost hasn't lost a duel in years. He's looking for a loss that will take.",
-      "They say he's sad. They say being sad hasn't made him slower."
+      "They say the Ghost is sad. They say being sad hasn't made him slower."
      ]
     }
    ],
@@ -2238,7 +2244,7 @@
     {
      "say": [
       "Ghost is gone. The one thing none of us could be, he was. Now he's that thing for good.",
-      "He wanted it. We know he wanted it. We still do not forgive the one who gave it.",
+      "The Ghost wanted it. We know he wanted it. We still do not forgive the one who gave it.",
       "The camp is loud and nobody is speaking. There's a space where he sat.",
       "We never believed the Kingdom would take him back. We never believed anything could stop him.",
       "Sing for him. Sing badly. He liked it that way."
@@ -2276,7 +2282,7 @@
       "Suchon died, finally. Let the name be said once, quietly, and put down.",
       "It was a death the Kingdom wouldn't give him. An outsider did, I hear. I find that strangely fitting.",
       "The Berserkers are leaderless. A bad season for the east is coming.",
-      "He walked the world for years looking for an end. Somebody just found it for him."
+      "The Ghost walked the world for years looking for an end. Somebody just found it for him."
      ]
     }
    ],
@@ -2620,7 +2626,10 @@
       "You smell of fog. Keep your distance. The fog follows some people home.",
       "Killed a Prince, I heard. We'll see if the fog agrees you won.",
       "Mongrel can give you a drink, a bed, and a long look.",
-      "You went in and came out. Do you hear it still? That humming? I do."
+      "You went in and came out. Do you hear it still? That humming? I do.",
+      "So you're the ones who went after a Fog Prince. On purpose.",
+      "Any trader will pay for a Prince's head. Few ever get to sell one.",
+      "There's always another Prince. Still, that's one fewer."
      ]
     }
    ],
@@ -2643,9 +2652,9 @@
      "say": [
       "There's a throne in the domes. A very old one sits in it. It has been sitting a very long time.",
       "Cat-Lon founded what the Empire was. Then he held it too tightly. I haven't recorded the result.",
-      "He ordered a whole people once. Now he orders an empty dome, and the dome doesn't answer.",
-      "He isn't mad, precisely. He's correct about many things, for many reasons, all of them wrong.",
-      "He speaks of treason. He speaks of thralls. He speaks of the first mistake. It's always the same speech.",
+      "Cat-Lon ordered a whole people once. Now he orders an empty dome, and the dome doesn't answer.",
+      "Cat-Lon isn't mad, precisely. He's correct about many things, for many reasons, all of them wrong.",
+      "Cat-Lon speaks of treason. He speaks of thralls. He speaks of the first mistake. It's always the same speech.",
       "I don't go near the domes. I measure the distance."
      ]
     }
@@ -2685,8 +2694,8 @@
      "say": [
       "Every Tech Hunter knows the domes in the Ashlands. Most know better than to go in. A very old Skeleton sits on a throne there.",
       "Mad Cat-Lon. The name comes up whenever someone sells a map of the Ashlands. The maps are always wrong.",
-      "He ruled an empire of metal once. Now he rules a dome that doesn't answer. I wouldn't test it.",
-      "Word is, he isn't mad, only correct for reasons that are all wrong.",
+      "Cat-Lon ruled an empire of metal once. Now he rules a dome that doesn't answer. I wouldn't test it.",
+      "Word is, Cat-Lon isn't mad, only correct for reasons that are all wrong.",
       "The CPU of a Skeleton king would fetch a fortune. Nobody who went for it came back to collect."
      ]
     }
@@ -2727,7 +2736,7 @@
       "There's a skeleton in the Ashlands who used to rule an empire. He rules a dome now.",
       "The Second Empire fell and one still sits in his throne. I hear he talks to the walls.",
       "Mad Cat-Lon. Say it softly. The name has a way of arriving in a room.",
-      "People say he thralled his own people to save them. They say he's still saving them.",
+      "People say Cat-Lon thralled his own people to save them. They say he's still saving them.",
       "An empire of metal, held together by one lonely mind. I would not stand in that mind's way.",
       "Dome after dome in the Ashlands, and a ruler in the last one. I won't visit. Please don't ask."
      ]
@@ -2756,8 +2765,8 @@
      "say": [
       "The old ruler has ended. I'm not sure what I feel. I have no entry for this.",
       "The throne is empty. It was the only thing that gave the domes meaning, and now there's no meaning.",
-      "He built something and then he broke it. He's dead now.",
-      "I recall his voice. I recall the first time he spoke to me. I recall not being able to disagree.",
+      "Cat-Lon built something and then he broke it. He's dead now.",
+      "I recall Cat-Lon's voice. I recall the first time he spoke to me. I recall not being able to disagree.",
       "The CPU left the dome in a human's pocket. That's a ridiculous end for a founder."
      ]
     }
@@ -2793,7 +2802,7 @@
      "say": [
       "Mad Cat-Lon is dead. The CPU is out of the dome, they say, and a fortune is walking around in somebody's pocket.",
       "Cat-Lon scrapped. The domes are open for business, and every Tech Hunter in the Ashlands knows it.",
-      "He ruled an empire and ended in a dome. A fitting end, if anyone is keeping records.",
+      "Cat-Lon ruled an empire and ended in a dome. A fitting end, if anyone is keeping records.",
       "The throne is empty. Whoever did it walked out again. I'd like to buy that person a drink."
      ]
     }
@@ -2860,7 +2869,7 @@
       "They took Cat-Lon alive. What do you do with such a thing in a cage? Who dares hold the key?",
       "Taken. A ruler without a dome. I wonder if he still gives orders to the walls.",
       "The oldest mind in the Ashlands, a prisoner. The jailer must hear things at night.",
-      "I wouldn't ask what he says. I'd only shut the door more tightly."
+      "I wouldn't ask what Cat-Lon says. I'd only shut the door more tightly."
      ]
     }
    ],
@@ -3005,7 +3014,7 @@
       "The Swamp Ninjas have a lady for a boss. They're proud of this and wish you to know it.",
       "The Red Sabres hate her and the Shek want her. That's the sort of attention a woman earns by being good at it.",
       "I met a Swamp Ninja who took my boots. She said her boss would take the rest if I liked.",
-      "She is said to be generous to her own. Her own is a short list.",
+      "Shade is said to be generous to her own. Her own is a short list.",
       "If a patrol vanishes in the wetlands, no one asks. The reeds have already answered."
      ]
     }
@@ -3034,8 +3043,8 @@
     {
      "say": [
       "Shade is gone. We have the base, the blades, the mud. We don't have her.",
-      "She taught us to cut once and walk away. Who teaches us how to walk away from this?",
-      "I looked for her in the reeds.",
+      "Shade taught us to cut once and walk away. Who teaches us how to walk away from this?",
+      "I looked for Shade in the reeds.",
       "No patrols tonight. No one has the heart.",
       "Whoever did it was good. That's the only comfort I have."
      ]
@@ -3799,7 +3808,7 @@
      "say": [
       "Tengu's Vault has a warden with a jitte that glows like a lamp. He talks to the prisoners the way a butcher talks to ham.",
       "I did a month in the Vault once. The Warden taught me what silence costs.",
-      "He's funny, which is the worst thing about him. Funny enough that you laugh, then remember where you are.",
+      "The Warden is funny, which is the worst thing about him. Funny enough that you laugh, then remember where you are.",
       "The prisoners wager on his moods. The cheap bets are on cruelty. The rich ones are on boredom.",
       "A Meitou jitte for keeping men in line. The Empire doesn't give those out for gentle work."
      ]
@@ -3837,7 +3846,7 @@
       "The Warden is dead and a samurai captain took his post. Same keys, same jokes, less fun.",
       "Somebody killed the Vault Warden. I never thought a joke could be extinguished.",
       "A hundred outlaws are celebrating in their cells. They're quiet about it. They're also celebrating.",
-      "He had a witty word for every face. Now no one has a word for his.",
+      "The Warden had a witty word for every face. Now no one has a word for his.",
       "Whoever did it, I hope they gave him a good last line. He deserved to hear one."
      ]
     }
@@ -4014,7 +4023,7 @@
      "say": [
       "The painted tribe has a Grand Wizard in the capital. No one has returned from calling on him.",
       "Forty thousand cats on his head from three nations. Nobody has collected.",
-      "People say he speaks very little. They say it's because everything he says is hungry.",
+      "People say the Grand Wizard speaks very little. They say it's because everything he says is hungry.",
       "A hunter told me the wizard sat in the capital's centre, eating something that wasn't sleeping. I stopped the story there.",
       "Call him a king and they tell you he isn't. Call him a god and they tell you the same."
      ]
@@ -4052,7 +4061,7 @@
       "The Grand Wizard of the painted tribe is dead. The cannibals aren't any less hungry.",
       "Forty thousand cats, so I hear. I wouldn't have gone in for forty million.",
       "Without him the clans will war with each other. That's the good news. The bad news is that it will spill.",
-      "I always thought he was a story to scare children. It was reassuring and terrible to hear otherwise.",
+      "I always thought the Grand Wizard was a story to scare children. It was reassuring and terrible to hear otherwise.",
       "Hunters are celebrating. Hunters are always celebrating. This time they have a reason."
      ]
     }
@@ -4134,8 +4143,8 @@
      "say": [
       "A cannibal chief with arms like ropes, and a village called First. They say it was the first of something.",
       "Thirty thousand on his head from three nations. Hunters talk about it more than they try.",
-      "He isn't clever. He's strong. The painted tribe likes that more.",
-      "He feeds his guests well. Nobody's sure what with."
+      "The Meat Lord isn't clever. He's strong. The painted tribe likes that more.",
+      "The Meat Lord feeds his guests well. Nobody's sure what with."
      ]
     }
    ],
@@ -4168,7 +4177,7 @@
     {
      "say": [
       "The Meat Lord is down. First Village is silent. Silent, and then loud, and then silent.",
-      "I won't say good riddance. He had a bounty, and now the bounty has a body.",
+      "I won't say good riddance. The Meat Lord had a bounty, and now the bounty has a body.",
       "Painted men carry his bones on poles. They're grieving.",
       "A strong man falls to a stronger. The lesson is the oldest and least useful one."
      ]
@@ -4248,7 +4257,7 @@
       "The Hydraulic Knights still have a general. He fights the pirates and the painted ones. He hasn't tired.",
       "The cannibals have a name for him, the Inedible One. Even they don't bite what won't break.",
       "Ashland Dome Three has his flag. Dome Three has his boots. Dome Three has very few survivors.",
-      "He was a soldier when the Empire was young. He's a soldier now. It's the only thing he remembers how to be."
+      "General Jang was a soldier when the Empire was young. He's a soldier now. It's the only thing he remembers how to be."
      ]
     }
    ],
@@ -4279,7 +4288,7 @@
       "The Hydraulic Knights have a general. He fights those who come. He hasn't tired.",
       "General Jang holds the third dome. I record: he hasn't been relieved.",
       "The painted ones call him the Inedible One. They are accurate.",
-      "He remembers being a soldier. He remembers nothing else."
+      "General Jang remembers being a soldier. He remembers nothing else."
      ]
     }
    ],
@@ -4318,7 +4327,7 @@
       "General Jang is dead. The Hydraulic Knights stand without orders. A soldier without orders is a dangerous thing.",
       "The Inedible One has been dismantled. I don't say eaten. I say dismantled.",
       "A general of a dead empire, finally dead. I find the symmetry elegant.",
-      "His knights are still standing in the dome. They haven't been told to stop."
+      "General Jang's knights are still standing in the dome. They haven't been told to stop."
      ]
     }
    ],
@@ -4345,7 +4354,7 @@
       "General Jang is destroyed. The Knights stand without orders.",
       "A soldier of the old Empire has stopped. I record it.",
       "The Inedible One is dismantled. The painted ones will say eaten. They will be wrong.",
-      "His Knights remain in the dome. No one has told them."
+      "General Jang's Knights remain in the dome. No one has told them."
      ]
     }
    ],

@@ -94,6 +94,23 @@ public sealed class SteamRollbackWorldTests
     }
 
     [SkippableFact]
+    public void Who_walks_a_ransomed_captive_home_is_saved_and_the_Steam_build_keeps_the_rest()
+    {
+        const string name = nameof(PrisonerEscorts);
+        var seeded = Create(Current, name);
+        Read(seeded, SteamSaveSamples.For(name));
+        byte[] withGuide = [.. Write(seeded)[..^1], 6, .. "Nomads"u8];     // the last thing saved is the guide, empty in the sample
+        var branch = Create(Current, name);
+        Read(branch, withGuide);
+        Assert.Equal(withGuide, Write(branch));
+
+        if (Previous.Value is not { } old) throw new SkipException("checked in part: Previous.Value is not { } old");
+        var rollback = Create(old, name);
+        Read(rollback, withGuide);
+        Assert.Equal(withGuide[..^7], Write(rollback));
+    }
+
+    [SkippableFact]
     public void Sparring_wins_survive_saving_with_the_previous_Steam_DLL()
     {
         var current = new LwDeedsSystem([], null);

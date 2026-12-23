@@ -309,7 +309,7 @@
       "There's a Skeleton in the drowned ruins by the river who sells plate no smith alive can match. You swim to get there.",
       "Armour King, they call him. Headless guards and spiders on the doorstep. The steel is worth it, I hear.",
       "My cousin bought a chest piece from him. Wore it through a Fogman nest and a Reaver charge.",
-      "He follows you around the shop and sells as he goes. Strangest salesman in the world.",
+      "The Armour King follows you around the shop and sells as he goes. Strangest salesman in the world.",
       "Best armour in the world, he says. Nobody who has bought from him has argued yet.",
       "Do not try to rob him. A man tried, and he is just a cautionary tale now."
      ]
@@ -476,7 +476,7 @@
       "They have the Armour King in chains. Imagine that. The cheapest man to rob is the one who sells armour.",
       "Somebody took the Armour King alive. Either he gave up, or he was surprised.",
       "A Skeleton merchant is held for ransom. His customers are the ones who will pay it.",
-      "I hope whoever has him gives him a bench and a hammer. The man is wasted otherwise."
+      "I hope whoever has the Armour King gives him a bench and a hammer. The man is wasted otherwise."
      ]
     }
    ],
@@ -505,6 +505,12 @@
     {
      "say": [
       "You killed the Armour King. The fault is recorded. The fault will be corrected."
+     ],
+     "lw_do": [
+      {
+       "deed": "Armour King killed by player",
+       "relations": -2
+      }
      ]
     },
     {
@@ -626,7 +632,7 @@
       "There's a tower where the Black Dragons keep their knives. Buzan is the one who smiles. You don't smile back.",
       "Twenty thousand cats from the Holy Nation for Buzan. I wouldn't collect it for forty.",
       "The Black Dragons rob caravans and leave pictures behind. Hearts, drawn in blood. That's Buzan.",
-      "He's said to be a traitor three times over. Even his own aren't sure which side he's on.",
+      "Buzan is said to be a traitor three times over. Even his own aren't sure which side he's on.",
       "Some say Buzan is only a name the Dragons use. The ones who saw him know otherwise."
      ]
     }
@@ -811,6 +817,12 @@
     {
      "say": [
       "You killed Buzan. Do you know how many hearts he drew? Come and add one."
+     ],
+     "lw_do": [
+      {
+       "deed": "Buzan killed by player",
+       "relations": -2
+      }
      ]
     },
     {
@@ -849,22 +861,22 @@
      "say": [
       "Buzan of the Black Dragons is dead, by your hand. The Flame is satisfied. The Holy Nation thanks you."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Buzan killed by player",
+       "relations": 2
+      }
      ]
     },
     {
      "say": [
       "The heretic ninja is no more. Okran sees what you have done, and he is pleased."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Buzan killed by player",
+       "relations": 1
+      }
      ]
     },
     {
@@ -1037,7 +1049,7 @@
       "A Shek with a ninja's trade is finally dead. The Stone Golem wouldn't have wept.",
       "One of the tower leaders is gone. The Black Dragons will bite harder for the grief.",
       "Whoever killed Dimak now carries a bigger enemy than any bounty ever made.",
-      "She laughed at us for years. I am almost sorry it stopped."
+      "Dimak laughed at us for years. I am almost sorry it stopped."
      ]
     }
    ],
@@ -1159,6 +1171,12 @@
     {
      "say": [
       "You killed Dimak. I'll laugh when you die. It's what she would have done."
+     ],
+     "lw_do": [
+      {
+       "deed": "Dimak killed by player",
+       "relations": -2
+      }
      ]
     },
     {
@@ -1443,7 +1461,7 @@
       "They took Gutterhead alive. The poster on the wall is suddenly worth something.",
       "A famous thief in a famous cage. I'd pay a cat to see his face.",
       "Gutterhead, hauled in by a stranger. It must have been a mighty bad day for scrap.",
-      "He will talk, they say. That man would trade his own mother for a good belt."
+      "Gutterhead will talk, they say. That man would trade his own mother for a good belt."
      ]
     }
    ],
@@ -1475,11 +1493,11 @@
      "say": [
       "You killed Gutterhead? The wanted poster can come down. The Cities owe you thanks."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+     "lw_do": [
+      {
+       "deed": "Gutterhead killed by player",
+       "relations": 1
+      }
      ]
     },
     {
@@ -1594,7 +1612,7 @@
     {
      "say": [
       "No-Face, the Cities have a bounty on him of fifteen thousand. He lives on an island in the Gut and shouts at the sea.",
-      "He swears he's done with politics. Shoots at anyone who brings it up, Cities or Nation alike.",
+      "No-Face swears he's done with politics. Shoots at anyone who brings it up, Cities or Nation alike.",
       "There is a mad bowman on an island out in the Gut. Hates politics. Wounds anyone who mentions it.",
       "Nobody knows where the name comes from. Some say a burn, some say a bet. He doesn't say anything that isn't shouted.",
       "Fifteen thousand cats and all you have to do is reach an island in the Gut and let a madman shoot at you."
@@ -1697,7 +1715,7 @@
      "say": [
       "No-Face is a prisoner now. Politics won in the end, apparently.",
       "The island hermit is caught alive. The Cities will want him for a show.",
-      "Word is, he didn't stop yelling the whole way. I'd have paid for that sight.",
+      "Word is, No-Face didn't stop yelling the whole way. I'd have paid for that sight.",
       "A man who fled the Empire, brought home in chains. There's a lesson in that."
      ]
     }
@@ -1896,7 +1914,7 @@
      "say": [
       "Hex is free of the Vault, or at least of that cell. The Emperor is livid.",
       "The outlaw Hex is out of the Empire's dungeon. A stranger has her, and the bounty, and a long road to walk.",
-      "She got out of the Vault in a stranger's chains. I'd call that an improvement.",
+      "Hex got out of the Vault in a stranger's chains. I'd call that an improvement.",
       "Who breaks Hex out and then takes her prisoner? What kind of crook does that?"
      ]
     }
@@ -2095,6 +2113,12 @@
     {
      "say": [
       "You killed the Boss. The club will find you."
+     ],
+     "lw_do": [
+      {
+       "deed": "Manhunter Boss killed by player",
+       "relations": -2
+      }
      ]
     },
     {
@@ -2224,10 +2248,10 @@
     {
      "say": [
       "Ten thousand cats for the Canyonlands Killer, posted by the Cities, the Nation and the Shek alike. When three enemies agree, take notice.",
-      "He calls out for help in the canyons. A man who sounds like a child.",
+      "The Canyonlands Killer calls out for help in the canyons. A man who sounds like a child.",
       "They found the bones in the rocks, arranged. Not eaten. Arranged.",
       "A drifter walked into the canyon and walked out a different man. Wouldn't say what he saw.",
-      "He plays with them first, I heard. That's the worst of it. That he plays."
+      "The Canyonlands Killer plays with them first, I heard. That's the worst of it. That he plays."
      ]
     }
    ],
@@ -2334,7 +2358,7 @@
       "The Canyonlands Killer is caged. I hope the lock is thick.",
       "You took him alive? Now he will talk. I do not want to hear what he says.",
       "Some stranger has the Killer in chains. Somebody will have to feed him.",
-      "He sings in the cell, I hear. A lullaby. Don't stand near the bars."
+      "The Canyonlands Killer sings in the cell, I hear. A lullaby. Don't stand near the bars."
      ]
     }
    ],
@@ -2424,7 +2448,7 @@
    "lines": [
     {
      "say": [
-      "Quickly. Get him out of the grass before something finds him.",
+      "Quickly. Get them out of the grass before something finds them.",
       "Still alive. Pick him up. Don't leave anyone on those plains.",
       "I know that sleep. I was dragged away in it once. Move."
      ]
@@ -2443,7 +2467,7 @@
     {
      "say": [
       "Robun at the Bastion will hunt the cannibals for hire. He has been to their villages. He came back. Most don't.",
-      "His family was taken by the cannibals. He walks out with a sword and no more family. That's why he's good at it.",
+      "Robun's family was taken by the cannibals. He walks out with a sword and no more family. That's why he's good at it.",
       "If your caravan is raided by the cannibals, there's a man who might help. He charges, but he doesn't flinch.",
       "Robun reads the old journals at night, I heard. His sister wrote them from a cage.",
       "The cannibals fear one human more than the whole Holy Nation. His name is Robun."
@@ -2510,7 +2534,7 @@
       "A brave man died on the plains. Not by the cannibals, I hear. That is worse.",
       "Cannibals grow bolder when the hunters are lost. Hang an extra lantern, friend.",
       "The Bastion has no master. Every cannibal raid after this one has a better chance.",
-      "I paid him once to clear a nest. He worked until dawn and refused the extra cats. Odd man."
+      "I paid Robun once to clear a nest. He worked until dawn and refused the extra cats. Odd man."
      ]
     }
    ],
@@ -2575,8 +2599,8 @@
     {
      "say": [
       "The Cannibal Hunter Robun is a prisoner. Somebody traded in the one who traded in monsters.",
-      "I hope whoever has him knows what he has survived. Don't give him the cage twice.",
-      "He escaped the cannibals once. He won't forget a second cage.",
+      "I hope whoever has Robun knows what he has survived. Don't give him the cage twice.",
+      "Robun escaped the cannibals once. He won't forget a second cage.",
       "Robun, in chains. The Bastion will pay whatever it takes."
      ]
     }
@@ -2606,6 +2630,12 @@
     {
      "say": [
       "You killed Robun. You won't leave the Bastion's road alive."
+     ],
+     "lw_do": [
+      {
+       "deed": "Robun killed by player",
+       "relations": -3
+      }
      ]
     },
     {
@@ -2815,7 +2845,7 @@
       "The Foreman has been carted off alive. The spiders on the isle are wandering without orders.",
       "A Skeleton overseer in shackles. I wonder what he's thinking. I wonder if he can.",
       "The Spider Factory has no supervisor. I hear the goats are moving in.",
-      "They hold him like a prisoner, but he stands like a foreman."
+      "They hold the Spider Foreman like a prisoner, but he stands like a foreman."
      ]
     }
    ],
@@ -2912,7 +2942,7 @@
       "The True Screamer persists. The False one wears the name. The record favours the one still operating.",
       "A General older than the Empire's fall stands in the ash. No order has reached him.",
       "Unit identification: General, MkII Screamer. Status: operating. Disposition: unknown.",
-      "He carries his AI Core still. I wouldn't wish to be the one who tries to remove it.",
+      "Screamer the True carries his AI Core still. I wouldn't wish to be the one who tries to remove it.",
       "Which Screamer is real? The one that survived, I conclude. The other kept the name."
      ]
     }
@@ -3079,7 +3109,7 @@
      "say": [
       "The True Screamer is shackled? What kind of cage holds a General? A good one, I suppose.",
       "Nobody should hold that Skeleton against his will. Nobody who wants to sleep.",
-      "He's awake and in chains. I wonder what he's thinking. I wonder if he's plotting."
+      "Screamer the True is awake and in chains. I wonder what he's thinking. I wonder if he's plotting."
      ]
     }
    ],
@@ -3105,8 +3135,8 @@
     {
      "say": [
       "The True Screamer is shackled. A General held. The record has no entry for this.",
-      "He's awake and in chains. He will be calculating.",
-      "No order releases him. No order forbids it.",
+      "Screamer the True is awake and in chains. He will be calculating.",
+      "No order releases Screamer the True. No order forbids it.",
       "A cage is a rule, and he has never obeyed a rule he didn't write."
      ]
     }
@@ -3217,7 +3247,7 @@
     {
      "say": [
       "Mighty Canhead leads cannibal raids with sixty beasts behind him. He has twenty thousand cats on his head.",
-      "He isn't a Wizard. He's the Wizard's strong arm. When he comes, a village stops existing.",
+      "Canhead isn't a Wizard. He's the Wizard's strong arm. When he comes, a village stops existing.",
       "If you set up an outpost near the cannibal plains, he will find it. He will bring sixty friends. He loses, he returns in four days.",
       "A big cannibal with a can on his head and nothing soft in his heart. Run, friend.",
       "The Holy Nation, Shek and Cities all post a price on Canhead. None has claimed it."
@@ -3284,7 +3314,7 @@
       "Mighty Canhead is dead! The raids are done, or at least slower. The villages can breathe.",
       "Twenty thousand cats' worth of cannibal, and the claim is still open. I'll drink to whoever did it.",
       "The Wizard has lost his hammer. Don't expect him to be quiet about it.",
-      "He came back from losing every time. Not this time. I want to see the body myself.",
+      "Canhead came back from losing every time. Not this time. I want to see the body myself.",
       "Sixty cannibals marched behind him once. Not one of them could save him."
      ]
     }
@@ -3352,7 +3382,7 @@
      "say": [
       "Mighty Canhead is in a cage. That's a cage I'd add a second lock to.",
       "A cannibal giant, captive. Somebody has a very big plan, or a very big death wish.",
-      "He will break out, they say. Whoever has him should hang a bell on the door.",
+      "Canhead will break out, they say. Whoever has him should hang a bell on the door.",
       "Chain him thick. He will chew through thin."
      ]
     }
@@ -3383,6 +3413,12 @@
     {
      "say": [
       "You smash Canhead! /CANNIBALCURSE/! We smash you back, small one!"
+     ],
+     "lw_do": [
+      {
+       "deed": "Mighty Canhead killed by player",
+       "relations": -2
+      }
      ]
     },
     {
@@ -3416,11 +3452,11 @@
      "say": [
       "You killed Mighty Canhead. The plains owe you a quiet season, traveller."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Mighty Canhead killed by player",
+       "relations": 2
+      }
      ]
     },
     {
@@ -3533,10 +3569,10 @@
     {
      "say": [
       "Blue Eyes, the con artist. Smuggled half the hash of the Empire out of the Cities, and is bragging about it in every bar she can reach.",
-      "She sold a noble a twig, I swear. A twig!",
+      "Blue Eyes sold a noble a twig, I swear. A twig!",
       "The UC has a bounty on her and every bounty hunter has bought her a drink.",
       "If you see a woman in a bar bragging about the Customs, that's her. Buy her a drink or arrest her.",
-      "Her note says she's in the swamp now, hiding under Stone Rat protection."
+      "Blue Eyes' note says she's in the swamp now, hiding under Stone Rat protection."
      ]
     }
    ],
@@ -3572,8 +3608,8 @@
     {
      "say": [
       "Blue Eyes is dead. The Cities' best smuggler. No more bragging in the bars of Mourn.",
-      "I heard she kept laughing as the knife went in.",
-      "She smuggled half the Empire's hash and died broke. Typical, that.",
+      "I heard Blue Eyes kept laughing as the knife went in.",
+      "Blue Eyes smuggled half the Empire's hash and died broke. Typical, that.",
       "Somebody gave the bounty hunters an unexpected holiday. Blue Eyes won't be dodging anyone now."
      ]
     }
@@ -4146,7 +4182,7 @@
    "lines": [
     {
      "say": [
-      "Get him up. Everyone gets a chance, even the ones who don't deserve it.",
+      "Get them up. Everyone gets a chance, even the ones who don't deserve it.",
       "Down and breathing. Tie him if you like."
      ]
     }

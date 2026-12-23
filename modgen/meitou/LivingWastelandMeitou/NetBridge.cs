@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using Meitou.Simulation;
@@ -57,11 +58,19 @@ public sealed class NetMap
     internal NightlyHooks.MapHeatView? Heat;
 }
 
+/// <summary>Who can be asked for news (NightlyHooks.AskSession), from a server: a player's game has no world to work it out from.</summary>
+public sealed class NetNews
+{
+    internal (float X, float Z)[] Towns = [];
+    internal IReadOnlySet<int>? SilentFactions, Hostile;
+    internal IReadOnlySet<CharacterId>? Guests, Silent;
+}
+
 /// <summary>
 /// What a player's window asks of the server (NetBridge): <c>atlas-pin</c>, <c>atlas-seen</c>, <c>atlas-seen-all</c> (as
 /// <see cref="RecordHost.AtlasAsks"/>), <c>job-dismiss</c> (a job's id, step and revision), <c>setting</c> (a key and -1 or +1, as a click on
 /// the Settings tab), <c>preset</c> (a preset's name), <c>squad-role</c> (a squad's id and the Squads tab's choice), <c>squad-home</c> (a
-/// squad's id).
+/// squad's id), <c>ask-news</c> (the person asked: slot and generation).
 /// </summary>
 public sealed record TwrAsk(string Kind, string Key, int A, int B) : SimCommand;
 
@@ -86,12 +95,13 @@ public static class NetBridge
     static volatile NetNotices? appliedNotices;
     static volatile NetPanels? appliedPanels;
     static volatile NetMap? appliedMap;
+    static volatile NetNews? appliedNews;
 
     /// <summary>This game is a player's of a server: the server's pages have come in. The window's asks go to the server then.</summary>
     public static volatile bool Replica;
 
     /// <summary>The codecs made at load (world tests read them).</summary>
-    internal static object? RecordCodec, AtlasCodec, SettingsCodec, NoticesCodec, PanelsCodec, MapCodec, AskCodec;
+    internal static object? RecordCodec, AtlasCodec, SettingsCodec, NoticesCodec, PanelsCodec, MapCodec, NewsCodec, AskCodec;
 
     /// <summary>Registers the extras, the command, the sources and the frame hook when this Meitou has them. Returns whether it did.</summary>
     public static bool Register(object modContext, Action<string> log)
@@ -119,6 +129,7 @@ public static class NetBridge
             NoticesCodec = Codec(extraCodec, typeof(NetNotices), nameof(WriteNotices), nameof(ReadNotices), "NetNoticesCodec");
             PanelsCodec = Codec(extraCodec, typeof(NetPanels), nameof(WritePanels), nameof(ReadPanels), "NetPanelsCodec");
             MapCodec = Codec(extraCodec, typeof(NetMap), nameof(WriteMap), nameof(ReadMap), "NetMapCodec");
+            NewsCodec = Codec(extraCodec, typeof(NetNews), nameof(WriteNews), nameof(ReadNews), "NetNewsCodec");
             AskCodec = Codec(commandCodec, typeof(TwrAsk), nameof(WriteAsk), nameof(ReadAsk), "TwrAskCodec");
             var recordSource = ObserverEmit.BuildSnapshotSource(source, typeof(NetBridge).GetMethod(nameof(PublishRecord))!, "NetRecordSource");
             var atlasSource = ObserverEmit.BuildSnapshotSource(source, typeof(NetBridge).GetMethod(nameof(PublishAtlas))!, "NetAtlasSource");
@@ -126,8 +137,9 @@ public static class NetBridge
             var noticesSource = ObserverEmit.BuildSnapshotSource(source, typeof(NetBridge).GetMethod(nameof(PublishNotices))!, "NetNoticesSource");
             var panelsSource = ObserverEmit.BuildSnapshotSource(source, typeof(NetBridge).GetMethod(nameof(PublishPanels))!, "NetPanelsSource");
             var mapSource = ObserverEmit.BuildSnapshotSource(source, typeof(NetBridge).GetMethod(nameof(PublishMap))!, "NetMapSource");
+            var newsSource = ObserverEmit.BuildSnapshotSource(source, typeof(NetBridge).GetMethod(nameof(PublishNews))!, "NetNewsSource");
             if (RecordCodec is null || AtlasCodec is null || SettingsCodec is null || NoticesCodec is null || PanelsCodec is null || MapCodec is null ||
-                AskCodec is null || recordSource is null || atlasSource is null || settingsSource is null || noticesSource is null ||
+                NewsCodec is null || newsSource is null || AskCodec is null || recordSource is null || atlasSource is null || settingsSource is null || noticesSource is null ||
                 panelsSource is null || mapSource is null)
             {
                 log("multiplayer: could not build the network codecs; the record window works in single player only");
@@ -139,12 +151,13 @@ public static class NetBridge
             registerExtra.MakeGenericMethod(typeof(NetNotices)).Invoke(modContext, ["notices", NoticesCodec]);
             registerExtra.MakeGenericMethod(typeof(NetPanels)).Invoke(modContext, ["panels", PanelsCodec]);
             registerExtra.MakeGenericMethod(typeof(NetMap)).Invoke(modContext, ["map", MapCodec]);
+            registerExtra.MakeGenericMethod(typeof(NetNews)).Invoke(modContext, ["news", NewsCodec]);
             registerCommand.MakeGenericMethod(typeof(TwrAsk)).Invoke(modContext, ["ask", AskCodec, null]);
             var add = modContext.GetType().GetMethod("AddSystem");
             if (add is not null)
             {
                 var factory = add.GetParameters()[1].ParameterType;
-                foreach (var (name, type) in new[] { ("lw-net-record", recordSource), ("lw-net-atlas", atlasSource), ("lw-net-settings", settingsSource), ("lw-net-notices", noticesSource), ("lw-net-panels", panelsSource), ("lw-net-map", mapSource) })
+                foreach (var (name, type) in new[] { ("lw-net-record", recordSource), ("lw-net-atlas", atlasSource), ("lw-net-settings", settingsSource), ("lw-net-notices", noticesSource), ("lw-net-panels", panelsSource), ("lw-net-map", mapSource), ("lw-net-news", newsSource) })
                 {
                     var input = Expression.Parameter(factory.GenericTypeArguments[0], "c");
                     var make = Expression.Lambda(factory, Expression.Convert(Expression.New(type), typeof(ITickSystem)), input).Compile();
@@ -155,7 +168,7 @@ public static class NetBridge
             enqueue = modContext.GetType().GetMethod("Enqueue", [typeof(SimCommand)]);
             tick = modContext.GetType().GetProperty("Tick");
             if (!Frames(modContext)) log("multiplayer: no frame hook; a player's window stays empty");
-            log("multiplayer: record window networked (extras record, atlas, settings, notices, panels and map; command ask)");
+            log("multiplayer: record window networked (extras record, atlas, settings, notices, panels, map and news; command ask)");
             return true;
         }
         catch (Exception error)
@@ -196,6 +209,15 @@ public static class NetBridge
     static NetRecord? lastRecord;
     static NetAtlas? lastAtlas;
 
+    /// <summary>The extras this process published. A server runs mods' frames too, on its own snapshot: these very objects, never decoded copies.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, object> own = new();
+
+    static T Own<T>(T extra) where T : class
+    {
+        own.Add(extra, extra);
+        return extra;
+    }
+
     /// <summary>The record pages, on a server's world only; the same object while nothing changed (its bytes are written once).</summary>
     public static object? PublishRecord(World world)
     {
@@ -207,12 +229,12 @@ public static class NetBridge
             ReferenceEquals(last.Chronicle, RecordHost.Chronicle) && ReferenceEquals(last.Members, RecordHost.Members) &&
             ReferenceEquals(last.Jobs, JobsPage.Rows) && ReferenceEquals(last.Squads, SquadRoles.Squads) &&
             ReferenceEquals(last.SquadsProblem, SquadRoles.Problem)) return last;
-        return lastRecord = new NetRecord
+        return lastRecord = Own(new NetRecord
         {
             World = RecordHost.World, Panel = RecordHost.Panel, CatalogText = RecordHost.CatalogText, HistoryText = RecordHost.HistoryText,
             FallenText = RecordHost.FallenText, HistoryKeys = RecordHost.HistoryKeys, Chronicle = RecordHost.Chronicle,
             Members = RecordHost.Members, Jobs = JobsPage.Rows, Squads = SquadRoles.Squads, SquadsProblem = SquadRoles.Problem,
-        };
+        });
     }
 
     /// <summary>The Atlas, on a server's world only; the same object while nothing changed.</summary>
@@ -223,11 +245,11 @@ public static class NetBridge
         if (last is not null && ReferenceEquals(last.List, RecordHost.AtlasList) && ReferenceEquals(last.Pages, RecordHost.AtlasPages) &&
             ReferenceEquals(last.Portraits, RecordHost.AtlasPortraits) && ReferenceEquals(last.Near, RecordHost.AtlasNear) &&
             ReferenceEquals(last.Pins, RecordHost.AtlasPins) && ReferenceEquals(last.Seen, RecordHost.AtlasSeen)) return last;
-        return lastAtlas = new NetAtlas
+        return lastAtlas = Own(new NetAtlas
         {
             List = RecordHost.AtlasList, Pages = RecordHost.AtlasPages, Portraits = RecordHost.AtlasPortraits, Near = RecordHost.AtlasNear,
             Pins = RecordHost.AtlasPins, Seen = RecordHost.AtlasSeen,
-        };
+        });
     }
 
     static NetSettings? lastSettings;
@@ -236,7 +258,7 @@ public static class NetBridge
     public static object? PublishSettings(World world)
     {
         if (isServer?.Invoke(world) != true || SettingsFile.ServerValues() is not { } values) return null;
-        return lastSettings is { } last && ReferenceEquals(last.Values, values) ? last : lastSettings = new NetSettings { Values = values };
+        return lastSettings is { } last && ReferenceEquals(last.Values, values) ? last : lastSettings = Own(new NetSettings { Values = values });
     }
 
     static NetNotices? lastNotices;
@@ -246,7 +268,7 @@ public static class NetBridge
     {
         if (isServer?.Invoke(world) != true) return null;
         var (session, items) = Notices.Recent();
-        return lastNotices is { } last && ReferenceEquals(last.Items, items) ? last : lastNotices = new NetNotices { Session = session, Items = items };
+        return lastNotices is { } last && ReferenceEquals(last.Items, items) ? last : lastNotices = Own(new NetNotices { Session = session, Items = items });
     }
 
     internal static IReadOnlyDictionary<string, GraveBook.Row>? RemoteGraves => appliedPanels?.Graves;
@@ -263,7 +285,7 @@ public static class NetBridge
         var menu = NetMenus.Publish(world);
         if (lastPanels is { } last && ReferenceEquals(last.Menu, menu) && ReferenceEquals(last.Custody, custody) && ReferenceEquals(last.Graves, graves) && ReferenceEquals(last.Titles, titles) && ReferenceEquals(last.Squad, squad) && ReferenceEquals(last.Fallen, fallen))
             return last;
-        return lastPanels = new NetPanels { Menu = menu, Custody = custody, Graves = graves, Titles = titles, Squad = squad, Fallen = fallen };
+        return lastPanels = Own(new NetPanels { Menu = menu, Custody = custody, Graves = graves, Titles = titles, Squad = squad, Fallen = fallen });
     }
 
     static NetMap? lastMap;
@@ -274,7 +296,19 @@ public static class NetBridge
         if (isServer?.Invoke(world) != true) return null;
         var (marks, heat) = (NightlyHooks.Marks, NightlyHooks.MapHeat);
         if (lastMap is { } last && ReferenceEquals(last.Marks, marks) && ReferenceEquals(last.Heat, heat)) return last;
-        return lastMap = new NetMap { Marks = marks, Heat = heat };
+        return lastMap = Own(new NetMap { Marks = marks, Heat = heat });
+    }
+
+    static NetNews? lastNews;
+
+    /// <summary>Who can be asked for news, on a server's world only; the same object while it hasn't changed.</summary>
+    public static object? PublishNews(World world)
+    {
+        if (isServer?.Invoke(world) != true || NightlyHooks.CurrentAsks is not { } asks) return null;
+        var (guests, silent, hostile) = (asks.Guests, asks.Silent, asks.Hostile);
+        if (lastNews is { } last && ReferenceEquals(last.Towns, asks.Towns) && ReferenceEquals(last.SilentFactions, asks.SilentFactions) &&
+            ReferenceEquals(last.Guests, guests) && ReferenceEquals(last.Silent, silent) && ReferenceEquals(last.Hostile, hostile)) return last;
+        return lastNews = Own(new NetNews { Towns = asks.Towns, SilentFactions = asks.SilentFactions, Guests = guests, Silent = silent, Hostile = hostile });
     }
 
     /// <summary>A player's ask, taken on the server (LwSystem.Inputs): the Atlas's go to its queue as the window's own would.</summary>
@@ -284,6 +318,9 @@ public static class NetBridge
         {
             case "menu": NetMenus.Receive(world, ask); break;
             case "grave-choose": GraveBook.Choose(world, ask.Key); break;
+            case "ask-news" when Person(ask.Key) is { } who && NightlyHooks.CurrentAsks is { } asks:
+                if (asks.Asks.Count < MaxNewsAsks) asks.Asks.Enqueue(who);
+                break;
             case "atlas-pin": RecordHost.AtlasAsks.Enqueue(("pin", ask.Key, 0)); break;
             case "atlas-seen": RecordHost.AtlasAsks.Enqueue(("seen", ask.Key, ask.A)); break;
             case "atlas-seen-all": RecordHost.AtlasAsks.Enqueue(("seen-all", "", 0)); break;
@@ -308,14 +345,25 @@ public static class NetBridge
         }
     }
 
+    /// <summary>Questions waiting for the next news pass (2 seconds) at most: no player's game can pile up more.</summary>
+    const int MaxNewsAsks = 32;
+
+    static CharacterId? Person(string key) =>
+        key.Split(',') is [var slot, var generation] && int.TryParse(slot, NumberStyles.None, CultureInfo.InvariantCulture, out int s) &&
+        int.TryParse(generation, NumberStyles.None, CultureInfo.InvariantCulture, out int g) ? new CharacterId(s, g) : null;
+
     static readonly PropertyInfo? seat = typeof(SimCommand).GetProperty("Seat");
     static string SeatOf(SimCommand command) => seat?.GetValue(command)?.ToString() ?? "?";
 
     // ---- a player's game ----
 
-    /// <summary>Each frame: puts the server's pages into the window's statics when new ones came, and sends the window's asks up.</summary>
+    /// <summary>Each frame: puts the server's pages into the window's statics when new ones came, and sends the window's asks up. Nothing on the
+    /// server itself: it took its own pages for another server's, so every question for news went round to itself and was never answered, and
+    /// the settings changed in a hosted game weren't saved (seen on a real server, 2026-12-23).</summary>
     public static void Frame(IReadOnlyList<object> extras)
     {
+        for (int i = 0; i < extras.Count; i++)
+            if (own.TryGetValue(extras[i], out _)) return;
         for (int i = 0; i < extras.Count; i++)
         {
             if (extras[i] is NetRecord record && !ReferenceEquals(record, appliedRecord)) Apply(record);
@@ -340,6 +388,7 @@ public static class NetBridge
                 NightlyHooks.Marks = map.Marks;
                 NightlyHooks.MapHeat = map.Heat;
             }
+            else if (extras[i] is NetNews news && !ReferenceEquals(news, appliedNews)) Apply(news);
             else if (extras[i] is NetSettings settings && !ReferenceEquals(settings, appliedSettings))
             {
                 appliedSettings = settings;
@@ -348,6 +397,10 @@ public static class NetBridge
             }
         }
         if (!Replica) return;
+        // The row left from a world this game ran before it joined put the question where nobody reads it (Mask, Discord, 2026-12-23).
+        if (appliedNews is null) NightlyHooks.CurrentAsks = null;
+        while (NightlyHooks.CurrentAsks is { } session && session.Asks.TryDequeue(out var who))
+            Send("ask-news", FormattableString.Invariant($"{who.Slot},{who.Generation}"), 0, 0);
         while (RecordHost.AtlasAsks.TryDequeue(out var ask))
             Send(ask.Ask switch { "pin" => "atlas-pin", "seen" => "atlas-seen", _ => "atlas-seen-all" }, ask.Key, ask.Value, 0);
     }
@@ -380,6 +433,21 @@ public static class NetBridge
         RecordHost.AtlasPins = atlas.Pins;
         RecordHost.AtlasSeen = atlas.Seen;
     }
+
+    static NightlyHooks.AskSession? remoteAsks;
+
+    /// <summary>The same session while the towns are the same: a menu already open keeps working when a guest walks in.</summary>
+    internal static void Apply(NetNews news)
+    {
+        appliedNews = news;
+        Replica = true;
+        var session = remoteAsks is { } open && open.Towns.AsSpan().SequenceEqual(news.Towns) && Same(open.SilentFactions, news.SilentFactions)
+            ? open : new NightlyHooks.AskSession(news.Towns, news.SilentFactions);
+        (session.Guests, session.Silent, session.Hostile) = (news.Guests, news.Silent, news.Hostile);
+        NightlyHooks.CurrentAsks = remoteAsks = session;
+    }
+
+    static bool Same(IReadOnlySet<int>? a, IReadOnlySet<int>? b) => a is null ? b is null : b is not null && a.SetEquals(b);
 
     /// <summary>Sends an ask to the server (a player's game only). False when there is no way to.</summary>
     internal static bool Send(string kind, string key, int a, int b)
@@ -422,6 +490,10 @@ public static class NetBridge
         lastPanels = null;
         appliedMap = null;
         lastMap = null;
+        appliedNews = null;
+        lastNews = null;
+        if (remoteAsks is { } joined && ReferenceEquals(NightlyHooks.CurrentAsks, joined)) NightlyHooks.CurrentAsks = null;
+        remoteAsks = null;
         Notices.ForgetServer();
         lastRecord = null;
         lastAtlas = null;
@@ -681,6 +753,47 @@ public static class NetBridge
             map.Heat = new NightlyHooks.MapHeatView(towns, camps);
         }
         return map;
+    }
+
+    public static void WriteNews(BinaryWriter writer, NetNews news) => Once(writer, news, w =>
+    {
+        w.Write(1);
+        w.Write(news.Towns.Length);
+        foreach (var (x, z) in news.Towns) { w.Write(x); w.Write(z); }
+        Set(w, news.SilentFactions, static (o, f) => o.Write(f));
+        Set(w, news.Hostile, static (o, f) => o.Write(f));
+        Set(w, news.Guests, static (o, c) => { o.Write(c.Slot); o.Write(c.Generation); });
+        Set(w, news.Silent, static (o, c) => { o.Write(c.Slot); o.Write(c.Generation); });
+    });
+
+    public static NetNews ReadNews(BinaryReader r)
+    {
+        if (r.ReadInt32() != 1) throw new InvalidDataException("unknown news layout");
+        var towns = new (float, float)[Count(r)];
+        for (int i = 0; i < towns.Length; i++) towns[i] = (r.ReadSingle(), r.ReadSingle());
+        return new NetNews
+        {
+            Towns = towns,
+            SilentFactions = Set(r, static i => i.ReadInt32()),
+            Hostile = Set(r, static i => i.ReadInt32()),
+            Guests = Set(r, static i => new CharacterId(i.ReadInt32(), i.ReadInt32())),
+            Silent = Set(r, static i => new CharacterId(i.ReadInt32(), i.ReadInt32())),
+        };
+    }
+
+    static void Set<T>(BinaryWriter w, IReadOnlySet<T>? values, Action<BinaryWriter, T> write)
+    {
+        w.Write(values?.Count ?? 0);
+        if (values is not null) foreach (var value in values) write(w, value);
+    }
+
+    static IReadOnlySet<T>? Set<T>(BinaryReader r, Func<BinaryReader, T> read)
+    {
+        int n = Count(r);
+        if (n == 0) return null;
+        var values = new HashSet<T>(n);
+        for (int i = 0; i < n; i++) values.Add(read(r));
+        return values;
     }
 
     public static void WriteAsk(BinaryWriter w, TwrAsk ask)

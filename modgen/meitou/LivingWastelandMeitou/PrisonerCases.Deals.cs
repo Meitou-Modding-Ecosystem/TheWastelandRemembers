@@ -113,7 +113,7 @@ public sealed partial class PrisonerCases
     {
         if (data is null || captive.Bounties is not { } warrants || warrants.Entries.Any(b => b.Claimed)) return -1;
         return warrants.Entries.Where(b => !b.Claimed && b.Amount > 0 && b.Faction >= 0 && b.Faction < data.Factions.Count &&
-                lawful.Contains(data.Factions[b.Faction].Name) && data.Factions[b.Faction].BooksBounties && data.SiteFactions.Contains(b.Faction))
+                lawful.Contains(data.Factions[b.Faction].BaseName) && data.Factions[b.Faction].BooksBounties && data.SiteFactions.Contains(b.Faction))
             .OrderByDescending(b => b.Amount).ThenBy(b => b.Faction).Select(b => b.Faction).DefaultIfEmpty(-1).First();
     }
 
@@ -156,6 +156,7 @@ public sealed partial class PrisonerCases
 
             string faction = data!.Factions[issuer].Name;
             cases[record] = c with { Deal = Route.Lawful, Claimant = data.Factions[issuer].Id };
+            LwState.For(world).Core.Set(ReservedKey(record), Math.Max(1, (int)world.GameHours));
             if (PlaytestLog.Enabled)
                 PlaytestLog.Event(world, "prisoner case", $"custody:{c.Episode}", "lawful delivery reserved", $"{record} to {faction}");
             world.Systems.OfType<HiveEnvoys>().FirstOrDefault()?.Recall(world, c.Episode);
@@ -167,6 +168,29 @@ public sealed partial class PrisonerCases
         }
     }
 
+    internal const double ReservedHours = 72;
+    static string ReservedKey(string record) => "@reserved " + record;
+
+    /// <summary>A delivery that was promised and never set out on: after three days with the captive still in the squad's cage the promise is off.
+    /// It used to stand for good, and kept any gang away from them for a click.</summary>
+    void LapseReservations(World world)
+    {
+        var core = LwState.For(world).Core;
+        foreach (var c in cases.Values.Where(c => c is { Deal: Route.Lawful, Outcome: End.Open }).ToArray())
+        {
+            if (core.Get(ReservedKey(c.Record)) is var since && (since == 0 || since > world.GameHours + 1))
+            {
+                core.Set(ReservedKey(c.Record), Math.Max(1, (int)world.GameHours));         // reserved in an earlier build
+                continue;
+            }
+            if (world.GameHours - since < ReservedHours || !TryHeld(world, c.Record, out _)) continue;
+            cases[c.Record] = c with { Deal = Route.Open, Claimant = "" };
+            core.Forget(ReservedKey(c.Record));
+            world.Post($"Nobody took {c.Name} to the bounty desk, so nobody's waiting for them there any more.");
+            LwMod.Log($"prisoner deals: the delivery of {c.Record} lapsed");
+        }
+    }
+
     void ConfirmNativeClaims(World world, LwDeeds deeds)
     {
         if (!LwMod.Settings.PrisonerDeals) return;
@@ -174,7 +198,8 @@ public sealed partial class PrisonerCases
         {
             if (c.Deal == Route.LawfulPaid || c.Outcome != End.Open || world.Uniques.Find(c.Record) is not { } unique ||
                 !world.Characters.TryResolveNext(unique.Handle, out int slot) ||
-                world.Characters.Cold(slot)?.Bounties?.Entries.FirstOrDefault(b => b.Claimed && b.Amount > 0) is not { } claim) continue;
+                world.Characters.Cold(slot) is not { } captive || PaidClaims(captive) <= LwState.For(world).Core.Get(PaidBeforeKey(c.Record)) ||
+                captive.Bounties?.Entries.LastOrDefault(b => b.Claimed && b.Amount > 0) is not { } claim) continue;
             string faction = deeds.FactionName(claim.Faction);
             // The native bounty ledger records what was collected. A desk can pay before taking custody.
             string issuer = data is not null && claim.Faction >= 0 && claim.Faction < data.Factions.Count ? data.Factions[claim.Faction].Id : "";

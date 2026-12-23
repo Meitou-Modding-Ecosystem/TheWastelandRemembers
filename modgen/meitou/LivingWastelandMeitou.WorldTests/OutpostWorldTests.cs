@@ -14,6 +14,7 @@ using Meitou.Simulation.Construction;
 using Meitou.Simulation.Crime;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Locks;
+using Meitou.Simulation.Movement;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Saving;
@@ -27,7 +28,7 @@ public sealed class OutpostWorldTests : IDisposable
     const string ModId = "LivingWastelandMeitou";
     const string Camp = "Rivergate";
     const string Defence = "Your squad defended Rivergate against raiders from the Dust Bandits.";
-    static readonly Vector3 At = new(10000, 150, 10000);
+    internal static readonly Vector3 At = new(10000, 150, 10000);
     readonly bool old = LwMod.Settings.RememberOutposts, news = LwMod.Settings.OtherModsNews, couriers = LwMod.Settings.OutpostCouriers;
 
     public void Dispose()
@@ -37,7 +38,7 @@ public sealed class OutpostWorldTests : IDisposable
         LwMod.Settings.OutpostCouriers = couriers;
     }
 
-    static PopulationData Data(IEnumerable<FcsRecord>? extra = null, IEnumerable<TownPlacement>? towns = null)
+    internal static PopulationData Data(IEnumerable<FcsRecord>? extra = null, IEnumerable<TownPlacement>? towns = null)
     {
         var shack = W.Rec("shack", FcsRecordType.Building, "Small Shack");
         shack.References["interior"] = [new FcsReference("interior-mesh", 0, 0, 0)];
@@ -49,6 +50,25 @@ public sealed class OutpostWorldTests : IDisposable
         var assault = W.Rec("dust-assault", FcsRecordType.FactionCampaign, "Bandit Raid");
         assault.Bools["is hostile"] = true;
         return W.Data([shack, bed, turret, assault, W.Rec("traders", FcsRecordType.Faction, "Traders Guild"), .. extra ?? []], towns);
+    }
+
+    [SkippableFact]
+    public void A_squads_home_is_a_house_not_the_cage_beside_it()
+    {
+        // on the test bench the Squads tab offered every squad the prisoner cage as its home (2026-12-23)
+        var data = Data([W.Rec("cage", FcsRecordType.Building, "Prisoner Cage")]);
+        var outposts = new OutpostMemories(data, null, ModId);
+        var world = W.World(new LwDeedsSystem([], data), outposts);
+        var town = world.Buildings.AddTown(At, W.Player, Camp);
+        LwMod.Settings.RememberOutposts = true;
+        Build(world, town, 3, "cage");
+        world.RunTicks(250);
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
+        var cage = world.Buildings.All.Single();
+        Assert.Equal((null, null), SquadRoles.Nearest(world, W.Player, cage.Position));
+        FinishShack(world, town);
+        var shack = world.Buildings.All.Single(b => b.Record == "shack");
+        Assert.Equal(shack.Id, SquadRoles.Nearest(world, W.Player, cage.Position).Item1);
     }
 
     [SkippableFact]
@@ -768,6 +788,139 @@ public sealed class OutpostWorldTests : IDisposable
     }
 
     [SkippableTheory]
+    [InlineData(0, false, "hive-squad")]
+    [InlineData(-55, false, "nomad-squad")]  // she was taken by force, and caged
+    [InlineData(0, true, "nomad-squad")]     // the game's own caravans of theirs don't travel while she is held
+    public void Someone_comes_to_ask_after_the_queen_when_her_hive_cannot(int standing, bool needsHer, string sent)
+    {
+        if (!Couriers.Available) throw new SkipException("can't run here: !Couriers.Available");
+        bool oldCases = LwMod.Settings.PrisonerCases, oldEnvoys = LwMod.Settings.HiveEnvoys, oldDeals = LwMod.Settings.PrisonerDeals, oldMenu = PrisonerMenu.Available;
+        LwMod.Settings.PrisonerDeals = PrisonerMenu.Available = true;
+        LwMod.Settings.RememberOutposts = LwMod.Settings.PrisonerCases = LwMod.Settings.HiveEnvoys = true;
+        try
+        {
+            var race = W.Rec("race", FcsRecordType.Race, "Hiver");
+            var actor = W.Rec("trader", FcsRecordType.Character, "Trader");
+            actor.References["race"] = [new FcsReference(race.StringId, 100, 0, 0)];
+            var walk = W.Rec("walk", FcsRecordType.AiPackage, "Wandering from town to town");
+            walk.Ints["signal func"] = 16;
+            FcsRecord caravan(string id, string faction)
+            {
+                var r = W.Rec(id, FcsRecordType.SquadTemplate, "Caravan");
+                r.References["faction"] = [new FcsReference(faction, 0, 0, 0)];
+                r.References["leader"] = [new FcsReference(actor.StringId, 1, 0, 100)];
+                r.References["AI packages"] = [new FcsReference(walk.StringId, 1, 0, 0)];
+                return r;
+            }
+            var okay = W.Rec("queen-okay", FcsRecordType.WorldEventState, "west hive queen okay");
+            okay.References["NPC is"] = [new FcsReference(PrisonerCases.WesternQueen, 1, 0, 0)];
+            var theirs = caravan("hive-squad", "hive");
+            if (needsHer) theirs.References["world state"] = [new FcsReference(okay.StringId, 1, 0, 0)];
+            var village = W.Rec("hive-village", FcsRecordType.Town, "Hive Village");
+            village.References["faction"] = [new FcsReference("hive", 0, 0, 0)];
+            var data = Data([W.Rec("hive", FcsRecordType.Faction, "Western Hive"), W.Rec("nomads", FcsRecordType.Faction, "Nomads"), race, actor, walk,
+                theirs, okay, W.Rec(PrisonerCases.WesternQueen, FcsRecordType.Character, "The Queen"), caravan("nomad-squad", "nomads"), village],
+                [new TownPlacement("hive-origin", village.StringId, new Vector3(50000, 150, 50000), null)]);
+            int hive = data.FactionIndex("hive");
+            data.Relations.Set(hive, W.Player, standing);
+            var population = new PopulationSystem(data);
+            using var world = W.World(new LwDeedsSystem([], data), new OutpostMemories(data, population, ModId), new PrisonerCases(data, []), new HiveEnvoys(data, population));
+            var town = world.Buildings.AddTown(At, W.Player, Camp);
+            town.Public = true;
+            FinishShack(world, town);
+            var queen = W.Spawn(world, "The Queen", hive, At);
+            world.Uniques.Bind(PrisonerCases.WesternQueen, queen);
+            world.Uniques.Captured(PrisonerCases.WesternQueen, true);
+            PrisonerDealsWorldTests.Hold(world, queen, "queen-cage", town.Number, At);
+            W.Spawn(world, "Leaf", W.Player, At);
+            ((WorldStates)population.States).Refresh(world.Uniques, W.Player);  // the population does it each tick in a real game
+            world.RunTicks(600);
+            var party = Assert.Single(world.Platoons.All, p => p is not null);
+            Assert.Equal(sent, party.TemplateId);
+            Assert.StartsWith("lw:hive-envoy:", Pursuit.ReadTag(party));  // and still theirs after a few looks at it
+            if (!PrisonerHandover.Available) return;
+
+            // The caravan comes up. The game pays every squad its wages the moment it is made, in place of what it carried on the road.
+            var board = new Blackboard([]) { InTown = CampaignTown.OfPlayer(town.Number), Destination = CampaignTown.OfPlayer(town.Number), TraderState = 1 };
+            typeof(Blackboard).GetProperty(nameof(Blackboard.Current))!.SetValue(board, new AiPackage { Id = "walk", Name = "Walk", Signal = 16, Roles = [[], [], [], [], []] });
+            var squad = new Squad { Id = world.Squads.NextId(), TemplateId = sent, Faction = party.Faction, Ai = board, Money = 50 };
+            world.Squads.Add(squad);
+            var trader = W.Spawn(world, "Trader", party.Faction, At + Vector3.UnitX * 100, squad: squad.Id);
+            squad.Members.Add(trader);
+            (party.State, party.SquadId) = (PlatoonState.Loaded, squad.Id);
+            world.RunTicks(130);
+            Assert.Contains(PrisonerMenu.NetworkRows(), r => r.Target == trader && r.Action == PrisonerAction.AcceptRansom);
+        }
+        finally { (LwMod.Settings.PrisonerCases, LwMod.Settings.HiveEnvoys, LwMod.Settings.PrisonerDeals, PrisonerMenu.Available) = (oldCases, oldEnvoys, oldDeals, oldMenu); }
+    }
+
+    [SkippableFact]
+    public void A_visitor_who_has_reached_the_outpost_stays_and_comes_up_to_the_squad()
+    {
+        if (!Couriers.Available || typeof(Blackboard).GetProperty("TraderLeft") is not { } left) throw new SkipException("can't run here: no trader stays");
+        using var world = W.World(new MovementSystem(new PathService(new OpenGroundWalkability((_, _) => At.Y), true)));
+        var town = world.Buildings.AddTown(At, W.Player, Camp);
+        town.Public = true;
+        var leaf = W.Spawn(world, "Leaf", W.Player, At);
+        // where the bench's caravan was: just over the edge, done with the town after a second, and off to find a bar
+        var board = new Blackboard([]);
+        typeof(Blackboard).GetProperty(nameof(Blackboard.Current))!.SetValue(board, new AiPackage { Id = "bar", Name = "Bar", Signal = 17, Roles = [[], [], [], [], []] });
+        board.InTown = CampaignTown.OfPlayer(town.Number);
+        board.TraderState = 2;
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "caravan", Faction = 1, Ai = board };
+        world.Squads.Add(squad);
+        var trader = W.Spawn(world, "Trader", 1, At + Vector3.UnitX * (town.Radius - 50), squad: squad.Id);
+        squad.Members.Add(trader);
+        var party = new Platoon { Id = world.Platoons.NextId(), Key = 1, Origin = 0, TemplateId = "caravan", Faction = 1, State = PlatoonState.Loaded, SquadId = squad.Id,
+            Position = Couriers.Flat(At) };
+        world.Platoons.Add(party);
+        world.RunTicks(2);
+        Assert.True(Couriers.MetTrader(world, party, town).IsNone);
+        int ordered = -1, orderedTown = 0;
+        Assert.True(Couriers.Route(world, party, town, ref ordered, ref orderedTown));
+        Assert.Equal(1, board.TraderState);
+        Assert.Equal(board.InTown, board.Destination);
+        Assert.Equal(board.InTown, left.GetValue(board));
+        // within earshot of Leaf, as an order: any plain walk of a waiting trader's is called off a moment later
+        var order = Assert.Single(world.Characters.Cold(trader.Slot)!.OrderQueue.AsEnumerable());
+        Assert.Equal(TaskType.MoveCusOrdered, order.Row);
+        Assert.Equal(new Vector2(At.X + 300, At.Z), new Vector2(order.Point.X, order.Point.Z));
+        world.Characters.Next[trader.Slot].Position = At + Vector3.UnitX * 400;
+        Assert.Equal(trader, Couriers.MetTrader(world, party, town));
+        Assert.True(world.Characters.IsAlive(leaf));
+    }
+
+    [Fact]
+    public void A_caravan_fit_to_send_is_one_the_game_would_send_now()
+    {
+        var walk = W.Rec("walk", FcsRecordType.AiPackage, "Wandering from town to town");
+        walk.Ints["signal func"] = 16;
+        var bar = W.Rec("bar", FcsRecordType.AiPackage, "hang out in a bar");
+        bar.Ints["signal func"] = 17;
+        var someone = W.Rec("longen", FcsRecordType.Character, "Longen");
+        FcsRecord state(string id, int npc)
+        {
+            var r = W.Rec(id, FcsRecordType.WorldEventState, id);
+            r.References["NPC is"] = [new FcsReference(someone.StringId, npc, 0, 0)];
+            return r;
+        }
+        FcsRecord caravan(string id, string name, string? hangsOn = null, bool walks = true)
+        {
+            var r = W.Rec(id, FcsRecordType.SquadTemplate, name);
+            r.References["faction"] = [new FcsReference("traders", 0, 0, 0)];
+            r.References["AI packages"] = walks ? [new FcsReference(walk.StringId, 1, 0, 0), new FcsReference(bar.StringId, 0, 0, 0)] : [new FcsReference(bar.StringId, 0, 0, 0)];
+            if (hangsOn is not null) r.References["world state"] = [new FcsReference(hangsOn, 1, 0, 0)];
+            return r;
+        }
+        var data = Data([walk, bar, someone, state("alive", 1), state("dead", 0), caravan("a", "Caravan"), caravan("b", "Caravan", "alive"),
+            caravan("c", "Caravan", "dead"), caravan("d", "Caravan --Not in use--"), caravan("e", "Drinkers", walks: false)], []);
+        var population = new PopulationSystem(data);
+        using var world = W.World(population);
+        world.RunTicks(2);
+        Assert.Equal(["a", "b"], Couriers.SafeTraders(data, population).Select(t => t.Template));
+    }
+
+    [SkippableTheory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]
@@ -785,16 +938,18 @@ public sealed class OutpostWorldTests : IDisposable
         actor.References["race"] = [new FcsReference(race.StringId, 100, 0, 0)];
         var package = W.Rec("courier-ai", FcsRecordType.AiPackage, "Wander and trade");
         package.Ints["signal func"] = 16;
+        var bar = W.Rec("bar-ai", FcsRecordType.AiPackage, "hang out in a bar");  // what the game's caravans start with
+        bar.Ints["signal func"] = 17;
         var template = W.Rec("courier-template", FcsRecordType.SquadTemplate, "Trade party");
         template.References["faction"] = [new FcsReference("traders", 0, 0, 0)];
         template.References["leader"] = [new FcsReference(actor.StringId, 1, 0, 100)];
-        template.References["AI packages"] = [new FcsReference(package.StringId, 0, 0, 0)];
+        template.References["AI packages"] = [new FcsReference(package.StringId, 1, 0, 0), new FcsReference(bar.StringId, 0, 0, 0)];
         var nomads = W.Rec("nomads", FcsRecordType.Faction, "Nomads");
         var fallback = W.Rec("nomad-template", FcsRecordType.SquadTemplate, "Nomad trade party");
         fallback.References["faction"] = [new FcsReference(nomads.StringId, 0, 0, 0)];
         fallback.References["leader"] = template.References["leader"];
         fallback.References["AI packages"] = template.References["AI packages"];
-        var data = Data([origin, race, actor, package, template, nomads, fallback], [new TownPlacement("source-placement", origin.StringId, sourceAt, null)]);
+        var data = Data([origin, race, actor, package, bar, template, nomads, fallback], [new TownPlacement("source-placement", origin.StringId, sourceAt, null)]);
         if (hostileGuild) data.Relations.Add(data.FactionIndex("traders"), W.Player, -100);
 
         var pop = new PopulationSystem(data);
@@ -906,15 +1061,17 @@ public sealed class OutpostWorldTests : IDisposable
             actor.References["race"] = [new FcsReference(race.StringId, 100, 0, 0)];
             var package = W.Rec("hive-ai", FcsRecordType.AiPackage, "Wander and trade");
             package.Ints["signal func"] = 16;
+            var bar = W.Rec("bar-ai", FcsRecordType.AiPackage, "hang out in a bar");  // what the game's caravans start with
+            bar.Ints["signal func"] = 17;
             var template = W.Rec("hive-squad", FcsRecordType.SquadTemplate, "Trade caravan");
             template.References["faction"] = [new FcsReference(hive.StringId, 0, 0, 0)];
             template.References["leader"] = [new FcsReference(actor.StringId, 1, 0, 100)];
-            template.References["AI packages"] = [new FcsReference(package.StringId, 0, 0, 0)];
+            template.References["AI packages"] = [new FcsReference(package.StringId, 1, 0, 0), new FcsReference(bar.StringId, 0, 0, 0)];
             var empire = W.Rec("empire", FcsRecordType.Faction, "United Cities");
             empire.Bools["offers bounties"] = true;
             var city = W.Rec("empire-city", FcsRecordType.Town, "Heft");
             city.References["faction"] = [new FcsReference(empire.StringId, 0, 0, 0)];
-            var data = Data([hive, source, replacement, race, actor, package, template, empire, city],
+            var data = Data([hive, source, replacement, race, actor, package, bar, template, empire, city],
                 [new TownPlacement("hive-origin", source.StringId, new Vector3(50000, 150, 50000), null),
                  new TownPlacement("z-empire", city.StringId, new Vector3(100000, 150, 100000), null)]);
             int empireFaction = data.FactionIndex(empire.StringId);
@@ -978,10 +1135,27 @@ public sealed class OutpostWorldTests : IDisposable
             const string note = "A Western Hive envoy came to ask about the Queen.";
             Assert.DoesNotContain(note, Notes(next));
             Assert.Equal("other-mod:caravan", Pursuit.ReadTag(other));
-            if (closed || takeover)
+            if (takeover)
+            {
+                // vanilla gives the hive's villages to the Fogmen while their Queen is caged, so losing one mustn't call the envoy back
+                Assert.Equal(Pursuit.ReadTag(party), Pursuit.ReadTag(resumed));
+                Assert.NotNull(goal.GetValue(resumed));
+                return;
+            }
+            if (closed)
             {
                 Assert.Equal("", Pursuit.ReadTag(resumed));
                 Assert.Null(goal.GetValue(resumed));
+                // nobody of the squad heard what they came to say, so the hive asks again: not at once, but in a few days
+                bool asking() => next.Platoons.All.Any(p => p is not null && Pursuit.ReadTag(p)?.StartsWith("lw:hive-envoy:", StringComparison.Ordinal) == true);
+                town.Public = true;
+                next.GameHours += 48;
+                next.RunTicks(300);
+                Assert.False(asking());
+                next.GameHours += 30;
+                next.RunTicks(300);
+                Assert.True(asking());
+                Assert.Contains(next.TakeMessages(), m => m.Contains("Western Hive is sending someone"));
                 return;
             }
             FakeVerb Action(SimWorld sim, CharacterId target, string caption, Action<SimCommand> queue) =>
@@ -1025,6 +1199,10 @@ public sealed class OutpostWorldTests : IDisposable
             if (deal is 1 or 3 or 4)
             {
                 Assert.Equal(HiveEnvoys.RansomCats, meeting.Squad.Money);
+                // a save forgets where a caravan was going: the envoy still waits for the answer once it's loaded
+                meeting.Squad.Ai!.Destination = default;
+                next.RunTicks(300);
+                Assert.Equal(CampaignTown.OfPlayer(town.Number), meeting.Squad.Ai.Destination);
                 long purse = next.Player.Money;
                 Action(next, meeting.Trader, "Accept 12,000-cat ransom", command => restoredEnvoys.Inputs(next, [command])).Choose();
                 legal!.Choose();  // an older menu cannot displace accepted terms
@@ -1078,6 +1256,15 @@ public sealed class OutpostWorldTests : IDisposable
                 Assert.True(final.Characters.Cold(finalQueen.Slot)!.IsImprisoned);
 
                 var handover = Action(final, finalMeeting.Trader, "Hand over the Queen", command => finalEnvoys.Inputs(final, [command]));
+                // too far from the cage, the choice says so instead of doing nothing
+                int payee = W.Find(final, "Leaf").Slot;
+                var stood = final.Characters.Next[payee].Position;
+                final.Characters.Next[payee].Position = stood + Vector3.UnitX * 2000;
+                final.TakeMessages();
+                handover.Choose();
+                Assert.Contains(final.TakeMessages(), m => m.StartsWith("Bring someone up to the"));
+                Assert.Equal(purse, final.Player.Money);
+                final.Characters.Next[payee].Position = stood;
                 if (deal == 4)
                 {
                     Assert.True(finalCases.TryHeld(final, PrisonerCases.WesternQueen, out var held));
@@ -1178,6 +1365,9 @@ public sealed class OutpostWorldTests : IDisposable
     [InlineData(false, false, "wrong template")]
     [InlineData(false, false, "reused same template")]
     [InlineData(false, false, "missing captive")]
+    [InlineData(false, false, "picks the lock")]
+    [InlineData(false, false, "cuts the lock")]
+    [InlineData(false, false, "from across the map")]
     public void A_dust_bandit_recovery_requires_the_shared_slot_and_the_exact_unlocked_cell(bool ruler, bool legacy, string outcome)
     {
         if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
@@ -1233,7 +1423,7 @@ public sealed class OutpostWorldTests : IDisposable
                     cold.Bounties = new BountyLedger();
                     cold.Bounties.Get(empireFaction, "United Cities").Amount = 4000;
                 }
-                var authority = W.Spawn(sim, second.Name, W.Bandits, At + Vector3.UnitX * 12000);
+                var authority = W.Spawn(sim, second.Name, W.Bandits, At + Vector3.UnitX * (outcome == "from across the map" ? 250000 : 12000));
                 sim.Uniques.Bind(second.StringId, authority);
                 return (post, leaf, actor, jail);
             }
@@ -1263,6 +1453,19 @@ public sealed class OutpostWorldTests : IDisposable
             var sent = Assert.Single(first.Platoons.All, p => p is not null);
             Assert.StartsWith("lw:custody-recovery:", Pursuit.ReadTag(sent));
             Assert.Single(core.Claims, c => c.Key.StartsWith("custody-recovery:", StringComparison.Ordinal));
+            if (outcome == "from across the map")
+            {
+                // 25 km is 91 hours on foot. Three days whatever the distance turned them back on the road, with the player told they were coming.
+                string tag = Pursuit.ReadTag(sent)!;
+                first.GameHours += 90;
+                first.RunTicks(300);
+                Assert.Equal(tag, Pursuit.ReadTag(sent));
+                Assert.False(sent.Dead);
+                first.GameHours += 60;
+                first.RunTicks(300);
+                Assert.NotEqual(tag, Pursuit.ReadTag(sent));
+                return;
+            }
 
             var nextCore = new FakeRivalry();
             var nextOutposts = new OutpostMemories(data, population, ModId);
@@ -1309,7 +1512,10 @@ public sealed class OutpostWorldTests : IDisposable
             else if (outcome == "release")
                 PrisonerDealsWorldTests.ReplayPreviewSave(recovery, nextRecovery, "recovery-party");
             else Reload(recovery, nextRecovery);
-            using var next = W.World(nextCore, new LwDeedsSystem([], data), nextOutposts, nextCases, nextRecovery);
+            bool lockWork = outcome.Contains("lock");
+            using var next = lockWork
+                ? W.World(new LockSystem(data.Bodies.Constants, data.BodyOptions), nextCore, new LwDeedsSystem([], data), nextOutposts, nextCases, nextRecovery)
+                : W.World(nextCore, new LwDeedsSystem([], data), nextOutposts, nextCases, nextRecovery);
             next.GameHours = first.GameHours;
             _ = next.Buildings.AddTown(At * 2, W.Player, Camp);
             var target = Scene(next, missing: outcome == "missing captive");
@@ -1340,6 +1546,18 @@ public sealed class OutpostWorldTests : IDisposable
                 Assert.False(Pursuit.IsUntagged(party));
                 Assert.Empty(Notes(next));
                 next.Characters.Place(target.Leaf.Slot, At, 0);
+                if (typeof(Platoon).GetProperty("Imprisoned") is { } imprisoned)
+                {
+                    // back at the cage, but the captive's own party hasn't loaded yet: not missing
+                    var waiting = new Platoon { Id = next.Platoons.NextId(), Key = 98, Origin = -1, TemplateId = "captive", Faction = W.Bandits,
+                        Position = Couriers.Flat(At) };
+                    imprisoned.SetValue(waiting, true);
+                    next.Platoons.Add(waiting);
+                    next.RunTicks(300);
+                    Assert.Empty(Notes(next));
+                    Assert.False(Pursuit.IsUntagged(party));
+                    imprisoned.SetValue(waiting, false);
+                }
                 next.RunTicks(300);
                 Assert.True(Pursuit.IsUntagged(party));
                 Assert.Null(typeof(Platoon).GetProperty("ModGoal")!.GetValue(party));
@@ -1360,6 +1578,37 @@ public sealed class OutpostWorldTests : IDisposable
             squad.Members.Add(raider);
             party.State = PlatoonState.Loaded;
             party.SquadId = squad.Id;
+            if (lockWork)
+            {
+                // The cage locked itself on the captive. They leave it be while someone's guarding it, then go by the game's own lock rules.
+                next.Characters.Cold(raider.Slot)!.Stats = new CharacterStats { [StatsEnumerated.Lockpicking] = 95 };
+                next.Characters.Place(raider.Slot, At, 0);
+                next.RunTicks(900);
+                Assert.True(target.Cage.Lock!.EffectivelyLocked);
+                if (outcome == "cuts the lock")
+                {
+                    target.Cage.Lock.Level = 100;
+                    target.Cage.Lock.Hardness = 50;
+                    next.Characters.Cold(raider.Slot)!.Stats = new CharacterStats { [StatsEnumerated.Lockpicking] = 0, [StatsEnumerated.Strength] = 20 };
+                }
+                next.Characters.Place(target.Leaf.Slot, At + Vector3.UnitX * 1500, 0);
+                next.TakeMessages();
+                next.RunTicks(900);
+                if (outcome == "cuts the lock")
+                {
+                    // the game's rate for a hacksaw: a hardness of 20 is a minute and more of work for the weak, and the player hears of it
+                    Assert.True(target.Cage.Lock.EffectivelyLocked, PrisonerRecovery.Inspect());
+                    Assert.Single(next.TakeMessages(), m => m.Contains("gang is cutting through the lock"));
+                    next.RunTicks(6000);
+                }
+                Assert.False(next.Characters.Cold(target.Actor.Slot)!.IsImprisoned, PrisonerRecovery.Inspect());
+                // the next captive's lock is whole: a finished cut must not open it at the first touch, unannounced
+                Assert.Equal(("", 0f), typeof(PrisonerRecovery).GetField("cut", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(nextRecovery));
+                Assert.False(target.Cage.Lock.Broken);  // it's the player's cage: it has to hold the next one
+                Assert.Single(next.TakeMessages(), m => m.Contains("out of the cage") || m.Contains("gang freed them"));  // told once
+                Assert.Empty(nextCore.Claims);
+                return;
+            }
             if (outcome == "lawful" || reused)
             {
                 if (outcome == "lawful")

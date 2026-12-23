@@ -37,7 +37,7 @@ public sealed class RivalNewsWorldTests
 
         var log = Run(world, () => { world.GameHours += 9; world.RunTicks(300); });
 
-        Assert.Contains(log, e => e.Contains("(an Opponent, ", StringComparison.Ordinal) && e.Contains("They won't forget your squad."));
+        Assert.Contains(log, e => e.Contains("(an Opponent, ", StringComparison.Ordinal) && e.Contains("They won't forget "));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class RivalNewsWorldTests
 
         var log = Run(world, () => world.RunTicks(421));
 
-        Assert.Contains(log, e => e.Contains("Word on the road: Trail rival lost your squad's trail."));
+        Assert.Contains(log, e => e.Contains("Word on the road: Trail rival, who lost an arm, lost your trail."));
     }
 
     [Fact]
@@ -66,6 +66,6 @@ public sealed class RivalNewsWorldTests
 
         var log = Run(world, () => world.RunTicks(1021));
 
-        Assert.Single(log, e => e.Contains("Word on the road: Held rival won't be coming for a while (enslaved)."));
+        Assert.Single(log, e => e.Contains("Word on the road: Held rival, who lost an arm, won't be coming for a while (enslaved)."));
     }
 }

@@ -877,6 +877,7 @@
   },
   {
    "name": "Aldric Roane",
+   "voice": ["Npc TOUGH Merc Basic 1", "Npc TOUGH Merc Aggro 2", "Npc TOUGH Merc (Lawless) Crime 3 ", "Npc TOUGH Escape Holy 4"],
    "token": {"name": "Roane's Cut Seal", "description": "A seal cut from a piece of Holy Nation kit. Roane wore the blank reverse outwards."},
    "template": "Holy Sentinel",
    "squad_template": "Holy Army bandits (override) diaspora",
@@ -2250,6 +2251,8 @@
   }
  ],
  "dialogues": [
+  {"id": "ol_aldric_roane_taunt", "event": "EV_I_SEE_ENEMY_PLAYER", "lines": [{"say": ["You've seen my face. That's bad luck for both of us.", "Whoever sent you, they should have sent more.", "I gave the Nation my best years. You'll get about a minute.", "No witnesses. That was my first order, and it's still a good one."]}], "characters": ["Aldric Roane"], "chance": 100, "repeat": 3},
+  {"id": "ol_brother_hale_taunt", "event": "EV_I_SEE_ENEMY_PLAYER", "lines": [{"say": ["The captain's gone and we're still running. You won't be the one to slow us down.", "However many of you there are, it's not enough. Take them!", "We've slept with our boots on since the night we left. We don't take chances with strangers.", "If you go back, you'll talk. I can't have you go back."]}], "characters": ["Brother Hale"], "chance": 100, "repeat": 3},
   {
    "id": "rc_venna_recruit",
    "event": "EV_PLAYER_TALK_TO_ME",
@@ -14149,6 +14152,294 @@
       "I can climb with one. I won't enjoy it.",
       "Don't tell the village. They'll laugh.",
       "Bind it. I will walk. I will hate it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_venna_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Venna Marsh"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "That's a full table you've brought. I need a chair, and a wall behind it. Come back when you've both.",
+      "You've no room for me. I can count, it's kept me alive."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_corvin_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Corvin Ashe"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "You've a full watch already, by the look of it. Ask me again when there's a gap in the line.",
+      "All those mouths and you want one more? Come back when there's a bunk going."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_dova_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Dova Karsh"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "Your warband is full, /FLATSKIN/. I'll not stand at the back of a crowd. Return when there's a place in the front.",
+      "Too many. A spear needs room."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_lull_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Lull"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "There are so many of you already. It's nice. There isn't space for me, though. Come back if there is.",
+      "So many feet. We'd like to be one of them. Not today, I think."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_spindle_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Spindle"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "Your group is at capacity. Return when there's a vacancy. I'll be here. I'm often here.",
+      "Headcount complete. I'd be a spare part, and I have plenty of those."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_hale_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Joss Hale"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "That's a big hunting party. Too big. Something always hears you coming. See me when there are fewer.",
+      "No room for another knife, by the look of you. The plains'll make some. Come back then."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_mara_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Mara Tull"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "You've all the guards one road can hold. If you lose one, and I hope you don't, I'm here.",
+      "My last caravan was that size. I'll wait till there's a space."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_marn_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Marn Oyle"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "A dig that crowded only breaks things. Find me when you've a pair of hands less.",
+      "You've no room for a scholar. Few do. Come back when that changes."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_dace_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Dace Orrel"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "That's a lot of people walking together, and none of them chained. Good. You've no room for me, mind.",
+      "You're full up. I'll keep my stool. Ask again if a place comes free."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_marelle_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Marelle Quist"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "I couldn't look after that many. Nobody could. Come and find me when there are fewer.",
+      "You've a full company. Keep them breathing, and come back if you've a place."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_nub_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Nub"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "You have a lot of workers already. That's all right. I can wait. I'm good at waiting.",
+      "There's no space for one more. I counted twice. I can count now."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_wren_full",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "characters": [
+    "Wren Sable"
+   ],
+   "score": 10,
+   "if": [
+    {
+     "cond": "DC_IS_RECRUITABLE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "note": "With a full squad the hire talk can't open (vanilla's own condition), and they had nothing to say at all (the test bench, 2026-12-23).",
+   "lines": [
+    {
+     "say": [
+      "A crowd like that can't hide behind anything. No room for me, and no use for me. Try again when you're fewer.",
+      "You're full. I noticed before you did."
      ]
     }
    ]

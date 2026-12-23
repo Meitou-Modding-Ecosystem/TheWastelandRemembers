@@ -193,7 +193,9 @@ public sealed class SquadMembershipWorldTests
         finally { Notices.Mode = mode; }
     }
 
-    static object? fixtureSight;
+    internal static object? fixtureSight;
+    /// <summary>Where each slot is while <see cref="fixtureSight"/> is set; null puts everyone in "fixture-bar".</summary>
+    internal static Func<int, string?>? fixtureBuilding;
 
     /// <summary>Puts the stand-in below in place before any test runs. After about 30 calls the runtime compiles the engine's small BuildingOf
     /// into the helper's BarTalk, and a patch made after that is never called: with enough tests before this one, it failed on working code.</summary>
@@ -204,10 +206,10 @@ public sealed class SquadMembershipWorldTests
             new Harmony("twr.test.bar-audience").Patch(buildingOf, prefix: new HarmonyMethod(typeof(SquadMembershipWorldTests), nameof(InFixtureBar)));
     }
 
-    static bool InFixtureBar(object __instance, ref string? __result)
+    static bool InFixtureBar(object __instance, int __0, ref string? __result)
     {
         if (!ReferenceEquals(__instance, fixtureSight)) return true;
-        __result = "fixture-bar";
+        __result = fixtureBuilding is { } where ? where(__0) : "fixture-bar";
         return false;
     }
 

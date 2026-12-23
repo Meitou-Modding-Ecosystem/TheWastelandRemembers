@@ -24,10 +24,15 @@ public sealed class AtlasCaptureWorldTests
             world.Uniques.Bind("named-salt", actor);
             world.RunTicks(160);
             world.Uniques.Captured("named-salt", byPlayer);
+            var held = typeof(Meitou.Simulation.CharacterCold).GetProperty("InSomething")!;
+            held.SetValue(world.Characters.Cold(actor.Slot), Meitou.Simulation.Locks.HeldState.Imprisoned);   // in the cage, not only called so (F2)
             world.RunTicks(160);
             string page = RecordHost.AtlasPages["w:Salt"];
             Assert.Contains("Now: " + fate + ".", page);
             if (!byPlayer) Assert.DoesNotContain("taken by your squad", page);
+            held.SetValue(world.Characters.Cold(actor.Slot), Meitou.Simulation.Locks.HeldState.None);
+            world.RunTicks(160);
+            Assert.DoesNotContain("in chains", RecordHost.AtlasPages["w:Salt"]);
         }
         finally { (settings.Atlas, RecordHost.AtlasPages) = before; }
     }

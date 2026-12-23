@@ -285,6 +285,8 @@
   },
   {
    "id": "uc_phoenix_hn_neut",
+   "target_races": ["Greenlander", "Scorchlander", "Shek", "Hive Prince", "Hive Prince South Hive", "Hive Soldier Drone", "Hive Soldier Drone South Hive", "Hive Worker Drone", "Hive Worker Drone South Hive"],
+   "note": "The Nation holds that Skeletons are the Deceiver's and attacks them on its land (Fandom wiki, The Holy Nation): no blessing for one.",
    "while_leads": "Holy Lord Phoenix",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
@@ -534,7 +536,10 @@
       "They say nobody walks Venge by daylight, outlander.",
       "They say Venge is not a road.",
       "The Eye is quiet, I heard.",
-      "They say Venge by day is a funeral you attend alone."
+      "They say Venge by day is a funeral you attend alone.",
+      "They say you cross Venge at night, or you don't cross it.",
+      "They say the light in Venge comes straight down, and any roof will do.",
+      "I've met folk who crossed Venge. None of them did it twice."
      ]
     }
    ]

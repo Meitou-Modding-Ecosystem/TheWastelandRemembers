@@ -95,12 +95,36 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             var crew = list[ci];
             var p = matched[ci];
             string tag = Tag(crew);
+            var party = new PursuitWins.Party(tag, crew.Town, $"The bounty hunters {crew.Town} hired", crew.Town, Crew: true, (int)crew.SentHours);
             bool matchedTag = p is not null && Pursuit.ReadTag(p) == tag;
             bool tagged = crew.Tagged || matchedTag;
             if (matchedTag && !p!.Dead) Pursuit.Mark(p, tag);  // also promote a legacy-only match on current clients
             // Old saves and the fallback spawner may omit a crew that has never loaded. Restore it where it was, once per session.
             var key = (crew.Town, crew.SentHours);
             bool late = now - crew.SentHours > HunterRules.GiveUpAfter || now < crew.SentHours || TownHeatSite.Closed(d, crew.Town);
+            Func<float, float, bool>? inTown = LwMod.Settings.BountyCrewsWaitOutside ? (x, z) => TownAround(d, [(x, z)]) is not null : null;
+            var stage = PursuitWins.Look(world, p, party, players, inTown);
+            if (stage != PursuitWins.Stage.Hunting)
+            {
+                if (stage == PursuitWins.Stage.Leaving)
+                {
+                    PlatoonRetention.Track(world, p!, tag, PlatoonRetention.Kind.Crew, crew.SentHours, crew.SentHours + HunterRules.GiveUpAfter);
+                    crews[crews.IndexOf(crew)] = crew with { X = p!.Position.X, Z = p.Position.Y, Tagged = tagged };
+                    continue;
+                }
+                if (p is not null)
+                {
+                    PlatoonRetention.Release(world, p, tag);
+                    Pursuit.ReleaseCrew(p, tag);
+                    Pursuit.EndFollow(world, p);
+                }
+                presence.Forget(key);
+                waitedFor.Remove(tag);
+                crews.Remove(crew);
+                lastSent[crew.Town] = now;                     // they've had their pay: the town's next crew is at least three days off
+                LwMod.Log($"bounty hunters: the crew from {crew.Town} did its job and went home");
+                continue;
+            }
             var seen = presence.Check(world, key, p is not null);
             // killed just before a save: Meitou keeps a killed squad in the save as a dead platoon (v0.20.2-nightly.20261117, #860); it was
             // beaten, not missing, so it is not placed again
@@ -139,6 +163,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 else if (PlatoonFates.KilledByOthers(gone))
                 {
                     crews.Remove(crew);
+                    PursuitWins.Ended(world, tag);
                     world.Post($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} was beaten far off by someone else");
                     continue;
@@ -149,7 +174,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             {
                 // seen this session and now gone, dead, or nobody left standing: beaten. Out of time: let go (no Recap moment for a crew that
                 // just went home)
-                bool beaten = !late && (p is null || p.Dead || lost);
+                bool beaten = lost || !late && (p is null || p.Dead);
                 if (p is not null && !p.Dead)
                 {
                     PlatoonRetention.Release(world, p, tag);
@@ -157,7 +182,9 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                     Pursuit.EndFollow(world, p);
                 }
                 bool warrant = beaten && lost && Trophies.DropWarrant(world, p!.SquadId, crew.Town);
-                if (beaten) world.Post($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}");
+                long back = beaten ? PursuitWins.Beaten(world, party, p) : 0;
+                if (!beaten) PursuitWins.Ended(world, tag);
+                if (beaten) world.Post(FormattableString.Invariant($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}{(back > 0 ? $" You took back the {back:N0} cats." : "")}"));
                 if (beaten) RecapLink.Moment($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.", crew.Town, 70);
                 if (beaten) LwDeeds.For(world)?.Record.Note($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.");
                 crews.Remove(crew);
@@ -168,7 +195,6 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             // like rivals (Bric3d, 2026-12-14): a crew goes for squad members outside any town and waits only while all of them are in one.
             // Seen in a player's log (Meitou #3077, cz): with one member always at home in Fishing Village, a crew waited there all day
             // while the others came and went.
-            Func<float, float, bool>? inTown = LwMod.Settings.BountyCrewsWaitOutside ? (x, z) => TownAround(d, [(x, z)]) is not null : null;
             var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
             if (prey.Count == 0 && Shelter(d, players) is { } town)
             {
@@ -180,7 +206,8 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             {
                 if (waitingOutside.Remove(key))
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} resumed the hunt");
-                Pursuit.Steer(world, p, prey, BarkLines.Crew(crew.Town, (int)crew.SentHours), null, rivalCue: false, inTown);
+                var (won, lostTo) = PursuitWins.History(world, crew.Town);
+                Pursuit.Steer(world, p, prey, BarkLines.Crew(crew.Town, (int)crew.SentHours, won, lostTo), null, rivalCue: false, inTown);
             }
             int i = crews.IndexOf(crew);
             crews[i] = crew with { X = p.Position.X, Z = p.Position.Y, Tagged = tagged };
@@ -201,7 +228,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
     static string? FactionOf(PopulationData d, string town)
     {
         for (int i = 0; i < d.Sites.Count; i++)
-            if (d.Sites[i].Town.Name == town || d.Sites[i].Record.Name == town)
+            if (TownHeatSite.Named(d.Sites[i], town))
                 return i < d.SiteFactions.Count && d.SiteFactions[i] is int f && f >= 0 && f < d.Factions.Count ? d.Factions[f].Name : null;
         return null;
     }
@@ -404,6 +431,8 @@ public static class Pursuit
         { CanRead: true, CanWrite: true, PropertyType: var type } property && type == typeof(string) ? property : null;
 
     internal static string? SharedTag(Platoon platoon) => modTag?.GetValue(platoon) as string;
+
+    internal static bool HasSharedTag => modTag is not null;
 
     internal static bool HasTags => modTags is not null || modTag is not null;
 
@@ -695,6 +724,8 @@ public static class Pursuit
                 OtherModsPeople.Runs(world, c)) continue;                // Fiefdom's townsfolk and caravans are not the squad being hunted
             var pos = table.Next[i].Position;
             float d = (pos.X - at.X) * (pos.X - at.X) + (pos.Z - at.Y) * (pos.Z - at.Y);
+            // whoever is on their feet first: an ordered attack never picks a crawler. Only among those about (100 m), not across the map
+            if (c.Medical is { Prone: true }) d = MathF.Pow(MathF.Sqrt(d) + 1000, 2);
             if (d < bestD && skip?.Invoke(pos.X, pos.Z) != true) { bestD = d; best = table.IdOf(i); }
         }
         return best;
@@ -956,7 +987,7 @@ public static class Pursuit
     }
 
     /// <summary>Who of a squad speaks: the member named <paramref name="name"/>, else the leader, else anyone standing.</summary>
-    static CharacterId? Speaker(World world, Squad squad, string? name)
+    internal static CharacterId? Speaker(World world, Squad squad, string? name, CharacterId? not = null)
     {
         var table = world.Characters;
         CharacterId? first = null;
@@ -964,7 +995,7 @@ public static class Pursuit
         {
             if (!table.TryResolveNext(m, out int s) || table.Next[s] is not { Alive: true, Dormant: false } ||
                 table.Cold(s) is not { SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true } c ||
-                c.Medical is { Incapacitated: true } or { Dead: true }) continue;
+                c.Medical is { Incapacitated: true } or { Dead: true } || m == not) continue;
             if (name is not null && c.Name == name) return m;
             if (m == squad.Leader) first = m;
             first ??= m;

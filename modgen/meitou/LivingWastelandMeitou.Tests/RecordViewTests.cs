@@ -37,6 +37,13 @@ public sealed class RecordViewTests
     }
 
     [Fact]
+    public void A_section_with_nothing_yet_counts_none()
+    {
+        var rows = Rows("-- Places --\nNo places yet.\n\n-- Factions --\n@@f:Drifters|Drifters  (neutral)", new ViewOptions { Foldable = true });
+        Assert.Equal(["Places (0)", "Factions (1)"], rows.Where(r => r.Kind == RowKind.Fold).Select(r => r.Text));
+    }
+
+    [Fact]
     public void Folded_sections_show_a_header_with_a_count_and_a_search_opens_them()
     {
         var shut = new ViewOptions { Foldable = true, DefaultOpen = (_, _) => false };

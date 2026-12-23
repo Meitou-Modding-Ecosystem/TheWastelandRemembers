@@ -67,6 +67,26 @@ public sealed class TrophyLooksWorldTests
             world.RunTicks(30);
             Assert.Equal(["decoration.mesh", "twr_neck_holy.mesh"], Meshes());
 
+            // worn in another mod's neck slot (Extra Inventory Sections' "neck"), which has the slot to itself
+            var asm = typeof(World).Assembly;
+            var slots = asm.GetType("Meitou.Simulation.Items.ModSlots")!;
+            var clear = slots.GetMethod("Clear", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!;
+            clear.Invoke(null, null);
+            try
+            {
+                bag.Items[0].Section = "neck";
+                world.RunTicks(30);
+                Assert.Equal(["decoration.mesh"], Meshes());                    // no such slot in this game
+                slots.GetMethod("Add")!.Invoke(null, [asm.GetType("Meitou.Simulation.Items.ModSlot")!.GetConstructors()
+                    .Single(c => c.GetParameters().Length == 6).Invoke(["neck", Trophies.NeckSlot, 2, 2, 0, 0])]);
+                world.RunTicks(30);
+                Assert.Equal(["decoration.mesh", "twr_neck_holy.mesh"], Meshes());
+                bag.Items.Insert(0, new ItemInstance { Record = "amulet", Name = "Amulet", Section = "neck" });   // not one of ours: no mesh of it
+                world.RunTicks(30);
+                Assert.Equal(["decoration.mesh", "twr_neck_holy.mesh"], Meshes());
+            }
+            finally { clear.Invoke(null, null); }
+
             LwMod.Settings.VisibleNeckCharms = false;
             world.RunTicks(30);
             Assert.Equal(["decoration.mesh"], Meshes());

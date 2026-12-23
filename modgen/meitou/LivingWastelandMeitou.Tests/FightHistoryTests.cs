@@ -117,4 +117,33 @@ public class FightHistoryTests
         Quiet(r, "Ana");
         Assert.Equal((1, 0), (r.Member("Ana").Fights, r.Member("Ana").FightsWon));
     }
+
+    // Meitou #3428 (2026-12-22): 131 lines in 37 days, 80 of them everyday fights and strangers patched up; past 300 the oldest line went
+    // first, whatever it was. Fails on dh's code.
+    [Fact]
+    public void Past_the_cap_everyday_lines_go_before_the_stories()
+    {
+        var r = new SquadRecord([]);
+        r.Note("Arlo Twice-Born swore to come back for it.");
+        r.Note("A fight with 11 down. Ruka came through it.");
+        r.Note("Cafrune kept Escaped Servant from bleeding out.");
+        r.Note("The squad traded blows and came away without a win.");
+        for (int i = 0; i < SquadRecord.MaxHistory - 1; i++) r.Note($"story {i}");
+        Assert.Equal(SquadRecord.MaxHistory, r.History.Count);
+        Assert.Equal("Arlo Twice-Born swore to come back for it.", r.History[0].Text);
+        Assert.DoesNotContain(r.History, h => SquadRecord.Routine(h.Text));
+        r.Note("one more");
+        Assert.Equal("story 0", r.History[0].Text);                     // nothing routine left: the oldest goes, as before
+        Assert.Equal(r.History.Count, r.HistoryKeys.Count);
+    }
+
+    [Fact]
+    public void The_same_line_is_known_as_said_for_a_day()
+    {
+        var r = new SquadRecord([]) { Hours = 100 };
+        r.Note("Cafrune kept Escaped Servant from bleeding out.");
+        Assert.True(r.SaidLately("Cafrune kept Escaped Servant from bleeding out.", 101, 24));
+        Assert.False(r.SaidLately("Cafrune kept Escaped Servant from bleeding out.", 125, 24));
+        Assert.False(r.SaidLately("Cafrune kept Hungry bandit from bleeding out.", 101, 24));
+    }
 }

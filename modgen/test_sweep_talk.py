@@ -9,8 +9,11 @@ from pathlib import Path
 from test_relation_checks import compiler_for
 
 DATA, MOD = os.environ.get("TWR_GAME_DATA"), os.environ.get("TWR_TALK_MOD")
-PACKAGE, CHARACTER, ROOT = 73, 1, 18
-FRIEND, TALK_TO = 67, 1
+PACKAGE, CHARACTER, ROOT, LINE, SQUAD, STATE = 73, 1, 18, 19, 52, 110
+STRANGER, ENEMY, FRIEND, CROWD, ARRIVE, TALK_TO, TOWN = 3, 66, 67, 74, 48, 1, 47
+ROBBERS = {"Skin Bandits", "Dust Bandits", "Starving Bandits", "Band of Bones", "Red Sabres", "Reavers", "Sand ninjas", "Black Dragon Ninjas",
+           "Black Desert Ninjas", "Swamp Ninjas", "Skeleton Bandits", "Shrieking Bandits", "Crab Raiders", "Cannibals"}
+FOR_HIRE = ("Ferrant Dray", "Cuddy Pell", "Elric Vosk", "Slate Fennick", "Isolde Marr")
 
 
 @unittest.skipUnless(DATA and MOD, "TWR_GAME_DATA or TWR_TALK_MOD not set")
@@ -46,6 +49,75 @@ class BuiltTalk(unittest.TestCase):
     def said(self, record):
         return [v for k, v in record["str"].items() if k.startswith("text") and v]
 
+    # roadmap 2.120: towns that had nobody to cry the news (Fishing Village) or stayed silent half the time (Waystation)
+    def test_every_free_town_faction_with_a_crier_has_someone_to_say_it(self):
+        import builder
+        import speakers
+        said = speakers.heard(self.recs)
+        for faction in ("Deadcat", "Flotsam Ninjas", "Mongrel", "Tech Hunters"):
+            own = [r for r in self.roots.values() if r["sid"] in said and builder.EV["EV_I_SEE_PLAYER_NICE_BUILDING"] in self.events.get(r["sid"], ())
+                   and self.named(r, "my faction") == {faction}]
+            self.assertTrue(own, f"nobody in {faction} cries the news")
+            self.assertEqual({100}, {r["float"].get("chance temporary") for r in own}, faction)
+
+    # F12, F18: robbers rob people they don't know yet, and only robbers do
+    def test_robbers_threats_reach_strangers(self):
+        import builder
+        chase = builder.DA["DA_ATTACK_CHASE_FOREVER"]
+        copies = [n for n in self.roots if n.endswith("_stranger") and n.removesuffix("_stranger") in self.roots]
+        self.assertGreater(len(copies), 60)
+        for name in copies:
+            root = self.roots[name]
+            self.assertEqual({STRANGER}, self.heard_on(name), name)
+            if chase in self.effects_on(root):
+                self.assertLessEqual(self.named(root, "my faction"), ROBBERS, name)
+                self.assertTrue(self.named(root, "my faction") or self.named(root, "is character"), name)
+                if not name.startswith("ol_"):           # a wanted raider and his band go for the squad every time (HUNT_THE_SQUAD)
+                    self.assertLessEqual(min(root["float"][k] for k in ("chance permanent", "chance temporary")), 40, name)
+            self.assertFalse(self.named(root, "is character") & set(FOR_HIRE), name)
+
+    def test_a_band_that_lets_the_squad_pass_doesnt_attack(self):
+        wary = [n for n in self.roots if re.fullmatch(r"gm_\w+_wary(_stranger)?", n)]
+        self.assertGreater(len(wary), 15)
+        for name in wary:
+            self.assertIn(self.codes["favours"]["truce"], self.effects_on(self.roots[name]), name)     # and the truce ends (Truces.cs)
+
+    # F41: an ally says what a stranger would, but not what only the unfriendly say
+    def test_allies_hear_the_news_and_the_praise(self):
+        both = [n for n in self.roots if {STRANGER, FRIEND} <= self.heard_on(n)]
+        self.assertGreater(len(both), 200)
+        self.assertTrue(any(n.startswith("rm_") for n in both) and any(n.startswith("wn_") for n in both))
+        self.assertEqual([], [n for n in both if re.search(r"_(wary|bitter|smug|toll\w*|despised?)$|_stranger$|_reprisal$", n)])
+
+    # F22: "sees an ally" starts at 50, so a line on it that needs less than 50 is never said
+    def test_no_line_for_allies_needs_a_low_standing(self):
+        import builder
+        below = []
+        for name, root in self.roots.items():
+            if FRIEND not in self.heard_on(name):
+                continue
+            for sid, value, *_ in root["ref"].get("conditions", ()):
+                c = (self.recs.get(sid) or {"int": {}})["int"]
+                if c.get("condition name") == builder.DC["DC_RELATIONS"] and c.get("compare by") == 1 and value <= 50:
+                    below.append(name)
+        self.assertEqual([], below)
+
+    # F13
+    def test_thanks_are_on_the_event_the_helper_raises(self):
+        thanks = [n for n in self.roots if re.fullmatch(r"mem_\w+_love", n)]
+        self.assertEqual(10, len(thanks))
+        for name in [*thanks, "mm_scar_arm", "mm_scar_leg", "mm_scar_down"]:
+            self.assertEqual({CROWD}, self.heard_on(name), name)
+        others = {self.recs[s]["name"] for s, ev in self.events.items() if CROWD in ev and s in self.recs} - set(thanks)
+        self.assertEqual({"mm_scar_arm", "mm_scar_leg", "mm_scar_down"}, others)
+
+    # F17: Meitou takes arrival talk from the region's list, never from a package
+    def test_arrival_talk_hangs_on_regions(self):
+        self.assertEqual([], [self.recs[s]["name"] for s, ev in self.events.items() if ARRIVE in ev and s in self.recs and s not in self.vanilla])
+        grief = self.roots["md_grief_arrive"]["sid"]
+        regions = [r["name"] for r in self.recs.values() if any(e[0] == grief for e in r["ref"].get("arrival dialog", ()))]
+        self.assertGreater(len(regions), 60)
+
     # F35
     def test_cannibal_hunters_dont_talk_like_cannibals(self):
         for name in ("re_assassin_can_armed", "re_kidnap_can_armed", "re_thief_can_armed", "re_intruder_can_armed", "re_giveup_can",
@@ -54,12 +126,38 @@ class BuiltTalk(unittest.TestCase):
             self.assertIn("Cannibals", speakers, name)
             self.assertNotIn("Cannibal Hunters", speakers, name)
 
+    # F40
+    def test_a_switch_silences_its_own_packs_and_no_others(self):
+        import meitou_target
+        here = Path(__file__).parent / "content"
+        owner = {}
+        for path in here.glob("*.json"):
+            pack = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(pack, dict):
+                for d in pack.get("dialogues", ()):
+                    owner[d["id"]] = pack.get("feature")
+        for feature in ("alms", "titles", "memorials"):
+            code = meitou_target.FEATURE_CODES[feature]
+            gated = {n for n, r in self.roots.items() if code in self.codes_on(r)}
+            wanted = {n for n in self.roots if owner.get(n) == feature}
+            self.assertTrue(wanted, feature)
+            self.assertEqual(set(), wanted - gated, feature)
+            self.assertEqual(set(), {n for n in gated if n in owner and owner[n] != feature}, feature)
+
     # F37
     def test_town_talk_asks_for_a_town(self):
         towns = [n for n in self.roots if n.startswith("nv_enter_town_")]
         self.assertGreaterEqual(len(towns), 6)
         for name in towns:
             self.assertIn(self.codes["livedIn"], self.codes_on(self.roots[name]), name)
+
+    # A player's log, 2026-12-22: a guard of the Shek Kingdom had "a word I can't carry home myself"
+    def test_an_exiles_words_are_not_said_by_the_kingdoms_own(self):
+        exiles = [n for n in self.roots if n.startswith("ds_exile_")] + ["de_name_offer"]
+        self.assertGreaterEqual(len(exiles), 12)
+        for name in exiles:
+            asked = {(self.recs[sid]["int"].get("condition name"), value) for sid, value, *_ in self.roots[name]["ref"]["conditions"]}
+            self.assertIn((self.codes["ofTheKingdom"], 0), asked, name)
 
     # Reviews of the finished build, 2026-12-22
     def test_a_recruits_job_waits_for_the_recruit(self):
@@ -79,6 +177,11 @@ class BuiltTalk(unittest.TestCase):
         herder = next(r for sid, r in self.recs.items() if r["type"] == CHARACTER and r["name"] == "Goat Herder")
         self.assertIn(herder["sid"], json.dumps(self.codes))
 
+    # F39
+    def test_beggars_arent_soldiers(self):
+        for name in ("al_uc_alms", "al_uc_alms_2", "hz_uc_bar_skinless", "gq_uc_edge"):
+            self.assertLessEqual(self.carriers[self.roots[name]["sid"]], {"civilian normal", "Empire bar patron"}, name)
+
     # F33
     def test_a_leaders_own_business_comes_before_our_small_talk(self):
         ours = [r for n, r in self.roots.items() if n.startswith(("bv_grim_t_", "bv_esata_t_", "bv_phx_t_"))]
@@ -87,11 +190,43 @@ class BuiltTalk(unittest.TestCase):
             self.assertIn(TALK_TO, self.heard_on(r["name"]))
             self.assertLessEqual(r["int"]["score bonus"], -28, r["name"])
 
+    # F30: five wanted raiders and their successors go for the squad when they see it, and for nobody else (the user, 2026-12-23)
+    def test_the_dangerous_outlaws_pick_fights_with_the_squad_alone(self):
+        import builder
+        jobs = {}
+        for r in self.recs.values():
+            if r["type"] == SQUAD and r["sid"] not in self.vanilla:
+                jobs[r["name"]] = self.named(r, "AI packages")
+        chase, sees = builder.DA["DA_ATTACK_CHASE_FOREVER"], builder.EV["EV_I_SEE_NEUTRAL_SQUAD"]
+        for name in ("Hask Morrow", "Ilsa Hearthmourn", "Hodd Crake", "Pyke Ludlow", "Aldric Roane",
+                     "Tobin Ashe", "Brother Caddoc", "Wenna Crake", "Esme Ludlow", "Brother Hale"):
+            for squad in (f"{name} squad", f"{name} reprisal"):
+                self.assertNotIn("Patrol map aggressive (short range) LOOTING", jobs.get(squad, ()), squad)
+            root = self.roots[f"ol_{name.lower().replace(' ', '_')}_taunt_stranger"]
+            self.assertEqual({sees}, self.heard_on(root["name"]), name)
+            self.assertIn(chase, self.effects_on(root), name)
+            asks = {(self.recs[e[0]]["int"]["condition name"], self.recs[e[0]]["int"].get("who"), e[1]) for e in root["ref"]["conditions"]}
+            self.assertIn((builder.DC["DC_IS_PLAYER"], 1, 1), asks, name)
+            self.assertIn((builder.DC["DC_IN_A_NON_PLAYER_TOWN"], 0, 0), asks, name)
+            self.assertNotIn(19103, self.codes_on(root), name)        # the talk amount must not decide whether they attack
+            self.assertEqual({name}, {self.recs[e[0]]["name"] for e in root["ref"]["is character"]}, name)
+        for name in FOR_HIRE:
+            self.assertNotIn(chase, self.effects_on(self.roots.get(f"ol_{name.lower().replace(' ', '_')}_taunt_stranger", {"ref": {}})), name)
+
     def test_no_wanted_outlaw_sells_peace(self):
         brokers = [r["name"] for sid, r in self.recs.items() if r["type"] == CHARACTER and sid not in self.vanilla and "Pacifier" in self.named(r, "dialogue package")]
         self.assertEqual([], brokers)
 
     # F36, F19: nobody speaks of a leader as ruling, or of a recruit as for hire, without asking after them
+    def test_deserters_dont_preach_like_paladins(self):
+        """Hask Morrow, a Sentinel who stopped believing, told a woman with a sword she was a heresy (the test bench)"""
+        him = [r for r in self.recs.values() if r["type"] == CHARACTER and r["sid"] not in self.vanilla
+               and r["name"] in ("Hask Morrow", "Tobin Ashe", "Aldric Roane", "Brother Hale")]
+        self.assertEqual(4, len({r["name"] for r in him}))
+        for r in him:
+            self.assertFalse([p for p in self.named(r, "dialogue package") if "Paladin" in p or "Holy Nation" in p])
+            self.assertTrue(self.named(r, "dialogue package"))
+
     def test_a_leader_named_in_passing_still_leads(self):
         for name, leader in (("tm_db_toll_boss", "Dust King"), ("cr_uc", "Emperor|Tengu"), ("cr_hn", "Phoenix"), ("lk_hounds", "Grim"),
                              ("bb_al_k_far_shek", "Stone Golem"), ("sb_hunt_bar", "Savant"), ("fv_twinblades_bar", "Big Fang"),
@@ -100,7 +235,7 @@ class BuiltTalk(unittest.TestCase):
                              ("ba_esata_alive_shek", "Bayan"), ("ba_seto_dead_shek", "Stone Golem|Esata"), ("ba_bayan_dead_shek", "Stone Golem|Esata"),
                              ("ba_tinfist_imp_slavers", "Emperor"), ("bc_longen_alive_tg_bar", "Tengu"), ("bc_longen_alive_slaves_bar", "Tinfist"),
                              ("bc_grey_on_slaver_boss_dead", "Tinfist"), ("bd_hex_imprisoned_any", "Emperor"), ("bb_fb_alive_shek", "Stone Golem"),
-                             ("ds_exile_bar_kingdom", "Stone Golem"), ("ds_prag_bar_zealots", "Stone Golem|Bayan"), ("hz_shek_face", "Stone Golem"),
+                             ("ds_exile_bar_kingdom", "Stone Golem"), ("ds_prag_bar_zealots", "Stone Golem|Bayan"), ("hz_shek_face_north", "Stone Golem"),
                              ("ht_shek_t2_a", "Stone Golem"), ("ht_as_pardon", "Tinfist"), ("sb_rum_poster_neigh", "Savant"), ("vv_koin_rumour", "Tengu"),
                              ("qc_duel_rum_stone", "Stone Golem"), ("sq_arrive_okran_gulf", r"\bSeta\b"),
                              ("ba_seta_imp_outside", "Moll"), ("ba_esata_imp_shek", "Mukai"), ("ba_tengu_dead_uc", "Longen"), ("ba_valtena_dead_uc", "Inaba")):
@@ -114,11 +249,14 @@ class BuiltTalk(unittest.TestCase):
             self.assertGreater(named, 0, name)
 
     def test_no_talk_waits_on_a_state_the_game_never_keeps(self):
-        """Meitou remembers who died for unique characters only. There are many Fog Princes. (One taken alive is still such a state: held.)"""
+        """Meitou remembers who died or was jailed for unique characters only. There are many Fog Princes."""
         dead_ends = [(r["name"], self.recs[s[0]]["name"]) for sid, r in self.recs.items() if sid not in self.vanilla
                      for s in r["ref"].get("world state", ()) if s[0] in self.recs
-                     for npc in self.recs[s[0]]["ref"].get("NPC is", ()) if npc[0] in self.recs and npc[1] == 0 and not self.recs[npc[0]]["bool"].get("unique")]
+                     for npc in self.recs[s[0]]["ref"].get("NPC is", ()) if npc[0] in self.recs and not self.recs[npc[0]]["bool"].get("unique")]
         self.assertEqual([], dead_ends)
+        held = {h["code"] for h in self.codes["namedHeld"]}
+        for name in ("iq_fog_report_held", "bc_fogprince_imprisoned_bar", "fn_fog_prince_taken"):
+            self.assertTrue(held & self.codes_on(self.roots[name]), name)
 
     def test_the_vaults_prisoners_speak_as_people_who_got_out(self):
         """Nobody in a cage remarks on people walking by, so these lines are only ever said outside one."""
@@ -151,7 +289,8 @@ class BuiltTalk(unittest.TestCase):
         wrong = [r["name"] for sid, r in self.recs.items() if sid not in self.vanilla and r["type"] in (18, 19)
                  and r["int"].get("repetition limit", 0) not in range(7)]
         self.assertEqual([], wrong)                         # 24 is no pause at all
-        self.assertEqual(3, self.roots["al_uc_alms"]["int"]["repetition limit"])
+        for name in ("al_uc_alms", "mem_as_love"):
+            self.assertEqual(3, self.roots[name]["int"]["repetition limit"], name)
 
     def test_a_hint_at_an_errand_stops_once_its_taken(self):
         for hint, quest in (("exile", "name"), ("ronin", "hum"), ("sib", "sibling"), ("doubter", "page"), ("tc", "debt")):
@@ -161,6 +300,11 @@ class BuiltTalk(unittest.TestCase):
             shared = [self.recs[s] for s in mine & theirs if s in self.recs and s not in self.vanilla]
             self.assertTrue(shared, hint)
 
+    def test_bread_offered_is_bread_given(self):
+        for name in ("ev_starve_aid", "ds_retainer_hungry", "ds_rem_hungry", "ds_sib_hungry", "ds_tc_hungry", "ds_rk_hungry"):
+            for line in self.roots[name]["ref"]["lines"]:
+                self.assertEqual({"Bread"}, self.named(self.recs[line[0]], "give item"), name)
+
     def test_a_town_thats_hunting_you_isnt_warm(self):
         friends = [n for n in self.roots if self.heard_on(n) == {FRIEND}]
         self.assertGreater(len(friends), 100)
@@ -168,6 +312,13 @@ class BuiltTalk(unittest.TestCase):
                                               for c in self.roots[n]["ref"].get("conditions", ()))
                 and 19100 not in self.codes_on(self.roots[n])]
         self.assertEqual([], cold)
+
+    def test_a_raid_the_squad_broke_isnt_the_paladins_work(self):
+        raids = json.loads((Path(__file__).parent / "content" / "x_raids.json").read_text(encoding="utf-8"))
+        ids = {d["id"] for d in raids["dialogues"]}
+        self.assertTrue({f"on_raid_{r['name']}_beaten_bar" for r in raids["raids"]} <= ids)
+        for swap in raids["word_swaps"]:
+            self.assertEqual([], [ln["say"] for ln in swap["lines"] if ln["say"][-1].isdigit()], swap["name"])     # "Cannibal Village 2"
 
     def test_a_skeleton_doesnt_ask_for_bandages(self):
         for name in ("sq_win_nearly_ko", "sq_healed_start"):
@@ -197,6 +348,12 @@ class BuiltTalk(unittest.TestCase):
             for line in d["lines"]:
                 self.assertEqual(len(line["say"]), len(set(line["say"])), d["id"])
 
+    # a squad copied from a vanilla one kept its "only once the Phoenix is dead", and five outlaws never appeared
+    def test_none_of_our_squads_waits_for_a_world_state(self):
+        ours = [r for r in self.recs.values() if r["type"] == 52 and r["sid"].endswith("LivingWasteland.mod")]
+        self.assertGreater(len(ours), 100)
+        self.assertEqual([], [r["name"] for r in ours if r["ref"].get("world state")])
+
 
 class Splitting(unittest.TestCase):
     """The compiler's two splits: they add a check to the lines that need it and leave the rest of the dialogue as likely as before."""
@@ -214,6 +371,32 @@ class Splitting(unittest.TestCase):
         self.c.while_leads({"while_leads": "Dust King", "lines": [{"say": ["Pay up."]}]}, "x")
         self.assertTrue(self.c.errors)
 
+    def test_the_squad_doesnt_wonder_about_its_own_prisoner(self):
+        """"Somebody is caged over there. Do we know why?", said every six hours about the Queen in the squad's own cage (the test bench)"""
+        with open("content/captives.json", encoding="utf-8") as f:
+            talk = {d["id"]: d for d in json.load(f)["dialogues"]}
+        for name in ("honorable", "traitorous", "fearful"):
+            self.assertIn({"cond": "DC_IMPRISONED_BY_TARGET", "who": "target", "value": 0}, talk["pc_sq_see_caged_" + name]["if"])
+
+    def test_nobody_says_where_the_squad_has_been_without_asking(self):
+        """A mercenary in The Hub told a squad an hour old "You've been in the red grass" (the test bench, 2026-12-23)."""
+        claims = re.compile(r"You have been north|You've been in the red grass|Fresh from the Plains|You smell of the (Pits|unclean)|has been in the Roam|"
+                            r"Another one back from the dark|come back from the north. You have it|Whatever you saw is in them|has walked into the wrong thing")
+        asked = 0
+        def look(node):
+            nonlocal asked
+            if isinstance(node, dict):
+                if "lines" in node and claims.search(json.dumps(node["lines"], ensure_ascii=False)):
+                    self.assertTrue(any("been_in" in c for c in node.get("lw_if", ())), node["id"])
+                    asked += 1
+                for v in node.values():
+                    look(v)
+            elif isinstance(node, list):
+                for v in node:
+                    look(v)
+        look(json.loads((Path(__file__).parent / "content/horror_regions.json").read_text(encoding="utf-8")))
+        self.assertGreaterEqual(asked, 7)
+
     def test_only_news_that_says_tonight_goes_stale(self):
         d = {"states": [["Merin killed by player", True]], "lines": [{"say": ["Merin is dead. We drink tonight!", "Merin is dead."]}]}
         split = self.c.just_now(d)["lines"]
@@ -222,6 +405,70 @@ class Splitting(unittest.TestCase):
         self.assertNotIn("_just_now", split[1])
         quiet = {"states": [["Merin killed by player", False]], "lines": d["lines"]}
         self.assertEqual(quiet, self.c.just_now(quiet))
+
+
+class HolyGreetings(unittest.TestCase):
+    """The Holy Nation holds Skeletons to be the Deceiver's and attacks them on its land. A Sentinel told one that the Lord of Light welcomes all
+    who come in peace (the test bench, 2026-12-23)."""
+    WARM = {"everyday_hub": "ev_mem_hn_new", "x_undercurrents": "uc_phoenix_hn_neut", "dissent": "ds_sib_stranger", "x_native": "nv_jaded_the_holy_nation"}
+
+    def test_no_blessing_for_a_skeleton(self):
+        for pack, line in self.WARM.items():
+            text = (Path(__file__).parent / "content" / f"{pack}.json").read_text("utf-8")
+            races = next(d for d in json.loads(text)["dialogues"] if d["id"] == line).get("target_races", [])
+            self.assertIn("Greenlander", races, line)
+            self.assertFalse([r for r in races if "Skeleton" in r or "P4" in r], line)
+
+
+class FullSquad(unittest.TestCase):
+    def test_every_recruit_says_theres_no_room(self):
+        """DC_IS_RECRUITABLE is no with a full squad, so the hire talk couldn't open and they had nothing to say (test bench, 2026-12-23)."""
+        text = (Path(__file__).parent / "content" / "recruits.json").read_text("utf-8")
+        talk = {d["id"]: d for d in json.loads(text)["dialogues"]}
+        for name in [i.removesuffix("_recruit") for i in talk if i.endswith("_recruit")]:
+            full = talk.get(f"{name}_full", {})
+            self.assertEqual(talk[f"{name}_recruit"]["characters"], full.get("characters"), name)
+            self.assertEqual([{"cond": "DC_IS_RECRUITABLE", "who": "me", "value": 0}], full["if"], name)
+            self.assertLess(full["score"], talk[f"{name}_recruit"]["score"], name)
+
+
+class WhoeverYouCarry(unittest.TestCase):
+    """The bench, 2026-12-23: everyone on a squad's shoulder was "he", women too. A line about whoever is carried names no sex."""
+    # these talk of someone else: Okran, the speaker, a man in the next cage, a sword's owner
+    OTHERS = {"pc_hn_talk", "pc_hn_hostile", "pc_uc_captive", "pc_canh_freed", "ds_tc_captive"}
+
+    def test_a_line_about_a_captive_fits_a_woman(self):
+        import re
+        wrong = []
+
+        def look(where, lines):
+            for line in lines:
+                wrong.extend(f"{where}: {say}" for say in line.get("say") or [] if re.search(r"\b(he|him|his)\b", say, re.I))
+                look(where, line.get("then") or [])
+        for file in sorted((Path(__file__).parent / "content").glob("*.json")):
+            data = json.loads(file.read_text(encoding="utf-8"))
+            for d in data.get("dialogues", []) if isinstance(data, dict) else []:
+                if re.match(r"pc_|ev_bounty_|ev_enslave_|sq_arrive_captive|sq_see_neutral_|sb_sq_carry|sb_v_\w+_carrier|al_arrive_\w+_carry|ds_tc_captive", d["id"]) \
+                        and d["id"] not in self.OTHERS:
+                    look(d["id"], d["lines"])
+        self.assertEqual([], wrong)
+
+
+class WrittenOnce(unittest.TestCase):
+    def test_a_greeting_with_one_version_waits_two_days(self):
+        """A Tech Hunter town said the same line about the Ashlands to the squad three times in twenty hours (test bench, 2026-12-23)."""
+        def dialogues(node):
+            if isinstance(node, dict):
+                if "id" in node and "lines" in node:
+                    yield node
+                node = list(node.values())
+            if isinstance(node, list):
+                for child in node:
+                    yield from dialogues(child)
+        often = [d["id"] for path in (Path(__file__).parent / "content").glob("[a-z]*.json") for d in dialogues(json.loads(path.read_text("utf-8")))
+                 if d.get("event") == "EV_I_SEE_NEUTRAL_SQUAD" and d.get("player_only") and d.get("repeat") in (0, 1, 2, 6) and
+                 sum(len(line["say"]) for line in d["lines"] if isinstance(line.get("say"), list)) == 1]
+        self.assertEqual([], often)
 
 
 if __name__ == "__main__":

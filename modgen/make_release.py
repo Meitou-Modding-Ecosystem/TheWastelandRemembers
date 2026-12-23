@@ -50,7 +50,7 @@ INSTALL
 
 IN GAME
 - Press U for the squad record (or the button at the top right). Settings are in its Settings tab, or Esc > Settings > Mods.
-- "Added talk amount" and "Rumour and gossip amount" set how much of the new talk you hear (both 40% by default).
+- "Added talk amount" and "Rumour and gossip amount" set how much of the new talk you hear (both 25% by default).
 
 REPORTING A BUG
 1. Quit Meitou (before starting it again: the log is kept only until the next start).
@@ -63,9 +63,8 @@ REPORTING A BUG
 
 KNOWN IN THIS VERSION
 - The trophy neck slot has no label yet (Meitou's slot API has no label field).
-- Still being tested and off by default (U > Settings, search "test"): moving outlaw camps, harassment raids, marks on the world map,
-  factions' change of heart in History, outpost history and couriers, town handovers, prices by reputation, recruiting beaten
-  rivals, keepsake stories, prisoner cases, deals and recovery parties, Western Hive envoys, and visible neck charms.
+- Still being tested and off by default (U > Settings, search "test"): moving outlaw camps, raids by small factions, marks on the world map,
+  outpost couriers, town handovers, prices by reputation, graves, your own bar, hunters who rob you, keepsake stories and visible neck charms.
 - A squad running at very high Athletics can outpace bounty crews: they walk.
 - To see which build you have: press F10 and pick "Wasteland Remembers: squad record".
 

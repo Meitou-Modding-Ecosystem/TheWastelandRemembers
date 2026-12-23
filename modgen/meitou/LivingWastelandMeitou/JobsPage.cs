@@ -7,12 +7,15 @@ namespace LivingWasteland.MeitouMod;
 internal sealed record JobDetails(string? Title, string? Target, int Pay, string[]? Payers,
     string[][]? Steps = null, string[]? RewardItems = null, bool Replacement = false, int StandingLoss = 0, CargoTerms? Cargo = null,
     string? TargetRecord = null, string? ReportState = null, JobItem[][]? RequiredItems = null, string? ReportHeldState = null,
-    string? ReportStateId = null, string? ReportHeldStateId = null, string? ReportNamed = null);
+    string? ReportStateId = null, string? ReportHeldStateId = null, string? ReportNamed = null, string? ReportHeldNamed = null,
+    bool GiverPays = false);
 
 internal sealed record JobItem(string Item, int Count);
 
-// Actor: the giver's lasting id, kept only for a courier errand (2.54), so the giver can remember who ran it.
-internal sealed record JobGiver(string Name, string Place, string? Faction, string? FactionRecord, ulong Actor = 0);
+// Actor: the giver's lasting id, kept for an errand (2.54, 2.148), so the giver is the one to report to and remembers who ran it.
+// Gone, Missed: whether they can't be found, and since when the squad has been in their town without seeing them (JobGivers.cs).
+internal sealed record JobGiver(string Name, string Place, string? Faction, string? FactionRecord, ulong Actor = 0, bool Gone = false,
+    double? Missed = null);
 
 internal sealed record JobRow(string Id, int Step, int Revision, string Title, string Giver, string Destination, string Pay,
     string Payee, string? Replacement, string? Faction, int StandingLoss, bool Debt = false, string? Objective = null);
@@ -47,7 +50,7 @@ internal static class JobsPage
         }
         string place = LwDeeds.For(world)?.TownAt(table.Next[slot].Position).Town ?? "the wilds";
         ulong actor = 0;
-        if (KindnessWatch.Enabled && KindnessVoices.Current?.IsErrand(id) == true)
+        if (JobGivers.InPerson(id) || KindnessWatch.Enabled && KindnessVoices.Current?.IsErrand(id) == true)
             actor = LastingActors.Of(giver) is > 0 and var known ? known : LastingActors.Grant(world, npc);
         state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord, actor)));
     }
@@ -59,11 +62,17 @@ internal static class JobsPage
         catch (JsonException) { return null; }
     }
 
+    internal static void Remember(LwCore core, string id, JobGiver giver) => core.RememberJobOffer(id, JsonSerializer.Serialize(giver), replace: true);
+
+    internal static string TitleOf(string id) => Details.GetValueOrDefault(id)?.Title ?? LwCore.Pretty(id);
+
     internal static JobRow Row(World world, LwCore core, string id, int step)
     {
         var detail = Details.GetValueOrDefault(id);
         var giver = Giver(core, id);
-        string payee = Describe(detail?.Payers, giver?.Faction ?? UiLanguage.Text("the original giver"));
+        bool awaited = detail?.GiverPays == true && giver is not null && JobGivers.Awaited(world, giver);
+        string payee = awaited ? $"{giver!.Name}, {giver.Place}"
+            : Describe(detail?.Payers, giver?.Faction ?? UiLanguage.Text("the original giver"));
         string destination = UiLanguage.Text("Unknown");
         string? objective = null;
         if (detail?.Target is { } target)
@@ -71,7 +80,7 @@ internal static class JobsPage
             var position = AtlasSystem.For(world)?.Locations.Position("camp:" + target, target);
             destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {position.Line(world.GameHours)}";
             if (step == 1 && LostToOthers(world, detail, target)) objective = UiLanguage.Format(
-                "{0} is dead, and not by your hand. Only their body will pay now", target);
+                "{0} is dead, and not by your hand. Only their body will pay now, so bring it in or dismiss the job", target);
         }
         else if (detail is not null)
         {
@@ -80,8 +89,13 @@ internal static class JobsPage
                 : UiLanguage.Format("Report to {0}", payee);
             bool lost = TargetName(detail) is { } wanted && LostToOthers(world, detail, wanted);
             if (lost) objective = UiLanguage.Format("{0} is dead, and not by your hand. Nobody pays for that, so dismiss the job", TargetName(detail)!);
-            else if (step > steps.Length) objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
-            else if (TargetDealtWith(detail) is { } done) objective = UiLanguage.Format("{0}. Do this step first, then report to {1}", done, payee);
+            else if (step > steps.Length)
+            {
+                objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
+                if (TargetName(detail) is { } name && AtlasSystem.For(world)?.Locations.Position("camp:" + name, name) is { } seen)
+                    objective += $" · {seen.Line(world.GameHours)}";
+            }
+            else if (TargetDealtWith(detail, world) is { } done) objective = UiLanguage.Format("{0}. Do this step first, then report to {1}", done, payee);
             if (!lost && detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
             {
                 string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
@@ -94,7 +108,8 @@ internal static class JobsPage
         if (detail?.RewardItems is { Length: > 0 } items) pay = string.Join(", ", detail.Pay > 0 ? [pay, ..items] : items);
         string source = giver is null ? UiLanguage.Text("Original giver unknown") : UiLanguage.Format("{0}, {1}", giver.Name, giver.Place);
         string? replacement = step == 1 && detail?.Replacement == true
-            ? UiLanguage.Text("Lost the item? Ask an eligible giver for another.") : null;
+            ? awaited ? UiLanguage.Format("Lost the item? Ask {0} for another.", giver!.Name)
+                : UiLanguage.Text("Lost the item? Ask an eligible giver for another.") : null;
         if (detail?.Cargo is { } cargo)
         {
             if (step == EntrustedCargo.Owed)
@@ -123,14 +138,18 @@ internal static class JobsPage
     /// The job's target already dead or held while a step before the report is still open (Geotanasy, roadmap 2.109): the report
     /// needs the steps done in order, so the row says what is left.
     /// </summary>
-    internal static string? TargetDealtWith(JobDetails detail)
+    internal static string? TargetDealtWith(JobDetails detail, World world)
     {
-        if (detail.ReportNamed is { } name) return NamedKilled?.Invoke(name) == true ? UiLanguage.Format("{0} is dead", name) : null;
+        if (detail.ReportNamed is { } name)
+            return NamedKilled?.Invoke(name) == true ? UiLanguage.Format("{0} is dead", name)
+                : detail.ReportHeldNamed is { } caged && HeldTruth.HeldNamed(world, LwState.For(world).Data, caged)
+                    ? UiLanguage.Format("{0} is your prisoner", caged) : null;
         if (StateTrue is not { } isTrue) return null;
         const string killed = " killed by player", imprisoned = " imprisoned by player";
         if (detail.ReportStateId is { } kill && detail.ReportState?.EndsWith(killed, StringComparison.Ordinal) == true && isTrue(kill))
             return UiLanguage.Format("{0} is dead", detail.ReportState[..^killed.Length]);
-        if (detail.ReportHeldStateId is { } held && detail.ReportHeldState?.EndsWith(imprisoned, StringComparison.Ordinal) == true && isTrue(held))
+        if (detail.ReportHeldStateId is { } held && detail.ReportHeldState?.EndsWith(imprisoned, StringComparison.Ordinal) == true && isTrue(held)
+            && (detail.TargetRecord is not { } record || HeldTruth.Delivered(world, record)))
             return UiLanguage.Format("{0} is your prisoner", detail.ReportHeldState[..^imprisoned.Length]);
         return null;
     }

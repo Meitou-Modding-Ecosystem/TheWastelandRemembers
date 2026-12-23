@@ -58,7 +58,7 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
     internal static void NoteRole(World world, string key, CharacterCold member)
     {
         if (!worlds.TryGetValue(world, out var book)) return;
-        bool skeleton = member.Race?.Name?.Contains("Skeleton", StringComparison.OrdinalIgnoreCase) == true;
+        bool skeleton = EnglishNames.Race(member.Race?.Name)?.Contains("Skeleton", StringComparison.OrdinalIgnoreCase) == true;
         float fighting = 0, building = 0, farming = 0;
         if (member.Stats is { } s)
         {

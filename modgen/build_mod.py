@@ -83,6 +83,9 @@ def main(argv=None):
             layout = json.load(open(layout_path, encoding="utf-8"))
             pieces = {m: comp.created.get(("building", f"TWR grave piece {m}")) for m in {p["mesh"] for v in layout.values() for p in v}}
             meitou_manifest["graves"] = {"tiers": tiers, "pieces": pieces, "layout": layout}
+        # the squad's own bar and Building Variety's styles (roadmap 2.111 to 2.113, OwnBar.cs)
+        own_bar = json.load(open(os.path.join(HERE, "content", "_own_bar.json"), encoding="utf-8"))
+        meitou_manifest["ownBar"] = {k: v for k, v in own_bar.items() if k != "_comment"}
         left = meitou_target.leftover_bfrizz(list(builders.values()))
         for l in left:
             print("ERROR: BFrizz-only data left in the Meitou build:", l)

@@ -58,6 +58,66 @@ public sealed class LookoutWorldTests
         finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
     }
 
+    // SWEEP.md F11: every other lookout test sets the bandits to -100 first, so none noticed that the ones who start at -10 or 0 were never called
+    [Theory]
+    [InlineData("Dust Bandits", -10, true)]
+    [InlineData("Starving Bandits", -10, true)]
+    [InlineData("Swamp Ninjas", 0, true)]
+    [InlineData("Dust Bandits", 50, false)]            // allies
+    [InlineData("The Holy Nation", -30, true)]         // the game's own line for attacking on sight
+    [InlineData("The Holy Nation", -29, false)]
+    [InlineData("Nomads", 0, false)]
+    [InlineData("Manhunters", 0, false)]               // they only come for escaped slaves
+    public void The_lookout_calls_the_people_who_come_for_you(string name, int relation, bool called)
+    {
+        var data = W.Data([W.Rec("them", FcsRecordType.Faction, name)]);
+        int them = data.FactionIndex("them");
+        foreach (var (a, b) in new[] { (them, W.Player), (W.Player, them) })
+            data.Relations.Add(a, b, relation - data.Relations.Get(a, b));
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        W.Spawn(world, "Stranger", them, new Vector3(500, 150, 0));
+        world.RunTicks(1);
+        var (previous, logChanges) = (LwMod.Log, LwMod.Settings.LogChanges);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges) = (lines.Add, true);
+            new Lookout().Look(world, talk, data);
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges) = (previous, logChanges); }
+        Assert.Equal(called, lines.Any(line => line.StartsWith("lookout: ", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_slave_at_work_is_no_threat_to_call_out()
+    {
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var slave = world.Characters.Cold(W.Spawn(world, "Bandit", W.Bandits, new Vector3(500, 150, 0)).Slot)!;
+        (slave.SlaveState, slave.SlaveOwner) = (1, W.Player);
+        world.RunTicks(1);
+        var previous = LwMod.Log;
+        bool logChanges = LwMod.Settings.LogChanges;
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Log = lines.Add;
+            LwMod.Settings.LogChanges = true;
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+            slave.SlaveState = 2;                                       // broken loose, and armed for all anyone knows
+            lookout.Look(world, talk, data);
+            Assert.Single(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+        }
+        finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
+    }
+
     [Fact]
     public void A_fresh_lookout_notices_its_first_hostile_and_then_waits()
     {

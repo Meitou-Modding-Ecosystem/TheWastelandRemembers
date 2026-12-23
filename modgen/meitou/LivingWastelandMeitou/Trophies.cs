@@ -40,13 +40,20 @@ public static class Trophies
             }
             if (slot is null) { c.Log("trophies: the engine's slot type changed; no neck slot"); return; }
             slotType.GetProperty("Label")?.SetValue(slot, "NECK");
-            if (NeckOwnerLoaded(c.Data.Files) is { } owner && slotType.GetProperty("Secondary") is { CanWrite: true } yields)
+            if (NeckOwnerLoaded(c.Data.Files) is { } owner && slotType.GetProperty("Secondary") is { CanWrite: true } yields
+                && slotType.GetProperty("X") is { CanWrite: true } left && slotType.GetProperty("Y") is { CanWrite: true } top)
             {
-                // a mod that claims the neck slot itself and fails if it's taken (Extra Inventory Sections: seen in a player's log, it
-                // didn't start at all because TWR's section loaded first): ours goes in as a second neck section, leaving the slot to it
+                // a mod that shows a neck slot of its own and fails if slot 11 is taken (Extra Inventory Sections: seen in a player's log, it
+                // didn't start at all because TWR's section loaded first). Its slot is the one to wear charms in; ours used to be drawn on top
+                // of its Hands slot (Meitou #3339). Ours stays registered, out of the window: without a section to load into, a charm worn
+                // in an older save goes to the bag, and is lost when that's full (Meitou SavedKit.Fill). NeckHandover moves it across.
                 yields.SetValue(slot, true);
+                left.SetValue(slot, OffWindow);
+                top.SetValue(slot, OffWindow);
+                slotType.GetProperty("Label")?.SetValue(slot, null);
                 method.Invoke(c, [slot]);
-                c.Log($"trophies: {owner} is loaded and claims the neck slot; ours added as a second neck section at {x},{y}");
+                c.AddSystem("lw-neck-handover", _ => new NeckHandover(), SystemAnchor.End);
+                c.Log($"trophies: {owner} is loaded and has a neck slot of its own; charms are worn there, ours stays out of the window");
                 return;
             }
             try
@@ -71,8 +78,17 @@ public static class Trophies
         }
     }
 
-    /// <summary>Data files of mods that register their own section on the neck slot (FCS 11) and fail to start when it is already
-    /// taken. TWR's neck section steps aside (as a second neck section) when one is loaded.</summary>
+    /// <summary>Far left of and above any window: the engine clips a slot to its window, so one here is neither drawn nor clickable.</summary>
+    internal const int OffWindow = -10000;
+
+    static readonly MethodInfo? sectionOf = typeof(World).Assembly.GetType("Meitou.Simulation.Items.ModSlots")
+        ?.GetMethod("SectionOf", BindingFlags.Public | BindingFlags.Static, [typeof(int)]);
+
+    /// <summary>The section that owns the neck slot in this game (ours, or another mod's); null when none does.</summary>
+    internal static string? OwnerSection => sectionOf?.Invoke(null, [NeckSlot]) as string;
+
+    /// <summary>Data files of mods that show a neck slot of their own (FCS 11) and fail to start when it is already taken. TWR's neck
+    /// section stays out of the window when one is loaded.</summary>
     internal static readonly string[] NeckOwnerFiles = ["ExtraInventorySections.mod"];
 
     /// <summary>The first loaded data file of a mod that claims the neck slot itself; null when none is loaded.</summary>

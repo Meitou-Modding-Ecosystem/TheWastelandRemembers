@@ -39,6 +39,7 @@ public static class CaptiveTalk
     public static string Line(string? record, string? faction, ulong roll)
     {
         if (!WorldKinds.CanBargainInWords(record)) return "EEEEEH!";
+        faction = EnglishNames.Faction(faction);
         foreach (var (factions, lines) in voices)
             if (faction is not null && factions.Contains(faction, StringComparer.OrdinalIgnoreCase)) return lines[(int)(roll % (ulong)lines.Length)];
         return Default;

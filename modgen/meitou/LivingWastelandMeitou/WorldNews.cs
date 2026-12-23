@@ -4,7 +4,9 @@
 // the outlaw and the current stretch of days, so it changes every few game days, the same in every run of the same world, and needs no save.
 // The rumour lines check it with a condition code (value = the activity) and also need the outlaw's "killed by player" world state false.
 // Wars: Meitou's faction campaigns (PopulationSystem.Wars, phase 0 marching, 1 assault, 2 ended): a condition per faction is true while that
-// faction runs a campaign against a town (an NPC town or one of the player's), so townsfolk can talk about it.
+// faction runs a campaign against a town (an NPC town or one of the player's), so townsfolk can talk about it. Meitou itself only marches on
+// the player's towns. Marches on anyone else's come from mods: Kenshi Ultimate Overhaul and Dynamic Wasteland use the game's campaigns, while
+// Dustlife and Supply Lines run their own wars and report the sieges (WastelandApi, "siege-began" with the besieger's name), which count too.
 using Meitou.Simulation;
 using Meitou.Simulation.Population;
 
@@ -13,14 +15,26 @@ namespace LivingWasteland.MeitouMod;
 /// <summary>The engine part: answers the war conditions from the world's population system.</summary>
 public static class WarNews
 {
-    /// <summary>Whether <paramref name="faction"/> (by name) runs a campaign that is not over, against an NPC town (player: false) or one of the
-    /// player's towns (player: true).</summary>
+    static bool SameFaction(string a, string b) => string.Equals(Bare(a), Bare(b), StringComparison.OrdinalIgnoreCase);
+
+    static string Bare(string faction) => faction.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? faction[4..] : faction;
+
+    /// <summary>Whether <paramref name="faction"/> is besieging a town, any town or <paramref name="town"/>, in the reports of other mods.</summary>
+    public static bool Besieging(World world, string faction, string? town = null)
+    {
+        foreach (var (who, where) in NewsSystem.For(world)?.Sieges ?? [])
+            if (SameFaction(who, faction) && (town is null || string.Equals(TownNames.Clean(where), town, StringComparison.OrdinalIgnoreCase))) return true;
+        return false;
+    }
+
+    /// <summary>Whether <paramref name="faction"/> (by name) runs a campaign that is not over, against an NPC town (player: false), or a
+    /// hostile one against one of the player's towns (player: true).</summary>
     public static bool AtWar(PopulationSystem? population, PopulationData? data, string faction, bool player)
     {
         if (population is null || data is null) return false;
         foreach (var war in population.Wars)
         {
-            if (war.Faction < 0 || war.Faction >= data.Factions.Count || data.Factions[war.Faction].Name != faction) continue;
+            if (war.Faction < 0 || war.Faction >= data.Factions.Count || data.Factions[war.Faction].BaseName != faction) continue;
             foreach (var c in war.Actives)
             {
                 if (c.Phase >= 2) continue;
@@ -38,12 +52,12 @@ public static class WarNews
         if (population is null || data is null) return false;
         foreach (var war in population.Wars)
         {
-            if (war.Faction < 0 || war.Faction >= data.Factions.Count || data.Factions[war.Faction].Name != faction) continue;
+            if (war.Faction < 0 || war.Faction >= data.Factions.Count || data.Factions[war.Faction].BaseName != faction) continue;
             foreach (var c in war.Actives)
             {
                 int site = c.Target.Site;
                 if (c.Phase < 2 && site >= 0 && site < data.Sites.Count
-                    && string.Equals(TownNames.Clean(data.Sites[site].Town.Name), town, StringComparison.OrdinalIgnoreCase)) return true;
+                    && string.Equals(TownNames.English(data.Sites[site].Town.Name), town, StringComparison.OrdinalIgnoreCase)) return true;
             }
         }
         return false;

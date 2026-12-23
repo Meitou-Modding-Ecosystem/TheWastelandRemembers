@@ -30,6 +30,15 @@ internal sealed partial class HiveEnvoys
             Finish(world, party, "the enquiry reached the squad");
             return;
         }
+        // The game pays a squad its wages when it comes into view, in place of what it carried on the road: the ransom had shrunk to a nomad's
+        // 50 cats by the time the envoy stood in the outpost, and no offer was ever made (the test bench, 2026-12-23).
+        if (party.State != PlatoonState.Loaded) purseFilled = -1;
+        // Once each time they come into view: they aren't a bottomless buyer for whatever the squad has to sell.
+        if (party.State == PlatoonState.Loaded && purseFilled != party.SquadId && world.Squads.Find(party.SquadId) is { } purse)
+        {
+            purseFilled = party.SquadId;
+            purse.Money = Math.Max(purse.Money, visit.Price);
+        }
         PublishRansom(world, cases, town, party, visit);
     }
 
@@ -89,8 +98,12 @@ internal sealed partial class HiveEnvoys
             OutpostMemories.For(world)?.CourierTowns(world).FirstOrDefault(t => t.Key == visit.Outpost).Town is not { } town ||
             town.Number != held.Site.Town || FindParty(world, visit) is not { Dead: false } party ||
             !IsAuthority(visit.Origin, party.Faction) || data.Relations.Get(party.Faction, world.Player.Faction) <= -30 ||
-            RansomReceiver(world, party, town, visit) != choice.Target || !world.Characters.TryResolveNext(choice.Target, out int actor) ||
-            !PrisonerCases.PlayerNear(world, choice.Party, world.Characters.Next[actor].Position, 250)) return;
+            RansomReceiver(world, party, town, visit) != choice.Target || !world.Characters.TryResolveNext(choice.Target, out int actor)) return;
+        if (!PrisonerCases.PlayerNear(world, choice.Party, world.Characters.Next[actor].Position, 250))
+        {
+            world.Post("Bring someone up to the envoy first.");
+            return;
+        }
 
         if (choice.Action == PrisonerAction.AcceptRansom)
         {
@@ -105,15 +118,19 @@ internal sealed partial class HiveEnvoys
             return;
         }
 
-        if (choice.Action != PrisonerAction.CompleteRansom || !PrisonerHandover.AtExit(world, actor, held.Cage) ||
-            !PrisonerCases.PlayerNear(world, choice.Party, PrisonerHandover.Exit(held.Cage), 100) ||
-            world.Squads.Find(party.SquadId) is not { } purse || !cases.PayRansom(world, held, purse, visit.Price)) return;
+        if (choice.Action != PrisonerAction.CompleteRansom || !PrisonerHandover.AtExit(world, actor, held.Cage)) return;
+        if (!PrisonerCases.PlayerNear(world, choice.Party, PrisonerHandover.Exit(held.Cage), 100))
+        {
+            world.Post("Bring someone up to the Queen's cage first.");
+            return;
+        }
+        if (world.Squads.Find(party.SquadId) is not { } purse || !cases.PayRansom(world, held, purse, visit.Price)) return;
         party.Money = purse.Money;
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "Hive envoy", visit.Tag, "payment settled", $"{visit.Price} cats at {held.Cage.Id}");
         world.Post(FormattableString.Invariant($"The Queen is free. The envoy paid {visit.Price:N0} cats."));
         var home = data.Sites.First(s => NewsSystem.NodeOf(s) == visit.Origin);
-        bool escorted = PrisonerEscorts.Begin(world, party, held, data.Factions[party.Faction].Id, home.Position, town: visit.Origin);
+        bool escorted = PrisonerEscorts.Begin(world, party, held, data.Factions[held.Captive.Faction].Id, home.Position, town: visit.Origin);
         Finish(world, escorted ? null : party, "the ransom was paid and the Queen was handed over");
     }
 

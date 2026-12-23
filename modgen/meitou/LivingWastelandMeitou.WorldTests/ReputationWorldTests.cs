@@ -224,7 +224,7 @@ public sealed class ReputationWorldTests
         legacyReader.Read(legacy);
         var older = W.World(legacyReader);
         older.RunTicks(31);
-        Assert.Equal(34, LwDeeds.For(older)!.Heat.Here(Town));
+        Assert.Equal(35, LwDeeds.For(older)!.Heat.Here(Town));   // the town is still the old owner's, so the new one can't forgive its heat
         Assert.Equal(0, LwDeeds.For(older)!.Heat.HereOwned(Node, NewOwner));
     }
 }

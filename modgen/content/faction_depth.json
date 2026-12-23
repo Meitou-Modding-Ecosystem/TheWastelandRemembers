@@ -1264,7 +1264,7 @@
    "lines": [
     {
      "say": [
-      "A Shek on our coast! Cut him down to size, lads!",
+      "A Shek on our coast! Cut 'em down to size, lads!",
       "Big fella. Hit the knees, then the rest.",
       "Tall man, tall bounty. Get 'im!",
       "Shek, eh? Nobody told us ya were comin'. We'd have baked a cake.",
@@ -1938,7 +1938,7 @@
      "say": [
       "You carry a body. We'll carry two soon.",
       "Burden on your back. Slow. Easy.",
-      "Drop the sleeper. Or die with him.",
+      "Drop the sleeper. Or die beside the sleeper.",
       "Taking someone home? You won't."
      ]
     }
@@ -2553,8 +2553,8 @@
     {
      "say": [
       "Is that a body or a person? Put them down gently.",
-      "Are you carrying him to the paladins? Don't. Take him anywhere else.",
-      "I hope you aren't selling him.",
+      "Are you taking that one to the paladins? Don't. Go anywhere else.",
+      "I hope you aren't selling that one.",
       "Who's that over your back? Do they have a name? Someone should."
      ]
     }

@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Reflection;
+using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Modding;
@@ -14,7 +15,12 @@ namespace LivingWasteland.MeitouMod;
 internal sealed class Couriers(PopulationData data, PopulationSystem population) : ITickSystem, IModSaveData, IStateHashed
 {
     const string Prefix = "lw:courier:";
-    const double DispatchInterval = 24, JourneyHours = 72;
+    const double DispatchInterval = 24;
+
+    /// <summary>Game hours a party on foot gets to do its business: three days, or the walk and two days more. Three days whatever the distance
+    /// turned back anyone sent from across the map, after the player had been told they were coming (the test bench, 2026-12-23).</summary>
+    internal static double JourneyHours(Vector2 from, Vector2 to) => Math.Max(72, Vector2.Distance(from, to) / Unit / 275 + 48);
+    const float Unit = 10;   // world units in a metre
     static readonly Type[] spawnParameters =
         [typeof(World), typeof(int), typeof(string), typeof(int), typeof(Vector2), typeof(float), typeof(float), typeof(long)];
     static readonly MethodInfo? spawnWithPopulation = typeof(PopulationSystem).GetMethod("SpawnPlatoon", [.. spawnParameters, typeof(int)])
@@ -26,6 +32,8 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
     static readonly MethodInfo? send = typeof(PopulationSystem).GetMethod("SendPlatoon", [typeof(World), typeof(int), typeof(Vector2?)]);
     static readonly ConstructorInfo? visit = typeof(PopulationSystem).Assembly.GetType("Meitou.Simulation.Ai.VisitTown")
         ?.GetConstructor([typeof(int), typeof(int), typeof(float)]);
+    static readonly PropertyInfo? traderLeft = typeof(Meitou.Simulation.Ai.Blackboard).GetProperty("TraderLeft") is
+        { CanWrite: true, PropertyType: var left } p && left == typeof(CampaignTown) ? p : null;
     static readonly PropertyInfo? modSpawned = typeof(Platoon).GetProperty("ModSpawned");
 
     sealed record Trip(int Report, string Town, double Until)
@@ -36,7 +44,6 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
     Trip? trip;
     double next;
     int orderedSquad = -1, orderedTown;
-    List<(string Template, int Faction)>? templates;
 
     internal static bool Available => spawn?.ReturnType == typeof(int) && hold is not null && send is not null && visit is not null &&
         Pursuit.HasTags &&
@@ -85,12 +92,11 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
             Pursuit.ReadTag(p) is { } owner && owner.StartsWith(Prefix, StringComparison.Ordinal))) return;
 
         next = world.GameHours + DispatchInterval;
-        templates ??= SafeTraders(data).Where(t => data.Factions[t.Faction].Name is "Nomads" or "Traders Guild").ToList();
-        var (template, faction) = templates.FirstOrDefault(t => data.Relations.Get(t.Faction, world.Player.Faction) > -30);
+        var (template, faction) = SafeTraders(data, population).FirstOrDefault(t => data.Factions[t.Faction].BaseName is "Nomads" or "Traders Guild" && data.Relations.Get(t.Faction, world.Player.Faction) > -30);
         if (template is null) return;
 
         if (Dispatch(world, population, faction, template, home, source) is not { } spawned) return;
-        trip = new(candidate.Id, target.Key, world.GameHours + JourneyHours);
+        trip = new(candidate.Id, target.Key, world.GameHours + JourneyHours(source, Flat(destination.Position)));
         if (!Pursuit.Mark(spawned, trip.Tag)) { End(world, spawned, "the party could not be marked"); return; }
         if (!Route(world, spawned, destination)) { End(world, spawned, "the route was refused"); return; }
         if (PlaytestLog.Enabled)
@@ -108,14 +114,21 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
         return id >= 0 ? world.Platoons.Find(id) : null;
     }
 
-    internal static IEnumerable<(string Template, int Faction)> SafeTraders(PopulationData data)
+    // A caravan's plans are "wander from town to town" and, for the start and between trips, "hang out in a bar". Asking which one it starts with
+    // gave the bar for every caravan in the game but two, so no trader was ever fit to send (the test bench, 2026-12-23).
+    static bool Travels(PopulationData data, GameRecord record) =>
+        record.GetReferences("AI packages").Any(p => data.Db.Find(p.TargetStringId)?.GetInt("signal func") == 16);
+
+    internal static IEnumerable<(string Template, int Faction)> SafeTraders(PopulationData data, PopulationSystem population)
     {
         foreach (var record in data.Db.OfType(FcsRecordType.SquadTemplate).OrderBy(x => x.StringId, StringComparer.Ordinal))
         {
             var squad = SquadTemplate.From(record);
             if (squad.Faction is not { } owner || data.FactionIndex(owner) is not (>= 0 and var index) ||
                 squad.Slaves.Count > 0 || squad.Prisoners.Count > 0 || squad.Housemates.Count > 0 ||
-                squad.WorldState.Count > 0 || AiCompat.JobsFor(data.Ai, squad).Package?.Signal != 16) continue;
+                !Travels(data, record) ||
+                record.BaseName.Contains("not in use", StringComparison.OrdinalIgnoreCase) ||           // vanilla's own label on a caravan it dropped
+                record.GetReferences("world state").Any(state => !IWorldStates.Passes(population.States, data.Db, state.TargetStringId, state.Values.Value0))) continue;
             var members = squad.Squad.Concat(squad.Squad2).Concat(squad.ChooseFrom).Concat(squad.Animals).Concat(squad.Animals2);
             if (squad.Leader is { } leader) members = members.Append(leader);
             if (members.Any(member => UniqueCharacters.IsUnique(data.Db.Find(member.Id)))) continue;
@@ -134,6 +147,11 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
         }
 
         if (hold!.Invoke(null, [world, party.Id, false]) is not true) return false;
+        if (squad.Ai is { } board && board.InTown.PlayerTown == town.Number)
+        {
+            Stay(world, squad, board, town);
+            return true;
+        }
         if (orderedSquad == squad.Id && orderedTown == town.Number ||
             squad.Ai is not { CurrentClass: PackageClass.WanderingTrader }) return true;
 
@@ -141,6 +159,42 @@ internal sealed class Couriers(PopulationData data, PopulationSystem population)
         world.Defer(command with { Tick = world.Tick + 1 });
         orderedSquad = squad.Id;
         orderedTown = town.Number;
+        return true;
+    }
+
+    /// <summary>
+    /// Keeps a party that has come into the outpost there, and walks its trader up to someone of the squad. Left to itself a caravan counts as done
+    /// about a second after it crosses the town's edge and goes off to find a bar, long before anybody could hear it: a courier and an envoy both
+    /// walked a day, touched the edge and turned round (the test bench, 2026-12-23). A trader stays where it is while its town is the one it last left.
+    /// </summary>
+    static void Stay(World world, Squad squad, Meitou.Simulation.Ai.Blackboard board, PlayerTown town)
+    {
+        Keep(board);
+        var table = world.Characters;
+        foreach (var member in squad.Members)
+        {
+            if (!table.TryResolveNext(member, out int slot) || !OutpostMemories.CanSpeakIn(world, town, member)) continue;
+            var at = table.Next[slot].Position;
+            if (!OutpostMemories.CanHearCourier(world, town, member) && OutpostMemories.NearestListener(world, town, at) is { } listener)
+                PrisonerHandover.OrderTo(world, slot, listener + Vector3.Normalize(at - listener) * 300);  // in earshot, but not into the house they may be in
+            return;
+        }
+    }
+
+    static void Keep(Meitou.Simulation.Ai.Blackboard board)
+    {
+        board.Destination = board.InTown;
+        traderLeft?.SetValue(board, board.InTown);
+        board.TraderState = 1;
+    }
+
+    /// <summary>Keeps a party that has said its piece waiting for the answer, wherever in the outpost it stands. A save doesn't keep where a caravan
+    /// was going: an envoy waiting with a ransom walked off home with it once the game was loaded (the test bench, 2026-12-23).</summary>
+    internal static bool Wait(World world, Platoon party, PlayerTown town, ref int orderedSquad, ref int orderedTown)
+    {
+        if (party.State != PlatoonState.Loaded || world.Squads.Find(party.SquadId) is not { Ai: { } board } ||
+            board.InTown.PlayerTown != town.Number) return Route(world, party, town, ref orderedSquad, ref orderedTown);
+        Keep(board);
         return true;
     }
 
