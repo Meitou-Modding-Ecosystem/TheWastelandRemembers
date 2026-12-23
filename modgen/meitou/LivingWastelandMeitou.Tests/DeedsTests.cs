@@ -28,6 +28,20 @@ public class DeedsTests
         Assert.False(r.Holds("Bo", "dustbane"));
     }
 
+    // Kenshi Ultimate Overhaul renames the Cannibals "Painted Tribe" and splits off three more tribes: Eater-Killer counts them all.
+    [Fact]
+    public void A_faction_title_counts_the_names_other_mods_give_that_people()
+    {
+        var r = new SquadRecord([new("cannibalbane", "Eater-Killer", "member", "kills", "Cannibals", null, 3)]);
+        r.Kill("Ana", "Painted Tribe", false, null);
+        r.Kill("Ana", "Gnawed Bone Tribe", false, null);
+        Assert.False(r.Holds("Ana", "cannibalbane"));
+        r.Kill("Ana", "Cannibals", false, null);
+        Assert.True(r.Holds("Ana", "cannibalbane"));
+        Assert.Equal(1, r.Member("Ana").KillsOf("Painted Tribe"));       // the record still names whom they killed
+        Assert.Equal(["Dust Bandits"], FactionAliases.Of("Dust Bandits"));
+    }
+
     [Fact]
     public void SquadTitleSumsTheCrewAndCoversRecruits()
     {
@@ -175,6 +189,24 @@ public class DeedsTests
     }
 
     [Fact]
+    public void A_champion_title_requires_three_different_targets_for_the_same_squadmate()
+    {
+        var rule = new TitleRule("championbreaker", "Champion-Breaker", "member", "named_subset", null,
+            ["Kurogane", "Garuka", "Hiru", "Reya"], 3);
+        var record = new SquadRecord([rule]);
+        record.Kill("Ana", "Shek Kingdom", true, "Garuka");
+        record.Kill("Ana", "Shek Kingdom", true, "Garuka");
+        record.Kill("Ana", "Flotsam Ninjas", false, "Unrelated unique");
+        record.Kill("Bo", "Anti-Slavers", true, "Reya");
+        record.Kill("Ana", "Flotsam Ninjas", true, "Hiru");
+        Assert.False(record.Holds("Ana", rule.Id));
+
+        var said = record.Kill("Ana", "United Cities", true, "Kurogane");
+        Assert.Contains("Ana is now known as Champion-Breaker.", said);
+        Assert.False(record.Holds("Bo", rule.Id));
+    }
+
+    [Fact]
     public void CatalogListsEveryTitleWithItsHolders()
     {
         var r = new SquadRecord(Rules);
@@ -315,6 +347,18 @@ public class MemorialTests
     static SquadRecord Squad() => new([new TitleRule("avenger", "the Avenger", "member", "avenged", null, null, 1)]);
 
     [Fact]
+    public void A_newcomer_who_falls_is_not_told_twice_that_they_were_new()
+    {
+        // seen in bv: "served 0 days, 0 kills." then "Joined the squad only days before."
+        var r = Squad();
+        r.Seen("Kaishaku", 24);
+        r.Died("Kaishaku", 30, "The Hub", null, null, null);
+        var lines = r.FallenLines();
+        Assert.Contains(lines, l => l == "   served less than a day, 0 kills.");
+        Assert.DoesNotContain(lines, l => l.Contains("Joined the squad only days before"));
+    }
+
+    [Fact]
     public void The_fallen_are_kept_with_their_deeds_and_the_feud()
     {
         var r = Squad();
@@ -365,12 +409,61 @@ public class MemorialTests
 
 public class IdentityTests
 {
+    // roadmap 2.90 (Bric3d's two squadmates named Takao): each History line keeps the keys of the squadmates it is about
+    [Fact]
+    public void History_lines_keep_which_of_two_namesakes_they_are_about()
+    {
+        var r = new SquadRecord([]);
+        string first = r.KeyFor("17:char-a", "Takao"), second = r.KeyFor("17:char-b", "Takao"), bark = r.KeyFor("17:char-c", "Bark");
+        Assert.NotEqual(first, second);
+        r.Kill(second, "Dust Bandits", false, null);                    // "Takao's first kill." about the second Takao only
+        Assert.Equal([second], r.HistoryKeys[^1]);
+        r.Note("Bark found a cat.");                                    // a unique name: worked out from the text
+        Assert.Equal([bark], r.HistoryKeys[^1]);
+        r.Note("Takao and Bark found a cat.");                          // a shared name: not known, so filtered by name
+        Assert.Empty(r.HistoryKeys[^1]);
+        r.Note("Barking dogs at night.");                                // a whole word only
+        Assert.Empty(r.HistoryKeys[^1]);
+
+        r.Kill(first, "Dust Bandits", false, null);                     // the same line in the same hour, about the other Takao
+        Assert.Equal([first], r.HistoryKeys[^1]);
+
+        // saved with the record (as events entries an earlier build keeps) and read back exactly
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true)) r.Write(w);
+        var back = new SquadRecord([]);
+        ms.Position = 0;
+        using (var rd = new BinaryReader(ms, System.Text.Encoding.UTF8, true)) Assert.True(back.Read(rd));
+        Assert.Equal(r.HistoryKeys, back.HistoryKeys);
+        var again = new MemoryStream();
+        using (var w = new BinaryWriter(again, System.Text.Encoding.UTF8, true)) back.Write(w);
+        Assert.Equal(ms.ToArray(), again.ToArray());                  // a load and save changes nothing
+        Assert.False(back.HasEvent("hk:"));
+        Assert.Equal(back.HistoryLines().Count, back.HistoryKeysNewestFirst().Count);
+        Assert.Equal([second], back.HistoryKeysNewestFirst()[4]);
+    }
+
+    [Fact]
+    public void A_name_given_in_the_first_game_hour_is_adopted_without_a_History_line()
+    {
+        var r = new SquadRecord([]) { Hours = 8 };
+        string key = r.KeyFor("17:char-a", "Maggie");                      // character creation: Meitou's world already runs
+        r.Hours = 8.5;
+        Assert.Equal(key, r.KeyFor("17:char-a", "Al"));
+        Assert.Equal("Al", r.Display(key));
+        Assert.DoesNotContain(r.HistoryLines(), l => l.Contains("goes by"));
+        r.Hours = 8 + SquadRecord.QuietRenameHours + 0.1;
+        r.KeyFor("17:char-a", "Big Al");                                    // later: news
+        Assert.Contains(r.HistoryLines(), l => l.Contains("Al goes by Big Al now."));
+    }
+
     [Fact]
     public void A_renamed_character_keeps_its_record_and_namesakes_get_their_own()
     {
         var r = new SquadRecord([]);
         string beep = r.KeyFor("17:char-a", "Beep");
         r.Kill(beep, "Dust Bandits", false, null);
+        r.Hours = 30;                                                         // a day later
         Assert.Equal(beep, r.KeyFor("17:char-a", "Beepy"));                 // renamed: same record
         Assert.Equal("Beepy", r.Display(beep));
         Assert.Equal(1, r.Members[beep].Kills);
@@ -509,5 +602,16 @@ public class ScarTests
         Assert.Contains(r.Catalog(), l => l.Contains("the Grave-Fillers") && l.Contains("the squad (outgrown)"));
         for (int i = 0; i < 2; i++) r.Kill("Bo", "Hungry Bandits", false, null);
         Assert.False(r.AnyHoldsTop("hardhand"));                                   // Bo is a Bonepicker now too
+    }
+
+    [Fact]
+    public void A_death_away_from_any_town_is_in_the_wilds_not_at_them()
+    {
+        var r = new SquadRecord([]);
+        r.Died("Beep", 24 * 64, "the wilds", null, null, null);
+        Assert.Contains(r.HistoryLines(), l => l.Contains("Beep fell in the wilds."));
+        Assert.Contains(r.FallenLines(), l => l.StartsWith("Beep: fell on day 64 in the wilds"));
+        Assert.Equal("at Squin", PlaceWords.At("Squin"));
+        Assert.Equal("in the wilds", PlaceWords.At(null));
     }
 }

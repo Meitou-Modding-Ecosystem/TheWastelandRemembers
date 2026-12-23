@@ -32,13 +32,15 @@ public static class PlayTest
 /// <summary>the Squad record window's Settings tab.</summary>
 public sealed class LwSettings
 {
-    [Setting("Added talk amount (%)", Hint = "How much of our added talk you hear: bar talk, gossip, reactions, banter, victory and mourning lines. 100 is as written, 0 is none (vanilla talk is untouched). Conversations you start are not affected.",
+    [Setting("Added talk amount (%)", Hint = "How much of our added talk you hear from people around you: gossip, reactions and banter. Victory and mourning lines, bar talk and criers always play unless this is 0. 100 is as written, 0 is none (vanilla talk is untouched). Conversations you start are not affected.",
         Min = 0, Max = 100, Step = 10)]
-    public int Talk { get; set; } = 40;
+    public int Talk { get; set; } = 25;
 
     [Setting("Rumour and gossip amount (%)", Hint = "How often people pass on rumours, outlaw news, war talk and talk about titles. 100 is as written, 0 is none.",
         Min = 0, Max = 200, Step = 10)]
-    public int Gossip { get; set; } = 40;
+    public int Gossip { get; set; } = 25;
+    [Setting("Rumours fit their speaker", Hint = "Travellers speak of the roads. Guards and traders pass on town news. Only rumours the squad hears use a speaker's allowance.")]
+    public bool RumoursFitSpeaker { get; set; } = true;
 
     [Setting("Bar patrons chat", Hint = "Bar patrons talk among themselves when you are in the bar (Meitou does not do this by itself yet).")]
     public bool BarTalk { get; set; } = true;
@@ -46,20 +48,32 @@ public sealed class LwSettings
     [Setting("Bar chat pause (seconds)", Hint = "How long a bar stays quiet after someone says something.", Min = 5, Max = 120)]
     public int BarTalkPause { get; set; } = 25;
 
-    [Setting("Squad speaks after a won fight", Hint = "After your squad wins a fight, one of those still standing may say something about it (Meitou does not do this by itself yet).")]
+    [Setting("Squad speaks after a won fight", Hint = "Allow TWR's victory lines from your squad, including after a melee victory the game detects.")]
     public bool VictoryLines { get; set; } = true;
 
-    [Setting("Enemies gloat when you lose", Hint = "When your whole squad goes down, the winners may gloat. This also wakes Kenshi's own reactions to beating a squad (guards arresting it, and the like), which Meitou does not do yet.")]
+    [Setting("Enemies gloat when you lose", Hint = "Allow TWR's gloating lines from the winners when your squad goes down. The game's own melee-defeat reactions still apply.")]
     public bool EnemyVictoryLines { get; set; } = true;
 
     [Setting("Lookouts call out hostiles", Hint = "When hostile people come within about 150 m, the nearest of your squad calls them out by name (\"Dust Bandits on the ridge!\") and a squadmate may answer. Once per enemy squad every few hours, never mid-fight.")]
     public bool LookoutCalls { get; set; } = true;
+
+    [Setting("Story alert sounds", Hint = "Play a short vanilla notification when a lookout calls out or a rival confronts your squad nearby.")]
+    public bool StoryAlertSounds { get; set; }
 
     [Setting("Town criers", Hint = "Now and then, in a town that is not hostile to you, a local calls out fresh news from the roads that their faction would care about (wars and marches, outlaws raiding, raids beaten off, big deaths), or now and then their faction's proclamation. About every six minutes per town; each piece of news once a day.")]
     public bool TownCriers { get; set; } = true;
 
     [Setting("Squad mourns its fallen", Hint = "Your squad mourns its fallen by name, remembers where they fell, mutters at the faction that killed them, and remembers its scars.")]
     public bool Memorials { get; set; } = true;
+
+    [Setting("Build graves", Hint = "Lets you place a Stone Grave, Cairn or Memorial (build menu, Camping). Off: new ones can't be placed; graves already built stay.")]
+    public bool BuildGraves { get; set; } = PlayTest.On;
+
+    [Setting("Remember the fallen at graves", Hint = "A squadmate who served with the fallen may say a few words when standing near their cairn or Memorial.")]
+    public bool GraveRemembrance { get; set; } = PlayTest.On;
+
+    [Setting("Town talk about Memorials", Hint = "People in the nearest town may speak of a named Memorial. The squad can hear the story and find it in the Atlas.")]
+    public bool MemorialTownTalk { get; set; } = PlayTest.On;
 
     [Setting("Factions react to your titles", Hint = "Factions admire, fear or despise your squad's titles: lines, a one-time change in relations, refused jobs, a barman's gift.")]
     public bool TitleReactions { get; set; } = true;
@@ -91,8 +105,11 @@ public sealed class LwSettings
     [Setting("Alms and offerings", Hint = "Some townsfolk ask for alms (Empire towns), an offering to Okran (Holy Nation towns) or a donation to the Anti-Slavers' cause. Their faction thinks a little better of you, up to friendly, and what you give counts toward squad titles.")]
     public bool Alms { get; set; } = true;
 
-    [Setting("Moving outlaw camps (test)", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low.")]
-    public bool OutlawCamps { get; set; } = false;
+    [Setting("Moving outlaw camps", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low.")]
+    public bool OutlawCamps { get; set; } = PlayTest.On;
+
+    [Setting("Find contract targets", Hint = "When you take a contract on a named outlaw, word says which town they were seen near. If they aren't out in the world, they're placed once in their own regions. Moving outlaw camps does this itself when it's on.")]
+    public bool ContractTargets { get; set; } = true;
 
     [Setting("Outlaws send men after you", Hint = "An outlaw whose people your squad bloodied, and who lived, sends men after you two to four days later.")]
     public bool OutlawReprisals { get; set; } = true;
@@ -100,35 +117,153 @@ public sealed class LwSettings
     [Setting("Town heat (towns remember crimes)", Hint = "Towns remember your crimes: guards warn, gates react, heat fades with time. Off: nobody reacts to heat.")]
     public bool Heat { get; set; } = true;
 
+    [Setting("News from other mods", Hint = "Other mods can report what happens in the world (a town falls, a siege begins, a caravan is lost). Townsfolk near the place talk about it, and once your squad has heard it, it goes into History, the Atlas and Recap. With an economy mod such as Supply Lines, a local you ask also tells you when their own town is under siege, going hungry, or short of food or goods.")]
+    public bool OtherModsNews { get; set; } = true;
+
+    [Setting("Cage Beast talk", Hint = "With Cage Beast - Roaming Fortress: slavers, Guild crews, caged prisoners and noble hunters on its beasts say a word when your squad comes close, and townsfolk notice your own cage beast.")]
+    public bool CageBeastTalk { get; set; } = true;
+
+    [Setting("Animal companions remembered", Hint = "Squad animals have their own memorials and can earn a title by coming through fights.")]
+    public bool AnimalCompanions { get; set; } = PlayTest.On;
+
+    [Setting("Witnesses remember faces", Hint = "Someone who saw a crime may recognise the same culprit on their return to town.")]
+    public bool WitnessesRememberFaces { get; set; } = true;          // on by default from build cm (the user's choice, 2026-12-06)
+
+    [Setting("Squadmates remember each other", Hint = "In quiet moments a squadmate may speak about a friend they lost or avenged.")]
+    public bool SquadMemories { get; set; } = PlayTest.On;
+
+    [Setting("Anniversaries", Hint = "The squad remembers its first milestones and the friends it lost when another year comes round.")]
+    public bool Anniversaries { get; set; } = true;
+
+    [Setting("Fallen leaders remembered (test)", Hint = "Verified captures and kills spread as local news and are remembered in History and the Atlas.")]
+    public bool FallenLeaderStories { get; set; } = PlayTest.On;
+
+    [Setting("Outpost history", Hint = "Record a finished outpost, its first defence and what a visitor learns about the fight.")]
+    public bool RememberOutposts { get; set; } = true;
+
+    [Setting("Outpost defence record (test)", Hint = "Record the raids your squad fought at its outposts and remember the people who fell there.")]
+    public bool OutpostDefenceRecord { get; set; } = PlayTest.On;
+
+    [Setting("Outpost couriers (test)", Hint = "A trader may carry a recent report to one of your public outposts. Needs Outpost history and News from other mods.")]
+    public bool OutpostCouriers { get; set; } = PlayTest.On;
+
+    [Setting("Town handover history (test)", Hint = "Record changes of town ownership the squad witnesses or learns about. Observing changes requires a client with the town switch hook.")]
+    public bool TownHandovers { get; set; } = PlayTest.On;
+    [Setting("Marks on the world map (test)", Hint = "Meitou v0.20.2-nightly.20261117 and later: the world map marks rivals still about, outlaw camps the Atlas knows and places of news your squad heard this week.")]
+    public bool MapMarks { get; set; } = PlayTest.On;
+    [Setting("Heat on the world map (test)", Hint = "On Meitou 0.24.4 and later, tint towns with heat and known outlaw camps. Amber is noticed, orange is wanted, and red is hunted.")]
+    public bool MapHeat { get; set; } = PlayTest.On;   // on in play test builds (play test cr, 2026-12-09)
+    [Setting("Last known whereabouts (test)", Hint = "Keep the last place a rival or camp was seen or reported. Seen locations and rumours can go stale.")]
+    public bool LastKnownPlaces { get; set; } = PlayTest.On;
+    [Setting("Squadmate chronicle chapters", Hint = "The saved chronicle gives each squadmate a chapter and shows titles within reach.")]
+    public bool ChronicleChapters { get; set; } = true;
+    [Setting("Heard lately (test)", Hint = "Show up to 20 recent TWR conversation openings in the Squad Record on supported Meitou versions.")]
+    public bool HeardLately { get; set; } = PlayTest.On;
+    [Setting("Mark TWR's lines (test)", Hint = "Put a small TWR mark on the mod's dialogue and bubbles on supported Meitou versions.")]
+    public bool MarkTwrLines { get; set; } = PlayTest.On;
+    [Setting("Keep squad memories on import", Hint = "Keep the squad's record, History and keepsakes when importing a save. The imported towns and factions start with fresh memories.")]
+    public bool KeepImportMemory { get; set; } = true;
+    [Setting("Ask townsfolk for news", Hint = "Meitou 0.20.2 and later: right-click someone in a town and ask for news. They tell you the biggest news that has reached them, and your squad has heard it.")]
+    public bool AskForNews { get; set; } = true;
+    [Setting("Factions' change of heart in History", Hint = "Meitou v0.20.2-nightly.20261117 and later: when a faction turns against your squad or warms to it, History says why (a killing, a crime they saw, a war).")]
+    public bool RelationNews { get; set; } = true;
+    [Setting("Towns miss stolen goods", Hint = "Meitou 0.21 and later: goods your people take from a town's shops, homes and machines raise that town's heat. Seen, at once (on top of the crime itself); unseen, when the town misses them half a day later. Worth more, more heat; valuable goods go into History.")]
+    public bool TheftHeat { get; set; } = true;
+
+    [Setting("Prices by reputation (test)", Hint = "Town traders remember your squad's favours, trouble and titles, on clients that expose the trade price hook.")]
+    public bool ReputationPrices { get; set; } = PlayTest.On;
     [Setting("Rivals", Hint = "Someone your squad beats and leaves alive can come back for it: renamed for what happened, stronger each time, talked about in town and listed in the Atlas.")]
     public bool Rivals { get; set; } = true;
+    [Setting("Recruit beaten rivals", Hint = "A rival you defeat three times may ask to join your squad. A rival who killed a squadmate stays an enemy.")]
+    public bool RecruitRivals { get; set; } = true;
+    [Setting("Grudge title (test)", Hint = "Earn a squad title by killing three different known rivals in the field.")]
+    public bool RivalMilestones { get; set; } = PlayTest.On;
     [Setting("Outlaw successors", Hint = "A few days after a named outlaw dies or is jailed, one of their gang takes over the same ground under a new name, with a smaller bounty and a new contract.")]
     public bool OutlawSuccessors { get; set; } = true;
     [Setting("Towns hire bounty hunters", Hint = "A town that has you marked as hunted hires a crew of blades to track your squad down.")]
     public bool BountyHunters { get; set; } = true;
+    [Setting("Bounty crews wait outside towns", Hint = "Crews wait outside any town your squad is in and pick up the hunt when you leave, so a town's guards are not drawn into the fight.")]
+    public bool BountyCrewsWaitOutside { get; set; } = true;
 
     [Setting("Small factions raid big ones (test)", Hint = "Small factions now and then send a raiding party to lurk near a big enemy's town for two days: Flotsam against the Holy Nation, Anti-Slavers against slavers, rebel farmers against the Cities, Cannibal Hunters against cannibals. Talk follows what happened.")]
-    public bool HarassmentRaids { get; set; } = false;
+    public bool HarassmentRaids { get; set; } = PlayTest.On;
 
     [Setting("Trophies and keepsakes", Hint = "Named outlaws carry a token you can take, a fallen squadmate leaves a keepsake to the one who mourns them, and admiring barmen add their faction's charm to a gift. On Meitou 0.18 and later they are worn in a neck slot.")]
     public bool Trophies { get; set; } = true;
+    [Setting("Individual keepsake stories (test)", Hint = "New keepsakes remember who they belonged to. Turn one over to read its story.")]
+    public bool KeepsakeProvenance { get; set; } = PlayTest.On;
+
+    [Setting("Prisoner cases (test)", Hint = "Remember notable captives confirmed in your cages. Word of their capture can reach nearby towns.")]
+    public bool PrisonerCases { get; set; } = PlayTest.On;
+    [Setting("Prisoner deals (test)", Hint = "Choose a lawful delivery for a wanted captive or settle a ransom with a visiting envoy.")]
+    public bool PrisonerDeals { get; set; } = PlayTest.On;
+    [Setting("Western Hive envoys (test)", Hint = "A Western Hive caravan can come to a public outpost to ask about its Queen.")]
+    public bool HiveEnvoys { get; set; } = PlayTest.On;
+    [Setting("Outlaw recovery parties (test)", Hint = "A Dust Bandit second may send people for a captive leader held at a known outpost.")]
+    public bool PrisonerRecovery { get; set; } = PlayTest.On;
+    [Setting("Shek gate recovery (test)", Hint = "Oshar's Kral's Chosen can march on the gate for Maruka. Requires outlaw recovery parties.")]
+    public bool ShekGateRecovery { get; set; } = PlayTest.On;
+    [Setting("Covert prisoner recovery (test)", Hint = "Kiri's Sand Ninjas can sneak in to pick the gate and cell locks. Requires outlaw recovery parties.")]
+    public bool CovertRecovery { get; set; } = PlayTest.On;
+    [Setting("Escorts for freed prisoners (test)", Hint = "Envoys and recovery parties can walk a freed captive home.")]
+    public bool PrisonerEscorts { get; set; } = PlayTest.On;
+
+    [Setting("Guest beds (test)", Hint = "Offer an ordinary bed in a public outpost to visiting traders for 100 cats. Select the bed to offer it or take it off offer.")]
+    public bool GuestBeds { get; set; } = PlayTest.On;
+
+    [Setting("Visible neck charms (test)", Hint = "Show the Shek and Holy Nation charms when worn in the neck slot on supported Meitou builds.")]
+    public bool VisibleNeckCharms { get; set; } = PlayTest.On;
 
     [Setting("Neck slot position: left (restart)", Hint = "Where the neck slot sits in the character window: pixels from its left edge. Takes effect after restarting the game.", Min = 0, Max = 800, Step = 2)]
-    public int NeckSlotX { get; set; } = 420;
+    public int NeckSlotX { get; set; } = 366;    // centred under the info box (play test 2026-12-05: its NECK label sat on the box edge at 336,224)
 
     [Setting("Neck slot position: top (restart)", Hint = "Where the neck slot sits in the character window: pixels from its top edge. Takes effect after restarting the game.", Min = 0, Max = 800, Step = 2)]
-    public int NeckSlotY { get; set; } = 255;
+    public int NeckSlotY { get; set; } = 236;
+
+    [Setting("Kindness remembered", Hint = "Remember people the squad helps in a life-threatening moment. Needs Meitou 0.23 or later.")]
+    public bool KindnessRemembered { get; set; } = true;
+
+    [Setting("Days between kindness reunions", Hint = "Give an old kindness time to be remembered before another person speaks.", Min = 1, Max = 14, Step = 1)]
+    public int KindnessReunionDays { get; set; } = 3;
+
+    [Setting("Squad record in the game's panels", Hint = "Meitou 0.23 and later: each squad member's titles and record in the character panel, how a keepsake's owner fell when you hover over it, and which town signed a bounty hunter's warrant.")]
+    public bool RecordInPanels { get; set; } = true;
 
     [Setting("Atlas tab", Hint = "The Atlas tab: places you know and the people talked about, filled by the gossip your squad overhears.")]
     public bool Atlas { get; set; } = true;
 
-    [Setting("Squad record button position", Hint = "Where the Squad record button sits, if it covers another button.",
-        Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left"])]
+    [Setting("Live Atlas portraits", Hint = "Show the current face and clothing of known people nearby, when Meitou can draw them.")]
+    public bool LiveAtlasPortraits { get; set; } = true;
+
+    [Setting("Saved character tags (test)", Hint = "Keep a saved marker for characters The Wasteland Remembers has verified. Needs a Meitou with character tags.")]
+    public bool SavedCharacterTags { get; set; } = PlayTest.On;
+
+    [Setting("Panel icons (test)", Hint = "Mark earned titles and active features with a small icon on newer Meitou builds.")]
+    public bool PanelIcons { get; set; } = PlayTest.On;
+
+    [Setting("Titles in character names (test, restart)", Hint = "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.")]
+    public bool TitlesInCharacterNames { get; set; } = PlayTest.On;
+
+    [Setting("Lighter checks", Hint = "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.")]
+    public bool LighterChecks { get; set; }
+
+    [Setting("Squad record button position", Hint = "Where the Squad record button at the top of the screen sits, if it covers another button. Hidden: no top button (the TWR button, the hotkey and the map screen's button still open the window).",
+        Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left", "Hidden"])]
     public string RecordButton { get => StatsUi.Position; set => StatsUi.Position = value; }
+
+    [Setting("TWR button above the build button", Hint = "A square TWR button just above the build (hammer) button that opens and closes the Squad record window.")]
+    public bool HudButton { get => StatsUi.ShowHudButton; set => StatsUi.ShowHudButton = value; }
+
+    [Setting("Squad record window look", Hint = "Vanilla: the window and the TWR button in the game's own rusted plates, buttons and paper boxes. Plain: flat colours (try it if a UI mod's skins make the window hard to read).",
+        Options = ["Vanilla", "Plain"])]
+    public string RecordLook { get => StatsUi.Look; set => StatsUi.Look = value; }
 
     [Setting("Squad record hotkey", Hint = "The key that opens and closes the Squad record window. None of these is bound by Kenshi; Off for no key.",
         Options = ["U", "N", "O", "Off"])]
     public string RecordHotkey { get => LivingWasteland.MeitouMod.RecordHotkey.Key; set => LivingWasteland.MeitouMod.RecordHotkey.Key = value; }
+
+    [Setting("Native record hotkey (restart)", Hint = "Use Settings > Controls to bind the record on supported Meitou builds. The current record hotkey choice supplies the initial default.")]
+    public bool NativeRecordHotkey { get; set; } = true;
 
     [Setting("Notices", Hint = "Small messages that float up for a few seconds: a squad member gaining a skill level, and a faction's standing with you going up (green) or down (red).",
         Options = ["Skills and standing", "Skills only", "Standing only", "Off"])]
@@ -142,6 +277,13 @@ public sealed class LwSettings
 
     [Setting("Log quest changes (for testing)", Hint = "Write every quest step change to log.txt (useful for play tests).")]
     public bool LogChanges { get; set; } = true;
+
+    [Setting("Entrusted cargo (test)", Hint = "Allow valuable delivery jobs with a repayment option. Existing obligations can always be settled.")]
+    public bool EntrustedCargo { get; set; }
+
+    volatile bool playtestDiagnostics = PlayTest.On;
+    [Setting("Collect playtest diagnostics", Hint = "Keep a timeline across saves and loads. In Squad record > History, mark a test point or export the playtest log.")]
+    public bool PlaytestDiagnostics { get => playtestDiagnostics; set => playtestDiagnostics = value; }
 }
 
 public sealed class LwMod : IMod
@@ -151,12 +293,13 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261115aj";
+    public const string HelperBuild = "20261222dh";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
     public void Initialize(ModContext c)
     {
+        ActiveFeatures.Clear();
         string path = Path.Combine(c.Folder, "lw_codes.json");
         if (!File.Exists(path))
         {
@@ -165,20 +308,42 @@ public sealed class LwMod : IMod
         }
         var table = JsonSerializer.Deserialize<CodeTable>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("lw_codes.json is empty");
+        WorldKinds.SilentInTheBaseGame = (table.Silent ?? []).ToHashSet(StringComparer.Ordinal);
         LwState.Initial = table.Variables.ToDictionary(v => v.Name, v => v.Initial);
-        Log = line => { LogTally.Count(line); c.Log(line); };
+        PlaytestLog.EngineLog = c.Log;
+        Log = line => { PlaytestLog.Message(line); LogTally.Count(line); c.Log(line); };
         RecordHost.Log = Log;
         SquadRoles.Context = c;
+        JobsPage.Context = c;
+        JobsPage.Details = table.JobDetails ?? [];
+        BountyReceipts.Camps = table.Camps ?? [];
+        BountyReceipts.Register(new HarmonyLib.Harmony("livingwasteland.bountyreceipts"));
+        JobsPage.CargoJobs = JobsPage.Details.Where(job => job.Value.Cargo is not null).Select(job => job.Key).Order(StringComparer.Ordinal).ToArray();
+        EntrustedCargo.Register(c);
         RecordHost.LogChanges = () => Settings.LogChanges;
         RecapLink.Enabled = () => Settings.RecapMoments;
         RecapLink.Source = "LivingWasteland";
         Settings.JobCap = table.Jobs?.Cap ?? 5;
-        SettingsFile.Attach(c.AddSettings(Settings), "LivingWastelandMeitou");
+        UiLanguage.Register(c);
+        PanelLines.LoadArt(c.Folder);
+        MoonscriptLink.Register(c);
+        var settings = c.AddSettings(Settings);
+        SettingsFile.Attach(settings, "LivingWastelandMeitou");
+        CharacterTitleDisplay.WatchSettings(settings);
+        settings.Changed += setting =>
+        {
+            if (PlaytestLog.Enabled || setting.Key == nameof(LwSettings.PlaytestDiagnostics))
+                PlaytestLog.Control(setting.Key, "setting changed", setting.Text);
+        };
         if (table.Jobs is { } jobs) JobVariable = jobs.Variable;
 
         RegisterVariables(c, table.Variables, table.VariableMoments);
         RegisterQuestRoutes(c, table.QuestRoutes);
         RegisterTakes(c, table.TakeItems);
+        RegisterSquadItems(c, table.SquadItems);
+        foreach (var person in table.AboutPeople ?? [])
+            c.AddDialogueCondition(person.Code, check => check.Matches(StillAbout(check.World, person.Item)));
+        RegisterCarried(c, table.Carried);
         Rumours = table.Rumours ?? [];
         foreach (var r in Rumours)
         {
@@ -187,6 +352,21 @@ public sealed class LwMod : IMod
         }
         if (table.Jobs is { CapCondition: > 0 } j)
             c.AddDialogueCondition(j.CapCondition, check => check.Matches(LwState.For(check.World).Get(JobVariable) < Settings.JobCap));
+        if (table.ContractOffers is { } contracts)
+        {
+            c.AddDialogueCondition(contracts.Offer, check =>
+            {
+                bool ok = ContractOffers.Allows(check.World, check.Subject, check.Condition.Value);
+                if (!ok) OfferWhy(check.World, check.Speaker, check.Subject, $"band {check.Condition.Value}", $"the squad isn't ready for band {check.Condition.Value} work (or is carrying someone)");
+                return check.Matches(ok);
+            });
+            c.AddDialogueCondition(contracts.Handin, check =>
+            {
+                int index = check.Condition.Value - 1;
+                return check.Matches(index >= 0 && index < contracts.Targets.Count &&
+                    ContractOffers.CarryingTarget(check.World, check.Subject, contracts.Targets[index]));
+            });
+        }
 
         RegisterNotoriety(c, table.Notoriety);
         RegisterNews(c, table.Outlaws ?? [], table.Wars ?? []);
@@ -195,25 +375,67 @@ public sealed class LwMod : IMod
         RegisterCamps(c, table.Camps ?? [], table.CampNews);
         RegisterTemperaments(c, table.Temperaments);
         RegisterMemorials(c, table.Memorials);
+        if (table.AtRebirth > 0)
+            c.AddDialogueCondition(table.AtRebirth, check => check.Matches(AtRebirth(check.World, check.Speaker)));
+        if (table.LivedIn > 0)
+            c.AddDialogueCondition(table.LivedIn, check => check.Matches(LivedIn(check.World, check.Speaker)));
+        if (table.Pacifier > 0)
+            c.AddDialogueCondition(table.Pacifier, check =>
+            {
+                var characters = check.World.Characters;
+                bool pacifier = characters.TryResolveNext(check.Speaker, out int slot) &&
+                    characters.Cold(slot)?.RecordId is "58277-Dialogue.mod" or "58278-Dialogue.mod" or "58279-Dialogue.mod"
+                        or "58280-Dialogue.mod" or "58287-Dialogue.mod" or "65061-Dialogue.mod";
+                return check.Matches(pacifier);
+            });
+        if (table.Night > 0)
+            c.AddDialogueCondition(table.Night, check => check.Matches(WorldKinds.IsNight(check.World.GameHours)));
+        if (table.Animal > 0)
+            c.AddDialogueCondition(table.Animal, check => check.Matches(IsAnimal(check.World, check.Subject)));
+        if (table.CarryingStranger > 0)
+            c.AddDialogueCondition(table.CarryingStranger, check => check.Matches(CarryingStranger(check.World, check.Subject)));
+        if (table.Business is { Code: > 0 } business)
+        {
+            var unlockable = new HashSet<string>(business.Roots ?? [], StringComparer.Ordinal);
+            c.AddDialogueCondition(business.Code, check => check.Compare(UnlockedBusiness(check.World, check.Speaker, unlockable)));
+            var speakers = new BusinessSpeakers(business.Speakers, business.LeaderSquads, business.MemberSquads);
+            if (business.SpeakerCode > 0)
+                c.AddDialogueCondition(business.SpeakerCode, check => check.Compare(DoesBusiness(check.World, check.Speaker, speakers) ? 1 : 0));
+        }
+        if (table.Gear is { } gear)
+        {
+            if (gear.Weapon > 0) c.AddDialogueCondition(gear.Weapon, check => check.Compare(GearLevelOn(check.World, check.Subject, armour: false)));
+            if (gear.Armour > 0) c.AddDialogueCondition(gear.Armour, check => check.Compare(GearLevelOn(check.World, check.Subject, armour: true)));
+        }
+        if (table.Said is { Code: > 0 } said)
+            c.AddDialogueEffect(said.Code, act =>
+            {
+                Log(LogTally.SaidLine(said.Roots ?? [], act.Effect.Value,
+                    SaidName(act.World, act.Speaker), SaidName(act.World, act.Target)));
+                HeardLately.Record(act);
+            });
         foreach (var np in table.NearPlaces ?? [])
         {
             string town = np.Town;
             c.AddDialogueCondition(np.Code, check => check.Matches(NearTown(check.World, check.Speaker, town)));
         }
+        foreach (var fp in table.FarPlaces ?? [])
+        {
+            string town = fp.Town;
+            c.AddDialogueCondition(fp.Code, check => check.Matches(TownRing(check.World, check.Speaker, town) == 1));
+        }
         if (table.Favours is { } favours)
         {
             c.AddDialogueEffect(favours.Code, act => { if (Settings.ContractFavours) Favour(act.World, act.Speaker, act.Effect.Value, favours.Cap); });
-            if (favours.Alms > 0)
-                c.AddDialogueEffect(favours.Alms, act =>
+            if (favours.AlmsQuote > 0)
+                c.AddDialogueCondition(favours.AlmsQuote, check =>
                 {
-                    // alms and offerings: the giver's faction thinks better of the squad (+1 per 100 cats, at most +4, same cap as contract
-                    // favours), and the cats count toward the squad's alms titles
-                    int cats = act.Effect.Value;
-                    if (!Settings.Alms || cats <= 0) return;
-                    Favour(act.World, act.Speaker, Math.Clamp(cats / 100, 1, 4), favours.Cap);
-                    if (LwDeeds.For(act.World) is { } d)
-                        foreach (var said in d.Record.SetCrewStat("alms", d.Record.CrewStat("alms") + cats)) act.World.Post(said);
+                    int offer = check.Condition.Value;
+                    return check.Matches(Settings.Alms &&
+                        (int)QuoteAlms(check.World, check.Speaker, offer / 10, favours.Cap) == offer % 10);
                 });
+            if (favours.Alms > 0)
+                c.AddDialogueEffect(favours.Alms, act => GiveAlms(act.World, act.Speaker, act.Effect.Value, favours.Cap));
         }
         if (table.Marches is { } marches)
             c.AddDialogueCondition(marches.Marching, check => check.Matches(Marches.IsMarching(check.World, LwState.For(check.World).Population, check.Subject)));
@@ -226,8 +448,8 @@ public sealed class LwMod : IMod
                 c.AddDialogueCondition(raids[i].State, check => check.Compare(RaidsSystem.For(check.World)?.StateOf(check.World, k) ?? 0));
                 c.AddDialogueCondition(raids[i].Town, check => check.Compare(RaidsSystem.For(check.World)?.TownOf(check.World, k) ?? 0));
             }
-            c.AddDebugCommand("Wasteland Remembers: raids", _ => !Settings.HarassmentRaids ? "raids are off (the Squad record window's Settings tab)"
-                : RaidsSystem.Latest?.Summary(null) ?? "no world yet", hasField: false);
+            c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: raids"), _ => !Settings.HarassmentRaids ? "raids are off (the Squad record window's Settings tab)"
+                : RaidsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         }
         if (table.Atlas is { } atlas)
             c.AddSystem("lw-atlas", ctx => new AtlasSystem(atlas, ctx.Find<Meitou.Simulation.Dialogue.DialogueSystem>(), ctx.Data), SystemAnchor.End);
@@ -235,22 +457,81 @@ public sealed class LwMod : IMod
         {
             LivingWasteland.MeitouMod.Trophies.Keepsake = keepsake;
             LivingWasteland.MeitouMod.Trophies.AddSlot(c, Settings.NeckSlotX, Settings.NeckSlotY);
+            TrophyLooks.Register(c);
         }
         LivingWasteland.MeitouMod.Trophies.Warrant = table.Trophies?.Warrant;
+        if (table.Trophies?.Keepsakes is { Count: > 0 } keepsakes)
+        {
+            KeepsakeBook.Slots = keepsakes;
+            c.AddSystem("lw-keepsakes", ctx => new KeepsakeBook(ctx.Data), SystemAnchor.End);
+        }
+        if (table.Trophies is { } trophies)
+            ItemUses.Register(c, [.. trophies.Keepsakes ?? [], trophies.Warrant ?? ""]);
+        if (table.Graves is { } graves)
+        {
+            Graves.Register(c, graves, Log);
+            Graves.RegisterPlacementRule(c, Log);
+            GraveBook.Register(c);
+        }
+        AidUseWatch.Register(c);
+        if (KindnessWatch.Available) KindnessVoices.Load(c.Folder, c.Log);
+        c.Log(KindnessWatch.Available ? "kindness remembered: recording verified deeds"
+            : "kindness remembered: needs Meitou 0.23 or later");
+        RelationWatch.Register(c);
+        TradeReputation.Register(c);
+        c.AddSystem("lw-thefts", _ => new TheftsSystem(), SystemAnchor.End);
+        Thefts.Register(c);
+        WorldReady.Register(c);
         if (table.Hunters is { Squad: { Length: > 0 } crew })
         {
             c.AddSystem("lw-hunters", ctx => new HuntersSystem(crew, ctx.Find<PopulationSystem>(), ctx.Data), SystemAnchor.End);
-            c.AddDebugCommand("Wasteland Remembers: bounty hunters", _ => !Settings.BountyHunters ? "bounty hunters are off (the Squad record window's Settings tab)"
-                : HuntersSystem.Latest?.Summary() ?? "no world yet", hasField: false);
+            c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: bounty hunters"), _ => !Settings.BountyHunters ? "bounty hunters are off (the Squad record window's Settings tab)"
+                : HuntersSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         }
         // rivals (Rivals.cs): survivors the squad left alive who come back for it; their names in the town talk through word swaps
         c.AddSystem("lw-rivals", ctx =>
         {
-            Pursuit.Ai = ctx.Find<Meitou.Simulation.Ai.AiSystem>();       // for pursuers' assault orders (Pursuit.Steer)
-            return new RivalsSystem(ctx.Data);
+            return new RivalsSystem(ctx.Data) { Population = ctx.Find<PopulationSystem>() };
         }, SystemAnchor.End);
-        c.AddDebugCommand("Wasteland Remembers: rivals", _ => !Settings.Rivals ? "rivals are off (the Squad record window's Settings tab)"
-            : RivalsSystem.Latest?.Summary() ?? "no world yet", hasField: false);
+        RivalOffers.Register(c);
+        RivalsSystem.RegisterRoadRule(c);   // a hunting rival skips the fights of the road off screen (Rivals.Road.cs; Meitou with the hook)
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: rivals"), _ => !Settings.Rivals ? "rivals are off (the Squad record window's Settings tab)"
+            : RivalsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
+        // news from other mods (News.cs, WastelandApi.Report): towns near the place talk about it through word swaps
+        c.AddSystem("lw-news", ctx => new NewsSystem(ctx.Data), SystemAnchor.End);
+        // Cage Beast - Roaming Fortress (CageBeastTalk.cs): its caravans and herds speak up when the squad comes close
+        c.AddSystem("lw-cage-beast", ctx => new CageBeastTalk(ctx.Data), SystemAnchor.End);
+        TownSwitchWatch.Register(c);
+        PrisonerCases.Register(c, table.Camps ?? []);
+        GuestBeds.Register(c);
+        DeathNotices.Register(c);
+        StoryStatuses.Register(c);
+        PlatoonFates.Register(c);
+        LifecycleWatch.Register(c);
+        OutpostMemories.Register(c);
+        Couriers.Register(c);
+        HiveEnvoys.Register(c);
+        PrisonerRecovery.Register(c, table.Camps ?? []);
+        PrisonerEscorts.Register(c);
+        TestCaptive.Register(c, table.Camps ?? []);
+        if (PlayTest.On) PlayTestShortcuts.Register(c, table.Camps ?? []);
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: news from other mods"), _ => NewsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
+        if (PlayTest.On)
+            c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: test news (type a town)"), d =>
+            {
+                if (string.IsNullOrWhiteSpace(d.Field)) return "type a town's name, e.g. Stack; it is reported as besieged (as another mod would)";
+                NewsSystem.TestReports.Enqueue(("siege-began", d.Field.Trim()));
+                return $"reporting a siege at {d.Field.Trim()} (see the log and the news row)";
+            }, hasField: true);
+        if (table.News is { } nw)
+        {
+            NewsSystem.Tokens = nw.Tokens;
+            for (int k = 0; k < nw.Codes.Count; k++)
+            {
+                int slot = k;
+                c.AddDialogueCondition(nw.Codes[k], check => check.Compare(NewsSystem.For(check.World)?.SlotValue(check.World, slot, check.Speaker) ?? 0));
+            }
+        }
         if (table.Rivals is { } rv)
         {
             RivalsSystem.Tokens = rv.Tokens;
@@ -260,20 +541,44 @@ public sealed class LwMod : IMod
                 c.AddDialogueCondition(rv.Codes[k], check => check.Compare(RivalsSystem.For(check.World)?.SlotValue(check.World, slot, check.Speaker) ?? 0));
             }
         }
-        if (table.Gossip is { Code: > 0 } g) c.AddDialogueCondition(g.Code, check => check.Matches(GossipRoll(check) < Settings.Gossip / 200.0));
+        // and nobody runs through every rumour in town (seen in play, bv: one vagrant told them all): GossipMemory.MaxPerDay each
+        GossipLink.DeliveryAvailable = table.Gossip is { Delivery: > 0 };
+        if (table.Gossip is { Code: > 0 } g)
+        {
+            c.AddDialogueCondition(g.Code, check => check.Matches(GossipAllowed(check, writtenChance: g.WrittenChance)));
+            if (g.Road > 0) c.AddDialogueCondition(g.Road, check => check.Matches(GossipAllowed(check, RumourTopic.Road, writtenChance: g.WrittenChance)));
+            if (g.Civic > 0) c.AddDialogueCondition(g.Civic, check => check.Matches(GossipAllowed(check, RumourTopic.Civic, writtenChance: g.WrittenChance)));
+            if (g.Uncounted > 0) c.AddDialogueCondition(g.Uncounted, check => check.Matches(GossipAllowed(check, uncounted: true, writtenChance: g.WrittenChance)));
+            if (g.Rival > 0) c.AddDialogueCondition(g.Rival, check => check.Matches(!GossipLink.Preview || GossipAllowed(check, RumourTopic.Road, writtenChance: true)));
+            if (g.Delivery > 0) c.AddDialogueEffect(g.Delivery, GossipLink.Queue);
+        }
         if (table.Talk is { Code: > 0 } t)
         {
+            if (t.Victory > 0)
+                c.AddDialogueCondition(t.Victory, check => check.Matches(VictoryTalkAllowed(check.World, check.Speaker, check.Subject)));
             c.AddDialogueCondition(t.Code, check => check.Matches(TalkPacer.Allow(check.World, check.Speaker)
-                && (Settings.Talk >= 100 || GossipRoll(check, 0x5A17) < Settings.Talk / 100.0)));
+                // 2.88: nobody at a card table of PZA's Minigames speaks or is spoken to (CardTable)
+                && !CardTable.Busy(check.World, check.Speaker) && !CardTable.Busy(check.World, check.Subject)
+                // 2.97: nor does a guest another mod is hosting (Bathhouse, House of Pancakes), nor are they spoken to
+                && !BathhouseGuests.Visiting(check.World, check.Speaker) && !BathhouseGuests.Visiting(check.World, check.Subject)
+                // lines fired on purpose (victory, mourning, criers) play unless the amount is 0; the amount thins the rest (play test of
+                // bg: at the default 40% a lone fighter's victory lines were mostly lost to the roll)
+                && (Settings.Talk >= 100 || (TalkPacer.Exempting && Settings.Talk > 0) || GossipRoll(check, 0x5A17) < Settings.Talk / 100.0)));
             foreach (var (feature, code) in t.Features ?? [])
             {
                 Func<bool> on = feature switch { "jobs" => () => Settings.Jobs, "titles" => () => Settings.TitleReactions, "memorials" => () => Settings.Memorials, "alms" => () => Settings.Alms, _ => () => true };
                 c.AddDialogueCondition(code, check => check.Matches(on()));
             }
         }
-        c.AddSystem("lw-state", ctx => new LwSystem(ctx.Find<PopulationSystem>(), ctx.Find<DialogueSystem>(), ctx.Data), SystemAnchor.End);
-        c.AddDebugCommand("Wasteland Remembers: quests", _ => LwState.Latest?.Summary() ?? "no world yet", hasField: false);
-        c.AddDebugCommand("Wasteland Remembers: give up job (number or name)", d =>
+        c.AddSystem("lw-state", ctx =>
+        {
+            var population = ctx.Find<PopulationSystem>();
+            JobsPage.StateTrue = population is null ? null : state => population.States.IsTrue(state);
+            JobsPage.NamedKilled = name => LwDeeds.Latest?.Record.KilledNamed(name) == true;
+            return new LwSystem(population, ctx.Find<DialogueSystem>(), ctx.Data);
+        }, SystemAnchor.End);
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: quests"), _ => LwState.Latest?.Summary() ?? "no world yet", hasField: false);
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: give up job (number or name)"), d =>
         {
             if (string.IsNullOrWhiteSpace(d.Field)) return "type the job's number from the quests row, or part of its name";
             d.Enqueue(new GiveUpJob(d.Field) { Tick = d.Tick });
@@ -283,6 +588,7 @@ public sealed class LwMod : IMod
         DataBuild = data;
         c.Log(data == HelperBuild ? $"build {HelperBuild} (data and helper match)"
             : $"WARNING: data build {data} but helper build {HelperBuild}: run install_meitou.bat from the newest build folder, then restart Meitou");
+        c.Log($"engine AI calls: PlatoonJobs.For {AiCompat.JobsShape}, attack orders by {AiCompat.AttackOrder}");
         c.Log($"{table.Variables.Count} quest variables, {table.TakeItems.Count} take-item codes, {Rumours.Count} rumour subjects, job limit {Settings.JobCap}, bar talk {(Settings.BarTalk ? "on" : "off")}");
     }
 
@@ -317,6 +623,18 @@ public sealed class LwMod : IMod
         h = (h ^ (h >> 31)) * 0xBF58476D1CE4E5B9UL;
         h ^= h >> 29;
         return (h >> 11) / (double)(1UL << 53);
+    }
+
+    static bool GossipAllowed(DialogueCheck check, RumourTopic topic = RumourTopic.Any, bool uncounted = false, bool writtenChance = false)
+    {
+        if (GossipRoll(check) >= Settings.Gossip / (writtenChance ? 100.0 : 200.0)) return false;
+        if (GossipLink.Preview)
+        {
+            if (uncounted) return true;
+            if (topic != RumourTopic.Any && GiverRules.SpeakerTopic(RecordNameOf(check.World, check.Speaker)) is var role
+                && role != RumourTopic.Any && role != topic) return false;
+        }
+        return GossipLink.For(check.World).MayTell(GossipLink.Key(check.World, check.Speaker), check.World.GameHours);
     }
 
     /// <summary>
@@ -366,6 +684,8 @@ public sealed class LwMod : IMod
                 && ids.Any(id => d.Holds(check.World, check.Subject, id));
             return check.Matches(Settings.TitleReactions && hated);
         });
+        if (t.Giver > 0)
+            c.AddDialogueCondition(t.Giver, check => check.Matches(MayOfferWork(check.World, check.Speaker)));
         foreach (var g in t.Gifts ?? [])
         {
             string item = g.Item;
@@ -376,13 +696,23 @@ public sealed class LwMod : IMod
 
     /// <summary>Memorials (Deeds.cs, Notoriety.cs): the target is a dead squadmate; days since the last loss; the town of the last loss;
     /// the target's faction killed one of the squad within the last 60 game days.</summary>
+    /// <summary>Metres between two characters (the game's units are tenths of a metre); far away when either can't be found, so a "closer
+    /// than" condition fails rather than firing on a stale handle.</summary>
+    internal static double MetresApart(World world, CharacterId a, CharacterId b)
+    {
+        var table = world.Characters;
+        if (a == b || !table.TryResolveNext(a, out int i) || !table.TryResolveNext(b, out int j)) return 1e6;
+        return System.Numerics.Vector3.Distance(table.Next[i].Position, table.Next[j].Position) / 10.0;
+    }
+
     static void RegisterMemorials(ModContext c, MemorialTable? t)
     {
         if (t is null) return;
         c.AddDialogueCondition(t.Mourn, check =>
         {
             var table = check.World.Characters;
-            bool fallen = table.TryResolveNext(check.Subject, out int s) && table.Cold(s) is { IsPlayer: true, Medical.Dead: true };
+            bool fallen = table.TryResolveNext(check.Subject, out int s) &&
+                table.Cold(s) is { IsPlayer: true, Medical.Dead: true } cold && !OtherModsPeople.Runs(check.World, cold);
             return check.Matches(fallen);
         });
         if (t.SquadNear > 0)
@@ -394,10 +724,18 @@ public sealed class LwMod : IMod
                 var at = table.Next[me].Position;
                 int n = 0;
                 for (int i = 0; i < table.HighWater; i++)
-                    if (i != me && table.Next[i].Alive && table.Cold(i) is { IsPlayer: true, Animal: null, Medical: { Incapacitated: false, Dead: false } }
-                        && System.Numerics.Vector3.DistanceSquared(table.Next[i].Position, at) < 500f * 500f) n++;
+                    if (i != me && table.Next[i].Alive && table.Cold(i) is { IsPlayer: true, Animal: null, Medical: { Incapacitated: false, Dead: false } } cold
+                        && System.Numerics.Vector3.DistanceSquared(table.Next[i].Position, at) < 500f * 500f
+                        && !OtherModsPeople.Runs(check.World, cold)) n++;
                 return check.Compare(n);
             });
+        // Living Voices voices these moments itself: TWR's squad lines for them ask for 0 and stand down (COMPATIBILITY.md)
+        if (t.VoicesAfterBattle > 0)
+            c.AddDialogueCondition(t.VoicesAfterBattle, check => check.Compare(LivingVoicesLink.VoicesTopic(check.World, "AfterBattle") ? 1 : 0));
+        if (t.VoicesPatching > 0)
+            c.AddDialogueCondition(t.VoicesPatching, check => check.Compare(LivingVoicesLink.VoicesTopic(check.World, "PatchingUp") ? 1 : 0));
+        if (t.TargetNear > 0)
+            c.AddDialogueCondition(t.TargetNear, check => check.Compare(MetresApart(check.World, check.Speaker, check.Subject)));
         c.AddDialogueCondition(t.LossDays, check => check.Compare(LwDeeds.For(check.World)?.Record.DaysSinceLoss(check.World.GameHours) ?? 1e6));
         c.AddDialogueCondition(t.LossTown, check =>
         {
@@ -425,23 +763,80 @@ public sealed class LwMod : IMod
 
     static string TemperKey(string faction, int key) => $"@temper {faction}|{key}";
 
-    /// <summary>Contract favours: the speaker's faction (the job's giver) thinks better of the player by <paramref name="amount"/>, but a favour
-    /// never lifts the relation past <paramref name="cap"/> (friendly; allies, who fight for you, start at 50) and never touches a relation already
-    /// there or a hostile faction's (a job for an enemy does not make it a friend).</summary>
-    static void Favour(World world, CharacterId speaker, int amount, int cap)
+    internal enum AlmsQuote { Full, Partial, Capped, NoGain }
+
+    static int AlmsGain(int cats) => Math.Clamp(cats / 100, 1, 4);
+
+    internal static AlmsQuote QuoteAlms(World world, CharacterId speaker, int cats, int cap)
+    {
+        if (Standing(world, speaker) is not { } standing ||
+            standing.Relation <= Meitou.Data.Gameplay.FactionRelations.HostileThreshold) return AlmsQuote.NoGain;
+        if (standing.Relation >= cap) return AlmsQuote.Capped;
+        return cap - standing.Relation < AlmsGain(cats) ? AlmsQuote.Partial : AlmsQuote.Full;
+    }
+
+    internal static void GiveAlms(World world, CharacterId speaker, int cats, int cap)
+    {
+        if (!Settings.Alms || cats <= 0) return;
+        ApplyFavour(world, speaker, AlmsGain(cats), cap, donation: true);
+        if (LwDeeds.For(world) is not { } deeds) return;
+        string recipient = FactionOf(world, speaker) is { Length: > 0 } name ? $" to {FactionInSentence(name)}" : "";
+        deeds.Record.Note($"The squad donated {cats} cats{recipient}.");
+        foreach (var said in deeds.Record.SetCrewStat("alms", deeds.Record.CrewStat("alms") + cats)) world.Post(said);
+    }
+
+    static (int Faction, string Name, float Relation)? Standing(World world, CharacterId speaker)
     {
         var data = LwState.For(world).Data;
-        if (data is null || world.Player.Faction < 0 || amount <= 0 || FactionOf(world, speaker) is not { } name) return;
-        int f = data.FactionIndex(name);
-        if (f < 0 || f == world.Player.Faction) return;
-        float now = data.Relations.Get(world.Player.Faction, f);
+        var table = world.Characters;
+        if (data is null || world.Player.Faction < 0 || world.Player.Faction >= data.Factions.Count ||
+            !table.TryResolveNext(speaker, out int slot) || table.Cold(slot) is not { Faction: var f } ||
+            f < 0 || f >= data.Factions.Count || f == world.Player.Faction || data.Factions[f].Name.Length == 0) return null;
+        return (f, data.Factions[f].Name, data.Relations.Get(f, world.Player.Faction));
+    }
+
+    static string FactionInSentence(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
+
+    /// <summary>A name for the "said" log line: the squad's own name for a squadmate (<see cref="LwDeeds.Who"/>), else the character's.</summary>
+    internal static string? SaidName(World world, CharacterId id)
+    {
+        if (!world.Characters.TryResolveNext(id, out int slot) || world.Characters.Cold(slot) is not { } cold) return null;
+        return cold.IsPlayer && LwDeeds.For(world) is { } deeds ? deeds.Who(cold) : cold.Name;
+    }
+
+    internal static void Favour(World world, CharacterId speaker, int amount, int cap) =>
+        ApplyFavour(world, speaker, amount, cap, donation: false);
+
+    static void ApplyFavour(World world, CharacterId speaker, int amount, int cap, bool donation)
+    {
+        if (amount <= 0 || Standing(world, speaker) is not { } standing) return;
+        var (f, name, now) = standing;
         if (now >= cap || now <= Meitou.Data.Gameplay.FactionRelations.HostileThreshold) return;
-        var (before, after) = data.Relations.Add(world.Player.Faction, f, Math.Min(amount, cap - now));
-        string shown = name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
+        var data = LwState.For(world).Data!;
+        var (before, after) = data.Relations.Add(f, world.Player.Faction, Math.Min(amount, cap - now));
+        string shown = FactionInSentence(name);
         world.Post(after >= cap ? $"{char.ToUpperInvariant(shown[0])}{shown[1..]} count you as friends now. Not the kind who'd bleed for you, but friends."
             : $"{char.ToUpperInvariant(shown[0])}{shown[1..]} think a little better of you.");
-        if (after >= cap && LwDeeds.For(world) is { } deeds) deeds.Record.Note($"Enough jobs done for {shown}: they count the squad as friends.");
+        if (!donation && after >= cap && LwDeeds.For(world) is { } deeds) deeds.Record.Note($"Enough jobs done for {shown}: they count the squad as friends.");
         if (Settings.LogChanges) Log($"favour: {name} {before:0} -> {after:0}");
+    }
+
+    /// <summary>The name of the character's record ("Starving Vagrant"), or null if it can't be read.</summary>
+    /// <summary>The giver condition on every offer of work: not a vagrant, and not someone who sells (GiverRules).</summary>
+    internal static bool MayOfferWork(World world, CharacterId who)
+    {
+        var data = LwState.For(world).Data;
+        var table = world.Characters;
+        var record = data is not null && table.TryResolveNext(who, out int s) && table.Cold(s) is { RecordId: { } id } ? data.Db.Find(id) : null;
+        return GiverRules.MayOffer(record?.Name, record?.GetBool("is trader") ?? false);
+    }
+
+    internal static string? RecordNameOf(World world, CharacterId who)
+    {
+        var data = LwState.For(world).Data;
+        var table = world.Characters;
+        if (data is null || !table.TryResolveNext(who, out int s) || table.Cold(s) is not { RecordId: { } id }) return null;
+        return data.Db.Find(id)?.Name;
     }
 
     static string? FactionOf(World world, CharacterId who)
@@ -452,18 +847,24 @@ public sealed class LwMod : IMod
         return cold.Faction >= 0 && cold.Faction < data.Factions.Count ? data.Factions[cold.Faction].Name : null;
     }
 
-    /// <summary>Gives `count` of an item to the effect's target (a barman's "on the house"); logged, nothing happens if there is no room.</summary>
+    /// <summary>Gives `count` of an item to the effect's target (a barman's "on the house") and says so; what doesn't fit is dropped at their feet,
+    /// as the game does with its own gifts.</summary>
     static void Give(DialogueAct act, string itemRecord, int count)
     {
         var data = LwState.For(act.World).Data;
         var table = act.World.Characters;
         if (data is null || !table.TryResolveNext(act.Target, out int slot) || table.Cold(slot)?.Inventory is not { } inventory) return;
-        int given = 0;
+        int given = 0, dropped = 0;
         for (; given < count; given++)
         {
-            if (data.Items.Create(itemRecord) is not { } item || !inventory.Add(item)) break;
+            if (data.Items.Create(itemRecord) is not { } item) break;
+            if (InventoryCompat.Add(inventory, item)) continue;
+            act.World.GroundItems.Drop(item, table.Next[slot].Position, 0);
+            dropped++;
         }
-        if (Settings.LogChanges) Log($"gift: {given} of {count} x {data.Db.Find(itemRecord)?.Name ?? itemRecord}");
+        string name = data.Db.Find(itemRecord)?.Name ?? itemRecord;
+        if (given > 0) act.World.Post($"Received {name}{(given > 1 ? $" x{given}" : "")}{(dropped > 0 ? " (no room: it's on the ground)" : "")}");
+        if (Settings.LogChanges) Log($"gift: {given} of {count} x {name}{(dropped > 0 ? $", {dropped} on the ground" : "")}");
     }
 
     /// <summary>How far a character stands from an outlaw's ground (float.MaxValue when unknown: then reach does not limit and no bonus is paid).</summary>
@@ -474,10 +875,17 @@ public sealed class LwMod : IMod
     /// default; the map is about 30 km across) of any town of that name (several cannibal villages share one). A town the world does not have
     /// (renamed or removed by another mod) does not hold talk back.
     /// </summary>
-    static bool NearTown(World world, CharacterId who, string town)
+    static bool NearTown(World world, CharacterId who, string town) => TownRing(world, who, town) == 0;
+
+    /// <summary>
+    /// Which ring of a town's news a speaker is in (CampRules.NewsRing): 0 near (within 1.6 times the "Outlaw news range", 8 km by
+    /// default), 1 far (out to twice that: the garbled versions, content/x_far_news.json), 2 beyond. A town the world does not have
+    /// (renamed or removed by another mod), or a speaker who can't be found, counts as near: the plain news is said, the garbled is not.
+    /// </summary>
+    internal static int TownRing(World world, CharacterId who, string town)
     {
         var data = LwState.For(world).Data;
-        if (data is null || !world.Characters.TryResolveNext(who, out int s)) return true;
+        if (data is null || !world.Characters.TryResolveNext(who, out int s)) return 0;
         var at = townAt.GetOrAdd(town, t =>
         {
             var list = new List<System.Numerics.Vector3>();
@@ -485,15 +893,93 @@ public sealed class LwMod : IMod
                 if (data.Sites[i].Town.Name == t || data.Sites[i].Record.Name == t) list.Add(data.Sites[i].Position);
             return [.. list];
         });
-        if (at.Length == 0) return true;
+        if (at.Length == 0) return 0;
         var me = world.Characters.Next[s].Position;
         int km = (int)MathF.Ceiling(Math.Max(1, Settings.NewsReach) * 1.6f);
+        float best = float.MaxValue;
         foreach (var p in at)
         {
             float dx = me.X - p.X, dz = me.Z - p.Z;
-            if (CampRules.InReach(MathF.Sqrt(dx * dx + dz * dz), km)) return true;
+            best = MathF.Min(best, MathF.Sqrt(dx * dx + dz * dz));
         }
-        return false;
+        return CampRules.NewsRing(best, km);
+    }
+
+    /// <summary>
+    /// How many of <paramref name="lines"/> (game business lines that start locked: the gate guards' drug-bust bribe, a rescued
+    /// character's thanks) are unlocked for <paramref name="speaker"/> now. Our casual Talk To on their packages waits while one is open.
+    /// </summary>
+    internal static int UnlockedBusiness(World world, CharacterId speaker, IReadOnlySet<string> lines)
+    {
+        if (lines.Count == 0 || !world.Characters.TryResolveNext(speaker, out int slot)
+            || world.Characters.Cold(slot)?.DialogueLocks is not { Count: > 0 } locks) return 0;
+        int open = 0;
+        foreach (var (line, locked) in locks)
+            if (!locked && lines.Contains(line)) open++;
+        return open;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="speaker"/> trades, hires or pays: from their own dialogue (their character record), or from the dialogue of the
+    /// squad they are in (its template, as its leader or a member, as Meitou picks what they speak from). A job offer on a package they share
+    /// with others waits for a speaker who does not, so their menu stays theirs.
+    /// </summary>
+    internal static bool DoesBusiness(World world, CharacterId speaker, BusinessSpeakers business)
+    {
+        if (!world.Characters.TryResolveNext(speaker, out int slot) || world.Characters.Cold(slot) is not { } cold) return false;
+        if ((world.Uniques.RecordOf(speaker) ?? cold.RecordId) is { } record && business.Records.Contains(record)) return true;
+        return cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { } squad
+            && (squad.Leader == speaker ? business.LeaderSquads : business.MemberSquads).Contains(squad.TemplateId);
+    }
+
+    internal sealed class BusinessSpeakers(IEnumerable<string>? records, IEnumerable<string>? leaderSquads = null, IEnumerable<string>? memberSquads = null)
+    {
+        public readonly HashSet<string> Records = new(records ?? [], StringComparer.Ordinal);
+        public readonly HashSet<string> LeaderSquads = new(leaderSquads ?? [], StringComparer.Ordinal);
+        public readonly HashSet<string> MemberSquads = new(memberSquads ?? [], StringComparer.Ordinal);
+    }
+
+    internal static bool AtRebirth(World world, CharacterId speaker)
+    {
+        if (LwState.RegisteredIn(world)?.Data is not { } data || !world.Characters.TryResolveNext(speaker, out int slot)) return false;
+        int site = data.TownAt(world.Characters.Next[slot].Position);
+        return site >= 0 && data.Sites[site].Record.Id == "18921-Newwworld.mod";
+    }
+
+    /// <summary>Alive and not in the squad: people don't gossip about where to hire someone who already walks with you, or who died at your side
+    /// (SWEEP.md F19).</summary>
+    internal static bool StillAbout(World world, string record) =>
+        world.Uniques.StateOf(record) != Meitou.Simulation.Factions.UniqueState.Dead &&
+        !(world.Uniques.Find(record) is { Handle.IsNone: false } entry && world.Characters.TryResolveNext(entry.Handle, out int slot) &&
+            world.Characters.Cold(slot) is { IsPlayer: true });
+
+    /// <summary>Whether the speaker is in a town people live and trade in, and which would have them. The game's own "entered a town" event
+    /// also comes for wolf dens, ruins, labs and bandit camps (SWEEP.md F37).</summary>
+    internal static bool LivedIn(World world, CharacterId speaker)
+    {
+        if (LwState.RegisteredIn(world)?.Data is not { } data || !world.Characters.TryResolveNext(speaker, out int slot)) return false;
+        int site = data.TownAt(world.Characters.Next[slot].Position);
+        if (site < 0 || site >= data.Sites.Count || !TownHeatSite.LivedIn(data.Sites[site])) return false;
+        int owner = site < data.SiteFactions.Count ? data.SiteFactions[site] : -1;
+        return owner >= 0 && owner < data.Factions.Count && owner != world.Player.Faction &&
+            !WorldKinds.ComesForYou(data.Factions[owner].Name, data.Relations.Get(owner, world.Player.Faction));
+    }
+
+    static readonly HashSet<string> offerWhy = new(StringComparer.Ordinal);
+    const double OfferWhyMetres = 10;
+
+    /// <summary>Why a contract wasn't offered, to log.txt once per giver and reason (dialogue checks run every frame while hovering).
+    /// Only for a giver the squad stands beside: after 0.43.3 Meitou asks everyone in sight whether they'd talk (its TalkCache), and a walk
+    /// through a town would log the lot (roadmap 2.141).</summary>
+    internal static void OfferWhy(World world, CharacterId speaker, CharacterId asker, string topic, string why)
+    {
+        if (MetresApart(world, speaker, asker) > OfferWhyMetres) return;
+        string who = world.Characters.TryResolveNext(speaker, out int s) && world.Characters.Cold(s) is { } cold ? cold.Name : speaker.ToString();
+        lock (offerWhy)
+        {
+            if (offerWhy.Count > 300 || !offerWhy.Add(who + "|" + topic)) return;
+        }
+        Log($"contract offer: {who} offers nothing on {topic}: {why}");
     }
 
     static float GroundDistance(World world, CharacterId who, int outlaw)
@@ -510,6 +996,11 @@ public sealed class LwMod : IMod
         if (camps.Count == 0) return;
         if (news is not null)
         {
+            if (news.Report > 0) c.AddDialogueEffect(news.Report, act =>
+            {
+                if (AtlasSystem.TrackPlaces)
+                    OutlawCampsSystem.For(act.World)?.HeardCamp(act.World, act.Effect.Value, act.Speaker);
+            });
             // gossip that points (where a camp is) and outlaws who react (days since the squad struck them); the outlaw is found by name
             OutlawCampsSystem.NewsTowns = news.Towns;
             foreach (var n in news.Outlaws)
@@ -527,14 +1018,22 @@ public sealed class LwMod : IMod
                 int index = o.Index;
                 string who = isSuccessor ? o.Successor!.Character : o.Character;
                 if (n.Successor > 0 && !isSuccessor)
-                    c.AddDialogueCondition(n.Successor, check => check.Matches(OutlawCampsSystem.For(check.World)?.SuccessorActive(check.World, index) == true));
+                    c.AddDialogueCondition(n.Successor, check => check.Matches(OutlawCampsSystem.For(check.World)?.SuccessorLeads(check.World, index) == true));
                 c.AddDialogueCondition(n.Town, check => check.Compare(OutlawCampsSystem.For(check.World)?.CampTown(index) ?? 0));
                 c.AddDialogueCondition(n.Dir, check => check.Compare(OutlawCampsSystem.For(check.World)?.CampDir(index) ?? 0));
                 if (n.Reach > 0)
                     c.AddDialogueCondition(n.Reach, check =>
                     {
+                        if (OutlawCampsSystem.For(check.World)?.StillWanted(check.World, who) == false)
+                        {
+                            OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name} is dead, caught or with the squad");
+                            return check.Matches(false);
+                        }
                         float d = GroundDistance(check.World, check.Speaker, index);
-                        return check.Matches(d == float.MaxValue || CampRules.InReach(d, Settings.ContractReach));
+                        bool near = d == float.MaxValue || CampRules.InReach(d, Settings.ContractReach);
+                        // cv test (2026-12-13): no guard in Stoat offered a contract and nothing said why; once per giver and outlaw
+                        if (!near) OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name}'s ground is {d / CampRules.Km:0.0} km away (reach {Settings.ContractReach} km)");
+                        return check.Matches(near);
                     });
                 if (n.NewsReach > 0)
                     c.AddDialogueCondition(n.NewsReach, check =>
@@ -567,8 +1066,8 @@ public sealed class LwMod : IMod
             c.Log($"camp news: {news.Outlaws.Count} outlaws, {news.Towns.Count} towns");
         }
         c.AddSystem("lw-camps", ctx => new OutlawCampsSystem(camps, ctx.Find<PopulationSystem>(), ctx.Data), SystemAnchor.End);
-        c.AddDebugCommand("Wasteland Remembers: outlaw camps", _ => OutlawCampsSystem.Latest?.Summary(null) ?? "no world yet", hasField: false);
-        c.AddDebugCommand("Wasteland Remembers: outlaw successors", _ => !Settings.OutlawSuccessors ? "successors are off (the Squad record window's Settings tab)" : OutlawCampsSystem.Latest?.SuccessorSummary() ?? "no world yet", hasField: false);
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: outlaw camps"), _ => OutlawCampsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: outlaw successors"), _ => !Settings.OutlawSuccessors ? "successors are off (the Squad record window's Settings tab)" : OutlawCampsSystem.Latest?.ShownSuccessors.Text ?? "no world yet", hasField: false);
         c.Log($"outlaw camps: {camps.Count} outlaws, {(Settings.OutlawCamps ? "on" : "off")}");
     }
 
@@ -590,23 +1089,39 @@ public sealed class LwMod : IMod
     static void RegisterNotoriety(ModContext c, NotorietyTable? n)
     {
         if (n is null) return;
-        var rules = n.Titles.Select(t => new TitleRule(t.Id, t.Name, t.Scope, t.Stat, t.Faction, t.Targets, t.At, t.Legendary)).ToList();
-        c.AddSystem("lw-deeds", ctx => new LwDeedsSystem(rules, ctx.Data) { Talk = ctx.Find<DialogueSystem>() }, SystemAnchor.End);
+        var active = n.Titles.Where(t => t.RequiredRecord is null || c.Data.Find(t.RequiredRecord) is not null).ToArray();
+        var rules = active.Select(t => new TitleRule(t.Id, t.Name, t.Scope, t.Stat, t.Faction, t.Targets, t.At, t.Legendary)).ToList();
+        rules.Add(RivalsSystem.GrudgeTitle);
+        c.AddSystem("lw-deeds", ctx =>
+        {
+            var available = rules.Any(r => r.Stat == "spar_wins") && !SparringResults.Observe(c)
+                ? rules.Where(r => r.Stat != "spar_wins").ToList() : rules;
+            return new LwDeedsSystem(available, ctx.Data) { Talk = ctx.Find<DialogueSystem>() };
+        }, SystemAnchor.End);
+        var activeIds = active.Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var t in n.Titles.Where(t => t.Tale > 0))
         {
             string id = t.Id;
-            c.AddDialogueCondition(t.Tale, check => check.Matches(LwDeeds.For(check.World)?.Record.AnyHoldsTop(id) == true));
+            bool available = activeIds.Contains(id);
+            c.AddDialogueCondition(t.Tale, check => check.Matches(available && (t.Stat != "spar_wins" || SparringResults.Available) &&
+                LwDeeds.For(check.World)?.Record.AnyHoldsTop(id) == true));
         }
         foreach (var t in n.Titles)
         {
             string id = t.Id;
-            c.AddDialogueCondition(t.Code, check => check.Matches(LwDeeds.For(check.World)?.Holds(check.World, check.Subject, id) == true));
+            bool available = activeIds.Contains(id);
+            c.AddDialogueCondition(t.Code, check => check.Matches(available && (t.Stat != "spar_wins" || SparringResults.Available) &&
+                LwDeeds.For(check.World)?.Holds(check.World, check.Subject, id) == true));
         }
         c.AddDialogueCondition(n.HeatCondition, check => check.Compare(Settings.Heat ? LwDeeds.For(check.World)?.HeatFor(check.World, check.Speaker) ?? 0 : 0));
-        c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value); });
+        c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value, act.Target); });
         c.AddUi(new StatsUi());
-        RecordHotkey.Install(new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log);
-        c.AddDebugCommand("Wasteland Remembers: squad record", _ =>
+        NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
+            () => StatsUi.open = !StatsUi.open, Log);
+        RecordHotkey.Install(c, new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log, Settings.NativeRecordHotkey);
+        CameraWatch.Register(c, Log);
+        NetBridge.Register(c, Log);
+        c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
         {
             StatsUi.open = !StatsUi.open;
             c.Log("squad record:\n" + RecordHost.Panel + "\n\n" + RecordHost.CatalogText + "\n\nhistory:\n" + RecordHost.HistoryText);
@@ -614,6 +1129,17 @@ public sealed class LwMod : IMod
             return (StatsUi.open ? "record window open (also written to log.txt)" : "record window closed") + "; " + build;
         }, hasField: false);
         c.Log($"notoriety: {rules.Count} titles, heat codes {n.HeatCondition}/{n.HeatEffect}");
+    }
+
+    internal static bool VictoryTalkAllowed(World world, CharacterId speaker, CharacterId target)
+    {
+        bool SquadMember(CharacterId id) =>
+            world.Characters.TryResolveNext(id, out int slot) &&
+            world.Characters.Cold(slot) is { IsPlayer: true } member && !OtherModsPeople.Runs(world, member);
+
+        bool squadWon = SquadMember(speaker), squadLost = SquadMember(target);
+        if (squadWon == squadLost) return true;
+        return squadWon ? Settings.VictoryLines : Settings.EnemyVictoryLines;
     }
 
     static void RegisterVariables(ModContext c, List<VariableCode> variables, Dictionary<string, MomentCode>? variableMoments)
@@ -628,7 +1154,12 @@ public sealed class LwMod : IMod
             {
                 var state = LwState.For(act.World);
                 bool first = state.Get(name) == 0 && act.Effect.Value != 0;
+                // the hand-in forgets the offer, so read the giver first (2.54: a courier errand's giver remembers it)
+                var owed = LwCore.IsOpen(name, state.Get(name)) && !LwCore.IsOpen(name, act.Effect.Value) && act.Effect.Value > 0
+                    ? JobsPage.Giver(state.Core, name) : null;
                 state.Set(act.World, name, act.Effect.Value);
+                if (first && LwCore.IsOpen(name, act.Effect.Value)) JobsPage.Accepted(act.World, state, name, act.Speaker);
+                if (owed is { Actor: > 0 } && LwDeeds.For(act.World) is { } deeds) KindnessWatch.Errand(act.World, deeds, owed, name, act.Target);
                 if (first && moment is not null) RecapLink.Moment(moment.Caption, moment.Place, moment.Weight);
             });
             c.AddDialogueEffect(v.Add, act =>
@@ -690,16 +1221,88 @@ public sealed class LwMod : IMod
         foreach (var t in takes)
         {
             string item = t.Item;
+            c.AddDialogueCondition(t.Code, check => check.Compare(ItemCount(BagOf(check.World, check.Subject), item)));
             c.AddDialogueEffect(t.Code, act => TakeItems(act, item, act.Effect.Value));
         }
     }
 
-    // Takes up to `count` units of an item record from the target's inventory (backpack included). Nothing happens if the target or
-    // the inventory cannot be resolved.
+    /// <summary>How many of a job's item the whole squad carries (the living player characters' bags): the courier giver's "lost it? Here,
+    /// another" line asks for 0, so it shows only once the item is really gone, never while anyone still has it (issue #31).</summary>
+    static void RegisterSquadItems(ModContext c, List<TakeCode>? items)
+    {
+        foreach (var t in items ?? [])
+        {
+            string item = t.Item;
+            c.AddDialogueCondition(t.Code, check => check.Compare(SquadCarries(check.World, item)));
+        }
+    }
+
+    /// <summary>{"carries": item or [items]} in content: how many of those items the condition's character (the target unless the line says
+    /// otherwise) has on them, worn and held gear included (Inventory.All covers every section and the bags in it). For reactions to what a
+    /// traveller carries: trophy heads, the Holy Seal, stormgoggles, books.</summary>
+    static void RegisterCarried(ModContext c, List<CarriedCode>? codes)
+    {
+        foreach (var t in codes ?? [])
+        {
+            var items = t.Items.ToHashSet(StringComparer.Ordinal);
+            string? company = string.IsNullOrEmpty(t.Company) ? null : t.Company;
+            c.AddDialogueCondition(t.Code, check => check.Compare(CarriedOn(check.World, check.Subject, items, company)));
+        }
+    }
+
+    /// <summary>#3031: lookout calls named Land Bats "someone" not here to trade. True for a beast, false for a person or no one.</summary>
+    internal static bool IsAnimal(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { Animal: not null };
+
+    /// <summary>#3031: <paramref name="who"/> carries someone not of their own faction: a captive, not a downed squadmate (the vanilla
+    /// DC_CARRYING_SOMEONE_TO_ENSLAVE counts both, and Anti-Slavers called the squad slavers for carrying their own).</summary>
+    internal static bool CarryingStranger(World world, CharacterId who)
+    {
+        var table = world.Characters;
+        if (!table.TryResolveNext(who, out int s) || table.Cold(s) is not { Carrying.IsNone: false } carrier) return false;
+        return !table.TryResolveNext(carrier.Carrying, out int b) || table.Cold(b) is not { } body || body.Faction != carrier.Faction;
+    }
+
+    /// <param name="company">Only items of that manufacturer (ItemInstance.CompanyId), e.g. Cross: the Meitou blades only bosses carry.</param>
+    internal static long CarriedOn(World world, CharacterId who, IReadOnlySet<string> records, string? company = null) =>
+        BagOf(world, who)?.All().Where(i => records.Contains(i.Record) && (company is null || i.CompanyId == company)).Sum(i => (long)i.Quantity) ?? 0;
+
+    /// <summary>Roadmap 2.52: the level of the best blade <paramref name="who"/> has equipped, or of the best armour piece they wear (0:
+    /// none). The item level is the grade: blades Rusted Junk 5, Rusting Blade 10, Mid-Grade Salvage 15, Old Refitted 20, Refitted 25,
+    /// Catun No.1 to 3 30 to 40, Mk I to III 50 to 60, Edge Type 1 to 3 70 to 80; armour Prototype 5, Shoddy 20, Standard 40, High 60,
+    /// Specialist 80, Masterwork 95. Crossbows and items in the bag don't count.</summary>
+    internal static long GearLevelOn(World world, CharacterId who, bool armour)
+    {
+        if (BagOf(world, who) is not { } bag) return 0;
+        var kind = armour ? Meitou.Data.Fcs.FcsRecordType.Armour : Meitou.Data.Fcs.FcsRecordType.Weapon;
+        long best = 0;
+        foreach (var item in bag.All())
+            if (item.Type == kind && Meitou.Simulation.Items.InventoryCommands.IsEquipmentSection(item.Section) && item.Level > best) best = item.Level;
+        return best;
+    }
+
+    internal static long SquadCarries(World world, string itemRecord)
+    {
+        var table = world.Characters;
+        long n = 0;
+        for (int i = 0; i < table.HighWater; i++)
+            if (table.Next[i].Alive && table.Cold(i) is { IsPlayer: true, Medical.Dead: false } c && !OtherModsPeople.Runs(world, c))
+                n += ItemCount(c.Inventory, itemRecord);
+        return n;
+    }
+
+    static Meitou.Simulation.Items.Inventory? BagOf(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Cold(slot)?.Inventory : null;
+
+    static long ItemCount(Meitou.Simulation.Items.Inventory? bag, string record) =>
+        bag?.All().Where(i => i.Record == record).Sum(i => (long)i.Quantity) ?? 0;
+
+    // The same inventory is checked by the dialogue condition. A direct or stale effect may reach us
+    // without the required stock, in which case leave the items the player does have in their bag.
     static void TakeItems(DialogueAct act, string itemRecord, int count)
     {
-        var table = act.World.Characters;
-        if (!table.TryResolveNext(act.Target, out int slot) || table.Cold(slot)?.Inventory is not { } inventory) return;
+        var inventory = BagOf(act.World, act.Target);
+        if (inventory is null || count <= 0 || ItemCount(inventory, itemRecord) < count) return;
         int taken = 0;
         for (; taken < count; taken++)
         {
@@ -711,18 +1314,33 @@ public sealed class LwMod : IMod
 
     sealed record CodeTable(List<VariableCode> Variables, List<TakeCode> TakeItems, JobTable? Jobs, List<RumourCode>? Rumours, NotorietyTable? Notoriety,
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
-        TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, string? Build = null, RivalTable? Rivals = null);
+        TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
+        List<TakeCode>? SquadItems = null, List<TakeCode>? AboutPeople = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
+        List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
+        BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0, List<string>? Silent = null);
+    /// <summary>
+    /// Game business lines that start locked, and the condition that counts how many are unlocked for the speaker; and the condition that
+    /// tells whether the speaker's character record does business (Speakers), which job offers on shared packages wait on.
+    /// </summary>
+    sealed record BusinessTable(int Code, List<string>? Roots = null, int SpeakerCode = 0, List<string>? Speakers = null,
+        List<string>? LeaderSquads = null, List<string>? MemberSquads = null);
+    sealed record ContractOfferTable(int Offer, int Handin, List<string> Targets);
     sealed record NearPlaceCode(string Town, int Code);
     sealed record MarchTable(int Marching);
-    sealed record FavourTable(int Code, int Cap, int Alms = 0);
-    sealed record TalkTable(int Code, Dictionary<string, int>? Features);
+    sealed record FavourTable(int Code, int Cap, int Alms = 0, int AlmsQuote = 0);
+    /// <summary>Roadmap 2.81: the "said" effect on our Talk To roots' opening lines; its value indexes <see cref="Roots"/>.</summary>
+    sealed record SaidTable(int Code, List<string>? Roots = null);
+    /// <summary>Roadmap 2.52: the codes of the best equipped blade's and armour piece's level.</summary>
+    sealed record GearTable(int Weapon = 0, int Armour = 0);
+    sealed record TalkTable(int Code, Dictionary<string, int>? Features, int Victory = 0);
     sealed record QuestRouteCode(string Quest, int Leg, int Pay);
     sealed record MomentCode(string Caption, string Place, int Weight);
-    sealed record TrophyTable(string? Keepsake, string? Warrant = null);
-    sealed record MemorialTable(int Mourn, int LossDays, int LossTown, int Feud, int Scar = 0, int SquadNear = 0);
+    sealed record TrophyTable(string? Keepsake, string? Warrant = null, List<string>? Keepsakes = null);
+    sealed record MemorialTable(int Mourn, int LossDays, int LossTown, int Feud, int Scar = 0, int SquadNear = 0, int TargetNear = 0,
+        int VoicesAfterBattle = 0, int VoicesPatching = 0);
     sealed record HuntersTable(string Squad);
     sealed record TemperamentTable(int Once, int Mark, int Despised, List<string>? Titles, Dictionary<string, List<string>>? Despises, List<GiftCode>? Gifts,
-        Dictionary<string, Dictionary<string, List<string>>>? Views = null);
+        Dictionary<string, Dictionary<string, List<string>>>? Views = null, int Giver = 0);
 
     /// <summary>Faction -> "admires" / "despises" / "fears" -> title names (the Atlas's faction pages).</summary>
     internal static Dictionary<string, Dictionary<string, List<string>>> TitleViews = [];
@@ -730,13 +1348,15 @@ public sealed class LwMod : IMod
     sealed record WarTownTable(List<string> Factions, List<WarTownCode> Towns);
     sealed record WarTownCode(int Code, string Town);
     sealed record NamedKillCode(string Name, int Killed, int Days);
-    sealed record GossipTable(int Code, int Dialogues);
+    sealed record GossipTable(int Code, int Dialogues, int Road = 0, int Civic = 0, int Uncounted = 0, int Delivery = 0, int Rival = 0, bool WrittenChance = false);
     sealed record OutlawCode(int Code, int Index, string Name);
     sealed record WarCode(int Code, string Faction, bool Player);
     sealed record NotorietyTable(int HeatCondition, int HeatEffect, List<TitleCode> Titles);
-    sealed record TitleCode(int Code, string Id, string Name, string Scope, string Stat, string? Faction, List<string>? Targets, int At, bool Legendary, int Tale = 0);
+    sealed record TitleCode(int Code, string Id, string Name, string Scope, string Stat, string? Faction, List<string>? Targets, int At,
+        bool Legendary, int Tale = 0, string? RequiredRecord = null);
     sealed record VariableCode(string Name, int Initial, int Condition, int Set, int Add);
     sealed record TakeCode(int Code, string Item);
+    sealed record CarriedCode(int Code, List<string> Items, string? Company = null);
     sealed record JobTable(string Variable, int Cap, int CapCondition);
 }
 
@@ -756,6 +1376,8 @@ public sealed class LwState
     /// <summary>The state of a world: the one its system registered on the first tick, else a fresh one (a preview before the first tick).</summary>
     public static LwState For(World world) => byWorld.TryGetValue(world, out var s) ? s : new LwState();
 
+    internal static LwState? RegisteredIn(World world) => byWorld.TryGetValue(world, out var state) ? state : null;
+
     internal static void Register(World world, LwState state)
     {
         byWorld.AddOrUpdate(world, state);
@@ -763,6 +1385,9 @@ public sealed class LwState
     }
 
     public LwCore Core => core;
+    internal WitnessMemories? Witnesses { get; set; }
+    internal TownRemarks? Remarks { get; set; }
+    internal CompanionMemorials? Companions { get; set; }
 
     /// <summary>The world's population system and data (set by LwSystem; the war conditions read them).</summary>
     public PopulationSystem? Population { get; internal set; }
@@ -777,32 +1402,67 @@ public sealed class LwState
 
     void Report(World world, string name, (int Before, int After) change)
     {
-        if (LwMod.Settings.LogChanges) LwMod.Log($"{name}: {change.Before} -> {change.After}");
+        // a set that changes nothing is not logged (Meitou #3077: an old save's Gate Folk logged "Gate Folk friend: 1 -> 1" over and over)
+        if (LwMod.Settings.LogChanges && change.Before != change.After) LwMod.Log($"{name}: {change.Before} -> {change.After}");
         if (name == LwMod.JobVariable && LwMod.Settings.CapMessages && LwCore.CapMessage(change.Before, change.After, LwMod.Settings.JobCap) is { } m)
             world.Post(m);
     }
 
-    /// <summary>One line for the F10 row; the full list goes to log.txt.</summary>
-    public string Summary()
+    sealed record QuestSummary(string Short, string Full);
+    volatile QuestSummary jobSummary = new("not ready yet (a moment after loading)", "not ready yet");
+
+    volatile JobRow[] jobRows = [];
+    internal JobRow[] JobRows => jobRows;
+
+    internal void PublishSummary(World world)
     {
-        LwMod.Log($"open jobs: {core.FullList()}");
-        return core.Summary(LwMod.Settings.JobCap);
+        var (summary, full) = core.SummaryAndFullList(LwMod.Settings.JobCap);
+        jobSummary = new(summary, full);
+        var rows = Core.OpenJobs();
+        foreach (var id in JobsPage.CargoJobs)
+            if (core.Get(id) == EntrustedCargo.Owed) rows.Add((id, EntrustedCargo.Owed));
+        JobsPage.Rows = jobRows = rows.Select(job => JobsPage.Row(world, Core, job.Name, job.Step)).ToArray();
     }
 
-    public void Write(BinaryWriter w) => core.Write(w);
+    /// <summary>One line for the F10 row; the full list from that tick goes to log.txt.</summary>
+    public string Summary()
+    {
+        var snapshot = jobSummary;
+        LwMod.Log($"open jobs: {snapshot.Full}");
+        return snapshot.Short;
+    }
 
-    public void Read(BinaryReader r) => core.Read(r);
+    public void Write(BinaryWriter w)
+    {
+        core.Write(w);
+        Witnesses?.Write(w);
+        Companions?.Write(w);
+        Remarks?.Write(w);
+    }
+
+    public void Read(BinaryReader r)
+    {
+        core.Read(r);
+        Witnesses = WitnessMemories.Read(r);
+        Companions = CompanionMemorials.Read(r);
+        Remarks = TownRemarks.Read(r);
+    }
 
     internal void Hash(ref StateHasher h)
     {
         var all = core.Ordered();
         h.Add(all.Count);
         foreach (var (k, v) in all) { h.Add(Rng.StableHash(k)); h.Add(v); }
+        Witnesses?.Hash(ref h);
+        Companions?.Hash(ref h);
+        Remarks?.Hash(ref h);
     }
 }
 
 /// <summary>"Give up a job", queued from the F10 row and applied in the tick (the row itself must not touch the world).</summary>
 public sealed record GiveUpJob(string Which) : SimCommand;
+
+internal sealed record HearRumour(CharacterId Speaker, RumourTopic Topic) : SimCommand;
 
 /// <summary>Squad roles: squad <paramref name="SquadId"/> escorts squad <paramref name="Target"/> (-1: escorts nobody). Saved in LwCore.</summary>
 public sealed record SetEscort(int SquadId, int Target) : SimCommand;
@@ -813,28 +1473,73 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
     readonly LwState state = new();
     bool registered;
 
-    /// <summary>Every 150 ticks (5 game seconds): note the first time each rumour's world state is true, so the lines can tell fresh news from old.</summary>
-    readonly Dictionary<int, int> outlawDoing = [];
+    // The last reported status. Meitou loads the mod afresh with each save (#2957: 11 loads, the whole roster logged each time, 280 lines),
+    // so the first report after a load is one line for all of them and each change after it a line of its own.
+    static readonly Dictionary<(int Index, string Name), int> OutlawDoing = [];
     static readonly string[] DoingNames = ["", "raiding", "lying low", "gathering men", "licking wounds"];
 
     /// <summary>Logs each outlaw's new activity when it changes (a play-test aid; the rumour lines read it directly).</summary>
-    void OutlawLog(World world)
+    static void OutlawLog(World world)
     {
-        foreach (var (index, name) in LwMod.Outlaws)
+        if (!LwMod.Settings.LogChanges) return;
+        foreach (var line in OutlawLines(OutlawDoing, LwMod.Outlaws.Select(o => (o.Index, o.Name, OutlawCampsSystem.DoingIn(world, o.Index))),
+            world.GameHours / 24))
+            LwMod.Log(line);
+    }
+
+    internal static List<string> OutlawLines(Dictionary<(int Index, string Name), int> reported, IEnumerable<(int Index, string Name, int Doing)> now,
+        double day)
+    {
+        string What(string name, int doing) => doing == 0 ? $"none of {name} (jailed)" : $"{name} is {DoingNames[doing]}";
+        bool first = reported.Count == 0;
+        var lines = new List<string>();
+        var all = new List<string>();
+        foreach (var (index, name, doing) in now)
         {
-            int now = OutlawCampsSystem.DoingIn(world, index);
-            if (outlawDoing.TryGetValue(index, out int before) && before == now) continue;
-            outlawDoing[index] = now;
-            if (LwMod.Settings.LogChanges) LwMod.Log($"outlaw news: {name} is {DoingNames[now]} (day {world.GameHours / 24:0.0})");
+            if (first) all.Add(What(name, doing));
+            else if (!reported.TryGetValue((index, name), out int before) || before != doing)
+                lines.Add(FormattableString.Invariant($"outlaw news: {What(name, doing)} (day {day:0.0})"));
+            reported[(index, name)] = doing;
         }
+        if (first && all.Count > 0) lines.Add(FormattableString.Invariant($"outlaw news: {string.Join("; ", all)} (day {day:0.0})"));
+        return lines;
     }
 
     bool buildWarned;
+    int lastAnniversaryDay = -1;
+    bool anniversariesFailed;
 
     public void SlowWorld(World world)
     {
-        if (world.Tick % 900 == 0) OutlawLog(world);
+        PlaytestLog.Observe(world);
+        if (data is not null) state.Witnesses?.Look(world, data);
+        if (data is not null) state.Remarks?.Look(world, data);
+        if (Published.Due(world.Tick, 15)) state.PublishSummary(world);
+        if (world.Tick % 900 == 0)
+        {
+            ActiveFeatures.LogChanges();
+            OutlawLog(world);
+        }
         if (world.Tick % 60 == 10 && LogTally.Day(world.GameHours) is { } summary) LwMod.Log(summary);
+        if (world.Tick % 60 == 19 && (LwMod.Settings.Anniversaries || LwMod.Settings.SquadMemories) && LwDeeds.For(world) is { } deeds)
+        {
+            int day = GameDay.FromHours(world.GameHours);
+            if (day != lastAnniversaryDay)
+            {
+                lastAnniversaryDay = day;
+                // on by default from bx (the owner's call: a minor feature); an error turns off anniversaries alone for the session
+                if (LwMod.Settings.Anniversaries && !anniversariesFailed)
+                {
+                    try { Anniversaries.Look(world, deeds.Record); }
+                    catch (Exception e)
+                    {
+                        anniversariesFailed = true;
+                        LwMod.Log($"anniversaries: switched off for this session after an error: {e.GetBaseException().Message}");
+                    }
+                }
+                if (LwMod.Settings.SquadMemories) SquadMemories.Look(world, deeds);
+            }
+        }
         if (!buildWarned && world.Tick > 300)
         {
             buildWarned = true;
@@ -878,11 +1583,22 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         var hot = table.Previous;
         var players = new Dictionary<string, CharacterId>();
         var patrons = new Dictionary<string, List<CharacterId>>();
+        var fighting = new HashSet<string>();              // buildings where one of the squad is in a fight (SWEEP.md F29)
         for (int s = 0; s < hot.Length; s++)
         {
             if (!hot[s].Alive || hot[s].Dormant || table.Cold(s) is not { } cold) continue;
             if (world.Sight.BuildingOf(s) is not { } building) continue;
-            if (cold.IsPlayer) players.TryAdd(building, table.IdOf(s));
+            if (cold.IsPlayer)
+            {
+                var listener = table.IdOf(s);
+                if (cold.InCombat) fighting.Add(building);
+                if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned) &&
+                    WorldKinds.CanSpeak(hasBody: cold.Animal is null, unconscious: cold.Medical?.Incapacitated == true,
+                        dead: cold.Medical?.Dead == true, playingDead: cold.Medical?.PlayingDead == true,
+                        carried: !cold.CarriedBy.IsNone, inBed: Sleep.Is(world, listener)) && !CardTable.Busy(world, listener))
+                    players.TryAdd(building, listener);
+            }
+            else if (!BarTalkRules.Speaks(cold.IsImprisoned, cold.InCombat, Enemy(cold.Faction)) || CardTable.Busy(world, table.IdOf(s)) || BathhouseGuests.Contains(world, cold.SquadId)) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
             else patrons[building] = [table.IdOf(s)];
         }
@@ -893,11 +1609,12 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
         foreach (var (building, player) in players)
         {
             if (said >= BarLinesPerPass) break;
-            if (!patrons.TryGetValue(building, out var here) || !bars.BuildingReady(building, world.Tick)) continue;
+            if (fighting.Contains(building) || !patrons.TryGetValue(building, out var here) || !bars.BuildingReady(building, world.Tick)) continue;
             bool spoke = false;
             foreach (var npc in BarPacer<CharacterId>.Order(here, world.Tick, building.Length))
             {
-                if (!bars.NpcReady(npc, world.Tick) || Sleep.Is(world, npc) || !TalkPacer.Exempt(() => talk!.FireEvent(world, npc, player, BarTalkEvent))) continue;
+                if (!bars.NpcReady(npc, world.Tick) || Sleep.Is(world, npc)) continue;
+                if (!TradeReputation.Remark(world, npc, player) && !TalkPacer.Exempt(() => talk!.FireEvent(world, npc, player, BarTalkEvent))) continue;
                 bars.Said(building, npc, world.Tick, buildingPause, npcPause);
                 spoke = true;
                 said++;
@@ -908,28 +1625,61 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             if (!spoke) bars.Nothing(building, world.Tick, retry);
         }
         if (world.Tick % (BarPass * 100) == 0) bars.Prune(world.Tick);
+
+        bool Enemy(int faction) => data is not null && faction >= 0 && faction < data.Factions.Count &&
+            data.Relations.Get(faction, world.Player.Faction) <= WorldKinds.HostileRelation;
     }
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         if (!registered)
         {
+            MoonscriptLink.Attach();
             LwState.Register(world, state);
+            LogTally.BeginWorld(world.GameHours);
+            ActiveFeatures.Publish(world);
             state.Population = population;
             state.Data = data;
             registered = true;
         }
+        Speech.Flush(world);
+        TestCaptive.Tick(world);
+        if (PlayTest.On) PlayTestShortcuts.SnapshotHighlights(world);
         foreach (var c in commands)
         {
-            if (c is SetEscort e) { state.Core.Set(SquadRoles.EscortKey(e.SquadId), e.Target + 1); continue; }
+            if (PlayTest.On && c is PlayTestShortcuts.Shortcut shortcut) { PlayTestShortcuts.Apply(world, shortcut); continue; }
+            if (c is DismissJob job) { JobsPage.Dismiss(world, state, job); continue; }
+            if (c is TwrAsk ask) { NetBridge.Received(world, state, ask); continue; }
+            if (c is HearRumour heard && GossipLink.Preview)
+                GossipLink.Delivered(world, talk, data, heard.Speaker, heard.Topic);
+            if (c is SetEscort e) { SquadRoles.SetEscortPreference(world, state.Core, e.SquadId, e.Target); continue; }
             if (c is not GiveUpJob g) continue;
+            // review 2026-12-04: the F10 command takes the Jobs page's own route (the job's revision and its standing cost), so both
+            // give up a job the same way; the raw variable reset stays only for a job the page can't resolve
+            if (state.Core.FindOpenJob(g.Which) is { } open &&
+                JobsPage.Dismiss(world, state, new DismissJob(state, open.Name, open.Step, state.Core.JobRevision(open.Name)) { Tick = world.Tick }))
+            {
+                LwMod.Log($"gave up: {open.Name} (F10)");
+                continue;
+            }
             string? gone = state.Core.GiveUp(g.Which, LwMod.JobVariable);
             LwMod.Log(gone is null ? $"give up: nothing matched '{g.Which}'" : $"gave up: {gone}");
             world.Post(gone is null ? "No open job matches that." : $"You give up the job: {gone}. Someone else can take it now.");
         }
     }
 
-    public void Write(Stream stream) { using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true); state.Write(w); }
-    public void Read(Stream stream) { using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true); state.Read(r); }
+    public void Write(Stream stream)
+    {
+        using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        state.Write(w);
+        if (PlaytestLog.Enabled) PlaytestLog.Control("lw-state", "save section written");
+    }
+    public void Read(Stream stream)
+    {
+        using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        state.Read(r);
+        SquadRoles.ClearLegacyEscorts(state.Core);
+        if (PlaytestLog.Enabled) PlaytestLog.Control("lw-state", "save section read");
+    }
     public void Hash(ref StateHasher hasher) => state.Hash(ref hasher);
 }

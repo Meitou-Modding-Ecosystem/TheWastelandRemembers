@@ -66,6 +66,9 @@
  "quests": [
   {
    "id": "cr_cord",
+   "job_title": "The Knotted Cord",
+   "job_steps": [["Anti-Slavers"]],
+   "job_payers": ["Holy Nation civilians or farmers"],
    "offer": {
     "packages": [
      "Holy Nation Civilian",
@@ -112,9 +115,9 @@
      },
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 5
+      "value": -10
      }
     ]
    },
@@ -191,6 +194,9 @@
   },
   {
    "id": "cr_tally",
+   "job_title": "A Ronin’s Day Tally",
+   "job_steps": [["Western Hive or Southern Hive"]],
+   "job_payers": ["Hive ronin"],
    "offer": {
     "packages": [
      "Npc HIVER Ronin - Complete Package",
@@ -236,9 +242,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 5
+      "value": -10
      }
     ]
    },
@@ -306,6 +312,9 @@
   },
   {
    "id": "cr_hide",
+   "job_title": "The Scraped Hide Strip",
+   "job_steps": [["Shek shopkeepers and retainers"]],
+   "job_payers": ["Drifters or mercenaries"],
    "offer": {
     "factions": [
      "Mercenary Guild",
@@ -353,9 +362,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 5
+      "value": -10
      }
     ]
    },
@@ -429,6 +438,9 @@
   },
   {
    "id": "cr_page",
+   "job_title": "A Page to Translate",
+   "job_steps": [["A Skeleton resident or barkeep (try Black Desert City)"]],
+   "job_payers": ["Tech Hunters"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -467,9 +479,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 5
+      "value": -10
      }
     ]
    },
@@ -533,6 +545,9 @@
   },
   {
    "id": "cr_coin",
+   "job_title": "The Dented Coin",
+   "job_steps": [["Flotsam Ninjas"]],
+   "job_payers": ["Slave Traders"],
    "offer": {
     "factions": [
      "Slave Traders"
@@ -572,9 +587,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 5
+      "value": -10
      }
     ]
    },
@@ -636,6 +651,9 @@
   },
   {
    "id": "cr_note",
+   "job_title": "The Sealed Note",
+   "job_steps": [["Mongrel"]],
+   "job_payers": ["Empire farmers or bar patrons"],
    "offer": {
     "packages": [
      "Empire Farmer",
@@ -643,10 +661,10 @@
     ],
     "chance": 12,
     "say": [
-     "I have a note for my brother. He took up with a rough crowd. Mongrel, last I heard. I can't go. Would you put it in someone's hand there?",
-     "Do you travel by the Mongrel places? A note. Sealed. For a man whose name I won't say aloud.",
-     "I have a sealed note and a brother I haven't seen in years. People like him end up with people like the Mongrel. Would you?",
-     "Please. I didn't write it well. It only needs to get to him. Anywhere among the Mongrel will do to start."
+     "I have a note for my brother. He took up with a rough crowd. He was in Mongrel, last I heard, out in the Fog Islands. I can't go. Would you put it in someone's hand there?",
+     "Do you ever go through the fog, to Mongrel? A note. Sealed. For a man whose name I won't say aloud.",
+     "I have a sealed note and a brother I haven't seen in years. People like him end up in places like Mongrel. Would you?",
+     "Please. I didn't write it well. It only needs to get to him. Anyone in Mongrel will do to start. It's the town in the fog."
     ],
     "accept": [
      "Give it here.",
@@ -656,7 +674,7 @@
     ],
     "accepted": [
      "Here. No name. They will pass it among themselves, or they will not. Say it is from family. Come back and tell me.",
-     "Take it. It is sealed with tallow. Do not open it. Put it in a Mongrel hand and say it is from home. Then tell me.",
+     "Take it. It is sealed with tallow. Do not open it. Put it in a hand in Mongrel and say it is from home. Then tell me.",
      "Thank you. Say it is from the one who stayed. They will understand. Come back to me after.",
      "Here. If they ask, I am nobody. Just say home. Bring word after."
     ],
@@ -675,9 +693,9 @@
     "if": [
      {
       "cond": "DC_RELATIONS",
-      "who": "me",
+      "who": "target",
       "cmp": ">",
-      "value": 5
+      "value": -10
      }
     ]
    },
@@ -1867,7 +1885,7 @@
    "lines": [
     {
      "say": [
-      "Someone said a note went to the Mongrel for one of us. I hope it was read.",
+      "Someone said a note went to Mongrel for one of us. I hope it was read.",
       "A stranger carried a letter out for a neighbour. We do not talk of it.",
       "I hear a note was delivered. I don't know what it said. I hope it said sorry.",
       "Somebody got a note through to a brother. It's good to hear of anything getting through."
@@ -1920,7 +1938,7 @@
    "lines": [
     {
      "say": [
-      "The Mongrel will have anyone, they say, so long as you can fight or fool somebody.",
+      "Mongrel will have anyone, they say, so long as you can get there through the fog.",
       "Half the families in the Cities have someone they don't speak of. Gone to the bandits, gone to the sand. You learn to stop looking up the road.",
       "I knew a man who wrote to his brother every year. He never got an answer.",
       "A letter is the most dangerous thing you can carry. It can make a person turn around."
@@ -1966,7 +1984,7 @@
    "lines": [
     {
      "say": [
-      "I had a cousin who went to the Mongrel. We didn't write. I think we should have.",
+      "I had a cousin who went to Mongrel. We didn't write. I think we should have.",
       "Gone is gone. But a note doesn't know that.",
       "Some of the lost aren't dead. They're only elsewhere, which is harder.",
       "I heard a man can disappear into a crowd of the worst sort and remember his mother's name for years."

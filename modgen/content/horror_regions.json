@@ -218,22 +218,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Please, no, not here, anywhere but here. Cut me loose, I'll walk, I'll run, I'll carry your bags.",
-      "This is the place. This is where they take you. Put me down. Put me DOWN.",
-      "I heard them talk about the plains in the cage. I'm not going in alive. Kill me first, please, kill me first.",
-      "You're carrying me to the Plains. I know it. Whatever you're paid, I'll double it. Triple.",
-      "I can't feel my hands. I can't feel anything but the smell. Is it burning? Is it me?"
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -391,22 +375,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "This is where they put people in cages. I have seen them, from far. Don't take me closer, please, don't take me closer.",
-      "Is that smoke the cooking pits? Is it? Oh no.",
-      "The First Village. I know it from the whispers. Take me back. Take me back and I will tell you anything, anything.",
-      "I can feel the heat of the fires from here. I know what's in the fires. Don't go closer.",
-      "They have a pit in the middle. I have never seen it. I have heard it, in my dreams."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -552,22 +520,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "I know this coast. Boats don't leave from here, they flee. Don't leave me here, I beg you.",
-      "I won't run. I won't run. I won't run. My legs are running anyway, if you would please put them down.",
-      "This coast is where they sell people. I know it. I've heard it in the ports.",
-      "I'll do anything. I'll carry your pack, I'll cook your meals. Don't leave me on this shore.",
-      "The tide is coming in. I can hear it. I can hear them coming in with it."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -709,22 +661,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "They take people into forests like this one. I was almost taken once. Please, no.",
-      "I have seen this forest from the inside of a sack, once. It was no better. Please hand me back to the Hunters.",
-      "I know these trees. They're the ones with the ropes. Please don't take me in among the ropes.",
-      "They hang people here by the feet. I saw one once, from a boat.",
-      "Take me back to the road. I'll go anywhere you want, only not into the dark."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -899,22 +835,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "The roam. They come in the night with machines. I have heard the machines. Please, not me, please.",
-      "If you hand me over here, I'll haunt you, I swear it. Leather and bone.",
-      "Please. Skin is the one thing I've never lent to anyone. Please. Don't lend it now.",
-      "I can hear needles. Quiet little clicks in the rocks.",
-      "Don't take me closer. I've heard what happens to those who go through the front door."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1023,7 +943,7 @@
      "then": [
       {
        "say": [
-        "They don't know you're one of the quiet kind, brother.",
+        "They don't know you're one of the quiet kind, /BROTHER/.",
         "They won't take the brother who's already a brother of the dark.",
         "Walk in my footsteps. If the floor gives, it gives under me first.",
         "I can't tell the difference between the dark and the cloth. I suspect there's none.",
@@ -1068,22 +988,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "Skinhouse. That's the name they whisper. Please don't take me to the Skinhouse, please.",
-      "I can hear a machine somewhere. It turns and turns and does not stop. Please, no.",
-      "Whatever you do, don't take me through the front gate. The gate is a mouth. I've heard what it eats.",
-      "I know the tune of the machine. I know it. Please, no, I've heard it in a dream.",
-      "They say you never come out the same size. Please don't take me inside."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -1233,22 +1137,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Don't leave me in the Pits. Please. I've seen what they leave behind.",
-      "I know a woman who disappeared from here. Her husband still sets a place for her. Please don't make my husband do that.",
-      "They keep the cut ones in the east crater. I won't go there. I won't.",
-      "I have a mother in the south. If you never see me again, tell her I wasn't afraid. A lie, but tell her.",
-      "Tell me you're taking me to the Guild. Tell me you aren't selling me."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1262,7 +1150,7 @@
     {
      "say": [
       "Fog thick enough to drink. Yells go in and don't come out.",
-      "Stay in the line, all of you. Anyone who drifts is gone, and gone here means gone.",
+      "Stay in the line. Anyone who drifts is gone, and gone here means gone.",
       "Mongrel keeps its gates closed. Now I see why.",
       "Something just moaned in the white. It sounded like a friend.",
       "No one has ever been captured in the Fog and come out the same. Some don't come out. Some don't stop smiling.",
@@ -1385,7 +1273,7 @@
         "Do you hear it? Like breath. In. In. In. And never out.",
         "It sings in my voice when I'm quiet. Keep talking.",
         "Don't follow the humming. The humming wants to be followed.",
-        "Sleep is the doorway they come through. Keep awake, all of you.",
+        "Sleep is the doorway they come through. Keep awake.",
         "I feel the fog counting us. It reached a number it likes."
        ],
        "pct": 55
@@ -1415,22 +1303,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "Fogmen. They find the ones on the ground and take them to poles. I've heard them chant over the poles. Don't drop me. Please don't drop me.",
-      "The mist smells of lamp oil and old meat. Carry me out of here. Carry me out and I swear I'll never ask for anything.",
-      "Don't pass through the pale ones. Walk round.",
-      "The poles. They put the poles up when the mist is thickest.",
-      "I can hear them chanting. They're close. Don't leave me for them."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -1576,22 +1448,6 @@
      "if": [
       {
        "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
-       "who": "me",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "say": [
-      "It's a quarry. They quarry us. Don't leave me in the ice, please, please don't leave me.",
-      "I've heard of this quarry. They bring the ones who don't wake. Please don't let me not wake.",
-      "I know this place by the cold. The cold has a smell. Please, don't leave me on the white.",
-      "There's a ring of poles ahead. I have dreamed it. I don't want to dream it any more.",
-      "Don't sell me to anyone near the ice. They keep their purchases in the stone."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
        "who": "me",
        "value": 1
       }
@@ -1753,22 +1609,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "That noise, the endless noise, that's what it sounds like when they open you up. Please, I can't, I can't.",
-      "It sounds like my sister. It sounds exactly like my sister. Please, please, do not leave me here.",
-      "That noise! That noise is coming for me! Please, I can't, I can't hear it any more!",
-      "Cover my ears. Please cover my ears and carry me out. I won't make a sound.",
-      "Don't let them have my voice. I need my voice."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -1926,22 +1766,6 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Everyone who goes into the Ashlands is lost. I'd rather be a prisoner.",
-      "Don't bury me here. Bury me anywhere else. Even the sea.",
-      "This isn't a place for the living. Please don't leave me. I don't want to be a ghost.",
-      "They keep their prisoners in the domes. Please, turn around, I beg you, turn around.",
-      "Everything here's dead and wants company. I don't want to be company."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
@@ -2087,27 +1911,12 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Don't leave me for the Berserkers. They aren't what you think. They're worse.",
-      "I've seen what they do with the survivors. Please don't make me a survivor.",
-      "They gut the weak here. I can see the marks. Please, don't leave me with the weak.",
-      "The shouting never stops. I'd rather be in a cell than in the open under that noise.",
-      "Don't hand me to a Shek. Don't hand me to a cannibal. I don't know which is worse."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
   {
    "id": "hz_arrive_arach",
+   "while_leads": "Bugmaster",
    "event": "EV_ENTER_BIOME",
    "zones": [
     "Arach"
@@ -2248,27 +2057,15 @@
        "value": 1
       }
      ]
-    },
-    {
-     "say": [
-      "Please, not the webs. Not the spiders. I can't bear the little legs.",
-      "Spiders feed on the still ones. If they catch me, I'll be so still.",
-      "Please tell me we aren't going in. I've heard what they do with the still ones.",
-      "The webs are hung with the ones who tried to escape. I can't be one of those.",
-      "I'd rather be a slave. I'd rather be cattle."
-     ],
-     "if": [
-      {
-       "cond": "DC_IS_IMPRISONED",
-       "who": "me",
-       "value": 1
-      }
-     ]
     }
    ]
   },
   {
    "id": "hz_can_camp_ritual",
+   "while_leads": [
+    "Cannibal Grand Wizard",
+    "Meat Lord"
+   ],
    "event": "EV_BAR_TALK",
    "factions": [
     "Cannibals"
@@ -2748,64 +2545,6 @@
    "note": "Was no_target_races, which neither Kenshi nor Meitou reads; now an explicit target_races list."
   },
   {
-   "id": "hz_shriek_see_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "chance": 70,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "AIEEEEE! AIEEEEE! HUNGRY! HUNGRY HUNGRY!",
-      "FLOOOP! FLOOOP! MEAT! MEEEAT!",
-      "EEEEK! EEEEK! AIYAAAH! FLOOOOP!",
-      "HUNGRY! HUNGRY! AIEEEEE!",
-      "EEEEE! HEAD! HEEEAD!"
-     ]
-    },
-    {
-     "say": [
-      "AAAAGH! AAAAGH! COME! COME COME COME!",
-      "SHEEE! SHEEEE! TEETH! TEEEEETH!",
-      "AIEEE! FLESH! FLEEEESH!",
-      "GRRAAAAH! NOW! NOW! NOW NOW NOW!",
-      "IIIIEEEE! BITE! BITE BITE BITE!"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_shriek_see_ragdoll_loot",
-   "event": "EV_LOOTING_EVERYTHING",
-   "factions": [
-    "Shrieking Bandits"
-   ],
-   "chance": 70,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "MINE! MINE! MINE MINE MINE!",
-      "SHINY! GIVE! GIVE GIVE GIVE!",
-      "MMMMM! MMMM! SNIFF! SNIFFFF!",
-      "BRIGHT! BRIGHT! EEEEE!",
-      "TAKE! TAKE! AIEEEE!"
-     ]
-    },
-    {
-     "say": [
-      "EEEE! EEEE! BONES! BONES!",
-      "HA HA HA HA HA HA!",
-      "AIYAAAH! AIYAAAH! EEEEK!",
-      "SMELL! SMELL! BLOOD! BLOOD! BLOOD!",
-      "LAUGH! LAUGH! HAHAHAHAH!"
-     ]
-    }
-   ]
-  },
-  {
    "id": "hz_skin_see_enemy",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -3139,6 +2878,7 @@
   },
   {
    "id": "hz_skin_bar",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "factions": [
     "Skin Bandits"
@@ -3163,181 +2903,6 @@
       "Wore a Shek's coat once. The stripes wouldn't come off. The stripes are still on the coat.",
       "They ask if we're lonely. We have so much company. Everyone brings their own face.",
       "The knives need oiling. Not the metal. The leather handles. Every one is a hand."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_fog_see_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Fogmen"
-   ],
-   "chance": 80,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "Mmm. Mm. The fog says hello. The fog says you are tall.",
-      "Come inside. No. Do not. Come, come.",
-      "Here. Here. Here is the one.",
-      "Sing with us. Sing. Sing. Song for the meat.",
-      "The fog is hungry. You are tall."
-     ]
-    },
-    {
-     "say": [
-      "We hear you. We hear your heart. It is very loud. It is going to be quiet.",
-      "AAAAH! AAAAH! LOOK! LOOK! UP! UP!",
-      "Walk, walk, walk toward the song. The song is warm. The song loves you.",
-      "Meat sings in the mist. Sing, meat, sing for your supper.",
-      "Mmm. Many voices. One heart. We hear it. Boom. Boom."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_fog_neutral",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Fogmen"
-   ],
-   "player_only": true,
-   "chance": 24,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "Mm. Mm. Mm. Do not be afraid. The fog loves you. It is going to love you very much.",
-      "Lost, are you? Good. Good lost.",
-      "Stay. Stay. The fog is warm once you are in it. Mm.",
-      "Lost, lost, lost. Come. The fog will find your road. It has found so many.",
-      "Stay, stay. The mist is a blanket."
-     ]
-    },
-    {
-     "say": [
-      "Hum with us. Hm. Hm. The tune is easier from the inside.",
-      "Hush. The Prince is dreaming. Dream with him.",
-      "Mmm. Everyone is welcome in the fog. The fog likes company. It keeps what it likes.",
-      "Do not be afraid of the dark. The dark is only the fog with its eyes shut.",
-      "Come close. Closer. Hm. Warm. You are so warm."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_fog_ragdoll",
-   "event": "EV_I_SEE_RAGDOLL",
-   "factions": [
-    "Fogmen"
-   ],
-   "chance": 80,
-   "repeat": 2,
-   "lines": [
-    {
-     "say": [
-      "Down. Down. He is down. Pole, pole, pole.",
-      "Meat sleeps. Meat dreams. Hush. We carry the dream.",
-      "Mm. Mm. Do not wake the prize. The prize wakes later, when the Prince arrives.",
-      "One down. One down. Carry the quiet one to the poles.",
-      "Fell, fell, fell. He fell asleep. We keep the sleeping ones."
-     ]
-    },
-    {
-     "say": [
-      "Warm. Warm. Still warm. Quick, before the fog takes the warm.",
-      "One for the poles. One for the Prince. One for the fog. One for...",
-      "Pole is ready. Pole has been ready for days. Bring the sleeper, bring him now.",
-      "Mm. Warm still. The Prince will like him, Prince likes the warm ones.",
-      "Sleepers are best. Sleepers do not scream until the last."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_fog_eat",
-   "event": "EV_EATING_SOMETHING_SOUNDS",
-   "factions": [
-    "Fogmen"
-   ],
-   "chance": 85,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Mmmm. Nnn. Mmm. Wet and slow, wet and slow.",
-      "Schlp. Schlp. Hm. Chew, chew, hum.",
-      "Aaaah. Ahhhh. Yes. So good. So bright.",
-      "Mm. Chew, chew. The fog chews with us. Mm.",
-      "Hhh. Hhh. Warm. Salt. Good."
-     ]
-    },
-    {
-     "say": [
-      "Mm. Mm. Do not stop. Do not stop. The fog is watching and the fog is pleased.",
-      "Hhh. Mmm. It is still looking at me. Good. That is how you know it is fresh.",
-      "Mm. Still warm.",
-      "Slurp. Slurp. Yes. It looks at me still. Good eyes.",
-      "Do not waste it. Do not leave it for the mist. The mist is greedy."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_fog_worship",
-   "event": "EV_WORSHIPING_SOMETHING",
-   "factions": [
-    "Fogmen"
-   ],
-   "chance": 85,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Hail the pole. Hail the one on the pole. Hail the one who will be on the pole.",
-      "The Prince eats. We keep the song.",
-      "Round the stake. Round, round. Drop a bone for the fog.",
-      "Prince of the fog, Prince of the hum, Prince of the pole. Hear us.",
-      "Mm. Mm. Mm. We are small. The fog is big. The Prince is bigger."
-     ]
-    },
-    {
-     "say": [
-      "He screams so well. So wide. The fog drinks it.",
-      "Do not look away. If you look away it is rude. It is very rude.",
-      "Sing the long song. Sing the long, long song. It has no end. That is its beauty.",
-      "Round the pole, round the pole. One more circle and he screams. One more circle.",
-      "Hum. Hum. The fog is listening."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hz_fog_loot",
-   "event": "EV_LOOTING_EVERYTHING",
-   "factions": [
-    "Fogmen"
-   ],
-   "chance": 60,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Shiny. Shiny. Shiny for the pole. Hang it. Hang it.",
-      "Boots. Pretty boots. Pretty, pretty, pretty. Wear them on the poles.",
-      "Bits and pieces. Pieces and bits. Mmm. He will not need them in the fog.",
-      "Shiny for the poles. Shiny for the Prince.",
-      "Bones for the stakes, cloth for the flags, boots for the walkers."
-     ]
-    },
-    {
-     "say": [
-      "Coin. Coin. We do not know coin. We know sparkle.",
-      "Pretty. Pretty. Hang it up. Hang it high where the Prince can see.",
-      "Teeth. Teeth are for the necklace. Teeth hum when the fog is near.",
-      "Give it here. No, here. It belongs to the fog. It always belonged to the fog.",
-      "Rings! Rings on the ears, rings on the stakes!"
      ]
     }
    ]
@@ -3603,6 +3168,7 @@
   },
   {
    "id": "hz_uc_bar_cannibal",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities"
@@ -3633,6 +3199,7 @@
   },
   {
    "id": "hz_uc_bar_skinless",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities"
@@ -3670,6 +3237,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3813,6 +3381,7 @@
   },
   {
    "id": "hz_antislaver_bar",
+   "while_leads": "Savant",
    "event": "EV_BAR_TALK",
    "factions": [
     "Anti-Slavers"
@@ -3934,6 +3503,10 @@
   },
   {
    "id": "hz_uc_face",
+   "while_leads": [
+    "Savant",
+    "Cannibal Grand Wizard"
+   ],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities"
@@ -3946,7 +3519,6 @@
      "say": [
       "If you came through cannibal country or the Pits, you look it. No, don't tell me which.",
       "If you were out on the Plains, I hope you were insured. Nobody insures against the Plains. The underwriters died of the shock.",
-      "Scrub up before the next city, peasant. You smell of woodsmoke and recent bad news.",
       "There's a bounty on the Gran' Wizard and on Savant. Wanted posters, no faces. Do you know either? No? Good.",
       "You have the look of someone who made a poor investment. Let me guess. The north?"
      ]
@@ -3958,6 +3530,19 @@
       "Insurance, my friend, doesn't cover some places. Don't inform the clerk.",
       "I suppose you saw things you won't describe. Good. I don't pay for nightmares.",
       "Whatever you did up there, keep the receipts out of sight."
+     ]
+    },
+    {
+     "if": [
+      {
+       "cond": "DC_PLAYERMONEY",
+       "who": "target",
+       "cmp": "<",
+       "value": 5000
+      }
+     ],
+     "say": [
+      "Scrub up before the next city, peasant. You smell of woodsmoke and recent bad news."
      ]
     }
    ]
@@ -3971,10 +3556,11 @@
    "player_only": true,
    "chance": 21,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
-      "Flatskin, you walk like one who has been in the Roam. I don't ask. I only wish you luck you don't have.",
+      "You walk like one who has been in the Roam, /FLATSKIN/. I don't ask. I only wish you luck you don't have.",
       "Your eyes are too wide. That is the look of a warrior who saw something that did not fight back.",
       "The Stone Golem sees all. It didn't look at what you have seen.",
       "Don't tell me your tale. A Shek's ear doesn't need your nightmares.",
@@ -3995,10 +3581,10 @@
    "lines": [
     {
      "say": [
-      "If you came from inland, and alone, that's either brave or you're already someone's dinner and haven't noticed.",
+      "If you came from inland, that's either brave or you're already someone's dinner and haven't noticed.",
       "Don't light a fire after dark. They follow the smoke.",
       "I will sell you fish. I will not sell you directions.",
-      "A stranger on foot, alone. Either you're brave or you're bait.",
+      "A stranger, on foot, out here. Either you're brave or you're bait.",
       "Show your hands. Hands tell the truth. Faces lie."
      ]
     },
@@ -5224,7 +4810,7 @@
      "say": [
       "I'm told Meat Lord ate before any Chief and after any Chief.",
       "People are already arguing about who gets his seat. It's the worst kind of inheritance.",
-      "They say Meat Lord ate like a pack of wolves. I've seen bigger appetites.",
+      "People say Meat Lord ate like a pack of wolves. I've seen bigger appetites.",
       "Nobody wants to be the next Meat Lord. They sleep with one eye open and a prayer in the other.",
       "Word is, he died roaring. I'd have died quietly, but I'm not him."
      ]
@@ -5316,8 +4902,14 @@
       "You. You did that to the master. I know your hands. I'll wear your hands first.",
       "The master is dead and so I'm free to choose any design I like.",
       "I kept his scissors. Do you want to see how well they still cut?",
-      "I shall wear your skin to his funeral. It's the least I can do for the master.",
       "Savant taught me to be patient. I've been patient for years."
+     ]
+    },
+    {
+     "say": "I shall wear your skin to his funeral. It's the least I can do for the master.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     },
     {

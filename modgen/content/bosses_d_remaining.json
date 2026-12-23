@@ -3,83 +3,11 @@
  "mod": "LivingWasteland",
  "packages_new": [
   {
-   "name": "BD Manhunter Boss",
-   "tag": "Living Wasteland"
-  },
-  {
-   "name": "BD Spider Foreman",
-   "tag": "Living Wasteland"
-  },
-  {
-   "name": "BD General Screamer",
-   "tag": "Living Wasteland"
-  },
-  {
-   "name": "BD Lord Commander Epson",
-   "tag": "Living Wasteland"
-  },
-  {
    "name": "BD Infinite Wingwang",
    "tag": "Living Wasteland"
   }
  ],
  "changes": [
-  {
-   "kind": "character",
-   "name": "Manhunter Boss",
-   "ref_add": {
-    "dialogue package": [
-     [
-      "BD Manhunter Boss",
-      0,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "kind": "character",
-   "name": "Spider Foreman",
-   "ref_add": {
-    "dialogue package": [
-     [
-      "BD Spider Foreman",
-      0,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "kind": "character",
-   "name": "General Screamer (The True)",
-   "ref_add": {
-    "dialogue package": [
-     [
-      "BD General Screamer",
-      0,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "kind": "character",
-   "name": "Lord Commander Epson",
-   "ref_add": {
-    "dialogue package": [
-     [
-      "BD Lord Commander Epson",
-      0,
-      0,
-      0
-     ]
-    ]
-   }
-  },
   {
    "kind": "character",
    "name": "Infinite Wingwang",
@@ -395,9 +323,7 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "The Holy Nation",
-    "Okranites",
     "Tech Hunters",
     "Drifters",
     "Free Traders"
@@ -464,7 +390,6 @@
    "factions": [
     "Tech Hunters",
     "The Holy Nation",
-    "Okranites",
     "Traders Guild",
     "Free Traders",
     "United Cities"
@@ -484,7 +409,7 @@
      "say": [
       "I heard some Skeleton armourer died, deep in a river ruin. Someone pulled his own plate off him.",
       "A merchant in the river ruins was cut down. His wares are the best in the world, and all of them unguarded.",
-      "Word is, the Armour King is dead. I did not know there was a king of armour. I did not know there was a king.",
+      "Word is, the Armour King is dead. I didn't know there was a king of armour. I didn't know there was a king.",
       "Word is a lone stranger killed a trader who sold armour to the whole world. Nobody dares price what's left."
      ]
     }
@@ -561,7 +486,6 @@
    "factions": [
     "Tech Hunters",
     "The Holy Nation",
-    "Okranites",
     "Traders Guild",
     "Free Traders",
     "United Cities",
@@ -581,12 +505,6 @@
     {
      "say": [
       "You killed the Armour King. The fault is recorded. The fault will be corrected."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     },
     {
@@ -626,7 +544,7 @@
    "lines": [
     {
      "say": [
-      "I'll paint a heart on the wall, outlander. Your blood is already the right shade.",
+      "I'll paint a heart on the wall, outlander. You'll supply the paint.",
       "You came to the tower on your own feet. Ah. That means you want to leave on someone else's.",
       "Little knife, little knife. Let us see how brave your tendons are.",
       "The dragon is hungry and the dragon is patient. I'm only the dragon's teeth.",
@@ -668,10 +586,10 @@
    "lines": [
     {
      "say": [
-      "Down, down, all of you. Let me paint a little before the others arrive.",
+      "Down, down, down. Let me paint a little before the others arrive.",
       "No one here's dead yet. That's the part I enjoy.",
       "Hold still. The heart is a difficult thing to draw if you flinch.",
-      "Your friends fell with such grace. Next time, I'll keep one to talk to."
+      "You fell with such grace. Next time, I'll keep you to talk to."
      ]
     }
    ],
@@ -718,7 +636,6 @@
    "one_at_a_time": true,
    "factions": [
     "The Holy Nation",
-    "Okranites",
     "United Cities",
     "Police",
     "Drifters",
@@ -780,7 +697,6 @@
    "chance": 50,
    "one_at_a_time": true,
    "factions": [
-    "Okranites",
     "Black Desert Ninjas",
     "Sand ninjas",
     "Swamp Ninjas",
@@ -875,7 +791,6 @@
    "one_at_a_time": true,
    "factions": [
     "The Holy Nation",
-    "Okranites",
     "Black Desert Ninjas",
     "Sand ninjas",
     "United Cities",
@@ -896,12 +811,6 @@
     {
      "say": [
       "You killed Buzan. Do you know how many hearts he drew? Come and add one."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     },
     {
@@ -967,8 +876,7 @@
    "repeat": 2,
    "chance": 36,
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "states": [
     [
@@ -1005,7 +913,7 @@
     {
      "say": [
       "Wandering in my shadow, hmm? Dangerous habit. Perhaps you won't live to regret it.",
-      "I have counted your friends. I have counted your boots. Both come to a nice sum.",
+      "I have counted your coin. I have counted your boots. Both come to a nice sum.",
       "Greetings, traveller. I'd ask your business, but I'll decide it for you.",
       "The tower watches the road. The tower watches you. I'm the tower, in a way.",
       "Go on, go on. One coin per step, for the privilege of walking in my sight."
@@ -1075,7 +983,6 @@
    "one_at_a_time": true,
    "factions": [
     "The Holy Nation",
-    "Okranites",
     "United Cities",
     "Police",
     "Shek Kingdom",
@@ -1139,7 +1046,6 @@
    "one_at_a_time": true,
    "factions": [
     "The Holy Nation",
-    "Okranites",
     "Black Desert Ninjas",
     "Sand ninjas",
     "Swamp Ninjas",
@@ -1233,7 +1139,6 @@
    "one_at_a_time": true,
    "factions": [
     "The Holy Nation",
-    "Okranites",
     "Black Desert Ninjas",
     "Sand ninjas",
     "United Cities",
@@ -1254,12 +1159,6 @@
     {
      "say": [
       "You killed Dimak. I'll laugh when you die. It's what she would have done."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     },
     {
@@ -1391,7 +1290,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Anti-Slavers",
     "Tech Hunters",
     "Drifters",
@@ -1460,7 +1358,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Anti-Slavers",
     "Tech Hunters",
     "Drifters",
@@ -1558,7 +1455,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Anti-Slavers",
     "Tech Hunters",
     "Drifters",
@@ -1663,7 +1559,7 @@
       "Told you! Told every last one of you!",
       "Ha! Now it's quiet. Now there's no politics on my beach.",
       "Take that back to the Cities! Tell the whole rotten Empire where my island is!",
-      "Washed up, all of you. Same as the rest of the rubbish."
+      "Washed up. Same as the rest of the rubbish."
      ]
     }
    ],
@@ -1713,7 +1609,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Drifters",
     "Mercenary Guild",
@@ -1752,7 +1647,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Mercenary Guild"
    ],
@@ -1816,7 +1710,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Drifters",
     "Mercenary Guild",
@@ -1856,7 +1749,7 @@
    "lines": [
     {
      "say": [
-      "Hey. Hey you. Are you the one with the keys? No? Pity.",
+      "Hey. Hey you. Are you one of the ones with the keys? No? Good.",
       "Do you have a cigarette? A rumour? A dagger? Any of those would do.",
       "I was thirsty an hour ago. I'm angry now. It's an improvement.",
       "You look like someone who still has somewhere to be. Mind if I borrow it?",
@@ -1912,7 +1805,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Mercenary Guild",
     "Outlaw",
@@ -1937,7 +1829,7 @@
      "say": [
       "Hex is dead. The Vault lost its loudest voice.",
       "They put a hole in her at last. She took twenty guards first, in the stories at least.",
-      "The Empire put twenty-five thousand cats on her head and a stranger collected it free.",
+      "The Empire put twenty-five thousand cats on her head, and it was a stranger who got to her.",
       "She said she would die laughing. I hope she did."
      ]
     }
@@ -1961,6 +1853,7 @@
   {
    "id": "bd_hex_killed_far",
    "event": "EV_BAR_TALK",
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -1997,6 +1890,7 @@
   {
    "id": "bd_hex_imprisoned_any",
    "event": "EV_BAR_TALK",
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -2015,7 +1909,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Mercenary Guild",
     "Outlaw",
@@ -2026,85 +1919,6 @@
      "Hex imprisoned by player",
      true
     ]
-   ]
-  },
-  {
-   "id": "bd_mhb_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "lines": [
-    {
-     "say": [
-      "That's no free man. That's an escaped slave with a good coat.",
-      "Every collar I've taken is worth more than you. Let me fit you for one.",
-      "Run. Do run. The chase is half of what the Cities pay us for.",
-      "You have the look of runaway cargo. I'll take the debt out of your hide.",
-      "My club knows more bones than any surgeon. It will teach you the names.",
-      "Spare the face, lads. We sell by the head."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 80,
-   "packages": [
-    "BD Manhunter Boss"
-   ]
-  },
-  {
-   "id": "bd_mhb_neutral",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "Papers? No papers? Stand there until I decide what kind of man you are.",
-      "Every road in the Cities has a debt on it.",
-      "Do you know what a runaway sounds like? Footsteps. Nothing else. I hear them everywhere.",
-      "Keep your hands where I can see them. I get nervous around people who hold their hands properly.",
-      "If I were you, I'd stay free. Slaves are cheap."
-     ]
-    }
-   ],
-   "repeat": 3,
-   "chance": 21,
-   "player_only": true,
-   "packages": [
-    "BD Manhunter Boss"
-   ]
-  },
-  {
-   "id": "bd_mhb_defeated",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "Collar them. Chain them. Count them at the end, not the beginning.",
-      "One for the cart, two for the cart, and that one for the club.",
-      "No stragglers. Check their tongues for anything stolen.",
-      "They were worth more alive. Lucky them."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 70,
-   "packages": [
-    "BD Manhunter Boss"
-   ]
-  },
-  {
-   "id": "bd_mhb_ragdoll",
-   "event": "EV_I_SEE_RAGDOLL",
-   "lines": [
-    {
-     "say": [
-      "Still breathing. Good. Cart him.",
-      "A down one. Check for brands before you tie him.",
-      "Fall asleep on my road and wake up in my cargo. It's a short journey."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 60,
-   "packages": [
-    "BD Manhunter Boss"
    ]
   },
   {
@@ -2281,12 +2095,6 @@
     {
      "say": [
       "You killed the Boss. The club will find you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     },
     {
@@ -2431,8 +2239,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
-    "Okranites",
     "Drifters",
     "Nomads",
     "Tech Hunters",
@@ -2456,7 +2262,7 @@
     {
      "say": [
       "The Canyonlands Killer is dead. The rocks will be quiet. I do not believe it, but I'll walk through one day.",
-      "Ten thousand cats paid out, and all three kingdoms said thank you for once.",
+      "Ten thousand cats on that head, and nobody in any of the three kingdoms is sorry.",
       "Whoever killed it did the whole world a favour. I'd buy that stranger a drink and a very long rest.",
       "The cries in the canyon have stopped. Some say that's worse.",
       "They say it was smiling even at the end."
@@ -2471,8 +2277,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
-    "Okranites",
     "Drifters",
     "Nomads",
     "Tech Hunters",
@@ -2542,8 +2346,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
-    "Okranites",
     "Drifters",
     "Nomads",
     "Bounty Hunters"
@@ -2804,12 +2606,6 @@
     {
      "say": [
       "You killed Robun. You won't leave the Bastion's road alive."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     },
     {
@@ -2870,85 +2666,6 @@
      "Robun killed by player",
      true
     ]
-   ]
-  },
-  {
-   "id": "bd_sf_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "lines": [
-    {
-     "say": [
-      "Unauthorised presence on the factory floor.",
-      "Shift quota not met. Reason: intruder. Remedy: removal.",
-      "You're an unscheduled variable. Variables are corrected.",
-      "The work resumes in seven minutes. Your end will occur in six.",
-      "Foreman engaged. Staff engaged. Please don't move during processing.",
-      "Output will be maintained. Your contribution will be as scrap."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 85,
-   "packages": [
-    "BD Spider Foreman"
-   ]
-  },
-  {
-   "id": "bd_sf_neutral",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "You aren't on the roster. Leave the floor before the roster is updated.",
-      "The line has been running for a thousand years. It won't stop for you.",
-      "Don't touch the machines. The machines tolerate one visitor. They're tolerating you now.",
-      "Spiders are working. Spiders are always working. Observe, and don't obstruct.",
-      "I'm not hostile. I'm a Foreman. The difference is a matter of supervision."
-     ]
-    }
-   ],
-   "repeat": 3,
-   "chance": 21,
-   "player_only": true,
-   "packages": [
-    "BD Spider Foreman"
-   ]
-  },
-  {
-   "id": "bd_sf_defeated",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "Obstruction cleared. Return to your stations.",
-      "Scrap the remains. Mark the rest for recycling.",
-      "Workers, resume. Incident closed. Incident was minor.",
-      "Replacement parts noted. Biological inventory updated."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 70,
-   "packages": [
-    "BD Spider Foreman"
-   ]
-  },
-  {
-   "id": "bd_sf_ragdoll",
-   "event": "EV_I_SEE_RAGDOLL",
-   "lines": [
-    {
-     "say": [
-      "Inoperative unit detected. Carry it to the line.",
-      "Biological, inactive. Not for repair. Not for recycling. Leave it.",
-      "A fallen worker. Whose? Not mine."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 55,
-   "packages": [
-    "BD Spider Foreman"
    ]
   },
   {
@@ -3149,85 +2866,6 @@
     "Skeleton town resident",
     "Skeleton Town barman",
     "Skeleton bandit - BASE"
-   ]
-  },
-  {
-   "id": "bd_gst_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "lines": [
-    {
-     "say": [
-      "Biological. Hostile. The General acknowledges you. Stand fast and be struck.",
-      "I'm the True Screamer. The False one wears my name and his own ruin.",
-      "You walk where the Second Empire walked. Your boots offend the record.",
-      "Naginata, calibrated. Target, you. Probability of survival, low and falling.",
-      "All the armies I commanded are dust. I'm not.",
-      "Command words. None needed. The blade will speak for the General."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 85,
-   "packages": [
-    "BD General Screamer"
-   ]
-  },
-  {
-   "id": "bd_gst_neutral",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "State your purpose or exit the sector. There's no third option.",
-      "I have no orders to kill you. I have no orders at all. Your move.",
-      "Organic. Walking. Without escort. The Empire would have noted this with concern.",
-      "Disclaimer: I'm the true General. Any impostor is a caricature of unit and design.",
-      "My army is gone. I'm not yet convinced that I am."
-     ]
-    }
-   ],
-   "repeat": 3,
-   "chance": 21,
-   "player_only": true,
-   "packages": [
-    "BD General Screamer"
-   ]
-  },
-  {
-   "id": "bd_gst_defeated",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "Engagement concluded. Casualties: yours.",
-      "A short action. The Empire kept better records, and better enemies.",
-      "Log the dead. Log the victor. Don't log the General's regret.",
-      "The enemy is silent. The General isn't."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 70,
-   "packages": [
-    "BD General Screamer"
-   ]
-  },
-  {
-   "id": "bd_gst_ragdoll",
-   "event": "EV_I_SEE_RAGDOLL",
-   "lines": [
-    {
-     "say": [
-      "An inert organic. Let it lie. It's less trouble than it was.",
-      "Fallen soldier of someone's side. The General salutes. The General stays on mission.",
-      "Pulse detected. Unit unconscious. No orders to assist."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 55,
-   "packages": [
-    "BD General Screamer"
    ]
   },
   {
@@ -3745,12 +3383,6 @@
     {
      "say": [
       "You smash Canhead! /CANNIBALCURSE/! We smash you back, small one!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     },
     {
@@ -3916,7 +3548,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Swampers",
     "Stone Rats",
@@ -3955,7 +3586,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Swampers",
     "Stone Rats",
@@ -3989,7 +3619,6 @@
     "Traders Guild",
     "Empire Peasants",
     "Police",
-    "Imperial Lords",
     "Bounty Hunters",
     "Swampers",
     "Stone Rats",
@@ -4141,7 +3770,7 @@
     {
      "say": [
       "Another invader falls. They never learn, and I never forget.",
-      "Kneel, all of you! Kneel in the dust where you stood!",
+      "Kneel! Kneel in the dust where you stood!",
       "My kingdom endures. Your fallen sit upon its soil, as they should."
      ]
     }
@@ -4167,98 +3796,6 @@
    "chance": 55,
    "characters": [
     "Immortal King"
-   ]
-  },
-  {
-   "id": "bd_epson_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "lines": [
-    {
-     "say": [
-      "Halt in the name of the Empire. You stand where the Emperor's army stands.",
-      "Samurai, form up. We have a clear enemy of the Cities in the field.",
-      "Your blade is drawn. The Empire's patience is not. Lay it down or have it laid down.",
-      "I don't enjoy cutting down fools. I do it with discipline, nevertheless.",
-      "Lord Commander Epson of the Empire's army. Remember it, since you'll carry it to your grave."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 80,
-   "packages": [
-    "BD Lord Commander Epson"
-   ]
-  },
-  {
-   "id": "bd_epson_neutral",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "State your name and your business. The Empire has a long list of both.",
-      "You walk beneath the Empire's flag. Mind that you don't trample it.",
-      "I command men who answer, not men who ask.",
-      "If you serve the Cities, you have my attention. If you don't, you have my suspicion."
-     ]
-    }
-   ],
-   "repeat": 3,
-   "chance": 21,
-   "player_only": true,
-   "packages": [
-    "BD Lord Commander Epson"
-   ]
-  },
-  {
-   "id": "bd_epson_defeated",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "lines": [
-    {
-     "say": [
-      "Ranks hold. The enemy is routed.",
-      "The Empire's order is restored. See to the wounded.",
-      "Another small disorder, resolved. Another small footnote in the records."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 70,
-   "packages": [
-    "BD Lord Commander Epson"
-   ]
-  },
-  {
-   "id": "bd_epson_ragdoll",
-   "event": "EV_I_SEE_RAGDOLL",
-   "lines": [
-    {
-     "say": [
-      "A fallen soldier. Ours or theirs, the field is no place to leave him.",
-      "Down, but breathing. See that he doesn't wake in the open."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 55,
-   "packages": [
-    "BD Lord Commander Epson"
-   ]
-  },
-  {
-   "id": "bd_epson_loot",
-   "event": "EV_LOOTING_EVERYTHING",
-   "lines": [
-    {
-     "say": [
-      "Collect the arms. The Empire doesn't waste good steel.",
-      "Inventory the dead. Report what's of value."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 65,
-   "packages": [
-    "BD Lord Commander Epson"
    ]
   },
   {
@@ -4342,7 +3879,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin comes to Rane. Rane was a Guardian. Rane remembers the weight of the spear.",
+      "An outsider comes to Rane. Rane was a Guardian. Rane remembers the weight of the spear.",
       "I lost one duel. I won't lose a second. Come and see the difference.",
       "You're small. Many are small. I have crushed more of you than I can count.",
       "The Stone Golem named me. The Stone Golem did not name me for this. I will make it count.",
@@ -4362,7 +3899,7 @@
    "lines": [
     {
      "say": [
-      "Look up, flatskin. That's my height. That's what the Stone Golem saw in me.",
+      "Look up, /FLATSKIN/. That's my height. That's what the Stone Golem saw in me.",
       "A Hundred Guardian doesn't fade. He waits in a bar, for the next fight.",
       "Don't mistake a lost duel for a lost will.",
       "Squin, Admag, Last Stand. All the same bars, all the same stares. I have outstared them all.",
@@ -5227,53 +4764,6 @@
    ],
    "characters": [
     "Hex"
-   ]
-  },
-  {
-   "id": "bd_epson_on_tengu_dead",
-   "event": "EV_PLAYER_TALK_TO_ME",
-   "lines": [
-    {
-     "say": [
-      "The Emperor is dead. The Empire doesn't die with him. It won't die in me.",
-      "You are the one who struck down Lord Tengu. I would draw, but the army needs a commander tonight.",
-      "A grave day. I'll carry on. Someone must. Stand aside, and don't look at the flag."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 70,
-   "states": [
-    [
-     "Tengu killed by player",
-     true
-    ]
-   ],
-   "packages": [
-    "BD Lord Commander Epson"
-   ]
-  },
-  {
-   "id": "bd_epson_on_tengu_held",
-   "event": "EV_PLAYER_TALK_TO_ME",
-   "lines": [
-    {
-     "say": [
-      "You hold the Emperor. The army will come. All of it. You have a day, perhaps two.",
-      "Release Lord Tengu, and I'll remember only the release. Don't, and I remember only you."
-     ]
-    }
-   ],
-   "repeat": 2,
-   "chance": 70,
-   "states": [
-    [
-     "Tengu imprisoned by player",
-     true
-    ]
-   ],
-   "packages": [
-    "BD Lord Commander Epson"
    ]
   }
  ]

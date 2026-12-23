@@ -436,11 +436,11 @@
    "lines": [
     {
      "say": [
-      "Good evening, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
+      "Well met, traveller. The road is long, and my kettle is longer. If you are hungry, you are welcome. If you are wise, you will decline, politely.",
       "You have the look of someone who has been well raised. It is a shame what the Plains do to manners.",
       "Pardon the smell. It is not unkind; it is just salt, and time, and some small history.",
       "I read in a flame, once, that one should offer a stranger bread. I have only ever offered what I had.",
-      "You need not be anxious. Not tonight. Tonight I am only a man watching a road."
+      "You need not be anxious. Not now. For the moment I am only a man watching a road."
      ]
     }
    ]
@@ -457,7 +457,7 @@
     {
      "say": [
       "Gently, now. Lay them on their sides. There. They will wake up in a better place, or at least a warmer one.",
-      "Thank you, all of you. Do not hurry. We have a long evening and plenty of room.",
+      "Thank you, truly. Do not hurry. We have a long evening and plenty of room.",
       "I did warn them. I always warn them. Nobody listens to the quiet ones.",
       "Please, no cheering. It is only a meal. A grave one, but a meal.",
       "There is a prayer for this, and I wrote it myself, and you will find it is quite short."
@@ -1046,6 +1046,7 @@
   },
   {
    "id": "cn_wh_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Warden Hush"
@@ -1480,7 +1481,7 @@
      "say": [
       "I heard about a cannibal who is polite. That's the whole story. I don't know why it frightens me more than the rest.",
       "They say there's a man in the northern nests who fed a whole caravan and sent every guest to bed warm. One did not wake. The rest did not leave.",
-      "Quiet man, soft voice, good hands. Used to be a priest. I've no idea of what.",
+      "Quiet man, soft voice, good hands. Used to be a priest. Of what, nobody knows.",
       "Someone told me he sang to the dying. I don't know what to make of that."
      ]
     }
@@ -1728,147 +1729,6 @@
    ]
   },
   {
-   "id": "cn_wh_r_local",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "Cannibals"
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "Hush. Hush left. Hush hold Chief's knife and put it down. Chiefs spit when dhey say dhe name. Dhen look to see who hear.",
-      "Dhe Gate Folk eat beast. Dhey say people taste like regret. We say regret taste like nodhing. We try.",
-      "Hush walk out, took mouths with her. Dhe little ones follow her like ducks. Dhe Wizard let her go. Dhat is dhe strange part.",
-      "Gate Folk not our kin now. But I leave meat at dhe gate sometimes. Do not tell Chief."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cn_wh_r_hn",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "The Holy Nation"
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "Word is there are cannibals on the Plains who have repented. A woman leads them. The Book would call that a miracle, and the Inquisition would call it a lie.",
-      "She was a war-chief. Now she asks for beast meat and nothing else. Take her at her word if you wish. The Fist will not.",
-      "A brother returning from the north swore they gave him water at their gate and not a hand was raised. He wept. We did not ask why.",
-      "The Fist would burn her camp, if the Plains were not between. The Plains protect her better than any wall."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cn_wh_r_uc",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "United Cities"
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "There is a toll on the northern road. Raw beast meat. Three pieces. A civilised toll, honestly; the Cities have charged worse.",
-      "Cannibals who tax in meat. I find that almost reasonable. I mean no offence to the Empire, but at least they ask politely.",
-      "A reformed cannibal gatekeeper, they say. I've heard the story told as good news. I've heard it told as a trap.",
-      "A frontier toll to feed the famished. I've seen the Cities legislate worse."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cn_wh_r_ch",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "Cannibal Hunters",
-    "Tech Hunters"
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "Some of us do not shoot the Gate Folk. Most of us. She earned that, the woman at the gate. Give her meat; she does not forget.",
-      "Be careful. A cannibal who gave it up is still a cannibal. The question is only how hard she is fighting herself.",
-      "I left a haunch at their fence last spring. Next morning there was a wreath of bone hung on my door. Unnerving. I took it as thanks.",
-      "Is it a trick? Maybe. But the gate children do not look like tricks."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cn_wh_r_far",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "Traders Guild",
-    "Free Traders",
-    "Hounds",
-    "Twinblades",
-    "Nomads",
-    "Drifters",
-    "Black Dragon Ninjas",
-    "Dust Bandits",
-    "Machinists",
-    "Mongrel",
-    "Tech Hunters"
-   ],
-   "chance": 45,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "Up north there's a camp of cannibals who stopped eating people. I'm told they ask you for deer instead.",
-      "A cannibal woman guards a gate for peace, and if you bring her raw meat she lets you through. That's all I know. Possibly all there is.",
-      "I'd not trust a gate run by hungry folk. But I'd not shoot them either.",
-      "Traders swear by the Gate. You pay the toll in meat, you sleep without a knife at your throat."
-     ]
-    }
-   ]
-  },
-  {
    "id": "cn_wh_r_gate",
    "event": "EV_BAR_TALK",
    "factions": [
@@ -1893,65 +1753,6 @@
       "Some days the hunger comes back like a wave. We hold hands and wait. We do not eat.",
       "Beast meat tastes thin. Thin is good.",
       "Warden Hush says gate is a place, not a wall. Gate is a place you choose to stand."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cn_wh_r_trust",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "United Cities",
-    "Deadcat",
-    "Cannibal Hunters",
-    "Tech Hunters",
-    "Traders Guild",
-    "Free Traders",
-    "Drifters",
-    "Nomads"
-   ],
-   "chance": 40,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "Can you trust her? Bring beast meat three times and ask her again.",
-      "A gatekeeper who was once the Chief's knife. I trust her about as far as I can see her. And I can see her, which is something.",
-      "Hush counts every piece, they say. Not out of greed. Out of ledger. She wants to know what the gate owes the world.",
-      "I watched her turn away a starving man with a bag of meat that smelled wrong. Said it was not beast. She was right. Strange to feel grateful to that."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cn_wh_r_shek",
-   "event": "EV_BAR_TALK",
-   "factions": [
-    "Shek Kingdom"
-   ],
-   "chance": 35,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "states": [
-    [
-     "Warden Hush killed by player",
-     false
-    ]
-   ],
-   "lines": [
-    {
-     "say": [
-      "Flatskin cannibals who stopped eating flatskins. We watched. A hard thing, to stop a hunger. The Shek respect it, if not the hunger.",
-      "The Gate Folk will take our dead cattle, if we leave them at their fence. They do not ask questions. This is honour of a kind.",
-      "Hush has a warrior's walk. She keeps the gate as a Shek would keep a bridge. She would be a fine ally in a good war.",
-      "She keeps no slaves, they say. A rare thing in the north."
      ]
     }
    ]
@@ -2052,10 +1853,10 @@
    "lines": [
     {
      "say": [
-      "The bounty on the polite cannibal has been collected. Twenty thousand cats. The Cities are very quiet about who got it.",
-      "I heard the man who did it did not even ask for the receipt. Just walked off. Where does one find that sort of person?",
+      "The polite cannibal is dead. Twenty thousand cats, that head was worth. The Cities are very quiet about who did it.",
+      "I heard whoever did it just walked off. Where does one find that sort of person?",
       "They say the Quill fellow was educated. I hope the education was not wasted on the afterlife.",
-      "The man who killed Quill walks like he owes the world a cat. I think it is a healthy thing."
+      "Whoever killed Quill has better table manners than he did. I think it is a healthy thing."
      ]
     }
    ]
@@ -2311,9 +2112,9 @@
    "lines": [
     {
      "say": [
-      "The Salt Mother is dead, they say. The Holy Nation posted a bounty and a prayer. The prayer was not answered; the bounty was.",
+      "The Salt Mother is dead, they say. The Holy Nation posted a bounty and a prayer. One of the two did the work.",
       "A woman who keeps people like hams. May the Flame burn her house and her barrels together.",
-      "Eighteen thousand cats on the Mother. Collected at last. The Inquisition is satisfied.",
+      "Eighteen thousand cats on the Mother, all those years. The Inquisition is satisfied at last.",
       "The Salt Mother is no more. The Book calls such women witches. The Book was kind."
      ]
     }
@@ -2337,7 +2138,7 @@
    "lines": [
     {
      "say": [
-      "The Salt Mother's bounty was paid out. Eighteen thousand cats. A small fee for something so large.",
+      "The Salt Mother is dead. Eighteen thousand cats, they offered. A small fee for something so large.",
       "Funny thing: the price of salt in the north has crashed. Everyone is dumping stock they won't say they have.",
       "The Cities do not ask how she cured. Only that she is cured.",
       "Her cure-houses are being looted. By whom, nobody says. The Cities will tax whatever is left."
@@ -2673,12 +2474,6 @@
       "Hush dead by your hand. We remember.",
       "Murderer. Murderer on our road. Murderer with Hush's blood.",
       "No meat. No toll. No peace. Go!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -20
-      ]
      ]
     }
    ]
@@ -2712,12 +2507,6 @@
       "Hush dead by your hand. We remember.",
       "Murderer. Murderer on our road. Murderer with Hush's blood.",
       "No meat. No toll. No peace. Go!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -20
-      ]
      ]
     }
    ]
@@ -2780,12 +2569,6 @@
       "Hush not here. Everything quiet. Little ones ask where she is. We say: ask the stranger.",
       "Bring her back. Bring her back or we count your steps.",
       "We are patient. Hush taught us patience. Do not mistake it for forgiveness."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -10
-      ]
      ]
     }
    ]

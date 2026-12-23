@@ -208,7 +208,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -261,7 +261,7 @@
    "id": "on_orsa_quillon_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -298,7 +298,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -351,7 +351,7 @@
    "id": "on_orsa_quillon_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -388,7 +388,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -441,7 +441,7 @@
    "id": "on_orsa_quillon_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -478,7 +478,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -531,7 +531,7 @@
    "id": "on_orsa_quillon_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -558,9 +558,9 @@
    "lines": [
     {
      "say": [
-      "Ferrant Dray hit a caravan in the Northern Flats this week. Nobody got their goods back.",
-      "Travellers through the Northern Flats go in bigger groups now. Ferrant Dray is about.",
-      "Ferrant Dray's lot took a cart near the Northern Flats."
+      "Ferrant Dray hit a caravan in Okran's Valley this week. Nobody got their goods back.",
+      "Travellers through Okran's Valley go in bigger groups now. Ferrant Dray is about.",
+      "Ferrant Dray's lot took a cart near Okran's Valley."
      ]
     }
    ],
@@ -568,7 +568,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -612,16 +612,16 @@
    "lines": [
     {
      "say": [
-      "Ferrant Dray hit a caravan in the Northern Flats this week. Nobody got their goods back.",
-      "Travellers through the Northern Flats go in bigger groups now. Ferrant Dray is about.",
-      "Ferrant Dray's lot took a cart near the Northern Flats."
+      "Ferrant Dray hit a caravan in Okran's Valley this week. Nobody got their goods back.",
+      "Travellers through Okran's Valley go in bigger groups now. Ferrant Dray is about.",
+      "Ferrant Dray's lot took a cart near Okran's Valley."
      ]
     }
    ],
    "id": "on_ferrant_dray_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -649,7 +649,7 @@
     {
      "say": [
       "Nobody's seen Ferrant Dray in days.",
-      "Ferrant Dray has gone quiet. Holed up somewhere in the Northern Flats, I'd bet.",
+      "Ferrant Dray has gone quiet. Holed up somewhere in Okran's Valley, I'd bet.",
       "Quiet on the roads. Ferrant Dray is lying low, they say."
      ]
     }
@@ -658,7 +658,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -703,7 +703,7 @@
     {
      "say": [
       "Nobody's seen Ferrant Dray in days.",
-      "Ferrant Dray has gone quiet. Holed up somewhere in the Northern Flats, I'd bet.",
+      "Ferrant Dray has gone quiet. Holed up somewhere in Okran's Valley, I'd bet.",
       "Quiet on the roads. Ferrant Dray is lying low, they say."
      ]
     }
@@ -711,7 +711,7 @@
    "id": "on_ferrant_dray_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -748,7 +748,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -801,7 +801,7 @@
    "id": "on_ferrant_dray_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -828,7 +828,7 @@
    "lines": [
     {
      "say": [
-      "Ferrant Dray took a beating, people say. Licking wounds somewhere in the Northern Flats.",
+      "Ferrant Dray took a beating, people say. Licking wounds somewhere in Okran's Valley.",
       "Ferrant Dray took a real beating recently.",
       "Ferrant Dray's still recovering. Easier target right now."
      ]
@@ -838,7 +838,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -882,7 +882,7 @@
    "lines": [
     {
      "say": [
-      "Ferrant Dray took a beating, people say. Licking wounds somewhere in the Northern Flats.",
+      "Ferrant Dray took a beating, people say. Licking wounds somewhere in Okran's Valley.",
       "Ferrant Dray took a real beating recently.",
       "Ferrant Dray's still recovering. Easier target right now."
      ]
@@ -891,7 +891,7 @@
    "id": "on_ferrant_dray_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -928,7 +928,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -981,7 +981,7 @@
    "id": "on_hask_morrow_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1018,7 +1018,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1071,7 +1071,7 @@
    "id": "on_hask_morrow_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1108,7 +1108,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1161,7 +1161,7 @@
    "id": "on_hask_morrow_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1198,7 +1198,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1251,7 +1251,7 @@
    "id": "on_hask_morrow_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1290,7 +1290,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1345,7 +1345,7 @@
    "id": "on_sarn_ashvael_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1384,7 +1384,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1439,7 +1439,7 @@
    "id": "on_sarn_ashvael_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1478,7 +1478,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1533,7 +1533,7 @@
    "id": "on_sarn_ashvael_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1572,7 +1572,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1627,7 +1627,7 @@
    "id": "on_sarn_ashvael_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1665,7 +1665,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1719,7 +1719,7 @@
    "id": "on_veldt_harrow_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1757,7 +1757,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1811,7 +1811,7 @@
    "id": "on_veldt_harrow_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1849,7 +1849,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1903,7 +1903,7 @@
    "id": "on_veldt_harrow_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -1941,7 +1941,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -1995,7 +1995,7 @@
    "id": "on_veldt_harrow_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2022,9 +2022,9 @@
    "lines": [
     {
      "say": [
-      "Borun Vahl hit a caravan in the desert mountains this week. Nobody got their goods back.",
-      "Travellers through the desert mountains go in bigger groups now. Borun Vahl is about.",
-      "Borun Vahl's lot took a cart near the desert mountains."
+      "Borun Vahl hit a caravan in Berserker Country this week. Nobody got their goods back.",
+      "Travellers through Berserker Country go in bigger groups now. Borun Vahl is about.",
+      "Borun Vahl's lot took a cart near Berserker Country."
      ]
     }
    ],
@@ -2032,7 +2032,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2076,16 +2076,16 @@
    "lines": [
     {
      "say": [
-      "Borun Vahl hit a caravan in the desert mountains this week. Nobody got their goods back.",
-      "Travellers through the desert mountains go in bigger groups now. Borun Vahl is about.",
-      "Borun Vahl's lot took a cart near the desert mountains."
+      "Borun Vahl hit a caravan in Berserker Country this week. Nobody got their goods back.",
+      "Travellers through Berserker Country go in bigger groups now. Borun Vahl is about.",
+      "Borun Vahl's lot took a cart near Berserker Country."
      ]
     }
    ],
    "id": "on_borun_vahl_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2113,7 +2113,7 @@
     {
      "say": [
       "Borun Vahl hasn't been seen in a while.",
-      "Borun Vahl has gone quiet. Holed up somewhere in the desert mountains, I'd bet.",
+      "Borun Vahl has gone quiet. Holed up somewhere in Berserker Country, I'd bet.",
       "Quiet on the roads. Borun Vahl is lying low, I heard."
      ]
     }
@@ -2122,7 +2122,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2167,7 +2167,7 @@
     {
      "say": [
       "Borun Vahl hasn't been seen in a while.",
-      "Borun Vahl has gone quiet. Holed up somewhere in the desert mountains, I'd bet.",
+      "Borun Vahl has gone quiet. Holed up somewhere in Berserker Country, I'd bet.",
       "Quiet on the roads. Borun Vahl is lying low, I heard."
      ]
     }
@@ -2175,7 +2175,7 @@
    "id": "on_borun_vahl_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2212,7 +2212,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2265,7 +2265,7 @@
    "id": "on_borun_vahl_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2292,7 +2292,7 @@
    "lines": [
     {
      "say": [
-      "Borun Vahl took a beating, so I hear. Licking wounds somewhere in the desert mountains.",
+      "Borun Vahl took a beating, so I hear. Licking wounds somewhere in Berserker Country.",
       "Somebody finally gave Borun Vahl a proper thrashing.",
       "Heard Borun Vahl can barely stand. Someone should cash in that bounty."
      ]
@@ -2302,7 +2302,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2346,7 +2346,7 @@
    "lines": [
     {
      "say": [
-      "Borun Vahl took a beating, so I hear. Licking wounds somewhere in the desert mountains.",
+      "Borun Vahl took a beating, so I hear. Licking wounds somewhere in Berserker Country.",
       "Somebody finally gave Borun Vahl a proper thrashing.",
       "Heard Borun Vahl can barely stand. Someone should cash in that bounty."
      ]
@@ -2355,7 +2355,7 @@
    "id": "on_borun_vahl_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2392,7 +2392,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2445,7 +2445,7 @@
    "id": "on_ilsa_hearthmourn_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2482,7 +2482,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2535,7 +2535,7 @@
    "id": "on_ilsa_hearthmourn_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2572,7 +2572,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2625,7 +2625,7 @@
    "id": "on_ilsa_hearthmourn_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2662,7 +2662,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2715,7 +2715,7 @@
    "id": "on_ilsa_hearthmourn_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2744,9 +2744,9 @@
    "lines": [
     {
      "say": [
-      "Hodd Crake hit a caravan in the Bonefields this week. Nobody got their goods back.",
-      "Travellers through the Bonefields go in bigger groups now. Hodd Crake is about.",
-      "Hodd Crake's lot took a cart near the Bonefields."
+      "Hodd Crake hit a caravan in the Cannibal Plains this week. Nobody got their goods back.",
+      "Travellers through the Cannibal Plains go in bigger groups now. Hodd Crake is about.",
+      "Hodd Crake's lot took a cart near the Cannibal Plains."
      ]
     }
    ],
@@ -2754,7 +2754,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2800,16 +2800,16 @@
    "lines": [
     {
      "say": [
-      "Hodd Crake hit a caravan in the Bonefields this week. Nobody got their goods back.",
-      "Travellers through the Bonefields go in bigger groups now. Hodd Crake is about.",
-      "Hodd Crake's lot took a cart near the Bonefields."
+      "Hodd Crake hit a caravan in the Cannibal Plains this week. Nobody got their goods back.",
+      "Travellers through the Cannibal Plains go in bigger groups now. Hodd Crake is about.",
+      "Hodd Crake's lot took a cart near the Cannibal Plains."
      ]
     }
    ],
    "id": "on_hodd_crake_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2839,7 +2839,7 @@
     {
      "say": [
       "Nobody has seen Hodd Crake in days. That is when you worry.",
-      "Hodd Crake has gone quiet. Holed up somewhere in the Bonefields, I'd bet.",
+      "Hodd Crake has gone quiet. Holed up somewhere in the Cannibal Plains, I'd bet.",
       "Quiet on the roads. Hodd Crake is lying low, people say."
      ]
     }
@@ -2848,7 +2848,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2895,7 +2895,7 @@
     {
      "say": [
       "Nobody has seen Hodd Crake in days. That is when you worry.",
-      "Hodd Crake has gone quiet. Holed up somewhere in the Bonefields, I'd bet.",
+      "Hodd Crake has gone quiet. Holed up somewhere in the Cannibal Plains, I'd bet.",
       "Quiet on the roads. Hodd Crake is lying low, people say."
      ]
     }
@@ -2903,7 +2903,7 @@
    "id": "on_hodd_crake_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -2942,7 +2942,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -2997,7 +2997,7 @@
    "id": "on_hodd_crake_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3026,7 +3026,7 @@
    "lines": [
     {
      "say": [
-      "Hodd Crake took a beating, they say. Licking wounds somewhere in the Bonefields.",
+      "Hodd Crake took a beating, they say. Licking wounds somewhere in the Cannibal Plains.",
       "Someone cut Hodd Crake up badly. Not badly enough.",
       "Hodd Crake is hurt. If you want the bounty, now's your chance."
      ]
@@ -3036,7 +3036,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3082,7 +3082,7 @@
    "lines": [
     {
      "say": [
-      "Hodd Crake took a beating, they say. Licking wounds somewhere in the Bonefields.",
+      "Hodd Crake took a beating, they say. Licking wounds somewhere in the Cannibal Plains.",
       "Someone cut Hodd Crake up badly. Not badly enough.",
       "Hodd Crake is hurt. If you want the bounty, now's your chance."
      ]
@@ -3091,7 +3091,7 @@
    "id": "on_hodd_crake_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3119,9 +3119,9 @@
    "lines": [
     {
      "say": [
-      "Pim Sillery hit a caravan in the Robot Graveyard this week. Nobody got their goods back.",
-      "Travellers through the Robot Graveyard go in bigger groups now. Pim Sillery is about.",
-      "Pim Sillery's lot took a cart near the Robot Graveyard."
+      "Pim Sillery hit a caravan in the Outlands this week. Nobody got their goods back.",
+      "Travellers through the Outlands go in bigger groups now. Pim Sillery is about.",
+      "Pim Sillery's lot took a cart near the Outlands."
      ]
     }
    ],
@@ -3129,7 +3129,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3174,16 +3174,16 @@
    "lines": [
     {
      "say": [
-      "Pim Sillery hit a caravan in the Robot Graveyard this week. Nobody got their goods back.",
-      "Travellers through the Robot Graveyard go in bigger groups now. Pim Sillery is about.",
-      "Pim Sillery's lot took a cart near the Robot Graveyard."
+      "Pim Sillery hit a caravan in the Outlands this week. Nobody got their goods back.",
+      "Travellers through the Outlands go in bigger groups now. Pim Sillery is about.",
+      "Pim Sillery's lot took a cart near the Outlands."
      ]
     }
    ],
    "id": "on_pim_sillery_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3212,7 +3212,7 @@
     {
      "say": [
       "Haven't heard anything about Pim Sillery in days.",
-      "Pim Sillery has gone quiet. Holed up somewhere in the Robot Graveyard, I would bet.",
+      "Pim Sillery has gone quiet. Holed up somewhere in the Outlands, I would bet.",
       "Quiet on the roads. Pim Sillery is lying low, I heard."
      ]
     }
@@ -3221,7 +3221,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3267,7 +3267,7 @@
     {
      "say": [
       "Haven't heard anything about Pim Sillery in days.",
-      "Pim Sillery has gone quiet. Holed up somewhere in the Robot Graveyard, I would bet.",
+      "Pim Sillery has gone quiet. Holed up somewhere in the Outlands, I would bet.",
       "Quiet on the roads. Pim Sillery is lying low, I heard."
      ]
     }
@@ -3275,7 +3275,7 @@
    "id": "on_pim_sillery_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3313,7 +3313,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3367,7 +3367,7 @@
    "id": "on_pim_sillery_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3395,7 +3395,7 @@
    "lines": [
     {
      "say": [
-      "Pim Sillery took a beating, they say. Licking wounds somewhere in the Robot Graveyard.",
+      "Pim Sillery took a beating, they say. Licking wounds somewhere in the Outlands.",
       "Someone cut Pim Sillery up badly.",
       "Pim Sillery got hurt bad. Might be a good time to collect."
      ]
@@ -3405,7 +3405,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3450,7 +3450,7 @@
    "lines": [
     {
      "say": [
-      "Pim Sillery took a beating, they say. Licking wounds somewhere in the Robot Graveyard.",
+      "Pim Sillery took a beating, they say. Licking wounds somewhere in the Outlands.",
       "Someone cut Pim Sillery up badly.",
       "Pim Sillery got hurt bad. Might be a good time to collect."
      ]
@@ -3459,7 +3459,7 @@
    "id": "on_pim_sillery_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3486,9 +3486,9 @@
    "lines": [
     {
      "say": [
-      "Teshin Ro hit a caravan in the Great Desert this week. Nobody got their goods back.",
-      "Travellers through the Great Desert go in bigger groups now. Teshin Ro is about.",
-      "Teshin Ro's lot took a cart near the Great Desert. Took the driver too."
+      "Teshin Ro hit a caravan in Okran's Gulf this week. Nobody got their goods back.",
+      "Travellers through Okran's Gulf go in bigger groups now. Teshin Ro is about.",
+      "Teshin Ro's lot took a cart near Okran's Gulf. Took the driver too."
      ]
     }
    ],
@@ -3496,7 +3496,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3540,16 +3540,16 @@
    "lines": [
     {
      "say": [
-      "Teshin Ro hit a caravan in the Great Desert this week. Nobody got their goods back.",
-      "Travellers through the Great Desert go in bigger groups now. Teshin Ro is about.",
-      "Teshin Ro's lot took a cart near the Great Desert. Took the driver too."
+      "Teshin Ro hit a caravan in Okran's Gulf this week. Nobody got their goods back.",
+      "Travellers through Okran's Gulf go in bigger groups now. Teshin Ro is about.",
+      "Teshin Ro's lot took a cart near Okran's Gulf. Took the driver too."
      ]
     }
    ],
    "id": "on_teshin_ro_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3577,7 +3577,7 @@
     {
      "say": [
       "Nobody's seen Teshin Ro in days.",
-      "Teshin Ro has gone quiet. Holed up somewhere in the Great Desert, I would bet.",
+      "Teshin Ro has gone quiet. Holed up somewhere in Okran's Gulf, I would bet.",
       "Quiet on the roads. Teshin Ro is lying low, they say."
      ]
     }
@@ -3586,7 +3586,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3631,7 +3631,7 @@
     {
      "say": [
       "Nobody's seen Teshin Ro in days.",
-      "Teshin Ro has gone quiet. Holed up somewhere in the Great Desert, I would bet.",
+      "Teshin Ro has gone quiet. Holed up somewhere in Okran's Gulf, I would bet.",
       "Quiet on the roads. Teshin Ro is lying low, they say."
      ]
     }
@@ -3639,7 +3639,7 @@
    "id": "on_teshin_ro_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3676,7 +3676,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3729,7 +3729,7 @@
    "id": "on_teshin_ro_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3756,7 +3756,7 @@
    "lines": [
     {
      "say": [
-      "Teshin Ro took a beating, people say. Licking wounds somewhere in the Great Desert.",
+      "Teshin Ro took a beating, people say. Licking wounds somewhere in Okran's Gulf.",
       "Teshin Ro took a real beating recently.",
       "Teshin Ro's still recovering. Easier target right now."
      ]
@@ -3766,7 +3766,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3810,7 +3810,7 @@
    "lines": [
     {
      "say": [
-      "Teshin Ro took a beating, people say. Licking wounds somewhere in the Great Desert.",
+      "Teshin Ro took a beating, people say. Licking wounds somewhere in Okran's Gulf.",
       "Teshin Ro took a real beating recently.",
       "Teshin Ro's still recovering. Easier target right now."
      ]
@@ -3819,7 +3819,7 @@
    "id": "on_teshin_ro_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3857,7 +3857,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -3911,7 +3911,7 @@
    "id": "on_ysolde_gorehollow_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -3949,7 +3949,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4003,7 +4003,7 @@
    "id": "on_ysolde_gorehollow_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4041,7 +4041,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4095,7 +4095,7 @@
    "id": "on_ysolde_gorehollow_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4133,7 +4133,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4187,7 +4187,7 @@
    "id": "on_ysolde_gorehollow_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4214,9 +4214,9 @@
    "lines": [
     {
      "say": [
-      "Marta Cull hit a caravan in the Red Coast this week. Nobody got their goods back.",
-      "Travellers through the Red Coast go in bigger groups now. Marta Cull is about.",
-      "Marta Cull's lot took a cart near the Red Coast."
+      "Marta Cull hit a caravan in Stobe's Garden this week. Nobody got their goods back.",
+      "Travellers through Stobe's Garden go in bigger groups now. Marta Cull is about.",
+      "Marta Cull's lot took a cart near Stobe's Garden."
      ]
     }
    ],
@@ -4224,7 +4224,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4268,16 +4268,16 @@
    "lines": [
     {
      "say": [
-      "Marta Cull hit a caravan in the Red Coast this week. Nobody got their goods back.",
-      "Travellers through the Red Coast go in bigger groups now. Marta Cull is about.",
-      "Marta Cull's lot took a cart near the Red Coast."
+      "Marta Cull hit a caravan in Stobe's Garden this week. Nobody got their goods back.",
+      "Travellers through Stobe's Garden go in bigger groups now. Marta Cull is about.",
+      "Marta Cull's lot took a cart near Stobe's Garden."
      ]
     }
    ],
    "id": "on_marta_cull_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4305,7 +4305,7 @@
     {
      "say": [
       "Nobody's seen Marta Cull in days.",
-      "Marta Cull has gone quiet. Holed up somewhere in the Red Coast, I'd bet.",
+      "Marta Cull has gone quiet. Holed up somewhere in Stobe's Garden, I'd bet.",
       "Quiet on the roads. Marta Cull is lying low, they say."
      ]
     }
@@ -4314,7 +4314,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4359,7 +4359,7 @@
     {
      "say": [
       "Nobody's seen Marta Cull in days.",
-      "Marta Cull has gone quiet. Holed up somewhere in the Red Coast, I'd bet.",
+      "Marta Cull has gone quiet. Holed up somewhere in Stobe's Garden, I'd bet.",
       "Quiet on the roads. Marta Cull is lying low, they say."
      ]
     }
@@ -4367,7 +4367,7 @@
    "id": "on_marta_cull_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4404,7 +4404,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4457,7 +4457,7 @@
    "id": "on_marta_cull_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4484,7 +4484,7 @@
    "lines": [
     {
      "say": [
-      "Marta Cull took a beating, so I hear. Licking wounds somewhere in the Red Coast.",
+      "Marta Cull took a beating, so I hear. Licking wounds somewhere in Stobe's Garden.",
       "Marta Cull took a real beating recently.",
       "Marta Cull's still recovering. Easier target right now."
      ]
@@ -4494,7 +4494,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4538,7 +4538,7 @@
    "lines": [
     {
      "say": [
-      "Marta Cull took a beating, so I hear. Licking wounds somewhere in the Red Coast.",
+      "Marta Cull took a beating, so I hear. Licking wounds somewhere in Stobe's Garden.",
       "Marta Cull took a real beating recently.",
       "Marta Cull's still recovering. Easier target right now."
      ]
@@ -4547,7 +4547,7 @@
    "id": "on_marta_cull_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4575,9 +4575,9 @@
    "lines": [
     {
      "say": [
-      "Teodric Clackjaw hit a caravan in the Howler Maze this week. Nobody got their goods back.",
-      "Travellers through the Howler Maze go in bigger groups now. Teodric Clackjaw is about.",
-      "Teodric Clackjaw's lot took a cart near the Howler Maze."
+      "Teodric Clackjaw hit a caravan in Greenbeach this week. Nobody got their goods back.",
+      "Travellers through Greenbeach go in bigger groups now. Teodric Clackjaw is about.",
+      "Teodric Clackjaw's lot took a cart near Greenbeach."
      ]
     }
    ],
@@ -4585,7 +4585,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4630,16 +4630,16 @@
    "lines": [
     {
      "say": [
-      "Teodric Clackjaw hit a caravan in the Howler Maze this week. Nobody got their goods back.",
-      "Travellers through the Howler Maze go in bigger groups now. Teodric Clackjaw is about.",
-      "Teodric Clackjaw's lot took a cart near the Howler Maze."
+      "Teodric Clackjaw hit a caravan in Greenbeach this week. Nobody got their goods back.",
+      "Travellers through Greenbeach go in bigger groups now. Teodric Clackjaw is about.",
+      "Teodric Clackjaw's lot took a cart near Greenbeach."
      ]
     }
    ],
    "id": "on_teodric_clackjaw_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4668,7 +4668,7 @@
     {
      "say": [
       "Haven't heard anything about Teodric Clackjaw in days.",
-      "Teodric Clackjaw has gone quiet. Holed up somewhere in the Howler Maze, I'd bet.",
+      "Teodric Clackjaw has gone quiet. Holed up somewhere in Greenbeach, I'd bet.",
       "Quiet on the roads. Teodric Clackjaw is lying low, so I hear."
      ]
     }
@@ -4677,7 +4677,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4723,7 +4723,7 @@
     {
      "say": [
       "Haven't heard anything about Teodric Clackjaw in days.",
-      "Teodric Clackjaw has gone quiet. Holed up somewhere in the Howler Maze, I'd bet.",
+      "Teodric Clackjaw has gone quiet. Holed up somewhere in Greenbeach, I'd bet.",
       "Quiet on the roads. Teodric Clackjaw is lying low, so I hear."
      ]
     }
@@ -4731,7 +4731,7 @@
    "id": "on_teodric_clackjaw_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4769,7 +4769,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4823,7 +4823,7 @@
    "id": "on_teodric_clackjaw_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4851,7 +4851,7 @@
    "lines": [
     {
      "say": [
-      "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in the Howler Maze.",
+      "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in Greenbeach.",
       "Someone cut Teodric Clackjaw up badly.",
       "Teodric Clackjaw got hurt bad. Might be a good time to collect."
      ]
@@ -4861,7 +4861,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4906,7 +4906,7 @@
    "lines": [
     {
      "say": [
-      "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in the Howler Maze.",
+      "Teodric Clackjaw took a beating, I heard. Licking wounds somewhere in Greenbeach.",
       "Someone cut Teodric Clackjaw up badly.",
       "Teodric Clackjaw got hurt bad. Might be a good time to collect."
      ]
@@ -4915,7 +4915,7 @@
    "id": "on_teodric_clackjaw_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -4942,9 +4942,9 @@
    "lines": [
     {
      "say": [
-      "Maruka Tal-Khesh hit a caravan in the desert mountains this week. Nobody got their goods back.",
-      "Travellers through the desert mountains go in bigger groups now. Maruka Tal-Khesh is about.",
-      "Maruka Tal-Khesh's lot took a cart near the desert mountains."
+      "Maruka Tal-Khesh hit a caravan in the Stenn Desert this week. Nobody got their goods back.",
+      "Travellers through the Stenn Desert go in bigger groups now. Maruka Tal-Khesh is about.",
+      "Maruka Tal-Khesh's lot took a cart near the Stenn Desert."
      ]
     }
    ],
@@ -4952,7 +4952,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -4996,16 +4996,16 @@
    "lines": [
     {
      "say": [
-      "Maruka Tal-Khesh hit a caravan in the desert mountains this week. Nobody got their goods back.",
-      "Travellers through the desert mountains go in bigger groups now. Maruka Tal-Khesh is about.",
-      "Maruka Tal-Khesh's lot took a cart near the desert mountains."
+      "Maruka Tal-Khesh hit a caravan in the Stenn Desert this week. Nobody got their goods back.",
+      "Travellers through the Stenn Desert go in bigger groups now. Maruka Tal-Khesh is about.",
+      "Maruka Tal-Khesh's lot took a cart near the Stenn Desert."
      ]
     }
    ],
    "id": "on_maruka_tal-khesh_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5033,7 +5033,7 @@
     {
      "say": [
       "Maruka Tal-Khesh hasn't been seen in a while.",
-      "Maruka Tal-Khesh has gone quiet. Holed up somewhere in the desert mountains, I'd bet.",
+      "Maruka Tal-Khesh has gone quiet. Holed up somewhere in the Stenn Desert, I'd bet.",
       "Quiet on the roads. Maruka Tal-Khesh is lying low, people say."
      ]
     }
@@ -5042,7 +5042,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5087,7 +5087,7 @@
     {
      "say": [
       "Maruka Tal-Khesh hasn't been seen in a while.",
-      "Maruka Tal-Khesh has gone quiet. Holed up somewhere in the desert mountains, I'd bet.",
+      "Maruka Tal-Khesh has gone quiet. Holed up somewhere in the Stenn Desert, I'd bet.",
       "Quiet on the roads. Maruka Tal-Khesh is lying low, people say."
      ]
     }
@@ -5095,7 +5095,7 @@
    "id": "on_maruka_tal-khesh_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5132,7 +5132,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5185,7 +5185,7 @@
    "id": "on_maruka_tal-khesh_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5212,7 +5212,7 @@
    "lines": [
     {
      "say": [
-      "Maruka Tal-Khesh took a beating, people say. Licking wounds somewhere in the desert mountains.",
+      "Maruka Tal-Khesh took a beating, people say. Licking wounds somewhere in the Stenn Desert.",
       "Somebody finally gave Maruka Tal-Khesh a proper thrashing.",
       "Heard Maruka Tal-Khesh can barely stand. Someone should cash in that bounty."
      ]
@@ -5222,7 +5222,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5266,7 +5266,7 @@
    "lines": [
     {
      "say": [
-      "Maruka Tal-Khesh took a beating, people say. Licking wounds somewhere in the desert mountains.",
+      "Maruka Tal-Khesh took a beating, people say. Licking wounds somewhere in the Stenn Desert.",
       "Somebody finally gave Maruka Tal-Khesh a proper thrashing.",
       "Heard Maruka Tal-Khesh can barely stand. Someone should cash in that bounty."
      ]
@@ -5275,7 +5275,7 @@
    "id": "on_maruka_tal-khesh_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5303,9 +5303,9 @@
    "lines": [
     {
      "say": [
-      "Aldous Peel hit a caravan in the Ashlands this week. Nobody got their goods back.",
-      "Travellers through the Ashlands go in bigger groups now. Aldous Peel is about.",
-      "Aldous Peel's lot took a cart near the Ashlands."
+      "Aldous Peel hit a caravan in the Sonorous Dark this week. Nobody got their goods back.",
+      "Travellers through the Sonorous Dark go in bigger groups now. Aldous Peel is about.",
+      "Aldous Peel's lot took a cart near the Sonorous Dark."
      ]
     }
    ],
@@ -5313,7 +5313,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5358,16 +5358,16 @@
    "lines": [
     {
      "say": [
-      "Aldous Peel hit a caravan in the Ashlands this week. Nobody got their goods back.",
-      "Travellers through the Ashlands go in bigger groups now. Aldous Peel is about.",
-      "Aldous Peel's lot took a cart near the Ashlands."
+      "Aldous Peel hit a caravan in the Sonorous Dark this week. Nobody got their goods back.",
+      "Travellers through the Sonorous Dark go in bigger groups now. Aldous Peel is about.",
+      "Aldous Peel's lot took a cart near the Sonorous Dark."
      ]
     }
    ],
    "id": "on_aldous_peel_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5396,7 +5396,7 @@
     {
      "say": [
       "Nobody's seen Aldous Peel in days.",
-      "Aldous Peel has gone quiet. Holed up somewhere in the Ashlands, I would bet.",
+      "Aldous Peel has gone quiet. Holed up somewhere in the Sonorous Dark, I would bet.",
       "Quiet on the roads. Aldous Peel is lying low, so I hear."
      ]
     }
@@ -5405,7 +5405,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5451,7 +5451,7 @@
     {
      "say": [
       "Nobody's seen Aldous Peel in days.",
-      "Aldous Peel has gone quiet. Holed up somewhere in the Ashlands, I would bet.",
+      "Aldous Peel has gone quiet. Holed up somewhere in the Sonorous Dark, I would bet.",
       "Quiet on the roads. Aldous Peel is lying low, so I hear."
      ]
     }
@@ -5459,7 +5459,7 @@
    "id": "on_aldous_peel_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5497,7 +5497,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5551,7 +5551,7 @@
    "id": "on_aldous_peel_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5579,7 +5579,7 @@
    "lines": [
     {
      "say": [
-      "Aldous Peel took a beating, they say. Licking wounds somewhere in the Ashlands.",
+      "Aldous Peel took a beating, they say. Licking wounds somewhere in the Sonorous Dark.",
       "Aldous Peel took a real beating recently.",
       "Aldous Peel's still recovering. Easier target right now."
      ]
@@ -5589,7 +5589,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5634,7 +5634,7 @@
    "lines": [
     {
      "say": [
-      "Aldous Peel took a beating, they say. Licking wounds somewhere in the Ashlands.",
+      "Aldous Peel took a beating, they say. Licking wounds somewhere in the Sonorous Dark.",
       "Aldous Peel took a real beating recently.",
       "Aldous Peel's still recovering. Easier target right now."
      ]
@@ -5643,7 +5643,7 @@
    "id": "on_aldous_peel_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5670,9 +5670,9 @@
    "lines": [
     {
      "say": [
-      "Mister Tuppence hit a caravan in the Old Pits this week. Nobody got their goods back.",
-      "Travellers through the Old Pits go in bigger groups now. Mister Tuppence is about.",
-      "Mister Tuppence's lot took a cart near the Old Pits. Took the driver too."
+      "Mister Tuppence hit a caravan in the Crags this week. Nobody got their goods back.",
+      "Travellers through the Crags go in bigger groups now. Mister Tuppence is about.",
+      "Mister Tuppence's lot took a cart near the Crags. Took the driver too."
      ]
     }
    ],
@@ -5680,7 +5680,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5724,16 +5724,16 @@
    "lines": [
     {
      "say": [
-      "Mister Tuppence hit a caravan in the Old Pits this week. Nobody got their goods back.",
-      "Travellers through the Old Pits go in bigger groups now. Mister Tuppence is about.",
-      "Mister Tuppence's lot took a cart near the Old Pits. Took the driver too."
+      "Mister Tuppence hit a caravan in the Crags this week. Nobody got their goods back.",
+      "Travellers through the Crags go in bigger groups now. Mister Tuppence is about.",
+      "Mister Tuppence's lot took a cart near the Crags. Took the driver too."
      ]
     }
    ],
    "id": "on_mister_tuppence_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5761,7 +5761,7 @@
     {
      "say": [
       "No word from Mister Tuppence lately. Makes people nervous.",
-      "Mister Tuppence has gone quiet. Holed up somewhere in the Old Pits, I'd bet.",
+      "Mister Tuppence has gone quiet. Holed up somewhere in the Crags, I'd bet.",
       "Quiet on the roads. Mister Tuppence is lying low, so I hear."
      ]
     }
@@ -5770,7 +5770,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5815,7 +5815,7 @@
     {
      "say": [
       "No word from Mister Tuppence lately. Makes people nervous.",
-      "Mister Tuppence has gone quiet. Holed up somewhere in the Old Pits, I'd bet.",
+      "Mister Tuppence has gone quiet. Holed up somewhere in the Crags, I'd bet.",
       "Quiet on the roads. Mister Tuppence is lying low, so I hear."
      ]
     }
@@ -5823,7 +5823,7 @@
    "id": "on_mister_tuppence_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5860,7 +5860,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5913,7 +5913,7 @@
    "id": "on_mister_tuppence_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -5940,7 +5940,7 @@
    "lines": [
     {
      "say": [
-      "Mister Tuppence took a beating, they say. Licking wounds somewhere in the Old Pits.",
+      "Mister Tuppence took a beating, they say. Licking wounds somewhere in the Crags.",
       "Someone cut Mister Tuppence up badly. Not badly enough.",
       "Mister Tuppence is laid up somewhere, wounded."
      ]
@@ -5950,7 +5950,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -5994,7 +5994,7 @@
    "lines": [
     {
      "say": [
-      "Mister Tuppence took a beating, they say. Licking wounds somewhere in the Old Pits.",
+      "Mister Tuppence took a beating, they say. Licking wounds somewhere in the Crags.",
       "Someone cut Mister Tuppence up badly. Not badly enough.",
       "Mister Tuppence is laid up somewhere, wounded."
      ]
@@ -6003,7 +6003,7 @@
    "id": "on_mister_tuppence_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6041,7 +6041,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6095,7 +6095,7 @@
    "id": "on_ulla_weeper_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6133,7 +6133,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6187,7 +6187,7 @@
    "id": "on_ulla_weeper_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6225,7 +6225,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6279,7 +6279,7 @@
    "id": "on_ulla_weeper_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6317,7 +6317,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6371,7 +6371,7 @@
    "id": "on_ulla_weeper_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6410,7 +6410,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6465,7 +6465,7 @@
    "id": "on_dunmar_quell_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6504,7 +6504,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6559,7 +6559,7 @@
    "id": "on_dunmar_quell_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6598,7 +6598,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6653,7 +6653,7 @@
    "id": "on_dunmar_quell_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6692,7 +6692,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6747,7 +6747,7 @@
    "id": "on_dunmar_quell_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6784,7 +6784,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6837,7 +6837,7 @@
    "id": "on_gammer_tuck_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6874,7 +6874,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -6927,7 +6927,7 @@
    "id": "on_gammer_tuck_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -6964,7 +6964,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7017,7 +7017,7 @@
    "id": "on_gammer_tuck_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7054,7 +7054,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7107,7 +7107,7 @@
    "id": "on_gammer_tuck_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7145,7 +7145,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7199,7 +7199,7 @@
    "id": "on_sayo_of_the_grey_ribbon_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7237,7 +7237,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7291,7 +7291,7 @@
    "id": "on_sayo_of_the_grey_ribbon_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7329,7 +7329,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7383,7 +7383,7 @@
    "id": "on_sayo_of_the_grey_ribbon_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7421,7 +7421,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7475,13 +7475,12 @@
    "id": "on_sayo_of_the_grey_ribbon_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7503,9 +7502,9 @@
    "lines": [
     {
      "say": [
-      "Cuddy Pell hit a caravan in the Floodwastes this week. Nobody got their goods back.",
-      "Travellers through the Floodwastes go in bigger groups now. Cuddy Pell is about.",
-      "Cuddy Pell's lot took a cart near the Floodwastes."
+      "Cuddy Pell hit a caravan in the Floodlands this week. Nobody got their goods back.",
+      "Travellers through the Floodlands go in bigger groups now. Cuddy Pell is about.",
+      "Cuddy Pell's lot took a cart near the Floodlands."
      ]
     }
    ],
@@ -7513,7 +7512,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7535,8 +7534,7 @@
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7558,22 +7556,21 @@
    "lines": [
     {
      "say": [
-      "Cuddy Pell hit a caravan in the Floodwastes this week. Nobody got their goods back.",
-      "Travellers through the Floodwastes go in bigger groups now. Cuddy Pell is about.",
-      "Cuddy Pell's lot took a cart near the Floodwastes."
+      "Cuddy Pell hit a caravan in the Floodlands this week. Nobody got their goods back.",
+      "Travellers through the Floodlands go in bigger groups now. Cuddy Pell is about.",
+      "Cuddy Pell's lot took a cart near the Floodlands."
      ]
     }
    ],
    "id": "on_cuddy_pell_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7596,7 +7593,7 @@
     {
      "say": [
       "No word from Cuddy Pell lately. Makes people nervous.",
-      "Cuddy Pell has gone quiet. Holed up somewhere in the Floodwastes, I'd bet.",
+      "Cuddy Pell has gone quiet. Holed up somewhere in the Floodlands, I'd bet.",
       "Quiet on the roads. Cuddy Pell is lying low, people say."
      ]
     }
@@ -7605,7 +7602,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7627,8 +7624,7 @@
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7651,7 +7647,7 @@
     {
      "say": [
       "No word from Cuddy Pell lately. Makes people nervous.",
-      "Cuddy Pell has gone quiet. Holed up somewhere in the Floodwastes, I'd bet.",
+      "Cuddy Pell has gone quiet. Holed up somewhere in the Floodlands, I'd bet.",
       "Quiet on the roads. Cuddy Pell is lying low, people say."
      ]
     }
@@ -7659,13 +7655,12 @@
    "id": "on_cuddy_pell_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7697,7 +7692,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7719,8 +7714,7 @@
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7751,13 +7745,12 @@
    "id": "on_cuddy_pell_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7779,7 +7772,7 @@
    "lines": [
     {
      "say": [
-      "Cuddy Pell took a beating, they say. Licking wounds somewhere in the Floodwastes.",
+      "Cuddy Pell took a beating, they say. Licking wounds somewhere in the Floodlands.",
       "Cuddy Pell's gang got mauled.",
       "Cuddy Pell is laid up somewhere, wounded."
      ]
@@ -7789,7 +7782,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7811,8 +7804,7 @@
   {
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Fisher"
+    "Traders Guild"
    ],
    "one_at_a_time": true,
    "states": [
@@ -7834,7 +7826,7 @@
    "lines": [
     {
      "say": [
-      "Cuddy Pell took a beating, they say. Licking wounds somewhere in the Floodwastes.",
+      "Cuddy Pell took a beating, they say. Licking wounds somewhere in the Floodlands.",
       "Cuddy Pell's gang got mauled.",
       "Cuddy Pell is laid up somewhere, wounded."
      ]
@@ -7843,7 +7835,7 @@
    "id": "on_cuddy_pell_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7871,9 +7863,9 @@
    "lines": [
     {
      "say": [
-      "Tchik of Seven Voices hit a caravan in the Dark Finger this week. Nobody got their goods back.",
-      "Travellers through the Dark Finger go in bigger groups now. Tchik of Seven Voices is about.",
-      "Tchik of Seven Voices's lot took a cart near the Dark Finger."
+      "Tchik of Seven Voices hit a caravan in Vain this week. Nobody got their goods back.",
+      "Travellers through Vain go in bigger groups now. Tchik of Seven Voices is about.",
+      "Tchik of Seven Voices's lot took a cart near Vain."
      ]
     }
    ],
@@ -7881,7 +7873,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -7926,16 +7918,16 @@
    "lines": [
     {
      "say": [
-      "Tchik of Seven Voices hit a caravan in the Dark Finger this week. Nobody got their goods back.",
-      "Travellers through the Dark Finger go in bigger groups now. Tchik of Seven Voices is about.",
-      "Tchik of Seven Voices's lot took a cart near the Dark Finger."
+      "Tchik of Seven Voices hit a caravan in Vain this week. Nobody got their goods back.",
+      "Travellers through Vain go in bigger groups now. Tchik of Seven Voices is about.",
+      "Tchik of Seven Voices's lot took a cart near Vain."
      ]
     }
    ],
    "id": "on_tchik_of_seven_voices_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -7964,7 +7956,7 @@
     {
      "say": [
       "Tchik of Seven Voices's gone to ground.",
-      "Tchik of Seven Voices has gone quiet. Holed up somewhere in the Dark Finger, I'd bet.",
+      "Tchik of Seven Voices has gone quiet. Holed up somewhere in Vain, I'd bet.",
       "Quiet on the roads. Tchik of Seven Voices is lying low, I heard."
      ]
     }
@@ -7973,7 +7965,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8019,7 +8011,7 @@
     {
      "say": [
       "Tchik of Seven Voices's gone to ground.",
-      "Tchik of Seven Voices has gone quiet. Holed up somewhere in the Dark Finger, I'd bet.",
+      "Tchik of Seven Voices has gone quiet. Holed up somewhere in Vain, I'd bet.",
       "Quiet on the roads. Tchik of Seven Voices is lying low, I heard."
      ]
     }
@@ -8027,7 +8019,7 @@
    "id": "on_tchik_of_seven_voices_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8065,7 +8057,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8119,7 +8111,7 @@
    "id": "on_tchik_of_seven_voices_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8147,7 +8139,7 @@
    "lines": [
     {
      "say": [
-      "Tchik of Seven Voices took a beating, I heard. Licking wounds somewhere in the Dark Finger.",
+      "Tchik of Seven Voices took a beating, I heard. Licking wounds somewhere in Vain.",
       "Tchik of Seven Voices lost a fight, and a lot of blood with it.",
       "Tchik of Seven Voices is hurt. If you want the bounty, now's your chance."
      ]
@@ -8157,7 +8149,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8202,7 +8194,7 @@
    "lines": [
     {
      "say": [
-      "Tchik of Seven Voices took a beating, I heard. Licking wounds somewhere in the Dark Finger.",
+      "Tchik of Seven Voices took a beating, I heard. Licking wounds somewhere in Vain.",
       "Tchik of Seven Voices lost a fight, and a lot of blood with it.",
       "Tchik of Seven Voices is hurt. If you want the bounty, now's your chance."
      ]
@@ -8211,7 +8203,7 @@
    "id": "on_tchik_of_seven_voices_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8249,7 +8241,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8303,7 +8295,7 @@
    "id": "on_elric_vosk_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8341,7 +8333,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8395,7 +8387,7 @@
    "id": "on_elric_vosk_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8433,7 +8425,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8487,7 +8479,7 @@
    "id": "on_elric_vosk_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8525,7 +8517,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8579,7 +8571,7 @@
    "id": "on_elric_vosk_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8606,9 +8598,9 @@
    "lines": [
     {
      "say": [
-      "Pyke Ludlow hit a caravan in the Great Desert this week. Nobody got their goods back.",
-      "Travellers through the Great Desert go in bigger groups now. Pyke Ludlow is about.",
-      "Pyke Ludlow's lot took a cart near the Great Desert. Took the driver too."
+      "Pyke Ludlow hit a caravan in the Spider Plains this week. Nobody got their goods back.",
+      "Travellers through the Spider Plains go in bigger groups now. Pyke Ludlow is about.",
+      "Pyke Ludlow's lot took a cart near the Spider Plains. Took the driver too."
      ]
     }
    ],
@@ -8616,7 +8608,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8660,16 +8652,16 @@
    "lines": [
     {
      "say": [
-      "Pyke Ludlow hit a caravan in the Great Desert this week. Nobody got their goods back.",
-      "Travellers through the Great Desert go in bigger groups now. Pyke Ludlow is about.",
-      "Pyke Ludlow's lot took a cart near the Great Desert. Took the driver too."
+      "Pyke Ludlow hit a caravan in the Spider Plains this week. Nobody got their goods back.",
+      "Travellers through the Spider Plains go in bigger groups now. Pyke Ludlow is about.",
+      "Pyke Ludlow's lot took a cart near the Spider Plains. Took the driver too."
      ]
     }
    ],
    "id": "on_pyke_ludlow_1_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8697,7 +8689,7 @@
     {
      "say": [
       "Nobody's seen Pyke Ludlow in days.",
-      "Pyke Ludlow has gone quiet. Holed up somewhere in the Great Desert, I'd bet.",
+      "Pyke Ludlow has gone quiet. Holed up somewhere in the Spider Plains, I'd bet.",
       "Quiet on the roads. Pyke Ludlow is lying low, so I hear."
      ]
     }
@@ -8706,7 +8698,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8751,7 +8743,7 @@
     {
      "say": [
       "Nobody's seen Pyke Ludlow in days.",
-      "Pyke Ludlow has gone quiet. Holed up somewhere in the Great Desert, I'd bet.",
+      "Pyke Ludlow has gone quiet. Holed up somewhere in the Spider Plains, I'd bet.",
       "Quiet on the roads. Pyke Ludlow is lying low, so I hear."
      ]
     }
@@ -8759,7 +8751,7 @@
    "id": "on_pyke_ludlow_2_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8796,7 +8788,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8849,7 +8841,7 @@
    "id": "on_pyke_ludlow_3_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "factions": [
@@ -8876,7 +8868,7 @@
    "lines": [
     {
      "say": [
-      "Pyke Ludlow took a beating, they say. Licking wounds somewhere in the Great Desert.",
+      "Pyke Ludlow took a beating, they say. Licking wounds somewhere in the Spider Plains.",
       "Pyke Ludlow took a real beating recently.",
       "Pyke Ludlow's still recovering. Easier target right now."
      ]
@@ -8886,7 +8878,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "player_only": true,
    "chance": 4,
-   "repeat": 6,
+   "repeat": 2,
    "if": [
     {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
@@ -8930,7 +8922,7 @@
    "lines": [
     {
      "say": [
-      "Pyke Ludlow took a beating, they say. Licking wounds somewhere in the Great Desert.",
+      "Pyke Ludlow took a beating, they say. Licking wounds somewhere in the Spider Plains.",
       "Pyke Ludlow took a real beating recently.",
       "Pyke Ludlow's still recovering. Easier target right now."
      ]
@@ -8939,7 +8931,7 @@
    "id": "on_pyke_ludlow_4_bar",
    "event": "EV_BAR_TALK",
    "chance": 9,
-   "repeat": 6
+   "repeat": 2
   },
   {
    "id": "wn_the_holy_nation_march",

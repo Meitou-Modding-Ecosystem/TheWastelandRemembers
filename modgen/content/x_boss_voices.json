@@ -4,6 +4,7 @@
  "dialogues": [
   {
    "id": "bv_esata_n_wary",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Esata the Stone Golem"
@@ -43,13 +44,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -57,7 +58,7 @@
    "lines": [
     {
      "say": [
-      "Flatskin. You're tolerated. Don't mistake that for welcome.",
+      "You're tolerated, /FLATSKIN/. Don't mistake that for welcome.",
       "State your business with the Kingdom, or take it elsewhere.",
       "I see you. Bayan will see what you want.",
       "Trade is permitted. Wandering near me isn't trade.",
@@ -70,6 +71,7 @@
   },
   {
    "id": "bv_esata_n_resp",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Esata the Stone Golem"
@@ -109,13 +111,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -175,7 +177,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -228,7 +230,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -236,7 +238,7 @@
    "lines": [
     {
      "say": [
-      "Flatskin. I won't waste a speech on you.",
+      "I won't waste a speech on you, /FLATSKIN/.",
       "You are in front of me. That is as far as you get.",
       "Draw. I'm patient about everything but this.",
       "Many have stood where you stand. I remember none of them.",
@@ -249,6 +251,7 @@
   },
   {
    "id": "bv_esata_e_wary",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "characters": [
     "Esata the Stone Golem"
@@ -282,13 +285,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -353,13 +356,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -424,7 +427,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -459,7 +462,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 0
     }
@@ -494,7 +497,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -1
     }
@@ -513,6 +516,7 @@
   },
   {
    "id": "bv_esata_t_host",
+   "while_leads": "Bayan",
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Esata the Stone Golem"
@@ -540,7 +544,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -616,13 +620,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -632,7 +636,7 @@
      "say": [
       "I don't talk much. Make it count.",
       "Speak. The Kingdom is listening, not smiling.",
-      "You're here. Say what you want, flatskin."
+      "You're here. Say what you want, /FLATSKIN/."
      ],
      "then": [
       {
@@ -698,13 +702,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -712,7 +716,7 @@
    "lines": [
     {
      "say": [
-      "You fight well for a flatskin. Say what you have to say.",
+      "You fight well, /FLATSKIN/. Better than I expected. Say what you have to say.",
       "Warrior. Speak plainly, I'll do the same.",
       "I don't talk much. For you, a little."
      ],
@@ -780,7 +784,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -868,13 +872,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -886,7 +890,7 @@
       "Mind your step in the Kingdom's sight. I'm the polite one.",
       "I'm watching how you speak of us.",
       "Make your point, or let me get back to mine.",
-      "A flatskin that doesn't draw a blade."
+      "You haven't drawn a blade, /FLATSKIN/. Noted."
      ]
     }
    ],
@@ -933,13 +937,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -949,7 +953,7 @@
      "say": [
       "Ah. A useful outsider. Walk with me, if you need terms.",
       "The Kingdom's needs are many. Yours may match some of them.",
-      "I hear good things. That's unusual for a flatskin.",
+      "I hear good things of you, /FLATSKIN/. That's unusual.",
       "Come to me when you want something. I'll say if it's possible.",
       "If you have a proposal, I'll hear it. The queen will hear the short version."
      ]
@@ -998,7 +1002,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -1051,7 +1055,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -1104,13 +1108,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -1174,7 +1178,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -1209,7 +1213,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 0
     }
@@ -1243,7 +1247,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -1
     }
@@ -1289,7 +1293,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -1327,7 +1331,7 @@
         {
          "say": [
           "Then talk to the wind. It will agree with you.",
-          "You talk like a flatskin. Keep going."
+          "You talk a great deal, /FLATSKIN/. Keep going."
          ]
         }
        ]
@@ -1365,13 +1369,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -1447,13 +1451,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -1475,7 +1479,7 @@
        "then": [
         {
          "say": [
-          "That you're a flatskin who holds a sword properly.",
+          "That you hold a sword properly, /FLATSKIN/.",
           "She hardly says. When she doesn't complain, it's approval."
          ]
         }
@@ -1529,7 +1533,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -1538,7 +1542,7 @@
     {
      "say": [
       "Friend. I'll say more than is wise.",
-      "Honor to you, kin. What do you need?",
+      "Honour to you, kin. What do you need?",
       "Speak freely. I trust you."
      ],
      "then": [
@@ -1617,13 +1621,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -1683,13 +1687,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -1748,7 +1752,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -1859,7 +1863,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -1913,13 +1917,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -1983,13 +1987,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -2054,7 +2058,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -2089,7 +2093,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 0
     }
@@ -2124,7 +2128,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -1
     }
@@ -2170,7 +2174,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -2246,13 +2250,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2328,13 +2332,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -2410,7 +2414,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -2498,13 +2502,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2563,13 +2567,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -2628,7 +2632,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -2681,7 +2685,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -2734,13 +2738,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -2804,13 +2808,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -2875,7 +2879,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -2910,7 +2914,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 0
     }
@@ -2944,7 +2948,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -1
     }
@@ -2990,7 +2994,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -3066,13 +3070,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3148,13 +3152,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -3230,7 +3234,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -3318,13 +3322,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3383,13 +3387,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -3448,7 +3452,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -3501,7 +3505,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -3554,13 +3558,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3624,13 +3628,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -3695,7 +3699,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -3730,7 +3734,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 0
     }
@@ -3764,7 +3768,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -1
     }
@@ -3810,7 +3814,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -3886,13 +3890,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -3968,13 +3972,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -4050,7 +4054,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -4126,7 +4130,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": -29
     }
@@ -4202,13 +4206,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": -30
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -4284,13 +4288,13 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 50
     }
@@ -4366,7 +4370,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 49
     }
@@ -4454,7 +4458,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -4513,7 +4517,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -4694,7 +4698,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -4770,7 +4774,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -4858,7 +4862,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -4917,7 +4921,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -5180,7 +5184,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -5239,7 +5243,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -5942,7 +5946,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -5950,7 +5954,7 @@
    "lines": [
     {
      "say": [
-      "Flatskin. Don't walk near me unless you can fight.",
+      "Don't walk near me unless you can fight, /FLATSKIN/.",
       "For Shager I'd fight a thousand men. You, I'd fight in a moment.",
       "Your kind sells to us now. The Kingdom has fallen low.",
       "Prove yourself. Or crawl away.",
@@ -6001,7 +6005,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -6010,7 +6014,7 @@
     {
      "say": [
       "You have earned a name. Don't waste it on talk.",
-      "Hrm. Respect. Rare for a flatskin, rarer from me.",
+      "Hrm. Respect. Rare from me, /FLATSKIN/.",
       "A strong arm is a strong arm.",
       "Don't mistake this for friendship.",
       "Fight beside me, if you must. Don't ask me to like it."
@@ -6056,7 +6060,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin dares stand in front of Ida the Flying Bull.",
+      "You dare stand in front of Ida the Flying Bull, /FLATSKIN/?",
       "For Kral! For Shager! Die!",
       "Come, then. Show me what you carry besides a big mouth.",
       "Weak. I can tell by how you stand.",
@@ -6147,7 +6151,7 @@
       "Weak. As expected.",
       "A Shek warrior doesn't rest.",
       "Get up if you can. Or stay.",
-      "Another flatskin story ends."
+      "Another story ends."
      ]
     }
    ],
@@ -6184,7 +6188,7 @@
    "lines": [
     {
      "say": [
-      "Speak, flatskin. Make it worth my time.",
+      "Speak, /FLATSKIN/. Make it worth my time.",
       "You want to talk? To me? Be brief.",
       "What do you want? Strength is the only answer I respect."
      ],
@@ -6476,6 +6480,59 @@
         }
        ]
       }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Speak, woman. The Army has little time.",
+      "Make it brief. Okran's work does not wait.",
+      "What is it? State your purpose."
+     ],
+     "then": [
+      {
+       "say": [
+        "What's your task?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "To defend the holy lands, and to push the enemy back. It is slow.",
+          "The Army moves. I give the orders."
+         ]
+        }
+       ]
+      },
+      {
+       "say": [
+        "Any work for me?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "There is always work. Heretics do not catch themselves.",
+          "Speak to the clergy. I command the soldiers."
+         ]
+        }
+       ]
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -6733,6 +6790,59 @@
         }
        ]
       }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Speak, child. Measured words are best.",
+      "What is it? I do not waste time.",
+      "State your business. Briefly."
+     ],
+     "then": [
+      {
+       "say": [
+        "How goes the south?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "It holds. I make sure of it. The Shek test it daily.",
+          "Quietly. I prefer quiet."
+         ]
+        }
+       ]
+      },
+      {
+       "say": [
+        "Any work for me?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "pct": 0,
+       "then": [
+        {
+         "say": [
+          "Report heretics. Do not take justice into your own hands.",
+          "Speak to the clergy. They keep the list."
+         ]
+        }
+       ]
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -6831,7 +6941,7 @@
       "My mother taught me. You won't like the lesson.",
       "Come. I am young. I am not slow.",
       "I'll be the devil you fear.",
-      "Draw, flatskin."
+      "Draw, /FLATSKIN/."
      ]
     }
    ],
@@ -7035,7 +7145,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7093,7 +7203,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -7266,7 +7376,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7324,7 +7434,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -7497,7 +7607,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7555,7 +7665,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -7728,7 +7838,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -7786,7 +7896,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -7959,7 +8069,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -8017,7 +8127,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -8190,7 +8300,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -8248,7 +8358,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -8421,7 +8531,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -8479,7 +8589,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -8652,7 +8762,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -8710,7 +8820,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -8883,7 +8993,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 10
     }
@@ -8942,7 +9052,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": ">",
      "value": 9
     }
@@ -9164,7 +9274,7 @@
     {
      "say": [
       "A mountain doesn't move for you.",
-      "Draw, flatskin. I won't hurry.",
+      "Draw, /FLATSKIN/. I won't hurry.",
       "You won't find me soft.",
       "Your reputation is a pebble."
      ]
@@ -9291,7 +9401,7 @@
      "say": [
       "You stared. That's a challenge.",
       "I fear nothing. Least of all you.",
-      "Raise your sword, flatskin!",
+      "Raise your sword, /FLATSKIN/!",
       "A true Shek warrior needs no horns!"
      ]
     }
@@ -9541,7 +9651,7 @@
    "lines": [
     {
      "say": [
-      "Brother, you picked the wrong side. Now die as a hero.",
+      "You picked the wrong side, /BROTHER/. Now die as a hero.",
       "Glory! Glory! Come and take it!",
       "Nobles' dog or slave's friend? Pick quickly.",
       "I promise glory. Not a life."
@@ -9569,7 +9679,7 @@
    "lines": [
     {
      "say": [
-      "Rest, brother. Glory waits.",
+      "Rest, /BROTHER/. Glory waits.",
       "A hero's end. Not yours. Perhaps next time.",
       "Take the survivors. They will serve.",
       "Glory is patient. So am I."
@@ -10084,6 +10194,7 @@
   },
   {
    "id": "bv_koin_n",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Koin"
@@ -10136,6 +10247,7 @@
   },
   {
    "id": "bv_koin_e",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "characters": [
     "Koin"

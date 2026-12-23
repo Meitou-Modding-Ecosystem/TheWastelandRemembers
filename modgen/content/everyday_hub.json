@@ -13,7 +13,6 @@
       "Blades stay sheathed, tabs get paid, and I didn't see who left by the back door.",
       "Sit anywhere that isn't behind the counter. Behind the counter is where mistakes get buried.",
       "Rum is rum. If it tastes of something else, that's the cup's fault and the cup's business.",
-      "Quiet night. I like quiet. Quiet means nobody is bleeding on the floorboards.",
       "The ruins are a fine landlord. No rent, no questions, and the roof never gets fixed.",
       "Ask me who drinks here and I say everyone. Ask me who pays and I say most."
      ]
@@ -115,6 +114,7 @@
   },
   {
    "id": "ev_hub_bar_hounds_talk",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "chance": 60,
    "repeat": 3,
@@ -686,34 +686,6 @@
    ]
   },
   {
-   "id": "ev_hub_bar_medic_talk",
-   "event": "EV_BAR_TALK",
-   "chance": 55,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "lines": [
-    {
-     "say": [
-      "Every wound is a story, and most of them end the same.",
-      "A splint and a stern word fix most things. The rest, I charge extra.",
-      "A man came in with a bolt in his thigh and asked if it would scar. It did. He lived.",
-      "People think I'm kind. I'm thrifty. A man who lives pays twice.",
-      "I stitched three Shek last week. They didn't wince.",
-      "Wash your hands. Nobody ever does. That's how I make my living."
-     ]
-    }
-   ],
-   "packages": [
-    "bar:all"
-   ],
-   "factions": [
-    "Medics Guild"
-   ],
-   "in_town_of": [
-    "Holy Nation Outlaws"
-   ]
-  },
-  {
    "id": "ev_hub_bar_cops_off_duty",
    "event": "EV_BAR_TALK",
    "chance": 50,
@@ -923,6 +895,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Holy Lord Phoenix",
    "lines": [
     {
      "say": [
@@ -994,6 +967,7 @@
   },
   {
    "id": "ev_hub_bar_holy_reach",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_BAR_TALK",
    "chance": 50,
    "repeat": 3,
@@ -1120,6 +1094,11 @@
   {
    "id": "ev_hub_bar_night_watch",
    "event": "EV_BAR_TALK",
+   "lw_if": [
+    {
+     "night": 1
+    }
+   ],
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
@@ -1131,7 +1110,8 @@
       "No sleep till dawn. No dawn till sleep.",
       "A strange squad rode past at midnight. They were quiet. Quiet is worse than loud.",
       "Don't leave your pack on the floor. Not because of thieves. Because of rats.",
-      "The ruins make noises at night. The Ninjas say it's the wind."
+      "The ruins make noises at night. The Ninjas say it's the wind.",
+      "Quiet night. I like quiet. Quiet means nobody is bleeding on the floorboards."
      ]
     }
    ],
@@ -1147,8 +1127,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -1169,12 +1148,6 @@
       "Citizens declare. Visitors declare louder. You, I notice, haven't declared at all.",
       "Whatever is in that bag belongs in a ditch, or a ledger.",
       "Cities law is not complicated. Do not carry what is forbidden. You appear to be studying the exceptions."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -1187,8 +1160,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 12,
@@ -1283,11 +1255,29 @@
       "The Holy Nation burns what it must. It would be a pity to include you in the pile.",
       "I'll pray for the one who sold you that. For you, I'll pray quickly."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "There is darkness in your bag. I can smell it. Cast it into the fire or be cast with it.",
+      "The Flame has a list of forbidden things. You seem determined to carry every item on it.",
+      "Unclean goods, unclean company. Turn back, woman, before the Flame does it for you.",
+      "A pious man leaves that behind. A careless man leaves it in a ditch. A fool carries it past me.",
+      "The Holy Nation burns what it must. It would be a pity to include you in the pile.",
+      "I'll pray for the one who sold you that. For you, I'll pray quickly."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -1357,12 +1347,6 @@
       "I do not care what you chew or smoke. I care when it makes a fool of someone near me.",
       "The Kingdom forbids that poison. I'd break it, but it would be a waste of a good strike.",
       "A warrior takes a fight when he wants dreams."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ]
@@ -1554,12 +1538,6 @@
       "Your kind has no soul to save. Don't look at me as if you could ask for one.",
       "Walk with the dead if you must. Do it elsewhere, where the faithful can't see.",
       "Do you sleep? Do you pray? No? Then there's nothing left to say to you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -1717,8 +1695,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -1796,12 +1773,6 @@
       "I do not buy skeletons. I know three men who do. I know where they are.",
       "Quite the specimen. Don't run. I'd hate to ruin a good piece of merchandise.",
       "How much do you weigh? Not that I'm asking. Not that it matters."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -1862,12 +1833,6 @@
       "A man made of tools. The Holy Nation would sooner you burned than rusted.",
       "I see the shine of metal under that sleeve. Take it off, or take yourself off.",
       "Machine parts on a living man. The priests will have words with you, and the paladins will have more."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -1989,7 +1954,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin with an iron hand. Brave, or foolish. It's hard to tell from where I stand.",
+      "An iron hand, /FLATSKIN/. Brave, or foolish. It's hard to tell from where I stand.",
       "Your arm is not flesh, but it grips like something that wants to live.",
       "Iron where the flesh was lost. A warrior would call that honest.",
       "Do you feel the blow when it lands? No? Then you are wasting the lesson.",
@@ -2016,7 +1981,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -2228,6 +2192,29 @@
       "The Lord of Light has set a feast for the righteous, though perhaps not today.",
       "A fast is a prayer with an empty belly.",
       "I'd give you bread, but your faith isn't my business, nor your mouth."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Hunger is the first test of the faithful. The Flame feeds those who endure it, child.",
+      "Go to a Holy farm and beg a bowl. They give it to the humble.",
+      "The Lord of Light has set a feast for the righteous, though perhaps not today.",
+      "A fast is a prayer with an empty belly.",
+      "I'd give you bread, but your faith isn't my business, nor your mouth."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -2237,8 +2224,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -2258,12 +2244,6 @@
       "Poverty is a crime, and hunger is its accomplice. Please correct both.",
       "There's a soup line in most cities. Find it, and don't mention my name.",
       "You're blocking the road, hungry as a dog. Move on, and mind your tone."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -2290,7 +2270,7 @@
    "lines": [
     {
      "say": [
-      "A hungry warrior is a dangerous one. A hungry flatskin is a sad thing. Which are you?",
+      "A hungry warrior is a dangerous one. A hungry weakling is a sad thing. Which are you, /FLATSKIN/?",
       "Eat, and live to fight. Or starve, and be forgotten. The Kingdom is plain on this.",
       "I have starved with the best of them. It doesn't improve the character.",
       "Do not beg. A Shek would sooner die. Take it as a sign of health.",
@@ -2318,7 +2298,7 @@
    "lines": [
     {
      "say": [
-      "Brother, you're skin and bone. We're all skin and bone. Share, and we'll share with you.",
+      "You're skin and bone, /BROTHER/. We're all skin and bone. Share, and we'll share with you.",
       "Do you have any food? Any? Tell the truth. I'll know if you lie.",
       "You look as bad as I feel. Maybe we should join forces. Maybe we should starve in company.",
       "I know the look, friend. I saw it in the mirror before I broke it.",
@@ -2360,7 +2340,6 @@
    "id": "ev_starve_aid",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "Medics Guild",
     "Anti-Slavers",
     "Cannibal Hunters"
    ],
@@ -2389,9 +2368,6 @@
       ]
      ]
     }
-   ],
-   "packages": [
-    "EV Medics Guild"
    ]
   },
   {
@@ -2548,8 +2524,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 18,
@@ -2621,7 +2596,6 @@
     "Empire Peasants",
     "Traders Guild",
     "Free Traders",
-    "Medics Guild",
     "Anti-Slavers",
     "Cannibal Hunters"
    ],
@@ -2652,9 +2626,6 @@
       ]
      ]
     }
-   ],
-   "packages": [
-    "EV Medics Guild"
    ]
   },
   {
@@ -2678,7 +2649,7 @@
      "say": [
       "You stand when you should fall. A warrior's mistake.",
       "Half dead, yet walking. The Kingdom has songs about men like you, and they're all short.",
-      "Fall or stand, flatskin. The ground is not your enemy.",
+      "Fall or stand, /FLATSKIN/. The ground isn't your enemy.",
       "I won't finish you. That's a courtesy, not a kindness."
      ]
     }
@@ -2737,6 +2708,28 @@
       "The wounded find mercy in the Holy Nation. The wounded who are faithful, I should say.",
       "Bleed, if you must, but bleed where the paladins won't trip over you.",
       "I have a prayer and a clean rag. The prayer will not heal you. The rag might."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Child, the Flame is near, and so is the grave.",
+      "The wounded find mercy in the Holy Nation. The wounded who are faithful, I should say.",
+      "Bleed, if you must, but bleed where the paladins won't trip over you.",
+      "I have a prayer and a clean rag. The prayer will not heal you. The rag might."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -2747,7 +2740,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -2852,10 +2844,10 @@
    "lines": [
     {
      "say": [
-      "A chained man. The Kingdom keeps no chains. We keep honour, and the sword to defend it.",
+      "Chains on you. The Kingdom keeps no chains. We keep honour, and the sword to defend it.",
       "A man who lets himself be bound has little left to lose. Why does he walk?",
       "I would cut that chain if it were mine. It is not. Hence I do nothing, as is the proper custom.",
-      "The weak get collars. The strong get names. Which will you be, flatskin?"
+      "The weak get collars. The strong get names. Which will you be, /FLATSKIN/?"
      ]
     }
    ]
@@ -2965,8 +2957,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -3169,8 +3160,7 @@
     "Slave Hunters",
     "Manhunters",
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -3198,8 +3188,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 24,
@@ -3314,7 +3303,6 @@
     "Hounds",
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Dust Bandits"
    ],
    "player_only": true,
@@ -3464,7 +3452,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -3558,8 +3545,7 @@
    "event": "EV_BOUNTY_SPOTTED",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 40,
@@ -3604,8 +3590,7 @@
    "event": "EV_BOUNTY_SPOTTED",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 45,
@@ -3647,8 +3632,7 @@
    "event": "EV_BOUNTY_SPOTTED",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 45,
@@ -3717,6 +3701,34 @@
        "DA_AFFECT_RELATIONS",
        -1
       ]
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "A sin recorded. A small one. The Flame is patient, but not endlessly.",
+      "You have a mark in the ledger. Settle it, woman, and the ledger is forgotten.",
+      "A fine for a fault. The Holy Nation prefers repentance to punishment.",
+      "Your name is on a list. Not the worst one. Walk lightly."
+     ],
+     "effects": [
+      [
+       "DA_AFFECT_RELATIONS",
+       -1
+      ]
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -3853,7 +3865,7 @@
      "say": [
       "A great price on you. Whoever put it there thought highly of your value, or little of your skill.",
       "I have heard of you. The Kingdom hasn't decided what to do. I have, but I'll keep it quiet.",
-      "A man with that price walks like a king or a corpse. Which will you be, flatskin?",
+      "Anyone with that price walks like a king or a corpse. Which will you be, /FLATSKIN/?",
       "Someone wants you dead. That is a good start. It is not a recommendation."
      ]
     }
@@ -4057,7 +4069,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -4248,8 +4259,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 14,
@@ -4270,12 +4280,6 @@
       "Poverty is catching. Please stand somewhere else.",
       "I would offer you a coin. I would also offer you a lecture.",
       "You're one bad week from the gutter. You are, I suspect, in the bad week."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ],
@@ -4416,8 +4420,7 @@
    "event": "EV_I_SEE_UNIFORM_IMPOSTER",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 45,
@@ -4453,7 +4456,7 @@
    "lines": [
     {
      "say": [
-      "Our markings on a flatskin's back. Do you wear them to honour us, or to mock us?",
+      "Our markings on your back, /FLATSKIN/. Do you wear them to honour us, or to mock us?",
       "That isn't Shek blood. That isn't Shek armour. That's a Shek insult.",
       "I will have those horns, those plates, and that confidence off your back.",
       "You wear what a warrior won."
@@ -4615,12 +4618,6 @@
       "Shek. Everyone fears you. Nobody respects you. Think on that.",
       "We were at war with your kind before your grandfather's grandfather was born. I am still a little tired.",
       "Your eyes are the colour of a war. Look elsewhere, I beg you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -4646,12 +4643,6 @@
       "I do not know how the hive prays, or if it does. I know that it does not pray to us.",
       "A drone walking free. I would feel sorrier if I did not feel afraid.",
       "The Holy Nation says your kind has no soul. I only say you have no business here."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -4774,7 +4765,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -4806,7 +4796,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "Empire Peasants",
     "Traders Guild",
     "Free Traders"
@@ -4897,8 +4886,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 18,
@@ -4999,7 +4987,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "The Holy Nation",
     "Dust Bandits",
     "Holy Nation Outlaws",
@@ -5057,7 +5044,7 @@
       "You march like a warband. That is either an insult or a compliment. I am deciding which.",
       "A good company. A strong company. Not as strong as a hundred Shek, but strong.",
       "If you come in numbers, come in honour.",
-      "Do you count your men, or do you count what they have killed?"
+      "Do you count your warriors, or do you count what they have killed?"
      ],
      "effects": [
       [
@@ -5108,7 +5095,6 @@
    "factions": [
     "United Cities",
     "Police",
-    "Mercenary Police",
     "The Holy Nation"
    ],
    "player_only": true,
@@ -5128,12 +5114,6 @@
       "I see you crouching there. Stand up, and explain yourself.",
       "A man who hides is a man with something to hide.",
       "That isn't a walk. That's a plan. Whatever it is, don't plan it near me."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -1
-      ]
      ]
     }
    ]
@@ -5491,8 +5471,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 18,
@@ -5529,8 +5508,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 21,
@@ -5567,8 +5545,7 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities",
-    "Police",
-    "Mercenary Police"
+    "Police"
    ],
    "player_only": true,
    "chance": 24,
@@ -5695,6 +5672,28 @@
       "I thought the road had taken you. The Flame has a long memory and a short temper.",
       "You return. The Holy Nation does not forget, brother. It only waits.",
       "Many have gone and few returned. I don't ask where you went."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "A long time. The Flame has burned many since. I am pleased you were not among them.",
+      "I thought the road had taken you. The Flame has a long memory and a short temper.",
+      "You return. The Holy Nation doesn't forget, woman. It only waits.",
+      "Many have gone and few returned. I don't ask where you went."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -5955,10 +5954,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_brave",
@@ -5976,10 +5997,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_smart",
@@ -5997,10 +6040,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_dumb",
@@ -6018,10 +6083,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Dumb",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Dumb"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_maniacal",
@@ -6039,10 +6126,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_rain_shek",
@@ -6120,8 +6229,30 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
+   ],
+   "races": [
+    "Greenlander",
+    "Scorchlander"
    ]
   },
   {
@@ -6138,10 +6269,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_water_generic",
@@ -6159,8 +6312,30 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
+   ],
+   "races": [
+    "Greenlander",
+    "Scorchlander"
    ]
   },
   {
@@ -6177,10 +6352,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_fearful",
@@ -6197,10 +6394,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_brave",
@@ -6217,10 +6436,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_maniacal",
@@ -6237,10 +6478,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_burn_hn",
@@ -6276,10 +6539,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_wind_dumb",
@@ -6296,10 +6581,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Dumb",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Dumb"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_wind_nomad",
@@ -6357,10 +6664,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_gas_smart",
@@ -6377,10 +6706,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_gas_brave",
@@ -6396,10 +6747,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_gas_skeleton",
@@ -6437,10 +6810,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_leg_fearful",
@@ -6457,10 +6852,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_leg_maniacal",
@@ -6477,10 +6894,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_leg_shek",
@@ -6535,10 +6974,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_arm_fearful",
@@ -6555,10 +7016,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_arm_hn",
@@ -6586,16 +7069,38 @@
    "lines": [
     {
      "say": [
-      "It was a fair blow. I won't call it anything else.",
-      "I give no curse to the one who took it. I give a promise: I'll remember.",
+      "It's gone. I won't call it anything but what it is.",
+      "I give no curse for it. I give a promise: I'll remember.",
       "A lost arm is a debt. Someone will pay it, in time."
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Honorable",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Honorable"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_honorable",
@@ -6611,10 +7116,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Honorable",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Honorable"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_traitorous",
@@ -6630,10 +7157,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Traitorous",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Traitorous"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_smart",
@@ -6649,10 +7198,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_dumb",
@@ -6669,10 +7240,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Dumb",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Dumb"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_fearful",
@@ -6689,10 +7282,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_peace_shek",
@@ -6727,10 +7342,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Brave",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Brave"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_maniacal",
@@ -6747,10 +7384,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Maniacal",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Maniacal"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_fearful",
@@ -6767,10 +7426,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Fearful",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Fearful"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_smart",
@@ -6786,10 +7467,32 @@
      ]
     }
    ],
-   "packages": [
-    "all"
+   "personality": "Smart",
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Free Traders",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Swampers",
+    "Mongrel",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Rebel Farmers",
+    "Hounds",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Outlaw"
    ],
-   "personality": "Smart"
+   "races": [
+    "Greenlander",
+    "Scorchlander"
+   ]
   },
   {
    "id": "ev_wx_fight_hn",
@@ -6829,112 +7532,99 @@
    ]
   },
   {
-   "id": "ev_mem_medic_new",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "chance": 18,
-   "repeat": 2,
+   "id": "ev_wx_rain_hive",
+   "event": "EV_ACID_RAIN",
    "lines": [
     {
      "say": [
-      "Hurt? Bleeding? Either way, mind the blood. Not on my boots, please.",
-      "Medics Guild. We mend what we're paid to mend. Ask for a price before you ask for a favour.",
-      "If you're carrying anyone who can't walk, I'd see them first. The rest can wait their turn.",
-      "Bandages, splints, stitches. No miracles. Those are sold elsewhere, at a worse rate.",
-      "Show me the wound. Don't tell me how it happened. I'd rather work without the story."
+      "The sky is burning us. Find a roof.",
+      "This rain eats shell. Slowly, but it eats.",
+      "We walk faster now. All of us.",
+      "The hive has roofs. This one misses them."
      ]
     }
    ],
+   "chance": 35,
+   "repeat": 3,
    "factions": [
-    "Medics Guild"
-   ],
-   "packages": [
-    "EV Medics Guild"
-   ],
-   "player_only": true,
-   "if": [
-    {
-     "cond": "DC_MET_TARGET_BEFORE",
-     "who": "me",
-     "value": 0
-    },
-    {
-     "cond": "DC_NUM_DIALOG_EVENT_REPEATS",
-     "who": "me",
-     "cmp": "<",
-     "value": 40
-    }
+    "Western Hive",
+    "Southern Hive"
    ]
   },
   {
-   "id": "ev_mem_medic_soon",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "chance": 15,
-   "repeat": 2,
+   "id": "ev_wx_burn_hive",
+   "event": "EV_BURNING",
    "lines": [
     {
      "say": [
-      "Back already? Either you healed fast or you broke something new.",
-      "We only just spoke. Try to leave it a day before you come back bleeding.",
-      "Back again. Do try to keep yourself in one piece this time.",
-      "You look no worse than last time. That isn't praise. It's a low standard."
+      "Fire! Fire on this one!",
+      "It burns! Help this one put it out!",
+      "We are burning. We would like to stop."
      ]
     }
    ],
+   "chance": 35,
+   "repeat": 3,
    "factions": [
-    "Medics Guild"
-   ],
-   "packages": [
-    "EV Medics Guild"
-   ],
-   "player_only": true,
-   "if": [
-    {
-     "cond": "DC_MET_TARGET_BEFORE",
-     "who": "me",
-     "value": 1
-    },
-    {
-     "cond": "DC_TARGET_LAST_SEEN_X_HOURS_AGO",
-     "who": "me",
-     "cmp": "<",
-     "value": 8
-    }
+    "Western Hive",
+    "Southern Hive"
    ]
   },
   {
-   "id": "ev_mem_medic_while",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "chance": 17,
-   "repeat": 2,
+   "id": "ev_wx_leg_hive",
+   "event": "EV_LOST_LEG",
    "lines": [
     {
      "say": [
-      "Look who walked in under their own power. I had you down as a lesson in a ditch.",
-      "A while now. I don't keep charts, I keep faces. Yours I kept.",
-      "Still in one piece? I charge for pessimism, so I'll say nothing.",
-      "You look like you've had a busy season. Busy seasons are good for the guild."
+      "The leg is gone. This one can still crawl.",
+      "Carry this one home. Please. It can still work sitting down.",
+      "One leg less. The hive will have to walk slower."
      ]
     }
    ],
+   "chance": 35,
+   "repeat": 3,
    "factions": [
-    "Medics Guild"
-   ],
-   "packages": [
-    "EV Medics Guild"
-   ],
-   "player_only": true,
-   "if": [
+    "Western Hive",
+    "Southern Hive"
+   ]
+  },
+  {
+   "id": "ev_wx_arm_hive",
+   "event": "EV_LOST_ARM",
+   "lines": [
     {
-     "cond": "DC_MET_TARGET_BEFORE",
-     "who": "me",
-     "value": 1
-    },
-    {
-     "cond": "DC_TARGET_LAST_SEEN_X_HOURS_AGO",
-     "who": "me",
-     "cmp": ">",
-     "value": 72
+     "say": [
+      "The arm is gone. This one has another.",
+      "This one can still carry. Less, but it can carry.",
+      "Tell the hive this one is coming home with less of itself."
+     ]
     }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
+   ]
+  },
+  {
+   "id": "ev_wx_peace_hive",
+   "event": "EV_GET_UP_PEACE",
+   "lines": [
+    {
+     "say": [
+      "This one is up. This one can work.",
+      "Did we win? This one was asleep.",
+      "Still here. The hive is one more again."
+     ]
+    }
+   ],
+   "chance": 35,
+   "repeat": 3,
+   "factions": [
+    "Western Hive",
+    "Southern Hive"
    ]
   },
   {
@@ -7045,28 +7735,6 @@
      "value": 72
     }
    ]
-  }
- ],
- "packages_new": [
-  {
-   "name": "EV Medics Guild",
-   "tag": "Living Wasteland"
-  }
- ],
- "changes": [
-  {
-   "kind": "character",
-   "name": "Medics guard",
-   "ref_add": {
-    "dialogue package": [
-     [
-      "EV Medics Guild",
-      0,
-      0,
-      0
-     ]
-    ]
-   }
   }
  ]
 }

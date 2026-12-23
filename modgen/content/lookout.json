@@ -2,7 +2,7 @@
  "pack": "lookout",
  "mod": "LivingWasteland",
  "meitou_only": true,
- "note": "Meitou only: lookout calls (Lookout.cs). The helper fires EV_SOUND_THE_ALARM (used by nothing else) on the squad member nearest a hostile person within 150 m; the line goes by the target's faction, a squadmate may answer. The generic line has the lowest score. An enemy squad marching in a nation's campaign (an army on its way to take a town, as Kenshi Ultimate Overhaul sends) gets the army lines first (lw_if marching, Marches.cs).",
+ "note": "Meitou only: lookout calls (Lookout.cs). The helper fires EV_SOUND_THE_ALARM (used by nothing else) on the squad member nearest a hostile person within 150 m; the line goes by the target's faction, a squadmate may answer. The generic lines (people) and the beast lines (animals, lw_if animal) have the lowest score. An enemy squad marching in a nation's campaign (an army on its way to take a town, as Kenshi Ultimate Overhaul sends) gets the army lines first (lw_if marching, Marches.cs).",
  "dialogues": [
   {
    "id": "lk_army",
@@ -60,7 +60,57 @@
       "Company coming. Weapons out.",
       "Movement out there. Not friendly.",
       "Heads up! Trouble coming our way.",
-      "Someone's coming, and they're not here to trade."
+      "Someone's coming, and they're not here to trade.",
+      "Armed and heading this way. Get ready.",
+      "Strangers, and they mean us harm."
+     ],
+     "then": [
+      {
+       "say": [
+        "I see them.",
+        "On it.",
+        "Let them come.",
+        "Stay together.",
+        "Weapons out, then.",
+        "Seen. Nobody wander off."
+       ],
+       "speaker": "T_INTERJECTOR1",
+       "pct": 0
+      }
+     ]
+    }
+   ],
+   "lw_if": [
+    {
+     "animal": 0,
+     "who": "target"
+    }
+   ]
+  },
+  {
+   "id": "lk_beasts",
+   "event": "EV_SOUND_THE_ALARM",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 100,
+   "repeat": 0,
+   "score": 0,
+   "lw_if": [
+    {
+     "animal": 1,
+     "who": "target"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Beasts coming our way. Hungry, by the look of them.",
+      "Something with teeth, heading straight for us.",
+      "Animals. Not the sort you can shoo off.",
+      "Wildlife coming in. Weapons out.",
+      "Beasts on the move, and we're in their way.",
+      "Here come the beasts. Keep the wounded behind you."
      ],
      "then": [
       {
@@ -81,6 +131,7 @@
   },
   {
    "id": "lk_dust",
+   "while_leads": "Dust King",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -91,9 +142,13 @@
    "lines": [
     {
      "say": [
-      "Dust Bandits on the ridge!",
       "Dust Bandits. Of course it's Dust Bandits.",
-      "Dust Bandits coming. Hold together."
+      "Dust Bandits coming. Hold together.",
+      "Dust Bandits. They'll want cats for passage.",
+      "Spiked helmets. Dust Bandits.",
+      "The Dust King's lot. Here they come.",
+      "Dust Bandits. Watch for their bowmen.",
+      "Dust Bandits on the ridge!"
      ],
      "then": [
       {
@@ -128,6 +183,11 @@
     {
      "say": [
       "Starving Bandits. Poor wretches want our food.",
+      "Hungry ones coming. Plenty of them, and none well trained.",
+      "Starving Bandits. Anyone who drops gets robbed of every scrap.",
+      "Starving Bandits. There's always more of them than you'd think.",
+      "Hungry bandits. Keep the food packs close.",
+      "Starving Bandits. Weak alone. It's the numbers that hurt.",
       "Hungry ones coming. They won't stop till they drop."
      ],
      "then": [
@@ -163,7 +223,11 @@
     {
      "say": [
       "Cannibals! Nobody gets dragged off!",
-      "Cannibals coming. Nobody goes down alone."
+      "Cannibals coming. Nobody goes down alone.",
+      "Cannibals. Anyone who goes down ends up in the pot.",
+      "Painted Tribe! Here they come!",
+      "Cannibals, and they're quick on their feet.",
+      "Cannibals coming. They'll carry off anyone left lying."
      ],
      "then": [
       {
@@ -198,7 +262,12 @@
     {
      "say": [
       "Fogmen! Keep moving, don't get taken!",
-      "The fog's moving. Fogmen!"
+      "The fog's moving. Fogmen!",
+      "Shapes in the fog. Close. Too close.",
+      "There, in the mist! Fogmen!",
+      "I can hear them clicking. They're right on us.",
+      "Fogmen! Don't let them drag anyone off!",
+      "Grey faces in the fog. They're here."
      ],
      "then": [
       {
@@ -218,7 +287,8 @@
    ],
    "target_factions": [
     "Fogmen"
-   ]
+   ],
+   "note": "Lookout.cs calls Fogmen only at 30 m (the fog): seen in a player's log, the alarm line came about once an hour all day near the Fog Islands"
   },
   {
    "id": "lk_holy",
@@ -233,7 +303,11 @@
     {
      "say": [
       "Paladins. And they don't look like they're praying.",
-      "Holy Nation soldiers. Here it comes."
+      "Holy Nation soldiers. Here it comes.",
+      "Holy Nation patrol. Paladins up front.",
+      "Paladins, with a crowd of Holy Chosen behind them.",
+      "Holy Nation. Okran's men, and they've seen us.",
+      "A Holy Nation patrol. There'll be no reasoning with them."
      ],
      "then": [
       {
@@ -268,7 +342,33 @@
     {
      "say": [
       "Samurai. Somebody sent the law after us.",
-      "Cities' men coming. They won't be asking nicely."
+      "Cities' men coming. They won't be asking nicely.",
+      "A patrol from the Cities, and they've seen us.",
+      "Here comes the law. Samurai, the lot of them.",
+      "That's a Cities patrol. Close up."
+     ],
+     "then": [
+      {
+       "say": [
+        "I see them.",
+        "On it.",
+        "Let them come.",
+        "Stay together.",
+        "Weapons out, then.",
+        "Seen. Nobody wander off."
+       ],
+       "speaker": "T_INTERJECTOR1",
+       "pct": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Some noble wants us gone. Samurai, coming this way.",
+      "Samurai. Don't expect a trial.",
+      "Samurai heading straight for us. Somebody's paid for this.",
+      "The Cities haven't forgotten us, then.",
+      "No bribe's getting us out of this one. Samurai."
      ],
      "then": [
       {
@@ -292,6 +392,7 @@
   },
   {
    "id": "lk_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -303,7 +404,11 @@
     {
      "say": [
       "Shek warriors. They want a fight, they'll get one.",
-      "Shek coming. Expect them to hit hard."
+      "Shek coming. Expect them to hit hard.",
+      "Shek warriors. Fearless, the lot of them.",
+      "Esata's warriors. They won't back down.",
+      "Shek coming. They'll take any excuse to fight.",
+      "Shek. Their rule is that the strong take. Let's see who's strong."
      ],
      "then": [
       {
@@ -338,7 +443,11 @@
     {
      "say": [
       "Skin Bandits. Don't let them take anyone.",
-      "Skin Bandits. Don't let them get near the downed."
+      "Skin Bandits. Don't let them get near the downed.",
+      "Skin Bandits. Skeletons in human skin.",
+      "Skinned Ones coming. Nobody goes to their machine.",
+      "Skin Bandits. They're here for our skins.",
+      "Skin Bandits coming. Fight, or end up in the peeler."
      ],
      "then": [
       {
@@ -372,8 +481,13 @@
    "lines": [
     {
      "say": [
-      "Manhunters. Someone's put a price on us.",
-      "Manhunters coming. They want us alive."
+      "Manhunters. They'll sell us as escaped slaves.",
+      "Manhunters coming. They want us alive.",
+      "Manhunters. Escaped slave or not, they'll say we are.",
+      "Manhunters. Stay bunched. They go for the outnumbered.",
+      "Manhunters. Nobody gets taken to the slavers.",
+      "Manhunters, out hunting runaways.",
+      "Manhunters. Someone's put a price on us."
      ],
      "then": [
       {
@@ -408,7 +522,11 @@
     {
      "say": [
       "Slavers. Not today.",
-      "Slavers coming. Nobody wears chains today."
+      "Slavers coming. Nobody wears chains today.",
+      "Slave traders. They'll want us for their farms and mines.",
+      "Slaver caravan. They'd sell any one of us.",
+      "Slavers on the road. Nobody gets left behind.",
+      "That's a slaver caravan. Not one of us goes with them."
      ],
      "then": [
       {
@@ -432,6 +550,7 @@
   },
   {
    "id": "lk_reavers",
+   "while_leads": "Valamon",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -442,7 +561,12 @@
    "lines": [
     {
      "say": [
-      "Reavers. Watch for crossbows.",
+      "Reavers. They take you alive and make a soldier of you.",
+      "Reavers on the road. Valamon's lot.",
+      "Reavers. Whoever they catch fights for them, or dies.",
+      "Reavers coming. Nobody gets taken.",
+      "Valamon's Reavers, after fresh conscripts.",
+      "Reavers. Better dead than drafted.",
       "Reavers on the road. They take everything."
      ],
      "then": [
@@ -477,7 +601,11 @@
    "lines": [
     {
      "say": [
-      "Swamp Ninjas in the reeds!",
+      "Swamp Ninjas!",
+      "Watch out! Swamp Ninjas!",
+      "Swamp Ninjas. Keep together.",
+      "Eyes open. Swamp Ninjas.",
+      "I see Swamp Ninjas.",
       "Swamp Ninjas. Watch your flanks."
      ],
      "then": [
@@ -513,6 +641,11 @@
     {
      "say": [
       "Red Sabres. Keep your heads.",
+      "Red Sabres coming. Sabres out, the lot of them.",
+      "Red coats and sabres. That's the Red Sabres.",
+      "Red Sabres. They never come in peace.",
+      "Red Sabres. Thought they'd be busy with the Swamp Ninjas.",
+      "Red Sabres coming. Close up and meet them.",
       "Red Sabres coming. They're good. Be better."
      ],
      "then": [
@@ -548,6 +681,11 @@
     {
      "say": [
       "Crab Raiders! Look at that armour.",
+      "Crab Raiders. Mind their crabs, too.",
+      "The Crab Queen's raiders. Here they come.",
+      "Crab Raiders. That armour's tough. Make every blow count.",
+      "Crab Raiders coming, crabs and all.",
+      "Crab Raiders. They don't lose many fights. Let's change that.",
       "Crab Raiders. Aim for the joints."
      ],
      "then": [
@@ -583,6 +721,11 @@
     {
      "say": [
       "Black Dragon Ninjas. Stay close.",
+      "Black Dragons. Dimak's lot. Together, now.",
+      "Black Dragon Ninjas. They'll want paying, and we're not paying.",
+      "Black Dragons coming. Watch they don't drag anyone off.",
+      "Ninjas from the tower. Black Dragons.",
+      "Black Dragon Ninjas. Robbers and worse. Weapons up.",
       "Black Dragons. Fast and nasty. Together, now."
      ],
      "then": [
@@ -617,7 +760,12 @@
    "lines": [
     {
      "say": [
-      "Band of Bones. Big fellows. Careful.",
+      "Band of Bones. Shek exiles with cleavers. Careful.",
+      "Band of Bones coming. Watch those cleavers.",
+      "Hornless Shek. That's the Band of Bones.",
+      "Band of Bones. Half-starved, but they'll still fight.",
+      "Tora's lot. Band of Bones, coming this way.",
+      "Band of Bones. They'll pick a fight with anyone.",
       "Band of Bones coming. Don't let them swing freely."
      ],
      "then": [
@@ -653,7 +801,11 @@
     {
      "say": [
       "Southern Hive drones! Stay together!",
-      "Pink hivers. They don't take prisoners."
+      "Pink hivers. They'll offer us up to their King.",
+      "Southern hivers. Pink skin, white lines. Hostile, every one.",
+      "A Prince and his Droneguard. Southern Hive.",
+      "Southern Hive. They'd eat us, given the chance.",
+      "Southern hivers coming. There's no talking to that lot."
      ],
      "then": [
       {
@@ -677,6 +829,7 @@
   },
   {
    "id": "lk_hounds",
+   "while_leads": "Big Grim",
    "event": "EV_SOUND_THE_ALARM",
    "packages": [
     "player:all"
@@ -687,8 +840,13 @@
    "lines": [
     {
      "say": [
-      "Hounds. Big Grim's dogs, out for blood.",
-      "Hounds coming. Keep the gate shut."
+      "Hounds. Big Grim's lot.",
+      "Hounds coming. Toughest gang in the swamp.",
+      "Hounds. Big Grim will be wanting her cut.",
+      "Hounds. They fight twice as well as any Red Sabre.",
+      "Hounds on the road. Smugglers, and hard ones.",
+      "Big Grim's Hounds, coming this way. Steady.",
+      "Hounds. Big Grim's dogs, out for blood."
      ],
      "then": [
       {
@@ -722,6 +880,12 @@
    "lines": [
     {
      "say": [
+      "Kral's Chosen. They'll want us to prove ourselves.",
+      "Kral's Chosen, out testing wanderers again.",
+      "Kral's Chosen. They've no time for the weak. Show them.",
+      "Ida's Shek. Kral's Chosen, coming this way.",
+      "Kral's Chosen. Stand firm and they might respect us.",
+      "Kral's Chosen coming. Fight them like Kral would.",
       "Kral's Chosen. They want to die well. Oblige them.",
       "Kral's Chosen, looking for a glorious end."
      ],
@@ -757,7 +921,12 @@
    "lines": [
     {
      "say": [
-      "Thrall Masters. Skeletons with chains.",
+      "Thrall Masters. Skeletons, and they attack anything.",
+      "Reprogrammed skeletons. Thrall Masters.",
+      "Screamer the False's skeletons. Thrall Masters.",
+      "Thrall Masters. No use talking to them.",
+      "Thrall Masters. They'll go for whoever they see first.",
+      "Skeletons from the Tower of Abuse. Thrall Masters.",
       "Thrall Masters coming. Don't go down near them."
      ],
      "then": [
@@ -792,8 +961,12 @@
    "lines": [
     {
      "say": [
-      "Gutters. They'll strip the dead before the fight's done.",
-      "Gutters coming. Watch your packs."
+      "Beak Things! Don't try to outrun them!",
+      "Gutters! They'll eat anyone who goes down.",
+      "Beak Things coming. Too fast to run from. Stand and fight.",
+      "Gutters. Nobody falls, or they'll feed.",
+      "Beak Things. They hit hard. Don't stand alone.",
+      "Gutters, heading straight for us."
      ],
      "then": [
       {
@@ -827,8 +1000,13 @@
    "lines": [
     {
      "say": [
-      "Gorillos! Big ones!",
-      "Gorillos coming. Spread out, don't get cornered."
+      "Gorillo! A big one!",
+      "Gorillo. It's slow, but it'll hit hard.",
+      "A Gorillo. Look at the teeth on it.",
+      "Gorillo coming. We can outpace it if we must.",
+      "Gorillo. Crossbows, if anyone's got one.",
+      "White Gorillo, and it's spotted us.",
+      "Gorillo coming. Spread out, don't get cornered."
      ],
      "then": [
       {
@@ -863,7 +1041,11 @@
     {
      "say": [
       "Spiders! Keep your legs moving!",
-      "Spiders coming. Lots of them."
+      "Spiders coming. Lots of them.",
+      "Blood spiders! They hit harder than they look.",
+      "Spiders. We can outrun them on open ground.",
+      "Spiders. Don't let anyone go down, they'll feed on them.",
+      "A whole swarm of spiders. Stay together."
      ],
      "then": [
       {
@@ -884,6 +1066,92 @@
    "target_factions": [
     "Spiders"
    ]
+  },
+  {
+   "id": "lk_cannibals_close",
+   "event": "EV_SOUND_THE_ALARM",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 100,
+   "repeat": 0,
+   "score": 20,
+   "lw_if": [
+    {
+     "target_near": "<",
+     "value": 40
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "They're on us! Cannibals, right here!",
+      "Too close! Backs together, don't let them grab anyone!",
+      "Cannibals in among us! Up, all of you!",
+      "Here they come! Don't let them drag anyone off!"
+     ],
+     "then": [
+      {
+       "say": [
+        "Back to back!",
+        "With you!",
+        "Hold together!",
+        "Nobody gets grabbed!",
+        "Got them!"
+       ],
+       "speaker": "T_INTERJECTOR1",
+       "pct": 0
+      }
+     ]
+    }
+   ],
+   "target_factions": [
+    "Cannibals"
+   ],
+   "note": "Roadmap 2.51: Lookout.cs calls these factions once more when an already-called squad closes to 30 m before a fight; target_near < 40 picks these over the far call's lines."
+  },
+  {
+   "id": "lk_skin_close",
+   "event": "EV_SOUND_THE_ALARM",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 100,
+   "repeat": 0,
+   "score": 20,
+   "lw_if": [
+    {
+     "target_near": "<",
+     "value": 40
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Skin Bandits, right on top of us!",
+      "They're here! Keep them off anyone who falls!",
+      "Close now! Nobody goes down near them!",
+      "They're on us! Don't let them carry anyone off!"
+     ],
+     "then": [
+      {
+       "say": [
+        "Back to back!",
+        "With you!",
+        "Hold together!",
+        "Nobody gets grabbed!",
+        "Got them!"
+       ],
+       "speaker": "T_INTERJECTOR1",
+       "pct": 0
+      }
+     ]
+    }
+   ],
+   "target_factions": [
+    "Skin Bandits"
+   ],
+   "note": "Roadmap 2.51: Lookout.cs calls these factions once more when an already-called squad closes to 30 m before a fight; target_near < 40 picks these over the far call's lines."
   }
  ]
 }

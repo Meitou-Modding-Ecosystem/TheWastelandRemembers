@@ -24,7 +24,9 @@ public static class WarNews
             foreach (var c in war.Actives)
             {
                 if (c.Phase >= 2) continue;
-                if (player ? c.Target.PlayerTown > 0 : c.Target.Site >= 0) return true;
+                // Prayer Day, the tax man, Shek tribute and the hive's traders are campaigns against the squad's town too, only not hostile
+                // ones, and people warned of an attack (SWEEP.md F3)
+                if (player ? c.Target.PlayerTown > 0 && population.CampaignOf(c.CampaignId) is not { IsHostile: false } : c.Target.Site >= 0) return true;
             }
         }
         return false;

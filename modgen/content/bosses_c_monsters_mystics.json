@@ -177,7 +177,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],
@@ -320,12 +319,12 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],
    "chance": 60,
    "repeat": 3,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -439,7 +438,7 @@
    "lines": [
     {
      "say": [
-      "A flatskin put Eyegore down. Remarkable. The Shek will remember the name and watch the road.",
+      "An outsider put Eyegore down. Remarkable. The Shek will remember the name and watch the road.",
       "The Empire's mad dog is dead. A Shek would have done it with more ceremony, but I will not complain.",
       "Hiveless in life, nameless in death. Even a warrior deserves a name on the stone.",
       "The Cities lost their great blade. Their soldiers will want revenge. Honour won't be theirs.",
@@ -499,7 +498,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],
@@ -616,7 +614,7 @@
     {
      "say": [
       "Eyegore is caged. A warrior should die on the field, not wait in a cell. Even for him, a cruelty.",
-      "A flatskin holds the Empire's blade. The Shek will watch to see how long he keeps it.",
+      "An outsider holds the Empire's blade. The Shek will watch to see how long it stays in their hands.",
       "Hiveless and held. The Stone Golem would not weep for him.",
       "The Empire will tear the plains up looking. Let them. The Shek have watched armies pass before."
      ]
@@ -673,7 +671,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],
@@ -683,23 +680,11 @@
     {
      "say": [
       "You're the one who ended Eyegore. The Empire has a long memory and a short list of names, and you're on it."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       3000
-      ]
      ]
     },
     {
      "say": [
       "There's a ledger for what you owe now. Eyegore alone is more than your whole life."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       3000
-      ]
      ]
     },
     {
@@ -733,7 +718,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],
@@ -743,12 +727,6 @@
     {
      "say": [
       "You hold Eyegore. Give him back, or watch how much heavier the Empire can be."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       3000
-      ]
      ]
     },
     {
@@ -984,6 +962,7 @@
    ],
    "chance": 50,
    "repeat": 3,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -1019,6 +998,7 @@
    ],
    "chance": 50,
    "repeat": 3,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -1051,6 +1031,7 @@
    ],
    "chance": 50,
    "repeat": 3,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -1082,6 +1063,7 @@
    ],
    "chance": 50,
    "repeat": 3,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -1152,8 +1134,7 @@
    "factions": [
     "Traders Guild",
     "United Cities",
-    "Slave Traders",
-    "Imperial Lords"
+    "Slave Traders"
    ],
    "chance": 60,
    "repeat": 3,
@@ -1252,8 +1233,7 @@
    "factions": [
     "Traders Guild",
     "United Cities",
-    "Slave Traders",
-    "Imperial Lords"
+    "Slave Traders"
    ],
    "chance": 60,
    "repeat": 3,
@@ -1325,23 +1305,11 @@
     {
      "say": [
       "You're the one that killed our master. The Guild shall find its own accounting for that."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       6000
-      ]
      ]
     },
     {
      "say": [
       "Longen's blood on your hands, and you walk our road."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       6000
-      ]
      ]
     },
     {
@@ -1377,12 +1345,6 @@
     {
      "say": [
       "Where's the Guildmaster? Tell me, or I'll carve it out of you."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       5000
-      ]
      ]
     },
     {
@@ -1512,6 +1474,7 @@
    "factions": [],
    "chance": 70,
    "repeat": 2,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -1844,6 +1807,7 @@
    ],
    "chance": 45,
    "repeat": 3,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -1876,6 +1840,7 @@
    ],
    "chance": 60,
    "repeat": 3,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -1901,8 +1866,7 @@
    "factions": [
     "The Holy Nation",
     "United Cities",
-    "Traders Guild",
-    "Imperial Lords"
+    "Traders Guild"
    ],
    "chance": 50,
    "repeat": 3,
@@ -2051,12 +2015,6 @@
      "say": [
       "You killed Grey. You're a dead thing walking, and I'll see it done.",
       "Grey believed in second chances. I'm not nearly as kind."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     },
     {
@@ -2172,6 +2130,7 @@
    "factions": [],
    "chance": 60,
    "repeat": 2,
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -2407,7 +2366,7 @@
      "say": [
       "You hold our Ghost. Open the door or lose the hands that closed it.",
       "A warrior chained is a sin. A cage for him is worse.",
-      "Fight us, flatskin. Or are you only brave with the weak and the sad?"
+      "Fight us, /FLATSKIN/. Or are you only brave with the weak and the sad?"
      ]
     }
    ],
@@ -2435,7 +2394,7 @@
     {
      "say": [
       "You're the one who ended the exile. The Kingdom didn't ask this of you. But we won't weep.",
-      "A flatskin slew the Ghost. Strange. Honourable, in a way. I do not know what to feel.",
+      "An outsider slew the Ghost. Strange. Honourable, in a way. I don't know what to feel.",
       "Walk well, outlander. The Shek do not forget that someone took a burden from us.",
       "Suchon is gone. The name has weight."
      ]
@@ -2951,7 +2910,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Skeletons",
-    "Old Machines",
     "Skeleton Bandits"
    ],
    "chance": 21,
@@ -3828,7 +3786,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police",
     "Slaves",
@@ -3866,7 +3823,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police",
     "Rebel Farmers",
@@ -3900,7 +3856,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police",
     "Rebel Farmers",
@@ -3932,7 +3887,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],
@@ -3942,12 +3896,6 @@
     {
      "say": [
       "You ended the Vault Warden. The Empire keeps what it holds, and it will hold you."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       2500
-      ]
      ]
     },
     {
@@ -3971,7 +3919,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Empire Peasants",
     "Police"
    ],

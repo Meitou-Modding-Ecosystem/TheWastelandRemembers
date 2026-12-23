@@ -6,6 +6,7 @@
  "dialogues": [
   {
    "id": "cr_hn",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
    "factions": [
     "The Holy Nation"
@@ -45,10 +46,12 @@
   },
   {
    "id": "cr_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
    "factions": [
     "United Cities",
-    "Traders Guild"
+    "Traders Guild",
+    "Empire Peasants"
    ],
    "player_only": true,
    "chance": 50,
@@ -85,6 +88,7 @@
   },
   {
    "id": "cr_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
    "factions": [
     "Shek Kingdom"
@@ -236,7 +240,8 @@
    "id": "cr_dr",
    "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
    "factions": [
-    "Drifters"
+    "Drifters",
+    "Holy Nation Outlaws"
    ],
    "player_only": true,
    "chance": 50,

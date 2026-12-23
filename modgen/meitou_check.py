@@ -16,6 +16,7 @@ Exit code 1 when a mod code has no handler or a BFrizz record is left: those bre
 import collections
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,17 +33,18 @@ DC_NOT_BUILT = {49: "DC_TOWN_HAS_FORTIFICATIONS_WALLS", 70: "DC_USING_MY_TRAININ
 # Effects DialogueSystem.Effects (and Ambient for 12) runs; the original's executor also does nothing for 22, 26, 27, 31, 44-46, 50, 51.
 DA_NOT_BUILT = {15: "DA_CLEAR_AI", 22: "DA_MATES_KILL_ME (no-op in the original too)", 26: "DA_FREE_TARGET_SLAVE (no-op in the original too)",
                 27: "DA_MERGE_WITH_SIMILAR_SQUADS (no-op in the original too)", 31: "DA_ATTACK_TOWN (no-op in the original too)",
-                39: "DA_VICTORY_PHASE", 43: "CHOOSE_PRISONER_BAIL", 44: "CHOOSE_CONSCRIPTION", 45: "CHOOSE_RECRUITING",
+                39: "DA_VICTORY_PHASE", 44: "CHOOSE_CONSCRIPTION", 45: "CHOOSE_RECRUITING",
                 46: "CHOOSE_HIRING_CONTRACT", 50: "DA_PLAYER_SELL_PRISONERS", 51: "DA_PLAYER_SURRENDER_MEMBER_DIFFERENT_RACE", 58: "DA_KNOCKOUT"}
 KENSHI_ONLY_TYPES = {1000: "BFrizz variable", 322: "LUA_SCRIPT"}
 # Events Meitou's simulation fires, from a search of its source for the event constants and fire calls plus its docs (Observed, not exhaustive):
-# a dialogue on any other event is attached fine but may never be said there. 48 is the biome arrival banter (DialogueSystem.Arrival).
+# a dialogue on any other event is attached fine but may never be said there. 48, the biome arrival banter, is left out: Meitou reads that
+# from the region's own "arrival dialog" list, never from a package (SWEEP.md F17).
 # Rechecked 2026-11-10 (master e596744) through every fire path: FireEvent, Fire, and the deferred DialogueEvent commands (cages, slaves, torture,
 # town stalkers), which added 10, 11, 26, 35, 37, 38, 39.
-MEITOU_EVENTS = {1, 2, 3, 8, 9, 10, 11, 13, 14, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 30, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45,
-                 46, 47, 48, 49, 51, 53, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74}
+MEITOU_EVENTS = {1, 2, 3, 8, 9, 10, 11, 13, 14, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45,
+                 46, 47, 49, 51, 53, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73}
 # Events our helper (LivingWastelandMeitou) fires itself: 12 bar talk, for NPCs in the building a player character is in (BarTalk.cs).
-HELPER_EVENTS = {4, 6, 12, 15, 72}     # 4 I_SEE_RAGDOLL (mourning), 6 SOUND_THE_ALARM (lookout calls, Lookout.cs), 12 bar talk (BarTalk), 15 I_DEFEATED_SQUAD (victory lines), 72 I_SEE_PLAYER_NICE_BUILDING (town criers, Criers.cs)
+HELPER_EVENTS = {4, 6, 12, 15, 72, 74}     # 4 I_SEE_RAGDOLL (mourning), 6 SOUND_THE_ALARM (lookout calls, Lookout.cs), 12 bar talk (BarTalk), 15 I_DEFEATED_SQUAD (victory lines), 72 I_SEE_PLAYER_NICE_BUILDING (town criers, Criers.cs), 74 CROWD_TRIGGERED (thanks and scars, OldDebts.cs, OldScars.cs)
 
 
 def load(build):
@@ -58,37 +60,153 @@ def load(build):
 def handlers(build):
     path = os.path.join(build, "LivingWastelandMeitou", "lw_codes.json")
     if not os.path.isfile(path):
-        return None, set(), set()
-    m = json.load(open(path, encoding="utf-8"))
+        packed = [os.path.join(build, name, "lw_codes.json") for name in os.listdir(build)
+                  if os.path.isfile(os.path.join(build, name, name + ".mod"))
+                  and os.path.isfile(os.path.join(build, name, "lw_codes.json"))]
+        if len(packed) != 1:
+            return None, set(), set()
+        path, = packed
+    with open(path, encoding="utf-8") as source:
+        m = json.load(source)
     conds = {v["condition"] for v in m["variables"]}
     if m.get("jobs", {}).get("capCondition"):
         conds.add(m["jobs"]["capCondition"])
     conds |= {r["code"] for r in m.get("rumours", [])}
     effects = {v["set"] for v in m["variables"]} | {v["add"] for v in m["variables"]} | {t["code"] for t in m["takeItems"]}
+    conds |= {t["code"] for t in m["takeItems"]}    # LwMod.RegisterTakes answers each take code as a condition too (how many the bag holds)
+    conds |= {t["code"] for t in m.get("squadItems", [])}   # LwMod.RegisterSquadItems: how many the whole squad carries
+    effects |= {t["code"] for t in m.get("deeds", [])}      # LwMod.Register: DeedOpinion
+    conds |= {t["code"] for t in m.get("aboutPeople", [])}  # LwMod.Register: StillAbout
+    conds |= {t["code"] for t in m.get("heldTargets", [])}  # LwMod.Register: HeldTruth.Held
     if n := m.get("notoriety"):
         conds |= {n["heatCondition"]} | {t["code"] for t in n.get("titles", [])}
         effects.add(n["heatEffect"])
     conds |= {o["code"] for o in m.get("outlaws", [])} | {w["code"] for w in m.get("wars", [])}
     if m.get("gossip"):
-        conds.add(m["gossip"]["code"])
+        conds.update(m["gossip"][k] for k in ("code", "road", "civic", "uncounted", "rival") if k in m["gossip"])
+        if m["gossip"].get("delivery"):
+            effects.add(m["gossip"]["delivery"])
     conds |= {t["code"] for t in m.get("warTowns", {}).get("towns", [])}
     conds |= set((m.get("rivals") or {}).get("codes", []))
+    conds |= set((m.get("news") or {}).get("codes", []))
+    conds |= {n["code"] for n in m.get("namedHeld", [])}
     conds |= {n["killed"] for n in m.get("namedKills", [])} | {n["days"] for n in m.get("namedKills", [])}
     conds |= {c[k] for c in m.get("campNews", {}).get("outlaws", []) for k in ("town", "dir", "struck", "reach", "newsReach", "successor", "tier", "reprisal") if k in c}
     effects |= {c["pay"] for c in m.get("campNews", {}).get("outlaws", []) if "pay" in c}
+    if m.get("campNews", {}).get("report"):
+        effects.add(m["campNews"]["report"])
     conds |= {r[k] for r in m.get("raids", []) for k in ("state", "town")}
     effects |= {r[k] for r in m.get("questRoutes", []) for k in ("leg", "pay")}
     effects |= {m["favours"]["code"], m["favours"].get("alms", m["favours"]["code"])} if m.get("favours") else set()
+    if code := m.get("favours", {}).get("almsQuote"):
+        conds.add(code)
+    if code := (m.get("talk") or {}).get("victory"):
+        conds.add(code)
+    if offers := m.get("contractOffers"):
+        conds |= {offers["offer"], offers["handin"]}
+    cargo = {job["cargo"]["code"] for job in m.get("jobDetails", {}).values() if "cargo" in job}
+    conds |= cargo
+    effects |= cargo
     conds |= ({m["talk"]["code"]} | set(m["talk"]["features"].values())) if m.get("talk") else set()
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())
+    for key in ("atRebirth", "livedIn", "pacifier"):
+        if code := m.get(key):
+            conds.add(code)
+    if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
+        conds.add(code)
+    for key in ("carryingStranger", "animal"):                 # LwMod: carries someone not of their own faction (#3031); is an animal
+        if code := m.get(key):
+            conds.add(code)
+    conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)
+    if code := (m.get("business") or {}).get("code"):          # LwMod: locked-at-start business lines unlocked for the speaker
+        conds.add(code)
+    if code := (m.get("business") or {}).get("speakerCode"):   # LwMod: the speaker trades, hires or pays (2.139)
+        conds.add(code)
+    if m.get("said"):                                          # LwMod: logs each of our conversations (2.81)
+        effects.add(m["said"]["code"])
     conds |= {n["code"] for n in m.get("nearPlaces", [])}
+    conds |= {n["code"] for n in m.get("farPlaces", [])}       # LwMod: the far ring (garbled news)
+    conds |= {n["code"] for n in m.get("carried", [])}         # LwMod.RegisterCarried: what the target has on them
     if mem := m.get("memorials"):
         conds |= set(mem.values())
     if t := m.get("temperaments"):
-        conds |= {t["once"], t["despised"]}
+        conds |= {t["once"], t["despised"]} | ({t["giver"]} if t.get("giver") else set())
         effects |= {t["mark"]} | {g["code"] for g in t.get("gifts", [])}
     return m, conds, effects
+
+
+def missing_talk_guards(records):
+    """Checks attached Talk To roots from the output records, including hand-ins."""
+    import builder as B
+    from meitou_target import HANDIN_ACTIONS, _performs_action
+
+    talk = B.EV["EV_PLAYER_TALK_TO_ME"]
+    roots = {sid for r in records.values() if r["type"] == B.T_PACKAGE
+             for sid, event, *_ in r["ref"].get("dialogs", []) if event == talk and sid in records}
+    missing = collections.defaultdict(list)
+    for sid in sorted(roots):
+        root = records[sid]
+        guards = {(records[key]["int"].get("condition name"), records[key]["int"].get("who"), value)
+                  for key, value, *_ in root["ref"].get("conditions", []) if key in records}
+        required = [("DC_IS_IMPRISONED", 0), ("DC_IN_COMBAT", 0)]
+        if not _performs_action(root, records, HANDIN_ACTIONS):
+            required.append(("DC_CARRYING_SOMEONE_TO_ENSLAVE", 1))
+        for name, who in required:
+            # a prisoner's own lines ask for the cage instead (meitou_target._for_a_prisoner)
+            if name == "DC_IS_IMPRISONED" and (B.DC[name], who, 1) in guards:
+                continue
+            if (B.DC[name], who, 0) not in guards:
+                missing[name].append(root["name"])
+    return missing
+
+
+# Advisory only. An attachment can be a combat sound, and words such as "today" can be part of a refusal.
+CONTEXT_WORDS = {
+    "stranger": r"\bstranger\b",
+    "your outpost": r"\byour (?:own )?outpost\b",
+    "your lot": r"\byour lot\b",
+    "opening pronoun": r"^\s*(?:he|she|they|his|her|their)\b",
+    "recent time": r"\b(?:today|last night)\b",
+}
+SILENT_NEWS_FACTIONS = {
+    "97613-rebirth.mod", "57737-rebirth.mod", "1533874-rebirth.mod", "96359-rebirth.mod", "56098-rebirth.mod",
+    "46241-Dialogue.mod", "1234-gamedata.base", "518-gamedata.base", "18893-rebirth.mod",
+}
+
+
+def review_context(records, manifest):
+    """Flag built text and attachments for manual review alongside the speaker and state checks."""
+    import builder as B
+
+    patterns = dict(CONTEXT_WORDS)
+    names = [re.escape(camp["name"]) for camp in (manifest or {}).get("camps", [])]
+    if names:
+        patterns["named outlaw"] = r"\b(?:" + "|".join(names) + r")\b"
+    patterns = {label: re.compile(pattern, re.I) for label, pattern in patterns.items()}
+    report = collections.defaultdict(list)
+    quiet_packages = {e[0] for sid, r in records.items() if sid in SILENT_NEWS_FACTIONS
+                      for e in r["ref"].get("dialog default", [])}
+    for r in records.values():
+        if SILENT_NEWS_FACTIONS.intersection(e[0] for e in r["ref"].get("faction", [])):
+            quiet_packages.update(e[0] for key in ("dialog leader", "dialog squad", "dialogue package") for e in r["ref"].get(key, []))
+    quiet_roots = {e[0] for sid in quiet_packages if sid in records for e in records[sid]["ref"].get("dialogs", [])}
+    for sid, r in records.items():
+        if r["type"] not in (18, 19):
+            continue
+        if sid in quiet_roots or SILENT_NEWS_FACTIONS.intersection(e[0] for e in r["ref"].get("my faction", [])):
+            report["silent-news faction attachment"].append(r["name"])
+        for action, *_ in r["ref"].get("conditions", []):
+            condition = records.get(action, {}).get("int", {})
+            if condition.get("condition name") == B.DC["DC_RELATIONS"] and condition.get("who", 0) == 0:
+                report["relation compares speaker to their own faction"].append(r["name"])
+                break
+        for key, value in r.get("str", {}).items():
+            if key.startswith("text"):
+                for label, pattern in patterns.items():
+                    if pattern.search(value):
+                        report[label].append(f"{sid}: {value}")
+    return report
 
 
 def check(build):
@@ -140,7 +258,10 @@ def check(build):
     section("Effects Meitou does not run", da_bad, "do nothing")
     section("Mod codes with no handler", code_bad, "BREAKS quests")
     section("Kenshi-only records left in the Meitou build", kenshi_only, "should be none")
-    broken = bool(code_bad) or bool(kenshi_only) or manifest is None
+    missing = missing_talk_guards(by_sid)
+    section("Talk To roots missing dialogue guards", missing, None)
+    section("Common-sense dialogue review", review_context(by_sid, manifest), "manual review leads")
+    broken = bool(code_bad or kenshi_only or missing) or manifest is None
     import builder as B
     names = {v: k for k, v in B.EV.items()}
     used = collections.Counter()

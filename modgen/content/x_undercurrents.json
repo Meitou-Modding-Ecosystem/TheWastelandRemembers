@@ -75,7 +75,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Machinists",
     "Tech Hunters"
    ],
@@ -165,6 +164,7 @@
   },
   {
    "id": "uc_phoenix_hn",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_BAR_TALK",
    "factions": [
     "The Holy Nation"
@@ -216,7 +216,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -286,6 +285,7 @@
   },
   {
    "id": "uc_phoenix_hn_neut",
+   "while_leads": "Holy Lord Phoenix",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "The Holy Nation"
@@ -379,7 +379,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -499,8 +498,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -648,8 +646,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -800,6 +797,7 @@
   },
   {
    "id": "uc_grim_hound",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Hounds"
@@ -844,6 +842,7 @@
   },
   {
    "id": "uc_grim_swamp",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Swampers",
@@ -873,6 +872,7 @@
   },
   {
    "id": "uc_grim_far",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -883,8 +883,7 @@
     "Mongrel",
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -967,8 +966,7 @@
     "Mongrel",
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -1157,7 +1155,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -1315,8 +1312,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -1433,7 +1429,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Machinists",
     "Tech Hunters"
    ],
@@ -1477,8 +1472,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 35,
    "repeat": 3,
@@ -1567,8 +1561,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "player_only": true,
    "chance": 15,
@@ -1632,7 +1625,6 @@
     "United Cities",
     "Traders Guild",
     "Empire Peasants",
-    "Imperial Lords",
     "Drifters",
     "Nomads",
     "Free Traders",
@@ -1811,8 +1803,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Empire Peasants",
-    "Imperial Lords"
+    "Empire Peasants"
    ],
    "chance": 40,
    "repeat": 3,
@@ -2018,7 +2009,7 @@
     {
      "say": [
       "You wore the iron. So did a lot of us.",
-      "Freed, eh? Eat something. We'll talk after.",
+      "Freed, eh? Sit down. We'll talk after.",
       "No questions. Just a seat and a bowl.",
       "The iron comes off. The habit stays. We'll help with both.",
       "Sit. We'll get you something hot."
@@ -2162,6 +2153,7 @@
   },
   {
    "id": "uc_reb_bar",
+   "while_leads": "Boss Simion",
    "event": "EV_BAR_TALK",
    "factions": [
     "Rebel Farmers"
@@ -2317,6 +2309,7 @@
   },
   {
    "id": "uc_sw_hedon_bar",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Swampers",
@@ -2384,6 +2377,7 @@
   },
   {
    "id": "uc_sw_hedon_ally",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_ALLY_PLAYER",
    "factions": [
     "Swampers",
@@ -2582,9 +2576,9 @@
   },
   {
    "id": "uc_vault_uc2",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
-    "Imperial Lords",
     "Police"
    ],
    "chance": 35,

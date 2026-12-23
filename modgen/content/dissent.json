@@ -218,7 +218,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_name", 
    "id": "ds_exile_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
@@ -394,6 +394,7 @@
    ],
    "chance": 3,
    "repeat": 3,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -737,6 +738,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -768,10 +770,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -977,6 +976,7 @@
   },
   {
    "id": "ds_prag_bar_zealots",
+   "while_leads": ["Esata the Stone Golem", "Bayan"],
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom"
@@ -1043,6 +1043,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -1073,10 +1074,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -1256,9 +1254,35 @@
      "say": [
       "Glorious death. I've said it so often it's a sound, like a door.",
       "The old ones weep at the Gateway. I wonder who they're weeping for.",
-      "Quiet night. ... Good. I could use a quiet night. No, I mean, I'm ready to fight.",
       "A man can believe and be tired. The first is a duty. The second is a fact.",
       "They drink to the dead. I drink to the living. Not out loud, mind."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ds_doubt_bar_words_night",
+   "event": "EV_BAR_TALK",
+   "lw_if": [
+    {
+     "night": 1
+    }
+   ],
+   "factions": [
+    "Shek Kingdom"
+   ],
+   "races": [
+    "Shek"
+   ],
+   "packages": [
+    "bar:all"
+   ],
+   "chance": 3,
+   "repeat": 3,
+   "lines": [
+    {
+     "say": [
+      "Quiet night. ... Good. I could use a quiet night. No, I mean, I'm ready to fight."
      ]
     }
    ]
@@ -1375,10 +1399,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    15
-   ],
+   "relation": [">", 15, "target"],
    "lines": [
     {
      "say": [
@@ -1468,7 +1489,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_hum", 
    "id": "ds_ronin_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
@@ -1515,7 +1536,7 @@
     "Npc TOUGH Merc Escape 4"
    ],
    "player_only": true,
-   "chance": 8,
+   "chance": 5,
    "repeat": 2,
    "lines": [
     {
@@ -1523,7 +1544,11 @@
       "You are... mine? No. Not mine. Ours? ... Friend. That's the word.",
       "I follow. I wish to follow. That's a want. It's a good one.",
       "I'm glad you're here. I said it. I said I. It didn't break anything.",
-      "With you I almost hear it. Not the hum."
+      "With you I almost hear it. Not the hum.",
+      "Walk ahead if you like. I know your step now.",
+      "In the hive nobody waited for me. You did. I noticed.",
+      "I keep count of you all. Habit. It used to be thousands.",
+      "We're few. That's all right. Few is enough."
      ]
     }
    ]
@@ -1672,7 +1697,7 @@
     {
      "say": [
       "This one may ask a thing? What does the no-hive want, when there's no hum to ask?",
-      "No-hive. Why do you walk alone? We ask only to understand. We ask only once. We ask again.",
+      "No-hive. Why do you walk with no hum? We ask only to understand. We ask only once. We ask again.",
       "Trade is simple. Trade is good. ... What is it like, to choose what to carry?",
       "The warm ones choose. This one watches choosing.",
       "Buy, sell, go. Also: do you tire of deciding? We wonder.",
@@ -1703,10 +1728,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -2049,10 +2071,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    15
-   ],
+   "relation": [">", 15, "target"],
    "lines": [
     {
      "say": [
@@ -2358,15 +2377,7 @@
   {
    "id": "ds_sib_wanted",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "packages": [
-    "Holy Nation Civilian",
-    "Holy Nation Shopkeep",
-    "Holy farmer peasant",
-    "Holy Nation Gate Guard",
-    "holy nation guard",
-    "Holy Nation Paladin",
-    "Holy Priest"
-   ],
+   "packages": ["Holy Nation Civilian", "Holy farmer peasant", "Holy Priest"],
    "player_only": true,
    "if": [
     {
@@ -2385,7 +2396,7 @@
       "Hunted, are you? Move on. I didn't see where you went.",
       "Outlaws are vermin, we say. I have learned to say it with my eyes down.",
       "The Nation would burn you. I would feed you. Do not tell the Nation.",
-      "I do not see wanted men. I see tired ones. Go with Okran's blessing, if it will have you."
+      "I do not see anyone wanted. I see someone tired. Go with Okran's blessing, if it will have you."
      ]
     }
    ]
@@ -2456,7 +2467,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_sibling", 
    "id": "ds_sib_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
@@ -2501,7 +2512,7 @@
     {
      "say": [
       "A friend of the Nation. Blessings upon you. Forgive me, I am tired.",
-      "Okran keep you, brother. If you meet a certain kind of man out there, be gentle.",
+      "Okran keep you, /BROTHER/. If you meet a certain kind of man out there, be gentle.",
       "You're a good soul. I know a few outside the walls. I don't say so.",
       "Peace, ally. The Lord of Light sees all. I hope He's merciful about the details."
      ]
@@ -2647,10 +2658,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -2729,7 +2737,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_page", 
    "id": "ds_doubter_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
@@ -2782,7 +2790,7 @@
      "say": [
       "Okran bless you. ... I mean it. Not the scripture.",
       "A friend of the Nation. I have a few questions the Nation would not enjoy. Perhaps one day.",
-      "Walk in the light, brother. And, if it comes to it, in the dark. Both are walkable.",
+      "Walk in the light, /BROTHER/. And, if it comes to it, in the dark. Both are walkable.",
       "Peace be with you. I find I have more peace than certainty, these days."
      ]
     }
@@ -3026,10 +3034,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3041,7 +3046,7 @@
     }
    ]
   },
-  {
+  {"until_taken": "de_debt", 
    "id": "ds_tc_errand",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
@@ -3172,7 +3177,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3199,7 +3203,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3209,10 +3212,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3229,7 +3229,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3262,7 +3261,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3295,7 +3293,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3328,7 +3325,6 @@
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3362,7 +3358,6 @@
    "event": "EV_I_SEE_ALLY_PLAYER",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3388,7 +3383,6 @@
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3414,7 +3408,6 @@
    "event": "EV_I_DEFEATED_SQUAD",
    "packages": [
     "Empire bar patron",
-    "Empire Noble",
     "Empire Farmer"
    ],
    "races": [
@@ -3459,6 +3452,7 @@
   },
   {
    "id": "ds_hash_stranger",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Swamper",
@@ -3498,10 +3492,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [
@@ -3515,6 +3506,7 @@
   },
   {
    "id": "ds_hash_wanted",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Swamper",
@@ -3605,6 +3597,7 @@
   },
   {
    "id": "ds_hash_foe",
+   "while_leads": "Big Grim",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "packages": [
     "Swamper",
@@ -3630,6 +3623,7 @@
   },
   {
    "id": "ds_hash_won",
+   "while_leads": "Big Grim",
    "event": "EV_I_DEFEATED_SQUAD",
    "packages": [
     "Swamper",
@@ -3654,6 +3648,7 @@
   },
   {
    "id": "ds_hash_bar_toast",
+   "while_leads": "Big Grim",
    "event": "EV_BAR_TALK",
    "factions": [
     "Swampers"
@@ -3716,10 +3711,7 @@
    "player_only": true,
    "chance": 8,
    "repeat": 2,
-   "relation": [
-    ">",
-    10
-   ],
+   "relation": [">", 10, "target"],
    "lines": [
     {
      "say": [

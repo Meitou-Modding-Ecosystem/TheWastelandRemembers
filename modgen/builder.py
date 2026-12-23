@@ -180,23 +180,44 @@ class ModBuilder:
 
     def parsed(self, db=None):
         recs = list(self.records)
+        place = {r["sid"]: i for i, r in enumerate(recs)}
+
+        def change(r):
+            """One entry per record: a change of a record this file already lists (a new one of ours, or an earlier change) is folded into it.
+            Listed twice, FCS keeps only the change when it saves the file for upload, and Meitou then reports a change of a record nobody
+            defines (roadmap 2.140)."""
+            at = place.setdefault(r["sid"], len(recs))
+            if at == len(recs):
+                recs.append(r)
+                return
+            whole = dict(recs[at], ref={k: list(v) for k, v in recs[at]["ref"].items()})
+            for key, entries in r["ref"].items():
+                whole["ref"].setdefault(key, []).extend(entries)
+            for sec in ("bool", "int", "float", "str"):
+                if r.get(sec):
+                    whole[sec] = {**whole[sec], **r[sec]}
+            recs[at] = whole
+
         for pkg_sid, adds in self._package_adds.items():
             name = self.known_names.get(pkg_sid) or ((db.get(pkg_sid) or {}).get("name", "") if db else "")
             r = _rec(T_PACKAGE, pkg_sid, name, CHANGED)
             r["ref"]["dialogs"] = [(d, ev, 0, 0) for d, ev in adds]
-            recs.append(r)
+            change(r)
         for zone_sid, adds in self._zone_adds.items():
             zr = db.get(zone_sid) if db else None
             r = _rec(95, zone_sid, zr["name"] if zr else "", CHANGED)
             r["ref"]["arrival dialog"] = [(d, 0, 0, 0) for d in adds]
-            recs.append(r)
+            change(r)
         for sid, slot in self._ref_changes.items():
             base = slot["rec"]
             r = _rec(base["type"], sid, base["name"], CHANGED)
             r["ref"] = {k: list(v) for k, v in slot["refs"].items()}
             for sec, vals in slot.get("vals", {}).items():
                 r[sec] = dict(vals)
-            recs.append(r)
+            change(r)
+        if getattr(self, "id_map", None):              # record_ids.py: the final, stable ids
+            import record_ids
+            recs = record_ids.apply(recs, self.id_map)
         return {"version": 17, "header": {"raw": self._header(), "ints": [STAMP, len(recs), 0]}, "records": recs}
 
     def write(self, out_dir, db=None):

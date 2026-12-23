@@ -18,7 +18,7 @@ REF_TYPES = {
 }
 
 
-def check(path, db, extra=(), mod_codes=False):
+def check(path, db, extra=(), mod_codes=False, protected_talk_roots=()):
     """extra: record lists of our other mod files that this one may point at."""
     problems = []
     with open(path, "rb") as fh:
@@ -28,7 +28,7 @@ def check(path, db, extra=(), mod_codes=False):
         problems.append("file does not survive a read-and-write round trip")
     ours = {r["sid"]: r for r in parsed["records"]}
     others = {r["sid"]: r for recs in extra for r in recs}
-    attached = set()
+    attached = set(protected_talk_roots)
 
     def get(sid):
         return ours.get(sid) or others.get(sid) or db.get(sid)

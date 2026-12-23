@@ -17,7 +17,7 @@ public static class SettingsFile
 
     public static void Attach(ModSettingsGroup group, string modId)
     {
-        Group = group;
+        Use(group);
         try
         {
             path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meitou", "mods", modId + ".settings.txt");
@@ -28,6 +28,14 @@ public static class SettingsFile
             RecordHost.Log($"settings file: not read ({e.GetBaseException().Message})");
         }
         group.Changed += _ => Save();
+    }
+
+    /// <summary>Takes <paramref name="group"/> as our settings (Attach; world tests without the file).</summary>
+    internal static void Use(ModSettingsGroup group)
+    {
+        Group = group;
+        ownValues = null;
+        group.Changed += _ => revision++;
     }
 
     static void Load()
@@ -43,13 +51,7 @@ public static class SettingsFile
                 string text = line[(eq + 1)..].Trim();
                 try
                 {
-                    object? value = setting.Kind switch
-                    {
-                        ModSettingKind.Switch => bool.TryParse(text, out bool b) ? b : null,
-                        ModSettingKind.List => text,
-                        _ => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : null,
-                    };
-                    if (value is not null) setting.Set(value);
+                    if (Parse(setting, text) is { } value) setting.Set(value);
                 }
                 catch (Exception e)
                 {
@@ -63,19 +65,126 @@ public static class SettingsFile
         }
     }
 
+    static object? Parse(ModSetting setting, string text) => setting.Kind switch
+    {
+        ModSettingKind.Switch => bool.TryParse(text, out bool b) ? b : null,
+        ModSettingKind.List => text,
+        _ => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : null,
+    };
+
+    // ---- multiplayer (NetBridge) ----
+
+    /// <summary>
+    /// The settings that stay each player's own in a multiplayer game: how their window looks and opens, where their notices sit. The rest
+    /// are the server's: it runs the systems they steer, so a player's change goes to the server and everyone gets the server's values.
+    /// </summary>
+    internal static readonly IReadOnlySet<string> PlayersOwn = new HashSet<string>(StringComparer.Ordinal)
+    {
+        nameof(LwSettings.RecordButton), nameof(LwSettings.HudButton), nameof(LwSettings.RecordLook), nameof(LwSettings.RecordHotkey),
+        nameof(LwSettings.NativeRecordHotkey), nameof(LwSettings.NoticesPlace), nameof(LwSettings.NeckSlotX), nameof(LwSettings.NeckSlotY),
+    };
+
+    static int revision;
+    static IReadOnlyDictionary<string, string>? published;
+    static int publishedRevision = -1;
+
+    /// <summary>The server's values of the settings it owns, the same object until one changes (a server's world, NetBridge).</summary>
+    internal static IReadOnlyDictionary<string, string>? ServerValues()
+    {
+        if (Group is null) return null;
+        if (published is not null && publishedRevision == revision) return published;
+        publishedRevision = revision;
+        return published = Group.Settings.Where(st => !PlayersOwn.Contains(st.Key)).ToDictionary(st => st.Key, st => st.Text, StringComparer.Ordinal);
+    }
+
+    /// <summary>Takes the server's values on a player's game. Not written to the player's own settings file: their single-player
+    /// settings come back when they play alone, and a change to one of their own saves theirs, not the server's (SWEEP.md F26).</summary>
+    internal static void TakeServerValues(IReadOnlyDictionary<string, string> values)
+    {
+        if (Group is null) return;
+        ownValues ??= Group.Settings.ToDictionary(st => st.Key, st => st.Text, StringComparer.Ordinal);
+        Take(values, skipOwn: true);
+    }
+
+    static Dictionary<string, string>? ownValues;
+
+    /// <summary>The player's own values as their file has them now. A game hosted from the menu runs its server as a second process with the same
+    /// file, and saves there what the host changes for that game: the values from when they joined would undo it. <paramref name="joined"/> if the
+    /// file can't be read.</summary>
+    static Dictionary<string, string> Kept(Dictionary<string, string> joined)
+    {
+        try
+        {
+            if (Group is null || path is null || !File.Exists(path)) return joined;
+            var lines = File.ReadAllLines(path).Select(l => l.Split('=', 2)).Where(l => l.Length == 2).ToList();
+            return Group.Settings.ToDictionary(st => st.Key, st => lines.LastOrDefault(l => l[0].Trim() == st.Key)?[1].Trim() ?? DefaultText(st), StringComparer.Ordinal);
+        }
+        catch (Exception e)
+        {
+            RecordHost.Log($"settings file: not read again ({e.GetBaseException().Message})");
+            return joined;
+        }
+    }
+
+    static string DefaultText(ModSetting setting) => Convert.ToString(setting.Default, CultureInfo.InvariantCulture) ?? "";
+
+    /// <summary>A world of this game's own started (single player after a multiplayer session): the player's values come back.</summary>
+    internal static void RestorePlayersValues()
+    {
+        if (ownValues is not { } own) return;
+        own = Kept(own);
+        ownValues = null;
+        Take(own, skipOwn: true);                          // what's theirs was never replaced, and they may have changed it on the server
+    }
+
+    static void Take(IReadOnlyDictionary<string, string> values, bool skipOwn)
+    {
+        if (Group is null) return;
+        bool wasLoading = loading;
+        loading = true;
+        try
+        {
+            foreach (var setting in Group.Settings)
+            {
+                if (skipOwn && PlayersOwn.Contains(setting.Key) || !values.TryGetValue(setting.Key, out var text) || text == setting.Text) continue;
+                try { if (Parse(setting, text) is { } value) setting.Set(value); }
+                catch (Exception e) { RecordHost.Log($"settings: the server's {setting.Key} not taken ({e.GetBaseException().Message})"); }
+            }
+        }
+        finally
+        {
+            loading = wasLoading;
+        }
+    }
+
+    /// <summary>A preset button: "record" (Record only), "defaults", or a profile ("light", "standard", "full").</summary>
+    internal static void Preset(string name)
+    {
+        if (name == "record") RecordOnly();
+        else if (name == "defaults") Defaults();
+        else if (Group is { } group) ApplyProfile(group, name);
+    }
+
     static void Save()
     {
         if (loading || path is null || Group is null) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllLines(path, Group.Settings.Where(s => !s.IsDefault).Select(s => $"{s.Key}={s.Text}"));
+            File.WriteAllLines(path, Lines(Group, ownValues is null ? null : Kept(ownValues)));
         }
         catch (Exception e)
         {
             RecordHost.Log($"settings file: not written ({e.GetBaseException().Message})");
         }
     }
+
+    /// <summary>The lines of the settings file: what isn't at its default. On a server the page holds the server's values, so the settings the
+    /// server owns are written as the player had them (<paramref name="kept"/>).</summary>
+    internal static IEnumerable<string> Lines(ModSettingsGroup group, IReadOnlyDictionary<string, string>? kept) =>
+        group.Settings.Select(s => (s, Text: kept is null || PlayersOwn.Contains(s.Key) ? s.IsDefault ? null : s.Text
+                : kept.TryGetValue(s.Key, out var own) && !own.Equals(DefaultText(s), StringComparison.OrdinalIgnoreCase) ? own : null))
+            .Where(l => l.Text is not null).Select(l => $"{l.s.Key}={l.Text}");
 
     /// <summary>Every setting back to its default.</summary>
     public static void Defaults()
@@ -89,7 +198,7 @@ public static class SettingsFile
     /// </summary>
     public static void RecordOnly()
     {
-        string[] keep = ["RecordButton", "RecordHotkey", "NoticesPlace", "RecapMoments", "LogChanges", "TitleMessages", "JobCap", "BarTalkPause", "NeckSlotX", "NeckSlotY", "ContractReach", "NewsReach"];
+        string[] keep = ["RecordButton", "HudButton", "RecordLook", "RecordHotkey", "NativeRecordHotkey", "NoticesPlace", "RecapMoments", "LogChanges", "PlaytestDiagnostics", "TitleMessages", "JobCap", "BarTalkPause", "NeckSlotX", "NeckSlotY", "ContractReach", "NewsReach"];
         foreach (var s in Group?.Settings ?? [])
         {
             if (keep.Contains(s.Key)) continue;
@@ -102,6 +211,57 @@ public static class SettingsFile
             {
                 RecordHost.Log($"settings: {s.Key} not changed ({e.GetBaseException().Message})");
             }
+        }
+    }
+
+    static readonly HashSet<string> PreviewSwitches =
+    [
+        nameof(LwSettings.SavedCharacterTags), nameof(LwSettings.PanelIcons),
+        nameof(LwSettings.AnimalCompanions), nameof(LwSettings.WitnessesRememberFaces), nameof(LwSettings.SquadMemories), nameof(LwSettings.FallenLeaderStories), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers),
+        nameof(LwSettings.TownHandovers), nameof(LwSettings.MapMarks), nameof(LwSettings.LastKnownPlaces),
+        nameof(LwSettings.ReputationPrices), nameof(LwSettings.HarassmentRaids),
+        nameof(LwSettings.KeepsakeProvenance), nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals),
+        nameof(LwSettings.HiveEnvoys), nameof(LwSettings.PrisonerRecovery), nameof(LwSettings.ShekGateRecovery),
+        nameof(LwSettings.CovertRecovery), nameof(LwSettings.PrisonerEscorts), nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames),
+        nameof(LwSettings.GuestBeds),   // review 2026-12-04: Light and Standard left it as it was; on only in Full. Entrusted cargo stays opt-in
+    ];
+
+    /// <summary>What a profile sets a switch to; null for a switch profiles leave alone.</summary>
+    static bool? ProfileWants(string key, string name) => key switch
+    {
+        nameof(LwSettings.BarTalk) or nameof(LwSettings.TownCriers) or nameof(LwSettings.LookoutCalls)
+            or nameof(LwSettings.RecordInPanels) => name != "light",
+        nameof(LwSettings.LighterChecks) => name == "light",
+        _ => PreviewSwitches.Contains(key) ? name == "full" : null,
+    };
+
+    /// <summary>The profile the switches match now ("light", "standard" or "full"), or null once the player has changed one by hand.</summary>
+    internal static string? ProfileIn(ModSettingsGroup group)
+    {
+        foreach (string name in (string[])["light", "standard", "full"])
+            if (group.Settings.All(st => st.Kind != ModSettingKind.Switch || ProfileWants(st.Key, name) is not { } want || st.Get() is bool on && on == want))
+                return name;
+        return null;
+    }
+
+    internal static void ApplyProfile(ModSettingsGroup group, string name)
+    {
+        if (name is not ("light" or "standard" or "full")) return;
+        bool wasLoading = loading;
+        loading = true; // ModSetting still updates its listeners, but write the settings file once.
+        try
+        {
+            foreach (var setting in group.Settings)
+            {
+                if (setting.Kind != ModSettingKind.Switch) continue;
+                bool? value = ProfileWants(setting.Key, name);
+                if (value is { } desired && setting.Get() is bool current && current != desired) setting.Set(desired);
+            }
+        }
+        finally
+        {
+            loading = wasLoading;
+            if (ReferenceEquals(Group, group)) Save();
         }
     }
 

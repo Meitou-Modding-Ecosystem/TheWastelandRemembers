@@ -42,8 +42,8 @@ STRUCK_SIGHT = ["Was that you, with {n}? They've pulled back since.",
 
 
 def pick(pool, k, n=3):
-    """n entries of a pool for outlaw k, a different set per outlaw (rotating)."""
-    return [pool[(k + i * 2) % len(pool)] for i in range(min(n, len(pool)))]
+    """n different entries of a pool for outlaw k, a different set per outlaw (rotating)."""
+    return [pool[(k + i) % len(pool)] for i in range(min(n, len(pool)))]
 
 
 # a growing bounty, by tier; each outlaw gets two of the pool (a different two per outlaw), so the same sentence is not said of every outlaw
@@ -69,6 +69,8 @@ REPRISAL_CANNIBAL = ["{n} remember you. We come settle.",
                      "{n} send hello. You no like.",
                      "You hurt {n} people. Now your turn.",
                      "Dhere dhey are! {n} want dhem in pot."]
+REPRISALS = {"Cannibals": REPRISAL_CANNIBAL,
+             "Shrieking Bandits": ["AIEEEEE! /SHRIEK/! /SHRIEK/!", "EEEEEK! EEEEEK! AIYAAAAH!", "/SHRIEK/!!! FLOOOOP! /SHRIEK/!!!"]}      # no words (content.WORDLESS_PACKAGES)
 
 TOWN_CHECKS = [{"cond": "DC_IN_A_NON_PLAYER_TOWN", "who": "me", "value": 1},
                {"cond": "DC_IN_COMBAT", "who": "me", "value": 0},
@@ -126,7 +128,7 @@ def main():
                                       "lw_if": [cond], "lines": [{"say": fill(pick(bar, k))}], "chance": 9, "repeat": 4})
             pack["dialogues"].append({"id": f"on_{s}_{kind}_sight", "event": "EV_I_SEE_NEUTRAL_SQUAD", "player_only": True,
                                       "factions": speakers, "one_at_a_time": True, "lw_if": [cond], "lines": [{"say": fill(pick(sight, k))}],
-                                      "chance": 3, "repeat": 4, "if": TOWN_CHECKS})
+                                      "chance": 1, "repeat": 4, "if": TOWN_CHECKS})
         for tier, lines in PRICE.items():
             pack["dialogues"].append({"id": f"on_{s}_price{tier}_bar", "event": "EV_BAR_TALK", "factions": speakers, "one_at_a_time": True,
                                       "lw_if": [{"bounty_tier": name, "value": tier}], "lines": [{"say": [ln.format(n=name) for ln in (lines[k % len(lines)], lines[(k + 2) % len(lines)])]}],
@@ -139,10 +141,10 @@ def main():
                                       "lw_if": [{"successor": name}], "lines": [{"say": [t.format(**f) for t in SUCC_BAR]}], "chance": 9, "repeat": 3})
             pack["dialogues"].append({"id": f"on_{s}_succ_sight", "event": "EV_I_SEE_NEUTRAL_SQUAD", "player_only": True, "factions": speakers,
                                       "one_at_a_time": True, "lw_if": [{"successor": name}], "lines": [{"say": [t.format(**f) for t in SUCC_SIGHT]}],
-                                      "chance": 3, "repeat": 2, "if": TOWN_CHECKS})
+                                      "chance": 1, "repeat": 2, "if": TOWN_CHECKS})
         if o.get("faction"):
             pack["dialogues"].append({"id": f"on_{s}_reprisal", "event": "EV_I_SEE_ENEMY_PLAYER", "factions": [o["faction"]],
-                                      "lw_if": [{"reprisal": name}], "lines": [{"say": [ln.format(n=name) for ln in (REPRISAL_CANNIBAL if o["faction"] == "Cannibals" else REPRISAL)]}],
+                                      "lw_if": [{"reprisal": name}], "lines": [{"say": [ln.format(n=name) for ln in REPRISALS.get(o["faction"], REPRISAL)]}],
                                       "chance": 100, "repeat": 2})
     path = os.path.join(CONTENT, "x_outlaw_gossip.json")
     with open(path, "w", encoding="utf-8") as fh:

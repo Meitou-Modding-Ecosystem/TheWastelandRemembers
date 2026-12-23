@@ -4,6 +4,9 @@
  "quests": [
   {
    "id": "qc_caravan",
+   "job_title": "The Missing Shek Caravan",
+   "job_steps": [["Deliver the replacement stock to a Shek trader's shop (Admag, Squin or Last Stand)"]],
+   "job_payers": ["Traders Guild"],
    "offer": {
     "factions": [
      "Traders Guild"
@@ -86,6 +89,9 @@
   },
   {
    "id": "qc_hunt",
+   "job_title": "The Meat Lord's Table",
+   "job_steps": [["Show a Cannibal Hunter proof you can fight cannibals (The Bastion or World's End)"]],
+   "job_payers": ["Cannibal Hunters"],
    "offer": {
     "factions": [
      "Cannibal Hunters"
@@ -168,6 +174,9 @@
   },
   {
    "id": "qc_relic",
+   "job_title": "Rhinobot's Core",
+   "job_steps": [["Ask Finch at the University about Rhinobot's CPU"]],
+   "job_payers": ["Iyo at the University"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -249,6 +258,9 @@
   },
   {
    "id": "qc_slaver_hire",
+   "job_title": "Dressings for the Pens",
+   "job_steps": [["Deliver dressings to a slave shop trader (Slave Markets, Eyesocket, Stoat or Heft)"]],
+   "job_payers": ["Slave Traders"],
    "offer": {
     "factions": [
      "Slave Traders"
@@ -805,7 +817,7 @@
    "lines": [
     {
      "say": [
-      "A Shek shopkeeper told me he's still waiting on iron. Four plates, he said. Four plates is a thing to wait for.",
+      "I'm still waiting on iron. Four plates. Four plates is a thing to wait for.",
       "The Guild is quiet when it loses a wagon. It is loud when it loses face. Right now it is loud.",
       "I buy iron from the Guild. The price went up this month. They say it is the road. I think it is the thief.",
       "Merchants lose caravans every year. It isn't the loss they remember. It's who took it."
@@ -909,6 +921,7 @@
   },
   {
    "id": "qc_relic_rum_iyo",
+   "while_leads": "Finch",
    "event": "EV_BAR_TALK",
    "lines": [
     {
@@ -995,7 +1008,7 @@
    "lines": [
     {
      "say": [
-      "Shop trader here's short of bandages. The guards are coming back cut. He doesn't say by whom, but we all know.",
+      "I'm short of bandages. The guards keep coming back cut. I won't say by whom, but we all know.",
       "The pens are quiet. When the pens are quiet, it means the guards are afraid.",
       "Medical supplies cost more this month. The Slave Traders are buying all they can find.",
       "A trader told me Ludlow knows our wagon routes."

@@ -838,6 +838,7 @@
  "outlaws": [
   {
    "name": "Orrin Vask",
+   "token": {"name": "Vask's Counting Bead", "description": "A counting bead darkened by handling. Vask used it to keep his place when the lots changed hands."},
    "template": "Slaver Boss",
    "squad_template": "slave hunters (S)",
    "faction": "Slave Traders",
@@ -867,6 +868,7 @@
    "weight": 2,
    "successor": {
     "name": "Delia Vask",
+    "token": {"name": "Delia's Route Counter", "id": 951124},
     "female": true,
     "relation": "his partner in the trade",
     "story": "Orrin's partner in the slave trade from the start, and the one who did the bargaining. She kept the buyers and the routes and changed nothing else."
@@ -875,6 +877,7 @@
   },
   {
    "name": "Aldric Roane",
+   "token": {"name": "Roane's Cut Seal", "description": "A seal cut from a piece of Holy Nation kit. Roane wore the blank reverse outwards."},
    "template": "Holy Sentinel",
    "squad_template": "Holy Army bandits (override) diaspora",
    "faction": "Holy Nation Outlaws",
@@ -904,6 +907,7 @@
    "weight": 2,
    "successor": {
     "name": "Brother Hale",
+    "token": {"name": "Hale's Mantle Clasp", "id": 951125},
     "female": false,
     "relation": "the man who ran with him",
     "story": "Deserted the Holy Nation the same night as Roane and has covered his back ever since. He still leads that frightened band through the Nation's hills."
@@ -912,6 +916,7 @@
   },
   {
    "name": "Karrash Red-Hand",
+   "token": {"name": "Red-Hand's Ochre Tooth", "description": "A tooth coloured with red ochre. Fresh pigment sits in the grain beneath the worn face."},
    "template": "Berserker",
    "squad_template": "Berserker squad",
    "faction": "Berserkers",
@@ -940,6 +945,7 @@
    "weight": 2,
    "successor": {
     "name": "Karrash the Younger",
+    "token": {"name": "Karrash's Red Finger Ring", "id": 951126},
     "female": false,
     "relation": "his son",
     "story": "Karrash Red-Hand's son, raised among berserkers and painted red before he could walk. He took his father's place at the next fight."
@@ -948,6 +954,7 @@
   },
   {
    "name": "Veth of the Closed Hand",
+   "token": {"name": "Veth's Spoils Counter", "description": "A flat counter polished on one side. Veth put it down before deciding what each fighter received."},
    "template": "Hive Bandit Leader",
    "squad_template": "hive diaspora bandits",
    "faction": "Outlaw",
@@ -977,14 +984,16 @@
    "weight": 2,
    "successor": {
     "name": "Veth of the Open Hand",
+    "token": {"name": "Veth's Open-Hand Counter", "id": 951127},
     "female": false,
     "relation": "the drone that broke with him",
     "story": "A drone that broke with Veth over how to share the spoils, then came back to take the band once Veth was gone. It shares more, and the band likes it better."
    },
-   "about": "A hiveless drone who runs a band of outcasts in the north. It trades fairly and fights unfairly."
+   "about": "A hiveless drone who runs a band of outcasts in the western Hive lands. It trades fairly and fights unfairly."
   },
   {
    "name": "Hollis Gantry",
+   "token": {"name": "Gantry's Salvage Tag", "description": "A salvage tag bent around an old screw. The original machine number is still legible."},
    "template": "Tech Hunter",
    "squad_template": "Treasure hunters aggressive",
    "faction": "Outlaw",
@@ -1002,8 +1011,6 @@
     ]
    ],
    "zones": [
-    "Empire",
-    "Central",
     "The Outlands"
    ],
    "biomes": [
@@ -1014,6 +1021,7 @@
    "weight": 2,
    "successor": {
     "name": "Tam Gantry",
+    "token": {"name": "Tam's Salvage Caliper", "id": 951128},
     "female": false,
     "relation": "his nephew",
     "story": "Hollis's nephew, sent to learn the scavenging trade and good at it from the start. He sells the old world's junk to anyone who pays."
@@ -1022,6 +1030,7 @@
   },
   {
    "name": "Gaffer Marrowbone",
+   "token": {"name": "Marrowbone's Split Knuckle", "description": "A knuckle chipped open along the joint. The cord runs through a hole widened by long wear."},
    "template": "Cannibal Chief",
    "squad_template": "cannibal raid 1",
    "faction": "Cannibals",
@@ -1050,6 +1059,7 @@
    "weight": 2,
    "successor": {
     "name": "Old Gristlejaw",
+    "token": {"name": "Gristlejaw's Hunting Toggle", "id": 951129},
     "female": false,
     "relation": "the eldest of his hunters",
     "story": "The eldest of Marrowbone's hunters, who has outlived three chiefs already. The cannibals follow him because he always finds meat."
@@ -1058,6 +1068,7 @@
   },
   {
    "name": "Rennik Salt",
+   "token": {"name": "Rennik's Salt-Stiff Cord", "description": "A cord with salt caught between the strands. Rennik cut the knots to mark the road camps."},
    "template": "Dust Boss",
    "squad_template": "Dust Bandit squad",
    "faction": "Dust Bandits",
@@ -1087,6 +1098,7 @@
    "weight": 2,
    "successor": {
     "name": "Brin Salt",
+    "token": {"name": "Brin's Camp Marker", "id": 951130},
     "female": true,
     "relation": "his daughter",
     "story": "Rennik's daughter, born in a dust camp and raised on the road. She keeps her father's camps moving along the roads."
@@ -1095,6 +1107,7 @@
   },
   {
    "name": "Slate Fennick",
+   "token": {"name": "Fennick's Spare Strap Plate", "description": "A strap plate punched by hand. Fennick kept it for the next harness that tore on the road."},
    "template": "Outlaw Swordsman Captain",
    "squad_template": "Mercenary wanderers",
    "faction": "Outlaw",
@@ -1123,6 +1136,7 @@
    "weight": 2,
    "successor": {
     "name": "Corra Fennick",
+    "token": {"name": "Corra's Supply Tag", "id": 951131},
     "female": true,
     "relation": "his sister",
     "story": "Slate's sister, who ran the band's camps and supplies. She picked up his sword and found the men already used to taking her orders."
@@ -1131,6 +1145,7 @@
   },
   {
    "name": "Brannoch Teel",
+   "token": {"name": "Teel's Trail Peg", "description": "A hardwood peg sharpened again and again. Teel stuck it beside the tracks when a trail split."},
    "template": "Slave Hunter",
    "squad_template": "slave hunters (N)",
    "faction": "Slave Hunters",
@@ -1160,6 +1175,7 @@
    "weight": 2,
    "successor": {
     "name": "Wade Teel",
+    "token": {"name": "Wade's Forked Trail Peg", "id": 951132},
     "female": false,
     "relation": "his brother",
     "story": "Brannoch's brother and the better tracker of the two. Runaways who thought the hunt was over learned otherwise."
@@ -1168,6 +1184,7 @@
   },
   {
    "name": "Hob Lenner",
+   "token": {"name": "Lenner's Water Gauge", "description": "A marker scored with three water levels. Lenner blackened the highest line with a coal."},
    "template": "Mercenary Heavy",
    "squad_template": "reaver patrol",
    "faction": "Reavers",
@@ -1197,6 +1214,7 @@
    "weight": 2,
    "successor": {
     "name": "Ness Lenner",
+    "token": {"name": "Ness's Tide Rule", "id": 951133},
     "female": true,
     "relation": "his first mate",
     "story": "Hob's first mate, who knew the coast and the tides better than he ever did. The crew voted for her before his body was cold."
@@ -1205,6 +1223,7 @@
   },
   {
    "name": "Dolan Pike",
+   "token": {"name": "Pike's Patched Spoon", "description": "A spoon pinned together at the neck. Pike had worn it down to the metal on both sides."},
    "template": "Hungry bandit leader",
    "squad_template": "Starving bandit mob",
    "faction": "Starving Bandits",
@@ -1234,6 +1253,7 @@
    "weight": 2,
    "successor": {
     "name": "Scrag Pike",
+    "token": {"name": "Scrag's Portion Cup", "id": 951134},
     "female": false,
     "relation": "his cousin",
     "story": "Dolan's cousin, as hungry and as desperate as the rest of the band. He leads by finding food first and sharing it second."
@@ -1242,6 +1262,7 @@
   },
   {
    "name": "Isolde Marr",
+   "token": {"name": "Marr's Muster Clip", "description": "A clip from the company's muster roll. One corner is still caught under a bent tab."},
    "template": "Mercenary Captain",
    "squad_template": "Mercenary wanderers",
    "faction": "Outlaw",
@@ -1270,6 +1291,7 @@
    "weight": 2,
    "successor": {
     "name": "Bram Ostler",
+    "token": {"name": "Ostler's Sergeant Clip", "id": 951135},
     "female": false,
     "relation": "her sergeant",
     "story": "Isolde's sergeant for eight years, who kept the company in line while she found the work. Now he finds the work as well."
@@ -1281,6 +1303,9 @@
  "quests": [
   {
    "id": "rc_venna_q",
+   "job_title": "Venna and the Floodwater Trader",
+   "job_steps": [["Ask a Swamper about Orrin Vask's boats"]],
+   "job_payers": ["Anti-Slavers"],
    "offer": {
     "factions": [
      "Anti-Slavers"
@@ -1325,9 +1350,9 @@
      ],
      "say": [
       "Vask? Anti-Slavers sent you. His boats come through at night, low in the water. Two lamps. Kill him on the road, not in a town.",
-      "That name. Keep it down. Vask works the floodwastes and the mud between. He moves on, never twice the same week.",
+      "That name. Keep it down. Vask works the river roads past Heng and the desert between. He moves on, never twice the same week.",
       "I saw Vask once. A fat smile and a long boat. If you can end him, you'll save more than you know.",
-      "He has taken ten of ours this year. I'll tell you where he was last. After that, you're on your own."
+      "He has taken ten of ours this year. I'll tell you where he was last. After that, it's in your hands."
      ],
      "reply": [
       "Where was he last?",
@@ -1356,6 +1381,9 @@
   },
   {
    "id": "rc_corvin_q",
+   "job_title": "Corvin and the Sold Gate",
+   "job_steps": [["Ask the Traders Guild where Aldric Roane went"]],
+   "job_payers": ["Holy Nation Outlaws"],
    "offer": {
     "factions": [
      "Holy Nation Outlaws"
@@ -1431,6 +1459,9 @@
   },
   {
    "id": "rc_dova_q",
+   "job_title": "Dova's Unburied Dead",
+   "job_steps": [["Ask someone of the Shek Kingdom about Karrash Red-Hand"]],
+   "job_payers": ["Shek Kingdom"],
    "offer": {
     "factions": [
      "Shek Kingdom"
@@ -1444,7 +1475,7 @@
      ]
     ],
     "say": [
-     "A Shek with you has been asking after Karrash Red-Hand. We know the name. He took a southern post and left no one to bury. Find him, flatskin.",
+     "A Shek with you has been asking after Karrash Red-Hand. We know the name. He took a southern post and left no one to bury. Find him.",
      "Red-Hand is a name the Kingdom doesn't say twice. Someone travelling with you has reason to want his skull.",
      "The Berserker called Red-Hand rides the mountains. A warrior with you was at the post he took. The Kingdom has no more to say.",
      "A warrior carries a grudge until it kills her. Karrash Red-Hand has taken our people. End him and we'll pay."
@@ -1474,9 +1505,9 @@
       "Shek Kingdom"
      ],
      "say": [
-      "Red-Hand? A rider stopped here last week, speaking of him. He raids the canyonlands and hides in the mountain passes.",
+      "Red-Hand? A rider stopped here last week, speaking of him. He raids the Spider Plains and hides in Berserker Country.",
       "You ask about Karrash Red-Hand. I sell water to those who pass. Berserkers pass.",
-      "That name sells poorly. But yes. He raids from the desert mountains and leaves nobody. I will tell you where.",
+      "That name sells poorly. But yes. He raids from Berserker Country and leaves nobody. I will tell you where.",
       "I sell goods. I hear things. Red-Hand rides in the mountain passes, between our posts."
      ],
      "reply": [
@@ -1486,7 +1517,7 @@
       "When was he last seen?"
      ],
      "after": [
-      "Between the canyons and the desert. A Shek warrior would find him. A flatskin may die trying.",
+      "Berserker Country, or the Spider Plains. A Shek warrior would find him. A flatskin may die trying.",
       "He uses the passes. Do not follow him in. Make him come out.",
       "He will be at his camp. Berserkers do not hide. They wait.",
       "Not long ago. He moves with a small band. Strong. Do not underestimate them."
@@ -1497,15 +1528,18 @@
     "state": "Karrash Red-Hand killed by player",
     "reward": 3200,
     "say": [
-     "Red-Hand is dead. The Kingdom is a little safer. Take the cats, flatskin.",
+     "Red-Hand is dead. The Kingdom is a little safer. Take the cats, /FLATSKIN/.",
      "A Berserker fewer. The warriors will drink to you.",
-     "You ended him. A flatskin did what a Shek couldn't.",
+     "You ended him. You did what the Kingdom's own could not.",
      "A name struck from the rolls. The Kingdom pays its debts."
     ]
    }
   },
   {
    "id": "rc_lull_q",
+   "job_title": "Lull and the Closed Hand",
+   "job_steps": [["Ask a Tech Hunter about Veth's camp"]],
+   "job_payers": ["Southern Hive"],
    "offer": {
     "factions": [
      "Southern Hive"
@@ -1537,10 +1571,10 @@
      "Not my road."
     ],
     "accepted": [
-     "Speak to the Tech Hunters. They watch the Dark Fingers. They will know where Veth makes his camp.",
+     "Speak to the Tech Hunters. They watch Vain and Dreg. They will know where Veth makes his camp.",
      "A Tech Hunter first. They see all the roads. Then Veth.",
      "Find a Tech Hunter. Ask about the Closed Hand. Then go.",
-     "Tech Hunters trade near the Fingers. They have seen him. Then finish it, if you must."
+     "Tech Hunters trade out by Vain. They have seen him. Then finish it, if you must."
     ]
    },
    "steps": [
@@ -1549,13 +1583,13 @@
       "Tech Hunters"
      ],
      "say": [
-      "Veth? Hive outcast with a band. They camp near the Dark Fingers and chase anyone who looks too long. Not worth your trouble, honestly.",
+      "Veth? Hive outcast with a band. They camp in Vain and Dreg and chase anyone who looks too long. Not worth your trouble, honestly.",
       "The one with the closed fist. I sold him bandages once. He pays in strange coin. His camp is near the old stones.",
       "A Hive Prince with followers. The stones hum around his camp.",
-      "Tell me why I would help you find him? Cats? Fine. He sleeps near the Fingers, in the lee of the ridge."
+      "Tell me why I would help you find him? Cats? Fine. He sleeps out in Vain, in the lee of a ridge."
      ],
      "reply": [
-      "Where near the Fingers?",
+      "Where in Vain?",
       "What does he want?",
       "I will deal with him.",
       "Which ridge?"
@@ -1581,6 +1615,9 @@
   },
   {
    "id": "rc_spindle_q",
+   "job_title": "Spindle's Stolen Dead",
+   "job_steps": [["Ask a Tech Hunter where Hollis Gantry took the parts"]],
+   "job_payers": ["Skeletons"],
    "offer": {
     "factions": [],
     "chance": 25,
@@ -1616,7 +1653,7 @@
      "Find someone else."
     ],
     "accepted": [
-     "Ask the Tech Hunters about their ruin crews. Gantry once worked for them. Then find him in the Graveyard.",
+     "Ask the Tech Hunters about their ruin crews. Gantry once worked for them. Then find him in the Outlands.",
      "A Tech Hunter first. They keep records. Then Gantry.",
      "Tech Hunters dislike him. They may talk. Then deactivate him.",
      "Find a Tech Hunter who knows his routes. Then proceed."
@@ -1629,8 +1666,8 @@
      ],
      "say": [
       "Gantry? He worked a ruin crew for us. Left with a crate of Skeleton parts and no explanation. We don't claim him.",
-      "Hollis Gantry stripped three Skeletons last month. We cut him loose. He works the Robot Graveyard with a small crew.",
-      "That name. I won't say much. He sold bad parts and ruined a ruin. He's near the graveyard.",
+      "Hollis Gantry stripped three Skeletons last month. We cut him loose. He works the Outlands with a small crew.",
+      "That name. I won't say much. He sold bad parts and ruined a ruin. He's in the Outlands.",
       "Gantry? We aren't proud of him. He robs graves. Robot ones. He uses the old ruins as cover."
      ],
      "reply": [
@@ -1640,9 +1677,9 @@
       "What does he sell?"
      ],
      "after": [
-      "Near the Robot Graveyard. Keep your lantern off. His crew sleeps lightly.",
+      "The Outlands. Keep your lantern off. His crew sleeps lightly.",
       "Three, four. All armed. Do not rush.",
-      "Be careful. He knows the graveyard better than you.",
+      "Be careful. He knows the Outlands better than you.",
       "Skeleton parts. Mostly limbs. Do not buy from him."
      ]
     }
@@ -1660,6 +1697,9 @@
   },
   {
    "id": "rc_hale_q",
+   "job_title": "Hale's Lost Hunting Party",
+   "job_steps": [["Ask someone of Deadcat about Gaffer Marrowbone"]],
+   "job_payers": ["Cannibal Hunters"],
    "offer": {
     "factions": [
      "Cannibal Hunters"
@@ -1735,6 +1775,9 @@
   },
   {
    "id": "rc_mara_q",
+   "job_title": "Mara Tull's Missing Caravan",
+   "job_steps": [["Ask someone of the United Cities about Rennik Salt"]],
+   "job_payers": ["Traders Guild"],
    "offer": {
     "factions": [
      "Traders Guild"
@@ -1810,6 +1853,9 @@
   },
   {
    "id": "rc_marn_q",
+   "job_title": "Marn's Score with Fennick",
+   "job_steps": [["Ask the Mercenary Guild about Slate Fennick"]],
+   "job_payers": ["Tech Hunters"],
    "offer": {
     "factions": [
      "Tech Hunters"
@@ -1855,7 +1901,7 @@
      "say": [
       "Fennick? He left the Guild owing us a favour and a sword. He's on the northern roads, with a small crew. Not good company.",
       "A name we don't use. Slate Fennick hires out to whoever pays. His last job was a thief's job.",
-      "Slate Fennick. I wouldn't say his name in a Guild hall. He's near the northern flats, last I heard.",
+      "Slate Fennick. I wouldn't say his name in a Guild hall. He's in Okran's Valley, last I heard.",
       "He sold relics to a collector and left a Hunter to rot. We don't approve. He's in the north."
      ],
      "reply": [
@@ -1866,7 +1912,7 @@
      ],
      "after": [
       "A few mercenaries. Hired swords, no loyalty. Watch for them.",
-      "The northern flats, near the old road. You will find his camp by the stolen goods.",
+      "Okran's Valley, near the old road. You will find his camp by the stolen goods.",
       "Be careful. He is good with a blade. Better with a lie.",
       "A sword and a satchel of old things. The satchel is the prize."
      ]
@@ -1885,9 +1931,13 @@
   },
   {
    "id": "rc_dace_q",
+   "job_title": "Dace on the Flood Road",
+   "job_steps": [["Ask a Slave Trader about Brannoch Teel"]],
+   "job_payers": ["Swampers", "Hounds"],
    "offer": {
     "factions": [
-     "Swampers"
+     "Swampers",
+     "Hounds"
     ],
     "chance": 25,
     "vars": [
@@ -1898,7 +1948,7 @@
      ]
     ],
     "say": [
-     "A former overseer travels with you. He wants Brannoch Teel. So do we. Teel hunts our runaways on the floodwaters.",
+     "A former overseer travels with you. He wants Brannoch Teel. So do we. Teel hunts our runaways through Okran's Valley.",
      "Teel is a name that makes the Swamp quiet. A man with you once worked for him and wants out.",
      "Brannoch Teel. Slave hunter. A man with you knows his habits.",
      "You travel with a man who served Teel. He isn't forgiven, but he's useful. Find Teel and end him."
@@ -1916,7 +1966,7 @@
      "Not today."
     ],
     "accepted": [
-     "Ask the Slave Traders. Their men talk when coin is shown. Then the floodwaters.",
+     "Ask the Slave Traders. Their men talk when coin is shown. Then Okran's Valley.",
      "A trader first. They know Teel's routes. Then end him.",
      "Find a Slave Trader who will sell the road. Then Teel.",
      "Slavers sell each other cheaply. Ask. Then act."
@@ -1928,10 +1978,10 @@
       "Slave Traders"
      ],
      "say": [
-      "Teel? Slave Hunter. He takes runaways on the flood road. Half the market owes him, the other half fears him. What do you want with him?",
-      "That name. I won't say it twice. Teel moves with a dozen hunters. Floodwaters, desert edge.",
-      "Brannoch Teel? He's a professional. Careful. He's past the floodwaters, hunting something.",
-      "You want Teel? For coin, I'll tell you. He passed the hard shoulder this month. He's near the desert edge."
+      "Teel? Slave Hunter. He takes runaways on the road through Okran's Valley. Half the market owes him, the other half fears him. What do you want with him?",
+      "That name. I won't say it twice. Teel moves with a dozen hunters. Okran's Valley, or round Heng.",
+      "Brannoch Teel? He's a professional. Careful. He's out in Okran's Pride, hunting something.",
+      "You want Teel? For coin, I'll tell you. He passed Heng this month. He's by Okran's Valley now."
      ],
      "reply": [
       "How many with him?",
@@ -1941,7 +1991,7 @@
      ],
      "after": [
       "A dozen, some on mounts. Do not take the road openly.",
-      "Wherever the runaways go. He tracks them to the swamp and the desert.",
+      "Wherever the runaways go. He tracks them through the Holy lands and out to Heng.",
       "He is good at his job. That is the problem.",
       "Heads and coin. In that order. I would watch his back."
      ]
@@ -1960,6 +2010,9 @@
   },
   {
    "id": "rc_marelle_q",
+   "job_title": "Blood in the Field Kit",
+   "job_steps": [["Ask someone of the United Cities about Hob Lenner"]],
+   "job_payers": ["A shopkeeper or a townsperson"],
    "offer": {
     "factions": [],
     "chance": 25,
@@ -1977,6 +2030,7 @@
      "I won't deal with Hob Lenner again. If your medic wants him found, so do I. The road is poorer for him."
     ],
     "packages": [
+     "Npc CIVILIAN Basic 1",
      "shopkeep",
      "shopkeep Mourn",
      "Shopkeep Lagoon",
@@ -2008,9 +2062,9 @@
       "United Cities"
      ],
      "say": [
-      "Hob Lenner? Reaver. He hunts the old beach and the pits. Careful. He has friends.",
-      "Lenner sells armour and kills wounded men for it. He works the red coast. Don't go in the open.",
-      "A Reaver with a knife and no scruples. He's near the old pits. That's all I'll say.",
+      "Hob Lenner? Reaver. He hunts the Stormgap Coast and Stobe's Garden. Careful. He has friends.",
+      "Lenner sells armour and kills wounded men for it. He works the Stormgap Coast. Don't go in the open.",
+      "A Reaver with a knife and no scruples. He's in Stobe's Garden. That's all I'll say.",
       "Lenner is a monster. I'm glad someone wants him. He's near the coast."
      ],
      "reply": [
@@ -2020,7 +2074,7 @@
       "What does he carry?"
      ],
      "after": [
-      "The old beach, east end. Look for skinned rocks. That is his marker.",
+      "The Stormgap Coast. Look for skinned rocks. That is his marker.",
       "A few whelps. Young, hungry, fast. Do not underestimate them.",
       "Be careful. The coast is wet and the sand is soft.",
       "A long knife and a bag of stolen kits. You will know him by the smell."
@@ -2040,6 +2094,9 @@
   },
   {
    "id": "rc_nub_q",
+   "job_title": "Nub's Burned Hive",
+   "job_steps": [["Ask someone of the United Cities about Dolan Pike"]],
+   "job_payers": ["Western Hive"],
    "offer": {
     "factions": [
      "Western Hive"
@@ -2115,6 +2172,9 @@
   },
   {
    "id": "rc_wren_q",
+   "job_title": "Wren's Betrayed Cell",
+   "job_steps": [["Ask a Free Trader where Isolde Marr works"]],
+   "job_payers": ["Flotsam Ninjas"],
    "offer": {
     "factions": [
      "Flotsam Ninjas"
@@ -2158,7 +2218,7 @@
       "Free Traders"
      ],
      "say": [
-      "Isolde Marr? Mercenary captain. She drinks where the pay is good and the questions are few. She works the northern flats.",
+      "Isolde Marr? Mercenary captain. She drinks where the pay is good and the questions are few. She works Okran's Valley.",
       "That name. I sold her bandages once. She pays well and tips poorly. Last seen north of here.",
       "Marr? She leads a small band. Quiet, deadly. She's near the old forest edge.",
       "A mercenary with a past. I wouldn't cross her. But I don't like what she did."
@@ -2171,7 +2231,7 @@
      ],
      "after": [
       "A handful. Good steel. Careful.",
-      "The northern flats, near the forest. Look for a red banner.",
+      "Okran's Valley, or out by Heng. Look for a red banner.",
       "Be careful. She is clever. Do not underestimate her.",
       "She sleeps lightly. Do not give her a reason to wake."
      ]
@@ -2271,12 +2331,6 @@
                  "value": 1199
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1200
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -2288,6 +2342,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1200
                   ]
                  ]
                 }
@@ -2408,12 +2466,6 @@
                  "value": 1199
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1200
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -2425,6 +2477,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1200
                   ]
                  ]
                 }
@@ -2545,12 +2601,6 @@
                  "value": 1199
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1200
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -2562,6 +2612,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1200
                   ]
                  ]
                 }
@@ -2665,12 +2719,6 @@
              "value": 1199
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1200
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -2682,6 +2730,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1200
               ]
              ]
             }
@@ -2798,12 +2850,6 @@
              "value": 1199
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1200
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -2815,6 +2861,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1200
               ]
              ]
             }
@@ -3023,7 +3073,7 @@
      "say": [
       "A man called Orrin Vask owned me eleven years. He still works the water road south, collecting what runs. I mean to settle it.",
       "Orrin Vask. Remember the name. He is out here somewhere, with a chain and a smile. Not for long, I hope.",
-      "I heard Orrin Vask is hunting the floodwastes again. If you hear of him, tell me first.",
+      "I heard Orrin Vask is hunting round Heng again. If you hear of him, tell me first.",
       "My old master is Orrin Vask. If we cross his road, don't stop me."
      ],
      "var_set": [
@@ -3058,7 +3108,7 @@
      "say": [
       "A man called Orrin Vask owned me eleven years. He still works the water road south, collecting what runs. I mean to settle it.",
       "Orrin Vask. Remember the name. He is out here somewhere, with a chain and a smile. Not for long, I hope.",
-      "I heard Orrin Vask is hunting the floodwastes again. If you hear of him, tell me first.",
+      "I heard Orrin Vask is hunting round Heng again. If you hear of him, tell me first.",
       "My old master is Orrin Vask. If we cross his road, don't stop me."
      ],
      "var_set": [
@@ -3273,12 +3323,6 @@
                  "value": 1499
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1500
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -3290,6 +3334,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1500
                   ]
                  ]
                 }
@@ -3410,12 +3458,6 @@
                  "value": 1499
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1500
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -3427,6 +3469,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1500
                   ]
                  ]
                 }
@@ -3547,12 +3593,6 @@
                  "value": 1499
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1500
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -3564,6 +3604,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1500
                   ]
                  ]
                 }
@@ -3667,12 +3711,6 @@
              "value": 1499
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1500
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -3684,6 +3722,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1500
               ]
              ]
             }
@@ -3800,12 +3842,6 @@
              "value": 1499
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1500
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -3817,6 +3853,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1500
               ]
              ]
             }
@@ -4212,7 +4252,7 @@
     {
      "say": [
       "You stare, /FLATSKIN/. Say what you came to say.",
-      "A flatskin who walks without fear. Interesting. What do you want?",
+      "You walk without fear, /FLATSKIN/. Interesting. What do you want?",
       "I don't drink with strangers. I drink alone. State your business.",
       "Mourn is no place for a warrior. Yet I'm here."
      ],
@@ -4275,12 +4315,6 @@
                  "value": 1999
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 2000
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -4292,6 +4326,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   2000
                   ]
                  ]
                 }
@@ -4412,12 +4450,6 @@
                  "value": 1999
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 2000
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -4429,6 +4461,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   2000
                   ]
                  ]
                 }
@@ -4549,12 +4585,6 @@
                  "value": 1999
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 2000
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -4566,6 +4596,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   2000
                   ]
                  ]
                 }
@@ -4669,12 +4703,6 @@
              "value": 1999
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             2000
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -4686,6 +4714,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               2000
               ]
              ]
             }
@@ -4756,7 +4788,7 @@
     {
      "say": [
       "You return. Good. A warrior respects the one who comes twice.",
-      "Again. What does a flatskin want from me now?",
+      "Again. What do you want from me now, /FLATSKIN/?",
       "You came back. Few do.",
       "Speak. I have no patience for hesitation."
      ],
@@ -4802,12 +4834,6 @@
              "value": 1999
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             2000
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -4819,6 +4845,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               2000
               ]
              ]
             }
@@ -5025,7 +5055,7 @@
    "lines": [
     {
      "say": [
-      "The Berserker who led the raid on my post is Karrash Red-Hand. He still rides the desert mountains. I won't rest until his name is a rumour.",
+      "The Berserker who led the raid on my post is Karrash Red-Hand. He still rides Berserker Country. I won't rest until his name is a rumour.",
       "Karrash Red-Hand killed my brothers and I lived to carry one out. I swore I would carry his head the same way.",
       "A Berserker called Karrash Red-Hand took my post. If we find him, the spear will be mine to throw.",
       "I speak his name seldom. Karrash Red-Hand. Remember it, /FLATSKIN/."
@@ -5060,7 +5090,7 @@
    "lines": [
     {
      "say": [
-      "The Berserker who led the raid on my post is Karrash Red-Hand. He still rides the desert mountains. I won't rest until his name is a rumour.",
+      "The Berserker who led the raid on my post is Karrash Red-Hand. He still rides Berserker Country. I won't rest until his name is a rumour.",
       "Karrash Red-Hand killed my brothers and I lived to carry one out. I swore I would carry his head the same way.",
       "A Berserker called Karrash Red-Hand took my post. If we find him, the spear will be mine to throw.",
       "I speak his name seldom. Karrash Red-Hand. Remember it, /FLATSKIN/."
@@ -5168,7 +5198,7 @@
       "I'll owe you a fight. A warrior pays her debts.",
       "Hm. It heals. Good.",
       "Thank you. I don't say it lightly.",
-      "A flatskin's hands. Gentle. I didn't expect it."
+      "Gentle hands. I didn't expect it."
      ]
     }
    ]
@@ -5277,12 +5307,6 @@
                  "value": 1799
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1800
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -5294,6 +5318,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1800
                   ]
                  ]
                 }
@@ -5414,12 +5442,6 @@
                  "value": 1799
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1800
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -5431,6 +5453,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1800
                   ]
                  ]
                 }
@@ -5551,12 +5577,6 @@
                  "value": 1799
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1800
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -5568,6 +5588,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1800
                   ]
                  ]
                 }
@@ -5671,12 +5695,6 @@
              "value": 1799
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1800
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -5688,6 +5706,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1800
               ]
              ]
             }
@@ -5804,12 +5826,6 @@
              "value": 1799
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1800
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -5821,6 +5837,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1800
               ]
              ]
             }
@@ -6027,10 +6047,10 @@
    "lines": [
     {
      "say": [
-      "The Prince who took my place is Veth of the Closed Hand. He wanders the Dark Fingers with a band. I'd like to speak to him. Perhaps more.",
+      "The Prince who took my place is Veth of the Closed Hand. He wanders Vain with a band. I'd like to speak to him. Perhaps more.",
       "Veth of the Closed Hand. That is who I lost to. He lives out in the old stones and does not like visitors.",
       "There's a Prince named Veth who took my command. I don't hate him. But I think he isn't sorry, and that's hard.",
-      "I haven't told you. The one who cast me out is Veth of the Closed Hand. He's somewhere near the Dark Finger, with others like him."
+      "I haven't told you. The one who cast me out is Veth of the Closed Hand. He's somewhere in Dreg, with others like him."
      ],
      "var_set": [
       [
@@ -6062,10 +6082,10 @@
    "lines": [
     {
      "say": [
-      "The Prince who took my place is Veth of the Closed Hand. He wanders the Dark Fingers with a band. I'd like to speak to him. Perhaps more.",
+      "The Prince who took my place is Veth of the Closed Hand. He wanders Vain with a band. I'd like to speak to him. Perhaps more.",
       "Veth of the Closed Hand. That is who I lost to. He lives out in the old stones and does not like visitors.",
       "There's a Prince named Veth who took my command. I don't hate him. But I think he isn't sorry, and that's hard.",
-      "I haven't told you. The one who cast me out is Veth of the Closed Hand. He's somewhere near the Dark Finger, with others like him."
+      "I haven't told you. The one who cast me out is Veth of the Closed Hand. He's somewhere in Dreg, with others like him."
      ],
      "var_set": [
       [
@@ -6279,12 +6299,6 @@
                  "value": 999
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1000
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -6296,6 +6310,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1000
                   ]
                  ]
                 }
@@ -6416,12 +6434,6 @@
                  "value": 999
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1000
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -6433,6 +6445,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1000
                   ]
                  ]
                 }
@@ -6553,12 +6569,6 @@
                  "value": 999
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1000
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -6570,6 +6580,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1000
                   ]
                  ]
                 }
@@ -6673,12 +6687,6 @@
              "value": 999
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1000
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -6690,6 +6698,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1000
               ]
              ]
             }
@@ -6806,12 +6818,6 @@
              "value": 999
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1000
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -6823,6 +6829,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1000
               ]
              ]
             }
@@ -7029,7 +7039,7 @@
    "lines": [
     {
      "say": [
-      "A Tech Hunter named Hollis Gantry stripped my friend for parts. I've found no trace of her chassis. He works the ruins and the Robot Graveyard.",
+      "A Tech Hunter named Hollis Gantry stripped my friend for parts. I've found no trace of her chassis. He works the ruins in the Outlands.",
       "Hollis Gantry. A Tech Hunter. He sold my friend by the piece. I'd like the pieces back, or at least his arms.",
       "I have a name. Hollis Gantry. He dismantles what can't defend itself. He works the old ruins. I intend to attend one.",
       "I don't hold grudges. I hold inventories. Hollis Gantry is an outstanding balance."
@@ -7064,7 +7074,7 @@
    "lines": [
     {
      "say": [
-      "A Tech Hunter named Hollis Gantry stripped my friend for parts. I've found no trace of her chassis. He works the ruins and the Robot Graveyard.",
+      "A Tech Hunter named Hollis Gantry stripped my friend for parts. I've found no trace of her chassis. He works the ruins in the Outlands.",
       "Hollis Gantry. A Tech Hunter. He sold my friend by the piece. I'd like the pieces back, or at least his arms.",
       "I have a name. Hollis Gantry. He dismantles what can't defend itself. He works the old ruins. I intend to attend one.",
       "I don't hold grudges. I hold inventories. Hollis Gantry is an outstanding balance."
@@ -7274,12 +7284,6 @@
                  "value": 1599
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1600
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -7291,6 +7295,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1600
                   ]
                  ]
                 }
@@ -7411,12 +7419,6 @@
                  "value": 1599
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1600
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -7428,6 +7430,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1600
                   ]
                  ]
                 }
@@ -7548,12 +7554,6 @@
                  "value": 1599
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1600
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -7565,6 +7565,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1600
                   ]
                  ]
                 }
@@ -7668,12 +7672,6 @@
              "value": 1599
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1600
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -7685,6 +7683,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1600
               ]
              ]
             }
@@ -7801,12 +7803,6 @@
              "value": 1599
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1600
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -7818,6 +7814,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1600
               ]
              ]
             }
@@ -8276,12 +8276,6 @@
                  "value": 1399
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1400
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -8293,6 +8287,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1400
                   ]
                  ]
                 }
@@ -8413,12 +8411,6 @@
                  "value": 1399
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1400
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -8430,6 +8422,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1400
                   ]
                  ]
                 }
@@ -8550,12 +8546,6 @@
                  "value": 1399
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1400
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -8567,6 +8557,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1400
                   ]
                  ]
                 }
@@ -8670,12 +8664,6 @@
              "value": 1399
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1400
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -8687,6 +8675,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1400
               ]
              ]
             }
@@ -8803,12 +8795,6 @@
              "value": 1399
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1400
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -8820,6 +8806,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1400
               ]
              ]
             }
@@ -9278,12 +9268,6 @@
                  "value": 1799
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1800
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -9295,6 +9279,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1800
                   ]
                  ]
                 }
@@ -9415,12 +9403,6 @@
                  "value": 1799
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1800
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -9432,6 +9414,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1800
                   ]
                  ]
                 }
@@ -9552,12 +9538,6 @@
                  "value": 1799
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1800
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -9569,6 +9549,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1800
                   ]
                  ]
                 }
@@ -9672,12 +9656,6 @@
              "value": 1799
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1800
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -9689,6 +9667,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1800
               ]
              ]
             }
@@ -9805,12 +9787,6 @@
              "value": 1799
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1800
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -9822,6 +9798,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1800
               ]
              ]
             }
@@ -10280,12 +10260,6 @@
                  "value": 899
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 900
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -10297,6 +10271,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   900
                   ]
                  ]
                 }
@@ -10417,12 +10395,6 @@
                  "value": 899
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 900
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -10434,6 +10406,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   900
                   ]
                  ]
                 }
@@ -10554,12 +10530,6 @@
                  "value": 899
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 900
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -10571,6 +10541,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   900
                   ]
                  ]
                 }
@@ -10674,12 +10648,6 @@
              "value": 899
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             900
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -10691,6 +10659,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               900
               ]
              ]
             }
@@ -10807,12 +10779,6 @@
              "value": 899
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             900
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -10824,6 +10790,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               900
               ]
              ]
             }
@@ -11030,7 +11000,7 @@
    "lines": [
     {
      "say": [
-      "The man I worked for is Brannoch Teel. He still hunts runaways on the floodwaters. If I ever help anyone, it will be to bring him down.",
+      "The man I worked for is Brannoch Teel. He still hunts runaways through Okran's Valley. If I ever help anyone, it will be to bring him down.",
       "Brannoch Teel. He taught me to count heads. I want to count his last.",
       "I'd like to find Brannoch Teel. He knows my name. He will know my face.",
       "Teel. Brannoch Teel. If we cross a slave road, tell me before you shoot him."
@@ -11065,7 +11035,7 @@
    "lines": [
     {
      "say": [
-      "The man I worked for is Brannoch Teel. He still hunts runaways on the floodwaters. If I ever help anyone, it will be to bring him down.",
+      "The man I worked for is Brannoch Teel. He still hunts runaways through Okran's Valley. If I ever help anyone, it will be to bring him down.",
       "Brannoch Teel. He taught me to count heads. I want to count his last.",
       "I'd like to find Brannoch Teel. He knows my name. He will know my face.",
       "Teel. Brannoch Teel. If we cross a slave road, tell me before you shoot him."
@@ -11282,12 +11252,6 @@
                  "value": 1299
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1300
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -11299,6 +11263,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1300
                   ]
                  ]
                 }
@@ -11419,12 +11387,6 @@
                  "value": 1299
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1300
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -11436,6 +11398,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1300
                   ]
                  ]
                 }
@@ -11556,12 +11522,6 @@
                  "value": 1299
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1300
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -11573,6 +11533,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1300
                   ]
                  ]
                 }
@@ -11676,12 +11640,6 @@
              "value": 1299
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1300
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -11693,6 +11651,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1300
               ]
              ]
             }
@@ -11809,12 +11771,6 @@
              "value": 1299
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1300
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -11826,6 +11782,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1300
               ]
              ]
             }
@@ -12284,12 +12244,6 @@
                  "value": 599
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 600
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -12301,6 +12255,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   600
                   ]
                  ]
                 }
@@ -12421,12 +12379,6 @@
                  "value": 599
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 600
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -12438,6 +12390,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   600
                   ]
                  ]
                 }
@@ -12558,12 +12514,6 @@
                  "value": 599
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 600
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -12575,6 +12525,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   600
                   ]
                  ]
                 }
@@ -12678,12 +12632,6 @@
              "value": 599
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             600
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -12695,6 +12643,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               600
               ]
              ]
             }
@@ -12811,12 +12763,6 @@
              "value": 599
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             600
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -12828,6 +12774,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               600
               ]
              ]
             }
@@ -13286,12 +13236,6 @@
                  "value": 1699
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1700
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -13303,6 +13247,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1700
                   ]
                  ]
                 }
@@ -13423,12 +13371,6 @@
                  "value": 1699
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1700
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -13440,6 +13382,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1700
                   ]
                  ]
                 }
@@ -13560,12 +13506,6 @@
                  "value": 1699
                 }
                ],
-               "effects": [
-                [
-                 "DA_TAKE_MONEY",
-                 1700
-                ]
-               ],
                "then": [
                 {
                  "say": [
@@ -13577,6 +13517,10 @@
                   [
                    "DA_JOIN_SQUAD_WITH_EDIT",
                    0
+                  ],
+                  [
+                   "DA_TAKE_MONEY",
+                   1700
                   ]
                  ]
                 }
@@ -13680,12 +13624,6 @@
              "value": 1699
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1700
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -13697,6 +13635,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1700
               ]
              ]
             }
@@ -13813,12 +13755,6 @@
              "value": 1699
             }
            ],
-           "effects": [
-            [
-             "DA_TAKE_MONEY",
-             1700
-            ]
-           ],
            "then": [
             {
              "say": [
@@ -13830,6 +13766,10 @@
               [
                "DA_JOIN_SQUAD_WITH_EDIT",
                0
+              ],
+              [
+               "DA_TAKE_MONEY",
+               1700
               ]
              ]
             }
@@ -14006,7 +13946,7 @@
    "lines": [
     {
      "say": [
-      "A holy town. I'll be a pilgrim. You'll be my brother.",
+      "A holy town. I'll be a pilgrim. You'll be my /BROTHER/.",
       "Everyone here's faithful. I'm a good liar.",
       "The walls are high. I have climbed higher.",
       "Don't speak above a murmur."

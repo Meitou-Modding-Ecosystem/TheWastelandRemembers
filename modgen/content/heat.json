@@ -174,7 +174,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -297,7 +297,7 @@
     "United Cities"
    ],
    "player_only": true,
-   "repeat": 12,
+   "repeat": 2,
    "chance": 50,
    "if": [
     {
@@ -330,6 +330,7 @@
   },
   {
    "id": "ht_uc_t1_a",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "United Cities"
@@ -450,12 +451,6 @@
       "You aren't welcome in the Cities. Leave while that's still advice.",
       "Every guard in this district has been told about you.",
       "Your credit with the Cities is cancelled. Permanently, I'd say."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -486,17 +481,11 @@
    "lines": [
     {
      "say": [
-      "A complaint has been filed against you. Fifteen hundred cats, payable on capture.",
-      "The magistrates posted a price on you this morning.",
-      "Wanted, in the eyes of the Cities. Don't be here when the guards read the notice.",
-      "A bounty has been posted on you. Paperwork is a wonderful thing.",
-      "You've been entered in the register of the pursued."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       1500
-      ]
+      "There's a complaint against you with the magistrates. One more and it becomes a price.",
+      "The magistrates know your name now. Keep it out of their mouths.",
+      "Very nearly wanted, in the eyes of the Cities. Don't give them the rest.",
+      "Your file at the magistrates' office is getting thick.",
+      "You're one complaint short of the register of the pursued."
      ]
     }
    ],
@@ -567,12 +556,6 @@
       "You're a menace to the Cities, outlander.",
       "I have orders to warn you once.",
       "Another incident and the cage is yours."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -603,17 +586,11 @@
    "lines": [
     {
      "say": [
-      "Five thousand cats for your head, and not one of us would mind collecting.",
       "By order of the magistrates: wanted, dead or caged. I prefer caged. It pays better.",
-      "Your price just climbed past what a guard earns in a lifetime.",
       "Public enemy of the Cities! Bring the nets!",
       "Run. It makes the chase more profitable."
      ],
      "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       5000
-      ],
       [
        "DA_ATTACK_CHASE_FOREVER",
        0
@@ -667,6 +644,7 @@
   },
   {
    "id": "ht_uc_t3_c",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
     "United Cities"
@@ -713,20 +691,9 @@
     {
      "say": [
       "I'm told you're wanted in every city worth a rate.",
-      "Three thousand on your head, outlander. I'm no hunter, but I can count.",
       "The registry lists you as armed and unrepentant. Stay where I can see you.",
       "You have burned all your goodwill at the Cities' ledger.",
       "Not one clerk here will stamp a paper for you."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       3000
-      ],
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -1278,7 +1245,7 @@
     "The Holy Nation"
    ],
    "player_only": true,
-   "repeat": 12,
+   "repeat": 2,
    "chance": 50,
    "if": [
     {
@@ -1431,12 +1398,6 @@
       "The priests have named you. Depart before they send Inquisitors.",
       "Don't defile this ground with your boots, sinner.",
       "Go, and take your corruption out of Okran's sight."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -1467,17 +1428,11 @@
    "lines": [
     {
      "say": [
-      "The Holy Lords have set a price on your sin. Fifteen hundred cats, living.",
-      "Your name is read at the temple tonight. A bounty comes with it.",
-      "Wanted by the Holy Nation, heretic. The Flame rewards the vigilant.",
-      "The faithful will hunt you for the reward and for the blessing.",
+      "Your name has been spoken at the temple. Pray it isn't spoken again.",
+      "The Holy Lords are weighing your sins. The scales are tipping.",
+      "One more offence, heretic, and the Lords will name a price.",
+      "The faithful have been told to watch you.",
       "Paladins have your description. May Okran forgive them for what comes."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       1500
-      ]
      ]
     }
    ],
@@ -1548,12 +1503,6 @@
       "I should strike you down in His name.",
       "You walk among the pure and call it freedom.",
       "Drop your weapons, sinner. This is your final warning."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -1584,17 +1533,11 @@
    "lines": [
     {
      "say": [
-      "Six thousand cats for the heretic, and Okran's blessing for the one who delivers it.",
-      "A holy bounty is on you. Every faithful hand is lifted against you.",
       "You are Anathema. Let the pious claim your head.",
       "The Lords have declared you a plague.",
       "Hunt the sinner! Let the Flame show the way."
      ],
      "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       6000
-      ],
       [
        "DA_ATTACK_CHASE_FOREVER",
        0
@@ -1694,20 +1637,9 @@
     {
      "say": [
       "You are condemned, outlander. I only hope to see it done.",
-      "The Holy Nation counts you among the damned. Four thousand cats buys your head.",
       "Do not speak to me. The unclean may not.",
       "Step away. The pure don't share air with the condemned.",
       "There is a sentence on you already. The rest is only time."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       4000
-      ],
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -1955,987 +1887,6 @@
    "packages": [
     "Holy Nation Inquisitor",
     "Holy Priest"
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -14
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_assault",
-   "event": "EV_WITNESS_GENERIC_ASSAULT",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "I saw that.",
-      "Remember that face.",
-      "That will be talked about."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_looting",
-   "event": "EV_WITNESS_LOOTING_ALLY",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "Taking from the dead.",
-      "Looting. I'll remember it.",
-      "The dead had friends. I saw you."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_theft",
-   "event": "EV_WITNESS_THIEF_OR_LOCKPICK",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "Thief. I know your face now.",
-      "That wasn't yours. I saw.",
-      "I will remember who takes what is not theirs."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_kidnap",
-   "event": "EV_KIDNAPPING_MY_ALLY",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "That's one of ours. I won't forget it.",
-      "You carry one of ours. I saw.",
-      "Remember that I saw you take them."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -3
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_caught",
-   "event": "EV_THIEF_CAUGHT_STEALING_FROM_ME",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "Caught you. Hands off.",
-      "Thieves get their names passed around.",
-      "I'll remember this."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_ambush",
-   "event": "EV_SPEECH_INTERRUPTED_ATTACKED_BY_TARGET",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
-      "Remember who drew."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_assassin",
-   "event": "EV_ASSASSINATION_FAILED",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "A knife in the dark. I won't forget.",
-      "You came for a throat and missed.",
-      "Failed killers are remembered longest."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -3
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_betrayal",
-   "event": "EV_BETRAYAL",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "A turncoat. Noted.",
-      "You sold someone out. I'll remember.",
-      "Betrayers are remembered by every side."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -3
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_intruder",
-   "event": "EV_INTRUDER_FOUND",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 1,
-   "lines": [
-    {
-     "say": [
-      "You shouldn't be in here.",
-      "Trespass. I'll remember it.",
-      "That door was closed for a reason."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -1
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_raise_contraband",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 12,
-   "chance": 50,
-   "if": [
-    {
-     "cond": "DC_HAS_ILLEGAL_ITEM",
-     "who": "target",
-     "value": 1
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ],
-   "lines": [
-    {
-     "say": [
-      "That pack is heavier than it should be.",
-      "What is in the pack? Never mind. I noticed.",
-      "Smuggler. I'll remember it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t1_a",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 30,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "We get paid to notice people like you.",
-      "Your face came up in the patrol briefing. Smile less, maybe.",
-      "No trouble on my shift, friend. I mean it kindly. Mostly.",
-      "You're on a list. Not the bad list. Not yet.",
-      "Hands where I can see them, stranger. Habit."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -6
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -14
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t1_b",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 30,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Eyes on that one. Rotate the watch.",
-      "Think that is the troublemaker from the roster. Send word to the sergeant.",
-      "He is on the incident roster. Do not engage yet.",
-      "Pass the word quietly. Don't scare the merchants.",
-      "Mark that outlander. I'll file it at dawn."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -6
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -14
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t1_c",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 25,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Papers and purpose, quickly.",
-      "I'm not paid to like you, only to keep you honest.",
-      "You're trespassing on the edge of my patience.",
-      "Move along. And don't stop to browse the guards' pockets.",
-      "My shift ends in an hour."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -6
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -14
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t2_a",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 30,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "The captain wants you out of the district.",
-      "You've used up my good humour and the sergeant's.",
-      "We have your description. Walk away before it gets an address.",
-      "No loitering for known offenders. That means you.",
-      "I could detain you right now. Count yourself lucky I'm hungry."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -14
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t2_b",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 20,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "There's paper on you now. Two thousand cats, if I do the sums.",
-      "My employers filed a complaint. Priced, stamped, posted.",
-      "You're now a contract, friend.",
-      "A bounty for you went out this morning. Hunters are out there already.",
-      "The ledger opens at two thousand cats."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       2000
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -14
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t2_c",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 30,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "One wrong twitch and I put you down.",
-      "We're paid by the day, but we remember every grudge.",
-      "Come quietly or loudly. The price is the same.",
-      "I'm bored of warnings. This is my last one.",
-      "You think we can't arrest an outlaw? We do it for a living."
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -14
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t2_d",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 30,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Stop right there! Mercenary Police!",
-      "Drop it, scum. You are under investigation.",
-      "That's the offender! Surround him!",
-      "Last chance to surrender, friend.",
-      "Nobody breaks our peace twice, outlander."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -14
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t3_a",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 20,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Five thousand cats and a cheerful promotion for the man who takes you in.",
-      "You're the most profitable criminal in the district.",
-      "Bounty is five thousand. We'll split it.",
-      "Ah, the walking payday! Get him!",
-      "Stand and be priced, outlaw."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       5000
-      ],
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t3_b",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 35,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "Wanted offender spotted! All units!",
-      "Sound the whistle! He's here!",
-      "Contact! The fugitive is in my sector!",
-      "Call every man! I'm not chasing him alone!",
-      "Backup! Backup! Wanted outlander right here!"
-     ],
-     "effects": [
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t3_c",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 30,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "We hunt as long as the contract lasts, and this one never ends.",
-      "Run. The pay is better when I run you down.",
-      "You're done, outlaw. The only question is how much of you I bring back.",
-      "No more warnings. No more talk.",
-      "Tell the cage I said hello."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_t3_d",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "chance": 20,
-   "repeat": 3,
-   "lines": [
-    {
-     "say": [
-      "I would draw on you right now but the district frowns on unpaid work.",
-      "You've been sentenced in absentia, stranger. I just collect the evidence.",
-      "Don't talk to me. I might forget which is cheaper, arrest or ambush.",
-      "I know your price. Three and a half thousand.",
-      "Every man in this uniform wants your head and a bonus."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       3500
-      ],
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
-     ]
-    }
-   ],
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -24
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_pardon",
-   "event": "EV_PLAYER_TALK_TO_ME",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "lines": [
-    {
-     "say": [
-      "You're a very expensive problem. Eight thousand cats makes you a cheap one.",
-      "Eight thousand cats and the contract on you is quietly cancelled.",
-      "Pay eight thousand to the captain and we forget your face. Cross my heart.",
-      "The bounty is serious. So is the fee.",
-      "A settlement costs eight thousand. It's cheaper than the alternative, friend."
-     ],
-     "then": [
-      {
-       "say": [
-        "Here. Lose the file.",
-        "Take it. Cancel the contract.",
-        "Counted. Do we have a deal?"
-       ],
-       "speaker": "T_TARGET_IF_PLAYER",
-       "pct": 0,
-       "if": [
-        {
-         "cond": "DC_PLAYERMONEY",
-         "who": "target",
-         "cmp": ">",
-         "value": 7999
-        }
-       ],
-       "then": [
-        {
-         "say": [
-          "Pleasure. The captain will lose track of the paperwork.",
-          "Done. You're clean, for the moment. Try not to be noticed.",
-          "Transaction recorded. The men will be told to stand down.",
-          "A fine arrangement. Go and keep out of trouble."
-         ],
-         "effects": [
-          [
-           "DA_TAKE_MONEY",
-           8000
-          ],
-          [
-           "DA_CLEAR_BOUNTY",
-           0
-          ],
-          [
-           "DA_AFFECT_RELATIONS",
-           10
-          ],
-          [
-           "DA_AFFECT_REPUTATION",
-           40
-          ]
-         ]
-        }
-       ]
-      },
-      {
-       "say": [
-        "I don't have that.",
-        "Too steep for me.",
-        "My purse can't cover it."
-       ],
-       "speaker": "T_TARGET_IF_PLAYER",
-       "pct": 0,
-       "if": [
-        {
-         "cond": "DC_PLAYERMONEY",
-         "who": "target",
-         "cmp": "<",
-         "value": 8000
-        }
-       ],
-       "then": [
-        {
-         "say": [
-          "Then the hunters keep hunting. Come back with real money.",
-          "I don't do credit, friend.",
-          "No cats, no mercy. It isn't personal, only business.",
-          "The offer stands until someone else collects."
-         ]
-        }
-       ]
-      },
-      {
-       "say": [
-        "Not paying a thing.",
-        "I'll take my chances.",
-        "You can keep your offer."
-       ],
-       "speaker": "T_TARGET_IF_PLAYER",
-       "pct": 0,
-       "then": [
-        {
-         "say": [
-          "Suit yourself. We will be around.",
-          "Your funeral, friend.",
-          "Then we'll meet again. Probably over a blade."
-         ]
-        }
-       ]
-      }
-     ],
-     "if": [
-      {
-       "cond": "DC_REPUTATION",
-       "who": "me",
-       "cmp": "<",
-       "value": -24
-      }
-     ]
-    },
-    {
-     "say": [
-      "My captain can lose a report for three thousand cats. Think of it as a fee.",
-      "Three thousand cats and your file takes a long walk off a short pier.",
-      "Settle the fine, friend. Three thousand, no questions.",
-      "We take payment for trouble. Three thousand cats clears yours.",
-      "Three thousand cats. The sergeant likes a tidy ledger."
-     ],
-     "then": [
-      {
-       "say": [
-        "Here. Lose the file.",
-        "Take it. Cancel the contract.",
-        "Counted. Do we have a deal?"
-       ],
-       "speaker": "T_TARGET_IF_PLAYER",
-       "pct": 0,
-       "if": [
-        {
-         "cond": "DC_PLAYERMONEY",
-         "who": "target",
-         "cmp": ">",
-         "value": 2999
-        }
-       ],
-       "then": [
-        {
-         "say": [
-          "Pleasure. The captain will lose track of the paperwork.",
-          "Done. You're clean, for the moment. Try not to be noticed.",
-          "Transaction recorded. The men will be told to stand down.",
-          "A fine arrangement. Go and keep out of trouble."
-         ],
-         "effects": [
-          [
-           "DA_TAKE_MONEY",
-           3000
-          ],
-          [
-           "DA_CLEAR_BOUNTY",
-           0
-          ],
-          [
-           "DA_AFFECT_RELATIONS",
-           10
-          ],
-          [
-           "DA_AFFECT_REPUTATION",
-           25
-          ]
-         ]
-        }
-       ]
-      },
-      {
-       "say": [
-        "I don't have that.",
-        "Too steep for me.",
-        "My purse can't cover it."
-       ],
-       "speaker": "T_TARGET_IF_PLAYER",
-       "pct": 0,
-       "if": [
-        {
-         "cond": "DC_PLAYERMONEY",
-         "who": "target",
-         "cmp": "<",
-         "value": 3000
-        }
-       ],
-       "then": [
-        {
-         "say": [
-          "Then the hunters keep hunting. Come back with real money.",
-          "I don't do credit, friend.",
-          "No cats, no mercy. It isn't personal, only business.",
-          "The offer stands until someone else collects."
-         ]
-        }
-       ]
-      },
-      {
-       "say": [
-        "Not paying a thing.",
-        "I'll take my chances.",
-        "You can keep your offer."
-       ],
-       "speaker": "T_TARGET_IF_PLAYER",
-       "pct": 0,
-       "then": [
-        {
-         "say": [
-          "Suit yourself. We will be around.",
-          "Your funeral, friend.",
-          "Then we'll meet again. Probably over a blade."
-         ]
-        }
-       ]
-      }
-     ],
-     "if": [
-      {
-       "cond": "DC_REPUTATION",
-       "who": "me",
-       "cmp": "<",
-       "value": -14
-      },
-      {
-       "cond": "DC_REPUTATION",
-       "who": "me",
-       "cmp": ">",
-       "value": -24
-      }
-     ]
-    }
-   ],
-   "packages": [
-    "Empire City Guard "
    ],
    "if": [
     {
@@ -3241,7 +2192,7 @@
     "Shek Kingdom"
    ],
    "player_only": true,
-   "repeat": 12,
+   "repeat": 2,
    "chance": 50,
    "if": [
     {
@@ -3274,6 +2225,7 @@
   },
   {
    "id": "ht_shek_t1_a",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Shek Kingdom"
@@ -3386,6 +2338,7 @@
    "player_only": true,
    "chance": 30,
    "repeat": 3,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3394,12 +2347,6 @@
       "Go back to the dust. You're no guest.",
       "The Stone Golem has named you a stain.",
       "Leave, /FLATSKIN/, before my spear decides for me."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -3505,12 +2452,6 @@
       "No honour left in you, no mercy left in me.",
       "I'll carve the insult out of your hide.",
       "Fight, or beg. Either way you bleed."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -3541,17 +2482,11 @@
    "lines": [
     {
      "say": [
-      "The bounty desk has your name, /FLATSKIN/. Five thousand cats, dead or kneeling.",
       "The Kingdom pays for your head. I'll spend it well.",
       "Wanted by the Shek. The desert will not hide you.",
-      "Five thousand cats, and the honour of ending you.",
       "A price on a coward is a price well paid."
      ],
      "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       5000
-      ],
       [
        "DA_ATTACK_CHASE_FOREVER",
        0
@@ -3652,19 +2587,8 @@
      "say": [
       "I will not raise a blade in this place, but I will not forget you.",
       "My honour stops my hand. Your crimes do not stop my tongue.",
-      "Three thousand is the Kingdom's price. I'd take it for free.",
       "Leave. My patience is thinner than my oath.",
       "You'll meet my brothers on the road, outlander."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       3000
-      ],
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -4094,7 +3018,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -4332,12 +3256,6 @@
       "I'm not selling to a known troublemaker.",
       "Take your business elsewhere. We have standards.",
       "Trouble stains the whole market. Leave."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -4443,12 +3361,6 @@
       "Gaaah, you again!",
       "No sale, no mercy, no discount!",
       "You wrong the Guild, you wrong everyone!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -4589,12 +3501,6 @@
       "Go away. The Guild has put a price on talking to you.",
       "Every merchant has been told. Move on.",
       "You're blacklisted. Don't speak."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -5015,7 +3921,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -5253,12 +4159,6 @@
       "No sale for you. Not now, not ever.",
       "We don't forget who crosses us.",
       "You can't buy, you can't sell. You can leave."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -5364,12 +4264,6 @@
       "I have shackles with your name on them!",
       "You'll serve us, one way or another!",
       "Cage him! The masters will want him unmarked!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -5474,7 +4368,7 @@
       "Your sort breaks well. I look forward to it.",
       "Run, little thief. The chains are patient.",
       "You'll beg to be sold when we're done.",
-      "Your friends will fetch a fair price too."
+      "Your kit will fetch a fair price too."
      ],
      "effects": [
       [
@@ -5510,12 +4404,6 @@
       "You're worth more caged than loose.",
       "The masters call you a pest. I call you a purse.",
       "Smile, stranger. You'll be on a ledger soon."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -5937,7 +4825,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -6060,7 +4948,7 @@
     "Anti-Slavers"
    ],
    "player_only": true,
-   "repeat": 8,
+   "repeat": 2,
    "chance": 60,
    "if": [
     {
@@ -6128,6 +5016,7 @@
   },
   {
    "id": "ht_as_t1_b",
+   "while_leads": "Tinfist",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers"
@@ -6138,10 +5027,10 @@
    "lines": [
     {
      "say": [
-      "Keep an eye on that one. He has caused harm before.",
-      "He smells of trouble. Don't stand close.",
+      "Keep an eye on that one. There's harm in that one's past.",
+      "That one smells of trouble. Don't stand close.",
       "An enemy of the freed, or worse. Tell Tinfist.",
-      "I've seen him in bad company.",
+      "I've seen that one in bad company.",
       "Quiet. We watch. We wait."
      ]
     }
@@ -6213,12 +5102,6 @@
       "Leave before the fists decide for us.",
       "The Anti-Slavers don't welcome butchers.",
       "Take your coin elsewhere. Not here."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -6324,12 +5207,6 @@
       "You're marked, enemy of the freed!",
       "No more captives! Not with us watching!",
       "For Tinfist! For the freed!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -6470,12 +5347,6 @@
       "The freed remember. So do I.",
       "Go and sleep. We won't.",
       "One day you'll wake in the dark with no chain to hold."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -6494,6 +5365,7 @@
    "factions": [
     "Anti-Slavers"
    ],
+   "while_leads": "Tinfist",
    "lines": [
     {
      "say": [
@@ -6897,7 +5769,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -7135,12 +6007,6 @@
       "Out. Before I find a reason I like.",
       "Make trouble elsewhere. The Hunters are done.",
       "I don't do business with vultures."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -7246,12 +6112,6 @@
       "You picked the wrong crew to cross!",
       "Cross me twice and see what comes!",
       "I'll salvage you for parts!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -7320,7 +6180,7 @@
       "Trouble! Everyone armed!",
       "Contact! The raider is back!",
       "Alert the crew! Get the guns!",
-      "He's here! The one we were warned about!",
+      "They're here! The ones we were warned about!",
       "Weapons up! Weapons up!"
      ],
      "effects": [
@@ -7392,12 +6252,6 @@
       "Keep away. I'm tired of your face.",
       "The boss would pay well for your head.",
       "I'll remember you. Every scratch on my gear."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -7818,7 +6672,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -7936,6 +6790,7 @@
   },
   {
    "id": "ht_db_t1_a",
+   "while_leads": "Dust King",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Dust Bandits"
@@ -8018,7 +6873,7 @@
      "say": [
       "Keep walking, friend. We're being polite.",
       "My belly's empty and my knife is sharp. Think.",
-      "One day we'll catch you without your friends.",
+      "One day we'll catch you napping.",
       "Spare a few cats? It's a toll. Today.",
       "You look lost. Or stupid."
      ]
@@ -8056,12 +6911,6 @@
       "You crossed our own. Pay or bleed.",
       "We don't forget, outsider.",
       "Take your stink somewhere else."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -8096,7 +6945,7 @@
       "Heh. Every road you take has a bandit on it.",
       "Run home, little man. We'll find you.",
       "I've got a shallow grave with your name on it.",
-      "We take what we like. Today we like your skin."
+      "We take what we like. Today we like your kit."
      ]
     }
    ],
@@ -8127,8 +6976,8 @@
    "lines": [
     {
      "say": [
-      "Hey! Chumps! Let's get him!",
-      "He's alone! Take him!",
+      "Hey! Chumps! Let's get them!",
+      "That's the one! Take them!",
       "You owe us for what you did to the boys!",
       "Your gear, your cats, then your life.",
       "We were hoping you'd come back!"
@@ -8162,17 +7011,11 @@
    "lines": [
     {
      "say": [
-      "Kill him! Kill him slowly!",
-      "He's the one! Hit him!",
+      "Kill them! Kill them slowly!",
+      "That's the one! Hit them!",
       "You'll pay for every tooth!",
       "I'll take your boots and your bones!",
       "No more talk, outsider!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -8193,6 +7036,7 @@
   },
   {
    "id": "ht_db_t3_a",
+   "while_leads": "Dust King",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
     "Dust Bandits"
@@ -8238,11 +7082,11 @@
    "lines": [
     {
      "say": [
-      "It's him! Grab your blades!",
-      "It's him! All hands, now!",
-      "Sound the horn! He's here!",
-      "On me, all of you! The man is back!",
-      "He's right there! Get him!"
+      "It's them! Grab your blades!",
+      "It's them! All hands, now!",
+      "Sound the horn! They're here!",
+      "On me, all of you! That one's back!",
+      "They're right there! Get them!"
      ],
      "effects": [
       [
@@ -8313,12 +7157,6 @@
       "You think you're safe? Heh. Hold that thought.",
       "I'm warning you. Go home.",
       "Hungry. Angry. Pick one."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -8333,6 +7171,7 @@
   },
   {
    "id": "ht_db_pardon",
+   "while_leads": "Dust King",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
     "Dust Bandits"
@@ -8868,11 +7707,19 @@
    "lines": [
     {
      "say": [
-      "Your skin has been noted. It looks fresh.",
-      "We have heard of you. Your skin looks fresh. Do not spoil it.",
       "You're known to us. Your hide looks like good wearing.",
       "Not much of a threat. A decent hide, though.",
       "You have harmed our own. We're watching, and we're patient."
+     ]
+    },
+    {
+     "say": [
+      "Your skin has been noted. It looks fresh.",
+      "We have heard of you. Your skin looks fresh. Do not spoil it."
+     ],
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -8978,12 +7825,6 @@
       "Skin is required. Yours qualifies.",
       "Depart. We won't ask twice.",
       "Your wound count is insufficient. Remedy approaching."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -9011,6 +7852,7 @@
    "player_only": true,
    "chance": 30,
    "repeat": 3,
+   "while_leads": "Savant",
    "lines": [
     {
      "say": [
@@ -9089,12 +7931,6 @@
       "Knock him out. Haul him to the peeler.",
       "You'll help us make a coat.",
       "Engage. Preserve the hide."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -9127,8 +7963,6 @@
      "say": [
       "You've been designated for harvest.",
       "All units: preserve the hide. Pursue.",
-      "You won't survive this. Your skin will.",
-      "Your skin is already promised. Report to the peeler.",
       "We'll find you. We always do."
      ],
      "effects": [
@@ -9136,6 +7970,22 @@
        "DA_ATTACK_CHASE_FOREVER",
        0
       ]
+     ]
+    },
+    {
+     "say": [
+      "You won't survive this. Your skin will.",
+      "Your skin is already promised. Report to the peeler."
+     ],
+     "effects": [
+      [
+       "DA_ATTACK_CHASE_FOREVER",
+       0
+      ]
+     ],
+     "target_races": [
+      "Greenlander",
+      "Scorchlander"
      ]
     }
    ],
@@ -9235,12 +8085,6 @@
       "You're very close. It's almost harvest time.",
       "A warning. You won't receive another.",
       "Stand still. It will be faster."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -9259,6 +8103,7 @@
    "factions": [
     "Skin Bandits"
    ],
+   "while_leads": "Savant",
    "lines": [
     {
      "say": [
@@ -9348,9 +8193,15 @@
        "then": [
         {
          "say": [
-          "Then your skin is ours.",
           "We'll collect.",
           "The hunt continues."
+         ]
+        },
+        {
+         "say": "Then your skin is ours.",
+         "target_races": [
+          "Greenlander",
+          "Scorchlander"
          ]
         }
        ]
@@ -9453,9 +8304,15 @@
        "then": [
         {
          "say": [
-          "Then your skin is ours.",
           "We'll collect.",
           "The hunt continues."
+         ]
+        },
+        {
+         "say": "Then your skin is ours.",
+         "target_races": [
+          "Greenlander",
+          "Scorchlander"
          ]
         }
        ]
@@ -9662,7 +8519,7 @@
     {
      "say": [
       "You struck first. Everyone heard.",
-      "Strike me while I am talking?",
+      "Strike me while I'm talking?",
       "Remember who drew."
      ],
      "effects": [
@@ -9900,12 +8757,6 @@
       "We don't heal your sort. Not anymore.",
       "Take your violence elsewhere. We have enough.",
       "I kill monsters. Don't make me count you as one."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
      ]
     }
    ],
@@ -10011,12 +8862,6 @@
       "Hands where I can see them. Down!",
       "Not another one! Not on my watch!",
       "I'll end you, if I must!"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -10157,12 +9002,6 @@
       "You're tolerated only because I'm tired.",
       "Turn around and keep walking.",
       "I have the look of someone who won't run next time."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
      ]
     }
    ],
@@ -10577,96 +9416,6 @@
       "Your price goes up again. It will not come down by itself.",
       "Another blow, another zero on the bounty.",
       "You are worth more every time you do that."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ],
-      [
-       "DA_ASSIGN_BOUNTY",
-       1000
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_bounty_hot",
-   "event": "EV_WITNESS_GENERIC_ASSAULT",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 2,
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -14
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -24
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ],
-   "lines": [
-    {
-     "say": [
-      "That's another mark against you. The price goes up.",
-      "The ledger just got longer. So did your price.",
-      "Every blow is written down. Your price rises."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_REPUTATION",
-       -2
-      ],
-      [
-       "DA_ASSIGN_BOUNTY",
-       500
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ht_mp_bounty_burning",
-   "event": "EV_WITNESS_GENERIC_ASSAULT",
-   "factions": [
-    "Mercenary Police"
-   ],
-   "player_only": true,
-   "repeat": 2,
-   "if": [
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": "<",
-     "value": -24
-    },
-    {
-     "cond": "DC_REPUTATION",
-     "who": "me",
-     "cmp": ">",
-     "value": -39
-    }
-   ],
-   "lines": [
-    {
-     "say": [
-      "Your price goes up again. It won't come down by itself.",
-      "Another blow, another zero on the bounty.",
-      "You're worth more every time you do that."
      ],
      "effects": [
       [

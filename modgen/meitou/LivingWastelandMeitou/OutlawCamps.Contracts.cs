@@ -1,0 +1,144 @@
+// Contract targets (Meitou only, behind the "Find contract targets" setting, on by default; Geotanasy's report, 2026-12-13).
+//
+// Named outlaws reach the world only through the zone spawn lists, where each is about 2 to 4 per cent of new wild squads in their regions,
+// so a player who takes a bounty contract may roam for days without meeting the target. While a contract on a named outlaw is open and
+// moving camps are off, each pass looks for the outlaw's squad. If it is out in the world, word says where; if it isn't, one stand-in of the
+// outlaw's squad is placed in their regions (the camps' spot finder, a raiding spot near a town, never within 1.4 km of a player character)
+// and held there, and word says which town it is near. Word comes once per contract. A placed squad seen this session and then lost waits a
+// day (as camps do); one a loaded save dropped is placed again at the same spot. When the contract closes, the stand-in is let go.
+using System.Numerics;
+using Meitou.Simulation;
+using Meitou.Data.World;
+using Meitou.Simulation.Ai;
+using Meitou.Simulation.Factions;
+using Meitou.Simulation.Population;
+
+namespace LivingWasteland.MeitouMod;
+
+public sealed partial class OutlawCampsSystem
+{
+    readonly Dictionary<int, double> targetLostAt = [];   // outlaw index -> game hour its placed squad was found gone (not saved)
+    readonly HashSet<int> targetPresent = [];             // outlaws whose contract squad this session has found in the world
+    readonly HashSet<int> targetWaiting = [];             // outlaws whose spot had a player character near it (logged once)
+    string targetSummary = "";
+
+    /// <summary>Whether contract targets are placed: the setting is on and moving camps (which place every outlaw) are off.</summary>
+    internal static bool PlacesContractTargets => LwMod.Settings.ContractTargets && !LwMod.Settings.OutlawCamps;
+
+    static string WordKey(string contract) => "@contract word " + contract;
+
+    /// <summary>The open contracts on the named outlaws (contract variable at 1), by outlaw. The longer jobs name their target too now, but only
+    /// contracts have a <c>Target</c>, and only theirs are placed (SWEEP.md F32 is held).</summary>
+    internal List<(string Contract, CampCode Outlaw)> OpenTargets(World world)
+    {
+        var open = new List<(string, CampCode)>();
+        var state = LwState.For(world);
+        foreach (var (id, job) in JobsPage.Details)
+        {
+            if (job.Target is null || job.TargetRecord is not { } record || state.Get(id) != 1) continue;
+            if (outlaws.FirstOrDefault(o => o.Character == record) is { } o) open.Add((id, o));
+        }
+        return open;
+    }
+
+    void ContractTargets(World world, PopulationSystem pop, PopulationData d)
+    {
+        towns ??= d.Sites.Select(s => (s.Position.X, s.Position.Z)).ToList();
+        var open = OpenTargets(world);
+        var wanted = open.Select(t => t.Outlaw.Index).ToHashSet();
+        LetGo(world, wanted);
+        if (open.Count == 0) { targetSummary = ""; return; }
+        var players = PlayerPositions(world);
+        var core = LwState.For(world).Core;
+        int placed = 0, out_ = 0;
+        foreach (var group in open.GroupBy(t => t.Outlaw.Index))
+        {
+            var o = group.First().Outlaw;
+            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character)) continue;
+            var platoon = Find(world, o, null);
+            if (platoon is null && LoadedElsewhere(world, o)) continue;   // the outlaw stands somewhere outside their own squad: leave them be
+            if (platoon is not null)
+            {
+                targetPresent.Add(o.Index);
+                out_++;
+                if (platoon.Key == KeyOf(o)) Hold(world, platoon);
+                Word(world, core, group.Select(t => t.Contract), o, platoon.Position.X, platoon.Position.Y, placed: false);
+                continue;
+            }
+            if (!CampRules.MayRemake(targetLostAt, targetPresent.Remove(o.Index), o.Index, world.GameHours))
+            {
+                LwMod.Log($"contract targets: {o.Name}'s squad is gone; placed again after a day if they still live");
+                continue;
+            }
+            long period = (long)(Rng.StableHash("lw:contract target:" + o.Name) & 0x3fff_ffff);
+            if (SpotFor(world, d, o, period, OutlawNews.Raiding) is not { } spot)
+            {
+                if (targetWaiting.Add(-1 - o.Index)) LwMod.Log($"contract targets: no spot in {o.Name}'s regions; not placed");
+                continue;
+            }
+            if (!CampRules.MayMove(spot, spot, players))
+            {
+                if (targetWaiting.Add(o.Index)) LwMod.Log($"contract targets: {o.Name}'s spot at {spot.X:0} {spot.Z:0} is near the squad; placed once it's clear");
+                continue;
+            }
+            targetWaiting.Remove(o.Index);
+            if (Make(world, pop, d, o, spot, OutlawNews.Raiding) is not { } made) continue;
+            placed++;
+            LwMod.Log($"contract targets: {o.Name} placed at {spot.X:0} {spot.Z:0} for {string.Join(", ", group.Select(t => t.Contract))} (day {world.GameHours / 24:0.0})");
+            Word(world, core, group.Select(t => t.Contract), o, spot.X, spot.Z, placed: true);
+        }
+        targetSummary = $"; {open.Count} open outlaw contracts, {out_} targets out" + (placed > 0 ? $", {placed} placed this pass" : "");
+    }
+
+    /// <summary>Whether anyone would still put a price on them: not dead, not one of the squad, and not already in someone's cell or chains
+    /// (SWEEP.md F1).</summary>
+    internal bool StillWanted(World world, string record) =>
+        world.Uniques.StateOf(record) != UniqueState.Dead && !book.Custody.ContainsKey(record)
+        && !(world.Uniques.Find(record) is { } entry && !entry.Handle.IsNone && world.Characters.TryResolveNext(entry.Handle, out int slot)
+            && world.Characters.Cold(slot) is { IsPlayer: true });
+
+    /// <summary>Whether the outlaw's own character is loaded and standing in the world (in someone else's squad, or alone).</summary>
+    bool LoadedElsewhere(World world, CampCode o)
+    {
+        if (world.Uniques.Find(o.Character) is not { } entry || entry.Handle.IsNone) return false;
+        var table = world.Characters;
+        return table.TryResolveNext(entry.Handle, out int slot) && table.Next[slot].Alive;
+    }
+
+    /// <summary>Keeps a placed stand-in where it was put: held still while unloaded, kept near the spot once loaded.</summary>
+    void Hold(World world, Platoon platoon)
+    {
+        platoon.Persistent = true;
+        if (platoon.State == PlatoonState.Loaded) Pin(world, platoon, new CampEntry(platoon.Position.X, platoon.Position.Y, 0, OutlawNews.Raiding));
+        else if (platoon.State == PlatoonState.Unloaded) { platoon.Job = PlatoonJob.None; platoon.WaitLeft = HoldStill; }
+    }
+
+    /// <summary>A stand-in whose contract has closed (paid, dismissed) goes back to the world's own rules.</summary>
+    void LetGo(World world, HashSet<int> wanted)
+    {
+        foreach (var o in outlaws)
+        {
+            if (wanted.Contains(o.Index)) continue;
+            targetPresent.Remove(o.Index);
+            if (Find(world, o, null) is not { } p || p.Key != KeyOf(o) || !p.Persistent) continue;
+            p.Persistent = false;
+            if (p.State == PlatoonState.Unloaded) p.WaitLeft = 0;
+            LwMod.Log($"contract targets: no open contract on {o.Name} now; their squad goes its own way");
+        }
+    }
+
+    /// <summary>Word of where the target is, once per contract: the nearest town and which side of it.</summary>
+    void Word(World world, LwCore core, IEnumerable<string> contracts, CampCode o, float x, float z, bool placed)
+    {
+        var fresh = contracts.Where(c => core.Get(WordKey(c)) == 0).ToList();
+        if (fresh.Count == 0) return;
+        foreach (var c in fresh) core.Set(WordKey(c), 1);
+        if (data is null || data.Sites.Count == 0) return;
+        var site = data.Sites.MinBy(s => (s.Position.X - x) * (s.Position.X - x) + (s.Position.Z - z) * (s.Position.Z - z))!;
+        string town = TownNames.Clean(site.Town.Name);
+        string where = CampRules.TargetWhere(town, site.Position.X, site.Position.Z, x, z);
+        world.Post($"Word on the road: {o.Name} was seen {where}.");
+        AtlasSystem.For(world)?.Locate(world, "camp:" + o.Name, o.Name, x, z);
+        LwMod.Log($"contract targets: word on {o.Name} ({(placed ? "placed" : "already out")}): {where}");
+    }
+}

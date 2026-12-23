@@ -32,10 +32,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Bread"
    ],
@@ -159,10 +156,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Dustwich"
    ],
@@ -286,10 +280,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Dried Meat"
    ],
@@ -413,10 +404,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "target_has_item": [
     "Raw Meat"
    ],
@@ -540,10 +528,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -45
-   ],
+   "relation": [">", -45, "target"],
    "note": "Fires when the player carries no listed food (food menus score 12). Money gate via DC_PLAYERMONEY.",
    "lines": [
     {
@@ -677,10 +662,7 @@
      "cmp": "<"
     }
    ],
-   "relation": [
-    ">",
-    -30
-   ],
+   "relation": [">", -30, "target"],
    "lines": [
     {
      "say": [
@@ -769,10 +751,7 @@
      "value": 1
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "lines": [
     {
      "say": [
@@ -785,7 +764,7 @@
      "then": [
       {
        "say": [
-        "Go home. Eat something.",
+        "Go home. Rest.",
         "Get out of here. Now.",
         "Go. Don't come back.",
         "Take your people and leave."
@@ -961,10 +940,7 @@
      ]
     }
    ],
-   "relation": [
-    ">",
-    24
-   ]
+   "relation": [">", 24, "target"]
   },
   {
    "id": "tm_db_toll_hand",
@@ -997,7 +973,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -1028,10 +1004,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 80,
    "note": "Followers only; vanilla Bandit hold up needs a leader with squad >3. Gated on Dust Bandits heat < 15 so the pardon menu still shows.",
    "lines": [
@@ -1194,6 +1167,7 @@
   },
   {
    "id": "tm_db_toll_boss",
+   "while_leads": "Dust King",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
     "Dust Bandits"
@@ -1223,7 +1197,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -1260,10 +1234,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 80,
    "note": "Leaders of squads up to 3; vanilla Bandit hold up covers squads over 3.",
    "lines": [
@@ -1455,7 +1426,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -1481,10 +1452,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 80,
    "note": "Bandit outnumbered by the player squad; asks to leave. DA_GO_HOME copied from vanilla Starver interrupt.",
    "lines": [
@@ -1526,19 +1494,15 @@
       {
        "say": [
         "Who's your boss?",
-        "What do you want from travellers?",
-        "Do you work for the Dust King?",
-        "What's your camp like?"
+        "Do you work for somebody?"
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "pct": 0,
        "then": [
         {
          "say": [
-          "The Dust King gets the pile. We get the crumbs.",
-          "Cats. Boots. Whatever does not run.",
-          "Everyone works for him. Nobody likes him. It's a great arrangement.",
-          "Cold, dry, loud. You would hate it."
+          "The boss gets the pile. We get the crumbs.",
+          "Everyone works for somebody. Nobody likes them. It's a great arrangement."
          ]
         }
        ]
@@ -1598,7 +1562,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 30,
      "cmp": "<"
     },
@@ -1614,10 +1578,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "target_has_item": [
     "Bread"
    ],
@@ -1722,7 +1683,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 30,
      "cmp": "<"
     },
@@ -1738,10 +1699,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "target_has_item": [
     "Dried Meat"
    ],
@@ -1846,7 +1804,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 30,
      "cmp": "<"
     },
@@ -1862,10 +1820,7 @@
      "value": -14
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 80,
    "lines": [
     {
@@ -1973,7 +1928,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -1993,10 +1948,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2187,7 +2139,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -2207,10 +2159,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2322,7 +2271,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -2342,10 +2291,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "note": "Refusal ('Come and take it') ends in DA_ATTACK_CHASE_FOREVER like vanilla refusals; the reply is labelled as a challenge.",
    "lines": [
@@ -2541,7 +2487,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -2561,10 +2507,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2676,7 +2619,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -2696,17 +2639,14 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "lines": [
     {
      "say": [
       "Hold. The Band of Bones holds these lands now. Three hundred cats to pass.",
       "This is ours. Three hundred cats, or the sand gets you.",
-      "You walk on bone. Three hundred cats, flatskin.",
+      "You walk on bone. Three hundred cats, /FLATSKIN/.",
       "Pay the Band its due. Three hundred.",
       "Three hundred. We do not ask twice."
      ],
@@ -2747,7 +2687,7 @@
          "say": [
           "The Band remembers. Pass.",
           "Good. Go.",
-          "A wise choice, flatskin.",
+          "A wise choice, /FLATSKIN/.",
           "Pass. Don't tarry."
          ]
         }
@@ -2766,7 +2706,7 @@
         {
          "say": [
           "Then walk wide of our fires.",
-          "You'll regret it, flatskin.",
+          "You'll regret it, /FLATSKIN/.",
           "The Band will not forget.",
           "Pride. A costly toll."
          ],
@@ -2814,7 +2754,7 @@
         {
          "say": [
           "There's nobody. Pay.",
-          "You bluff poorly, flatskin.",
+          "You bluff poorly, /FLATSKIN/.",
           "I see no warriors. Pay.",
           "Enough. Pay."
          ],
@@ -2893,7 +2833,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -2913,10 +2853,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -2924,7 +2861,7 @@
       "Enough. We're fewer today. The Band withdraws.",
       "You are too many. We will wait.",
       "No toll. We leave.",
-      "Another day, flatskin."
+      "Another day, /FLATSKIN/."
      ],
      "then": [
       {
@@ -3031,7 +2968,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -3051,10 +2988,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 55,
    "note": "Grass Pirates already have fd_gp_talk (no score); chance 55 leaves it reachable. Refusal ends in attack as the reply is a challenge.",
    "lines": [
@@ -3250,7 +3184,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -3270,10 +3204,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 55,
    "lines": [
     {
@@ -3385,7 +3316,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -3410,10 +3341,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 70,
    "note": "Skipped while the player carries someone (vanilla/captives pc_buy_hunters handles that).",
    "lines": [
@@ -3461,7 +3389,7 @@
         {
          "say": [
           "Good. Not a runaway. Pass.",
-          "You're a free man. Go.",
+          "You're free. Go.",
           "Fair. Pass.",
           "Hunters know a paid face. Go."
          ]
@@ -3605,7 +3533,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -3630,10 +3558,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 70,
    "lines": [
     {
@@ -3745,7 +3670,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 20,
      "cmp": "<"
     },
@@ -3765,10 +3690,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -50
-   ],
+   "relation": [">", -50, "target"],
    "chance": 60,
    "lines": [
     {
@@ -3963,7 +3885,7 @@
     },
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "value": 25,
      "cmp": "<"
     },
@@ -3983,10 +3905,7 @@
      "value": 0
     }
    ],
-   "relation": [
-    ">",
-    -60
-   ],
+   "relation": [">", -60, "target"],
    "chance": 60,
    "lines": [
     {

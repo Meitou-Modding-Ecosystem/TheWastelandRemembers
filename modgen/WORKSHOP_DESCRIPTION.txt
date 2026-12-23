@@ -1,67 +1,87 @@
 [h1]The Wasteland Remembers[/h1]
 [i]Towns talk, outlaws react, your squad keeps its own story.[/i]
 
-The Wasteland Remembers is meant as [b]vanilla-plus[/b]: the Kenshi you know, with a world that notices you. No new super weapons, no new races, no rewritten factions. Just more life, more memory and more consequences, written to fit the lore.
+[b]Vanilla-plus[/b]: the Kenshi you know, with a world that notices you.
 
-[b]Nearly every part of this mod can be switched off.[/b] Open the [b]Squad record[/b] window (press [b]U[/b], or the button near the top right) and go to its [b]Settings[/b] tab: features have On/Off buttons (search them by typing, hover over one to see what it does), and a single slider sets how much of the added talk you hear, from all of it down to none. One click on [b]Record only[/b] turns everything off except your squad's record. Changes apply at once and are kept between sessions. (The same settings are also under Esc > Settings > Mods.)
-
-[b]Early version.[/b] It has been play tested, but by few people so far: expect rough edges. [b]Feedback and bug reports are very welcome[/b]: tell me what you liked, what felt off and what broke (see [b]Reporting a bug[/b] below). Every report helps.
+[b]Nearly everything can be switched off.[/b] Press [b]U[/b] (or the [b]TWR[/b] button) for the Squad record window and open [b]Settings[/b]: every feature has a switch, one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record.
 
 [h2]Your squad's story[/h2]
 [list]
-[*][b]Squad record[/b] (press [b]U[/b]): kills by faction, knockouts, limbs taken and lost, damage, fights won, last stands, distance walked, ridden and sailed, crafting, and hours on every kind of work.
-[*][b]75 titles[/b] from real deeds: the Hard Hand, Bonepicker, the Headsman, the Walker... Kill the Holy Lord Phoenix and you become [b]Narko[/b].
-[*][b]Factions react to your titles[/b]: some admire, some fear, some despise and won't hire you. An admiring barman may give you a drink on the house.
-[*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, and an epitaph. [b]Save as text[/b] keeps it all.
-[*][b]Notices[/b] for skill levels and faction standing (+3 green, -3 red). Your people mourn the fallen by name, and grieve for days.
+[*][b]Squad record:[/b] kills by faction, knockouts, limbs taken and lost, fights won, last stands, distance and time on every kind of work.
+[*][b]Titles[/b] earned from real deeds (the Hard Hand, the Headsman...) and named kills: kill the Holy Lord Phoenix and you become [b]Narko[/b]. Factions react by their own nature.
+[*][b]History[/b] and [b]the Fallen[/b]: who died, where, who killed them, whether they were avenged, an epitaph each.
+[*][b]Keepsakes:[/b] when someone falls, a squadmate keeps a keepsake that tells their story.
+[*][b]Notices[/b] for skill levels and for a faction's standing with you rising or falling.
+[*][b]Kindness remembered:[/b] people you free or save have a word for you when you visit their town.
+[*][b]Save chronicle:[/b] your story as a page for your browser.
 [/list]
 
 [h2]A world that talks[/h2]
 [list]
-[*]Thousands of new lines, checked against the lore, for townsfolk, bosses and factions vanilla barely voices.
-[*][b]Bar talk[/b], [b]town criers[/b] with the real news of your world, [b]lookouts[/b] who call out hostiles by name, and rumours about what actually happened: who you killed, which outlaw took a beating, which town is at war. News stays near where it happened.
-[*][b]The Atlas[/b]: the places you know and the people talked about, filled by the gossip your squad really overhears. Every faction you've met, how it stands with you and its own title for you (from Heathen to The Devil). With Meitou 0.19, each person's page shows their face.
+[*]Thousands of new lines, checked against the lore, for people vanilla barely voices. Those who never speak in the base game, like the Fogmen, stay that way.
+[*][b]Bar talk[/b], [b]town criers[/b] calling out the real news of your world, and [b]rumors[/b] about what actually happened.
+[*][b]People notice what you carry:[/b] a boss's head, the Holy Seal, a boss's Meitou blade.
+[*][b]Prisoners[/b] have something to say from the cage, captured leaders like Tinfist and Tengu included.
+[*][b]Lookouts[/b] call out factions at war with you, and squads grieve their dead.
+[*][b]The Atlas:[/b] places and people you've heard of, filled by gossip you overhear.
+[*][b]Ask for news:[/b] right-click someone in a town.
+[*][b]News from other mods:[/b] when another mod reports a town falling or an upset in the arena, people near it talk about it.
 [/list]
 
-[h2]Rivals: the ones who got away[/h2]
-Win a fight and leave someone alive, and they may not let it go. The survivor, the actual person your squad beat, takes a new name for what you did to them: [i]Hollin One-Arm[/i], [i]Tesk Crutch[/i], [i]Mara the Unbowed[/i]. Once you've walked away, word reaches you that they crawled off and swore to come back.
+[h2]Plays well with other mods[/h2]
+TWR reads what other mods do and shares its own story with them. The ones it works with most closely:
 [list]
-[*]A day or two later they come [b]hunting your squad[/b], across the map, a little stronger each time. One who lost a leg comes back on an iron leg.
-[*]Beat them and they may get away again. Lose, and they'll boast about it in every bar.
-[*]Kill them or put them in chains to end it for good.
-[*]Townsfolk near a rival talk about them by name, the Atlas keeps their story, and your History and Recap note every turn.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634]Supply Lines[/url]:[/b] sieges, famines and raided caravans become town news, and locals you ask talk about their town's hunger, prices and shortages. Your thefts, and the townsfolk you knock out or kill, cost the town in return.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url]:[/b] your squad's talk knows your heat, your rivals and who's hunting you. TWR tells it who you saved and who died, and leaves the after-fight and first-aid banter to it.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834435274]Guild & Quests[/url]:[/b] guild jobs, seals and rank count toward your titles and show up in History.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834270498]Raid Commander[/url]:[/b] raids on your base go into your record, whether you beat them off or they overran you.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837629983]Recap[/url]:[/b] your titles, last stands and the bounty hunters sent after you show up in "Previously on your adventure".
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841575072]Proving Grounds[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842016392]Sparring[/url]:[/b] bouts and spars are sport, so no heat and no rivals. Arena wins become news, and ten knockouts in training earn the Drillmaster.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838346946]Execution[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838915159]Brutality[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3842289155]Amputations[/url]:[/b] finishing blows count toward the Headsman, a lost limb counts once, and surgery on an operating table is an amputation, not something the town holds against you.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837593428]Kenshi Ultimate Overhaul[/url]:[/b] TWR's raids stand aside for its wars, and the Atlas follows its town takeovers.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856705467]Apprenticeship[/url]:[/b] teaching your squad and graduating apprentices earns five titles.
 [/list]
-With no rival about, your next won fight that leaves someone notable alive always makes one. With one about, now and then more, at most three at a time.
+[b]More than 20 others[/b] are checked to run beside TWR, Rivalry Core and Fiefdom among them: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861057662]the TWR companion collection[/url].
 
-[h2]Outlaws and work[/h2]
+[h2]Rivals and bounty hunters[/h2]
+Leave someone alive and they may come back, renamed for what you did ([i]Hollin One-Arm[/i]) and stronger each time. Take a limb and they return on what their people can afford. Beat one often enough and they may ask to join you.
+
+[b]Bounty hunters:[/b] push a town too far and it hires a crew to track you down.
+
+[h2]Outlaws, crime and work[/h2]
 [list]
-[*][b]36 named outlaws[/b] who roam their own ground (when one falls, someone from their gang takes over a few days later under a new name, with a backstory and a bounty of their own), with contracts, bounties that grow while they raid, and pay that rises with the distance. Finished contracts warm the faction that posted them (up to friendly, never allied).
-[*][b]Quests and errands[/b] from townsfolk, [b]alms and offerings[/b] for the Empire's poor, Okran's temple or the Anti-Slavers, and [b]town heat[/b]: towns remember your crimes, and it fades with time.
+[*][b]40 named outlaws[/b] with bounties that grow while they raid. When a big one falls, someone from their gang takes over.
+[*][b]12 recruits[/b] waiting in bars, each with their own story and their own job once they join.
+[*][b]Jobs tab:[/b] every open job, who gave it, where to go and the pay.
+[*][b]Witnesses and town heat:[/b] towns remember your crimes for a while.
+[*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction toward you.
 [*][b]Trophies and keepsakes[/b] in a new neck slot.
-[*][b]Bounty hunters[/b]: make a town hunt you and it hires a crew to bring you in. They follow you across the map and attack. Beat them and one carries a warrant with your squad's name on it. Hurt a named outlaw's people and they may send men after you too.
-[*][b]Squad roles[/b] (Meitou 0.19): give a squad a routine from the game's own NPC AI (guard your base, patrol, rest, wander) or have it [b]escort[/b] another squad. Your orders always come first.
+[*][b]Off by default:[/b] moving outlaw camps, raids, map marks, prisoner cases and more.
 [/list]
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 or later[/b] (0.19 or 0.20 recommended). Subscribe, then tick [b]LivingWasteland[/b] (the working name) in the Meitou launcher, below your other mods.
-[*]Nearly every feature can be switched off in the Settings tab (press U). New game recommended.
+[*][b]MeitouClient 0.17.3 to 0.47 (0.44.1 tested).[/b] Multiplayer needs 0.28 or newer.
+[*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
+[*]New game recommended: in an existing save your record starts from zero.
+[*][b]Multiplayer:[/b] works for every player (same TWR version on all games). Not yet tested in a real game: logs welcome.
 [/list]
 
-[h2]Reporting a bug[/h2]
-Quit Meitou, then send [b]log.txt[/b] from %LOCALAPPDATA%\Meitou\versions\<your version> in the comments or on Discord, with a few words on what happened. (The log is replaced the next time Meitou starts.) Press F10 and pick "Wasteland Remembers: squad record" to see which build you have.
-
-[h2]Known in this version[/h2]
+[h2]Help[/h2]
 [list]
-[*]The neck slot has no label yet (Meitou's slot API has none).
-[*]Moving outlaw camps and harassment raids are still in testing and [b]off by default[/b].
-[*]Rivals, bounty hunters, outlaw reprisals and outlaw successors are new: on by default, and each can be switched off in Settings if anything looks wrong.
+[*][b]"Script mod not loaded: built for Meitou ..." after an update:[/b] Steam has kept the old download. Unsubscribe, delete [i]steamapps/workshop/content/233860/3839368189[/i], then subscribe again.
+[*][b]Reporting a bug:[/b] quit Meitou, run [b]Save logs for a bug report.bat[/b] in TWR's Workshop folder, and post the zip in [url=https://discord.com/channels/1560771083626487908/1571024548898275428]TWR's thread on the Meitou Discord[/url].
 [/list]
 
-[h2]Plays well with[/h2]
-[b]Recap[/b] (our titles, last stands and more join its story), [b]Execution[/b] and [b]Brutality[/b] (every finishing blow and severed limb counts), [b]Guild & Quests[/b], [b]Raid Commander[/b], [b]Quest Log & Town Map[/b], [b]Meitou Transport[/b] and [b]Kenshi Ultimate Overhaul[/b] (its armies march for real; our raids step aside). With [b]Landmark Banners[/b] the Atlas lists what each town you visited has (a bar, a doctor, a police station). With [b]TimeLight Map[/b], both sit top right by default: move the map (console: topcam corner bottom-right) or our button (Settings > Squad record button position).
+[h2]Made with generative AI[/h2]
+Made largely with Claude Code.
 
-[h2]Credits[/h2]
-[b]VlcekM[/b] and the MeitouClient contributors; [b]BeatTheCount[/b] (Recap, Quest Log & Town Map, Raid Commander, Guild & Quests, KUO); [b]Jame[/b] (Execution), [b]mattresspad[/b] (Meitou Transport), [b]dxseba[/b] (Brutality). Ideas, not code: [b]Walnuts[/b]' Level Up Notifications, [b]Azamat97El[/b]'s Social lives and Live Streets, the [b]Squad Autonomy[/b] plugin. The Kenshi Wiki, kenshimap.com, and [b]Lo-Fi Games[/b]. No code from other mods is included.
-
-Made largely with Claude Code (generative AI).
+[h2]Credits and thanks[/h2]
+[list]
+[*][b]VlcekM[/b] and the MeitouClient contributors, and the Meitou Discord.
+[*]Fellow modders: [b]BeatTheCount[/b] (Recap, KUO and more), [b]Beep Tofuson[/b] (Rivalry Core, the neck charm models), [b]Jame / teppuM[/b] (Fiefdom, Living Voices, Execution), [b]mattresspad[/b], [b]dxseba[/b] and the Meitou Worldbuilding group.
+[*]Players: [b]Lodred[/b] (the idea for Kindness remembered) and [b]Jack[/b] (the log that found the bounty-hunter bug).
+[*]Ideas, not code: Walnuts, Azamat97El and the Squad Autonomy plugin.
+[*]The Kenshi Wiki editors, kenshimap.com and Lo-Fi Games.
+[/list]
+No code from other mods is included.

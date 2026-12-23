@@ -20,7 +20,7 @@ public static class Criers
     public static void Look(World world, Meitou.Simulation.Dialogue.DialogueSystem? talk, PopulationData? data)
     {
         if (talk is null || data is null || world.Player.Faction < 0) return;
-        if (!ReferenceEquals(seen, world)) { seen = world; lastCall.Clear(); }
+        if (!ReferenceEquals(seen, world)) { seen = world; lastCall.Clear(); silentDay.Clear(); }
         var table = world.Characters;
         var hot = table.Previous;
 
@@ -28,35 +28,66 @@ public static class Criers
         var squad = new List<(CharacterId Id, Vector3 At)>();
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c || c.Medical is { Incapacitated: true }) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c ||
+                c.Medical is { Incapacitated: true } || OtherModsPeople.Runs(world, c)) continue;
             if (c.InCombat) return;
             squad.Add((table.IdOf(s), hot[s].Position));
         }
         if (squad.Count == 0) return;
         int town = -1;
-        foreach (var (_, at) in squad) if (data.TownAt(at) is >= 0 and var t) { town = t; break; }
+        foreach (var (_, at) in squad)
+            if (data.TownAt(at) is >= 0 and var t && !TownHeatSite.Closed(data, t)) { town = t; break; }
         if (town < 0 || town >= data.SiteFactions.Count) return;
         int owner = data.SiteFactions[town];
         if (owner < 0 || owner == world.Player.Faction || data.Relations.Get(world.Player.Faction, owner) <= -30) return;
         if (lastCall.TryGetValue(town, out long last) && world.Tick - last < Every) return;
 
-        // the crier: a local of the owner's faction, the nearest one in reach
+        if (FindCrier(world, owner, squad) is not { } b) return;
+        lastCall[town] = world.Tick;
+        bool said = TalkPacer.Exempt(() => talk.FireEvent(world, b.Crier, b.Listener, CrierEvent));
+        // a silent crier is logged once per town per game day (Meitou #3077: 14 lines); the daily summary counts the calls
+        if (LwMod.Settings.LogChanges && (said || SilentFirstToday(town, (int)(world.GameHours / 24))))
+            LwMod.Log($"crier: {(said ? "called out" : "had nothing to say")} in {data.Sites[town].Town.Name}");
+    }
+
+    static readonly Dictionary<int, int> silentDay = [];
+
+    /// <summary>True the first time a town's crier is silent on a game day.</summary>
+    internal static bool SilentFirstToday(int town, int day)
+    {
+        if (silentDay.TryGetValue(town, out int was) && was == day) return false;
+        silentDay[town] = day;
+        return true;
+    }
+
+    // The nearest local in reach. Resolve sleep only when a local could be picked.
+    internal static (CharacterId Crier, CharacterId Listener, float D)? FindCrier(World world, int owner,
+        List<(CharacterId Id, Vector3 At)> squad)
+    {
+        var table = world.Characters;
+        var hot = table.Previous;
         (CharacterId Crier, CharacterId Listener, float D)? best = null;
         for (int s = 0; s < hot.Length; s++)
         {
             if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: false, Animal: null } c || c.Faction != owner) continue;
-            if (c.InCombat || c.IsImprisoned || !c.CarriedBy.IsNone || c.Medical is { Incapacitated: true }) continue;
-            if (Sleep.Is(world, table.IdOf(s))) continue;      // asleep (Meitou 0.19.1 lets no sleeper talk): pick someone awake
+            if (!WorldKinds.CanCryNews(c.InCombat, c.IsImprisoned, c.SlaveState == 1, !c.CarriedBy.IsNone,
+                c.Medical is { Incapacitated: true })) continue;
             var at = hot[s].Position;
+            var listener = CharacterId.None;
+            float distance = best?.D ?? float.PositiveInfinity;
             foreach (var (id, p) in squad)
             {
                 float d = Vector3.Distance(p, at);
-                if (d >= Near && d <= Far && (best is null || d < best.Value.D)) best = (table.IdOf(s), id, d);
+                if (d >= Near && d <= Far && d < distance)
+                {
+                    listener = id;
+                    distance = d;
+                }
             }
+            if (listener.IsNone) continue;
+            var candidate = table.IdOf(s);
+            if (!Sleep.Is(world, candidate)) best = (candidate, listener, distance);
         }
-        if (best is not { } b) return;
-        lastCall[town] = world.Tick;
-        bool said = TalkPacer.Exempt(() => talk.FireEvent(world, b.Crier, b.Listener, CrierEvent));
-        if (LwMod.Settings.LogChanges) LwMod.Log($"crier: {(said ? "called out" : "had nothing to say")} in {data.Sites[town].Town.Name}");
+        return best;
     }
 }

@@ -5,9 +5,9 @@ Read `content.py`'s header for the field list. This page tells you *what to writ
 
 ## Check your work (always)
 ```
-python3 modgen/build_mod.py <GAME_DATA_DIR> modgen/content/YOURPACK.json --out <OUT_DIR>
-python3 modgen/gamedb.py <GAME_DATA_DIR> list faction            # also: race, character, world_state, package, town, item
-python3 modgen/gamedb.py <GAME_DATA_DIR> list character "lord"  # substring filter
+python3 modgen/build_mod.py /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/gd modgen/content/YOURPACK.json --out /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/out_YOURPACK
+python3 modgen/gamedb.py /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/gd list faction            # also: race, character, world_state, package, town, item
+python3 modgen/gamedb.py /tmp/claude-0/-home-user/06ebc919-aca5-5c62-ae17-4bc990a143bc/scratchpad/gd list character "lord"  # substring filter
 ```
 Zero `ERROR`/`INVALID` lines is required. Fix every `warning` you can (unknown /TOKEN/s, long lines). All names must exist in the
 game data exactly as listed (use `list`); only official data is available (no third-party mods). Never edit files outside
@@ -17,12 +17,14 @@ game data exactly as listed (use `list`); only official data is available (no th
 * NPCs have **dialogue packages**: lists of (dialogue, event). When an event happens to an NPC, the engine looks at every
   dialogue it has for that event, drops those whose conditions fail, and plays one. Our compiler attaches your dialogue to
   the packages of the factions you name, so list the right `factions`.
+* `repeat` is the game's code for how long before the same is said again, **not hours**: 0 no pause, 6 twenty minutes, 1 two hours, 2 six
+  hours, 3 two days, 4 a week, 5 once ever. The build refuses any other number.
 * A **dialogue** has alternative first `lines` (one is picked), conditions, and a `chance` (%) and `repeat` limit. A
   **line** has up to 8 `say` variants (one is picked at random: use 4 to 8 so the world does not repeat itself) and an
   optional `speaker`, `effects`, and `then` (lines that follow it). A normal bark is just one line.
 * Conditions that exist for you: `factions` (my faction, any of), `target_factions`, `races`, `target_races`, `in_town_of`
   (the town the speaker is in belongs to this faction), `states` (world states that must be true/false), `characters`
-  (the speaker is this unique), `relation` (my relation to the target, e.g. `["<", -20]`), `personality` (one tag), and `if` with
+  (the speaker is this unique), `relation` (how the target stands with my faction, e.g. `["<", -20]`; a `DC_RELATIONS` in `if` needs `"who": "target"`), `personality` (one tag), and `if` with
   any `DC_...` condition (see `modgen/enums.json`; value 1 = true, 0 = false, numbers for amounts). `player_only: true`
   restricts a line to when it is aimed at the player.
 * **World states** record what happened. `{"name": "Seta killed by player", "npc": "High Inquisitor Seta", "is": "dead",
