@@ -507,7 +507,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         if (SupplyLinesLink.Hardship(NodeOf(data.Sites[site])) is not { } town || EconomyTalkRules.Topic(town) is not { } topic) return null;
         if (hardshipTold.TryGetValue((site, topic), out double last) && world.GameHours >= last && world.GameHours - last < 12) return null;
         if (EconomyTalkRules.Line(topic, roll) is not { } template) return null;
-        string line = UiLanguage.Format(template, TownNames.Clean(data.Sites[site].Town.Name), EconomyTalkRules.Words(town.ScarceGood) ?? "");
+        string line = UiLanguage.Format(template, TownNames.Clean(data.Sites[site].Town.Name), UiLanguage.Text(EconomyTalkRules.Words(town.ScarceGood) ?? ""));
         return new Hardship(site, topic, line, EconomyTalkRules.Serious(topic));
     }
 
