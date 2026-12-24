@@ -687,7 +687,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 (bool Leg, bool Arm, ProstheticRules.Tier Tier) mended = cold is not null ? Mend(cold) : (false, false, ProstheticRules.Tier.Poor);
                 Reported(world, r, fresh: true);   // word on the road says where they set out from
                 Tell(world, $"Word on the road: {r.Name} is hunting your squad{ProstheticRules.Arrival(mended.Tier, mended.Leg, mended.Arm)}.",
-                    $"{r.Name} came looking for the squad{(r.Returns > 0 ? " again" : "")}.", 0);
+                    r.Returns > 0 ? $"{r.Name} came looking for the squad again." : $"{r.Name} came looking for the squad.", 0);
                 LwMod.Log(FormattableString.Invariant($"rivals: {r.Name} is hunting the squad (return {r.Returns + 1}); actor {origin}, recovery {(r.Prepared ? "complete" : "pending")}, pursuit pending, gives up in {r.Next - world.GameHours:0} h, tick {world.Tick}"));
             }
             else if (r.Phase == Phase.Hunting)

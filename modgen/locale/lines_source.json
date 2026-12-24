@@ -116524,6 +116524,10 @@
 "context": "code Atlas.cs:322"
 },
 {
+"text": "visited",
+"context": "code Atlas.cs:326"
+},
+{
 "text": "on your map",
 "context": "code Atlas.cs:326"
 },
@@ -117128,16 +117132,24 @@
 "context": "code CompanionMemorials.cs:23"
 },
 {
-"text": "{0}, a companion of the squad, died {1} {2}.",
+"text": "{0}, a companion of the squad, died in {1}.",
 "context": "code CompanionMemorials.cs:41"
 },
 {
-"text": "{0}, a companion of the squad, died on day {1} {2} {3}.",
-"context": "code CompanionMemorials.cs:55"
+"text": "{0}, a companion of the squad, died at {1}.",
+"context": "code CompanionMemorials.cs:41"
+},
+{
+"text": "{0}, a companion of the squad, died on day {1} in the wilds.",
+"context": "code CompanionMemorials.cs:57"
+},
+{
+"text": "{0}, a companion of the squad, died on day {1} at {2}.",
+"context": "code CompanionMemorials.cs:58"
 },
 {
 "text": "Known as {0}",
-"context": "code CompanionMemorials.cs:56"
+"context": "code CompanionMemorials.cs:59"
 },
 {
 "text": "{0} paid a fine and the bounty was dropped.",
@@ -117452,100 +117464,128 @@
 "context": "code Deeds.cs:626"
 },
 {
+"text": "{0} lost an arm{1}.",
+"context": "code Deeds.cs:692"
+},
+{
+"text": "{0} lost a leg{1}.",
+"context": "code Deeds.cs:692"
+},
+{
+"text": "{0} lost a {1}{2}.",
+"context": "code Deeds.cs:692"
+},
+{
+"text": "{0} had an arm amputated{1}.",
+"context": "code Deeds.cs:705"
+},
+{
+"text": "{0} had a leg amputated{1}.",
+"context": "code Deeds.cs:705"
+},
+{
+"text": "{0} had a {1} amputated{2}.",
+"context": "code Deeds.cs:705"
+},
+{
 "text": "{0} was the last one standing.",
-"context": "code Deeds.cs:751"
+"context": "code Deeds.cs:756"
 },
 {
 "text": "A fight went badly: {0} went down.",
-"context": "code Deeds.cs:759"
+"context": "code Deeds.cs:764"
 },
 {
 "text": "The squad traded blows and came away without a win.",
-"context": "code Deeds.cs:760"
+"context": "code Deeds.cs:765"
 },
 {
 "text": "A fight with {0} down. {1} came through it.",
-"context": "code Deeds.cs:762"
+"context": "code Deeds.cs:767"
 },
 {
 "text": "{0} became known as {1}.",
-"context": "code Deeds.cs:937"
+"context": "code Deeds.cs:942"
 },
 {
 "text": "Titles within reach",
-"context": "code Deeds.cs:962"
+"context": "code Deeds.cs:967"
 },
 {
 "text": "With the squad.",
-"context": "code Deeds.cs:968"
+"context": "code Deeds.cs:973"
 },
 {
 "text": "In the squad's record.",
-"context": "code Deeds.cs:968"
+"context": "code Deeds.cs:973"
 },
 {
 "text": "{0} confirmed kills, {1} fights won.",
-"context": "code Deeds.cs:969"
+"context": "code Deeds.cs:974"
 },
 {
 "text": "Within reach: {0}",
-"context": "code Deeds.cs:972"
-},
-{
-"text": "Fell",
 "context": "code Deeds.cs:977"
 },
 {
-"text": "{0} {1} {2} on day {3}",
-"context": "code Deeds.cs:978"
-},
-{
-"text": "{0}.\nServed {1}, with {2} confirmed kills.",
+"text": "Fell",
 "context": "code Deeds.cs:982"
 },
 {
-"text": "Battle-tested Companion",
-"context": "code Deeds.cs:1071"
+"text": "{0} in the wilds on day {1}",
+"context": "code Deeds.cs:984"
 },
 {
-"text": "the squad",
+"text": "{0} at {1} on day {2}",
+"context": "code Deeds.cs:984"
+},
+{
+"text": "{0}.\nServed {1}, with {2} confirmed kills.",
+"context": "code Deeds.cs:988"
+},
+{
+"text": "Battle-tested Companion",
 "context": "code Deeds.cs:1077"
 },
 {
+"text": "the squad",
+"context": "code Deeds.cs:1083"
+},
+{
 "text": "Titles: {0} of {1} earned",
-"context": "code Deeds.cs:1085"
+"context": "code Deeds.cs:1091"
 },
 {
 "text": "the squad (outgrown)",
-"context": "code Deeds.cs:1093"
+"context": "code Deeds.cs:1099"
 },
 {
 "text": "Nothing yet.",
-"context": "code Deeds.cs:1106"
+"context": "code Deeds.cs:1112"
 },
 {
 "text": "Day {0}, {1}: {2}",
-"context": "code Deeds.cs:1107"
+"context": "code Deeds.cs:1113"
 },
 {
 "text": "Died at home",
-"context": "code Deeds.cs:1185"
+"context": "code Deeds.cs:1191"
 },
 {
 "text": "No world yet.",
-"context": "code Deeds.cs:1361"
+"context": "code Deeds.cs:1367"
 },
 {
 "text": "Nothing here yet.",
-"context": "code Deeds.cs:1374"
+"context": "code Deeds.cs:1380"
 },
 {
 "text": "first aid",
-"context": "code Deeds.cs:1420"
+"context": "code Deeds.cs:1426"
 },
 {
 "text": "sneak attacks",
-"context": "code Deeds.cs:1424"
+"context": "code Deeds.cs:1430"
 },
 {
 "text": "dear food",
@@ -117652,36 +117692,36 @@
 "context": "code Hunters.cs:142"
 },
 {
-"text": "One of them carried a warrant with your squad's name on it.",
-"context": "code Hunters.cs:160"
-},
-{
-"text": "The bounty hunters {0} hired are finished.{1}",
-"context": "code Hunters.cs:160"
-},
-{
-"text": "wiped out",
+"text": "The bounty hunters {0} hired are finished. One of them carried a warrant with your squad's name on it.",
 "context": "code Hunters.cs:161"
 },
 {
-"text": "The bounty hunters {0} hired were {1}.",
-"context": "code Hunters.cs:161"
+"text": "The bounty hunters {0} hired are finished.",
+"context": "code Hunters.cs:162"
+},
+{
+"text": "The bounty hunters {0} hired were beaten.",
+"context": "code Hunters.cs:163"
+},
+{
+"text": "The bounty hunters {0} hired were wiped out.",
+"context": "code Hunters.cs:163"
 },
 {
 "text": "Word on the road: {0} has hired blades to bring you in.",
-"context": "code Hunters.cs:238"
+"context": "code Hunters.cs:240"
 },
 {
 "text": "{0} hired bounty hunters to bring your squad in.",
-"context": "code Hunters.cs:239"
+"context": "code Hunters.cs:241"
 },
 {
 "text": "following you",
-"context": "code Hunters.cs:681"
+"context": "code Hunters.cs:683"
 },
 {
 "text": "a pursuer",
-"context": "code Hunters.cs:843"
+"context": "code Hunters.cs:845"
 },
 {
 "text": "killed by player",
@@ -117736,7 +117776,11 @@
 "context": "code KeepsakeText.cs:40"
 },
 {
-"text": "{0} was with the squad only {1} day{2}.",
+"text": "{0} was with the squad only 1 day.",
+"context": "code KeepsakeText.cs:50"
+},
+{
+"text": "{0} was with the squad only {1} days.",
 "context": "code KeepsakeText.cs:50"
 },
 {
@@ -117786,6 +117830,10 @@
 {
 "text": "Not yet avenged.",
 "context": "code KeepsakeText.cs:74"
+},
+{
+"text": "1 kill",
+"context": "code KeepsakeText.cs:79"
 },
 {
 "text": "{0} of {1} fights won",
@@ -117928,11 +117976,19 @@
 "context": "code LandmarkLink.cs:34"
 },
 {
-"text": "The squad {0} {1}.",
+"text": "The squad captured {0}.",
 "context": "code LeaderStories.cs:24"
 },
 {
-"text": "Word reached {0} that the squad {1} {2}.",
+"text": "The squad killed {0}.",
+"context": "code LeaderStories.cs:24"
+},
+{
+"text": "Word reached {0} that the squad captured {1}.",
+"context": "code LeaderStories.cs:36"
+},
+{
+"text": "Word reached {0} that the squad killed {1}.",
 "context": "code LeaderStories.cs:36"
 },
 {
@@ -118588,11 +118644,11 @@
 "context": "code OutpostMemories.cs:481"
 },
 {
-"text": "First recorded",
+"text": "First recorded on day {0}.",
 "context": "code OutpostMemories.cs:489"
 },
 {
-"text": "{0} on day {1}.",
+"text": "Founded on day {0}.",
 "context": "code OutpostMemories.cs:489"
 },
 {
@@ -118632,11 +118688,11 @@
 "context": "code PanelLines.cs:43"
 },
 {
-"text": "kill",
+"text": "1 kill, {0} of {1} fights won",
 "context": "code PanelLines.cs:46"
 },
 {
-"text": "{0} {1}, {2} of {3} fights won",
+"text": "{0} kills, {1} of {2} fights won",
 "context": "code PanelLines.cs:46"
 },
 {
@@ -118844,6 +118900,10 @@
 "context": "code Raids.cs:223"
 },
 {
+"text": "kill",
+"context": "code RecordView.cs:191"
+},
+{
 "text": "finished off",
 "context": "code RecordView.cs:191"
 },
@@ -119000,7 +119060,11 @@
 "context": "code Rivals.cs:528"
 },
 {
-"text": "{0} came looking for the squad{1}.",
+"text": "{0} came looking for the squad again.",
+"context": "code Rivals.cs:690"
+},
+{
+"text": "{0} came looking for the squad.",
 "context": "code Rivals.cs:690"
 },
 {
@@ -119896,20 +119960,12 @@
 "context": "code StatsPanel.cs:847"
 },
 {
-"text": "places",
-"context": "pack atlas: name"
-},
-{
 "text": "Okran's Pride",
 "context": "pack atlas: region"
 },
 {
 "text": "The Holy Nation's capital. The Holy Lord Phoenix sits on his throne there.",
 "context": "pack atlas: known"
-},
-{
-"text": "explored",
-"context": "pack atlas: name"
 },
 {
 "text": "Two towns in one: the Phoenix's walled quarter, and everyone else outside it.",
@@ -119965,7 +120021,7 @@
 },
 {
 "text": "Okran's Fist",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the Arm of Okran",
@@ -120237,7 +120293,7 @@
 },
 {
 "text": "Mud Town",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A Swamper village north of Shark.",
@@ -120253,7 +120309,7 @@
 },
 {
 "text": "Rot",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A Hounds village in the Swamp.",
@@ -120341,7 +120397,7 @@
 },
 {
 "text": "The Bastion",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "between Darkfinger and Sinkuun",
@@ -120437,7 +120493,7 @@
 },
 {
 "text": "Throne of the Bugmaster",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Arach",
@@ -120473,7 +120529,7 @@
 },
 {
 "text": "Tower of Fog",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "off the coast of Vain",
@@ -120509,7 +120565,7 @@
 },
 {
 "text": "Swamp Ninja Base",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the South Wetlands",
@@ -120529,7 +120585,7 @@
 },
 {
 "text": "Cactus Den",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Spine Canyon",
@@ -120549,7 +120605,7 @@
 },
 {
 "text": "Red Sabre Hideout",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "The Red Sabres' hideout in the south-west Swamp.",
@@ -120565,7 +120621,7 @@
 },
 {
 "text": "Dust King Tower",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A fortified tower in the Border Zone. The Dust King's.",
@@ -120597,7 +120653,7 @@
 },
 {
 "text": "Cult Village",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A village on the coast where the Preacher's cult lives.",
@@ -120613,7 +120669,7 @@
 },
 {
 "text": "Tower of Abuse",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Venge",
@@ -120633,7 +120689,7 @@
 },
 {
 "text": "Tengu's Vault",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the Skimsands",
@@ -120653,7 +120709,7 @@
 },
 {
 "text": "Flotsam Village",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the Hidden Forest",
@@ -120685,7 +120741,7 @@
 },
 {
 "text": "Eyesocket",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A slave camp on a hill by the coast.",
@@ -120713,7 +120769,7 @@
 },
 {
 "text": "Black Dog HQ",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "The Black Dogs' snailhouse, west of Black Scratch.",
@@ -120729,7 +120785,7 @@
 },
 {
 "text": "Bast",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A United Cities city the Holy Nation destroyed.",
@@ -120745,7 +120801,7 @@
 },
 {
 "text": "Rebel Base",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A small bar in the Border Zone where outlaws drink.",
@@ -120797,7 +120853,7 @@
 },
 {
 "text": "Stone Camp",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "between Stoat and Sho-Battai",
@@ -120817,7 +120873,7 @@
 },
 {
 "text": "Slave Farm",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "near Heng",
@@ -120837,7 +120893,7 @@
 },
 {
 "text": "Holy Mines",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Skinner's Roam and Okran's Gulf",
@@ -120857,7 +120913,7 @@
 },
 {
 "text": "Holy Farm",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Okran's Pride and Okran's Valley",
@@ -120949,7 +121005,7 @@
 },
 {
 "text": "The Old Prison",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A bandit stronghold south of Mourn.",
@@ -120993,7 +121049,7 @@
 },
 {
 "text": "Shek Ruins",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Broken buildings on a hill east of Admag.",
@@ -121009,7 +121065,7 @@
 },
 {
 "text": "Southern Hive Village",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the Royal Valley",
@@ -121029,7 +121085,7 @@
 },
 {
 "text": "Hive Village",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Vain and Dreg",
@@ -121049,7 +121105,7 @@
 },
 {
 "text": "Distant Hive Village",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A Western Hive village far from the others, in Sinkuun.",
@@ -121065,7 +121121,7 @@
 },
 {
 "text": "Settled Nomad Village",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "Dreg",
@@ -121085,7 +121141,7 @@
 },
 {
 "text": "Ashland Dome I",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A great dome in the Ashlands, south-east of the Skinhouse.",
@@ -121113,7 +121169,7 @@
 },
 {
 "text": "Expedition 4",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "A town the Tech Hunters built and left, in Stobe's Garden.",
@@ -121129,7 +121185,7 @@
 },
 {
 "text": "Burn's Tower",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the Floodlands",
@@ -121149,7 +121205,7 @@
 },
 {
 "text": "Spider Factory",
-"context": "pack atlas: name"
+"context": "pack atlas: place name"
 },
 {
 "text": "the Forbidden Isle",
@@ -121168,12 +121224,8 @@
 "context": "pack atlas: explored"
 },
 {
-"text": "people",
-"context": "pack atlas: name"
-},
-{
 "text": "Holy Lord Phoenix",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Holy Lord",
@@ -121189,7 +121241,7 @@
 },
 {
 "text": "Emperor Tengu",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "Emperor of the United Cities",
@@ -121201,7 +121253,7 @@
 },
 {
 "text": "Esata the Stone Golem",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "Queen of the Shek",
@@ -121213,7 +121265,7 @@
 },
 {
 "text": "Seto",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "Esata's daughter",
@@ -121225,7 +121277,7 @@
 },
 {
 "text": "Tinfist",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Anti-Slavers",
@@ -121241,7 +121293,7 @@
 },
 {
 "text": "Moll",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Flotsam Ninjas",
@@ -121257,7 +121309,7 @@
 },
 {
 "text": "High Inquisitor Valtena",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "High Inquisitor of Okran's Shield",
@@ -121269,7 +121321,7 @@
 },
 {
 "text": "Lord Ohta",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a noble of Heft",
@@ -121281,7 +121333,7 @@
 },
 {
 "text": "Lord Nagata",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "lord of Sho-Battai",
@@ -121293,7 +121345,7 @@
 },
 {
 "text": "Lady Tsugi",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "lady of Brink",
@@ -121305,7 +121357,7 @@
 },
 {
 "text": "Lord Inaba",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "lord of Stoat",
@@ -121317,7 +121369,7 @@
 },
 {
 "text": "Lord Yoshinaga",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a noble of the Cities",
@@ -121333,7 +121385,7 @@
 },
 {
 "text": "Longen",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a Traders Guild lord",
@@ -121345,7 +121397,7 @@
 },
 {
 "text": "Cannibal Grand Wizard",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Gran' Wizard",
@@ -121361,7 +121413,7 @@
 },
 {
 "text": "Meat Lord",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the host of the First Village",
@@ -121377,7 +121429,7 @@
 },
 {
 "text": "Alder Quill",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Quiet Cook",
@@ -121393,7 +121445,7 @@
 },
 {
 "text": "Mother Brine",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Salt Mother",
@@ -121409,7 +121461,7 @@
 },
 {
 "text": "Bugmaster",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Bugmaster",
@@ -121429,7 +121481,7 @@
 },
 {
 "text": "Mad Cat-Lon",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Exile",
@@ -121445,7 +121497,7 @@
 },
 {
 "text": "Fog Prince",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a Fog Prince",
@@ -121461,7 +121513,7 @@
 },
 {
 "text": "Savant",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "lord of the Skin Bandits",
@@ -121481,7 +121533,7 @@
 },
 {
 "text": "Shade",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Swamp Ninjas",
@@ -121501,7 +121553,7 @@
 },
 {
 "text": "Sand Ninja Oni",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Sand Ninjas",
@@ -121521,7 +121573,7 @@
 },
 {
 "text": "Red Sabre Boss",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "boss of the Red Sabres",
@@ -121541,7 +121593,7 @@
 },
 {
 "text": "Dust King",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Dust King",
@@ -121557,7 +121609,7 @@
 },
 {
 "text": "Boss Simion",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "boss of the Rebel Farmers",
@@ -121573,7 +121625,7 @@
 },
 {
 "text": "The Preacher",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "the Preacher",
@@ -121589,7 +121641,7 @@
 },
 {
 "text": "Valamon",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Reavers",
@@ -121609,7 +121661,7 @@
 },
 {
 "text": "Sadneil",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "keeper of the Skeleton Bar",
@@ -121621,7 +121673,7 @@
 },
 {
 "text": "Agnu",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a prisoner of the Thrall Masters",
@@ -121637,7 +121689,7 @@
 },
 {
 "text": "Gutterhead",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Scavengers",
@@ -121653,7 +121705,7 @@
 },
 {
 "text": "Flying Bull",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a Shek extremist",
@@ -121677,7 +121729,7 @@
 },
 {
 "text": "Ghost",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a Shek outcast",
@@ -121697,7 +121749,7 @@
 },
 {
 "text": "Blue Eyes",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a smuggler and con artist",
@@ -121713,7 +121765,7 @@
 },
 {
 "text": "Tora The Fearless",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A Shek warrior the Kingdom calls dishonoured.",
@@ -121721,7 +121773,7 @@
 },
 {
 "text": "Slave Master Haga",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a slave master",
@@ -121733,7 +121785,7 @@
 },
 {
 "text": "Elder",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Skeleton Bandits",
@@ -121745,7 +121797,7 @@
 },
 {
 "text": "Big Gray",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "boss of the Grayflayers",
@@ -121757,7 +121809,7 @@
 },
 {
 "text": "Gorrillo",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a bandit boss",
@@ -121773,7 +121825,7 @@
 },
 {
 "text": "Crab Queen",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "queen of the Crab Raiders",
@@ -121789,7 +121841,7 @@
 },
 {
 "text": "Slave Mistress Ren",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "mistress of the Slave Farm",
@@ -121801,7 +121853,7 @@
 },
 {
 "text": "Slave Master Wada",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "master of Port South",
@@ -121813,7 +121865,7 @@
 },
 {
 "text": "Big Grim",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "leader of the Hounds",
@@ -121825,7 +121877,7 @@
 },
 {
 "text": "Head of Agriculture",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "an old official of the Empire",
@@ -121841,7 +121893,7 @@
 },
 {
 "text": "Orsa Quillon",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming dust boss",
@@ -121861,7 +121913,7 @@
 },
 {
 "text": "Benna Quillon",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Orsa Quillon's gang",
@@ -121873,7 +121925,7 @@
 },
 {
 "text": "Ferrant Dray",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering mercenary captain",
@@ -121889,7 +121941,7 @@
 },
 {
 "text": "Coll Varrick",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Ferrant Dray's gang",
@@ -121901,7 +121953,7 @@
 },
 {
 "text": "Hask Morrow",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering deserter",
@@ -121921,7 +121973,7 @@
 },
 {
 "text": "Tobin Ashe",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Hask Morrow's gang",
@@ -121933,7 +121985,7 @@
 },
 {
 "text": "Sarn Ashvael",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming starving bandit",
@@ -121953,7 +122005,7 @@
 },
 {
 "text": "Gristle Mott",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Sarn Ashvael's gang",
@@ -121965,7 +122017,7 @@
 },
 {
 "text": "Veldt Harrow",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a travelling slaver",
@@ -121985,7 +122037,7 @@
 },
 {
 "text": "Sella Harrow",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Veldt Harrow's gang",
@@ -121997,7 +122049,7 @@
 },
 {
 "text": "Borun Vahl",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming berserker",
@@ -122017,7 +122069,7 @@
 },
 {
 "text": "Ruk Vahl",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Borun Vahl's gang",
@@ -122029,7 +122081,7 @@
 },
 {
 "text": "Ilsa Hearthmourn",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering heretic",
@@ -122041,7 +122093,7 @@
 },
 {
 "text": "Brother Caddoc",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Ilsa Hearthmourn's gang",
@@ -122053,7 +122105,7 @@
 },
 {
 "text": "Hodd Crake",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming cannibal hunter",
@@ -122073,7 +122125,7 @@
 },
 {
 "text": "Wenna Crake",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Hodd Crake's gang",
@@ -122085,7 +122137,7 @@
 },
 {
 "text": "Pim Sillery",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a travelling tech thief",
@@ -122105,7 +122157,7 @@
 },
 {
 "text": "Doss Kettering",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Pim Sillery's gang",
@@ -122117,7 +122169,7 @@
 },
 {
 "text": "Teshin Ro",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering swordsman",
@@ -122133,7 +122185,7 @@
 },
 {
 "text": "Aiko Ro",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Teshin Ro's gang",
@@ -122145,7 +122197,7 @@
 },
 {
 "text": "Ysolde Gorehollow",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming blood raider",
@@ -122165,7 +122217,7 @@
 },
 {
 "text": "Marrow Jess",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Ysolde Gorehollow's gang",
@@ -122177,7 +122229,7 @@
 },
 {
 "text": "Marta Cull",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a raiding reaver captain",
@@ -122197,7 +122249,7 @@
 },
 {
 "text": "Fenn Cull",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Marta Cull's gang",
@@ -122209,7 +122261,7 @@
 },
 {
 "text": "Teodric Clackjaw",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming crab raider",
@@ -122229,7 +122281,7 @@
 },
 {
 "text": "Snapper Dunne",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Teodric Clackjaw's gang",
@@ -122253,7 +122305,7 @@
 },
 {
 "text": "Oshar Tal-Khesh",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Maruka Tal-Khesh's gang",
@@ -122265,7 +122317,7 @@
 },
 {
 "text": "Aldous Peel",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a travelling skin collector",
@@ -122281,7 +122333,7 @@
 },
 {
 "text": "Merrin Stitch",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Aldous Peel's gang",
@@ -122293,7 +122345,7 @@
 },
 {
 "text": "Mister Tuppence",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering skeleton bandit",
@@ -122309,7 +122361,7 @@
 },
 {
 "text": "Mister Ha'penny",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Mister Tuppence's gang",
@@ -122321,7 +122373,7 @@
 },
 {
 "text": "Ulla Weeper",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming shrieker",
@@ -122341,7 +122393,7 @@
 },
 {
 "text": "Keening Bel",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Ulla Weeper's gang",
@@ -122353,7 +122405,7 @@
 },
 {
 "text": "Dunmar Quell",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming Red Sabre",
@@ -122373,7 +122425,7 @@
 },
 {
 "text": "Sabre Hollis",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Dunmar Quell's gang",
@@ -122385,7 +122437,7 @@
 },
 {
 "text": "Gammer Tuck",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering rebel captain",
@@ -122401,7 +122453,7 @@
 },
 {
 "text": "Nan Tuck",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Gammer Tuck's gang",
@@ -122429,7 +122481,7 @@
 },
 {
 "text": "Kiri of the Torn Ribbon",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Sayo of the Grey Ribbon's gang",
@@ -122441,7 +122493,7 @@
 },
 {
 "text": "Cuddy Pell",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a drifting madman",
@@ -122457,7 +122509,7 @@
 },
 {
 "text": "Little Pell",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Cuddy Pell's gang",
@@ -122469,7 +122521,7 @@
 },
 {
 "text": "Tchik of Seven Voices",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming hiveless drone",
@@ -122489,7 +122541,7 @@
 },
 {
 "text": "Tchak of Three Voices",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Tchik of Seven Voices's gang",
@@ -122501,7 +122553,7 @@
 },
 {
 "text": "Elric Vosk",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering sellsword",
@@ -122517,7 +122569,7 @@
 },
 {
 "text": "Garrow Vosk",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Elric Vosk's gang",
@@ -122529,7 +122581,7 @@
 },
 {
 "text": "Pyke Ludlow",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming slave-freer",
@@ -122545,7 +122597,7 @@
 },
 {
 "text": "Esme Ludlow",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Pyke Ludlow's gang",
@@ -122557,7 +122609,7 @@
 },
 {
 "text": "Orrin Vask",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A slaver who buys cheap on the border and sells dear in the Nation's farms. He keeps his ledgers neater than his pens. He moves his stock along the desert roads, town to town.",
@@ -122565,7 +122617,7 @@
 },
 {
 "text": "Delia Vask",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Orrin Vask's gang",
@@ -122577,7 +122629,7 @@
 },
 {
 "text": "Aldric Roane",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "Once a Holy Sentinel, now wanted by the people he used to march with. He left the Nation over something he won't talk about. He keeps moving through the Nation's hills, away from his old order.",
@@ -122585,7 +122637,7 @@
 },
 {
 "text": "Brother Hale",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Aldric Roane's gang",
@@ -122597,7 +122649,7 @@
 },
 {
 "text": "Karrash Red-Hand",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A berserker who paints his hands in the blood of his last fight and doesn't wash until the next one. He drifts from fight to fight across the plains.",
@@ -122605,7 +122657,7 @@
 },
 {
 "text": "Karrash the Younger",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Karrash Red-Hand's gang",
@@ -122617,7 +122669,7 @@
 },
 {
 "text": "Veth of the Closed Hand",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A hiveless drone who runs a band of outcasts in the western Hive lands. It trades fairly and fights unfairly. His band crosses the Hive lands and rarely stops.",
@@ -122629,7 +122681,7 @@
 },
 {
 "text": "Veth of the Open Hand",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Veth of the Closed Hand's gang",
@@ -122641,7 +122693,7 @@
 },
 {
 "text": "Hollis Gantry",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A tech hunter who stopped asking permission to dig in other people's ruins. The towns he sells to don't ask either. He goes from ruin to ruin, selling what he digs up.",
@@ -122649,7 +122701,7 @@
 },
 {
 "text": "Tam Gantry",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Hollis Gantry's gang",
@@ -122661,7 +122713,7 @@
 },
 {
 "text": "Gaffer Marrowbone",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a roaming cannibal chief",
@@ -122673,7 +122725,7 @@
 },
 {
 "text": "Old Gristlejaw",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Gaffer Marrowbone's gang",
@@ -122685,7 +122737,7 @@
 },
 {
 "text": "Rennik Salt",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A dust boss who camps by the trade roads and takes a cut of whatever passes. He calls it rent. His band camps by the roads for a few nights at a time, then moves on.",
@@ -122693,7 +122745,7 @@
 },
 {
 "text": "Brin Salt",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Rennik Salt's gang",
@@ -122705,7 +122757,7 @@
 },
 {
 "text": "Slate Fennick",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a wandering outlaw captain",
@@ -122717,7 +122769,7 @@
 },
 {
 "text": "Corra Fennick",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Slate Fennick's gang",
@@ -122729,7 +122781,7 @@
 },
 {
 "text": "Brannoch Teel",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a travelling slave hunter",
@@ -122745,7 +122797,7 @@
 },
 {
 "text": "Wade Teel",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Brannoch Teel's gang",
@@ -122757,7 +122809,7 @@
 },
 {
 "text": "Hob Lenner",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "a raiding reaver",
@@ -122769,7 +122821,7 @@
 },
 {
 "text": "Ness Lenner",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Hob Lenner's gang",
@@ -122781,7 +122833,7 @@
 },
 {
 "text": "Dolan Pike",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "Leader of a starving band that grew too big to feed. They take what they need from anyone on the road. His people follow the caravans, starving or not.",
@@ -122789,7 +122841,7 @@
 },
 {
 "text": "Scrag Pike",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Dolan Pike's gang",
@@ -122801,7 +122853,7 @@
 },
 {
 "text": "Isolde Marr",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "A mercenary captain whose company works for anyone with the cats, outlaws included. She's turned down more jobs than she's taken, but never for being too dirty. The company goes wherever the pay is, camp to camp.",
@@ -122813,7 +122865,7 @@
 },
 {
 "text": "Bram Ostler",
-"context": "pack atlas: name"
+"context": "pack atlas: person name"
 },
 {
 "text": "who took over Isolde Marr's gang",
@@ -122824,8 +122876,116 @@
 "context": "pack atlas: about"
 },
 {
-"text": "lines",
-"context": "pack atlas: name"
+"text": "Vagrants",
+"context": "pack atlas: faction name"
+},
+{
+"text": "The poor and the starving of the United Cities. Plenty of them end up as bandits in Heng and the Great Desert.",
+"context": "pack atlas: about"
+},
+{
+"text": "Keep the bars in the Hub, Mourn and the rebel base, and see off bandits who come too near them.",
+"context": "pack atlas: about"
+},
+{
+"text": "Criminals on the run from the Holy Nation. Hunger makes them bold, but they leave strangers be unless crossed.",
+"context": "pack atlas: about"
+},
+{
+"text": "Drifters",
+"context": "pack atlas: faction name"
+},
+{
+"text": "Not a faction so much as a word for those who belong to none: wanderers, treasure hunters, the odd lost soul.",
+"context": "pack atlas: about"
+},
+{
+"text": "Nomads",
+"context": "pack atlas: faction name"
+},
+{
+"text": "Herders who move their goats and pack beasts across the desert. Their camps are open to travellers.",
+"context": "pack atlas: about"
+},
+{
+"text": "Hounds",
+"context": "pack atlas: faction name"
+},
+{
+"text": "The strongest gang in the Swamp, run from Shark by Big Grim. They grow the hemp that becomes hashish.",
+"context": "pack atlas: about"
+},
+{
+"text": "Run the farm shops in United Cities towns, and want nothing to do with hemp, hashish or bloodrum.",
+"context": "pack atlas: about"
+},
+{
+"text": "Hungry men who prowl the edges of Holy Nation land in packs, with no leader beyond whoever shouts loudest.",
+"context": "pack atlas: about"
+},
+{
+"text": "The Dust King's men, better armed than the starving sort. They work the Border Zone and Shem and take tribute.",
+"context": "pack atlas: about"
+},
+{
+"text": "Rebel Farmers",
+"context": "pack atlas: faction name"
+},
+{
+"text": "The poorest farmers of the United Cities, up in arms under Boss Simion and his fort.",
+"context": "pack atlas: about"
+},
+{
+"text": "Slave Hunters",
+"context": "pack atlas: faction name"
+},
+{
+"text": "Recapture runaway slaves for money, and take anyone they find knocked down and alone.",
+"context": "pack atlas: about"
+},
+{
+"text": "Manhunters",
+"context": "pack atlas: faction name"
+},
+{
+"text": "The better-armed cousins of the slave hunters. They keep their distance from towns and police.",
+"context": "pack atlas: about"
+},
+{
+"text": "Fishmen",
+"context": "pack atlas: faction name"
+},
+{
+"text": "Gurglers from the island south of Catun. They drag the wounded back to their nests and never say a word.",
+"context": "pack atlas: about"
+},
+{
+"text": "Fogmen",
+"context": "pack atlas: faction name"
+},
+{
+"text": "Deadhive of the Fog Islands. Whatever they catch is carried off to their princes and eaten alive.",
+"context": "pack atlas: about"
+},
+{
+"text": "Skeletons of the Sonorous Dark who take humans for their skin and turn it into clothing.",
+"context": "pack atlas: about"
+},
+{
+"text": "Swamp bandits in red with sabres, forever squabbling with the Swamp Ninjas.",
+"context": "pack atlas: about"
+},
+{
+"text": "Scorchlanders out of Crab Town who worship crabs, wear their shells and fight hard.",
+"context": "pack atlas: about"
+},
+{
+"text": "Swampers",
+"context": "pack atlas: faction name"
+},
+{
+"text": "The Swamp's own people, ruled by whichever gang is strongest. For now that's Big Grim's Hounds.",
+"context": "pack atlas: about"
 },
 {
 "text": "I saw the Phoenix's banner pass once. I forgot my own name for an hour. That is what he is.",
@@ -123572,10 +123732,6 @@
 "context": "pack atlas: lines"
 },
 {
-"text": "factions",
-"context": "pack atlas: name"
-},
-{
 "text": "A Sibling Among Outlaws",
 "context": "pack jobDetails: title"
 },
@@ -123681,14 +123837,6 @@
 },
 {
 "text": "Bounty Hunters",
-"context": "pack jobDetails: payers"
-},
-{
-"text": "Swampers",
-"context": "pack jobDetails: payers"
-},
-{
-"text": "Hounds",
 "context": "pack jobDetails: payers"
 },
 {
@@ -123858,10 +124006,6 @@
 {
 "text": "Ask a Slave Trader about Harrow's old trade",
 "context": "pack jobDetails: steps"
-},
-{
-"text": "Nomads",
-"context": "pack jobDetails: payers"
 },
 {
 "text": "The Inquisitor Who Rode North",
@@ -124646,50 +124790,6 @@
 {
 "text": "the Master's Pupil",
 "context": "pack notoriety: name"
-},
-{
-"text": "unbeliever",
-"context": "pack temperaments: despises"
-},
-{
-"text": "lordslayer",
-"context": "pack temperaments: despises"
-},
-{
-"text": "quiethand",
-"context": "pack temperaments: despises"
-},
-{
-"text": "headsman",
-"context": "pack temperaments: despises"
-},
-{
-"text": "samuraibane",
-"context": "pack temperaments: despises"
-},
-{
-"text": "labourer",
-"context": "pack temperaments: despises"
-},
-{
-"text": "packbeast",
-"context": "pack temperaments: despises"
-},
-{
-"text": "guildbreaker",
-"context": "pack temperaments: despises"
-},
-{
-"text": "slaversend",
-"context": "pack temperaments: despises"
-},
-{
-"text": "cannibalbane",
-"context": "pack temperaments: despises"
-},
-{
-"text": "wizardsend",
-"context": "pack temperaments: despises"
 },
 {
 "text": "The squad opened a bar at {0}.",

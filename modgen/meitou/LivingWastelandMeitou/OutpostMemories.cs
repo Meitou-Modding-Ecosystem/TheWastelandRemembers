@@ -486,7 +486,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         if (!LwMod.Settings.RememberOutposts) yield break;
         foreach (var (key, post) in outposts)
         {
-            var page = new List<string> { post.Name, "", $"{(post.Existing ? "First recorded" : "Founded")} on day {GameDay.FromHours(post.Founded)}.",
+            var page = new List<string> { post.Name, "", post.Existing ? $"First recorded on day {GameDay.FromHours(post.Founded)}." : $"Founded on day {GameDay.FromHours(post.Founded)}.",
                 post.HasShelter ? "A finished shelter stands here." : "There is no finished shelter here now." };
             if (post.FirstWall is { } wall)
                 page.Add($"First defensive wall recorded on day {GameDay.FromHours(wall)}.");

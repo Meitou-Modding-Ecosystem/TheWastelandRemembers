@@ -21,7 +21,7 @@ internal static class LeaderStories
 
     internal static bool Tracks(string? record) => record is not null && leaders.ContainsKey(record);
     static string Key(string record, bool captured) => $"@leader {record} {(captured ? "captured" : "killed")}";
-    static string Line(Leader leader, bool captured) => $"The squad {(captured ? "captured" : "killed")} {leader.Name}.";
+    static string Line(Leader leader, bool captured) => captured ? $"The squad captured {leader.Name}." : $"The squad killed {leader.Name}.";
 
     internal static void Confirm(World world, LwDeeds deeds, string? record, bool captured, Vector3? where = null)
     {
@@ -33,7 +33,7 @@ internal static class LeaderStories
         site ??= where is { } at && deeds.Data?.TownAt(at) is >= 0 and var index ? deeds.Data.Sites[index] : null;
         string place = site?.Town.Name ?? "the wilds";
         string text = site is null ? Line(leader, captured) :
-            $"Word reached {place} that the squad {(captured ? "captured" : "killed")} {leader.Name}.";
+            captured ? $"Word reached {place} that the squad captured {leader.Name}." : $"Word reached {place} that the squad killed {leader.Name}.";
         deeds.Record.Note(text, world.GameHours, place);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "fallen leader", record, captured ? "captured" : "killed", text);
 

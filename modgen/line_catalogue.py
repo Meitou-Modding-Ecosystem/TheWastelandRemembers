@@ -94,7 +94,7 @@ def code(entries):
 # lw_codes.json sections the C# shows to the player, and the fields of each that hold player text (dict keys count as the field "key").
 # Character names (camps, outlaws, named kills) and ids (variables, rumours, deeds, said roots) stay English and are left out.
 PACK_FIELDS = {
-    "atlas": {"key", "region", "known", "explored", "about", "epithet", "wantedFor", "vague", "place", "lines"},
+    "atlas": {"region", "known", "explored", "about", "epithet", "wantedFor", "vague", "place", "lines"},
     "jobDetails": {"title", "steps", "item", "payers", "rewardItems", "issuerName"},
     "notoriety": {"name"},
     "temperaments": {"admires", "despises", "fears"},
@@ -103,7 +103,8 @@ PACK_FIELDS = {
     "nearPlaces": {"town"},
     "farPlaces": {"town"},
 }
-PACK_SKIP_KEY = re.compile(r"^(Contract|Quest) ")
+# Atlas tables keyed by the name the Atlas shows as a heading: places, people, factions (whose value is its "about" text).
+PACK_NAMED = ("places", "people", "factions")
 
 
 def pack_texts(codes):
@@ -112,15 +113,13 @@ def pack_texts(codes):
 
     def add(text, context):
         text = code_texts.numbered(text.strip())
-        if re.search(r"[A-Za-z]{2}", text) and not text.endswith((".mod", ".base")):
-            found.setdefault(text, context)
+        if re.search(r"[A-Za-z]{2}", text) and not text.endswith((".mod", ".base")) and not re.fullmatch(r"[a-z]+", text):
+            found.setdefault(text, context)       # a bare lower-case word is a title id (temperaments), not shown
 
     def visit(value, section, field):
         fields = PACK_FIELDS[section]
         if isinstance(value, dict):
             for key, inner in value.items():
-                if "key" in fields and section != "jobDetails" and isinstance(inner, (dict, list)) and not PACK_SKIP_KEY.match(key):
-                    add(key, f"pack {section}: name")
                 visit(inner, section, key if key in fields else field)
         elif isinstance(value, list):
             for inner in value:
@@ -128,8 +127,14 @@ def pack_texts(codes):
         elif isinstance(value, str) and field in fields:
             add(value, f"pack {section}: {field}")
 
+    atlas = codes.get("atlas", {})
+    for table in PACK_NAMED:
+        for name, inner in atlas.get(table, {}).items():
+            add(name, f"pack atlas: {table[:-1] if table != 'people' else 'person'} name")
+            visit(inner, "atlas", "about")
     for section in PACK_FIELDS:
-        visit(codes.get(section, {}), section, None)
+        visit({k: v for k, v in codes.get(section, {}).items() if k not in PACK_NAMED} if section == "atlas" else codes.get(section, {}),
+              section, None)
     return found
 
 

@@ -220,7 +220,7 @@ def line_of(s, pos):
 
 # One-word texts the window or panels show on their own.
 WORDS = {'Fell', 'Record', 'Places', 'Outposts', 'Prisoners', 'Rivals', 'People', 'Factions', 'News', 'twice', 'kill', 'kills', 'Titles',
-         'History', 'Atlas', 'Fallen'}
+         'History', 'Atlas', 'Fallen', 'visited'}
 
 KEYLIKE = re.compile(r"^(@|[\w.-]+[:/]\S|.*\.(cs|json|txt|html|dds|glb|mesh|mod|base)\b)|[|=<>\\]|^\W*$")
 

@@ -687,7 +687,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} lost a{(kind == "arm" ? "n" : "")} {kind}{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
+        string tail = $"{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}";
+        // whole sentences per limb, so each is one catalogue text (LineLanguage.Shown)
+        string text = kind == "arm" ? $"{D(name)} lost an arm{tail}." : kind == "leg" ? $"{D(name)} lost a leg{tail}." : $"{D(name)} lost a {kind}{tail}.";
+        Note(text, hours, place, [name]);
         if (town is not null && kind is "arm" or "leg") AddScar(m, new Scar(kind, town, hours));
     }
 
@@ -698,7 +701,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} had a{(kind == "arm" ? "n" : "")} {kind} amputated{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
+        string at = town is null ? "" : $" at {town}";
+        string text = kind == "arm" ? $"{D(name)} had an arm amputated{at}." : kind == "leg" ? $"{D(name)} had a leg amputated{at}." : $"{D(name)} had a {kind} amputated{at}.";
+        Note(text, hours, place, [name]);
     }
 
     /// <summary>A member was knocked down in a town: remembered there (once per town).</summary>
@@ -975,7 +980,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var f in fallen)
         {
             string cause = f.Killer is null ? f.Cause ?? "Fell" : "Fell";
-            string when = $"{cause} {(f.Place == "the wilds" ? "in" : "at")} {f.Place} on day {GameDay.FromHours(f.Hours)}";
+            int day = GameDay.FromHours(f.Hours);
+            string when = f.Place == "the wilds" ? $"{cause} in the wilds on day {day}" : $"{cause} at {f.Place} on day {day}";
             if (f.Killer is { Length: > 0 } killer)
                 when += $", killed by {killer}{(PlaceWords.NamesPeople(f.KillerFaction) ? $" of {f.KillerFaction}" : "")}";
             string served = f.DaysServed < 1 ? "less than a day" : $"{f.DaysServed:0} days";

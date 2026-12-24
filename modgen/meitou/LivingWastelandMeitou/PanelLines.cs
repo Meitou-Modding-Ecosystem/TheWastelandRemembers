@@ -43,7 +43,7 @@ public static class PanelLines
             rows.Add(new Row("Known as", names[^1], names.Count > 1 ? "Titles: " + string.Join(", ", names) + "." : null));
         }
         if (m.Kills > 0 || m.Fights > 0)
-            rows.Add(new Row(RecordLabel(KillCounterLoaded), $"{m.Kills} {(m.Kills == 1 ? "kill" : "kills")}, {m.FightsWon} of {m.Fights} fights won"));
+            rows.Add(new Row(RecordLabel(KillCounterLoaded), m.Kills == 1 ? $"1 kill, {m.FightsWon} of {m.Fights} fights won" : $"{m.Kills} kills, {m.FightsWon} of {m.Fights} fights won"));
         return rows;
     }
 

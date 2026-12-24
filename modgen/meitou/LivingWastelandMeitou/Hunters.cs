@@ -157,9 +157,11 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                     Pursuit.EndFollow(world, p);
                 }
                 bool warrant = beaten && lost && Trophies.DropWarrant(world, p!.SquadId, crew.Town);
-                if (beaten) world.PostShown($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}");
-                if (beaten) RecapLink.Moment($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.", crew.Town, 70);
-                if (beaten) LwDeeds.For(world)?.Record.Note($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.");
+                if (beaten) world.PostShown(warrant
+                    ? $"The bounty hunters {crew.Town} hired are finished. One of them carried a warrant with your squad's name on it."
+                    : $"The bounty hunters {crew.Town} hired are finished.");
+                if (beaten) RecapLink.Moment((lost ? $"The bounty hunters {crew.Town} hired were beaten." : $"The bounty hunters {crew.Town} hired were wiped out."), crew.Town, 70);
+                if (beaten) LwDeeds.For(world)?.Record.Note((lost ? $"The bounty hunters {crew.Town} hired were beaten." : $"The bounty hunters {crew.Town} hired were wiped out."));
                 crews.Remove(crew);
                 LwMod.Log($"bounty hunters: the crew from {crew.Town} is {(beaten ? "gone (beaten)" : "giving up")}");
                 continue;
