@@ -115246,5 +115246,1229 @@
 {
 "text": "someone's town",
 "context": ""
+},
+{
+"text": "Bounty Crews",
+"context": "record 10: Bounty Crews"
+},
+{
+"text": "Gate Folk",
+"context": "record 10: Gate Folk"
+},
+{
+"text": "The Gate",
+"context": "record 13: The Gate"
+},
+{
+"text": "Gran' Wizard's Bell Cord",
+"context": "record 4: Gran' Wizard's Bell Cord"
+},
+{
+"text": "A length of the cord the Gran' Wizard rang his bell with, strung with the teeth of the ones the bell called. It is quiet now. The cannibals will know it on sight.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Gran' Wizard's Bell Cord"
+},
+{
+"text": "Meat Lord's Fork",
+"context": "record 4: Meat Lord's Fork"
+},
+{
+"text": "The Meat Lord's own fork, worn smooth, on a cord through a hole in its handle. He said forks were everything. Whoever wears it is a guest who did not stay for dinner.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Meat Lord's Fork"
+},
+{
+"text": "Alder Quill's Token",
+"context": "record 4: Alder Quill's Token"
+},
+{
+"text": "A kitchen priest's medal of the Holy Nation, its sun scratched out and a fork cut in its place. Alder Quill wore it under his robe. The Cities and the Nation both paid for his end.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Alder Quill's Token"
+},
+{
+"text": "Mother Brine's Token",
+"context": "record 4: Mother Brine's Token"
+},
+{
+"text": "A cure-house tally of knotted cord and salt-white teeth, one for every barrel Mother Brine filled. It still smells of smoke.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Mother Brine's Token"
+},
+{
+"text": "Gate Sinew Knot",
+"context": "record 4: Gate Sinew Knot"
+},
+{
+"text": "A knot of beast sinew the Gate Folk tie on the ones who feed the gate. Hush wears one. Past the gate the cannibals know what it means, and hate it.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Gate Sinew Knot"
+},
+{
+"text": "Part of a grave (drawn by The Wasteland Remembers).",
+"context": "record 0: TWR grave piece Ancient Remnant01"
+},
+{
+"text": "Stones laid round a grave and a standing stone at its head. Choose one of the Fallen and it carries their name.",
+"context": "record 0: Stone Grave"
+},
+{
+"text": "Stones heaped over a grave, with a slab stood up behind them. Choose one of the Fallen and it carries their name.",
+"context": "record 0: Cairn"
+},
+{
+"text": "An old pillar raised over a grave, ringed with stones, and something of theirs left on it: a blade, their tools, a sack of the harvest, a limb. Choose one of the Fallen and it carries their name.",
+"context": "record 0: Memorial"
+},
+{
+"text": "Head of Agriculture's Ledger",
+"context": "record 4: Head of Agriculture's Ledger"
+},
+{
+"text": "The last pages of an agricultural ledger, ruled in a very neat hand:\r\n\r\n\"Yield: none. Yield: none. Yield: none. Filed with the usual report. No reply.\"",
+"context": "record 4: Head of Agriculture's Ledger"
+},
+{
+"text": "Unsigned Grain Requisition",
+"context": "record 4: Unsigned Grain Requisition"
+},
+{
+"text": "A requisition form, never stamped:\r\n\r\n\"Grain for the east terraces, forty days. Approval pending. Approval pending. Approval pending.\"",
+"context": "record 4: Unsigned Grain Requisition"
+},
+{
+"text": "Harvest Forecast, Final Year",
+"context": "record 4: Harvest Forecast, Final Year"
+},
+{
+"text": "A bound report in a skeleton clerk's careful print:\r\n\r\n\"The forecast was revised downward four times. I would like it noted that I revised it honestly.\"",
+"context": "record 4: Harvest Forecast, Final Year"
+},
+{
+"text": "Hat-12 Memo: Cult Suppression",
+"context": "record 4: Hat-12 Memo: Cult Suppression"
+},
+{
+"text": "A police memo, stiff with official phrasing:\r\n\r\n\"Gatherings of the new faith are to be broken up on sight. Detain, do not harm. Repeat: do not harm. Reports say otherwise.\"",
+"context": "record 4: Hat-12 Memo: Cult Suppression"
+},
+{
+"text": "Empire Police Roster",
+"context": "record 4: Empire Police Roster"
+},
+{
+"text": "A water-stained duty roster. Several names are struck out, with a single word in the margin:\r\n\r\n\"Gone.\"",
+"context": "record 4: Empire Police Roster"
+},
+{
+"text": "Legion Order: Hold the Line",
+"context": "record 4: Legion Order: Hold the Line"
+},
+{
+"text": "A terse printed order on scorched paper:\r\n\r\n\"The line is held until relieved. No relief is coming. Hold the line anyway.\"",
+"context": "record 4: Legion Order: Hold the Line"
+},
+{
+"text": "Legion Muster Tally",
+"context": "record 4: Legion Muster Tally"
+},
+{
+"text": "A muster tally. Each column is shorter than the one before it, and the last is only a mark.",
+"context": "record 4: Legion Muster Tally"
+},
+{
+"text": "Rhinobot's Work Log",
+"context": "record 4: Rhinobot's Work Log"
+},
+{
+"text": "A maintenance log in clean, cheerful print:\r\n\r\n\"Task complete. Task complete. Task complete. I was not told to stop. Is this correct?\"",
+"context": "record 4: Rhinobot's Work Log"
+},
+{
+"text": "Rhinobot Request Slips",
+"context": "record 4: Rhinobot Request Slips"
+},
+{
+"text": "A stack of request slips, each stamped APPROVED by the same unit:\r\n\r\n\"Whatever is asked, I will help. It is what I am for.\"",
+"context": "record 4: Rhinobot Request Slips"
+},
+{
+"text": "Hydraulic Knights Dispatch",
+"context": "record 4: Hydraulic Knights Dispatch"
+},
+{
+"text": "A battered field dispatch:\r\n\r\n\"Pirates dispersed. More of them than we were told. Fewer of them armed than we were told. Please advise.\"",
+"context": "record 4: Hydraulic Knights Dispatch"
+},
+{
+"text": "Ash Dome Work Order",
+"context": "record 4: Ash Dome Work Order"
+},
+{
+"text": "A work order for one of the domes, with no date:\r\n\r\n\"Seal the lower doors. Power to remain on. Staff to remain inside. Remain.\"",
+"context": "record 4: Ash Dome Work Order"
+},
+{
+"text": "Cat-Lon's Decree on Order",
+"context": "record 4: Cat-Lon's Decree on Order"
+},
+{
+"text": "A decree on heavy old paper, signed by a skeleton in thin, sharp strokes:\r\n\r\n\"Order is the kindest thing I can give you. Accept it.\"",
+"context": "record 4: Cat-Lon's Decree on Order"
+},
+{
+"text": "Tailor's Measure Book",
+"context": "record 4: Tailor's Measure Book"
+},
+{
+"text": "A pocket book of body measures, neat and unhurried:\r\n\r\n\"Chest 38, arm 24, a fine tall one. Keep the face for last. The face is the difficult part.\"",
+"context": "record 4: Tailor's Measure Book"
+},
+{
+"text": "Tailor's Fitting Notes",
+"context": "record 4: Tailor's Fitting Notes"
+},
+{
+"text": "A page of tailoring notes:\r\n\r\n\"A coat sits better when the wearer has not moved too much. Tallow helps. So does patience. So does a good needle.\"",
+"context": "record 4: Tailor's Fitting Notes"
+},
+{
+"text": "Order for a Fine Pelt",
+"context": "record 4: Order for a Fine Pelt"
+},
+{
+"text": "A short order in careful handwriting:\r\n\r\n\"One suit, medium build, no scars. Payment on delivery. I am told the last one was not quite right at the hands.\"",
+"context": "record 4: Order for a Fine Pelt"
+},
+{
+"text": "Hunter's Field Journal I",
+"context": "record 4: Hunter's Field Journal I"
+},
+{
+"text": "A field journal, the cover stained brown:\r\n\r\n\"Day 3 on the Plains. Found a camp. Cold ashes, picked bones, teeth on a string. Moving on before dark.\"",
+"context": "record 4: Hunter's Field Journal I"
+},
+{
+"text": "Hunter's Field Journal II",
+"context": "record 4: Hunter's Field Journal II"
+},
+{
+"text": "A field journal, the last entries rushed:\r\n\r\n\"They do not run when hunted. They wait. I do not like how well they wait. Out of rations tomorrow.\"",
+"context": "record 4: Hunter's Field Journal II"
+},
+{
+"text": "Cannibal Hunter's Tally",
+"context": "record 4: Cannibal Hunter's Tally"
+},
+{
+"text": "A strip of leather scratched with tally marks. Beside the last one, in charcoal:\r\n\r\n\"Not worth it. Do not come out here.\"",
+"context": "record 4: Cannibal Hunter's Tally"
+},
+{
+"text": "Larder Count",
+"context": "record 4: Larder Count"
+},
+{
+"text": "A scrap of hide scratched with marks, a drawing of a bowl beside each:\r\n\r\n\"Six, and the quiet one from the hill. Not enough for the cold season.\"",
+"context": "record 4: Larder Count"
+},
+{
+"text": "Bring-Meat Mark",
+"context": "record 4: Bring-Meat Mark"
+},
+{
+"text": "A rough drawing on hide: a hand holding a haunch, a gate beside it. Beneath it, a single word in a child's hand:\r\n\r\n\"Beast.\"",
+"context": "record 4: Bring-Meat Mark"
+},
+{
+"text": "Letter From a Shek Warrior",
+"context": "record 4: Letter From a Shek Warrior"
+},
+{
+"text": "A letter in a fighter's plain hand:\r\n\r\n\"The new city is quiet and the quiet is bad for us. We were made to fight. The Golem keeps us in line. For now.\"",
+"context": "record 4: Letter From a Shek Warrior"
+},
+{
+"text": "A Shek Trader's Complaint",
+"context": "record 4: A Shek Trader's Complaint"
+},
+{
+"text": "A trader's letter, written in a hurry:\r\n\r\n\"Foreign coin is good coin, but not one of them will say thank you. I told my wife, keep smiling, keep counting.\"",
+"context": "record 4: A Shek Trader's Complaint"
+},
+{
+"text": "Verses on the Hundred Swords",
+"context": "record 4: Verses on the Hundred Swords"
+},
+{
+"text": "A Shek chant copied onto a leaf of paper:\r\n\r\n\"One hundred blades and one man standing. One hundred blades, and the man still standing, in the song.\"",
+"context": "record 4: Verses on the Hundred Swords"
+},
+{
+"text": "Sermon on the Ashes",
+"context": "record 4: Sermon on the Ashes"
+},
+{
+"text": "A Holy Nation sermon, printed for distribution:\r\n\r\n\"Where the world was burned, Narko walks. The faithful do not look at the ash. The faithful look to the Light.\"",
+"context": "record 4: Sermon on the Ashes"
+},
+{
+"text": "Sermon on Burning",
+"context": "record 4: Sermon on Burning"
+},
+{
+"text": "A Holy Nation sermon, thumbed soft:\r\n\r\n\"What is cast into the flame is not lost. It is returned. Do not weep at the pyre. Weep for those who will not be returned.\"",
+"context": "record 4: Sermon on Burning"
+},
+{
+"text": "Sermon on Hunger",
+"context": "record 4: Sermon on Hunger"
+},
+{
+"text": "A Holy Nation sermon on hunger:\r\n\r\n\"The faithful hunger and are fed. The faithless feast and are empty. Eat what Okran gives, and ask for no more.\"",
+"context": "record 4: Sermon on Hunger"
+},
+{
+"text": "Inquisitor's Standing Order",
+"context": "record 4: Inquisitor's Standing Order"
+},
+{
+"text": "A standing order with the Holy Nation seal:\r\n\r\n\"Report any gathering of more than four without a priest. Report it before dusk. Do not wait to be certain.\"",
+"context": "record 4: Inquisitor's Standing Order"
+},
+{
+"text": "A Prayer Said Quietly",
+"context": "record 4: A Prayer Said Quietly"
+},
+{
+"text": "A prayer scrawled on a scrap, folded small:\r\n\r\n\"Okran, if you hear this, I am not tainted. I only wanted to read. Please let them forget my name.\"",
+"context": "record 4: A Prayer Said Quietly"
+},
+{
+"text": "Slave Ledger",
+"context": "record 4: Slave Ledger"
+},
+{
+"text": "A ledger of purchases, in a clerk's precise hand:\r\n\r\n\"Two strong. One weak, sold at a discount. One child, sold in a lot. No complaints recorded.\"",
+"context": "record 4: Slave Ledger"
+},
+{
+"text": "Slave Caravan Manifest",
+"context": "record 4: Slave Caravan Manifest"
+},
+{
+"text": "A caravan manifest:\r\n\r\n\"Lot of twelve for the western markets. One died on the road. Deduct the loss from the guards, not the price.\"",
+"context": "record 4: Slave Caravan Manifest"
+},
+{
+"text": "Traders Guild Notice",
+"context": "record 4: Traders Guild Notice"
+},
+{
+"text": "A printed Traders Guild notice:\r\n\r\n\"Debts are collected on the first of the month. Unpaid debts are collected otherwise. The Guild thanks you for your custom.\"",
+"context": "record 4: Traders Guild Notice"
+},
+{
+"text": "Guild Tariff Sheet",
+"context": "record 4: Guild Tariff Sheet"
+},
+{
+"text": "A tariff sheet, folded and refolded:\r\n\r\n\"Iron, by weight. Food, by hunger. Everything else, by what the buyer can be made to pay.\"",
+"context": "record 4: Guild Tariff Sheet"
+},
+{
+"text": "Hive Observations I",
+"context": "record 4: Hive Observations I"
+},
+{
+"text": "A researcher's observation sheet:\r\n\r\n\"The workers do not rest. They hold the structure and pass the weight along. I have not seen one idle in nine days.\"",
+"context": "record 4: Hive Observations I"
+},
+{
+"text": "Hive Observations II",
+"context": "record 4: Hive Observations II"
+},
+{
+"text": "A researcher's observation sheet, hurried:\r\n\r\n\"The queen is never seen outside. The workers carry things in and things out, and nothing is ever wasted. Nothing.\"",
+"context": "record 4: Hive Observations II"
+},
+{
+"text": "Meat-Bringer's Token",
+"context": "record 4: Meat-Bringer's Token"
+},
+{
+"text": "A claw on a scrap of cord, the knots tied in a pattern. Whoever carries it has fed the gate, and the gate remembers.",
+"context": "record 4: Meat-Bringer's Token"
+},
+{
+"text": "Ash Dome I Papers",
+"context": "record 49: Ash Dome I Papers"
+},
+{
+"text": "Ash Dome II Papers",
+"context": "record 49: Ash Dome II Papers"
+},
+{
+"text": "Ash Dome III Papers",
+"context": "record 49: Ash Dome III Papers"
+},
+{
+"text": "Ash Dome IV Papers",
+"context": "record 49: Ash Dome IV Papers"
+},
+{
+"text": "Orsa's Knotted Toll Rope",
+"context": "record 4: Orsa's Knotted Toll Rope"
+},
+{
+"text": "The knots mark stretches of road where Orsa charged a toll. The last is worn flat by a thumb.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Orsa's Knotted Toll Rope"
+},
+{
+"text": "Benna's Re-knotted Toll Rope",
+"context": "record 4: Benna's Re-knotted Toll Rope"
+},
+{
+"text": "Grew up minding her aunt's rope on the Hub road and learned the toll trade before she could count. She moved the rope a mile east the week Orsa fell and went on charging the caravans.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Benna's Re-knotted Toll Rope"
+},
+{
+"text": "Dray's Dented Pay Chit",
+"context": "record 4: Dray's Dented Pay Chit"
+},
+{
+"text": "A punched brass chit from Dray's company. Someone struck out the promised pay and wrote in a smaller sum.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Dray's Dented Pay Chit"
+},
+{
+"text": "Varrick's Pay Ledger Clasp",
+"context": "record 4: Varrick's Pay Ledger Clasp"
+},
+{
+"text": "A deserter from the United Cities' samurai who sold Dray his sword for a share. He kept the company's books, so the men followed the man who knew where the money was.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Varrick's Pay Ledger Clasp"
+},
+{
+"text": "Morrow's Mended Prayer Cord",
+"context": "record 4: Morrow's Mended Prayer Cord"
+},
+{
+"text": "A prayer cord mended with common thread. The cut end still carries the wax of an old seal.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Morrow's Mended Prayer Cord"
+},
+{
+"text": "Ashe's Unsigned Prayer Slip",
+"context": "record 4: Ashe's Unsigned Prayer Slip"
+},
+{
+"text": "A former Holy Nation acolyte who ran away with Morrow rather than face the Inquisition. He still prays every morning, though he no longer says to whom.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ashe's Unsigned Prayer Slip"
+},
+{
+"text": "Ashvael's Tin Ration Tag",
+"context": "record 4: Ashvael's Tin Ration Tag"
+},
+{
+"text": "A ration tag stamped with a bowl. Ashvael scraped the issuing mark off and kept the piece.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ashvael's Tin Ration Tag"
+},
+{
+"text": "Mott's Pot Hook",
+"context": "record 4: Mott's Pot Hook"
+},
+{
+"text": "Fed Ashvael's starving band for years on whatever the roads gave up. When the leader was gone, the hungry went with the one who held the pot.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Mott's Pot Hook"
+},
+{
+"text": "Harrow's Iron Ledger Clasp",
+"context": "record 4: Harrow's Iron Ledger Clasp"
+},
+{
+"text": "A clasp from Harrow's chain ledger. Scratches on the back mark lots sent down the road.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Harrow's Iron Ledger Clasp"
+},
+{
+"text": "Sella's Buyer Tally",
+"context": "record 4: Sella's Buyer Tally"
+},
+{
+"text": "Ran the ledgers and the buyers while her husband ran the chains. Most of his old clients never noticed the change in management.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Sella's Buyer Tally"
+},
+{
+"text": "Vahl's Cracked Horn Ring",
+"context": "record 4: Vahl's Cracked Horn Ring"
+},
+{
+"text": "A ring cut from a broken horn. Borun left the crack where it opened in the fight.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Vahl's Cracked Horn Ring"
+},
+{
+"text": "Ruk's Notched Horn Band",
+"context": "record 4: Ruk's Notched Horn Band"
+},
+{
+"text": "Borun's younger brother, quieter and worse. He fought his way to the front of the berserkers inside a day.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ruk's Notched Horn Band"
+},
+{
+"text": "Hearthmourn's Well Stone",
+"context": "record 4: Hearthmourn's Well Stone"
+},
+{
+"text": "A smooth stone drilled for a cord. Hearthmourn carried it between the wells where she preached.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Hearthmourn's Well Stone"
+},
+{
+"text": "Caddoc's Well Cup Handle",
+"context": "record 4: Caddoc's Well Cup Handle"
+},
+{
+"text": "Hearthmourn's first convert, a farmhand who heard her preach at a well and walked off his master's field that night. He preaches her words badly but loudly.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Caddoc's Well Cup Handle"
+},
+{
+"text": "Crake's Snare Toggle",
+"context": "record 4: Crake's Snare Toggle"
+},
+{
+"text": "A bone toggle from one of Crake's snares. The grooves are cut to hold the line without a knot.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Crake's Snare Toggle"
+},
+{
+"text": "Wenna's Track Marker",
+"context": "record 4: Wenna's Track Marker"
+},
+{
+"text": "Raised in her father's hunting camps on the edge of the Cannibal Plains. She reads tracks better than he did and takes fewer prisoners.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Wenna's Track Marker"
+},
+{
+"text": "Sillery's Cache Marker",
+"context": "record 4: Sillery's Cache Marker"
+},
+{
+"text": "A scrap of metal with a crooked arrow. Sillery kept it tied away from the maps he sold.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Sillery's Cache Marker"
+},
+{
+"text": "Kettering's Cache Key",
+"context": "record 4: Kettering's Cache Key"
+},
+{
+"text": "Sillery's digging partner for ten years and the only one who knew where the good caches were buried. He's been digging them up one by one ever since.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Kettering's Cache Key"
+},
+{
+"text": "Teshin's Practice Guard",
+"context": "record 4: Teshin's Practice Guard"
+},
+{
+"text": "A guard off an old practice sword. There are more marks on the inside than on the edge.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Teshin's Practice Guard"
+},
+{
+"text": "Aiko's Grave Binding",
+"context": "record 4: Aiko's Grave Binding"
+},
+{
+"text": "Teshin's only student, who learned the sword by losing to him every day for four years. She took his blade from the grave and his reputation from the road.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Aiko's Grave Binding"
+},
+{
+"text": "Gorehollow's Pit Cord",
+"context": "record 4: Gorehollow's Pit Cord"
+},
+{
+"text": "A short cord doubled through two teeth. Gorehollow kept a long knot at one end for a second hand.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Gorehollow's Pit Cord"
+},
+{
+"text": "Jess's Blood-Sister Knot",
+"context": "record 4: Jess's Blood-Sister Knot"
+},
+{
+"text": "Swore blood-sisterhood with Gorehollow in a cannibal pit they both climbed out of. The raiders say she's the reason Ysolde ever came back from a fight.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Jess's Blood-Sister Knot"
+},
+{
+"text": "Cull's Crew Tally",
+"context": "record 4: Cull's Crew Tally"
+},
+{
+"text": "A crew tally cut from water-dark wood. The names change where the oldest marks were scraped away.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Cull's Crew Tally"
+},
+{
+"text": "Fenn's Crew Ring",
+"context": "record 4: Fenn's Crew Ring"
+},
+{
+"text": "Born on one of his mother's ships and never set foot in a town until he was twelve. He runs the crew like she did, only younger and with less patience.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Fenn's Crew Ring"
+},
+{
+"text": "Clackjaw's Split Pincer",
+"context": "record 4: Clackjaw's Split Pincer"
+},
+{
+"text": "A crab pincer broken across the joint. Clackjaw bound the halves together with copper wire.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Clackjaw's Split Pincer"
+},
+{
+"text": "Snapper's Beach Whistle",
+"context": "record 4: Snapper's Beach Whistle"
+},
+{
+"text": "The loudest of Clackjaw's raiders and the first one up the beach every time. He took over by shouting longer than anyone else.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Snapper's Beach Whistle"
+},
+{
+"text": "Maruka's Shield Rivet",
+"context": "record 4: Maruka's Shield Rivet"
+},
+{
+"text": "A flattened rivet from Maruka's shield. The rim still carries paint where the blows missed it.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Maruka's Shield Rivet"
+},
+{
+"text": "Oshar's Shield Strap Buckle",
+"context": "record 4: Oshar's Shield Strap Buckle"
+},
+{
+"text": "Carried Maruka's shield for six years and her name since she fell. The exiles follow him because he never once dropped it.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Oshar's Shield Strap Buckle"
+},
+{
+"text": "Peel's Skinning Hook",
+"context": "record 4: Peel's Skinning Hook"
+},
+{
+"text": "A little hook honed on both sides. Peel kept the handle wrapped in cloth for grip.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Peel's Skinning Hook"
+},
+{
+"text": "Merrin's Curved Needle",
+"context": "record 4: Merrin's Curved Needle"
+},
+{
+"text": "Peel took him off a slaver's cart as a boy and taught him the needle instead of the knife. He finished his master's last coat himself.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Merrin's Curved Needle"
+},
+{
+"text": "Tuppence's Two-Cat Counter",
+"context": "record 4: Tuppence's Two-Cat Counter"
+},
+{
+"text": "A mundane brass counter stamped twice. Tuppence used it to mark a ledger that never quite balanced.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Tuppence's Two-Cat Counter"
+},
+{
+"text": "Ha'penny's Loose Coin Slot",
+"context": "record 4: Ha'penny's Loose Coin Slot"
+},
+{
+"text": "A skeleton Tuppence built from scavenged parts to carry his loot. Nobody told it to stop when its maker fell, so it picked up the ledger and carried on.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ha'penny's Loose Coin Slot"
+},
+{
+"text": "Ulla's Split Reed",
+"context": "record 4: Ulla's Split Reed"
+},
+{
+"text": "A reed bound with thread at the root. The split opens when the reed is held back to the light.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ulla's Split Reed"
+},
+{
+"text": "Bel's Forest Reed",
+"context": "record 4: Bel's Forest Reed"
+},
+{
+"text": "The shrieker whose voice carries furthest in the forest. Ulla's band follows the sound now, the way they used to follow Ulla.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Bel's Forest Reed"
+},
+{
+"text": "Quell's Swamp Toll Tag",
+"context": "record 4: Quell's Swamp Toll Tag"
+},
+{
+"text": "A waxed wooden toll tag. Some marks are set deeper where a village paid twice.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Quell's Swamp Toll Tag"
+},
+{
+"text": "Hollis's Swamp Ledger Tag",
+"context": "record 4: Hollis's Swamp Ledger Tag"
+},
+{
+"text": "Quell's tax collector, who knew every village in the swamp and what each one could pay. The Red Sabres decided he was too useful to lose.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Hollis's Swamp Ledger Tag"
+},
+{
+"text": "Gammer's Bent Sickle Tip",
+"context": "record 4: Gammer's Bent Sickle Tip"
+},
+{
+"text": "A snapped sickle tip worn into a smooth curve. It still carries a little earth in the socket.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Gammer's Bent Sickle Tip"
+},
+{
+"text": "Nan's Kitchen Tally",
+"context": "record 4: Nan's Kitchen Tally"
+},
+{
+"text": "Gammer's wife, who planned most of the farm raids from their kitchen table while he took the credit. She doesn't bother hiding it now.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Nan's Kitchen Tally"
+},
+{
+"text": "Sayo's Worn Grey Ribbon",
+"context": "record 4: Sayo's Worn Grey Ribbon"
+},
+{
+"text": "A grey ribbon faded almost white at the fold. Sayo kept the same knot until it wore through.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Sayo's Worn Grey Ribbon"
+},
+{
+"text": "Kiri's Half Ribbon",
+"context": "record 4: Kiri's Half Ribbon"
+},
+{
+"text": "Sayo's last pupil, who tore her own grey ribbon in half the day her teacher was taken. She still takes work from the people who used to hire Sayo.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Kiri's Half Ribbon"
+},
+{
+"text": "Cuddy's Floodline Marker",
+"context": "record 4: Cuddy's Floodline Marker"
+},
+{
+"text": "A section of marker shaved off above the last flood line. The lower edge is soft from standing in water.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Cuddy's Floodline Marker"
+},
+{
+"text": "Little Pell's Tide Notch",
+"context": "record 4: Little Pell's Tide Notch"
+},
+{
+"text": "Nobody's sure if he's Cuddy's son, his brother or just someone who started dressing like him. The flooded coast doesn't seem to care which.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Little Pell's Tide Notch"
+},
+{
+"text": "Tchik's Seven-Notch Pendant",
+"context": "record 4: Tchik's Seven-Notch Pendant"
+},
+{
+"text": "Seven shallow notches run across the face. Three have gone smooth where Tchik held the pendant.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Tchik's Seven-Notch Pendant"
+},
+{
+"text": "Tchak's Three-Notch Pendant",
+"context": "record 4: Tchak's Three-Notch Pendant"
+},
+{
+"text": "A drone that followed Tchik out of the hive and learned to speak in his manner. It hasn't learned all seven voices yet, but the band follows the three it has.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Tchak's Three-Notch Pendant"
+},
+{
+"text": "Vosk's Brass Contract Pin",
+"context": "record 4: Vosk's Brass Contract Pin"
+},
+{
+"text": "A contract pin with a plain head. Vosk threaded it through the folded corner of his agreements.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Vosk's Brass Contract Pin"
+},
+{
+"text": "Garrow's Discounted Contract",
+"context": "record 4: Garrow's Discounted Contract"
+},
+{
+"text": "Elric's cousin, who joined the company to pay off a debt and stayed because the pay was better than farming. He takes the contracts Elric used to take, for a little less.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Garrow's Discounted Contract"
+},
+{
+"text": "Ludlow's Chain Wedge",
+"context": "record 4: Ludlow's Chain Wedge"
+},
+{
+"text": "A short wedge made from a broken link. Its working edge shows where someone kept driving it under a catch.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ludlow's Chain Wedge"
+},
+{
+"text": "Esme's Cut Chain Link",
+"context": "record 4: Esme's Cut Chain Link"
+},
+{
+"text": "Pyke's sister, who handled the freed slaves while he handled the slavers. She still hits the caravans, and the Anti-Slavers still pretend not to know her.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Esme's Cut Chain Link"
+},
+{
+"text": "Old Empire Katana",
+"context": "record 2: Old Empire Katana"
+},
+{
+"text": "An Old Empire blade, older than the Second Empire that rose from its ruins. The maker's mark is worn away, but the steel still takes an edge no smith in the United Cities could match.\r\n\r\nSomeone's father carried it a long way once.",
+"context": "record 2: Old Empire Katana"
+},
+{
+"text": "Mended Longcoat",
+"context": "record 3: Mended Longcoat"
+},
+{
+"text": "A long leather coat, patched at the elbows and re-stitched along every seam by someone with more patience than thread.\r\n\r\nIt turns a blade a little better than it looks like it should.",
+"context": "record 3: Mended Longcoat"
+},
+{
+"text": "Vask's Counting Bead",
+"context": "record 4: Vask's Counting Bead"
+},
+{
+"text": "A counting bead darkened by handling. Vask used it to keep his place when the lots changed hands.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Vask's Counting Bead"
+},
+{
+"text": "Delia's Route Counter",
+"context": "record 4: Delia's Route Counter"
+},
+{
+"text": "Orrin's partner in the slave trade from the start, and the one who did the bargaining. She kept the buyers and the routes and changed nothing else.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Delia's Route Counter"
+},
+{
+"text": "Roane's Cut Seal",
+"context": "record 4: Roane's Cut Seal"
+},
+{
+"text": "A seal cut from a piece of Holy Nation kit. Roane wore the blank reverse outwards.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Roane's Cut Seal"
+},
+{
+"text": "Hale's Mantle Clasp",
+"context": "record 4: Hale's Mantle Clasp"
+},
+{
+"text": "Deserted the Holy Nation the same night as Roane and has covered his back ever since. He still leads that frightened band through the Nation's hills.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Hale's Mantle Clasp"
+},
+{
+"text": "Red-Hand's Ochre Tooth",
+"context": "record 4: Red-Hand's Ochre Tooth"
+},
+{
+"text": "A tooth coloured with red ochre. Fresh pigment sits in the grain beneath the worn face.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Red-Hand's Ochre Tooth"
+},
+{
+"text": "Karrash's Red Finger Ring",
+"context": "record 4: Karrash's Red Finger Ring"
+},
+{
+"text": "Karrash Red-Hand's son, raised among berserkers and painted red before he could walk. He took his father's place at the next fight.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Karrash's Red Finger Ring"
+},
+{
+"text": "Veth's Spoils Counter",
+"context": "record 4: Veth's Spoils Counter"
+},
+{
+"text": "A flat counter polished on one side. Veth put it down before deciding what each fighter received.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Veth's Spoils Counter"
+},
+{
+"text": "Veth's Open-Hand Counter",
+"context": "record 4: Veth's Open-Hand Counter"
+},
+{
+"text": "A drone that broke with Veth over how to share the spoils, then came back to take the band once Veth was gone. It shares more, and the band likes it better.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Veth's Open-Hand Counter"
+},
+{
+"text": "Gantry's Salvage Tag",
+"context": "record 4: Gantry's Salvage Tag"
+},
+{
+"text": "A salvage tag bent around an old screw. The original machine number is still legible.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Gantry's Salvage Tag"
+},
+{
+"text": "Tam's Salvage Caliper",
+"context": "record 4: Tam's Salvage Caliper"
+},
+{
+"text": "Hollis's nephew, sent to learn the scavenging trade and good at it from the start. He sells the old world's junk to anyone who pays.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Tam's Salvage Caliper"
+},
+{
+"text": "Marrowbone's Split Knuckle",
+"context": "record 4: Marrowbone's Split Knuckle"
+},
+{
+"text": "A knuckle chipped open along the joint. The cord runs through a hole widened by long wear.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Marrowbone's Split Knuckle"
+},
+{
+"text": "Gristlejaw's Hunting Toggle",
+"context": "record 4: Gristlejaw's Hunting Toggle"
+},
+{
+"text": "The eldest of Marrowbone's hunters, who has outlived three chiefs already. The cannibals follow him because he always finds meat.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Gristlejaw's Hunting Toggle"
+},
+{
+"text": "Rennik's Salt-Stiff Cord",
+"context": "record 4: Rennik's Salt-Stiff Cord"
+},
+{
+"text": "A cord with salt caught between the strands. Rennik cut the knots to mark the road camps.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Rennik's Salt-Stiff Cord"
+},
+{
+"text": "Brin's Camp Marker",
+"context": "record 4: Brin's Camp Marker"
+},
+{
+"text": "Rennik's daughter, born in a dust camp and raised on the road. She keeps her father's camps moving along the roads.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Brin's Camp Marker"
+},
+{
+"text": "Fennick's Spare Strap Plate",
+"context": "record 4: Fennick's Spare Strap Plate"
+},
+{
+"text": "A strap plate punched by hand. Fennick kept it for the next harness that tore on the road.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Fennick's Spare Strap Plate"
+},
+{
+"text": "Corra's Supply Tag",
+"context": "record 4: Corra's Supply Tag"
+},
+{
+"text": "Slate's sister, who ran the band's camps and supplies. She picked up his sword and found the men already used to taking her orders.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Corra's Supply Tag"
+},
+{
+"text": "Teel's Trail Peg",
+"context": "record 4: Teel's Trail Peg"
+},
+{
+"text": "A hardwood peg sharpened again and again. Teel stuck it beside the tracks when a trail split.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Teel's Trail Peg"
+},
+{
+"text": "Wade's Forked Trail Peg",
+"context": "record 4: Wade's Forked Trail Peg"
+},
+{
+"text": "Brannoch's brother and the better tracker of the two. Runaways who thought the hunt was over learned otherwise.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Wade's Forked Trail Peg"
+},
+{
+"text": "Lenner's Water Gauge",
+"context": "record 4: Lenner's Water Gauge"
+},
+{
+"text": "A marker scored with three water levels. Lenner blackened the highest line with a coal.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Lenner's Water Gauge"
+},
+{
+"text": "Ness's Tide Rule",
+"context": "record 4: Ness's Tide Rule"
+},
+{
+"text": "Hob's first mate, who knew the coast and the tides better than he ever did. The crew voted for her before his body was cold.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ness's Tide Rule"
+},
+{
+"text": "Pike's Patched Spoon",
+"context": "record 4: Pike's Patched Spoon"
+},
+{
+"text": "A spoon pinned together at the neck. Pike had worn it down to the metal on both sides.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Pike's Patched Spoon"
+},
+{
+"text": "Scrag's Portion Cup",
+"context": "record 4: Scrag's Portion Cup"
+},
+{
+"text": "Dolan's cousin, as hungry and as desperate as the rest of the band. He leads by finding food first and sharing it second.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Scrag's Portion Cup"
+},
+{
+"text": "Marr's Muster Clip",
+"context": "record 4: Marr's Muster Clip"
+},
+{
+"text": "A clip from the company's muster roll. One corner is still caught under a bent tab.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Marr's Muster Clip"
+},
+{
+"text": "Ostler's Sergeant Clip",
+"context": "record 4: Ostler's Sergeant Clip"
+},
+{
+"text": "Isolde's sergeant for eight years, who kept the company in line while she found the work. Now he finds the work as well.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ostler's Sergeant Clip"
+},
+{
+"text": "Keepsake of the Fallen",
+"context": "record 4: Keepsake of the Fallen"
+},
+{
+"text": "Something small that belonged to a squadmate who did not make it, kept by the one who stood over them.\r\n\r\nWorth nothing to anyone else. Worn in the neck slot.",
+"context": "record 4: Keepsake of the Fallen"
+},
+{
+"text": "Okran's Token",
+"context": "record 4: Okran's Token"
+},
+{
+"text": "A small brass sun on a cord, blessed by a priest of Okran. The faithful give it to outsiders who served the Nation well. A Paladin will still ask what you are doing with it.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Okran's Token"
+},
+{
+"text": "Kral's Mark",
+"context": "record 4: Kral's Mark"
+},
+{
+"text": "Red cord knotted round a sliver of horn, cut to the shape of Kral's own. The Shek tie it on outsiders who fought beside them and did not run; By Kral's way, a warrior proves their worth with a blade in hand. Wearing one you did not earn would be a quick way to die.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Kral's Mark"
+},
+{
+"text": "Noble's Favour",
+"context": "record 4: Noble's Favour"
+},
+{
+"text": "A lacquered tag stamped with a noble house's crest. In the United Cities, being owed by the right family is worth more than cats, and being owed by the wrong one is worth less than nothing.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Noble's Favour"
+},
+{
+"text": "Guild Marker",
+"context": "record 4: Guild Marker"
+},
+{
+"text": "A stamped trade marker the Traders Guild hands to people it wants to keep doing business with. It opens doors in the Cities, and closes questions.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Guild Marker"
+},
+{
+"text": "Tech Hunter Pin",
+"context": "record 4: Tech Hunter Pin"
+},
+{
+"text": "A tarnished pin from World's End, given to outsiders who proved useful on a dig. The Tech Hunters remember who wears one, and who sold the find instead.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Tech Hunter Pin"
+},
+{
+"text": "Broken Shackle Charm",
+"context": "record 4: Broken Shackle Charm"
+},
+{
+"text": "One link of a slave's shackle, cut clean through and worn on a thong. Tinfist's people give it to those who stood against the slavers. Slavers know what it means too.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Broken Shackle Charm"
+},
+{
+"text": "Flotsam Ribbon",
+"context": "record 4: Flotsam Ribbon"
+},
+{
+"text": "A faded ribbon Moll's people tie on friends of the cause. Out in the Holy Nation's lands it marks you as one of the heathens who refused to kneel, so keep it under your collar.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Flotsam Ribbon"
+},
+{
+"text": "Guild Coin",
+"context": "record 4: Guild Coin"
+},
+{
+"text": "An old Mercenary Guild coin with a hole punched through it. Mercenaries give these to fighters they would stand beside again.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Guild Coin"
+},
+{
+"text": "Nomad Bead String",
+"context": "record 4: Nomad Bead String"
+},
+{
+"text": "Carved beads on a string, one for each stretch of road shared. The Nomads add a bead when you have travelled with them; a long string says more than a letter of passage.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Nomad Bead String"
+},
+{
+"text": "Drifter's Charm",
+"context": "record 4: Drifter's Charm"
+},
+{
+"text": "A twist of wire and coloured glass the Drifters pass to those they trust. Worth nothing in a shop, and they never forget who has one.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Drifter's Charm"
+},
+{
+"text": "Swamp Fang",
+"context": "record 4: Swamp Fang"
+},
+{
+"text": "A blood spider's fang on a cord. The Swampers give them to outsiders who can handle themselves in the swamp, which is not many.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Swamp Fang"
+},
+{
+"text": "Bounty Hunter's Warrant",
+"context": "record 4: Bounty Hunter's Warrant"
+},
+{
+"text": "A town's warrant with your squad's description and price on it, taken off the bounty hunters it hired to bring you in. They didn't manage it.\r\n\r\nWorth nothing to a trader. Worth keeping all the same.",
+"context": "record 4: Bounty Hunter's Warrant"
+},
+{
+"text": "Keepsake of the Fallen (2)",
+"context": "record 4: Keepsake of the Fallen (2)"
+},
+{
+"text": "Keepsake of the Fallen (3)",
+"context": "record 4: Keepsake of the Fallen (3)"
+},
+{
+"text": "Keepsake of the Fallen (4)",
+"context": "record 4: Keepsake of the Fallen (4)"
+},
+{
+"text": "Keepsake of the Fallen (5)",
+"context": "record 4: Keepsake of the Fallen (5)"
+},
+{
+"text": "Keepsake of the Fallen (6)",
+"context": "record 4: Keepsake of the Fallen (6)"
+},
+{
+"text": "Keepsake of the Fallen (7)",
+"context": "record 4: Keepsake of the Fallen (7)"
+},
+{
+"text": "Keepsake of the Fallen (8)",
+"context": "record 4: Keepsake of the Fallen (8)"
+},
+{
+"text": "Keepsake of the Fallen (9)",
+"context": "record 4: Keepsake of the Fallen (9)"
+},
+{
+"text": "Keepsake of the Fallen (10)",
+"context": "record 4: Keepsake of the Fallen (10)"
+},
+{
+"text": "Keepsake of the Fallen (11)",
+"context": "record 4: Keepsake of the Fallen (11)"
+},
+{
+"text": "Keepsake of the Fallen (12)",
+"context": "record 4: Keepsake of the Fallen (12)"
+},
+{
+"text": "Knotted Cord",
+"context": "record 4: Knotted Cord"
+},
+{
+"text": "A hand's length of cord with knots tied down it at uneven spacing, each pulled tight and sealed with a dab of wax. It has been carried against skin for a long time.",
+"context": "record 4: Knotted Cord"
+},
+{
+"text": "Ronin's Day Tally",
+"context": "record 4: Ronin's Day Tally"
+},
+{
+"text": "A flat strip of hide scored with short cuts in rows of ten. The last rows are fresh. The first are so old they have gone smooth.",
+"context": "record 4: Ronin's Day Tally"
+},
+{
+"text": "Scraped Hide Strip",
+"context": "record 4: Scraped Hide Strip"
+},
+{
+"text": "A strip of cured hide, the edge frayed from a belt. A mark was burned into it and someone has tried to scrape the mark away, and failed.",
+"context": "record 4: Scraped Hide Strip"
+},
+{
+"text": "Folded Page",
+"context": "record 4: Folded Page"
+},
+{
+"text": "A single page folded into quarters and unfolded so often it has split along the creases. The writing is in a hand nobody near here uses, and the last line is lost to a tear.",
+"context": "record 4: Folded Page"
+},
+{
+"text": "Dented Coin",
+"context": "record 4: Dented Coin"
+},
+{
+"text": "A coin of the old kind, bent double and straightened again. Someone has scratched a line across the face, and not in anger.",
+"context": "record 4: Dented Coin"
+},
+{
+"text": "Sealed Note",
+"context": "record 4: Sealed Note"
+},
+{
+"text": "A note folded small and sealed with a thumb of tallow. Nothing is written on the outside. The inside is not for you.",
+"context": "record 4: Sealed Note"
+},
+{
+"text": "The Courier",
+"context": "record 64: The Courier"
+},
+{
+"text": "You carried messages for people who could not trust anyone else to carry them. Mostly small things: a note, a coin, a keepsake. You never asked what was inside.\n\nThe pay is thin and the roads are not. But somebody always needs something taken somewhere.",
+"context": "record 64: The Courier"
+},
+{
+"text": "The Quiet Resister",
+"context": "record 64: The Quiet Resister"
+},
+{
+"text": "You wear the faith the way everybody does. Under it you kept your own name, and a few small things of your own: a warning passed on, a loaf left on a step, a door left unlatched.\n\nThe priests have started counting heads. You decide to leave before yours is counted.",
+"context": "record 64: The Quiet Resister"
+},
+{
+"text": "The Contract Taker",
+"context": "record 64: The Contract Taker"
+},
+{
+"text": "Names on paper, and a price against each. The guilds pay for the dead ones and do not ask how.\n\nYou have a blade, a little money, and a list. The first name is somewhere out in the wastes.",
+"context": "record 64: The Contract Taker"
+},
+{
+"text": "The Defector",
+"context": "record 64: The Defector"
+},
+{
+"text": "You rode with the Dust Bandits until the day you did not. Nobody lets a man leave a gang, and you did not ask.\n\nThey will notice you are gone. You have a head start, and nothing else.",
+"context": "record 64: The Defector"
+},
+{
+"text": "Ned Potlid's Token",
+"context": "record 4: Ned Potlid's Token"
+},
+{
+"text": "A cord of teeth and stamped brass that Ned Potlid wore at the throat. Proof enough for any bounty clerk, and a warning to anyone who sees it on you.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Ned Potlid's Token"
+},
+{
+"text": "Mara Crust's Token",
+"context": "record 4: Mara Crust's Token"
+},
+{
+"text": "A cord of teeth and stamped brass that Mara Crust wore at the throat. Proof enough for any bounty clerk, and a warning to anyone who sees it on you.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Mara Crust's Token"
+},
+{
+"text": "Nessa Reedfoot's Token",
+"context": "record 4: Nessa Reedfoot's Token"
+},
+{
+"text": "A cord of teeth and stamped brass that Nessa Reedfoot wore at the throat. Proof enough for any bounty clerk, and a warning to anyone who sees it on you.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Nessa Reedfoot's Token"
+},
+{
+"text": "Tobin Greycap's Token",
+"context": "record 4: Tobin Greycap's Token"
+},
+{
+"text": "A cord of teeth and stamped brass that Tobin Greycap wore at the throat. Proof enough for any bounty clerk, and a warning to anyone who sees it on you.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Tobin Greycap's Token"
+},
+{
+"text": "Sealed Crate of Gauges",
+"context": "record 4: Sealed Crate of Gauges"
+},
+{
+"text": "Three steel gauges packed in sailcloth. The Traders Guild's seal is pressed into the wax over the lid.",
+"context": "record 4: Sealed Crate of Gauges"
 }
 ]

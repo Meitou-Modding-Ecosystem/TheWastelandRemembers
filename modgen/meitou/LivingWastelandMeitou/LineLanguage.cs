@@ -69,6 +69,17 @@ public static class LineLanguage
         return line[..start] + inner + line[(start + trimmed.Length)..];
     }
 
+    /// <summary>
+    /// The translation of a text of one of our own records (string id ending <paramref name="own"/>), or null to keep the game's: other mods'
+    /// records, and texts the lines files don't have.
+    /// </summary>
+    public static string? RecordText(string key, string text, string own)
+    {
+        if (!key.EndsWith(own, StringComparison.Ordinal) || text.Length == 0) return null;
+        string translated = Text(text);
+        return translated == text ? null : translated;
+    }
+
     /// <summary>Every text of <paramref name="lines"/> through <see cref="Text"/>; the same list when nothing changes.</summary>
     public static IReadOnlyList<string> Texts(IReadOnlyList<string> lines)
     {

@@ -243,6 +243,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         OutpostTownPanel.Register(r, LwMod.Log);
         PanelLines.Register(r, LwMod.Log);
         CharacterTitleDisplay.Register(r);
+        RecordLanguage.Register(r, LwMod.Log);
         CustodyStatusPanel.Register(r);
         GuestBedPanel.Register(r);
         GravePanel.Register(r);

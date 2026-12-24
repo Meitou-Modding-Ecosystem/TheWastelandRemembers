@@ -48,6 +48,23 @@ public class LineLanguageTests
     }
 
     [Fact]
+    public void Only_our_own_records_texts_are_translated()
+    {
+        LineLanguage.Use(new Dictionary<string, string> { ["Okran's Token"] = "Знак Окрана" }, "ru_RU");
+        try
+        {
+            Assert.Equal("Знак Окрана", LineLanguage.RecordText("4400-LivingWasteland.mod", "Okran's Token", "-LivingWasteland.mod"));
+            Assert.Null(LineLanguage.RecordText("4400-rebirth.mod", "Okran's Token", "-LivingWasteland.mod"));
+            Assert.Null(LineLanguage.RecordText("4401-LivingWasteland.mod", "Unknown item", "-LivingWasteland.mod"));
+            Assert.Null(LineLanguage.RecordText("4402-LivingWasteland.mod", "", "-LivingWasteland.mod"));
+        }
+        finally
+        {
+            LineLanguage.Use(new Dictionary<string, string>(), null);
+        }
+    }
+
+    [Fact]
     public void A_translation_with_broken_holes_falls_back_to_the_english_template()
     {
         LineLanguage.Use(new Dictionary<string, string> { ["{0} owes you {1} cats."] = "{0} тебе должен {2}." }, "ru_RU");

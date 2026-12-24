@@ -4,7 +4,8 @@
     python modgen/line_catalogue.py check                               checks every lines_<code>.json beside the DLL
 
 `lines_source.json` lists each distinct DIALOGUE_LINE text of the built mod once, in dialogue order, with the name of the dialogue it
-first appears in (context for the translator). A translation is `modgen/meitou/LivingWastelandMeitou/lines_<code>.json`, an object from
+first appears in (context for the translator), then the names and descriptions of the mod's own items, gear, starts, factions and map
+papers (context "record <type>: <name>"), which RecordLanguage.cs shows translated. A translation is `modgen/meitou/LivingWastelandMeitou/lines_<code>.json`, an object from
 the exact English text to its translation, read by LineLanguage.cs in game. Re-export after a build that changes lines: `check` then
 lists the lines each language is missing.
 """
@@ -23,6 +24,11 @@ LANGUAGES = ("de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "ko_KR", "pt_BR", "ru_
 TOKEN = re.compile(r"/[A-Z][A-Z0-9_]*/")
 HOLE = re.compile(r"\{\d+[^}]*\}")
 T_DIALOGUE, T_LINE = 18, 19
+OWN = "-LivingWasteland.mod"
+# Record types whose texts a player reads, and which of them: BUILDING (the grave pieces' build menu text), WEAPON, ARMOUR, ITEM,
+# FACTION, TOWN, MAP_ITEM, NEW_GAME_STARTOFF.
+SHOWN = {0: ("Description",), 2: ("name", "description"), 3: ("name", "description"), 4: ("name", "description"),
+         10: ("name",), 13: ("name",), 49: ("name",), 64: ("name", "description")}
 
 
 def texts(rec):
@@ -55,6 +61,14 @@ def export(mod_path):
     for rec in records:          # lines no dialogue reaches (none expected)
         if rec["type"] == T_LINE:
             visit(rec["sid"], "", frozenset())
+    for rec in records:
+        if rec["type"] not in SHOWN or not rec["sid"].endswith(OWN):
+            continue
+        for field in SHOWN[rec["type"]]:
+            t = rec["name"] if field == "name" else rec["str"].get(field, "")
+            if t.strip() and t not in seen:
+                seen.add(t)
+                out.append({"text": t, "context": f"record {rec['type']}: {rec['name']}"})
     return out
 
 
