@@ -139,7 +139,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 else if (PlatoonFates.KilledByOthers(gone))
                 {
                     crews.Remove(crew);
-                    world.Post($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
+                    world.PostShown($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} was beaten far off by someone else");
                     continue;
                 }
@@ -157,7 +157,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                     Pursuit.EndFollow(world, p);
                 }
                 bool warrant = beaten && lost && Trophies.DropWarrant(world, p!.SquadId, crew.Town);
-                if (beaten) world.Post($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}");
+                if (beaten) world.PostShown($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}");
                 if (beaten) RecapLink.Moment($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.", crew.Town, 70);
                 if (beaten) LwDeeds.For(world)?.Record.Note($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.");
                 crews.Remove(crew);
@@ -235,7 +235,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
         var crew = new Crew(town, now, at.X, at.Z);
         crews.Add(crew with { Tagged = Mark(platoon, crew) });
         lastSent[town] = now;
-        world.Post($"Word on the road: {town} has hired blades to bring you in.");
+        world.PostShown($"Word on the road: {town} has hired blades to bring you in.");
         RecapLink.Moment($"{town} hired bounty hunters to bring your squad in.", town, 65);
         LwDeeds.For(world)?.Record.Note($"{town} hired bounty hunters to bring the squad in.", now, town);   // the chronicle (seen in bv: missing)
         LwMod.Log($"bounty hunters: {town} ({why}) sent a crew from {at.X:0} {at.Z:0}, day {now / 24:0.0}");

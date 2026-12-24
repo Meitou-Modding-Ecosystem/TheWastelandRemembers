@@ -47,12 +47,12 @@ internal static class PrisonerMenu
                 if (party.Length == 0) return Array.Empty<object>();
                 if (NetBridge.Replica)
                     return NetMenus.ForActor("prisoner", who, shown)
-                        .Select(row => ctor.Invoke([row.Caption, (Action)(() => NetMenus.Send(row, party))])).ToArray();
+                        .Select(row => ctor.Invoke([LineLanguage.Shown(row.Caption), (Action)(() => NetMenus.Send(row, party))])).ToArray();
 
                 long at = (long)tick.GetValue(menu)!;
                 return NetworkRows()
                     .Where(r => r.Target == who && r.Name == shown)
-                    .Select(r => ctor.Invoke([r.Caption, (Action)(() => enqueue.Invoke(menu,
+                    .Select(r => ctor.Invoke([LineLanguage.Shown(r.Caption), (Action)(() => enqueue.Invoke(menu,
                         [new PrisonerChoice(r.Session, r.Episode, who, party, r.Action, r.Issuer) { Tick = at }]))])).ToArray();
             }
 

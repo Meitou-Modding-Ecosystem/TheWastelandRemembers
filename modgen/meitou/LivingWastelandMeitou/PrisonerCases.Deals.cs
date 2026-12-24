@@ -161,7 +161,7 @@ public sealed partial class PrisonerCases
             world.Systems.OfType<HiveEnvoys>().FirstOrDefault()?.Recall(world, c.Episode);
             string line = $"The squad agreed to take {c.Name} to {KeepsakeText.Faction(faction)}.";
             LwDeeds.For(world)?.Record.Note(line, world.GameHours, c.Place);
-            world.Post($"Take {c.Name} to the usual bounty desk of {KeepsakeText.Faction(faction)}.");
+            world.PostShown($"Take {c.Name} to the usual bounty desk of {KeepsakeText.Faction(faction)}.");
             LwMod.Log($"prisoner deals: lawful delivery reserved for {record}");
             PrisonerMenu.Lawful([]);
         }

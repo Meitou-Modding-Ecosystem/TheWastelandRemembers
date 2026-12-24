@@ -96,7 +96,7 @@ internal sealed partial class HiveEnvoys
         {
             if (cases.ReserveRansom(held))
             {
-                world.Post("The envoy will meet your squad at the Queen's cage.");
+                world.PostShown("The envoy will meet your squad at the Queen's cage.");
                 if (PlaytestLog.Enabled)
                     PlaytestLog.Event(world, "Hive envoy", visit.Tag, "ransom agreed", $"{visit.Price} cats at {held.Cage.Id}");
                 LwMod.Log($"prisoner deals: {visit.Price} cats agreed, waiting for handover");
@@ -111,7 +111,7 @@ internal sealed partial class HiveEnvoys
         party.Money = purse.Money;
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "Hive envoy", visit.Tag, "payment settled", $"{visit.Price} cats at {held.Cage.Id}");
-        world.Post(FormattableString.Invariant($"The Queen is free. The envoy paid {visit.Price:N0} cats."));
+        world.PostShown(FormattableString.Invariant($"The Queen is free. The envoy paid {visit.Price:N0} cats."));
         var home = data.Sites.First(s => NewsSystem.NodeOf(s) == visit.Origin);
         bool escorted = PrisonerEscorts.Begin(world, party, held, data.Factions[party.Faction].Id, home.Position, town: visit.Origin);
         Finish(world, escorted ? null : party, "the ransom was paid and the Queen was handed over");

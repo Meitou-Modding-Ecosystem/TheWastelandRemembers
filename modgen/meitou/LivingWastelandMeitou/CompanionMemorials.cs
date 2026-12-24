@@ -22,7 +22,7 @@ internal sealed class CompanionMemorials
         member.Titles.Add(SquadRecord.CompanionTitleId);
         string line = $"{record.Display(key)} is now known as {SquadRecord.CompanionTitleName}.";
         record.Note(line, world.GameHours, record.Place);
-        if (RecordHost.Announce()) world.Post(line);
+        if (RecordHost.Announce()) world.PostShown(line);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "earned title", line);
     }
 

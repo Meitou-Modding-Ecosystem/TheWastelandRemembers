@@ -288,7 +288,7 @@ internal static class GravePanel
                     if (remote) NetBridge.Send("grave-choose", chosen, 0, 0);
                     else enqueue.Invoke(panel, [new GraveChoice(session, chosen) { Tick = (long)tick.GetValue(panel)! }]);
                 };
-                return new[] { ctor.Invoke([row.Caption, row.Tooltip, press]) };
+                return new[] { ctor.Invoke([LineLanguage.Shown(row.Caption), LineLanguage.Shown(row.Tooltip), press]) };
             }
 
             var parameter = Expression.Parameter(context, "panel");

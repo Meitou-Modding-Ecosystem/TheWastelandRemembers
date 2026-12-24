@@ -362,7 +362,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             record.Note(n.Text, n.HeardHours, n.Place);
             RecapLink.Moment(n.Text, n.Place, Math.Clamp(n.Weight, 30, 80), new Vector3(n.X, 0, n.Z));
         }
-        if (n.Weight >= PostAtWeight) world.Post("Word on the road: " + n.Text);
+        if (n.Weight >= PostAtWeight) world.PostShown("Word on the road: " + n.Text);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "news", $"report:{n.Id}", "heard", $"{n.Source} at {n.Place}: {n.Text}");
         LwMod.Log($"news: the squad heard \"{n.Text}\"");
         LogTally.Add("news heard");

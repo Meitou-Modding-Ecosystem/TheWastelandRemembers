@@ -939,7 +939,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         string? faction = winner >= 0 && world.Platoons.Find(winner) is { Faction: >= 0 and var by } && data is not null && by < data.Factions.Count
             ? data.Factions[by].Name : null;
         string description = $"{r.Name} was killed{(string.IsNullOrEmpty(faction) ? " in a fight" : $" by {faction}")}{(town is null ? " on the road" : $" near {town}")}.";
-        world.Post($"Word on the road: {description} The road finished them first.");
+        world.PostShown($"Word on the road: {description} The road finished them first.");
         LwDeeds.For(world)?.Record.Note(description, world.GameHours, town ?? "the road");
         PlaytestLog.Event(world, "rival", tag, "killed off screen", faction ?? "");
         Words(world);
@@ -1046,7 +1046,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     static void Tell(World world, string post, string? history, int recap, Vector3? at = null)
     {
-        world.Post(post);
+        world.PostShown(post);
         LwMod.Log("rivals: " + post);
         if (history is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(history);
         if (recap > 0) RecapLink.Moment(history ?? post, Place(world, at), recap, at);   // with a place, Recap can take a picture of it

@@ -91,7 +91,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         var receiver = d.Factions.FirstOrDefault(f => string.Equals(f.Name, faction, StringComparison.OrdinalIgnoreCase));
         if (receiver is null || d.FactionIndex(receiver.Id) is not (>= 0 and var f) || f == player) return;
         var (before, after) = d.Relations.Add(f, player, amount);
-        if (Meitou.Simulation.Factions.PlayerRelations.Notice(faction, before, after) is { } text) world.Post(text);
+        if (Meitou.Simulation.Factions.PlayerRelations.Notice(faction, before, after) is { } text) world.PostShown(text);
         LwMod.Log($"raids: {faction} {before:0} -> {after:0}");
     }
 
@@ -220,7 +220,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         last[index] = raid with { EndedHours = world.GameHours, Caught = true, Tagged = true };
         parties.Forget((index, raid.SentHours));
         string town = TownName(raid.Town);
-        world.Post($"Word from {town}: the {raids[index].Name} raiders are gone. The road finished them first.");
+        world.PostShown($"Word from {town}: the {raids[index].Name} raiders are gone. The road finished them first.");
         PlaytestLog.Event(world, "raid", tag, "wiped out off screen", town);
     }
 

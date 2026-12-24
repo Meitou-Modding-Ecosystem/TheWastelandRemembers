@@ -172,7 +172,7 @@ internal static class JobsPage
                 break;
             }
         }
-        world.Post(UiLanguage.Format("You give up the job: {0}.", Details.GetValueOrDefault(job.Id)?.Title ?? LwCore.Pretty(job.Id)));
+        world.PostShown(UiLanguage.Format("You give up the job: {0}.", Details.GetValueOrDefault(job.Id)?.Title ?? LwCore.Pretty(job.Id)));
         state.PublishSummary(world);
         return true;
     }

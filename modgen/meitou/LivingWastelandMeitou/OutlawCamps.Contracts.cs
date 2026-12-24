@@ -137,7 +137,7 @@ public sealed partial class OutlawCampsSystem
         var site = data.Sites.MinBy(s => (s.Position.X - x) * (s.Position.X - x) + (s.Position.Z - z) * (s.Position.Z - z))!;
         string town = TownNames.Clean(site.Town.Name);
         string where = CampRules.TargetWhere(town, site.Position.X, site.Position.Z, x, z);
-        world.Post($"Word on the road: {o.Name} was seen {where}.");
+        world.PostShown($"Word on the road: {o.Name} was seen {where}.");
         AtlasSystem.For(world)?.Locate(world, "camp:" + o.Name, o.Name, x, z);
         LwMod.Log($"contract targets: word on {o.Name} ({(placed ? "placed" : "already out")}): {where}");
     }

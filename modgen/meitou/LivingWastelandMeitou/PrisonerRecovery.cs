@@ -157,7 +157,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
                 End(world, party, "the road to the outpost was refused");
                 return;
             }
-            if (method != Approach.Covert) world.Post(method == Approach.Siege
+            if (method != Approach.Covert) world.PostShown(method == Approach.Siege
                 ? $"Word on the road: {second.Name} is marching on {town.Name} to take {captive.Name} back."
                 : $"Word on the road: {second.Name} has sent people for {captive.Name}.");
             Report(world, "on the road", planned, captive.Cage.Id);
@@ -465,7 +465,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
                 continue;
             }
             RecoveryClues.Notice(world, active.Episode, held.Cage, RecoveryClues.Kind.EmptyCage);
-            if (!quiet) world.Post($"{held.Name}'s gang got them out of the cage.");
+            if (!quiet) world.PostShown($"{held.Name}'s gang got them out of the cage.");
             if (!quiet || active.Entry.Length == 0) ClearObjectives(world, active, squad);
             var second = outlaws.FirstOrDefault(c => c.Character == active.Captive)?.Successor;
             bool escorted = second is not null && Source(world, second, party.Faction, out var home) &&

@@ -238,7 +238,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         };
         Record(world, deeds, c, line, leader ? 95 : 50);
         NewsSystem.For(world)?.ReportPrisoner(c.Node, c.Place, c.Episode, "held", rumour, leader ? 80 : 50);
-        if (c.Warrant.Length > 0) world.Post($"There's still a warrant for {c.Name} from {KeepsakeText.Faction(c.Warrant)}.");
+        if (c.Warrant.Length > 0) world.PostShown($"There's still a warrant for {c.Name} from {KeepsakeText.Faction(c.Warrant)}.");
     }
 
     static void Finish(World world, LwDeeds deeds, Case c, End outcome)
@@ -276,7 +276,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             PlaytestLog.Event(world, "prisoner case", $"custody:{c.Episode}", "recorded", line);
         if (weight >= 70)
         {
-            world.Post(line);
+            world.PostShown(line);
             if (offerRecap)
             {
                 bool accepted = RecapLink.Moment(line, c.Place, weight);

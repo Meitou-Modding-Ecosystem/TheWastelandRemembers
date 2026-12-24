@@ -720,7 +720,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (heatMoment is { } hm && (world.GameHours - hm.Hours > 1 || world.GameHours < hm.Hours)) SendHeatMoment();
         if (RecordHost.Announce())
         {
-            foreach (var m in deeds.Pending) world.Post(m);
+            foreach (var m in deeds.Pending) world.PostShown(m);
         }
         deeds.Pending.Clear();
         if (world.Tick % 150 == 75) Say(CompanionLink.Poll(world, deeds));      // Guild & Quests and Raid Commander, when installed

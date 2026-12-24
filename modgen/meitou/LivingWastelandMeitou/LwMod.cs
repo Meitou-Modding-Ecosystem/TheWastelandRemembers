@@ -783,7 +783,7 @@ public sealed class LwMod : IMod
         if (LwDeeds.For(world) is not { } deeds) return;
         string recipient = FactionOf(world, speaker) is { Length: > 0 } name ? $" to {FactionInSentence(name)}" : "";
         deeds.Record.Note($"The squad donated {cats} cats{recipient}.");
-        foreach (var said in deeds.Record.SetCrewStat("alms", deeds.Record.CrewStat("alms") + cats)) world.Post(said);
+        foreach (var said in deeds.Record.SetCrewStat("alms", deeds.Record.CrewStat("alms") + cats)) world.PostShown(said);
     }
 
     static (int Faction, string Name, float Relation)? Standing(World world, CharacterId speaker)
@@ -816,7 +816,7 @@ public sealed class LwMod : IMod
         var data = LwState.For(world).Data!;
         var (before, after) = data.Relations.Add(f, world.Player.Faction, Math.Min(amount, cap - now));
         string shown = FactionInSentence(name);
-        world.Post(after >= cap ? $"{char.ToUpperInvariant(shown[0])}{shown[1..]} count you as friends now. Not the kind who'd bleed for you, but friends."
+        world.PostShown(after >= cap ? $"{char.ToUpperInvariant(shown[0])}{shown[1..]} count you as friends now. Not the kind who'd bleed for you, but friends."
             : $"{char.ToUpperInvariant(shown[0])}{shown[1..]} think a little better of you.");
         if (!donation && after >= cap && LwDeeds.For(world) is { } deeds) deeds.Record.Note($"Enough jobs done for {shown}: they count the squad as friends.");
         if (Settings.LogChanges) Log($"favour: {name} {before:0} -> {after:0}");
@@ -864,7 +864,7 @@ public sealed class LwMod : IMod
             dropped++;
         }
         string name = data.Db.Find(itemRecord)?.Name ?? itemRecord;
-        if (given > 0) act.World.Post($"Received {name}{(given > 1 ? $" x{given}" : "")}{(dropped > 0 ? " (no room: it's on the ground)" : "")}");
+        if (given > 0) act.World.PostShown($"Received {name}{(given > 1 ? $" x{given}" : "")}{(dropped > 0 ? " (no room: it's on the ground)" : "")}");
         if (Settings.LogChanges) Log($"gift: {given} of {count} x {name}{(dropped > 0 ? $", {dropped} on the ground" : "")}");
     }
 
@@ -1053,7 +1053,7 @@ public sealed class LwMod : IMod
                         if (road + grown <= 0) return;
                         act.World.Player.Money += road + grown;
                         string why = road > 0 && grown > 0 ? "for the long road and the price on their head" : road > 0 ? "for the long road" : "for the price on their head";
-                        act.World.Post($"{road + grown} cats more {why}.");
+                        act.World.PostShown($"{road + grown} cats more {why}.");
                         if (Settings.LogChanges) Log($"contract extra: +{road} road ({d / CampRules.Km:0.0} km) +{grown} grown price, on {act.Effect.Value} for {o.Name}");
                     });
                 if (n.Reprisal > 0)
@@ -1209,7 +1209,7 @@ public sealed class LwMod : IMod
                 if (Settings.LogChanges) Log($"quest route: {q.Quest} {length / CampRules.Km:0.0} km, +{bonus} on {act.Effect.Value}");
                 if (bonus <= 0) return;
                 act.World.Player.Money += bonus;
-                act.World.Post($"{bonus} cats more for the long road.");
+                act.World.PostShown($"{bonus} cats more for the long road.");
             });
         }
     }
@@ -1406,7 +1406,7 @@ public sealed class LwState
         // a set that changes nothing is not logged (Meitou #3077: an old save's Gate Folk logged "Gate Folk friend: 1 -> 1" over and over)
         if (LwMod.Settings.LogChanges && change.Before != change.After) LwMod.Log($"{name}: {change.Before} -> {change.After}");
         if (name == LwMod.JobVariable && LwMod.Settings.CapMessages && LwCore.CapMessage(change.Before, change.After, LwMod.Settings.JobCap) is { } m)
-            world.Post(m);
+            world.PostShown(m);
     }
 
     sealed record QuestSummary(string Short, string Full);
@@ -1546,7 +1546,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             buildWarned = true;
             // seen in play: a stale folder in Kenshi's mods made a whole session test the old build; the log said so, but nobody reads it mid-game
             if (LwMod.DataBuild != LwMod.HelperBuild)
-                world.Post($"The Wasteland Remembers: the data (build {LwMod.DataBuild}) and code (build {LwMod.HelperBuild}) do not match. Copy the newest LivingWasteland folder into Kenshi's mods folder again.");
+                world.PostShown($"The Wasteland Remembers: the data (build {LwMod.DataBuild}) and code (build {LwMod.HelperBuild}) do not match. Copy the newest LivingWasteland folder into Kenshi's mods folder again.");
         }
         if (world.Tick % 60 == 30) Marches.Watch(world, population, data);
         if (world.Tick % 30 == 25) SquadRoles.Refresh(world, state.Core);
@@ -1665,7 +1665,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             }
             string? gone = state.Core.GiveUp(g.Which, LwMod.JobVariable);
             LwMod.Log(gone is null ? $"give up: nothing matched '{g.Which}'" : $"gave up: {gone}");
-            world.Post(gone is null ? "No open job matches that." : $"You give up the job: {gone}. Someone else can take it now.");
+            world.PostShown(gone is null ? "No open job matches that." : $"You give up the job: {gone}. Someone else can take it now.");
         }
     }
 
