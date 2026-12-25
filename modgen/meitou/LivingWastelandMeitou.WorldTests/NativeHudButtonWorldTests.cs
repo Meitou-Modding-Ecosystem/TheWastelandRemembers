@@ -30,7 +30,8 @@ public sealed class NativeHudButtonWorldTests
 
         var api = typeof(ModContext).GetProperty("MeitouUi")!.GetValue(ctx)!;
         var pending = (IList)api.GetType().GetField("Pending", Any)!.GetValue(api)!;
-        Assert.Single(pending);
+        // newer Meitou queues the mod's image folder first, when the API is made; the button is the one Register added, the last
+        Assert.NotEmpty(pending);
 
         // Commit it to a HUD host as Meitou does, then press the button the way the Command Dock does.
         var hostType = api.GetType().Assembly.GetType("Meitou.Game.Ui.Hud.ModHudHost");
@@ -39,7 +40,7 @@ public sealed class NativeHudButtonWorldTests
         var host = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(hostType!);
         var field = hostType!.GetField("_navButtons", Any)!;
         field.SetValue(host, Activator.CreateInstance(field.FieldType));
-        ((Delegate)pending[0]!).DynamicInvoke(host);
+        ((Delegate)pending[^1]!).DynamicInvoke(host);
         var buttons = (IList)field.GetValue(host)!;
         var button = Assert.Single(buttons.Cast<object>());
         var type = button.GetType();
