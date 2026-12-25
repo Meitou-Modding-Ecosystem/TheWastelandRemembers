@@ -1461,9 +1461,17 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             w.Write(usedFirstNames.Count);
             foreach (string name in usedFirstNames.Order(StringComparer.Ordinal)) w.Write(name);
         }
+        // last, so every build before it still reads the rest: a recovering rival already given its one treatment is hashed as such, and a
+        // load that forgot it treated them again
+        if (rivals.Any(r => r.Stabilized))
+        {
+            w.Write(StabilizedTag);
+            foreach (var r in rivals) w.Write(r.Stabilized);
+        }
     }
 
     const int UsedNamesTag = 0x4C524E4D;   // "LRNM"
+    const int StabilizedTag = 0x4C525354;   // "LRST"
     const int PreparationTag = 0x4C525044;
     const int ActorTag = 0x4C524944;   // "LRID"
     const int LeftAloneTag = 0x4C414C4E;   // "LALN"
@@ -1513,6 +1521,8 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             foreach (var rival in rivals) rival.Prepared = rival.Phase == Phase.Hunting && rival.Boosted > rival.Returns;
         if (ReadTag(rd, UsedNamesTag, sizeof(int)))
             for (int n = rd.ReadInt32(); n > 0; n--) usedFirstNames.Add(rd.ReadString());
+        if (ReadTag(rd, StabilizedTag, rivals.Count))
+            foreach (var rival in rivals) rival.Stabilized = rd.ReadBoolean();
         seen = null;
     }
 

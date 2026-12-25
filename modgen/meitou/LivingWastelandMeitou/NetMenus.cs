@@ -81,13 +81,20 @@ internal static class NetMenus
         NetBridge.Send("menu", string.Join(":", ids.Prepend(row.Token)), 0, 0);
     }
 
+    /// <summary>The faction of the seat that sent <paramref name="command"/> when it is the server's own (the squad's), else -1. The game
+    /// stamps the seat on decode; a seat it doesn't know, or a player in another clan, gets -1.</summary>
+    internal static int HostFactionOf(World world, SimCommand command)
+    {
+        var seat = players?.GetValue(world) is { } roster ? seatOf?.Invoke(roster, [command]) : null;
+        return seat is not null && faction?.GetValue(seat) is { } owner && factionIndex?.GetValue(owner) is int index &&
+            index >= 0 && index == world.Player.Faction ? index : -1;
+    }
+
     internal static void Receive(World world, TwrAsk ask)
     {
-        // The game stamps the seat on decode. A player in another clan cannot use the host faction's menus.
-        var seat = players?.GetValue(world) is { } roster ? seatOf?.Invoke(roster, [ask]) : null;
-        if (seat is null || faction?.GetValue(seat) is not { } owner || factionIndex?.GetValue(owner) is not int index ||
-            index < 0 || index != world.Player.Faction || ask.Key.Length > 32 + MaxParty * 24 ||
-            !worlds.TryGetValue(world, out var menus))
+        // A player in another clan cannot use the host faction's menus.
+        int index = HostFactionOf(world, ask);
+        if (index < 0 || ask.Key.Length > 32 + MaxParty * 24 || !worlds.TryGetValue(world, out var menus))
             return;
         var parts = ask.Key.Split(':');
         if (parts.Length > 1 + MaxParty || !menus.Choices.TryGetValue(parts[0], out var choice) || !Current().Contains(choice)) return;

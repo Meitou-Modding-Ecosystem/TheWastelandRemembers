@@ -195,7 +195,7 @@ public class MultiplayerWorldTests
             void Choose()
             {
                 Assert.True(NetBridge.Send("grave-choose", site.Id, 0, 0));
-                var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued)));
+                var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued), seat: 0));
                 context.Queued.Clear();
                 NetBridge.Received(server, LwState.For(server), ask);
                 server.RunTicks(31);
@@ -758,12 +758,56 @@ public class MultiplayerWorldTests
                 Assert.Equal(clansSquad ? 0 : 1, SquadRoles.Squads.Count);
 
                 NetBridge.Received(server, LwState.For(server), Assert.IsType<TwrAsk>(CommandThroughTheWire(context,
-                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 })));      // Guard home
+                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 }, seat: 0)));      // Guard home
                 var autonomy = Activator.CreateInstance(rules, W.Data([]))!;
                 var orders = server.Commands.TakeDue(server.Tick).ToList();
                 foreach (var order in orders) rules.GetMethod("Apply")!.Invoke(autonomy, [server, order, null]);
                 Assert.Equal(!clansSquad, typeof(Squad).GetProperty("Autonomous")!.GetValue(squad));
                 Assert.Equal(clansSquad ? 0 : 1, orders.Count(o => o.GetType().Name == "ChangeAi"));
+            });
+        }
+        finally { (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context) = saved; }
+    }
+
+    // A player in another clan gets the squad's pages too, but their clicks must not reach the host faction's squads, jobs or graves (the
+    // test server has no seat one: a seat that doesn't play the squad's faction).
+    [SkippableFact]
+    public void A_seat_outside_the_squads_faction_cannot_change_its_squads_jobs_or_graves()
+    {
+        if (!Networked || !SquadRoles.Available) throw new SkipException("can't run here: !Networked || !SquadRoles.Available");
+        var saved = (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context);
+        try
+        {
+            Run(context =>
+            {
+                using var server = Server();
+                var squad = new Squad { Id = server.Squads.NextId(), TemplateId = "test", Faction = W.Player, Name = "Guard" };
+                server.Squads.Add(squad);
+                squad.Leader = W.Spawn(server, "Leaf", W.Player, default, squad: squad.Id);
+                squad.Members.Add(squad.Leader);
+                server.RunTicks(1);
+                SquadRoles.Context = EscortSaveWorldTests.ContextFor(server);
+                SquadRoles.Refresh(server, new LwCore());
+                Assert.Single(SquadRoles.Squads);
+                var state = LwState.For(server);
+                state.Core.Set("Quest qc_test", 2);
+
+                foreach (var ask in new[]
+                {
+                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 },
+                    new TwrAsk("squad-home", squad.Id.ToString(), 0, 0) { Tick = 1 },
+                    new TwrAsk("job-dismiss", "Quest qc_test", 2, state.Core.JobRevision("Quest qc_test")) { Tick = 1 },
+                    new TwrAsk("grave-choose", "no-such-grave", 0, 0) { Tick = 1 },
+                })
+                    NetBridge.Received(server, state, Assert.IsType<TwrAsk>(CommandThroughTheWire(context, ask, seat: 1)));
+
+                Assert.Empty(server.Commands.TakeDue(server.Tick));
+                Assert.Equal(2, state.Core.Get("Quest qc_test"));
+
+                // the same give-up from the host's own seat goes through
+                NetBridge.Received(server, state, Assert.IsType<TwrAsk>(CommandThroughTheWire(context,
+                    new TwrAsk("job-dismiss", "Quest qc_test", 2, state.Core.JobRevision("Quest qc_test")) { Tick = 1 }, seat: 0)));
+                Assert.Equal(0, state.Core.Get("Quest qc_test"));
             });
         }
         finally { (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context) = saved; }

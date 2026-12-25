@@ -314,6 +314,14 @@ public static class NetBridge
     /// <summary>A player's ask, taken on the server (LwSystem.Inputs): the Atlas's go to its queue as the window's own would.</summary>
     internal static void Received(World world, LwState state, TwrAsk ask)
     {
+        // The squad's own graves, jobs and squads are the server faction's: a player in another clan sees its pages (they are published to
+        // every player) but can't change them. Their asks were taken from any seat, so a clan's player could give up the host's job (and
+        // its standing) or send the host's squads off on a role.
+        if (ask.Kind is "grave-choose" or "job-dismiss" or "squad-role" or "squad-home" && NetMenus.HostFactionOf(world, ask) < 0)
+        {
+            LwMod.Log($"multiplayer: refused {ask.Kind} from seat {SeatOf(ask)}, which doesn't play the squad's faction");
+            return;
+        }
         switch (ask.Kind)
         {
             case "menu": NetMenus.Receive(world, ask); break;

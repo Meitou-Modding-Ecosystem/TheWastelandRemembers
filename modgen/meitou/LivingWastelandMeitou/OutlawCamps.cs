@@ -1257,13 +1257,28 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         return summary + (senders.Count == 0 ? "; no outlaw has sent men after you" : $"; men out after you from {string.Join(", ", senders)}");
     }
 
-    public void Write(Stream stream) { using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true); book.Write(w); }
+    // "LWKO": the knockouts a crew is credited with for two game hours, after the book. They are hashed, so a save made inside those two
+    // hours has to keep them: lost, the world hashed differently after a load and the crew's people were told as nameless "Slavers".
+    const int KnockoutsTag = 0x4C574B4F;
+
+    public void Write(Stream stream)
+    {
+        using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        book.Write(w, closeCustody: custodyKnockouts.Count > 0);
+        if (custodyKnockouts.Count == 0) return;
+        w.Write(KnockoutsTag);
+        w.Write(custodyKnockouts.Count);
+        foreach (var (record, source) in custodyKnockouts) { w.Write(record); w.Write(source.Crew); w.Write(source.Faction); w.Write(source.Hours); }
+    }
 
     public void Read(Stream stream)
     {
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         book.Read(r);
         custodyKnockouts.Clear();
+        if (stream.Length - stream.Position < 2 * sizeof(int) || r.ReadInt32() != KnockoutsTag) return;
+        for (int count = r.ReadInt32(); count > 0 && stream.Position < stream.Length; count--)
+            custodyKnockouts[r.ReadString()] = (r.ReadString(), r.ReadInt32(), r.ReadDouble());
     }
 
     public void Hash(ref StateHasher h)

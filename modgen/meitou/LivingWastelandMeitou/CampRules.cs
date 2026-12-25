@@ -349,7 +349,9 @@ public sealed class CampBook
 
     public bool Remove(int outlaw) => camps.Remove(outlaw);
 
-    public void Write(BinaryWriter w)
+    /// <summary>Writes the book. <paramref name="closeCustody"/> writes the custody trailer even when nobody is held, so a section written
+    /// after the book (OutlawCampsSystem's knockouts) starts where Read stops.</summary>
+    public void Write(BinaryWriter w, bool closeCustody = false)
     {
         w.Write(Format);
         w.Write(camps.Count);
@@ -368,7 +370,7 @@ public sealed class CampBook
             w.Write(TaggedReprisals);
             foreach (var r in reprisals) w.Write(r.Tagged);
         }
-        if (Custody.Count > 0)
+        if (Custody.Count > 0 || closeCustody)
         {
             w.Write(TaggedCustody);
             w.Write(Custody.Count);

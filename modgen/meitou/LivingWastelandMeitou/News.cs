@@ -728,10 +728,19 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         : string.Join("; ", board.Items.OrderByDescending(n => n.Hours).Take(6)
             .Select(n => $"{n.Text} ({n.Source}, day {GameDay.FromHours(n.Hours)}{(n.Heard ? ", heard" : "")}{(talked.Contains(n) ? ", talked about" : "")})"));
 
+    // "LWTN": when the squad was last told each item, after the board. It is hashed and steers which news an asked person passes on, so a
+    // loaded world forgot it, hashed differently from the one saved, and retold what the squad had just heard.
+    const int ToldTag = 0x4C57544E;
+
     public void Write(Stream stream)
     {
         using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         board.Write(w);
+        var told = board.Items.Where(toldAt.ContainsKey).ToList();
+        if (told.Count == 0) return;
+        w.Write(ToldTag);
+        w.Write(told.Count);
+        foreach (var item in told) { w.Write(item.Id); w.Write(toldAt[item]); }
     }
 
     public void Read(Stream stream)
@@ -744,6 +753,15 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         Latest = null;   // until this world's first pass: a mod asking before it must not reach the last game's news
         toldAt.Clear();
         Array.Clear(shown);
+        if (stream.Length - stream.Position < 2 * sizeof(int) || r.ReadInt32() != ToldTag) return;
+        var byId = new Dictionary<int, NewsItem>();
+        foreach (var item in board.Items) byId.TryAdd(item.Id, item);
+        for (int count = r.ReadInt32(); count > 0 && stream.Length - stream.Position >= sizeof(int) + sizeof(double); count--)
+        {
+            int id = r.ReadInt32();
+            double hours = r.ReadDouble();
+            if (byId.TryGetValue(id, out var item)) toldAt[item] = hours;
+        }
     }
 
     public void Hash(ref StateHasher h)
