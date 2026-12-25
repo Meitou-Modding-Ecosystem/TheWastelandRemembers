@@ -1,5 +1,6 @@
 using System.Numerics;
 using LivingWasteland.MeitouMod;
+using Meitou.Simulation;
 using Xunit;
 
 
@@ -20,6 +21,31 @@ public class RecoveringRivalWorldTests
         var mark = Assert.Single(rivals.ObservedMarks(book, 20));
         Assert.Contains("whereabouts unknown", mark.Label);
         Assert.Contains(rivals.AtlasRows(book, 20), row => row.Row.Contains("whereabouts unknown"));
+    }
+
+    // A recovering rival gets one treatment (Stabilized), which is hashed; a load that forgot it hashed differently and treated them again.
+    [Fact]
+    public void A_recovering_rivals_treatment_survives_a_reload()
+    {
+        var rivals = new RivalsSystem(W.Data([]));
+        using (var save = W.SavedRival("Hollin One-Arm", "lost an arm to your squad", 0, 30000, 40000, next: 300))
+            rivals.Read(save);
+        var list = (List<RivalsSystem.Rival>)typeof(RivalsSystem)
+            .GetField("rivals", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(rivals)!;
+        Assert.False(Assert.Single(list).Stabilized);
+        list[0].Stabilized = true;
+        var hash = new StateHasher();
+        rivals.Hash(ref hash);
+
+        using var saved = new MemoryStream();
+        rivals.Write(saved);
+        saved.Position = 0;
+        var restored = new RivalsSystem(W.Data([]));
+        restored.Read(saved);
+        Assert.Equal(saved.Length, saved.Position);
+        var restoredHash = new StateHasher();
+        restored.Hash(ref restoredHash);
+        Assert.Equal(hash.Value, restoredHash.Value);
     }
 
     // seen in play (2026-12-04): Pike Twice-Born "hunted" for four days with no party and no one coming

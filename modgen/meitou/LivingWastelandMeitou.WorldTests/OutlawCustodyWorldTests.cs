@@ -128,6 +128,52 @@ public sealed class OutlawCustodyWorldTests
         Assert.Contains(news.AtlasRows(), row => row.Row.Contains("Elric Vosk is free again"));
     }
 
+    /// <summary>A crew's knockout of a named outlaw is credited for two game hours and is part of the world's hash: a save made between the
+    /// knockout and the chains kept neither, so the loaded world hashed differently and the news blamed nameless slavers.</summary>
+    [SkippableFact]
+    public void A_crews_knockout_credit_survives_a_save_before_the_chains()
+    {
+        var enslave = typeof(FixtureRegistry).GetMethods().FirstOrDefault(m => m.Name == "Enslave" && m.GetParameters().Length == 4);
+        if (enslave is null) throw new SkipException("can't run here: enslave is null");
+        var slaveTraders = W.Rec("1084-gamedata.base", FcsRecordType.Faction, "Slave Traders");
+        var data = W.Data([slaveTraders]);
+        var news = new NewsSystem(data);
+        var camps = new OutlawCampsSystem([Vosk, Vask], null, data);
+        using var world = W.World(camps, news);
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        W.Spawn(world, "Nearby slaver", data.FactionIndex(slaveTraders.StringId), Road);
+        var captors = new Squad { Id = world.Squads.NextId(), TemplateId = Vask.Squad, Faction = W.Bandits };
+        world.Squads.Add(captors);
+        var slaver = W.Spawn(world, "A slaver", W.Bandits, Road, squad: captors.Id);
+        var target = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, target);
+        world.RunTicks(61);
+
+        var captive = world.Characters.Cold(target.Slot)!;
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(captive.Medical, true);
+        camps.HitResolved(world, W.Hit(world, slaver, target));
+
+        var before = new StateHasher();
+        camps.Hash(ref before);
+        using (var saved = new MemoryStream())
+        {
+            camps.Write(saved);
+            saved.Position = 0;
+            camps.Read(saved);
+            Assert.Equal(saved.Length, saved.Position);
+        }
+        var after = new StateHasher();
+        camps.Hash(ref after);
+        Assert.Equal(before.Value, after.Value);
+
+        enslave.Invoke(null, [world, captive, W.Bandits, -1]);
+        world.RunTicks(121);
+        W.Spawn(world, "Scout", W.Player, Road);
+        world.RunTicks(121);
+        Assert.Equal("enslaved", camps.ApiRows(world)[0]["Status"]);
+        Assert.Contains("Orrin Vask", Assert.Single(news.AtlasRows()).Row);
+    }
+
     /// <summary>Meitou #3465 (2026-12-23): Orsa Quillon was jailed at Waystation, "free again" five minutes later while still out cold, and
     /// counted as jailed ever after (the game waits for a friendly town, and an outlaw has none).</summary>
     [Fact]
