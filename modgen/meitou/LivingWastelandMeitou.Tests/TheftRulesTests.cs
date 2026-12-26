@@ -34,6 +34,10 @@ public class TheftRulesTests
         Assert.False(TheftRules.Missed(p, 5, out bool drop));               // an earlier save: dropped
         Assert.True(drop);
         Assert.Equal("Squin is missing Katana, 4 Bread and wants to know who took it.", TheftRules.Line(p));
+        Assert.Equal("Squin is missing Sake, Katana, 4 Bread and wants to know who took it.", TheftRules.Joined(TheftRules.Line(p)!, "Squin",
+            ["Squin is missing Sake, Katana and wants to know who took it.", "Stack is missing Grog and wants to know who took it."]));
+        Assert.Equal("Squin is missing c, d, e, f, g, h, Katana, 4 Bread and wants to know who took it.", TheftRules.Joined(TheftRules.Line(p)!, "Squin",
+            ["Squin is missing a, b, c, d, e, f, g, h and wants to know who took it."]));
         Assert.Null(TheftRules.Line(p with { Value = 500 }));
     }
 

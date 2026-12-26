@@ -107,6 +107,26 @@ public class FightHistoryTests
         Assert.DoesNotContain(r.History, h => h.Text.StartsWith("A fight went badly"));
     }
 
+    // Meitou #3643: a squad of 14 was named in full after every fight. Fails on di's code.
+    [Theory]
+    [InlineData(6, "A, B, C, D, E and F")]
+    [InlineData(7, "A, B, C, D, E and 2 others")]
+    public void A_big_squad_is_not_named_in_full_after_every_fight(int size, string said) =>
+        Assert.Equal(said, SquadRecord.NamesInShort(Enumerable.Range(0, size).Select(i => ((char)('A' + i)).ToString()).ToList()));
+
+    [Fact]    // roadmap 2.152
+    public void A_persons_story_is_every_line_of_them_since_it_began()
+    {
+        var r = new SquadRecord(Rules);
+        r.Note("Kell hired a guard.", 10, "Squin");                      // another Kell, before the grudge
+        r.Note("Kell (Vagrants) lost an arm to your squad (Ana) and swore to come back for it.", 60, "the wilds");
+        r.Note("Kellan's first kill.", 70, "the wilds");
+        r.Note("Kell came looking for the squad.", 90, "Squin");
+        Assert.Equal(2, r.StoryOf("Kell", 60, 10).Count);
+        Assert.EndsWith("Squin: Kell came looking for the squad.", Assert.Single(r.StoryOf("Kell", 60, 1)));
+        Assert.Empty(r.StoryOf("", 0, 10));
+    }
+
     [Fact]
     public void Everyone_who_fought_down_is_still_a_loss()
     {

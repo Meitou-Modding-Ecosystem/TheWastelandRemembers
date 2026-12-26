@@ -86,6 +86,7 @@ def main(argv=None):
         # the squad's own bar and Building Variety's styles (roadmap 2.111 to 2.113, OwnBar.cs)
         own_bar = json.load(open(os.path.join(HERE, "content", "_own_bar.json"), encoding="utf-8"))
         meitou_manifest["ownBar"] = {k: v for k, v in own_bar.items() if k != "_comment"}
+        meitou_manifest["scriptLock"], meitou_manifest["stats"]["locked_dialogues"] = meitou_target.lock_without_script(list(builders.values()))
         left = meitou_target.leftover_bfrizz(list(builders.values()))
         for l in left:
             print("ERROR: BFrizz-only data left in the Meitou build:", l)

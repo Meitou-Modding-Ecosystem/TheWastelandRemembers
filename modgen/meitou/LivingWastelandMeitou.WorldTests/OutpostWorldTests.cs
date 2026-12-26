@@ -380,6 +380,25 @@ public sealed class OutpostWorldTests : IDisposable
         finally { LwMod.Settings.OutpostDefenceRecord = before; }
     }
 
+    /// <summary>Meitou #3772: "beaten off without the squad", with the raiders in the squad's cages.</summary>
+    [SkippableFact]
+    public void Raiders_in_the_squads_cages_were_not_beaten_without_it()
+    {
+        if (!OutpostMemories.Available) throw new SkipException("can't run here: !OutpostMemories.Available");
+        bool before = LwMod.Settings.OutpostDefenceRecord;
+        try
+        {
+            LwMod.Settings.RememberOutposts = LwMod.Settings.OutpostDefenceRecord = true;
+            var scene = new RaidScene(Data());
+            using var world = scene.World;
+            world.Characters.Cold(W.Spawn(world, "Raider", scene.Raid.Faction, At + Vector3.UnitX * 50).Slot)!.InSomething = Meitou.Simulation.Locks.HeldState.Imprisoned;
+            world.RunTicks(1);
+            EndRaid(scene, scene.Raid, "Defeated", reached: true, fought: false);
+            Assert.Single(Notes(world), "Raiders from the Dust Bandits came to Rivergate and were beaten off.");
+        }
+        finally { LwMod.Settings.OutpostDefenceRecord = before; }
+    }
+
     [SkippableTheory]
     [InlineData("Retreated", true)]
     [InlineData("Defeated", true)]
@@ -568,6 +587,7 @@ public sealed class OutpostWorldTests : IDisposable
         W.Spawn(loaded.World, "Visitor", loaded.Traders, At + new Vector3(100, 0, 0));
         loaded.World.RunTicks(300);
         Assert.Contains("There's been fighting at Rivergate.", Assert.Single(loaded.News.AtlasRows()).Row);
+        Assert.DoesNotContain(Notes(loaded.World), line => line.StartsWith("There's been fighting", StringComparison.Ordinal));  // its own defence is there already (#3643)
         loaded.World.RunTicks(300);
         Assert.Single(loaded.News.AtlasRows());
         Assert.Single(Notes(loaded.World), line => line.StartsWith(Defence, StringComparison.Ordinal));

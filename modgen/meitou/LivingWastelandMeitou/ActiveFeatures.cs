@@ -89,6 +89,8 @@ internal static class ActiveFeatures
         new("Panel icons", s => s.PanelIcons, Hook: "line icons and art", Bound: () => PanelLines.IconsAvailable),
         new("Titles in character names", s => s.TitlesInCharacterNames, Hook: "character-specific display text", Bound: () => CharacterTitleDisplay.Available,
             Pending: () => CharacterTitleDisplay.Registered ? null : "Restart to apply this setting"),
+        new("Rivals' names over their heads", s => s.RivalNameTags, Hook: "overhead name tags", Bound: () => RivalNameTags.Available,
+            Prerequisite: s => s.Rivals, Needs: "Rivals"),
         new("Story task bars", _ => true, Hook: "task bars", Bound: () => StoryTaskBar.Available),
         new("Squad roles", _ => true, "lw-state", "squad autonomy orders", () => SquadRoles.Available),
         new("Playtest diagnostics", s => s.PlaytestDiagnostics, "lw-state"),

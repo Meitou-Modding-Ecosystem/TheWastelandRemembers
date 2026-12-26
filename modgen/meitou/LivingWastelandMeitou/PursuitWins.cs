@@ -203,9 +203,10 @@ public static class PursuitWins
             lastWords.GetOrCreateValue(world)[party.Tag] = (first, BarkLines.Leaving(party.Key + won, taken));
             if (OneOf(world, side) is { } one) Truces.Begin(world, first, one, LeaveWithin, "robbed it and is leaving");
         }
-        string end = taken > 0 ? $"beat your squad, took {taken:N0} cats and left" : "beat your squad, found nothing worth taking and left";
-        HumanSide.Post(world, side, FormattableString.Invariant($"{party.Who} {end}."));
-        LwDeeds.For(world)?.Record.Note(FormattableString.Invariant($"{party.Who} {end.Replace("your squad", "the squad")}."));
+        HumanSide.Post(world, side, taken > 0 ? FormattableString.Invariant($"{party.Who} beat your squad, took {taken:N0} cats and left.")
+            : $"{party.Who} beat your squad, found nothing worth taking and left.");
+        LwDeeds.For(world)?.Record.Note(taken > 0 ? FormattableString.Invariant($"{party.Who} beat the squad, took {taken:N0} cats and left.")
+            : $"{party.Who} beat the squad, found nothing worth taking and left.");
         RecapLink.Moment($"{party.Who} beat and robbed your squad.", party.Place, 70);
         LwMod.Log(FormattableString.Invariant($"pursuit: {party.Who} won: took {taken} cats, leaving (beaten by them {won + 1} times, beat them {lost})"));
 

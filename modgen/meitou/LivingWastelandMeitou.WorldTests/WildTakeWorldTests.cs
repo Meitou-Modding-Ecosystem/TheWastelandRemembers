@@ -12,7 +12,7 @@ using Xunit;
 using SimWorld = Meitou.Simulation.World;
 
 // Merrow the Unbowed (2026-12-20): a rival from a squad of the wilds had no party of their own, so off screen nothing could send them. On a
-// Meitou with PopulationSystem.TakeWildSquad (the owner's Meitou change, not yet released) the rival's wild squad becomes their own party,
+// Meitou with PopulationSystem.TakeWildSquad (proposed in MeitouClient #3267, closed; in no Meitou yet) the rival's wild squad becomes their own party,
 // tagged and sent like any other. Runs only where Meitou has the call; members the 0.17.3 floor lacks are set by reflection.
 [Collection("settings")]
 public sealed class WildTakeWorldTests
@@ -24,7 +24,7 @@ public sealed class WildTakeWorldTests
     static FcsReference Ref(string id, int a = 0) => new(id, a, 0, 0);
 
     /// <summary>A wild biome over the four zones round <see cref="Origin"/> whose homeless squads are Dust Bandits, and a town far off.</summary>
-    static PopulationData WildData()
+    internal static PopulationData WildData()
     {
         var race = W.Rec("race-t", FcsRecordType.Race, "Testers");
         race.Floats["walk speed"] = 15;
@@ -60,7 +60,7 @@ public sealed class WildTakeWorldTests
     static void Set(object target, string name, object value) => target.GetType().GetProperty(name)?.SetValue(target, value);
 
     /// <summary>A world with the population and movement systems over <see cref="WildData"/>, and the rivals system on top.</summary>
-    static (SimWorld World, PopulationSystem Population, RivalsSystem Rivals) WildWorld(PopulationData data)
+    internal static (SimWorld World, PopulationSystem Population, RivalsSystem Rivals) WildWorld(PopulationData data, params ITickSystem[] extra)
     {
         var walk = new OpenGroundWalkability((_, _) => 150);
         var settings = new PopulationSettings();
@@ -71,14 +71,14 @@ public sealed class WildTakeWorldTests
         var set = StandardSystems.Build(data, walk, options);
         var rivals = new RivalsSystem(data) { Population = set.Population };
         var world = new SimWorld(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false, MinPartitionSize = 4 }, walk,
-            [.. set.Systems, rivals]);
+            [.. set.Systems, rivals, .. extra]);
         world.Player.Faction = W.Player;
         world.Commands.Enqueue(new FocusCommand(Origin) { Tick = 0 });
         return (world, set.Population!, rivals);
     }
 
     /// <summary>A Dust Bandit squad filed in a loaded sector of the wilds (read by reflection: <c>WildSites</c> came after the floor).</summary>
-    static Squad? LoadedWildSquad(SimWorld world, PopulationSystem population)
+    internal static Squad? LoadedWildSquad(SimWorld world, PopulationSystem population)
     {
         if (typeof(PopulationSystem).GetProperty("WildSites")?.GetValue(population) is not System.Collections.IEnumerable sites) return null;
         foreach (var site in sites)

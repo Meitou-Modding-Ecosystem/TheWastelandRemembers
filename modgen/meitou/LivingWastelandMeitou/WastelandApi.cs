@@ -274,11 +274,12 @@ public static class WastelandApi
     /// <summary>
     /// <b>Version 4.</b> Another mod's band struck an outlaw's camp (a garrison, a war band): the outlaw lies low, or licks its wounds when
     /// <paramref name="bloodied"/>, as after the squad's blows, and no reprisal comes after the squad (it wasn't them). <paramref name="by"/>
-    /// (who did it) and <paramref name="source"/> (your mod's id) go to the log. False for an unknown or dead outlaw, or before a game loads.
+    /// (who did it) and <paramref name="source"/> (your mod's id) go to the log. False for an unknown or dead outlaw, for a strike by their own
+    /// faction, or before a game loads.
     /// </summary>
     public static bool HideoutStruck(string name, string by, bool bloodied, string source)
     {
-        if (OutlawCampsSystem.Latest is not { } c || c.LastWorld is not { } w || !c.StruckByOthers(w, name ?? "", bloodied)) return false;
+        if (OutlawCampsSystem.Latest is not { } c || c.LastWorld is not { } w || !c.StruckByOthers(w, name ?? "", bloodied, by ?? "")) return false;
         LwMod.Log($"api: {source} reports {name}'s camp struck by {by}{(bloodied ? ", bloodied" : "")}");
         return true;
     }

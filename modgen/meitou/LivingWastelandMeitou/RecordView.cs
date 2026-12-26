@@ -83,10 +83,10 @@ public static class RecordView
         var kept = new List<ViewSection>();
         foreach (var section in sections)
         {
-            string title = section.Title ?? "";
+            string title = LineLanguage.Searched(section.Title ?? "");
             if (title.Length > 0 && words.All(w => title.Contains(w, StringComparison.OrdinalIgnoreCase))) { kept.Add(section); continue; }
             var items = section.Items.Where(item => words.All(w => title.Contains(w, StringComparison.OrdinalIgnoreCase) ||
-                item.Lines.Any(l => Searchable(l).Contains(w, StringComparison.OrdinalIgnoreCase)))).ToList();
+                item.Lines.Any(l => LineLanguage.Searched(Searchable(l)).Contains(w, StringComparison.OrdinalIgnoreCase)))).ToList();
             if (items.Count > 0) kept.Add(section with { Items = items });
         }
         return kept;

@@ -173,6 +173,20 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         return false;
     }
 
+    /// <summary>Whether an entry of the last <paramref name="within"/> game hours is one <paramref name="which"/> picks.</summary>
+    /// <summary>What History holds of one person since they came into it, oldest first, the latest <paramref name="most"/> (roadmap 2.152: a rival's
+    /// Atlas page said how it began and nothing of what came after).</summary>
+    internal List<string> StoryOf(string name, double since, int most)
+    {
+        if (name.Length == 0) return [];
+        var word = new System.Text.RegularExpressions.Regex($@"(?<!\w){System.Text.RegularExpressions.Regex.Escape(name)}(?!\w)");
+        return history.Where(h => h.Hours >= since - 1 && word.IsMatch(h.Text)).TakeLast(most)
+            .Select(h => $"Day {GameDay.FromHours(h.Hours)}, {h.Place}: {h.Text}").ToList();
+    }
+
+    internal bool Says(Func<string, bool> which, double hours, double within) =>
+        history.Any(h => Math.Abs(hours - h.Hours) <= within && which(h.Text));
+
     /// <summary>Takes back the entries of the last <paramref name="within"/> game hours that <paramref name="which"/> picks: a later one replaces
     /// them. Whether there were any.</summary>
     internal bool TakeBack(Func<string, bool> which, double hours, double within)
@@ -770,7 +784,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} lost a{(kind == "arm" ? "n" : "")} {kind}{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
+        string tail = $"{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}";
+        // whole sentences per limb, so each is one catalogue text (LineLanguage.Shown)
+        string text = kind == "arm" ? $"{D(name)} lost an arm{tail}." : kind == "leg" ? $"{D(name)} lost a leg{tail}." : $"{D(name)} lost a {kind}{tail}.";
+        Note(text, hours, place, [name]);
         if (town is not null && kind is "arm" or "leg") AddScar(m, new Scar(kind, town, hours));
     }
 
@@ -781,7 +798,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} had a{(kind == "arm" ? "n" : "")} {kind} amputated{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
+        string at = town is null ? "" : $" at {town}";
+        string text = kind == "arm" ? $"{D(name)} had an arm amputated{at}." : kind == "leg" ? $"{D(name)} had a leg amputated{at}." : $"{D(name)} had a {kind} amputated{at}.";
+        Note(text, hours, place, [name]);
     }
 
     /// <summary>A member was knocked down in a town: remembered there (once per town).</summary>
@@ -841,11 +860,17 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             // a draw with nobody down is no story: it went into History 17 times in 37 days (Meitou #3428)
             if (fallenInFight.Count > 0) NoteAbout(downKeys, $"A fight went badly: {Names(fallenInFight)} went down.");
         }
-        else if (fight.EnemiesDown >= 4) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {Names(standing.Select(D).ToList())} came through it.");
+        else if (fight.EnemiesDown >= 4) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {NamesInShort(standing.Select(D).ToList())} came through it.");
         foreach (var n in fight.Fought) said.AddRange(Award(n));
         LastFightEnd = (won, standing, fight.Down.Count);
         return said;
     }
+
+    // a squad of 14 was named in full after every fight (Meitou #3643): the fallen are all named, those who stood only so far
+    const int NamedInShort = 5;
+
+    internal static string NamesInShort(List<string> names) =>
+        names.Count <= NamedInShort + 1 ? Names(names) : $"{string.Join(", ", names.Take(NamedInShort))} and {names.Count - NamedInShort} others";
 
     static string Names(List<string> names) => names.Count switch
     {
@@ -1066,7 +1091,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var f in fallen)
         {
             string cause = f.Killer is null ? f.Cause ?? "Fell" : "Fell";
-            string when = $"{cause} {(f.Place == "the wilds" ? "in" : "at")} {f.Place} on day {GameDay.FromHours(f.Hours)}";
+            int day = GameDay.FromHours(f.Hours);
+            string when = f.Place == "the wilds" ? $"{cause} in the wilds on day {day}" : $"{cause} at {f.Place} on day {day}";
             if (f.Killer is { Length: > 0 } killer)
                 when += $", killed by {killer}{(PlaceWords.NamesPeople(f.KillerFaction) ? $" of {f.KillerFaction}" : "")}";
             string served = f.DaysServed < 1 ? "less than a day" : $"{f.DaysServed:0} days";

@@ -187,10 +187,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static long hudButtonSeen = long.MinValue / 2;
     static bool HudButtonShowing => Environment.TickCount64 - hudButtonSeen < 250;
 
-    /// <summary>The native HUD button's lit state; asking it means the native HUD is drawing the button this frame.</summary>
+    /// <summary>The native HUD button's lit state; asking it means the native HUD is drawing the button this frame, in sight or scrolled away.</summary>
     public static bool NativeButtonActive()
     {
-        hudButtonSeen = Environment.TickCount64;
+        if (NativeHudButton.InSight) hudButtonSeen = Environment.TickCount64;
         return open;
     }
     string toggle = "", close = "", view = "", turn = "", pick = "", change = "", preset = "", export = "", earned = "", search = "", clear = "", about = "";
@@ -243,6 +243,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         OutpostTownPanel.Register(r, LwMod.Log);
         PanelLines.Register(r, LwMod.Log);
         CharacterTitleDisplay.Register(r);
+        RivalNameTags.Register(r);
+        RecordLanguage.Register(r, LwMod.Log);
         CustodyStatusPanel.Register(r);
         GuestBedPanel.Register(r);
         GravePanel.Register(r);
@@ -526,7 +528,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         return new UiNode(reg!.Key("overview-record"), UiNodeKind.Button)
         {
             Placement = new UiPlacement(width, height, x - right, y - anchor.Y),
-            Style = Style(open ? "tabOn" : "button", scale), Text = "Squad record", Action = overviewOpen, Pickable = true,
+            Style = Style(open ? "tabOn" : "button", scale), Text = Shown("Squad record"), Action = overviewOpen, Pickable = true,
         };
     }
 
@@ -1094,9 +1096,9 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                 rows = [];
                 string on = " · " + UiLanguage.Text("On");
                 var words = RecordView.Words(lastQuery);
-                foreach (string feature in ActiveFeatures.Lines().Where(l => words.All(word => l.Contains(word, StringComparison.OrdinalIgnoreCase))))
+                foreach (string feature in ActiveFeatures.Lines().Where(l => words.All(word => LineLanguage.Searched(l).Contains(word, StringComparison.OrdinalIgnoreCase))))
                 {
-                    var wrapped = Wrap(feature, width - 3, 3);
+                    var wrapped = Wrap(Shown(feature), width - 3, 3);
                     for (int i = 0; i < wrapped.Count; i++) rows.Add(new(RowKind.Text, wrapped[i], New: i == 0 && feature.EndsWith(on, StringComparison.Ordinal)));
                 }
                 return viewRows = rows;
@@ -1115,9 +1117,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         var wrapped = new List<ViewRow>(rows.Count);
         foreach (var row in rows)
         {
-            if (row.Kind is RowKind.Link or RowKind.Fold or RowKind.Blank || row.Text.Length <= width) { wrapped.Add(row); continue; }
-            var parts = Wrap(row.Text, width - (row.Group >= 0 ? 2 : 0), 12);
-            for (int i = 0; i < parts.Count; i++) wrapped.Add(row with { Text = i == 0 ? parts[i] : "   " + parts[i] });
+            var shown = row with { Text = Shown(row.Text) };
+            if (shown.Kind is RowKind.Link or RowKind.Fold or RowKind.Blank || TextWrap.Width(shown.Text) <= width) { wrapped.Add(shown); continue; }
+            var parts = Wrap(shown.Text, width - (row.Group >= 0 ? 2 : 0), 12);
+            for (int i = 0; i < parts.Count; i++) wrapped.Add(shown with { Text = i == 0 ? parts[i] : "   " + parts[i] });
         }
         return wrapped;
     }
@@ -1281,7 +1284,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             nameof(LwSettings.GrowingBounties), nameof(LwSettings.ContractFavours), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutlawCampGround),
             nameof(LwSettings.ContractTargets), nameof(LwSettings.OutlawReprisals), nameof(LwSettings.OutlawSuccessors)]),
         ("Rivals", [
-            nameof(LwSettings.Rivals), nameof(LwSettings.RecruitRivals), nameof(LwSettings.RivalMilestones)]),
+            nameof(LwSettings.Rivals), nameof(LwSettings.RivalNameTags), nameof(LwSettings.RecruitRivals), nameof(LwSettings.RivalMilestones)]),
         ("The world", [
             nameof(LwSettings.Heat), nameof(LwSettings.TheftHeat), nameof(LwSettings.WitnessesRememberFaces),
             nameof(LwSettings.ReputationPrices), nameof(LwSettings.BountyHunters), nameof(LwSettings.BountyCrewsWaitOutside), nameof(LwSettings.HuntersRob),
@@ -1317,20 +1320,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static string SectionOf(string key) => SectionOrder.TryGetValue(key, out int i) ? SettingSections[i].Section : "Other";
 
     /// <summary>A description cut into lines of about <paramref name="width"/> characters, at most <paramref name="max"/> lines.</summary>
-    static List<string> Wrap(string text, int width, int max)
-    {
-        var lines = new List<string>();
-        var line = new System.Text.StringBuilder();
-        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (line.Length > 0 && line.Length + 1 + word.Length > width) { lines.Add(line.ToString()); line.Clear(); }
-            if (line.Length > 0) line.Append(' ');
-            line.Append(word);
-        }
-        if (line.Length > 0) lines.Add(line.ToString());
-        if (lines.Count > max) { lines = lines.Take(max).ToList(); lines[^1] += " ..."; }
-        return lines;
-    }
+    static List<string> Wrap(string text, int width, int max) => TextWrap.Lines(text, width, max);
 
     /// <summary>
     /// The Settings tab: every setting of this mod in sections, a switch as an On/Off button, a number with - and + around its value, a choice
@@ -1359,7 +1349,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
         string[] words = q.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var shown = all.Where(st => words.Length == 0 || words.All(word =>
-            $"{st.Label} {st.Hint} {SectionOf(st.Key)}".Contains(word, StringComparison.OrdinalIgnoreCase)))
+            $"{st.Label} {st.Hint} {SectionOf(st.Key)} {Shown(st.Label)} {Shown(st.Hint)} {Shown(SectionOf(st.Key))}".Contains(word, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(st => SectionOrder.GetValueOrDefault(st.Key, int.MaxValue)).ToList();      // each heading once
 
         // rows: a section header before the first setting of each section
@@ -1421,7 +1411,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                 ? (SettingsFile.PlayersOwn.Contains(b.St.Key) ? "Yours alone in multiplayer. " : "The server's: a change here applies for everyone. ") + baseHint
                 : baseHint;
             float bw = Math.Min(w - 40 * s, 620 * s), lineH = 22 * s;
-            var lines = Wrap(hint, Math.Max(30, (int)(bw / (8.2f * s))), 6);
+            var lines = Wrap(Shown(hint), Math.Max(30, (int)(bw / (8.2f * s))), 6);
             float bh = lines.Count * lineH + 12 * s;
             float by = b.Y + rowH + bh <= h - 46 * s ? b.Y + rowH : b.Y - bh - 2 * s;
             win.Children.Add(Node(20 * s - 1 * s, by - 1 * s, bw + 2 * s, bh + 2 * s, Style("line", s)));
@@ -1465,7 +1455,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             string name = chronicle ? $"Squad chronicle {DateTime.Now:yyyy-MM-dd HHmmssfff}.html"
                 : $"Squad story {DateTime.Now:yyyy-MM-dd HHmm}.txt";
             string file = Path.Combine(directory, name);
-            File.WriteAllText(file, chronicle ? ChronicleHtml() : StoryText());
+            File.WriteAllText(file, chronicle ? ChronicleHtml() : LineLanguage.Shown(StoryText()));
             return $"Saved to {file}";
         }
         catch (Exception e)
@@ -1576,7 +1566,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         foreach (var (title, body) in chapters)
         {
             html.Append("<section><h2>").Append(System.Net.WebUtility.HtmlEncode(title))
-                .Append("</h2><div class=\"lines\">").Append(System.Net.WebUtility.HtmlEncode(body))
+                .Append("</h2><div class=\"lines\">").Append(System.Net.WebUtility.HtmlEncode(LineLanguage.Shown(body)))
                 .AppendLine("</div></section>");
         }
         html.AppendLine("</main></body></html>");
@@ -1607,11 +1597,17 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         catch { return null; }
     }
 
+    /// <summary>
+    /// What the window shows for a text: the interface catalogue's words, else the lines files' (the texts the mod builds: History, the Atlas,
+    /// the record), English when neither has it.
+    /// </summary>
+    static string Shown(string text) => text.Length == 0 ? text : LineLanguage.Shown(UiLanguage.Text(text));
+
     UiNode Node(float x, float y, float w, float h, string style, UiNodeKind kind = UiNodeKind.Panel, string text = "", string? action = null,
         string argument = "") =>
         new(reg!.Key($"n{ids++}"), kind)
         {
-            Placement = new UiPlacement(Math.Max(0, w), Math.Max(0, h), x, y), Style = style, Text = text, Action = action ?? "",
+            Placement = new UiPlacement(Math.Max(0, w), Math.Max(0, h), x, y), Style = style, Text = Shown(text), Action = action ?? "",
             Argument = argument, Pickable = kind == UiNodeKind.Button,
         };
 

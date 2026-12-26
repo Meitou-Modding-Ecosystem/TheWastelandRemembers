@@ -18,6 +18,8 @@ internal static class JobGivers
     const int LookEvery = 150;
     const int NotTheGiver = 1000;                                        // meitou_target.py NOT_THE_GIVER
 
+    internal static IReadOnlyList<string> Asked = [];     // every job some line asks the giver of: they are kept by lasting id as well
+
     /// <summary>The errands whose giver's lasting id is kept, so they can be told apart from the others of their kind.</summary>
     internal static bool InPerson(string job) => JobsPage.Details.GetValueOrDefault(job)?.GiverPays == true;
 
@@ -30,7 +32,7 @@ internal static class JobGivers
         int index = Math.Abs(value) - 1;
         if (index < 0 || index >= jobs.Count) return false;
         var giver = JobsPage.Giver(LwState.For(world).Core, jobs[index]);
-        if (another) return giver is null || !Is(world, giver, speaker);
+        if (another) return giver is null || SomeoneElse(world, giver, speaker);
         return value > 0 ? MayPay(world, giver, speaker) : giver is not null && Is(world, giver, speaker);
     }
 
@@ -44,6 +46,14 @@ internal static class JobGivers
         false => false,
         null => !giver.Gone && giver.Place != Wilds,          // not in the world now: their town is where to look
     };
+
+    /// <summary>Whether the speaker isn't the giver themselves. Someone of the same name in the same town is someone else here: a village of
+    /// Worker Drones answers but for the one who said "A worker will tell you". A job taken before ids were kept shuts nobody out.</summary>
+    static bool SomeoneElse(World world, JobGiver giver, CharacterId speaker)
+    {
+        if (giver.Actor == 0) return LastingActors.Available || !Is(world, giver, speaker);
+        return !world.Characters.TryResolveNext(speaker, out int slot) || world.Characters.Cold(slot) is not { } cold || LastingActors.Of(cold) != giver.Actor;
+    }
 
     static bool Is(World world, JobGiver giver, CharacterId speaker)
     {

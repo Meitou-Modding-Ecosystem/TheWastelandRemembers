@@ -164,7 +164,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 {
                     crews.Remove(crew);
                     PursuitWins.Ended(world, tag);
-                    world.Post($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
+                    world.PostShown($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} was beaten far off by someone else");
                     continue;
                 }
@@ -184,9 +184,16 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 bool warrant = beaten && lost && Trophies.DropWarrant(world, p!.SquadId, crew.Town);
                 long back = beaten ? PursuitWins.Beaten(world, party, p) : 0;
                 if (!beaten) PursuitWins.Ended(world, tag);
-                if (beaten) world.Post(FormattableString.Invariant($"The bounty hunters {crew.Town} hired are finished.{(warrant ? " One of them carried a warrant with your squad's name on it." : "")}{(back > 0 ? $" You took back the {back:N0} cats." : "")}"));
-                if (beaten) RecapLink.Moment($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.", crew.Town, 70);
-                if (beaten) LwDeeds.For(world)?.Record.Note($"The bounty hunters {crew.Town} hired were {(lost ? "beaten" : "wiped out")}.");
+                if (beaten)
+                {
+                    string finished = LineLanguage.Shown(warrant
+                        ? $"The bounty hunters {crew.Town} hired are finished. One of them carried a warrant with your squad's name on it."
+                        : $"The bounty hunters {crew.Town} hired are finished.");
+                    if (back > 0) finished += " " + LineLanguage.Shown(FormattableString.Invariant($"You took back the {back:N0} cats."));
+                    world.Post(finished);
+                }
+                if (beaten) RecapLink.Moment((lost ? $"The bounty hunters {crew.Town} hired were beaten." : $"The bounty hunters {crew.Town} hired were wiped out."), crew.Town, 70);
+                if (beaten) LwDeeds.For(world)?.Record.Note((lost ? $"The bounty hunters {crew.Town} hired were beaten." : $"The bounty hunters {crew.Town} hired were wiped out."));
                 crews.Remove(crew);
                 LwMod.Log($"bounty hunters: the crew from {crew.Town} is {(beaten ? "gone (beaten)" : "giving up")}");
                 continue;
@@ -262,7 +269,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
         var crew = new Crew(town, now, at.X, at.Z);
         crews.Add(crew with { Tagged = Mark(platoon, crew) });
         lastSent[town] = now;
-        world.Post($"Word on the road: {town} has hired blades to bring you in.");
+        world.PostShown($"Word on the road: {town} has hired blades to bring you in.");
         RecapLink.Moment($"{town} hired bounty hunters to bring your squad in.", town, 65);
         LwDeeds.For(world)?.Record.Note($"{town} hired bounty hunters to bring the squad in.", now, town);   // the chronicle (seen in bv: missing)
         LwMod.Log($"bounty hunters: {town} ({why}) sent a crew from {at.X:0} {at.Z:0}, day {now / 24:0.0}");
@@ -1100,10 +1107,10 @@ public static class Pursuit
     /// crew waiting there stood among the besiegers. 600 more keeps it out of their ring and the siege's fights.</summary>
     internal const float SiegeRing = 1600f;
 
-    /// <summary>The radius a pursuer waits outside: the town's own, or clear of the siege ring while Supply Lines has the town besieged.</summary>
+    /// <summary>The radius a pursuer waits outside: the town's own, or clear of the siege ring while Supply Lines or Dustlife has the town besieged.</summary>
     internal static float WaitRadius(float radius, string node, out bool siege)
     {
-        siege = SupplyLinesLink.Besieged(node);
+        siege = SupplyLinesLink.Besieged(node) || DustlifeLink.Besieged(node) == true;
         return siege ? Math.Max(radius, SiegeRing) : radius;
     }
 

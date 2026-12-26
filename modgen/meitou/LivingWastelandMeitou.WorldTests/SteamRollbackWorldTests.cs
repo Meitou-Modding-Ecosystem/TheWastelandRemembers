@@ -107,7 +107,7 @@ public sealed class SteamRollbackWorldTests
         if (Previous.Value is not { } old) throw new SkipException("checked in part: Previous.Value is not { } old");
         var rollback = Create(old, name);
         Read(rollback, withGuide);
-        Assert.Equal(withGuide[..^7], Write(rollback));
+        Assert.Equal(withGuide, Write(rollback));                        // builds from di on keep the guide too
     }
 
     [SkippableFact]

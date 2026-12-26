@@ -1,5 +1,34 @@
 # The Wasteland Remembers: changelog
 
+## Build 20261226dj (Steam release)
+
+**Fixes the mod on Meitou 0.51.** The last build stopped at 0.50, so on 0.51 its script didn't load ("Script mod not loaded: built for Meitou ..."). This one runs on every Meitou
+up to 0.60. Checked with automated tests and by scripts in real Meitou 0.51 games. Nobody has played it yet.
+
+If you still see that message after updating, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again. Steam can keep the old download.
+
+- **No more endless money.** With the script refused, any shopkeeper paid for any job, again and again. If the script ever can't load again, the people of this mod now stay quiet and
+  pay nothing. Thanks to SMIDGE and Porkatree for the reports.
+- **The Squad record button is back.** Since Meitou 0.48 the column of window buttons (INV, STA, MAP) shows two buttons from mods and you scroll for the rest. When ours was
+  out of sight, the one at the top of the screen hid itself too. Now it stays.
+
+New:
+- **The mod in nine languages, by Beep Tofuson:** Russian, Simplified Chinese, Japanese, Korean, German, French, Spanish, Italian and Brazilian Portuguese. It follows your game's
+  language. Some of the newest lines are still in English. If a line reads wrong, tell us.
+- **You can tell a rival on sight.** A rival you've heard about has their name over their head (Meitou 0.34 or later). The switch is in Settings under Rivals. Jame's idea.
+- **The story so far.** A rival's page in the Atlas now lists what happened between you, day by day.
+- **Rivals of the wilds don't vanish any more** (Meitou 0.47 or later). The game used to clear them away once you were far off. Now they're kept while the grudge lasts.
+- **Fits better with PZA's [Dustlife](https://steamcommunity.com/sharedfiles/filedetails/?id=3861739608).** War news leaves room for other talk, nobody says their own town fell while it stands, and sieges are followed for as long as they last.
+
+Also fixed:
+- Squadmates no longer treat your own animal, or a trader's pack beast, as wildlife.
+- Prisoners you let out of a cage beside you are no longer called out as an enemy patrol.
+- A day of stealing in one town is one line in History. A rival held up on the way is told once. News about your own outpost isn't told twice.
+- Raiders sitting in your cages were beaten by you, and History says so.
+- After a fight, History names five of a big squad and counts the rest. The fallen are always named.
+- The drone who gives the Hive job no longer answers as the worker he sent you to find. Three more jobs had the same fault.
+- News from other mods says "cactus", not "food.cactus".
+
 ## Build 20261223di (Steam release)
 
 The big one. Checked with automated tests and by scripts in real Meitou games, including loading a save from the last build, but nobody has played it yet.

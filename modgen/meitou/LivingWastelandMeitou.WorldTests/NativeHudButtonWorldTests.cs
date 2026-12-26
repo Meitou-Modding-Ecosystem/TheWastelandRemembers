@@ -30,7 +30,8 @@ public sealed class NativeHudButtonWorldTests
 
         var api = typeof(ModContext).GetProperty("MeitouUi")!.GetValue(ctx)!;
         var pending = (IList)api.GetType().GetField("Pending", Any)!.GetValue(api)!;
-        Assert.Single(pending);
+        // Meitou 0.47.0 (mod API 10) puts an entry of its own before the mod's, for the mod's image folder
+        var ours = pending.Cast<Delegate>().First(d => d.Method.DeclaringType?.DeclaringType != api.GetType() || !d.Method.Name.Contains("ctor"));
 
         // Commit it to a HUD host as Meitou does, then press the button the way the Command Dock does.
         var hostType = api.GetType().Assembly.GetType("Meitou.Game.Ui.Hud.ModHudHost");
@@ -39,7 +40,7 @@ public sealed class NativeHudButtonWorldTests
         var host = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(hostType!);
         var field = hostType!.GetField("_navButtons", Any)!;
         field.SetValue(host, Activator.CreateInstance(field.FieldType));
-        ((Delegate)pending[0]!).DynamicInvoke(host);
+        ours.DynamicInvoke(host);
         var buttons = (IList)field.GetValue(host)!;
         var button = Assert.Single(buttons.Cast<object>());
         var type = button.GetType();
@@ -56,6 +57,36 @@ public sealed class NativeHudButtonWorldTests
         Assert.True((bool)isActive.DynamicInvoke([null])!);
         onClick.DynamicInvoke([null]);
         Assert.False(open);
+    }
+
+    /// <summary>The owner, 2026-12-26: no Squad record button anywhere, whatever its setting. The dock shows two mods' buttons and scrolls the
+    /// rest away (Meitou 0.48+), and ours counted as shown while it was scrolled away, so the button on the screen hid as well.</summary>
+    [SkippableTheory]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void The_button_on_the_screen_only_gives_way_to_a_dock_button_in_sight(int othersFirst, bool inSight)
+    {
+        Skip.If(typeof(ModContext).Assembly.GetType("Meitou.Game.Ui.Hud.DockButtons") is null, "can't run here: this Meitou's dock doesn't scroll");
+        var ctx = RecordHotkeyWorldTests.Context();
+        var api = typeof(ModContext).GetProperty("MeitouUi")!.GetValue(ctx)!;
+        var pending = (IList)api.GetType().GetField("Pending", Any)!.GetValue(api)!;
+        pending.Clear();
+        for (int i = 0; i < othersFirst; i++) Assert.True(NativeHudButton.Register(ctx, "other" + i, "O" + i, "", () => false, () => { }));
+        Assert.True(NativeHudButton.Register(ctx, "twr", "TWR", "tip", StatsUi.NativeButtonActive, () => { }));
+        Assert.False(NativeHudButton.InSight);          // no HUD yet
+
+        var hostType = api.GetType().Assembly.GetType("Meitou.Game.Ui.Hud.ModHudHost")!;
+        var host = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(hostType);
+        var field = hostType.GetField("_navButtons", Any)!;
+        field.SetValue(host, Activator.CreateInstance(field.FieldType));
+        foreach (var commit in pending.Cast<Delegate>().ToList()) commit.DynamicInvoke(host);
+        Assert.Equal(inSight, NativeHudButton.InSight);
+
+        var seen = typeof(StatsUi).GetField("hudButtonSeen", BindingFlags.NonPublic | BindingFlags.Static)!;
+        seen.SetValue(null, long.MinValue / 2);
+        StatsUi.NativeButtonActive();
+        Assert.Equal(inSight, (long)seen.GetValue(null)! > 0);
     }
 
     [Fact]

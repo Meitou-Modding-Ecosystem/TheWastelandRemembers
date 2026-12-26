@@ -35,6 +35,12 @@ class PersonalErrandsAreTheGivers(unittest.TestCase):
         jobs = [j.removeprefix("Quest ") for j in self.jobs()]
         self.assertEqual(self.code, self.codes["jobGivers"]["code"])
         self.assertIn("de_name", jobs)
+        # these only ask that the next step isn't the giver's own ("A worker will tell you", said by a worker: Meitou #3772)
+        for job in ("qc_hive_drone", "iq_fog", "iq_inquisitor", "rc_dova_q"):
+            jobs.remove(job)
+            step = next(n for n in self.others if n.startswith(f"{job}_step2"))
+            self.assertEqual([(job, True)], self.others[step])
+            self.assertEqual(8, self.dialogue(step)["int"]["score bonus"])
         self.assertEqual(15, len(jobs))
         for job in jobs:
             self.assertEqual([(job, False)], self.asks.get(f"{job}_report"), job)
@@ -48,10 +54,12 @@ class PersonalErrandsAreTheGivers(unittest.TestCase):
     def test_the_extra_condition_does_not_put_a_report_ahead_of_the_others(self):
         # The game adds one to a dialogue's score for each condition it has.
         plain = next(r for r in self.recs.values() if r["type"] == 18 and r["name"].endswith("_report") and r["name"] not in self.asks
-                     and r["int"].get("score bonus") == 10)
+                     and r["int"].get("score bonus") == 9)
         self.assertTrue(plain)
         for job in self.jobs():
-            self.assertEqual(9, self.dialogue(f"{job.removeprefix('Quest ')}_report")["int"]["score bonus"])
+            if f"{job.removeprefix('Quest ')}_report" not in self.asks:
+                continue
+            self.assertEqual(8, self.dialogue(f"{job.removeprefix('Quest ')}_report")["int"]["score bonus"])
 
     def test_only_the_giver_calls_the_parcel_theirs(self):
         for job in ("cr_tally", "cr_hide", "cr_page", "cr_coin", "cr_note"):
@@ -62,7 +70,7 @@ class PersonalErrandsAreTheGivers(unittest.TestCase):
 
     def test_the_jobs_page_knows_who_pays(self):
         text = json.dumps(self.codes)
-        self.assertEqual(len(self.jobs()), text.count('"giverPays": true'))
+        self.assertEqual(len(self.jobs()) - 4, text.count('"giverPays": true'))
 
 
 if __name__ == "__main__":

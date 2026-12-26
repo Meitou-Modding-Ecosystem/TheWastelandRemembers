@@ -145,7 +145,7 @@ public static class SupplyLinesLink
     }
 
     // the nodes of the rows Supply Lines marks besieged
-    static HashSet<string> BesiegedOf(IReadOnlyList<IReadOnlyDictionary<string, object>> rows)
+    internal static HashSet<string> BesiegedOf(IReadOnlyList<IReadOnlyDictionary<string, object>> rows)
     {
         var nodes = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)

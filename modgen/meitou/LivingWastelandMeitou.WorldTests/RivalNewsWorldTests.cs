@@ -68,4 +68,22 @@ public sealed class RivalNewsWorldTests
 
         Assert.Single(log, e => e.Contains("Word on the road: Held rival, who lost an arm, won't be coming for a while (enslaved)."));
     }
+
+    /// <summary>Meitou #3592: the same news after every load, three times on one day.</summary>
+    [Fact]
+    public void A_rival_held_up_is_not_told_again_after_a_load()
+    {
+        var rivals = new RivalsSystem(null);
+        using var world = W.World(new LwDeedsSystem([], W.Data([])), rivals);
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var foe = W.Spawn(world, "Held rival", W.Bandits, new Vector3(500, 150, 0));
+        world.Characters.Cold(foe.Slot)!.SlaveState = 1;
+        rivals.Read(W.SavedRival("Held rival", "lost an arm", 1, 500, 0));
+        world.RunTicks(1);
+        LwDeeds.For(world)!.Record.Note("Held rival was held up on the way (enslaved).");      // what the save holds
+
+        var log = Run(world, () => world.RunTicks(1021));
+
+        Assert.DoesNotContain(log, e => e.Contains("won't be coming for a while"));
+    }
 }

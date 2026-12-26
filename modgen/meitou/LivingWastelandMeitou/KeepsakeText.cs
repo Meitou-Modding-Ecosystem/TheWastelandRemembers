@@ -47,7 +47,7 @@ public static class KeepsakeText
     static string Life(Fallen f, MemberRecord? m, string who, int lostAtTheEnd = 0)
     {
         int days = Math.Max(1, (int)Math.Round(f.DaysServed));
-        var s = new List<string> { days < 3 ? $"{who} was with the squad only {days} day{(days == 1 ? "" : "s")}." : $"{who} was with the squad {days} days." };
+        var s = new List<string> { days == 1 ? $"{who} was with the squad only 1 day." : days < 3 ? $"{who} was with the squad only {days} days." : $"{who} was with the squad {days} days." };
         if (f.Titles.Count > 0) s.Add($"Known as {Join(f.Titles)}.");
         if (m is not null)
         {
@@ -76,7 +76,7 @@ public static class KeepsakeText
 
     static string Record(Fallen f, MemberRecord? m)
     {
-        var r = new List<string> { $"{f.Kills} kill{(f.Kills == 1 ? "" : "s")}" };
+        var r = new List<string> { f.Kills == 1 ? "1 kill" : $"{f.Kills} kills" };
         if (m is not null)
         {
             if (m.Fights > 0) r.Add($"{m.FightsWon} of {m.Fights} fights won");

@@ -1,6 +1,6 @@
 // A rival from a squad of the wilds has no party of their own: Meitou keeps those squads in their sector's list, in the world or kept off it,
-// and nothing could send them after the squad off screen (Merrow the Unbowed, 2026-12-20). Meitou's PopulationSystem.TakeWildSquad (the
-// owner's Meitou change, not yet released) makes the squad holding a character with a lasting id a party a mod runs, loaded or kept, and
+// and nothing could send them after the squad off screen (Merrow the Unbowed, 2026-12-20). PopulationSystem.TakeWildSquad (proposed
+// in MeitouClient #3267, closed; to come back as a PR of its own, in no Meitou yet) makes the squad holding a character with a lasting id a party a mod runs, loaded or kept, and
 // gives its id; it refuses (-1) a squad it must not move (an occupier, a slave squad, a master with its slaves, no faction, a bad home).
 // Read by reflection: older Meitou has none, and LastingId itself came after the 0.17.3 floor. Tried once a game hour per rival at most.
 using System.Reflection;

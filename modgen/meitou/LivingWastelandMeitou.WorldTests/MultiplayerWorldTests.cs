@@ -841,6 +841,7 @@ public class MultiplayerWorldTests
             {
                 using var server = Server();
                 CharacterTitleDisplay.Take(new Dictionary<ulong, string> { [42UL] = "the Bloodied" });
+                RivalNameTags.Take(new Dictionary<CharacterId, string> { [new(9, 3)] = "Wick" });
                 PanelLines.Take(new Dictionary<CharacterId, IReadOnlyList<PanelLines.Row>> { [leaf] = [new("Known as", "the Bloodied", "Titles: the Bloodied.")] },
                     new Dictionary<string, IReadOnlyList<PanelLines.Row>> { ["tom"] = [new("Not yet avenged", null)] });
                 NightlyHooks.Marks = [new MapMark(MarkKind.Rival, 100, -200, "Wick", "Wick the Unbowed hunts you.", 1)];
@@ -855,6 +856,7 @@ public class MultiplayerWorldTests
 
                 // the player's game: nothing of its own
                 CharacterTitleDisplay.Take(new Dictionary<ulong, string>());
+                RivalNameTags.Clear();
                 PanelLines.Reset();
                 NightlyHooks.Marks = [];
                 NightlyHooks.MapHeat = null;
@@ -862,6 +864,8 @@ public class MultiplayerWorldTests
                 context.Frame!(new FakeFrame { Snapshot = new FakeSnapshot { Extras = sent } });
                 Assert.True(NetBridge.Replica);
                 Assert.Equal("the Bloodied", CharacterTitleDisplay.Shown[42UL]);
+                Assert.Equal("Wick", RivalNameTags.Shown[new CharacterId(9, 3)]);
+                RivalNameTags.Clear();
                 Assert.Equal(new PanelLines.Row("Known as", "the Bloodied", "Titles: the Bloodied."), Assert.Single(PanelLines.ForCharacter(leaf)!));
                 Assert.Equal(new PanelLines.Row("Not yet avenged", null), Assert.Single(PanelLines.FallenRows()["tom"]));
                 var mark = Assert.Single(NightlyHooks.Marks);

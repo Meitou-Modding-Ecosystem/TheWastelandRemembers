@@ -16,6 +16,14 @@ public class NewsBoardTests
         Assert.Equal("The Phoenix is dead.", NewsBoard.Line("anything", "Blister Hill", "", "the Phoenix is dead"));
     }
 
+    [Theory]    // Meitou #3665: two mods' players read goods ids in History and in the news
+    [InlineData("A supply caravan carrying food.cactus near Till was raided (4 lost).", "A supply caravan carrying cactus near Till was raided (4 lost).")]
+    [InlineData("A supply caravan carrying build.iron_plates near Till was raided.", "A supply caravan carrying iron plates near Till was raided.")]
+    [InlineData("A supply caravan carrying food near Till was raided.", "A supply caravan carrying food near Till was raided.")]
+    [InlineData("Everyone stopped carrying. They ran.", "Everyone stopped carrying. They ran.")]
+    public void Goods_are_said_in_words(string text, string line) =>
+        Assert.Equal(line, NewsBoard.Line("supply-caravan-raided", "Till", "", text));
+
     [Fact]
     public void The_same_news_from_two_mods_is_said_once()
     {
@@ -41,6 +49,35 @@ public class NewsBoardTests
         Assert.DoesNotContain(b.Talked(40 + 24 * 8), i => i.Kind == "town-short");                // older than a week: not talked about
         b.Prune(24 * 12);
         Assert.Empty(b.Items);
+    }
+
+    // Dustlife 0.9.1 reports a war: about one piece a day, half of them weighty, so all three slots were its own up to three quarters of the time.
+    [Fact]
+    public void One_mods_war_leaves_room_for_other_news()
+    {
+        var b = new NewsBoard();
+        foreach (var (place, weight) in new[] { ("Stack", 80), ("Bast", 80), ("Endin", 65) })
+            b.Accept("war-march", place, "The Holy Nation", $"The Holy Nation march on {place}.", "dustlife", weight, 10, 0, 0, out _);
+        Assert.Equal(["Stack", "Bast", "Endin"], b.Talked(20).ConvertAll(i => i.Place));          // nothing else to say: all of it
+        b.Accept("custody:1:taken", "Hub", "", "Bad Pete sits in a cage in the Hub.", "TWR outlaw custody", 40, 12, 0, 0, out _);
+        Assert.Equal(["Stack", "Bast", "Hub"], b.Talked(20).ConvertAll(i => i.Place));
+        for (int k = 0; k < 3; k++) b.Accept("custody:" + k, "Squin", "", $"Word {k}.", "TWR outlaw custody", 90, 13, 0, 0, out _);
+        Assert.Equal(3, b.Talked(20).Count(i => i.Place == "Squin"));                               // our own news isn't rationed
+    }
+
+    // Dustlife's sieges last up to a week and mostly end with no word: its own list says which stand
+    [Fact]
+    public void A_siege_stands_as_long_as_the_mod_that_reported_it_says()
+    {
+        var b = new NewsBoard();
+        b.Accept("siege-began", "Stack", "Shek Kingdom", "", "dustlife", 60, 100, 0, 0, out _, "town:stack");
+        double late = 100 + NewsBoard.SiegeHours + 50;
+        Assert.Empty(b.Sieges(late));
+        Assert.Equal(("Shek Kingdom", "Stack"), Assert.Single(b.Sieges(late, null, _ => true)));
+        Assert.Empty(b.Sieges(110, null, _ => false));
+        Assert.Single(b.Sieges(110, null, _ => null));                                              // it doesn't know: the three days
+        b.Accept("siege-began", "Stack", "The Holy Nation", "", "dustlife", 60, 130, 0, 0, out _, "town:stack");
+        Assert.Equal("The Holy Nation", Assert.Single(b.Sieges(140, null, _ => true)).Faction);     // the newest besieger only
     }
 
     [Fact]

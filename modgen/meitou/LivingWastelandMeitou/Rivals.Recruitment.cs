@@ -173,7 +173,7 @@ public sealed partial class RivalsSystem
             if (!RivalOffers.Join(Population, world, r.Id, table.Cold(actor)!.SquadId)) continue;
             RecordRecruitment(world, r, slot, former);
             Words(world);
-            world.Post($"{r.Name} has joined your squad.");
+            world.PostShown($"{r.Name} has joined your squad.");
             PublishOffers(world);
             return;
         }

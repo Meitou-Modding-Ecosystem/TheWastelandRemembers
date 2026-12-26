@@ -1505,6 +1505,7 @@
      "factions": [
       "Shek Kingdom"
      ],
+     "not_giver": true,
      "say": [
       "Red-Hand? A rider stopped here last week, speaking of him. He raids the Spider Plains and hides in Berserker Country.",
       "You ask about Karrash Red-Hand. I sell water to those who pass. Berserkers pass.",

@@ -105,6 +105,25 @@ public static class TheftRules
     public const float ScavengeSight = 300;
 
     /// <summary>The History line for a notable missed theft, or null.</summary>
-    public static string? Line(PendingTheft p) =>
-        p.Value >= Notable ? $"{p.Town} is missing {p.Items} and wants to know who took it." : null;
+    public static string? Line(PendingTheft p) => p.Value >= Notable ? LineFor(p.Town, p.Items) : null;
+
+    const string LineEnd = " and wants to know who took it.";
+    const int ItemsShown = 8;
+
+    static string LineFor(string town, string items) => $"{town} is missing {items} and wants to know who took it.";
+
+    /// <summary>Whether <paramref name="line"/> is such a line of <paramref name="town"/>'s.</summary>
+    public static bool IsLine(string line, string town) =>
+        line.StartsWith(town + " is missing ", StringComparison.Ordinal) && line.EndsWith(LineEnd, StringComparison.Ordinal);
+
+    /// <summary>
+    /// The line with the goods of the town's earlier lines of the same day before its own, so a day of stealing is one entry: a thief's game
+    /// had 61 of them, five for one town in a day (Meitou #3772). Eight kinds of goods at most, the latest kept.
+    /// </summary>
+    public static string Joined(string line, string town, IEnumerable<string> earlier)
+    {
+        IEnumerable<string> Goods(string l) => l[(town.Length + " is missing ".Length)..^LineEnd.Length].Split(", ");
+        var all = earlier.Where(l => IsLine(l, town)).SelectMany(Goods).Concat(Goods(line)).Distinct(StringComparer.Ordinal).ToList();
+        return LineFor(town, string.Join(", ", all.Skip(Math.Max(0, all.Count - ItemsShown))));
+    }
 }

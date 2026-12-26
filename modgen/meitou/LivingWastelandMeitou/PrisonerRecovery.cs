@@ -166,7 +166,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
                 End(world, party, "the road to the outpost was refused");
                 return;
             }
-            if (method != Approach.Covert) world.Post(method == Approach.Siege
+            if (method != Approach.Covert) world.PostShown(method == Approach.Siege
                 ? $"Word on the road: {second.Name} has set out for {town.Name} to take {captive.Name} back by force."
                 : $"Word on the road: {second.Name} has sent people for {captive.Name}.");
             Report(world, "on the road", planned, captive.Cage.Id);
@@ -483,7 +483,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
                     if (cut.Cage != held.Cage.Id)
                     {
                         cut = (held.Cage.Id, 0);
-                        world.Post($"{held.Name}'s gang is cutting through the lock of the cage.");
+                        world.PostShown($"{held.Name}'s gang is cutting through the lock of the cage.");
                     }
                     result = CovertRecovery.CutCage(world, slot, held.Cage, ref cut.Done);
                 }

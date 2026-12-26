@@ -52,6 +52,19 @@ public class ApiV4WorldTests
         Assert.False(WastelandApi.HideoutStruck("Nobody", "anyone", false, "test"));
     }
 
+    // Dustlife's bands belong to the Slave Traders too, and some named outlaws are Slave Traders
+    [Fact]
+    public void An_outlaws_own_people_dont_strike_their_camp()
+    {
+        var (world, _) = Make();
+        using var close = world;
+        string own = (string)WastelandApi.Outlaws()[0]["Faction"], mood = (string)WastelandApi.Outlaws()[0]["Mood"];
+        Assert.NotEqual("", own);
+        Assert.False(WastelandApi.HideoutStruck("Bad Pete", own, bloodied: true, "dustlife"));
+        Assert.Equal(mood, WastelandApi.Outlaws()[0]["Mood"]);
+        Assert.True(WastelandApi.HideoutStruck("Bad Pete", "The Holy Nation", bloodied: true, "dustlife"));
+    }
+
     [Fact]
     public void A_town_has_its_stable_node_id()
     {

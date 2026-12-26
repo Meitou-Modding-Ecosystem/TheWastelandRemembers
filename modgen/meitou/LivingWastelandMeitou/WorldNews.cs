@@ -15,7 +15,7 @@ namespace LivingWasteland.MeitouMod;
 /// <summary>The engine part: answers the war conditions from the world's population system.</summary>
 public static class WarNews
 {
-    static bool SameFaction(string a, string b) => string.Equals(Bare(a), Bare(b), StringComparison.OrdinalIgnoreCase);
+    internal static bool SameFaction(string a, string b) => string.Equals(Bare(a), Bare(b), StringComparison.OrdinalIgnoreCase);
 
     static string Bare(string faction) => faction.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? faction[4..] : faction;
 
@@ -23,7 +23,9 @@ public static class WarNews
     public static bool Besieging(World world, string faction, string? town = null)
     {
         foreach (var (who, where) in NewsSystem.For(world)?.Sieges ?? [])
-            if (SameFaction(who, faction) && (town is null || string.Equals(TownNames.Clean(where), town, StringComparison.OrdinalIgnoreCase))) return true;
+            // reported by the names the game shows, asked for by the English ones (a translated game, #3465)
+            if (SameFaction(EnglishNames.Faction(who), faction) &&
+                (town is null || string.Equals(TownNames.Clean(EnglishNames.Town(where)), town, StringComparison.OrdinalIgnoreCase))) return true;
         return false;
     }
 
