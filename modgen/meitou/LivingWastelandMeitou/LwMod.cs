@@ -188,6 +188,8 @@ public sealed class LwSettings
     public bool ReputationPrices { get; set; } = PlayTest.On;
     [Setting("Rivals", Hint = "Someone your squad beats and leaves alive can come back for it: renamed for what happened, stronger each time, talked about in town and listed in the Atlas.")]
     public bool Rivals { get; set; } = true;
+    [Setting("Rivals' names over their heads", Hint = "Show a rival's name above them, once you've heard of them. Needs Meitou 0.34 or later, and Show names on in the game's options.")]
+    public bool RivalNameTags { get; set; } = true;
     [Setting("Recruit beaten rivals", Hint = "A rival you defeat three times may ask to join your squad. A rival who killed a squadmate stays an enemy.")]
     public bool RecruitRivals { get; set; } = true;
     [Setting("Grudge title (test)", Hint = "Earn a squad title by killing three different known rivals in the field.")]
@@ -309,7 +311,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261223di";
+    public const string HelperBuild = "20261226dj";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -410,7 +412,10 @@ public sealed class LwMod : IMod
         if (table.OfTheKingdom > 0)
             c.AddDialogueCondition(table.OfTheKingdom, check => check.Matches(OfTheKingdom(check.World, check.Speaker)));
         if (table.JobGivers is { Code: > 0, Jobs: { } personal } givers)
+        {
+            JobGivers.Asked = personal;
             c.AddDialogueCondition(givers.Code, check => JobGivers.Answers(check.World, check.Speaker, personal, check.Condition.Value));
+        }
         if (table.Pacifier > 0)
             c.AddDialogueCondition(table.Pacifier, check =>
             {
@@ -622,6 +627,7 @@ public sealed class LwMod : IMod
             : $"WARNING: data build {data} but helper build {HelperBuild}: run install_meitou.bat from the newest build folder, then restart Meitou");
         c.Log($"engine AI calls: PlatoonJobs.For {AiCompat.JobsShape}, attack orders by {AiCompat.AttackOrder}");
         c.Log($"{table.Variables.Count} quest variables, {table.TakeItems.Count} take-item codes, {Rumours.Count} rumour subjects, job limit {Settings.JobCap}, bar talk {(Settings.BarTalk ? "on" : "off")}");
+        ScriptLock.Register(c, table.ScriptLock, Log);        // last: should anything above fail, our talk stays shut
     }
 
     /// <summary>Outlaw news (what each living named outlaw is up to) and war news (which factions are on campaign): WorldNews.cs.</summary>
@@ -831,7 +837,7 @@ public sealed class LwMod : IMod
         if (LwDeeds.For(world) is not { } deeds) return;
         string recipient = FactionOf(world, speaker) is { Length: > 0 } name ? $" to {FactionInSentence(name)}" : "";
         deeds.Record.Note($"The squad donated {cats} cats{recipient}.");
-        foreach (var said in deeds.Record.SetCrewStat("alms", deeds.Record.CrewStat("alms") + cats)) world.Post(said);
+        foreach (var said in deeds.Record.SetCrewStat("alms", deeds.Record.CrewStat("alms") + cats)) world.PostShown(said);
     }
 
     static (int Faction, string Name, float Relation)? Standing(World world, CharacterId speaker)
@@ -877,7 +883,7 @@ public sealed class LwMod : IMod
         var data = LwState.For(world).Data!;
         var (before, after) = data.Relations.Add(f, world.Player.Faction, Math.Min(amount, cap - now));
         string shown = FactionInSentence(name);
-        world.Post(after >= cap ? $"{char.ToUpperInvariant(shown[0])}{shown[1..]} count you as friends now. Not the kind who'd bleed for you, but friends."
+        world.PostShown(after >= cap ? $"{char.ToUpperInvariant(shown[0])}{shown[1..]} count you as friends now. Not the kind who'd bleed for you, but friends."
             : $"{char.ToUpperInvariant(shown[0])}{shown[1..]} think a little better of you.");
         if (!donation && after >= cap && LwDeeds.For(world) is { } deeds) deeds.Record.Note($"Enough jobs done for {shown}: they count the squad as friends.");
         if (Settings.LogChanges) Log($"favour: {name} {before:0} -> {after:0}");
@@ -936,7 +942,7 @@ public sealed class LwMod : IMod
             dropped++;
         }
         string name = data.Db.Find(itemRecord)?.Name ?? itemRecord;
-        if (given > 0) act.World.Post($"Received {name}{(given > 1 ? $" x{given}" : "")}{(dropped > 0 ? " (no room: it's on the ground)" : "")}");
+        if (given > 0) act.World.PostShown($"Received {name}{(given > 1 ? $" x{given}" : "")}{(dropped > 0 ? " (no room: it's on the ground)" : "")}");
         if (Settings.LogChanges) Log($"gift: {given} of {count} x {name}{(dropped > 0 ? $", {dropped} on the ground" : "")}");
     }
 
@@ -1137,7 +1143,7 @@ public sealed class LwMod : IMod
                         if (road + grown <= 0) return;
                         act.World.Player.Money += road + grown;
                         string why = road > 0 && grown > 0 ? "for the long road and the price on their head" : road > 0 ? "for the long road" : "for the price on their head";
-                        act.World.Post($"{road + grown} cats more {why}.");
+                        act.World.PostShown($"{road + grown} cats more {why}.");
                         if (Settings.LogChanges) Log($"contract extra: +{road} road ({d / CampRules.Km:0.0} km) +{grown} grown price, on {act.Effect.Value} for {o.Name}");
                     });
                 if (n.Reprisal > 0)
@@ -1293,7 +1299,7 @@ public sealed class LwMod : IMod
                 if (Settings.LogChanges) Log($"quest route: {q.Quest} {length / CampRules.Km:0.0} km, +{bonus} on {act.Effect.Value}");
                 if (bonus <= 0) return;
                 act.World.Player.Money += bonus;
-                act.World.Post($"{bonus} cats more for the long road.");
+                act.World.PostShown($"{bonus} cats more for the long road.");
             });
         }
     }
@@ -1423,7 +1429,7 @@ public sealed class LwMod : IMod
         List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Outnumbered = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
         BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0, List<string>? Silent = null,
         OwnBarTable? OwnBar = null, int OfTheKingdom = 0,
-        JobGivers.Table? JobGivers = null, List<Been.Place>? Been = null);
+        JobGivers.Table? JobGivers = null, List<Been.Place>? Been = null, ScriptLock.Table? ScriptLock = null);
     /// <summary>
     /// Game business lines that start locked, and the condition that counts how many are unlocked for the speaker; and the condition that
     /// tells whether the speaker's character record does business (Speakers), which job offers on shared packages wait on.
@@ -1511,7 +1517,7 @@ public sealed class LwState
         // a set that changes nothing is not logged (Meitou #3077: an old save's Gate Folk logged "Gate Folk friend: 1 -> 1" over and over)
         if (LwMod.Settings.LogChanges && change.Before != change.After) LwMod.Log($"{name}: {change.Before} -> {change.After}");
         if (name == LwMod.JobVariable && LwMod.Settings.CapMessages && LwCore.CapMessage(change.Before, change.After, LwMod.Settings.JobCap) is { } m)
-            world.Post(m);
+            world.PostShown(m);
     }
 
     sealed record QuestSummary(string Short, string Full);
@@ -1656,7 +1662,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             buildWarned = true;
             // seen in play: a stale folder in Kenshi's mods made a whole session test the old build; the log said so, but nobody reads it mid-game
             if (LwMod.DataBuild != LwMod.HelperBuild)
-                world.Post($"The Wasteland Remembers: the data (build {LwMod.DataBuild}) and code (build {LwMod.HelperBuild}) do not match. Copy the newest LivingWasteland folder into Kenshi's mods folder again.");
+                world.PostShown($"The Wasteland Remembers: the data (build {LwMod.DataBuild}) and code (build {LwMod.HelperBuild}) do not match. Copy the newest LivingWasteland folder into Kenshi's mods folder again.");
         }
         if (world.Tick % 60 == 40) Truces.Look(world);
         if (world.Tick % 150 == 70 && data is not null) Been.Look(world, data, state.Core);
@@ -1785,7 +1791,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             }
             string? gone = state.Core.GiveUp(g.Which, LwMod.JobVariable);
             LwMod.Log(gone is null ? $"give up: nothing matched '{g.Which}'" : $"gave up: {gone}");
-            world.Post(gone is null ? "No open job matches that." : $"You give up the job: {gone}. Someone else can take it now.");
+            world.PostShown(gone is null ? "No open job matches that." : $"You give up the job: {gone}. Someone else can take it now.");
         }
     }
 

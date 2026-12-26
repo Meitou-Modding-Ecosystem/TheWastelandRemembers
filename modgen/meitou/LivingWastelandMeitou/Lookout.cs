@@ -54,8 +54,15 @@ public sealed class Lookout
         (CharacterId Enemy, int Squad, CharacterId Caller, float D, bool Again)? best = null;
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: false } c || c.Medical is { Dead: true } or { Incapacitated: true } ||
-                !WorldKinds.FreeToMove(c.IsImprisoned, !c.CarriedBy.IsNone)) continue;
+            if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: false } c || c.Medical is { Dead: true }) continue;
+            if (c.Medical is { Incapacitated: true } || !WorldKinds.FreeToMove(c.IsImprisoned, !c.CarriedBy.IsNone))
+            {
+                // down, caged or carried right beside the squad: it knows about them, so no shout when they come round or are let out of
+                // the cage (Meitou #3772 and #3643: "Samurai. Don't expect a trial." of a prisoner let out for a spar, 3 m away)
+                var lies = hot[s].Position;
+                if (squad.Any(m => Vector3.Distance(m.At, lies) <= WorldKinds.CloseCallRange)) called[c.SquadId] = calledClose[c.SquadId] = now;
+                continue;
+            }
             if (c.SlaveState == 1) continue;                          // somebody's slave at work, the squad's own included (Open Arms), is no threat
             if (c.Faction < 0 || c.Faction == world.Player.Faction) continue;
             string factionName = c.Faction < data.Factions.Count ? data.Factions[c.Faction].Name : "";

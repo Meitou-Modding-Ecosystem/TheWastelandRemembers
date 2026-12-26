@@ -470,6 +470,18 @@ class WrittenOnce(unittest.TestCase):
                  sum(len(line["say"]) for line in d["lines"] if isinstance(line.get("say"), list)) == 1]
         self.assertEqual([], often)
 
+    def test_the_squads_own_animal_is_not_wildlife(self):
+        """"Wildlife. Check direction. Avoid.", of the squad's own animal, five times in three days (Meitou #3643)."""
+        packs = json.loads((Path(__file__).parent / "content" / "squad_banter.json").read_text("utf-8"))
+
+        def find(node):
+            if isinstance(node, dict):
+                if node.get("id") == "sq_see_animals":
+                    return node
+                node = list(node.values())
+            return next((hit for child in node if (hit := find(child))), None) if isinstance(node, list) else None
+        self.assertIn({"cond": "DC_SQUAD_ONLY_ANIMALS", "who": "target", "value": 1}, find(packs)["if"])
+
 
 if __name__ == "__main__":
     unittest.main()

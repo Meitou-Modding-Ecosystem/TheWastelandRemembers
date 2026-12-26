@@ -101,7 +101,7 @@ internal sealed partial class HiveEnvoys
             RansomReceiver(world, party, town, visit) != choice.Target || !world.Characters.TryResolveNext(choice.Target, out int actor)) return;
         if (!PrisonerCases.PlayerNear(world, choice.Party, world.Characters.Next[actor].Position, 250))
         {
-            world.Post("Bring someone up to the envoy first.");
+            world.PostShown("Bring someone up to the envoy first.");
             return;
         }
 
@@ -109,7 +109,7 @@ internal sealed partial class HiveEnvoys
         {
             if (cases.ReserveRansom(held))
             {
-                world.Post("The envoy will meet your squad at the Queen's cage.");
+                world.PostShown("The envoy will meet your squad at the Queen's cage.");
                 if (PlaytestLog.Enabled)
                     PlaytestLog.Event(world, "Hive envoy", visit.Tag, "ransom agreed", $"{visit.Price} cats at {held.Cage.Id}");
                 LwMod.Log($"prisoner deals: {visit.Price} cats agreed, waiting for handover");
@@ -121,14 +121,14 @@ internal sealed partial class HiveEnvoys
         if (choice.Action != PrisonerAction.CompleteRansom || !PrisonerHandover.AtExit(world, actor, held.Cage)) return;
         if (!PrisonerCases.PlayerNear(world, choice.Party, PrisonerHandover.Exit(held.Cage), 100))
         {
-            world.Post("Bring someone up to the Queen's cage first.");
+            world.PostShown("Bring someone up to the Queen's cage first.");
             return;
         }
         if (world.Squads.Find(party.SquadId) is not { } purse || !cases.PayRansom(world, held, purse, visit.Price)) return;
         party.Money = purse.Money;
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "Hive envoy", visit.Tag, "payment settled", $"{visit.Price} cats at {held.Cage.Id}");
-        world.Post(FormattableString.Invariant($"The Queen is free. The envoy paid {visit.Price:N0} cats."));
+        world.PostShown(FormattableString.Invariant($"The Queen is free. The envoy paid {visit.Price:N0} cats."));
         var home = data.Sites.First(s => NewsSystem.NodeOf(s) == visit.Origin);
         bool escorted = PrisonerEscorts.Begin(world, party, held, data.Factions[held.Captive.Faction].Id, home.Position, town: visit.Origin);
         Finish(world, escorted ? null : party, "the ransom was paid and the Queen was handed over");

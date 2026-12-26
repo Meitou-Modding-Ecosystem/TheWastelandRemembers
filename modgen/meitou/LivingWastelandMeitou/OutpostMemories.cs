@@ -476,11 +476,22 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         string who = KeepsakeText.Faction(raiders.Name);
         string? line = outcome switch
         {
+            // some of them in the squad's cages: it had a hand in it, though the engine never saw it fight them (Meitou #3772)
+            "Defeated" when HoldsAny(world, town, faction) => $"Raiders from {who} came to {post.Name} and were beaten off.",
             "Defeated" => $"Raiders from {who} came to {post.Name} and were beaten off without the squad.",
             "Won" or "WonWithOpenDefences" => $"Raiders from {who} got into {post.Name}.",
             _ => null,
         };
         if (line is not null) Record(world, deeds, town.Position, post.Name, line, 55);
+    }
+
+    static bool HoldsAny(World world, PlayerTown town, int faction)
+    {
+        var table = world.Characters;
+        for (int s = 0; s < table.HighWater; s++)
+            if (table.Next[s] is { Alive: true } next && table.Cold(s) is { IsPlayer: false, IsImprisoned: true } held && held.Faction == faction &&
+                Within(next.Position, town)) return true;
+        return false;
     }
 
     static void Record(World world, LwDeeds deeds, Vector3 at, string place, string line, int weight)
@@ -516,7 +527,7 @@ internal sealed class OutpostMemories(PopulationData? data, PopulationSystem? po
         if (!LwMod.Settings.RememberOutposts) yield break;
         foreach (var (key, post) in outposts)
         {
-            var page = new List<string> { post.Name, "", $"{(post.Existing ? "First recorded" : "Founded")} on day {GameDay.FromHours(post.Founded)}.",
+            var page = new List<string> { post.Name, "", post.Existing ? $"First recorded on day {GameDay.FromHours(post.Founded)}." : $"Founded on day {GameDay.FromHours(post.Founded)}.",
                 post.HasShelter ? "A finished shelter stands here." : "There is no finished shelter here now." };
             if (post.FirstWall is { } wall)
                 page.Add($"First defensive wall recorded on day {GameDay.FromHours(wall)}.");

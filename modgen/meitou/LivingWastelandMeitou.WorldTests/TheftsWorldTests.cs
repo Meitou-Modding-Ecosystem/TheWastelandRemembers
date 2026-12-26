@@ -84,6 +84,43 @@ public class TheftsWorldTests
         Assert.Equal(0, Heat(world));
     }
 
+    /// <summary>Meitou #3772: 61 of these in one game, five for Bark in one day.</summary>
+    [Fact]
+    public void A_day_of_stealing_in_one_town_is_one_line()
+    {
+        var (world, thefts, _) = Town();
+        using var running = world;
+        LwMod.Settings.TheftHeat = true;
+        Known(world);
+        foreach (string goods in new[] { "Katana", "4 Bread" })
+        {
+            thefts.Pending("Squin", "Dust Bandits", goods, 1, 3000, world.GameHours);
+            thefts.Settle(world, world.GameHours + TheftRules.MissedAfter);
+        }
+        Assert.Equal("Squin is missing Katana, 4 Bread and wants to know who took it.",
+            Assert.Single(LwDeeds.For(world)!.Record.History, h => h.Text.Contains("is missing")).Text);
+    }
+
+    /// <summary>Each join dates the line anew, so a day's window would gather weeks of thefts into one line.</summary>
+    [Fact]
+    public void Thefts_on_different_days_keep_their_own_lines()
+    {
+        var (world, thefts, _) = Town();
+        using var running = world;
+        LwMod.Settings.TheftHeat = true;
+        Known(world);
+        world.GameHours = Math.Floor(world.GameHours / 24) * 24 + 40;                // 16:00; the next is missed at 8:00
+        world.RunTicks(31);
+        foreach (string goods in new[] { "Katana", "4 Bread" })
+        {
+            thefts.Pending("Squin", "Dust Bandits", goods, 1, 3000, world.GameHours - TheftRules.MissedAfter);
+            thefts.Settle(world, world.GameHours);
+            world.GameHours += 16;
+            world.RunTicks(31);                                     // the record's clock follows
+        }
+        Assert.Equal(2, LwDeeds.For(world)!.Record.History.Count(h => h.Text.Contains("is missing")));
+    }
+
     [Fact]
     public void An_unseen_theft_is_missed_half_a_day_later_and_a_seen_one_heats_at_once()
     {

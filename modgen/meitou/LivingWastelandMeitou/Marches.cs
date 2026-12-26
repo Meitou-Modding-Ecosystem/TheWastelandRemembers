@@ -134,7 +134,7 @@ public static class Marches
         string text = reached ? $"The squad threw {nation} back from the walls of {town}." : $"The squad broke {nation}'s march on {town}.";
         record.Note(text);
         record.OnMoment?.Invoke(text, 75);
-        foreach (var said in record.SetCrewStat("marches_broken", record.CrewStat("marches_broken") + 1)) world.Post(said);
+        foreach (var said in record.SetCrewStat("marches_broken", record.CrewStat("marches_broken") + 1)) world.PostShown(said);
         if (LwMod.Settings.LogChanges) LwMod.Log($"marches: {text}");
     }
 }

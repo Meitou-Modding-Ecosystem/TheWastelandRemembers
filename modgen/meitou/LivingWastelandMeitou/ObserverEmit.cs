@@ -140,7 +140,10 @@ public static class ObserverEmit
             world.ParameterType != typeof(World) || request.ParameterType.GetElementType() is not { IsValueType: true } ask ||
             !request.ParameterType.IsByRef) return null;
         if (ask.GetProperty("Kind") is not { PropertyType.IsEnum: true, GetMethod: { } kind } ||
-            ask.GetProperty("Platoon") is not { GetMethod: { } platoon } id || id.PropertyType != typeof(int)) return null;
+            ask.GetProperty("Platoon") is not { GetMethod: { } platoon } id || id.PropertyType != typeof(int) ||
+            ask.GetProperty("Character") is not { GetMethod: { } character } actor || actor.PropertyType != typeof(CharacterId)) return null;
+        // the whole squad, for one out of the world already: only a Meitou that asks before it drops a squad of the wilds has it
+        var stored = ask.GetProperty("Stored") is { GetMethod: { } get } squad && squad.PropertyType == typeof(Meitou.Simulation.Factions.StoredSquad) ? get : null;
 
         return new Forwarder(m, il =>
         {
@@ -150,6 +153,14 @@ public static class ObserverEmit
             il.Emit(OpCodes.Conv_I4);
             il.Emit(OpCodes.Ldarg_2);
             il.Emit(OpCodes.Call, platoon);
+            il.Emit(OpCodes.Ldarg_2);
+            il.Emit(OpCodes.Call, character);
+            if (stored is null) il.Emit(OpCodes.Ldnull);
+            else
+            {
+                il.Emit(OpCodes.Ldarg_2);
+                il.Emit(OpCodes.Call, stored);
+            }
             il.Emit(OpCodes.Call, target);
         });
     }

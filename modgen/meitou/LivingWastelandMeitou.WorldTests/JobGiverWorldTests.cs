@@ -120,6 +120,15 @@ public sealed class JobGiverWorldTests
         Assert.False(Pays(world, W.Spawn(world, "Undertaker", W.Bandits, Away)));
     });
 
+    /// <summary>"A worker will tell you": everyone but the one who said it, though they all share a name.</summary>
+    [SkippableFact]
+    public void Only_the_giver_themselves_is_shut_out_of_the_step_for_someone_else() => Taken((world, _, _, undertaker, guard) =>
+    {
+        Assert.False(JobGivers.Answers(world, undertaker, jobs, -1002));
+        Assert.True(JobGivers.Answers(world, guard, jobs, -1002));
+        Assert.True(JobGivers.Answers(world, W.Spawn(world, "Undertaker", W.Bandits, Squin + Vector3.UnitZ * 40), jobs, -1002));
+    });
+
     [SkippableFact]
     public void A_giver_met_in_the_wilds_has_no_town_to_look_in() => Taken((world, state, _, undertaker, guard) =>
     {

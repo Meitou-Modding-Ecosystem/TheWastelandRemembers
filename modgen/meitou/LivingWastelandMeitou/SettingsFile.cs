@@ -131,6 +131,7 @@ public static class SettingsFile
     {
         nameof(LwSettings.RecordButton), nameof(LwSettings.HudButton), nameof(LwSettings.RecordLook), nameof(LwSettings.RecordHotkey),
         nameof(LwSettings.NativeRecordHotkey), nameof(LwSettings.NoticesPlace), nameof(LwSettings.NeckSlotX), nameof(LwSettings.NeckSlotY),
+        nameof(LwSettings.RivalNameTags),
     };
 
     static int revision;

@@ -131,7 +131,7 @@ internal static partial class PlayTestShortcuts
             Action.Travel => Travel(world, command, outlaws, record),
             _ => "Unknown shortcut.",
         };
-        world.Post(result);
+        world.PostShown(result);
         LwMod.Log($"play-test shortcut: {result}");
     }
 

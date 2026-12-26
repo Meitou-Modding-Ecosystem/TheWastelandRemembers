@@ -1953,7 +1953,14 @@ class Compiler:
             line = self.b.line(st["say"], children=[(reply, 100)])
             self.stats["lines"] += 2
             self.stats["variants"] += len(st["say"]) + len(st["reply"])
-            sd = self.b.dialogue(st.get("id") or f"{qid}_step{i + 2}", [(line, 0)], monologue=True, refs=srefs, score_bonus=10, conditions=conds_of(st))
+            # "not_giver": the giver sends the squad to someone else of a kind they may be themselves ("A worker will tell you", and the same
+            # drone answered as the worker a minute later: Meitou #3772)
+            another = bool(st.get("not_giver")) and getattr(self, "target", "kenshi") == "meitou"
+            sd = self.b.dialogue(st.get("id") or f"{qid}_step{i + 2}", [(line, 0)], monologue=True, refs=srefs, score_bonus=10 - another, conditions=conds_of(st))
+            if another:                                             # the check adds a point: keep the step's rank
+                if not hasattr(self, "lw_marks"):
+                    self.lw_marks = []
+                self.lw_marks.append((sd, f"notgavejob:Quest {qid}", 0, 0, 1))
             for pkg in spk:
                 self.b.attach(pkg, sd, ev)
                 self.stats["attached"] += 1

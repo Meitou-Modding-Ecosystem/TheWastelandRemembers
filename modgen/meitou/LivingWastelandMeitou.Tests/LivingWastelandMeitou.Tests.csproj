@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../LivingWastelandMeitou/LwCore.cs" Link="LwCore.cs" />
+    <Compile Include="../LivingWastelandMeitou/TextWrap.cs" Link="TextWrap.cs" />
     <Compile Include="../LivingWastelandMeitou/AtlasText.cs" Link="AtlasText.cs" />
     <Compile Include="../LivingWastelandMeitou/GraveRules.cs" Link="GraveRules.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalk.cs" Link="BarTalk.cs" />

@@ -30,9 +30,9 @@
 [/list]
 
 [h2]Plays well with other mods[/h2]
-TWR reads what other mods do and shares its own story with them. The ones it works with most closely:
+TWR reads what other mods do and shares its own story with them:
 [list]
-[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634]Supply Lines[/url]:[/b] sieges, famines and raided caravans become town news, and locals you ask talk about their town's hunger, prices and shortages. Your thefts, and the townsfolk you knock out or kill, cost the town in return.
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634]Supply Lines[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861739608]Dustlife[/url]:[/b] wars, sieges and raided caravans become town news, and locals talk of hunger, prices and shortages. Supply Lines makes a town pay for your thefts and the people you put down.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url]:[/b] your squad's talk knows your heat, your rivals and who's hunting you. TWR tells it who you saved and who died, and leaves the after-fight and first-aid banter to it.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834435274]Guild & Quests[/url]:[/b] guild jobs, seals and rank count toward your titles and show up in History.
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3834270498]Raid Commander[/url]:[/b] raids on your base go into your record, whether you beat them off or they overran you.
@@ -63,10 +63,10 @@ Leave someone alive and they may come back, renamed for what you did ([i]Hollin 
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.50 (0.46.2 tested).[/b] Multiplayer needs 0.28 or newer.
+[*][b]MeitouClient 0.17.3 to 0.60 (0.51.0 tested).[/b] Multiplayer needs 0.28 or newer.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the Meitou launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
-[*][b]Languages:[/b] English, and Russian by [b]Beep Tofuson[/b] (not proofread, corrections welcome).
+[*][b]Languages:[/b] English, and nine more by [b]Beep Tofuson[/b] (corrections welcome).
 [*][b]Multiplayer:[/b] works for every player (same TWR version on all games). Not yet tested in a real game: logs welcome.
 [/list]
 

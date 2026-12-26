@@ -58,13 +58,13 @@ public static class ItemUses
                 string? town = Tag(item);
                 bool crewOut = town is not null && WastelandApi.Hunts().Any(h => (string)h["Kind"] == "bounty crew" && (string)h["Name"] == town);
                 var wanted = WastelandApi.HeatTowns().Where(t => (double)t["Heat"] >= 14).Select(t => (string)t["Town"]).ToList();
-                world.Post(WarrantText.Read(town, town is null ? "quiet" : WastelandApi.HeatTier(town), crewOut, wanted));
+                world.PostShown(WarrantText.Read(town, town is null ? "quiet" : WastelandApi.HeatTier(town), crewOut, wanted));
                 LwMod.Log($"item uses: {holder} read a warrant from {town ?? "(no town)"}");
                 return true;
             }
             if (KeepsakeBook.For(world)?.Remember(world, item, holder) is not { } said) return false;
-            if (!Speech.Wordless(world, user)) world.Bark(user, LineLanguage.Text(said.Bark));
-            world.Post(said.Message);
+            if (!Speech.Wordless(world, user)) world.Bark(user, LineLanguage.Shown(said.Bark));
+            world.PostShown(said.Message);
             LwMod.Log($"item uses: {holder} turned over {item.Record}: \"{said.Bark}\"");
             return true;
         }

@@ -77,6 +77,8 @@ public sealed class NewsBoard
             s = t.Replace("{place}", place.Trim()).Replace("{faction}", faction.Trim().Length == 0 ? "" : KeepsakeText.Faction(faction.Trim()));
         }
         if (s.Length == 0) return null;
+        // a goods id is said by its last word: "A supply caravan carrying food.cactus near Till was raided" (Supply Lines, Meitou #3665)
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"(?<=\bcarrying )[a-z]+\.([a-z_]{3,})\b", m => m.Groups[1].Value.Replace('_', ' '));
         if (char.IsLower(s[0])) s = char.ToUpperInvariant(s[0]) + s[1..];
         if (!".!?".Contains(s[^1])) s += ".";
         return s;
@@ -128,14 +130,16 @@ public sealed class NewsBoard
     public void Prune(double hours) => items.RemoveAll(i => hours - i.Hours >
         (i.Source == LeaderSource ? LeaderLiveHours + 48 : KeepDays * 24) || i.Hours > hours + 1);
 
-    /// <summary>What the towns talk about now: up to <see cref="Slots"/> pieces younger than <see cref="LiveDays"/>, weightiest first, then
-    /// newest. Slot k is the k-th.</summary>
     public const double SiegeHours = 72;
 
-    /// <summary>Who has laid siege to where, going by the reports: named besiegers only, until it is broken, the town falls, or three days pass.</summary>
-    internal List<(string Faction, string Place)> Sieges(double hours, Func<NewsItem, bool>? enabled = null) =>
-        items.Where(i => i.Kind == "siege-began" && i.Faction.Length > 0 && i.Hours <= hours + 1 && hours - i.Hours <= SiegeHours && enabled?.Invoke(i) != false
-                && !items.Any(o => o.Id > i.Id && o.Kind is ("siege-broken" or "town-fell") && SamePlace(o, i)))
+    /// <summary>Who has laid siege to where, going by the reports: named besiegers only, until it is broken, the town falls, or three days pass.
+    /// Where <paramref name="stillOn"/> knows (the mod that reported it says so itself), its answer counts instead, for the newest siege there:
+    /// Dustlife's last up to a week and mostly end with no word (measured 2026-12-23).</summary>
+    internal List<(string Faction, string Place)> Sieges(double hours, Func<NewsItem, bool>? enabled = null, Func<NewsItem, bool?>? stillOn = null) =>
+        items.Where(i => i.Kind == "siege-began" && i.Faction.Length > 0 && i.Hours <= hours + 1 && enabled?.Invoke(i) != false
+                && (stillOn?.Invoke(i) is { } on
+                    ? on && !items.Any(o => o.Id > i.Id && o.Kind == i.Kind && SamePlace(o, i))
+                    : hours - i.Hours <= SiegeHours && !items.Any(o => o.Id > i.Id && o.Kind is ("siege-broken" or "town-fell") && SamePlace(o, i))))
             .Select(i => (i.Faction, i.Place)).ToList();
 
     static bool SamePlace(NewsItem a, NewsItem b) => a.Node.Length > 0 && b.Node.Length > 0 ? a.Node == b.Node
@@ -143,9 +147,25 @@ public sealed class NewsBoard
 
     public List<NewsItem> Talked(double hours) => Talked(hours, null);
 
-    internal List<NewsItem> Talked(double hours, Func<NewsItem, bool>? enabled) =>
-        items.Where(i => (enabled is null || enabled(i)) && IsLive(i, hours))
-            .OrderByDescending(i => i.Weight).ThenByDescending(i => i.Hours).ThenBy(i => i.Id).Take(Slots).ToList();
+    /// <summary>What the towns talk about now: up to <see cref="Slots"/> pieces younger than <see cref="LiveDays"/>, weightiest first, then
+    /// newest. Slot k is the k-th. One other mod gets at most <see cref="SlotsPerMod"/> of them while there is anything else to say.</summary>
+    internal List<NewsItem> Talked(double hours, Func<NewsItem, bool>? enabled)
+    {
+        var live = items.Where(i => (enabled is null || enabled(i)) && IsLive(i, hours))
+            .OrderByDescending(i => i.Weight).ThenByDescending(i => i.Hours).ThenBy(i => i.Id).ToList();
+        var picked = new HashSet<NewsItem>();
+        foreach (var i in live)
+            if (picked.Count < Slots && (IsOwn(i) || picked.Count(p => p.Source == i.Source) < SlotsPerMod)) picked.Add(i);
+        foreach (var i in live)
+            if (picked.Count < Slots) picked.Add(i);
+        return live.Where(picked.Contains).ToList();
+    }
+
+    /// <summary>A mod that reports a whole war (Dustlife: about one piece a day, half of them weighty) held all three slots up to three quarters
+    /// of the time, and nobody told of the squad's own doings (measured 2026-12-23).</summary>
+    internal const int SlotsPerMod = 2;
+
+    static bool IsOwn(NewsItem item) => item.Source.StartsWith("TWR ", StringComparison.Ordinal);
 
     public void Write(BinaryWriter w)
     {

@@ -50,7 +50,7 @@ internal static class JobsPage
         }
         string place = LwDeeds.For(world)?.TownAt(table.Next[slot].Position).Town ?? "the wilds";
         ulong actor = 0;
-        if (JobGivers.InPerson(id) || KindnessWatch.Enabled && KindnessVoices.Current?.IsErrand(id) == true)
+        if (JobGivers.InPerson(id) || JobGivers.Asked.Contains(id) || KindnessWatch.Enabled && KindnessVoices.Current?.IsErrand(id) == true)
             actor = LastingActors.Of(giver) is > 0 and var known ? known : LastingActors.Grant(world, npc);
         state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord, actor)));
     }
@@ -191,7 +191,7 @@ internal static class JobsPage
                 break;
             }
         }
-        world.Post(UiLanguage.Format("You give up the job: {0}.", Details.GetValueOrDefault(job.Id)?.Title ?? LwCore.Pretty(job.Id)));
+        world.PostShown(UiLanguage.Format("You give up the job: {0}.", Details.GetValueOrDefault(job.Id)?.Title ?? LwCore.Pretty(job.Id)));
         state.PublishSummary(world);
         return true;
     }

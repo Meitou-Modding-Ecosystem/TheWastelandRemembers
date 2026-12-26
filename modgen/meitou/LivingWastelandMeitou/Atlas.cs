@@ -393,7 +393,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
                 trackPlaces && p.Value.Outlaw && book.Position("camp:" + p.Key, p.Key) is not null)))
             .Where(r => r.Level > 0).OrderBy(r => r.Value.Outlaw).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();
         // rivals (Rivals.cs): the people who have a grudge against the squad, first
-        if (RivalsSystem.For(world) is { } rivals && rivals.AtlasRows(trackPlaces ? book : null, world.GameHours).ToList() is { Count: > 0 } rivalRows)
+        if (RivalsSystem.For(world) is { } rivals && rivals.AtlasRows(trackPlaces ? book : null, world.GameHours, LwDeeds.For(world)?.Record).ToList() is { Count: > 0 } rivalRows)
         {
             list.Add("");
             list.Add("-- Rivals --");

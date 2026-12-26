@@ -34,6 +34,7 @@ internal static class HumanSide
 
     internal static void Post(World world, int faction, string message)
     {
+        message = LineLanguage.Shown(message);
         if (post is not null && Side(world, faction) is { } side) post.Invoke(world, [side, message]);
         else world.Post(message);
     }

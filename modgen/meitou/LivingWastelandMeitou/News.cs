@@ -59,6 +59,12 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     public bool ReportAtNode(string node, string kind, string faction, string text, int weight, string source)
     {
         if (SiteOf(node) is not { } site) return false;
+        // one band gave up and went home while the others stay: not broken yet
+        if (kind.Trim().Equals("siege-broken", StringComparison.OrdinalIgnoreCase) && IsDustlife(source) && DustlifeLink.Besieged(node, now: true) == true)
+        {
+            LwMod.Log($"news: not taken from {source} ({kind}, {site.Town.Name}): others still besiege it");
+            return false;
+        }
         var culprit = CaravanCulprit(site, node, kind, faction, text, source);
         if (!AcceptReport(site, site.Town.Name, kind, faction, culprit is null ? text : CaravanRaidRules.Blame(text, culprit.Name), weight, source)) return false;
         if (culprit is not null) OutlawCampsSystem.BlameCaravan(seen!, culprit, site.Town.Name);
@@ -364,11 +370,30 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     /// <summary>The sieges other mods (Dustlife, Supply Lines) have reported that are still on, for the talk of armies on the move.</summary>
     internal IReadOnlyList<(string Faction, string Place)> Sieges => LwMod.Settings.OtherModsNews ? sieges : [];
 
+    static bool IsDustlife(string source) => source.Trim().Equals(DustlifeLink.NewsSource, StringComparison.OrdinalIgnoreCase);
+
+    static bool? SiegeStands(NewsItem n) => IsDustlife(n.Source) ? DustlifeLink.Besieged(n.Node) : null;
+
+    /// <summary>
+    /// Another mod says a town fell, and this is that town. Dustlife's war is off screen, and its towns only change hands for real with its
+    /// "Off-screen town takeovers" on (off by default): said among the guards of the old owner, the news is plainly untrue. When the town did
+    /// change hands, our own "is held by ... now" says so there, once. Anywhere else it is a rumour like any other.
+    /// </summary>
+    bool WrongInTheTownItself(NewsItem n, Vector3 at)
+    {
+        if (n.Kind != "town-fell" || n.Source == NewsBoard.TownSource || n.Faction.Length == 0 || n.Node.Length == 0 || data is null ||
+            data.TownAt(at) is not (>= 0 and var index) || index >= data.Sites.Count || index >= data.SiteFactions.Count ||
+            NodeOf(data.Sites[index]) != n.Node || data.SiteFactions[index] is not (>= 0 and var owner) || owner >= data.Factions.Count) return false;
+        return !WarNews.SameFaction(EnglishNames.Faction(n.Faction), data.Factions[owner].BaseName) ||
+            LwMod.Settings.TownHandovers && board.Items.Any(o => o.Source == NewsBoard.TownSource && o.Node == n.Node && o.Faction == data.Factions[owner].Name);
+    }
+
     /// <summary>The slots' texts: what the towns talk about now.</summary>
     void Refresh(World world)
     {
         talked = board.Talked(world.GameHours, Enabled);
-        sieges = board.Sieges(world.GameHours, Enabled);
+        DustlifeLink.Refresh();
+        sieges = board.Sieges(world.GameHours, Enabled, SiegeStands);
         if (data is null) return;
         for (int k = 0; k < Tokens.Count && k < NewsBoard.Slots; k++)
         {
@@ -391,7 +416,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
                 ? players.Any(p => MemorialTalkHere(n, new Vector3(p.X, 0, p.Z)))
                 : n.Source == NewsBoard.TownSource
                 ? players.Any(p => WitnessesTown(p.X, p.Z, n))
-                : players.Any(p => CampRules.InReach(Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(n.X, n.Z)), km));
+                : players.Any(p => CampRules.InReach(Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(n.X, n.Z)), km) && !WrongInTheTownItself(n, new Vector3(p.X, 0, p.Z)));
             if (!heard) continue;
             HearOne(world, n);
         }
@@ -415,13 +440,14 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         // another mod may have noted the same words already (Proving Grounds notes the squad's own arena wins and reports them as news too).
         // The squad's own custody cases write History in their own words ("The squad took X alive."), so the rumour of the same capture
         // stays out of it (play test cr, 2026-12-09: History said the capture twice)
-        if (n.Source is not (NewsBoard.LeaderSource or PrisonerSource) && LwDeeds.For(world)?.Record is { } record &&
+        // So does the squad's own outpost: a raid on it was told twice, a minute apart (Meitou #3643). The word is for the towns.
+        if (n.Source is not (NewsBoard.LeaderSource or PrisonerSource or OutpostSource) && LwDeeds.For(world)?.Record is { } record &&
             (n.Source == NewsBoard.TownSource || !record.History.Any(h => h.Text == n.Text && world.GameHours - h.Hours < 24)))
         {
             record.Note(n.Text, n.HeardHours, n.Place);
             RecapLink.Moment(n.Text, n.Place, Math.Clamp(n.Weight, 30, 80), new Vector3(n.X, 0, n.Z));
         }
-        if (n.Weight >= PostAtWeight) world.Post("Word on the road: " + n.Text);
+        if (n.Weight >= PostAtWeight && n.Source != OutpostSource) world.PostShown("Word on the road: " + n.Text);
         if (n.Kind == CaravanRaidRules.Kind && LwMod.Settings.Atlas) AtlasSystem.For(world)?.HeardNews(n.Text, TownNames.Clean(n.Place), n.HeardHours);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "news", $"report:{n.Id}", "heard", $"{n.Source} at {n.Place}: {n.Text}");
         LwMod.Log($"news: the squad heard \"{n.Text}\"");
@@ -496,7 +522,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         }
         var at = table.Next[s].Position;
         // and nobody passes on news about themselves
-        var live = board.Items.Where(n => Enabled(n) && NewsBoard.IsLive(n, world.GameHours) && MemorialTalkHere(n, at)
+        var live = board.Items.Where(n => Enabled(n) && NewsBoard.IsLive(n, world.GameHours) && MemorialTalkHere(n, at) && !WrongInTheTownItself(n, at)
             && !(cold.Name.Length >= 4 && n.Text.Contains(cold.Name, StringComparison.OrdinalIgnoreCase))).ToList();
         var squad = new List<string>();
         var hot = table.Next;
@@ -598,7 +624,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         if (SupplyLinesLink.Hardship(NodeOf(data.Sites[site])) is not { } town || EconomyTalkRules.Topic(town) is not { } topic) return null;
         if (hardshipTold.TryGetValue((site, topic), out double last) && world.GameHours >= last && world.GameHours - last < 12) return null;
         if (EconomyTalkRules.Line(topic, roll) is not { } template) return null;
-        string line = UiLanguage.Format(template, TownNames.Clean(data.Sites[site].Town.Name), EconomyTalkRules.Words(town.ScarceGood) ?? "");
+        string line = UiLanguage.Format(template, TownNames.Clean(data.Sites[site].Town.Name), UiLanguage.Text(EconomyTalkRules.Words(town.ScarceGood) ?? ""));
         return new Hardship(site, topic, line, EconomyTalkRules.Serious(topic));
     }
 
@@ -697,7 +723,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             if (n.Source != OutlawCustodySource && faction.Id == "1084-gamedata.base") return 0;
         }
         var at = world.Characters.Next[s].Position;
-        return MemorialTalkHere(n, at) && CampRules.InReach(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(n.X, n.Z)), Math.Max(1, LwMod.Settings.NewsReach)) ? 1 : 0;
+        return MemorialTalkHere(n, at) && !WrongInTheTownItself(n, at) && CampRules.InReach(Vector2.Distance(new Vector2(at.X, at.Z), new Vector2(n.X, n.Z)), Math.Max(1, LwMod.Settings.NewsReach)) ? 1 : 0;
 
     }
 

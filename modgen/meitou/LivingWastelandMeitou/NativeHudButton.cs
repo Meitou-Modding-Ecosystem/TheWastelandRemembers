@@ -26,6 +26,9 @@ public static class NativeHudButton
             var ps = add.GetParameters();
             add.Invoke(api, [id, label, Wrap(ps[2].ParameterType, isActive), Wrap(ps[3].ParameterType, onClick), tooltip]);
             log?.Invoke($"native HUD: {label} button added to the Command Dock");
+            var rowsKept = api!.GetType().Assembly.GetType("Meitou.Game.Ui.Hud.DockButtons")?.GetField("MaxRows", Any)?.GetRawConstantValue() as int?;
+            inSight = null;
+            if (rowsKept is { } rows) inSight = Watch(api, id, rows);
             return true;
         }
         catch (Exception error)
@@ -33,6 +36,50 @@ public static class NativeHudButton
             log?.Invoke($"native HUD: {label} button unavailable ({error.GetBaseException().Message})");
             return false;
         }
+    }
+
+    const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+
+    static Func<bool>? inSight;
+
+    /// <summary>
+    /// Whether our button is among those the Command Dock shows. Since 0.48 it shows two mods' buttons and scrolls the rest out of sight, but
+    /// still asks each whether it is lit, so being asked no longer means being seen (the owner, 2026-12-26: no Squad record button anywhere,
+    /// whatever its setting).
+    /// </summary>
+    public static bool InSight => inSight?.Invoke() ?? true;
+
+    /// <summary>
+    /// Looks up our place among the dock's window buttons on the HUD host <paramref name="api"/>'s registrations are committed to. False when
+    /// it can't be told: a second button is better than none.
+    /// </summary>
+    static Func<bool> Watch(object api, string id, int rows)
+    {
+        object? host = null;
+        if (api.GetType().GetField("Pending", Any)?.GetValue(api) is System.Collections.IList pending &&
+            pending.GetType().GenericTypeArguments is [var commit])
+        {
+            var arg = Expression.Parameter(commit.GenericTypeArguments[0], "host");
+            Action<object> keep = h => host = h;
+            pending.Add(Expression.Lambda(commit, Expression.Invoke(Expression.Constant(keep), Expression.Convert(arg, typeof(object))), arg).Compile());
+        }
+        return () =>
+        {
+            try
+            {
+                if (host?.GetType().GetField("_navButtons", Any)?.GetValue(host) is not System.Collections.IEnumerable buttons) return false;
+                int place = 0;
+                foreach (object button in buttons)
+                {
+                    object? Of(string name) => button.GetType().GetProperty(name, Any)?.GetValue(button);
+                    if (Of("Faulted") is true) continue;
+                    if (Of("Id") is string its && its == id) return place < rows;
+                    place++;
+                }
+            }
+            catch (Exception) { }
+            return false;
+        };
     }
 
     /// <summary>

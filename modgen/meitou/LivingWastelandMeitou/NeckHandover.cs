@@ -50,6 +50,6 @@ internal sealed class NeckHandover : ITickSystem
         if (told.TryGetValue(charm, out _)) return;
         told.Add(charm, charm);
         LwMod.Log($"trophies: {character.Name}'s {charm.Name} has nowhere to go (neck slot and bag full); kept, trying again");
-        if (character.IsPlayer) world.Post($"{character.Name} has no room in the bag for the {charm.Name}. Make some and it will turn up.");
+        if (character.IsPlayer) world.PostShown($"{character.Name} has no room in the bag for the {charm.Name}. Make some and it will turn up.");
     }
 }

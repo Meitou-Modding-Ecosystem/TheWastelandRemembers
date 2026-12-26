@@ -145,6 +145,34 @@ public sealed class LookoutWorldTests
         finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
     }
 
+    /// <summary>Meitou #3772: a prisoner let out for a spar was called out as "Samurai. Don't expect a trial." at 3 m.</summary>
+    [Fact]
+    public void Someone_who_lay_caged_beside_the_squad_is_not_called_out_when_let_out()
+    {
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var held = world.Characters.Cold(W.Spawn(world, "Prisoner", W.Bandits, new Vector3(30, 150, 0)).Slot)!;
+        held.InSomething = HeldState.Imprisoned;
+        world.RunTicks(1);
+
+        var previous = (LwMod.Log, LwMod.Settings.LogChanges);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges) = (lines.Add, true);
+            var lookout = new Lookout();
+            lookout.Look(world, talk, data);
+            held.InSomething = default;
+            world.RunTicks(1);
+            lookout.Look(world, talk, data);
+            Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges) = previous; }
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, false)]

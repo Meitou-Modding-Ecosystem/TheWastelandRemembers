@@ -106,7 +106,7 @@ internal static class BountyReceipts
             if (state.Get(id) != 1) continue;                   // the line that paid was the contract's own
             state.Set(world, id, 2);
             state.Add(world, LwMod.JobVariable, -1);
-            world.Post(UiLanguage.Format("{0} paid you for {1}. That settles the contract too.", UiLanguage.Text(payer), outlaw));
+            world.PostShown(UiLanguage.Format("{0} paid you for {1}. That settles the contract too.", UiLanguage.Text(payer), outlaw));
             LwMod.Log($"bounty receipt: {id} is settled, {payer} has {outlaw}");
         }
         paid.RemoveAll(p => p.Tick != world.Tick);

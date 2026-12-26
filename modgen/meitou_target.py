@@ -1085,6 +1085,26 @@ def write_manifest(manifest, folder):
     return path
 
 
+SCRIPT_LOCK = 32000            # condition: always holds; the DLL puts it in the shared lock record's place (ScriptLock.cs)
+LOCK_LEVEL = 1_000_000         # until then the record asks for a tech level (DC_PLAYER_TECH_LEVEL) past this
+
+
+def lock_without_script(builders):
+    """Every dialogue of ours stays shut until the DLL opens it. Meitou loads a mod's data even when it refuses its DLL, and passes every
+    condition nobody answers: on 0.51.0 any shopkeeper paid for any errand without end (SMIDGE, Discord, 2026-12-26)."""
+    owner = next(b for b in builders if any(r["type"] == B.T_DIALOGUE for r in b.records))
+    sid = _condition_record(owner, 12, 2)          # DC_PLAYER_TECH_LEVEL > LOCK_LEVEL
+    locked = 0
+    for b in builders:
+        for r in b.records:
+            if r["type"] != B.T_DIALOGUE:
+                continue
+            r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [(sid, LOCK_LEVEL, 0, 0)]
+            r["int"]["score bonus"] = r["int"].get("score bonus", 0) - 1      # the lock adds a point: keep every rank as it was
+            locked += 1
+    return {"record": sid, "code": SCRIPT_LOCK}, locked
+
+
 def leftover_bfrizz(builders):
     """Names of BFrizz-only references or records still present (should be empty after convert)."""
     left = []

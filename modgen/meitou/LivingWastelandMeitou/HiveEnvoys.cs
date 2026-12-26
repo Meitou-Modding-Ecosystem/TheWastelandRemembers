@@ -96,7 +96,7 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
                     active = visit with { Contacted = true };
                     PlaytestLog.Event(world, "Hive envoy", visit.Tag, "contacted", town.Name);
                     if (DealsAvailable && visit.Price > 0 && cases.CanRansom(PrisonerCases.WesternQueen, visit.Episode))
-                        world.Post(FormattableString.Invariant($"The envoy at {town.Name} offers {visit.Price:N0} cats for the Queen. Right-click {world.Characters.Cold(trader.Slot)?.Name ?? "them"} to accept."));
+                        world.PostShown(FormattableString.Invariant($"The envoy at {town.Name} offers {visit.Price:N0} cats for the Queen. Right-click {world.Characters.Cold(trader.Slot)?.Name ?? "them"} to accept."));
                     AfterContact(world, cases, town, party, active);
                     return;
                 }
@@ -158,7 +158,7 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "Hive envoy", active.Tag, "dispatched",
                 $"from {active.Origin} to {active.Outpost}, quote {active.Price}");
-        world.Post($"Word on the road: the Western Hive is sending someone to {destination.Name} about its Queen.");
+        world.PostShown($"Word on the road: the Western Hive is sending someone to {destination.Name} about its Queen.");
         LwMod.Log($"envoys: a caravan of {data.Factions[faction].Name} set out for {destination.Name}, for the Western Hive");
     }
 

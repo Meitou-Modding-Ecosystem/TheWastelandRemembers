@@ -441,13 +441,34 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             Words(world);
         }
         if (Published.Due(world.Tick, 12)) Shown.Set(Summary);
-        if (failed || !LwMod.Settings.Rivals || world.Tick % PassEvery != 120) return;
-        try { Pass(world); }
+        if (failed || world.Tick % TagsEvery != 0) return;
+        bool on = LwMod.Settings.Rivals;
+        try
+        {
+            if (on && world.Tick % PassEvery == 120) Pass(world);
+            RivalNameTags.Publish(on ? NameTags(world) : []);       // whether to draw them is each player's own setting
+        }
         catch (Exception e)
         {
             failed = true;
+            RivalNameTags.Clear();
             LwMod.Log($"rivals: stopped after an error: {e.GetBaseException().Message}");
         }
+    }
+
+    const int TagsEvery = 60;    // more often than the pass (which falls on one of these): a rival who runs into view is named within 2 seconds
+
+    /// <summary>The rivals in the world the squad has been told about, for the names over their heads. Changes nothing.</summary>
+    Dictionary<CharacterId, string> NameTags(World world)
+    {
+        var tags = new Dictionary<CharacterId, string>();
+        foreach (var r in rivals)
+        {
+            if (!r.Told || r.Phase is Phase.Dead or Phase.Recruited) continue;
+            var id = r.ActorId != 0 && LastingActors.Available ? LastingActors.Find(world, r.ActorId) : r.Id;
+            if (!id.IsNone && IsRival(world, r, id)) tags[id] = r.Name;
+        }
+        return tags;
     }
 
     // Bric3d, #2815: five of eight City Heroes, including the leader, belonged to two
@@ -456,7 +477,9 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     {
         r.PursuitPaused = true;
         // Jame (Discord, 2026-12-19): rivals said to be coming were never heard of again. Once per hold-up, the squad hears why
-        if (r.Told && heldUpTold.Add(r.Slot))
+        // (and not again after each load: three times in a day in Meitou #3592)
+        if (r.Told && heldUpTold.Add(r.Slot) &&
+            LwDeeds.For(world)?.Record.Says(h => h.StartsWith($"{r.Name} was held up on the way", StringComparison.Ordinal), world.GameHours, 48) != true)
             Tell(world, $"Word on the road: {News(r)} won't be coming for a while{(r.Condition is { } c ? $" ({c})" : "")}.",
                 $"{r.Name} was held up on the way{(r.Condition is { } h ? $" ({h})" : "")}.", 0);
         // the reason, so a player's log says which hold-up it was (Meitou #3077: Fitch Crutch was held from the first pass, cause unknown)
@@ -544,6 +567,20 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     bool KeptInTheWilds(World world, Rival r) => WildTake.Keeps(Population, c =>
         r.ActorId != 0 && LastingActors.Of(c) == r.ActorId || c.Name == r.Name);
+
+    /// <summary>
+    /// Whether <paramref name="cold"/>, someone in a squad of the wilds Meitou is about to drop, is a rival whose grudge still runs, announced
+    /// or not. Only as long as one kept by an unloaded sector is waited for (<see cref="WildWait"/>): each takes a place in its sector.
+    /// </summary>
+    internal bool StillNeeds(World world, CharacterId actor, CharacterCold cold)
+    {
+        if (cold is not { IsPlayer: false, Animal: null, DiedTick: < 0, Medical: not { Dead: true } }) return false;
+        ulong identity = LastingActors.Of(cold);
+        foreach (var r in rivals)
+            if (r.Holds && world.GameHours < r.Next + WildWait &&
+                (r.ActorId != 0 ? r.ActorId == identity : !actor.IsNone && r.Id == actor && LegacyMatch(r, cold))) return true;
+        return false;
+    }
 
     // Allow half a day for a missing party to reappear, including when recovery ends off screen.
     bool MissingExpired(World world, Rival r)
@@ -663,6 +700,9 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             if (r.Phase == Phase.Recovering && r.Escaping && !r.Away) GetAway(world, r, cold, party, players);
             if (r.Told) Reported(world, r, fresh: false);
             if (cold is not null || party is not null) r.MissingSince = null;
+            // a rival from an older save may have no lasting id yet. In a squad of the wilds they get one while they are in the world: out of it
+            // nothing else tells them apart when Meitou asks whether that squad may go (PlatoonRetention.KeepWild) or a sector keeps it
+            if (r.ActorId == 0 && cold is not null && party is null && PlatoonRetention.AsksForWildSquads) r.ActorId = LastingActors.Grant(world, r.Id);
             if (HoldOffer(world, r, cold)) continue;
             // grizz (Discord, 2026-12-18): an escaped slave lies low (the engine makes one an ex-slave after 12 hours) rather than setting
             // out across the wastes in irons; the hunt waits until they are no longer on the run
@@ -706,8 +746,9 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 // arm is restored too, depends on what their people can afford (ProstheticRules)
                 (bool Leg, bool Arm, ProstheticRules.Tier Tier) mended = cold is not null ? Mend(cold) : (false, false, ProstheticRules.Tier.Poor);
                 Reported(world, r, fresh: true);   // word on the road says where they set out from
-                Tell(world, $"Word on the road: {News(r)} is hunting {(RivalRules.HasEpithet(r.Name) ? "your squad" : "you")}{ProstheticRules.Arrival(mended.Tier, mended.Leg, mended.Arm)}.",
-                    $"{r.Name} came looking for the squad{(r.Returns > 0 ? " again" : "")}.", 0);
+                string arrives = ProstheticRules.Arrival(mended.Tier, mended.Leg, mended.Arm);
+                Tell(world, RivalRules.HasEpithet(r.Name) ? $"Word on the road: {News(r)} is hunting your squad{arrives}." : $"Word on the road: {News(r)} is hunting you{arrives}.",
+                    r.Returns > 0 ? $"{r.Name} came looking for the squad again." : $"{r.Name} came looking for the squad.", 0);
                 LwMod.Log(FormattableString.Invariant($"rivals: {r.Name} is hunting the squad (return {r.Returns + 1}); actor {origin}, recovery {(r.Prepared ? "complete" : "pending")}, pursuit pending, gives up in {r.Next - world.GameHours:0} h, tick {world.Tick}"));
             }
             else if (r.Phase == Phase.Hunting)
@@ -993,7 +1034,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         string? faction = winner >= 0 && world.Platoons.Find(winner) is { Faction: >= 0 and var by } && data is not null && by < data.Factions.Count
             ? data.Factions[by].Name : null;
         string description = $"{r.Name} was killed{(string.IsNullOrEmpty(faction) ? " in a fight" : $" by {faction}")}{(town is null ? " on the road" : $" near {town}")}.";
-        world.Post($"Word on the road: {description} The road finished them first.");
+        world.PostShown($"Word on the road: {description} The road finished them first.");
         LwDeeds.For(world)?.Record.Note(description, world.GameHours, town ?? "the road");
         PlaytestLog.Event(world, "rival", tag, "killed off screen", faction ?? "");
         Words(world);
@@ -1100,7 +1141,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     static void Tell(World world, string post, string? history, int recap, Vector3? at = null)
     {
-        world.Post(post);
+        world.PostShown(post);
         LwMod.Log("rivals: " + post);
         if (history is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(history);
         if (recap > 0) RecapLink.Moment(history ?? post, Place(world, at), recap, at);   // with a place, Recap can take a picture of it
@@ -1147,10 +1188,12 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         return actor == 0 ? null : AtlasLiveFaces.Living(world, LastingActors.Find(world, actor));
     }
 
+    const int StoryLines = 10;
+
     /// <summary>The Atlas's rivals: (name, the list line, the page).</summary>
     public IEnumerable<(string Name, string Row, List<string> Page)> AtlasRows() => AtlasRows(null, 0);
 
-    internal IEnumerable<(string Name, string Row, List<string> Page)> AtlasRows(AtlasBook? locations, double now)
+    internal IEnumerable<(string Name, string Row, List<string> Page)> AtlasRows(AtlasBook? locations, double now, SquadRecord? record = null)
     {
         foreach (var r in rivals.Where(x => x.Told).OrderBy(x => x.Made))
         {
@@ -1182,6 +1225,12 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             if (r.Returns > 0) page.Add(r.Returns == 1 ? "Has come back for your squad once and got away." : $"Has come back for your squad {r.Returns} times and got away each time.");
             if (r.Wins > 0) page.Add(r.Wins == 1 ? "Has beaten your squad once, and tells everyone." : $"Has beaten your squad {r.Wins} times, and tells everyone.");
             if (r.Active) page.Add("Stronger each time they come back.");
+            if (record?.StoryOf(r.Name, r.Made, StoryLines) is { Count: > 0 } story)
+            {
+                page.Add("");
+                page.Add("-- The story so far --");
+                page.AddRange(story);
+            }
             yield return (r.Name, $"{r.Name} ({state})", page);
         }
     }

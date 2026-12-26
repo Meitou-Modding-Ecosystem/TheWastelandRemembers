@@ -355,7 +355,8 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         foreach (var (code, handler) in conditions) talk.Extensions.DialogueConditions.Add(code, handler);
         var factories = (IEnumerable<SystemFactory>)pending.GetType().GetProperty("Systems", Instance)!.GetValue(pending)!;
         var stateSystem = factories.Single(f => f.Name == "lw-state").Create(new SystemBuildContext(data, [talk]))!;
-        using var world = W.World(talk, stateSystem);
+        // Meitou 0.48+ asks a faction's bounty through its legal system, which the crime system knows
+        using var world = W.World(talk, stateSystem, new Meitou.Simulation.Crime.CrimeSystem(data.Relations));
         world.Player.Faction = data.PlayerFaction;
         int empire = data.FactionIndex("defaultEmpireFactionSID");
         data.Relations.Set(empire, data.PlayerFaction, -20);
@@ -510,7 +511,36 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         }
     }
 
-    internal static GameDatabase? LoadFixture(out string folder)
+    // SMIDGE (Discord, 2026-12-26): on Meitou 0.51.0 di's DLL was refused, its data still loaded, and any shopkeeper paid for any errand, again
+    // and again. Fails on di's data: nothing in it asks for the DLL.
+    [SkippableFact]
+    public void Without_the_dll_nothing_of_ours_is_said_or_paid()
+    {
+        var db = LoadFixture(out string folder, open: false);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        var ours = db.OfType((FcsRecordType)18).Where(r => r.StringId.EndsWith(Suffix, StringComparison.Ordinal)).Select(r => r.StringId).ToList();
+        Assert.NotEmpty(ours);
+
+        var early = new DialogueDatabase(db);                        // built by another mod before our turn
+        Assert.All(ours, id => Assert.Contains(early.Node(id)!.Conditions, c => c is { Condition: 12, CompareBy: 2, Value: 1_000_000 }));
+
+        var table = Lock(folder);
+        Assert.True(ScriptLock.Open(db, early, table, _ => { }));
+        foreach (var dialogue in new[] { early, new DialogueDatabase(db) })
+        {
+            Assert.All(ours, id => Assert.Contains(dialogue.Node(id)!.Conditions, c => c.Condition == table.Code));
+            Assert.All(ours, id => Assert.DoesNotContain(dialogue.Node(id)!.Conditions, c => c.Condition == 12 && c.Value == 1_000_000));
+        }
+    }
+
+    static ScriptLock.Table Lock(string folder)
+    {
+        using var codes = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "lw_codes.json")));
+        var entry = codes.RootElement.GetProperty("scriptLock");
+        return new(entry.GetProperty("record").GetString()!, entry.GetProperty("code").GetInt32());
+    }
+
+    internal static GameDatabase? LoadFixture(out string folder, bool open = true)
     {
         folder = "";
         var masters = Environment.GetEnvironmentVariable("TWR_GAME_DATA");
@@ -523,7 +553,9 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             order.Entries.Add(new LoadOrderEntry(name, Path.Combine(masters, name)));
         order.Entries.Add(new LoadOrderEntry("LivingWasteland.mod", mod));
         folder = Path.GetDirectoryName(mod)!;
-        return GameDatabase.Load(order);
+        var loaded = GameDatabase.Load(order);
+        if (open) ScriptLock.Open(loaded, null, Lock(folder), _ => { });          // as the DLL does when it starts
+        return loaded;
     }
 
 }

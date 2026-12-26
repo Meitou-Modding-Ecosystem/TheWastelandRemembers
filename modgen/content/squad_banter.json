@@ -11672,6 +11672,11 @@
    "one_at_a_time": true,
    "if": [
     {
+     "cond": "DC_SQUAD_ONLY_ANIMALS",
+     "who": "target",
+     "value": 1
+    },
+    {
      "cond": "DC_IN_A_NON_PLAYER_TOWN",
      "who": "me",
      "value": 0

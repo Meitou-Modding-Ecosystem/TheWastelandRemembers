@@ -66,7 +66,7 @@ internal static class EntrustedCargo
             var player = world.Characters.Cold(target.Slot)!;
             if (data.Items.Create(cargo.Item) is not { } crate || !InventoryCompat.Add(player.Inventory!, crate))
             {
-                world.Post(UiLanguage.Text("Make room for the cargo before accepting the job."));
+                world.PostShown(UiLanguage.Text("Make room for the cargo before accepting the job."));
                 return false;
             }
             state.Set(world, id, Assigned);
@@ -89,7 +89,7 @@ internal static class EntrustedCargo
                 state.Set(world, LossKey(id), 0);
             }
         }
-        world.Post(action == Action.Deliver ? UiLanguage.Format("Cargo delivered. Received {0:N0} cats.", job.Pay)
+        world.PostShown(action == Action.Deliver ? UiLanguage.Format("Cargo delivered. Received {0:N0} cats.", job.Pay)
             : UiLanguage.Text(action == Action.Accept ? "You accepted an entrusted delivery." : "You settled the cargo obligation."));
         LwMod.Log($"entrusted cargo: {id} {action}");
         state.PublishSummary(world);
@@ -109,7 +109,7 @@ internal static class EntrustedCargo
             if (loss > 0) data.Relations.Add(faction, player, -loss);
             state.Set(world, LossKey(id), BitConverter.SingleToInt32Bits(Math.Max(0, before - data.Relations.Get(faction, player))));
         }
-        world.Post(UiLanguage.Format("Cargo job dismissed. Return the goods or repay {0:N0} cats.", cargo.Reimbursement));
+        world.PostShown(UiLanguage.Format("Cargo job dismissed. Return the goods or repay {0:N0} cats.", cargo.Reimbursement));
         LwMod.Log($"entrusted cargo: {id} abandoned");
         state.PublishSummary(world);
         return true;

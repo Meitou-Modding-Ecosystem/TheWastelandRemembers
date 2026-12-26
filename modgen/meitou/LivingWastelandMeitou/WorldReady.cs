@@ -55,6 +55,7 @@ public static class WorldReady
         GuestBedPanel.Clear();
         AtlasLiveFaces.Publish(null);
         CharacterTitleDisplay.Clear();
+        RivalNameTags.Clear();
         PanelLines.Reset();
         RecordHost.Panel = RecordHost.CatalogText = RecordHost.HistoryText = RecordHost.FallenText = "No world yet.";
         RecordHost.LocalPanel = null;
@@ -124,7 +125,7 @@ public static class WorldReady
         var titles = old.OpenJobs().Select(job => JobsPage.TitleOf(job.Name)).Distinct(StringComparer.Ordinal).ToArray();
         if (titles.Length == 0) return;
         string jobs = titles.Length == 1 ? titles[0] : string.Join(", ", titles[..^1]) + " and " + titles[^1];
-        world.Post(UiLanguage.Format("Importing the save ended your open jobs: {0}.", jobs));
+        world.PostShown(UiLanguage.Format("Importing the save ended your open jobs: {0}.", jobs));
         world.Systems.OfType<LwDeedsSystem>().FirstOrDefault()?.Deeds.Record.Note($"Open jobs ended with the import: {jobs}.", world.GameHours, "");
         LwMod.Log($"import: {titles.Length} open job(s) ended: {jobs}");
     }

@@ -678,6 +678,7 @@
       "Npc HIVER Worker - Complete Package"
      ],
      "narrow": true,
+     "not_giver": true,
      "say": [
       "He left. The Hive felt it. A cold place where a warm one was. He walks in Vain, I think, with the others.",
       "Tchik. We do not say the rest. Seven voices, one throat. It is an ugly sound.",

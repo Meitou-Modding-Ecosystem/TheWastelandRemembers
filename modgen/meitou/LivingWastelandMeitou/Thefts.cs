@@ -243,7 +243,16 @@ public sealed class TheftsSystem : ITickSystem, IModSaveData, IStateHashed
             double h = TheftRules.Heat(p.Value, seen: false);
             string tierBefore = HeatMap.Tier(deeds.Heat.Here(p.Town));
             deeds.Heat.AddCrime(p.Town, p.Faction, h, p.Node);
-            if (TheftRules.Line(p) is { } line) { deeds.Record.Note(line); RecapLink.Moment(line, p.Town, 55); }
+            if (TheftRules.Line(p) is { } line)
+            {
+                // only what is dated today: a line taken back is written again now, so a day's window would follow a thief for weeks
+                double sinceMidnight = deeds.Record.Hours - GameDay.FromHours(deeds.Record.Hours) * 24;
+                var today = deeds.Record.History.Where(e => e.Hours <= deeds.Record.Hours && deeds.Record.Hours - e.Hours <= sinceMidnight &&
+                    TheftRules.IsLine(e.Text, p.Town)).Select(e => e.Text).ToList();
+                deeds.Record.TakeBack(t => TheftRules.IsLine(t, p.Town), deeds.Record.Hours, sinceMidnight);
+                deeds.Record.Note(TheftRules.Joined(line, p.Town, today));
+                RecapLink.Moment(line, p.Town, 55);
+            }
             LwMod.Log($"thefts: {p.Town} missed {p.Items} ({p.Value:0} cats): heat +{h:0.0} ({tierBefore} to {HeatMap.Tier(deeds.Heat.Here(p.Town))})");
         }
     }

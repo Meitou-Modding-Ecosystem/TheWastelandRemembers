@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace LivingWasteland.MeitouMod;
 
@@ -23,6 +24,8 @@ public static class LineLanguage
     {
         words = new Dictionary<string, string>();
         Language = null;
+        templates = null;
+        lock (shown) shown.Clear();
         if (string.IsNullOrEmpty(locale) || Normalise(locale).StartsWith("en", StringComparison.Ordinal) || !Directory.Exists(folder))
             return null;
         string? path = Find(folder, locale);
@@ -56,6 +59,8 @@ public static class LineLanguage
     {
         words = table;
         Language = language;
+        templates = null;
+        lock (shown) shown.Clear();
     }
 
     /// <summary>The translation of <paramref name="line"/>, matched exactly or with its outer spaces trimmed (kept), else the line.</summary>
@@ -67,6 +72,17 @@ public static class LineLanguage
         if (trimmed.Length == line.Length || !words.TryGetValue(trimmed, out var inner)) return line;
         int start = line.IndexOf(trimmed, StringComparison.Ordinal);
         return line[..start] + inner + line[(start + trimmed.Length)..];
+    }
+
+    /// <summary>
+    /// The translation of a text of one of our own records (string id ending <paramref name="own"/>), or null to keep the game's: other mods'
+    /// records, and texts the lines files don't have.
+    /// </summary>
+    public static string? RecordText(string key, string text, string own)
+    {
+        if (!key.EndsWith(own, StringComparison.Ordinal) || text.Length == 0) return null;
+        string translated = Text(text);
+        return translated == text ? null : translated;
     }
 
     /// <summary>Every text of <paramref name="lines"/> through <see cref="Text"/>; the same list when nothing changes.</summary>
@@ -103,6 +119,197 @@ public static class LineLanguage
         string t = Text(template);
         if (t != template) yield return t;
     }
+
+    #region Shown text
+
+    /// <summary>The most shown texts kept with their translations; the window and the panels ask for the same few every frame.</summary>
+    const int ShownCache = 4096;
+
+    /// <summary>How deep a hole's text is itself matched against the templates ("Day {0}, {1}: {2}" holding "{0} fell {1}").</summary>
+    const int Depth = 3;
+
+    /// <summary>A template must have at least this many letters outside its holes to be tried, so "{0}, {1}" or "{0} of {1}" never match.</summary>
+    const int MinimumLetters = 3;
+
+    static readonly Dictionary<string, string> shown = new(StringComparer.Ordinal);
+    static List<Template>? templates;
+    static readonly Regex Hole = new(@"\{(\d+)(?::[^}]*)?\}", RegexOptions.CultureInvariant);
+
+    /// <summary>A lines-file entry with {0} holes: the text the mod's code builds around names, places and numbers.</summary>
+    sealed record Template(string English, string Translated, Regex Match, string Longest, int Letters, int[] Holes);
+
+    /// <summary>
+    /// A text the mod built in code, in the game's language: matched exactly first (<see cref="Text"/>), else against the entries with {0}
+    /// holes, the one with the most fixed text winning, and the words in each hole (a place, a faction, another built line) translated the same
+    /// way; numbers and names with no entry stay as they are. A text of several lines that matches no entry whole is done line by line.
+    /// Display only: the mod keeps and reads its texts in English.
+    /// </summary>
+    public static string Shown(string text)
+    {
+        if (words.Count == 0 || string.IsNullOrEmpty(text)) return text;
+        lock (shown)
+            if (shown.TryGetValue(text, out var known)) return known;
+        string result = Shown(text, Depth);
+        lock (shown)
+        {
+            if (shown.Count >= ShownCache) shown.Clear();
+            shown[text] = result;
+        }
+        return result;
+    }
+
+    /// <summary>Every text of <paramref name="lines"/> through <see cref="Shown(string)"/>.</summary>
+    public static IReadOnlyList<string> ShownAll(IReadOnlyList<string> lines) =>
+        words.Count == 0 || lines.Count == 0 ? lines : [.. lines.Select(line => Shown(line))];
+
+    /// <summary>What a search box looks in for a text: the English and, when the player sees another, that too.</summary>
+    public static string Searched(string text)
+    {
+        string seen = Shown(text);
+        return seen == text ? text : text + " " + seen;
+    }
+
+    static string Shown(string text, int depth)
+    {
+        string exact = Text(text);
+        if (!ReferenceEquals(exact, text) && exact != text) return exact;
+        if (Matched(text, depth) is { } built) return built.Text;
+        if (Framed(text, depth) is { } framed) return framed;
+        if (!text.Contains('\n')) return text;
+        return string.Join("\n", text.Split('\n').Select(line => line.Length == 0 ? line : Shown(line, depth)).ToArray());
+    }
+
+    /// <summary>The window's own marks around a text: a section's "-- Places --", a fold's count "Places (3)", an earned title's "* ".</summary>
+    static readonly Regex Frame = new(@"^(?<lead>\s*(?:-- |\* |[\u2013+]  )?)(?<text>.+?)(?<tail> --| \(\d+\))?$", RegexOptions.CultureInvariant);
+
+    /// <summary>The text inside the window's marks translated, the marks kept; null when there are none or the inside has no entry.</summary>
+    static string? Framed(string text, int depth)
+    {
+        if (Frame.Match(text) is not { Success: true } m || (m.Groups["lead"].Value.Trim().Length == 0 && !m.Groups["tail"].Success)) return null;
+        string inside = m.Groups["text"].Value;
+        string shown = Shown(inside, depth);
+        return shown == inside ? null : m.Groups["lead"].Value + shown + m.Groups["tail"].Value;
+    }
+
+    /// <summary>A translated piece and how many of the English letters the catalogue covered (to pick between templates that all fit).</summary>
+    readonly record struct Built(string Text, int Covered);
+
+    /// <summary>
+    /// The translation of the template that covers most of the text, filled with the hole texts, or null when none fits. Several templates can
+    /// fit one text ("Day {0}, {1}: {2}" and "{0} fell {1}" both fit a History line): each is tried with its holes translated, and the one
+    /// leaving the fewest English letters wins.
+    /// </summary>
+    static Built? Matched(string text, int depth)
+    {
+        if (depth <= 0) return null;
+        string trimmed = text.Trim();
+        if (trimmed.Length == 0) return null;
+
+        Built? best = null;
+        int tried = 0;
+        foreach (var t in Templates())
+        {
+            if (!trimmed.Contains(t.Longest, StringComparison.Ordinal) || Try(t, trimmed) is not { } m) continue;
+            if (Fill(t, m, depth - 1) is not { } built) continue;
+            if (best is not { } b || built.Covered > b.Covered) best = built;
+            if (++tried == Candidates) break;
+        }
+        if (best is not { } found) return null;
+
+        int start = text.IndexOf(trimmed, StringComparison.Ordinal);
+        return found with { Text = text[..start] + found.Text + text[(start + trimmed.Length)..] };
+    }
+
+    /// <summary>How many fitting templates are weighed for one text, the most fixed letters first.</summary>
+    const int Candidates = 6;
+
+    static Match? Try(Template t, string text)
+    {
+        try
+        {
+            return t.Match.Match(text) is { Success: true } m ? m : null;
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A hole holds a name, a place or a number. One left with this many ordinary (lower-case) English words is a sentence with no
+    /// translation, so the template fits by chance: "Guards its home in shifts, day and night." isn't "{0}, day {1}." The whole text stays English.</summary>
+    const int ProseWords = 4;
+
+    static int Ordinary(string piece) => piece.Split(' ', StringSplitOptions.RemoveEmptyEntries).Count(word => char.IsAsciiLetterLower(word[0]));
+
+    /// <summary>Whether a piece holds the end of one sentence and more, or is a short sentence itself: "Ruka is dead. The grudge", "Ruka is hunting you."</summary>
+    static bool Sentence(string piece) =>
+        piece.Contains(". ", StringComparison.Ordinal) || (piece.Length > 0 && ".!?".Contains(piece[^1]) && Ordinary(piece) >= 2);
+
+    /// <summary>The translation with each {n} replaced by the translated text the English held there, or null when a hole holds a whole
+    /// English sentence.</summary>
+    static Built? Fill(Template t, Match m, int depth)
+    {
+        var pieces = new Dictionary<int, string>();
+        int covered = t.Letters, ordinary = 0;                     // ordinary: English words left over in all the holes together
+        for (int i = 0; i < t.Holes.Length; i++)
+        {
+            int hole = t.Holes[i];
+            if (pieces.ContainsKey(hole)) continue;
+            var piece = Piece(m.Groups[i + 1].Value, depth);
+            if (piece.Covered == 0 && (Sentence(piece.Text) || (ordinary += Ordinary(piece.Text)) >= ProseWords)) return null;
+            pieces[hole] = piece.Text;
+            covered += piece.Covered;
+        }
+        string text = Hole.Replace(t.Translated, h =>
+            pieces.TryGetValue(int.Parse(h.Groups[1].Value, CultureInfo.InvariantCulture), out var p) ? p : h.Value);
+        return new Built(text, covered);
+    }
+
+    /// <summary>A hole's text translated: numbers kept, then an exact entry, then a template.</summary>
+    static Built Piece(string piece, int depth)
+    {
+        if (piece.Length == 0 || double.TryParse(piece, NumberStyles.Any, CultureInfo.InvariantCulture, out _)) return new(piece, 0);
+        string exact = Text(piece);
+        if (exact != piece) return new(exact, piece.Count(char.IsLetter));
+        // KeepsakeText.Faction's "the", before a faction's name: English ("the Holy Nation") or already the game's own ("the Heilige Nation")
+        if (piece.StartsWith("the ", StringComparison.Ordinal) && piece.Length > 4 && char.IsUpper(piece[4]))
+        {
+            string name = piece[4..];
+            foreach (string known in new[] { "The " + name, name })
+                if (Text(known) is var said && said != known) return new(said, name.Count(char.IsLetter));
+            if (Matched(piece, depth) is null) return new(name, 0);
+        }
+        return Matched(piece, depth) ?? new(piece, 0);
+    }
+
+    /// <summary>The loaded file's templates, most fixed letters first (built once per language).</summary>
+    static List<Template> Templates()
+    {
+        if (templates is { } ready) return ready;
+        var list = new List<Template>();
+        foreach (var (english, translated) in words)
+            if (Build(english, translated) is { } t) list.Add(t);
+        list.Sort((a, b) => b.Letters.CompareTo(a.Letters));
+        templates = list;
+        return list;
+    }
+
+    static Template? Build(string english, string translated)
+    {
+        var holes = Hole.Matches(english);
+        if (holes.Count == 0) return null;
+        var literals = Hole.Split(english).Where((_, i) => i % 2 == 0).ToArray();
+        int letters = literals.Sum(l => l.Count(char.IsLetter));
+        if (letters < MinimumLetters) return null;
+
+        string pattern = "^" + string.Join("(.*?)", literals.Select(Regex.Escape)) + "$";
+        string longest = literals.MaxBy(l => l.Length)!;
+        int[] order = [.. holes.Select(h => int.Parse(h.Groups[1].Value, CultureInfo.InvariantCulture))];
+        var regex = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
+        return new Template(english, translated, regex, longest, letters, order);
+    }
+
+    #endregion
 
     static string Code(string path) => Normalise(Path.GetFileNameWithoutExtension(path)[Prefix.Length..]);
 
