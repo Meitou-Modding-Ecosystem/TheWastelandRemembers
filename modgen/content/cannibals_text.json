@@ -2036,7 +2036,7 @@
      "say": [
       "They caged the Quill. A soft cage, I'd wager. A bed, a blanket, a little bread.",
       "Imprisoned? Not dead? The bounty is bigger for living, and the Fist has a use for him.",
-      "I would not turn my back on that man even if he were buried. He might ask politely for the shovel.",
+      "I would not turn my back on the Quill even if he were buried. He might ask politely for the shovel.",
       "Someone has the polite cannibal in a cell. Someone is a braver soul than I."
      ]
     }
@@ -2474,6 +2474,12 @@
       "Hush dead by your hand. We remember.",
       "Murderer. Murderer on our road. Murderer with Hush's blood.",
       "No meat. No toll. No peace. Go!"
+     ],
+     "lw_do": [
+      {
+       "deed": "Warden Hush killed by player",
+       "relations": -20
+      }
      ]
     }
    ]
@@ -2507,6 +2513,12 @@
       "Hush dead by your hand. We remember.",
       "Murderer. Murderer on our road. Murderer with Hush's blood.",
       "No meat. No toll. No peace. Go!"
+     ],
+     "lw_do": [
+      {
+       "deed": "Warden Hush killed by player",
+       "relations": -20
+      }
      ]
     }
    ]
@@ -2569,6 +2581,12 @@
       "Hush not here. Everything quiet. Little ones ask where she is. We say: ask the stranger.",
       "Bring her back. Bring her back or we count your steps.",
       "We are patient. Hush taught us patience. Do not mistake it for forgiveness."
+     ],
+     "lw_do": [
+      {
+       "deed": "Warden Hush imprisoned by player",
+       "relations": -10
+      }
      ]
     }
    ]
@@ -2672,11 +2690,11 @@
       "You killed the Wizard. Kin will be loud and hungry. Come, come in. Hush may want you near.",
       "The Wizard's blood is on the road. We do not walk on it."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Cannibal Grand Wizard killed by player",
+       "relations": 3
+      }
      ]
     }
    ]
@@ -2715,11 +2733,11 @@
       "You ended the table-master. Kin will fight.",
       "Dhe Meat Lord's table is empty. We do not set a place. We do not set a place."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Meat Lord killed by player",
+       "relations": 3
+      }
      ]
     }
    ]
@@ -2758,11 +2776,11 @@
       "You killed the soft-spoken one. We are not sorry. We are not glad.",
       "Dhe Quiet Cook's kitchen is cold. Dhat is all we say."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Alder Quill killed by player",
+       "relations": 3
+      }
      ]
     }
    ]
@@ -2801,11 +2819,11 @@
       "No more cure-house smoke. We breathe deep at night.",
       "Dhe brine barrels lie broken. Dhe smell is gone."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Mother Brine killed by player",
+       "relations": 3
+      }
      ]
     }
    ]

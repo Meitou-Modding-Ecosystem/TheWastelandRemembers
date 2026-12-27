@@ -37,6 +37,9 @@ public static class NightlyHooks
         internal readonly ConcurrentQueue<CharacterId> Asks = new();
         // Written only by the simulation, never changed once handed to the UI.
         internal volatile IReadOnlySet<CharacterId>? Guests;
+        // People with no lines in the base game (WorldKinds.NeverSpeaks), refreshed the same way: asked, they'd say nothing at all (Mask,
+        // on Discord, asked for news and nothing happened).
+        internal volatile IReadOnlySet<CharacterId>? Silent;
         // Factions hostile to the squad (relation -30 or worse), refreshed by the simulation each news pass: their people aren't asked
         // for news (seen in the bx play test: Heng's barman, after the squad fought the town, still offered "Ask for news").
         internal volatile IReadOnlySet<int>? Hostile;
@@ -235,7 +238,7 @@ public static class NightlyHooks
 
     static Action? Prepare(CharacterId who, bool isPlayer, bool fightsPlayer, Vector3 at, int faction, Action? leave)
     {
-        if (!LwMod.Settings.AskForNews || CurrentAsks is not { } session || session.Guests?.Contains(who) == true ||
+        if (!LwMod.Settings.AskForNews || CurrentAsks is not { } session || session.Guests?.Contains(who) == true || session.Silent?.Contains(who) == true ||
             session.SilentFactions?.Contains(faction) == true || session.Hostile?.Contains(faction) == true) return null;
         float best = float.MaxValue;
         foreach (var (x, z) in session.Towns) best = MathF.Min(best, (x - at.X) * (x - at.X) + (z - at.Z) * (z - at.Z));
@@ -296,8 +299,11 @@ public static class RelationWatch
             string type = c is null ? "" : causeType?.GetValue(c)?.ToString() ?? "";
             string what = c is null ? "" : deed?.GetValue(c)?.ToString() ?? "";
             if (RelationRules.Line(name, a < b, type, what) is not { } line) return;
+            // Meitou #3428 (2026-12-22): the Dust Bandits turned, warmed (the squad had patched one up) and turned again within six hours. A
+            // change of heart within a day takes the place of the one before it
+            bool again = deeds.Record.TakeBack(t => RelationRules.Tells(t, name), world.GameHours, 24);
             deeds.Record.Note(line);
-            RecapLink.Moment(line, "the wastes", 55);
+            if (!again) RecapLink.Moment(line, "the wastes", 55);
             LwMod.Log($"relation turns: {line} ({RelationRules.Span(b, a)}, {type} {what})");
             LogTally.Add("relation turns");
         }

@@ -69,6 +69,44 @@ public class NewsHeardOnceWorldTests
         finally { (LwMod.Settings.OutlawCamps, OutlawCampsSystem.NewsTowns, LwMod.Log) = before; }
     }
 
+    // Meitou #3428 (2026-12-22): asked for news on days 69 and 71, with the moving camps off as they come, townsfolk said "Same as ever."
+    // while two dozen outlaws were about. Fails on dh.
+    [Fact]
+    public void With_nothing_on_the_board_and_no_camps_people_speak_of_the_gangs_about()
+    {
+        var town = W.Rec("town", FcsRecordType.Town, "Scratch");
+        town.Ints["type"] = (int)TownType.Town;
+        var data = W.Data([town, W.Rec("outlaw-t", FcsRecordType.Character, "Bram")], [new TownPlacement("i-scratch", town.StringId, Scratch, null)]);
+        var camps = new OutlawCampsSystem([new CampCode(0, "Bram", "outlaw-t", "camp-template", [])], null, data);
+        var book = (CampBook)typeof(OutlawCampsSystem).GetField("book", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(camps)!;
+        var news = new NewsSystem(data);
+        using var world = W.World(camps, news);
+        var (first, second) = (W.Spawn(world, "Local", W.Bandits, Scratch), W.Spawn(world, "Neighbour", W.Bandits, Scratch + Vector3.UnitX * 20));
+        var before = (LwMod.Settings.OutlawCamps, LwMod.Log);
+        var lines = new List<string>();
+        try
+        {
+            LwMod.Settings.OutlawCamps = false;
+            LwMod.Log = lines.Add;
+            book.Set(0, new CampEntry(Scratch.X + 1500, Scratch.Z, 0, OutlawNews.Raiding));         // stands in for the zones of its ground
+            world.RunTicks(2);
+            while (camps.DoingOf(world, 0) != OutlawNews.LyingLow) world.GameHours += 6;
+            news.AnswerAsk(world, first);
+            Assert.DoesNotContain(lines, l => l.Contains("Bram", StringComparison.Ordinal));       // lying low: no word of them
+            while (camps.DoingOf(world, 0) != OutlawNews.Raiding) world.GameHours += 6;
+            news.AnswerAsk(world, first);
+            Assert.Contains(lines, l => l.Contains("Local said \"Word is, Bram's lot are out raiding, not far from here.\"", StringComparison.Ordinal));
+            lines.Clear();
+            news.AnswerAsk(world, second);
+            Assert.DoesNotContain(lines, l => l.Contains("Neighbour said \"Word is, Bram", StringComparison.Ordinal));     // not word for word again
+            world.GameHours += 48;
+            world.Uniques.Died("outlaw-t", byPlayer: false, faction: W.Bandits);
+            news.AnswerAsk(world, first);
+            Assert.DoesNotContain(lines, l => l.Contains("Word is, Bram", StringComparison.Ordinal));
+        }
+        finally { (LwMod.Settings.OutlawCamps, LwMod.Log) = before; }
+    }
+
     [SkippableFact]
     public void Asking_about_another_mods_resident_can_return_the_news_about_them()
     {

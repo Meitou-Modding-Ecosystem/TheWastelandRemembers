@@ -10,6 +10,18 @@ public static class GiverRules
 {
     public static bool MayOffer(string? recordName, bool sells = false) => !sells && WorldKinds.CanOfferWork(recordName);
 
+    /// <summary>
+    /// Who in a squad makes which offer: whoever carries the most (the first of them on a tie, so list the leader first) makes all of theirs, and
+    /// an offer they don't carry goes to the next who does.
+    /// </summary>
+    internal static Dictionary<int, T> Share<T>(IReadOnlyList<(T Who, IReadOnlyCollection<int> Offers)> members)
+    {
+        var givers = new Dictionary<int, T>();
+        foreach (var (who, offers) in members.OrderByDescending(m => m.Offers.Count))
+            foreach (int offer in offers) givers.TryAdd(offer, who);
+        return givers;
+    }
+
     static readonly string[] TownRoles = ["Guard", "Sentinel", "Trader", "Merchant", "Shopkeep", "Barman", "Bartender"];
     static readonly string[] RoadRoles = ["Nomad", "Caravan"];
 

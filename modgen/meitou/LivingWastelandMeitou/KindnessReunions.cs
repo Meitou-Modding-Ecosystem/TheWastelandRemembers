@@ -63,7 +63,7 @@ internal static class KindnessReunions
         purse.Money -= gift;
         world.Player.Money += gift;
         if (world.Platoons.Find(purse.PlatoonId) is { } party && party.SquadId == purse.Id) party.Money = purse.Money;
-        world.Post(FormattableString.Invariant($"{neighbour.Name} gave the squad {gift} cats."));
+        world.PostShown(FormattableString.Invariant($"{neighbour.Name} gave the squad {gift} cats."));
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{actor}"), "gave cats", FormattableString.Invariant($"{gift} cats"));
         return " " + voices.Gift;

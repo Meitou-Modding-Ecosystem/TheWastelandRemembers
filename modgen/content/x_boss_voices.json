@@ -311,6 +311,7 @@
   },
   {
    "id": "bv_esata_a_resp",
+   "while_leads": "Bayan",
    "event": "EV_I_SEE_ALLY_PLAYER",
    "characters": [
     "Esata the Stone Golem"
@@ -359,12 +360,6 @@
      "who": "target",
      "cmp": ">",
      "value": 9
-    },
-    {
-     "cond": "DC_RELATIONS",
-     "who": "target",
-     "cmp": "<",
-     "value": 50
     }
    ],
    "lines": [
@@ -1990,12 +1985,6 @@
      "who": "target",
      "cmp": ">",
      "value": 9
-    },
-    {
-     "cond": "DC_RELATIONS",
-     "who": "target",
-     "cmp": "<",
-     "value": 50
     }
    ],
    "lines": [
@@ -2693,8 +2682,8 @@
    "lines": [
     {
      "say": [
-      "How dare you! Guards! Seize him! No, wait, kill him!",
-      "You offend me! Execute him! No, the Vault! No, execute him, then the Vault.",
+      "How dare you! Guards! Seize them! No, wait, kill them!",
+      "You offend me! Execute them! No, the Vault! No, execute them, then the Vault.",
       "Guards! Someone! Anyone! Do something!",
       "Treason! I will have your head! Or your hands.",
       "You'll regret this. Whatever this is. Guards!"
@@ -2753,7 +2742,7 @@
     {
      "say": [
       "You have displeased me. I think. Koin, have I been displeased?",
-      "Take him away. No, let him stay. No, take him away. I'll decide later.",
+      "Take this one away. No, let them stay. No, take them away. I'll decide later.",
       "This is an outrage! A small one.",
       "I'll have you punished! Eventually."
      ]
@@ -2811,12 +2800,6 @@
      "who": "target",
      "cmp": ">",
      "value": 9
-    },
-    {
-     "cond": "DC_RELATIONS",
-     "who": "target",
-     "cmp": "<",
-     "value": 50
     }
    ],
    "lines": [
@@ -3631,12 +3614,6 @@
      "who": "target",
      "cmp": ">",
      "value": 9
-    },
-    {
-     "cond": "DC_RELATIONS",
-     "who": "target",
-     "cmp": "<",
-     "value": 50
     }
    ],
    "lines": [
@@ -5302,7 +5279,7 @@
       "You could have bought your way out of whatever this is.",
       "A bad investment. I won't lose more on you.",
       "The Guild doesn't forgive debts.",
-      "Seize this one. I want him gone, quietly."
+      "Seize this one. Gone, please, and quietly."
      ]
     }
    ],

@@ -105,4 +105,33 @@ public class LeftAloneTests
         Assert.False(RivalRules.AnotherModsCrew(""));
         Assert.True(RivalRules.AnotherModsCrew("Renamed by another mod", "101-RentAndRuin.mod"));
     }
+
+    [Fact]
+    public void Road_news_says_who_a_plainly_named_rival_is()
+    {
+        Assert.Equal("Fitch, who lost a leg to your squad,", RivalRules.InTheNews("Fitch", "lost a leg to your squad"));
+        Assert.Equal("Fitch Crutch", RivalRules.InTheNews("Fitch Crutch", "lost a leg to your squad"));
+        Assert.True(RivalRules.HasEpithet("Wick " + RivalRules.Epithet(false, false, true, true, true, [], 1)));
+        Assert.False(RivalRules.HasEpithet("Crutch"));
+    }
+
+    [Fact]
+    public void Two_rivals_the_squad_made_the_same_way_are_not_called_the_same()
+    {
+        Assert.Equal("the Unbowed", RivalRules.Epithet(false, false, true, false, false, [], 0));
+        Assert.Equal("the Unbroken", RivalRules.Epithet(false, false, true, false, false, ["Flint the Unbowed"], 4));
+        Assert.Equal("the Unbroken", RivalRules.Epithet(false, false, true, false, false, [], 1));            // Flint is long gone, but the story isn't
+        Assert.Equal("One-Arm", RivalRules.Epithet(true, true, true, true, true, ["Flint Short-Sleeve"], 3));
+    }
+
+    [Fact]
+    public void A_death_goes_into_the_history_where_the_blow_was_struck()
+    {
+        var record = new SquadRecord([]);
+        record.Note("The squad left home.", 900, "Squin");
+        record.Note("A fight with 5 down.", 100, "the wilds");
+        record.Note("Leaf's first kill.", 99.1, "the wilds", ["leaf-key"]);
+        Assert.Equal(["The squad left home.", "Leaf's first kill.", "A fight with 5 down."], record.History.Select(h => h.Text));
+        Assert.Equal(["leaf-key"], record.HistoryKeysNewestFirst()[1]);
+    }
 }

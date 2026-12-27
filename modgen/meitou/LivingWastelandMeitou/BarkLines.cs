@@ -23,9 +23,91 @@ public static class BarkLines
         "This one's for {outlaw}'s lads.",
     ];
 
-    public static string Crew(string town, int key) => Pick(CrewLines, key).Replace("{town}", town);
+    // the opening words of a party whose town or outlaw has sent one before (PursuitWins keeps the score)
+    static readonly string[] CrewWonBefore =
+    [
+        "Us again. {town} was very pleased with the last job.",
+        "You went down easy last time. {town} thought it worth paying for twice.",
+        "Still on your feet? {town} wants its money's worth.",
+    ];
 
-    public static string Reprisal(string outlaw, int key) => Pick(ReprisalLines, key).Replace("{outlaw}", outlaw);
+    static readonly string[] CrewLostBefore =
+    [
+        "You did for the last crew {town} hired. That put the price up.",
+        "The last lot {town} sent didn't come home. We're better.",
+    ];
+
+    static readonly string[] ReprisalWonBefore =
+    [
+        "{outlaw} heard you got back up. Can't have that.",
+        "Didn't take the hint last time? {outlaw} has another one for you.",
+    ];
+
+    static readonly string[] ReprisalLostBefore =
+    [
+        "You buried the last ones {outlaw} sent. Now we've got a reason of our own.",
+        "{outlaw} sent more of us this time. Wonder why.",
+    ];
+
+    public static string Crew(string town, int key, int won = 0, int lost = 0) =>
+        Pick(won > 0 ? CrewWonBefore : lost > 0 ? CrewLostBefore : CrewLines, key).Replace("{town}", town);
+
+    public static string Reprisal(string outlaw, int key, int won = 0, int lost = 0) =>
+        Pick(won > 0 ? ReprisalWonBefore : lost > 0 ? ReprisalLostBefore : ReprisalLines, key).Replace("{outlaw}", outlaw);
+
+    // said over the squad once it is down
+    static readonly string[] CrewWon =
+    [
+        "That's the lot of them. {town} can pay up now.",
+        "Down and staying down. Go through their pockets.",
+        "{town} said you were trouble. I've had worse in a bar.",
+    ];
+
+    static readonly string[] CrewWonAgain =
+    [
+        "Same faces, same dirt. You don't learn, do you?",
+        "That's twice we've been paid for you. Keep it up.",
+        "Last time wasn't enough, then? {town} will be glad to hear it.",
+    ];
+
+    static readonly string[] CrewWonBack =
+    [
+        "That's for the last crew {town} sent after you.",
+        "The last lot you left in the dirt were friends of ours. Now you know how it looks from there.",
+    ];
+
+    static readonly string[] ReprisalWon =
+    [
+        "{outlaw} sends regards. Remember the name.",
+        "That's what it costs to cross {outlaw}. Empty their purses.",
+        "Leave them breathing. {outlaw} wants it remembered.",
+    ];
+
+    static readonly string[] ReprisalWonAgain =
+    [
+        "Down again. {outlaw} will laugh at this one.",
+        "We told you last time. {outlaw} doesn't forget.",
+    ];
+
+    static readonly string[] ReprisalWonBack =
+    [
+        "That's for the ones of ours you put in the ground.",
+        "The last lot {outlaw} sent can rest now. You can lie there and think about it.",
+    ];
+
+    /// <summary>What one of them says when the squad is down: about the last time their side won, or lost, if there was one.</summary>
+    public static string Won(bool crew, string sender, int key, int won, int lost) =>
+        Pick(crew ? won > 0 ? CrewWonAgain : lost > 0 ? CrewWonBack : CrewWon
+            : won > 0 ? ReprisalWonAgain : lost > 0 ? ReprisalWonBack : ReprisalWon, key).Replace("{town}", sender).Replace("{outlaw}", sender);
+
+    static readonly string[] LeavingRich = ["Purse is ours. Come on, leave them.", "Not bad for a day's work. We're off.", "Got the cats. Don't get up on our account."];
+    static readonly string[] LeavingPoor = ["Not a cat between them. Waste of a walk.", "Empty pockets. Come on, there's nothing here."];
+
+    /// <summary>The last word as they go.</summary>
+    public static string Leaving(int key, long taken) => Pick(taken > 0 ? LeavingRich : LeavingPoor, key);
+
+    /// <summary>What a party that beat the squad takes: half its cats, 5,000 at most.</summary>
+    public static long Share(long cats) => Math.Clamp(cats / 2, 0, 5000);
 
     /// <summary>A rival's opening words: from how the squad wronged them (their grudge), or a boast if they have beaten the squad before.</summary>
     /// <summary>
@@ -53,7 +135,7 @@ public static class BarkLines
         ProstheticRules.Tier tier = ProstheticRules.Tier.Poor, bool armFitted = false, bool legFitted = false)
     {
         if (wins > 0) return Pick(["Back for another hiding, are we?", "Last time went my way. So will this."], key);
-        if (tier == ProstheticRules.Tier.Wealthy && (armFitted || legFitted) && faction is not null && wealthyLimb.TryGetValue(faction, out var paid))
+        if (tier == ProstheticRules.Tier.Wealthy && (armFitted || legFitted) && faction is not null && wealthyLimb.TryGetValue(EnglishNames.Faction(faction), out var paid))
             return Pick(paid, key).Replace("{limb}", armFitted && (!legFitted || grudge.Contains("arm", StringComparison.Ordinal)) ? "arm" : "leg");
         string[] lines =
             grudge.Contains("arm", StringComparison.Ordinal) && armFitted ? ["Remember me? You took my arm. I've a new one.", "New arm. Same grudge."] :

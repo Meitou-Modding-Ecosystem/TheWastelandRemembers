@@ -58,7 +58,7 @@ public sealed class JobsPageWorldTests
 
     [Theory]
     [InlineData(false, 1, null, null)]
-    [InlineData(true, 1, "Marta Cull is dead, and not by your hand. Only their body will pay now",
+    [InlineData(true, 1, "Marta Cull is dead, and not by your hand. Only their body will pay now, so bring it in or dismiss the job",
         "Marta Cull is dead, and not by your hand. Nobody pays for that, so dismiss the job")]
     [InlineData(true, 2, null, "Marta Cull is dead, and not by your hand. Nobody pays for that, so dismiss the job")]
     public void A_target_someone_else_killed_says_so(bool dead, int step, string? contractSays, string? jobSays)
@@ -85,6 +85,32 @@ public sealed class JobsPageWorldTests
             Assert.Equal("Kill Marta Cull", JobsPage.Row(world, new LwCore(), job, 2).Objective);
         }
         finally { JobsPage.Details = prior; }
+    }
+
+    [Fact]
+    public void A_target_who_is_not_unique_is_your_prisoner_in_your_own_cage()
+    {
+        const string id = "Quest iq_fog";
+        var (prior, priorNamed) = (JobsPage.Details, JobsPage.NamedKilled);
+        JobsPage.Details = new Dictionary<string, JobDetails>
+        {
+            [id] = new("Why the Fogmen Take the Living", null, 18000, ["Mongrel"], [["Ask a hive merchant"]],
+                ReportState: "Fog Prince killed by player", ReportStateId: "kill-state", ReportNamed: "Fog Prince",
+                ReportHeldState: "Fog Prince imprisoned by player", ReportHeldStateId: "held-state", ReportHeldNamed: "Fog Prince"),
+        };
+        JobsPage.NamedKilled = _ => false;
+        try
+        {
+            var data = W.Data([W.Rec("r-Fog Prince", FcsRecordType.Character, "Fog Prince")]);
+            using var world = W.World(new LwSystem(null, null, data));
+            var prince = W.Spawn(world, "Fog Prince", W.Bandits, default);
+            world.RunTicks(3);
+            Assert.Null(JobsPage.Row(world, new LwCore(), id, 1).Objective);
+            PrisonerDealsWorldTests.Hold(world, prince);
+            world.RunTicks(90);
+            Assert.Equal("Fog Prince is your prisoner. Do this step first, then report to Mongrel", JobsPage.Row(world, new LwCore(), id, 1).Objective);
+        }
+        finally { (JobsPage.Details, JobsPage.NamedKilled) = (prior, priorNamed); }
     }
 
     [Theory]

@@ -83,16 +83,19 @@ public static class RecordView
         var kept = new List<ViewSection>();
         foreach (var section in sections)
         {
-            string title = section.Title ?? "";
+            string title = LineLanguage.Searched(section.Title ?? "");
             if (title.Length > 0 && words.All(w => title.Contains(w, StringComparison.OrdinalIgnoreCase))) { kept.Add(section); continue; }
             var items = section.Items.Where(item => words.All(w => title.Contains(w, StringComparison.OrdinalIgnoreCase) ||
-                item.Lines.Any(l => Searchable(l).Contains(w, StringComparison.OrdinalIgnoreCase)))).ToList();
+                item.Lines.Any(l => LineLanguage.Searched(Searchable(l)).Contains(w, StringComparison.OrdinalIgnoreCase)))).ToList();
             if (items.Count > 0) kept.Add(section with { Items = items });
         }
         return kept;
     }
 
     // ---- rows ----
+
+    /// <summary>"No places yet.": said in place of a list, so no count of it ("Places (1)" with nothing under it, 2026-12-23).</summary>
+    static bool Placeholder(string head) => !head.StartsWith("@@", StringComparison.Ordinal) && head.EndsWith(" yet.", StringComparison.Ordinal);
 
     /// <summary>The rows to draw: searched, then each section under its header (a fold header when foldable; a search opens every
     /// section it keeps).</summary>
@@ -114,7 +117,7 @@ public static class RecordView
                     bool open = searching || (options.Folds is not null && options.Folds.TryGetValue(title, out var set) ? set
                         : options.DefaultOpen?.Invoke(titled, section) ?? true);
                     titled++;
-                    rows.Add(new(RowKind.Fold, $"{title} ({section.Items.Count})", title, open));
+                    rows.Add(new(RowKind.Fold, $"{title} ({section.Items.Count(i => !Placeholder(i.Head))})", title, open));
                     if (!open) { shut = true; continue; }
                 }
                 else rows.Add(new(RowKind.Section, $"-- {title} --"));

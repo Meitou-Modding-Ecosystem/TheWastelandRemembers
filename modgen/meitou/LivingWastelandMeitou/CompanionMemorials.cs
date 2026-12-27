@@ -22,7 +22,7 @@ internal sealed class CompanionMemorials
         member.Titles.Add(SquadRecord.CompanionTitleId);
         string line = $"{record.Display(key)} is now known as {SquadRecord.CompanionTitleName}.";
         record.Note(line, world.GameHours, record.Place);
-        if (RecordHost.Announce()) world.Post(line);
+        if (RecordHost.Announce()) world.PostShown(line);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "earned title", line);
     }
 
@@ -38,7 +38,7 @@ internal sealed class CompanionMemorials
         bool titled = record.Member(key).Titles.Contains(SquadRecord.CompanionTitleId);
         if (book.fallen.Count >= Capacity) book.fallen.RemoveAt(0);
         book.fallen.Add(new(animal.Name, world.GameHours, place, titled));
-        string line = $"{animal.Name}, a companion of the squad, died {(town is null ? "in" : "at")} {place}.";
+        string line = town is null ? $"{animal.Name}, a companion of the squad, died in {place}." : $"{animal.Name}, a companion of the squad, died at {place}.";
         record.Note(line, world.GameHours, place);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "fallen", line);
     }
@@ -52,7 +52,10 @@ internal sealed class CompanionMemorials
         for (int i = fallen.Count - 1; i >= 0; i--)
         {
             var row = fallen[i];
-            lines.Add($"{row.Name}, a companion of the squad, died on day {GameDay.FromHours(row.Hours)} {(row.Place == "the wilds" ? "in" : "at")} {row.Place}.");
+            int day = GameDay.FromHours(row.Hours);
+            lines.Add(row.Place == "the wilds"
+                ? $"{row.Name}, a companion of the squad, died on day {day} in the wilds."
+                : $"{row.Name}, a companion of the squad, died on day {day} at {row.Place}.");
             if (row.Decorated) lines.Add("   Known as " + SquadRecord.CompanionTitleName + ".");
         }
     }

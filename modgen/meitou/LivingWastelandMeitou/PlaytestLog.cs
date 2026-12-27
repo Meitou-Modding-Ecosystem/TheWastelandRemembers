@@ -127,7 +127,7 @@ internal static class PlaytestLog
             $"covert recovery {CovertRecovery.Available}, town handovers {TownSwitchWatch.Available}",
             $"CLIENT CAPABILITIES\nLasting character IDs {LastingActors.Available}\n" +
             $"Story task bars {StoryTaskBar.Available}\nDialogue replies {dialogueReplies}\nRebindable key actions {keyActions}\n" +
-            $"Trade receipts {TradeReputation.ReceiptHookAvailable}\nInterface catalogue {UiLanguage.Diagnostics}",
+            $"Trade receipts {TradeReputation.ReceiptHookAvailable}\nInterface catalogue {UiLanguage.Diagnostics}\nSpoken language {DialogueLanguage.Diagnostics}",
             "SETTINGS AT EXPORT\n" + settings, "LOADED COMPANION ASSEMBLIES\n" + (companions.Length > 0 ? companions : "(none detected)"),
             "SESSION TIMELINE\n" + PlaytestJournal.Format(Read()), "SQUAD STORY AT EXPORT\n" + story);
     }

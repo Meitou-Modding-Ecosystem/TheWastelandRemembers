@@ -36,8 +36,8 @@ internal static class StoryStatuses
 
         Binding Add(string id, string name, string description, bool bad = false)
         {
-            var effect = constructor.Invoke([id, name]);
-            detail?.SetValue(effect, description);
+            var effect = constructor.Invoke([id, LineLanguage.Shown(name)]);
+            detail?.SetValue(effect, LineLanguage.Shown(description));
             if (bad && type.GetProperty("Tone") is { CanWrite: true } tone)
                 tone.SetValue(effect, Enum.Parse(tone.PropertyType, "Bad"));
             register(effect);

@@ -228,15 +228,18 @@ public class HuntersWorldTests
 
     // Roadmap 2.135 item 4: Dustlife's besieging bands sit 1000 from a place's centre (Supply Lines passes its sieges on). A village's wait
     // spot was about 340 past them, so a crew waiting outside a besieged village stood among the besiegers. It now waits clear of the ring.
+    // Dustlife alone (0.9.1, without Supply Lines) says so itself.
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_crew_waits_clear_of_a_siege_outside_a_besieged_village(bool besieged)
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void A_crew_waits_clear_of_a_siege_outside_a_besieged_village(bool besieged, bool dustlife)
     {
         try
         {
             var siege = new TownHardship(true, 1, 0, 1, null);
-            SupplyLinesLink.Bind(node => besieged && node == "town:i-mongrel" ? siege : null);
+            SupplyLinesLink.Bind(node => besieged && !dustlife && node == "town:i-mongrel" ? siege : null);
+            DustlifeLink.Bind(dustlife ? () => ["town:i-mongrel"] : null);
             var data = Data(other: TownType.Village);
             var (world, hunters) = World(data);
             using var close = world;
@@ -256,6 +259,7 @@ public class HuntersWorldTests
         }
         finally
         {
+            DustlifeLink.Reset();
             SupplyLinesLink.Reset();
         }
     }

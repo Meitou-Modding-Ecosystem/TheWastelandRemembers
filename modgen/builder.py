@@ -201,7 +201,14 @@ class ModBuilder:
         for pkg_sid, adds in self._package_adds.items():
             name = self.known_names.get(pkg_sid) or ((db.get(pkg_sid) or {}).get("name", "") if db else "")
             r = _rec(T_PACKAGE, pkg_sid, name, CHANGED)
-            r["ref"]["dialogs"] = [(d, ev, 0, 0) for d, ev in adds]
+            # One entry per dialogue, with up to three events in it (as vanilla has them): the readers keep one entry per target, so a
+            # second entry for another event would take the first one's place.
+            events = {}
+            for d, ev in adds:
+                if ev not in events.setdefault(d, []):
+                    events[d].append(ev)
+            assert all(len(evs) <= 3 for evs in events.values()), "a package entry holds three events"
+            r["ref"]["dialogs"] = [(d, *evs, *[0] * (3 - len(evs))) for d, evs in events.items()]
             change(r)
         for zone_sid, adds in self._zone_adds.items():
             zr = db.get(zone_sid) if db else None

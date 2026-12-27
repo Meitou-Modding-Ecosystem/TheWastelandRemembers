@@ -196,6 +196,7 @@
       "The Holy Nation"
      ],
      "narrow": true,
+     "not_giver": true,
      "say": [
       "The Inquisitor? He rode out at dawn, alone. He said a runaway from Rebirth had friends on the road. We did not ask which friends.",
       "I wrote him out myself. North road, one day's food. He promised to write back. He did not.",
@@ -1095,6 +1096,7 @@
       "Mongrel bar chatter"
      ],
      "narrow": true,
+     "not_giver": true,
      "say": [
       "My sister's boy went to the shore at night and did not come back. They found his boots. Only boots. They carry people. They do not drop them.",
       "I heard screaming from the fog last night. The same voice all night, then none. I didn't sleep. I don't want to guess what that meant.",

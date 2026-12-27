@@ -17,6 +17,8 @@ public sealed partial class OutlawCampsSystem
     static readonly System.Reflection.PropertyInfo? cagingCaptive = cagingsOf?.ReturnType.GenericTypeArguments.FirstOrDefault()?.GetProperty("Captive");
     static readonly System.Reflection.PropertyInfo? cagingCarrier = cagingCaptive?.DeclaringType?.GetProperty("Carrier");
     readonly SortedDictionary<string, (string Crew, int Faction, double Hours)> custodyKnockouts = new(StringComparer.Ordinal);
+    /// <summary>The outlaws last seen as the squad's own slaves. Not saved: after a load the next look finds them again.</summary>
+    readonly HashSet<string> squadsSlaves = new(StringComparer.Ordinal);
     Dictionary<string, string>? custodyNames, custodyCrews;
 
     Dictionary<string, string> CustodyNames => custodyNames ??= outlaws
@@ -88,11 +90,18 @@ public sealed partial class OutlawCampsSystem
         {
             if (captive.SlaveOwner == world.Player.Faction)
             {
+                squadsSlaves.Add(record);
                 book.Custody.Remove(record);
                 custodyKnockouts.Remove(record);
                 return;
             }
+            bool handedOn = squadsSlaves.Remove(record);
             if (old == OutlawHold.Enslaved) return;
+            if (handedOn)                                             // sold or taken over straight from the squad: nobody "took" them on the road
+            {
+                RecordCustody(world, news, record, name, at, OutlawHold.Enslaved, $"{name} has a new master");
+                return;
+            }
             string? crew = slaveMaster?.GetValue(captive) is int master && master >= 0
                 ? CaptorCrew(world, master, name) : KnockoutCrew(record, captive.SlaveOwner, world.GameHours);
             string subject = crew is null ? "Slavers" : $"{crew}'s people";
@@ -100,6 +109,7 @@ public sealed partial class OutlawCampsSystem
             return;
         }
 
+        squadsSlaves.Remove(record);
         if (captive.IsImprisoned)
         {
             if (captive.InWhat is not { } cageId || world.Fixtures.Find(cageId) is not { Kind: FixtureKind.Cage, Owner: >= 0 } cage)
@@ -120,7 +130,17 @@ public sealed partial class OutlawCampsSystem
         }
 
         if (!captive.CarriedBy.IsNone || old == OutlawHold.Enslaved && HasLockedShackles(captive)) return;
-        if (captive.Medical is not { Incapacitated: true }) custodyKnockouts.Remove(record);
+        // Out cold beside the cage is nobody's freedom yet. A player's save (Meitou #3465, 2026-12-23): "Orsa Quillon is free again" two and a
+        // half hours before Orsa came round.
+        if (captive.Medical is { Incapacitated: true }) return;
+        custodyKnockouts.Remove(record);
+        // The game keeps a freed prisoner down as imprisoned until they stand in a friendly town, and an outlaw has none: the same Orsa was
+        // out, but jailed for the news, the contracts, the camp and the successor waiting for the ground.
+        if (world.Uniques.StateOf(record) == UniqueState.Imprisoned)
+        {
+            world.Uniques.Freed(record);
+            LwMod.Log($"outlaw custody: {name} walks free, so no longer counts as jailed");
+        }
         if (old != OutlawHold.Free)
             RecordCustody(world, news, record, name, at, OutlawHold.Free, $"{name} is free again");
     }

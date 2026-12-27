@@ -23,7 +23,7 @@ public sealed class EscortSaveWorldTests
         return squad;
     }
 
-    static ModContext ContextFor(SimWorld world)
+    internal static ModContext ContextFor(SimWorld world)
     {
         const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         var ctor = Assert.Single(typeof(ModContext).GetConstructors(instance));

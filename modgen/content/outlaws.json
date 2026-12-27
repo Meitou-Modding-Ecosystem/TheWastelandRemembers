@@ -88,6 +88,7 @@
   },
   {
    "name": "Hask Morrow",
+   "voice": ["Npc TOUGH Merc Basic 1", "Npc TOUGH Merc Aggro 2", "Npc TOUGH Merc (Lawless) Crime 3 ", "Npc TOUGH Escape Holy 4"],
    "token": {"name": "Morrow's Mended Prayer Cord", "description": "A prayer cord mended with common thread. The cut end still carries the wax of an old seal."},
    "template": "Holy Sentinel",
    "squad_template": "Holy Army bandits (override) diaspora",
@@ -1769,6 +1770,10 @@
   }
  ],
  "dialogues": [
+  {"id": "ol_tobin_ashe_taunt", "event": "EV_I_SEE_ENEMY_PLAYER", "lines": [{"say": ["I said my prayers this morning. Don't ask me who to. Now, your packs.", "Hask taught me this road. He taught me what to do with travellers on it, too.", "I left the Nation hungry, stranger. I don't mean to stay that way.", "Put your things down and go. I'd sooner not have more to pray about."]}], "characters": ["Tobin Ashe"], "chance": 100, "repeat": 3},
+  {"id": "ol_brother_caddoc_taunt", "event": "EV_I_SEE_ENEMY_PLAYER", "lines": [{"say": ["Hearthmourn said there is no Flame! She said it better, but I'll say it louder!", "I was a farmhand once. Now I'm a prophet, and you're in my way.", "Your prayers can't help you. Mine can't help me, either. So let's fight.", "Hear the word, stranger! The word is hand it over!"]}], "characters": ["Brother Caddoc"], "chance": 100, "repeat": 3},
+  {"id": "ol_wenna_crake_taunt", "event": "EV_I_SEE_ENEMY_PLAYER", "lines": [{"say": ["I've had your tracks since sunrise. You walk heavy.", "My father would have kept you for the pot. I'm not so patient.", "No use running. I'd only have to track you twice.", "You leave a trail a blind goat could follow. Shame about that."]}], "characters": ["Wenna Crake"], "chance": 100, "repeat": 3},
+  {"id": "ol_esme_ludlow_taunt", "event": "EV_I_SEE_ENEMY_PLAYER", "lines": [{"say": ["Pyke asked them questions first. I don't have his patience.", "Whose chains did you walk past to get here, stranger?", "My brother cut the chains. I see to whoever sold them. Which are you?", "Everyone I meet out here swears they never owned a soul."]}], "characters": ["Esme Ludlow"], "chance": 100, "repeat": 3},
   {
    "id": "ol_orsa_quillon_rum_local",
    "event": "EV_BAR_TALK",

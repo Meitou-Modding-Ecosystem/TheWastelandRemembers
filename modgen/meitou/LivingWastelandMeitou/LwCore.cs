@@ -25,6 +25,12 @@ public sealed class LwCore
     /// <summary>Sets a variable; returns the value before and after.</summary>
     public (int Before, int After) Set(string name, int value) => Change(name, _ => value);
 
+    /// <summary>Takes a note of the helper's own out of the save (one that is done with; never a content variable).</summary>
+    internal void Forget(string name)
+    {
+        lock (gate) values.Remove(name);
+    }
+
     /// <summary>Adds to a variable (the delta may be negative); returns the value before and after.</summary>
     public (int Before, int After) Add(string name, int delta) => Change(name, old => old + delta);
 
@@ -80,11 +86,12 @@ public sealed class LwCore
     internal int JobRevision(string name) => Get(RevisionKey(name));
 
     // The string lives in the existing variable stream, which old clients can copy through a save.
-    internal void RememberJobOffer(string name, string detail)
+    internal void RememberJobOffer(string name, string detail, bool replace = false)
     {
         lock (gate)
         {
-            if (!IsOpen(name, GetUnlocked(name)) || offerKeys.ContainsKey(name)) return;
+            if (!IsOpen(name, GetUnlocked(name)) || offerKeys.ContainsKey(name) != replace) return;
+            if (offerKeys.Remove(name, out var old)) values.Remove(old);
             string key = OfferPrefix + name + "\n" + detail;
             offerKeys[name] = key;
             values[key] = 1;

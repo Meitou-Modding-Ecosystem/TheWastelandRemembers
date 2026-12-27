@@ -252,6 +252,24 @@ public class NightlyHooksWorldTests
             world.RunTicks(1);
             var history = LwDeeds.For(world)!.Record.History.Select(h => h.Text).ToList();
             Assert.Contains(history, l => l.Contains("turned against the squad", StringComparison.Ordinal));
+
+            // Meitou #3428: they warmed, and turned again, within six hours. One line stands for the day, and the next day has its own
+            Change(150);
+            Assert.Contains("warmed to the squad", Assert.Single(Told()), StringComparison.Ordinal);
+            Change(-150);
+            Assert.Contains("turned against the squad", Assert.Single(Told()), StringComparison.Ordinal);
+            world.GameHours += 30;
+            Change(150);
+            Assert.Equal(2, Told().Count);
+
+            void Change(int by)
+            {
+                args[4] = Convert.ChangeType(by, add.GetParameters()[4].ParameterType);
+                add.Invoke(null, args);
+                world.RunTicks(1);
+            }
+
+            List<string> Told() => LwDeeds.For(world)!.Record.History.Select(h => h.Text).Where(l => l.Contains(" the squad, ")).ToList();
         }
         finally { LwMod.Settings.RelationNews = false; }
     }

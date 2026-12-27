@@ -107,4 +107,14 @@ public sealed class TownHandoverWorldTests
     static void Switch(PopulationSystem population, World world, int index, string? record) =>
         Assert.Equal(true, typeof(PopulationSystem).GetMethod("ApplyTownVersion", [typeof(World), typeof(int), typeof(string)])!
             .Invoke(population, [world, index, record]));
+
+    [Fact]
+    public void Two_towns_with_one_name_are_told_apart_by_what_stands_near_them()
+    {
+        var data = W.Data([W.Rec("hive", FcsRecordType.Town, "Hive Village"), W.Rec("stack", FcsRecordType.Town, "Stack"), W.Rec("bark", FcsRecordType.Town, "Bark")],
+            [new TownPlacement("i-one", "hive", new Vector3(1000, 0, 1000), null), new TownPlacement("i-two", "hive", new Vector3(90000, 0, 1000), null),
+             new TownPlacement("i-stack", "stack", new Vector3(5000, 0, 1000), null), new TownPlacement("i-bark", "bark", new Vector3(80000, 0, 1000), null)]);
+        Assert.Equal(["Bark", "Hive Village near Bark", "Hive Village near Stack", "Stack"],
+            data.Sites.Select(s => NewsSystem.Which(data, s)).Order(StringComparer.Ordinal));
+    }
 }

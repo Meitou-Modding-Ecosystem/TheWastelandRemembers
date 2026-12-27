@@ -40,6 +40,18 @@ public class AtlasTests
     }
 
     [Fact]
+    public void ATranslatedLineIsReadByTheEnglishOneItStandsFor()
+    {
+        const string english = "They hanged a man in Stack for a loaf.", russian = "В Стэке повесили человека за буханку.";
+        var m = new AtlasMatcher([("", english, null), ("", russian, english)]);
+        Assert.Equal("", m.Match(russian, out string named));
+        Assert.Equal(["Stack"], AtlasBook.NamesIn(named, ["Stack", "Squin"]));
+        Assert.Equal("", m.Match(english, out named));
+        Assert.Equal(["Stack"], AtlasBook.NamesIn(named, ["Stack", "Squin"]));
+        Assert.Null(m.Match("Ничего.", out _));
+    }
+
+    [Fact]
     public void BookKeepsTheNewestAndCountsAll()
     {
         var b = new AtlasBook();

@@ -29,7 +29,17 @@ internal static class PrisonerHandover
     internal static bool ClearSight(World world, Vector3 from, Vector3 to) =>
         sight?.Invoke(world.Walkability, [from + Vector3.UnitY * 10, to + Vector3.UnitY * 10]) is true;
 
-    internal static void Approach(World world, int slot, Fixture cage) => WalkTo(world, slot, Exit(cage));
+    internal static void Approach(World world, int slot, Fixture cage) => OrderTo(world, slot, Exit(cage));
+
+    /// <summary>Walks someone whose own plan is to stand where they are, such as a trader waiting in town. The game calls off any plain walk of
+    /// theirs a moment later: an envoy 400 paces from the cage took a step a second (the test bench, 2026-12-23).</summary>
+    internal static void OrderTo(World world, int slot, Vector3 at)
+    {
+        var hot = world.Characters.Next[slot];
+        if (Vector2.DistanceSquared(hot.Goal, new(at.X, at.Z)) < 1 &&
+            world.Characters.Cold(slot) is { Running.Source: TaskSource.Order }) return;
+        if (!AiCompat.OrderWalk(world, world.Characters.IdOf(slot), at)) WalkTo(world, slot, at);
+    }
 
     internal static void WalkTo(World world, int slot, Vector3 at)
     {

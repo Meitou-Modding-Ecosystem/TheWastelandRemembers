@@ -17,7 +17,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "content", "x_far_news.json")
 NATION_HEADS = ("Holy Lord Phoenix", "Emperor Tengu", "Esata the Stone Golem")   # talked about everywhere: no far ring
-HELD = ("High Inquisitor Valtena", "Blue Eyes")   # homes corrected 2026-12-22, which would add new talk: held for a play-tested build (SWEEP.md)
 SPEAKERS = ["Drifters", "Free Traders", "Nomads", "Vagrants", "Mercenary Guild", "Traders Guild", "Bounty Hunters", "Tech Hunters",
             "Empire Peasants", "United Cities", "The Holy Nation", "Shek Kingdom", "Anti-Slavers", "Slave Traders",
             "Swampers", "Hounds", "Shinobi Thieves"]
@@ -88,7 +87,7 @@ def build():
         atlas = json.load(fh)
     places, d, out = atlas.get("places", {}), dialogues(), []
     for name, p in atlas.get("people", {}).items():
-        if name in NATION_HEADS + HELD or not p.get("rumours"):
+        if name in NATION_HEADS or not p.get("rumours"):
             continue
         town, f = anchor(p, places), fates(p["rumours"], d)
         if not town or not f:
@@ -96,7 +95,7 @@ def build():
         region = (places.get(town) or {}).get("region") or p.get("region") or "the wastes"
         w = who(p["epithet"])
         at = re.match(r"(off|near|between|in|on|out) ", region) is not None
-        fill = lambda t: t.format(who=w, Who=w[0].upper() + w[1:], in_region=region if at else "over in " + region,
+        fill = lambda t: t.format(who=w, Who=w[0].upper() + w[1:], in_region=region if at else ("over on " if region.endswith("border") else "over in ") + region,
                                   from_region="from " + region)
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
         base = {"event": "EV_BAR_TALK", "factions": SPEAKERS, "chance": 30, "repeat": 3, "one_at_a_time": True,

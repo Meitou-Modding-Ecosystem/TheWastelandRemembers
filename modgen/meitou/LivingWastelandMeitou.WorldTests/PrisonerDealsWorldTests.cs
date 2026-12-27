@@ -133,6 +133,83 @@ public sealed class PrisonerDealsWorldTests : IDisposable
         Assert.Equal(wallet, world.Player.Money);
     }
 
+    // review of di: one click kept every gang away from a captive for good
+    [Fact]
+    public void A_reserved_delivery_nobody_sets_out_on_lapses()
+    {
+        LwMod.Settings.PrisonerCases = LwMod.Settings.PrisonerDeals = true;
+        var data = Data();
+        var system = new PrisonerCases(data, []);
+        var ui = new RecruitmentRegistration();
+        PrisonerMenu.Register(ui);
+        using var world = W.World(new LwSystem(null, null, data), new LwDeedsSystem([], data), system);
+        var (player, captive) = Actors(world, PrisonerCases.WesternQueen);
+        Hold(world, captive);
+        var cold = world.Characters.Cold(captive.Slot)!;
+        cold.Bounties = new BountyLedger();
+        cold.Bounties.Get(data.FactionIndex("empire"), "United Cities").Amount = 4000;
+        world.GameHours = 100;
+        world.RunTicks(150);
+        Assert.Single(ui.Verbs!(new RecruitmentMenu(new(captive, cold.Name), [player], world.Tick, input => system.Inputs(world, [input])))).Choose();
+        world.GameHours += 60;
+        world.RunTicks(150);
+        Assert.Equal(PrisonerCases.Route.Lawful, system.RouteOf(PrisonerCases.WesternQueen));
+        world.TakeMessages();
+        world.GameHours += 13;
+        world.RunTicks(300);
+        Assert.Equal(PrisonerCases.Route.Open, system.RouteOf(PrisonerCases.WesternQueen));
+        Assert.Single(world.TakeMessages(), m => m.StartsWith("Nobody took"));
+        Assert.Single(ui.Verbs!(new RecruitmentMenu(new(captive, cold.Name), [player], world.Tick, _ => { })));       // and can be promised again
+    }
+
+    // SWEEP.md: Meitou keeps a paid bounty on the character for good, so catching the same outlaw again was settled before it began
+    [Fact]
+    public void A_bounty_paid_the_last_time_does_not_settle_this_capture()
+    {
+        LwMod.Settings.PrisonerCases = LwMod.Settings.PrisonerDeals = true;
+        var data = Data();
+        int empire = data.FactionIndex("empire");
+        var system = new PrisonerCases(data, []);
+        using var world = W.World(new LwSystem(null, null, data), new LwDeedsSystem([], data), system);
+        var (_, captive) = Actors(world, PrisonerCases.WesternQueen);
+        Hold(world, captive);
+        var cold = world.Characters.Cold(captive.Slot)!;
+        cold.Bounties = new BountyLedger();
+        var old = cold.Bounties.Get(empire, "United Cities");
+        old.Amount = 4000;
+        old.Claimed = true;
+        world.RunTicks(300);
+        Assert.Equal(PrisonerCases.Route.Open, system.RouteOf(PrisonerCases.WesternQueen));
+
+        var fresh = cold.Bounties.Get(W.Bandits, "Bandits");
+        fresh.Amount = 500;
+        fresh.Claimed = true;
+        world.RunTicks(150);
+        Assert.Equal(PrisonerCases.Route.LawfulPaid, system.RouteOf(PrisonerCases.WesternQueen));
+    }
+
+    [Fact]
+    public void A_captive_moved_to_another_cage_is_held_near_the_new_one()
+    {
+        LwMod.Settings.PrisonerCases = true;
+        var heft = W.Rec("heft", FcsRecordType.Town, "Heft");
+        var bark = W.Rec("bark", FcsRecordType.Town, "Bark");
+        var empire = W.Rec("empire", FcsRecordType.Faction, "United Cities");
+        heft.References["faction"] = bark.References["faction"] = [new FcsReference(empire.StringId, 0, 0, 0)];
+        var far = At + new Vector3(90000, 0, 0);
+        var data = W.Data([empire, heft, bark], [new TownPlacement("heft-placement", "heft", At, null), new TownPlacement("bark-placement", "bark", far, null)]);
+        var system = new PrisonerCases(data, []);
+        using var world = W.World(new LwSystem(null, null, data), new LwDeedsSystem([], data), system);
+        var (_, captive) = Actors(world, PrisonerCases.WesternQueen);
+        var first = Hold(world, captive);
+        world.RunTicks(150);
+        Assert.Contains("Heft", Assert.Single(system.CustodyStatus(world)!.Rows).Value.Text);
+        first.Occupant = CharacterId.None;
+        Hold(world, captive, "second", position: far);
+        world.RunTicks(150);
+        Assert.Contains("Bark", Assert.Single(system.CustodyStatus(world)!.Rows).Value.Text);
+    }
+
     [SkippableFact]
     public void The_native_desk_pays_once_and_its_live_receipt_supersedes_the_prisoner_route()
     {
@@ -162,6 +239,30 @@ public sealed class PrisonerDealsWorldTests : IDisposable
         Assert.Equal(PrisonerCases.Route.LawfulPaid, system.RouteOf(PrisonerCases.WesternQueen));
         Assert.Equal(purse + 4000, world.Player.Money);
         Assert.False(system.CanRansom(PrisonerCases.WesternQueen, held.Episode));
+    }
+
+    // The bench, 2026-12-23: the envoy's "The Queen is free. The envoy paid 12,000 cats." came with a second notice, "... handed over The Queen."
+    [SkippableFact]
+    public void A_ransom_is_one_notice_and_the_history_says_the_Queen_in_a_sentence()
+    {
+        if (!PrisonerHandover.Available) throw new SkipException("can't run here: !PrisonerHandover.Available");
+        LwMod.Settings.PrisonerCases = LwMod.Settings.PrisonerDeals = true;
+        var data = Data();
+        var system = new PrisonerCases(data, []);
+        using var world = W.World(new LwDeedsSystem([], data), system);
+        var (_, captive) = Actors(world, PrisonerCases.WesternQueen);
+        world.Characters.Cold(captive.Slot)!.Name = "The Queen";
+        Hold(world, captive);
+        world.RunTicks(150);
+        Assert.True(system.TryHeld(world, PrisonerCases.WesternQueen, out var held));
+        Assert.True(system.ReserveRansom(held));
+        var purse = new Meitou.Simulation.Factions.Squad { Id = world.Squads.NextId(), Name = "Envoys", TemplateId = "envoys", Faction = W.Bandits, Money = 12000 };
+        Assert.True(system.PayRansom(world, held, purse, 12000));
+        world.RunTicks(150);
+        var history = LwDeeds.For(world)!.Record.History.Select(h => h.Text).ToArray();
+        Assert.Contains("The squad took the Queen alive.", history);
+        Assert.Contains("The Western Hive paid a ransom and the squad handed over the Queen.", history);
+        Assert.DoesNotContain(world.TakeMessages(), m => m.Contains("handed over"));
     }
 
     [Fact]

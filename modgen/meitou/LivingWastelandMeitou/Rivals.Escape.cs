@@ -16,6 +16,7 @@ namespace LivingWasteland.MeitouMod;
 public sealed partial class RivalsSystem
 {
     const float WalkOffRadius = 1500;
+    const double Mercy = 1;                         // game hours without a blow: the squad isn't finishing them after all
 
     /// <summary>A blow from the squad at a rival getting away, or at a hunting rival: no more shield.</summary>
     void Struck(World world, CharacterId victim)
@@ -24,7 +25,9 @@ public sealed partial class RivalsSystem
         foreach (var r in rivals)
         {
             bool hunting = r.Phase == Phase.Hunting;
-            if (!r.Escaping && !hunting || r.Exposed || r.Away || r.Id != victim || !IsRival(world, r, r.Id)) continue;
+            if (!r.Escaping && !hunting || r.Away || r.Id != victim || !IsRival(world, r, r.Id)) continue;
+            r.ExposedAt = world.GameHours;
+            if (r.Exposed) continue;
             r.Exposed = true;
             LwMod.Log(hunting ? $"rivals: the squad struck {r.Name}: no road shield; a death now is the squad's"
                 : $"rivals: the squad struck {r.Name} while they lay there: no shield; a death now is the squad's");
@@ -44,7 +47,12 @@ public sealed partial class RivalsSystem
 
     void GetAway(World world, Rival r, CharacterCold? cold, Platoon? platoon, List<(float X, float Z)> players)
     {
-        if (r.Exposed) return;            // the squad is finishing them: let it
+        if (r.Exposed)
+        {
+            if (world.GameHours - r.ExposedAt is >= 0 and < Mercy) return;            // the squad is finishing them: let it
+            r.Exposed = false;                      // struck once and let be: they get away like any other (SWEEP.md)
+            LwMod.Log($"rivals: the squad left {r.Name} alive: getting away after all");
+        }
         if (platoon is not { Dead: false }) return;
         if (platoon.State == PlatoonState.Unloaded)
         {

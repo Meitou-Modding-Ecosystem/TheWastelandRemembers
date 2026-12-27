@@ -21,7 +21,7 @@ internal static class LeaderStories
 
     internal static bool Tracks(string? record) => record is not null && leaders.ContainsKey(record);
     static string Key(string record, bool captured) => $"@leader {record} {(captured ? "captured" : "killed")}";
-    static string Line(Leader leader, bool captured) => $"The squad {(captured ? "captured" : "killed")} {leader.Name}.";
+    static string Line(Leader leader, bool captured) => captured ? $"The squad captured {leader.Name}." : $"The squad killed {leader.Name}.";
 
     internal static void Confirm(World world, LwDeeds deeds, string? record, bool captured, Vector3? where = null)
     {
@@ -29,11 +29,11 @@ internal static class LeaderStories
         string key = Key(record, captured);
         if (deeds.Record.HasCrewStat(key)) return;
         _ = deeds.Record.SetCrewStat(key, world.GameHours);
-        var site = deeds.Data?.Sites.FirstOrDefault(s => leader.Seats.Contains(s.Town.Name, StringComparer.Ordinal));
+        var site = deeds.Data?.Sites.FirstOrDefault(s => leader.Seats.Contains(EnglishNames.Town(s.Town.Name), StringComparer.Ordinal));
         site ??= where is { } at && deeds.Data?.TownAt(at) is >= 0 and var index ? deeds.Data.Sites[index] : null;
         string place = site?.Town.Name ?? "the wilds";
         string text = site is null ? Line(leader, captured) :
-            $"Word reached {place} that the squad {(captured ? "captured" : "killed")} {leader.Name}.";
+            captured ? $"Word reached {place} that the squad captured {leader.Name}." : $"Word reached {place} that the squad killed {leader.Name}.";
         deeds.Record.Note(text, world.GameHours, place);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "fallen leader", record, captured ? "captured" : "killed", text);
 
@@ -48,7 +48,7 @@ internal static class LeaderStories
         {
             bool captured = record.HasCrewStat(Key(id, true)), killed = record.HasCrewStat(Key(id, false));
             if (!captured && !killed) continue;
-            if (leader.Faction != faction && !CurrentSeatHeldBy(data, leader, faction)) continue;
+            if (leader.Faction != EnglishNames.Faction(faction) && !CurrentSeatHeldBy(data, leader, faction)) continue;
             if (captured) yield return Line(leader, captured: true);
             if (killed) yield return Line(leader, captured: false);
         }
@@ -61,7 +61,7 @@ internal static class LeaderStories
         {
             int owner = data.SiteFactions[i];
             if (owner < 0 || owner >= data.Factions.Count || data.Factions[owner].Name != faction) continue;
-            if (leader.Seats.Contains(data.Sites[i].Town.Name, StringComparer.Ordinal)) return true;
+            if (leader.Seats.Contains(EnglishNames.Town(data.Sites[i].Town.Name), StringComparer.Ordinal)) return true;
         }
         return false;
     }
@@ -70,9 +70,9 @@ internal static class LeaderStories
     {
         if (data is null || !TryLeader(report, out var leader) || data.TownAt(at) is not (>= 0 and var town) ||
             town >= data.SiteFactions.Count || data.SiteFactions[town] != speaker.Faction ||
-            !leader.Seats.Contains(data.Sites[town].Town.Name, StringComparer.Ordinal)) return otherwise;
-        var previous = data.Factions.Select((faction, index) => (faction.Name, index))
-            .Where(faction => faction.Name == leader.Faction).Select(faction => faction.index).DefaultIfEmpty(-1).First();
+            !leader.Seats.Contains(EnglishNames.Town(data.Sites[town].Town.Name), StringComparer.Ordinal)) return otherwise;
+        var previous = data.Factions.Select((faction, index) => (faction.BaseName, index))
+            .Where(faction => faction.BaseName == leader.Faction).Select(faction => faction.index).DefaultIfEmpty(-1).First();
         if (previous < 0) return otherwise;
         if (speaker.Faction == previous) return $"{otherwise} We remember who did it.";
         float relations = data.Relations.Get(speaker.Faction, previous);

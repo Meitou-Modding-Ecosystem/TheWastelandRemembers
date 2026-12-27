@@ -5,6 +5,73 @@ using Xunit;
 [Collection("settings")]
 public sealed class ImportMemoryWorldTests
 {
+    // Geotanasy (Steam, 2026-12-13; roadmap 2.94): the open jobs vanished with an import, without a word.
+    [SkippableTheory]
+    [InlineData(true, 2)]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public void An_import_says_which_open_jobs_it_ended(bool keep, int open)
+    {
+        if (typeof(World).GetProperty("Start") is not { } start) throw new SkipException("can't run here: typeof(World).GetProperty('Start') is not { } start");
+        string folder = Path.Combine(Path.GetTempPath(), $"twr-import-{Guid.NewGuid():N}");
+        var modData = Directory.CreateDirectory(Path.Combine(folder, "meitou-mods"));
+        bool prior = LwMod.Settings.KeepImportMemory;
+        var details = JobsPage.Details;
+        try
+        {
+            LwMod.Settings.KeepImportMemory = keep;
+            JobsPage.Details = new Dictionary<string, JobDetails>
+            {
+                ["Contract ol_morrow_contract"] = new("Hask Morrow", null, 4000, null),
+                ["Quest cr_coin"] = new("A coin for Heng", null, 300, null),
+                ["Quest de_name"] = new("A Name for the Kingdom", null, 600, null),
+            };
+            var old = new LwCore();
+            old.Set("Quest de_name", 99);                                               // paid
+            if (open > 0) old.Set("Contract ol_morrow_contract", 1);
+            if (open > 1) { old.Set("Quest cr_coin", 2); old.RememberJobOffer("Quest cr_coin", "{}"); }
+            using var state = new MemoryStream();
+            using (var w = new BinaryWriter(state, System.Text.Encoding.UTF8, leaveOpen: true)) old.Write(w);
+            using (var writer = new BinaryWriter(File.Create(Path.Combine(modData.FullName, "LivingWastelandMeitou.dat"))))
+            {
+                writer.Write(0x444D544Du); // MTMD
+                writer.Write(1);
+                writer.Write(1);                                                        // no squad record in it: the jobs are still told
+                writer.Write("lw-state");
+                writer.Write((int)state.Length);
+                writer.Write(state.ToArray());
+            }
+
+            var deeds = new LwDeedsSystem([], null);
+            using var world = W.World(deeds, new LwSystem(null, null, null));
+            var startType = start.PropertyType;
+            void Ready(string kind)
+            {
+                start.SetValue(world, Activator.CreateInstance(startType, Enum.Parse(startType.GetProperty("Kind")!.PropertyType, kind), folder));
+                WorldReady.Ready(world, true);
+            }
+            Ready("Load");
+            Assert.Empty(deeds.Deeds.Record.History);
+            Ready("Import");
+            Ready("Import");
+            string[] told = [.. deeds.Deeds.Record.History.Select(h => h.Text)];
+            Assert.Equal(open switch
+            {
+                0 => [],
+                1 => ["Open jobs ended with the import: Hask Morrow."],
+                _ => new[] { "Open jobs ended with the import: Hask Morrow and A coin for Heng." },
+            }, told);
+            world.RunTicks(2);
+            Assert.Empty(LwState.For(world).Core.OpenJobs());
+        }
+        finally
+        {
+            LwMod.Settings.KeepImportMemory = prior;
+            JobsPage.Details = details;
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [SkippableTheory]
     [InlineData(true)]
     [InlineData(false)]

@@ -41,4 +41,7 @@ public static class TownNames
         int i = record.IndexOf("(override", StringComparison.OrdinalIgnoreCase);
         return (i >= 0 ? record[..i] : record).Trim();
     }
+
+    /// <summary>The cleaned name our data knows the town by, whatever language the game is in.</summary>
+    public static string English(string shown) => EnglishNames.Town(Clean(EnglishNames.Town(shown)));
 }

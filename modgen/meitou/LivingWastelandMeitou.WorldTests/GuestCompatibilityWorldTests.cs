@@ -152,16 +152,19 @@ public sealed class GuestCompatibilityWorldTests
         Assert.Same(party, Assert.Single((Platoon?[])match.Invoke(hunters, [world, request])!));
     }
 
-    [Fact]
-    public void A_mod_recruit_entering_the_player_roster_gets_a_record_and_inherits_a_keepsake()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]      // "Squad mourns its fallen" off: keepsakes have a switch of their own (SWEEP.md F40)
+    public void A_mod_recruit_entering_the_player_roster_gets_a_record_and_inherits_a_keepsake(bool memorials)
     {
         const string template = "keepsake-t";
         var previous = Trophies.Keepsake;
-        bool wasEnabled = LwMod.Settings.Trophies;
+        bool wasEnabled = LwMod.Settings.Trophies, mourned = LwMod.Settings.Memorials;
         try
         {
             Trophies.Keepsake = template;
             LwMod.Settings.Trophies = true;
+            LwMod.Settings.Memorials = memorials;
             var data = W.Data([W.Rec(template, FcsRecordType.Item, "Keepsake of the Fallen")]);
             var deeds = new LwDeedsSystem([], data);
             using var world = W.World(new LwSystem(null, null, data), deeds);
@@ -183,6 +186,6 @@ public sealed class GuestCompatibilityWorldTests
             world.RunTicks(61);  // The heir may show a remembrance bar during the first look.
             Assert.Single(bag.Items, item => item.Record == template);
         }
-        finally { Trophies.Keepsake = previous; LwMod.Settings.Trophies = wasEnabled; }
+        finally { Trophies.Keepsake = previous; LwMod.Settings.Trophies = wasEnabled; LwMod.Settings.Memorials = mourned; }
     }
 }

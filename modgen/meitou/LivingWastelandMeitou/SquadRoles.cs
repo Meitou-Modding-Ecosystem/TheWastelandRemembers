@@ -264,12 +264,14 @@ public static class SquadRoles
     }
 
     /// <summary>The nearest finished building of the player's within 80 m of a point: (its id, its name).</summary>
-    static (string?, string?) Nearest(World world, int player, Vector3 at)
+    /// <summary>The player's own house nearest a squad, to offer as its home. The nearest thing they built was often a cage (seen on 2026-12-23).</summary>
+    internal static (string?, string?) Nearest(World world, int player, Vector3 at)
     {
+        var known = OutpostMemories.For(world);
         (string? Id, string? Name, float D) best = (null, null, 800);
         foreach (var b in world.Buildings.All)
         {
-            if (!b.Complete || b.Owner != player) continue;
+            if (!b.Complete || b.Owner != player || !(known?.IsShelter(b) ?? b.Parent is null)) continue;
             float d = Vector3.Distance(b.Position, at);
             if (d < best.D) best = (b.Id, b.Name is { Length: > 0 } n ? n : "a building", d);
         }

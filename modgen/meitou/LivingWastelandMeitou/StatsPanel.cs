@@ -187,10 +187,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static long hudButtonSeen = long.MinValue / 2;
     static bool HudButtonShowing => Environment.TickCount64 - hudButtonSeen < 250;
 
-    /// <summary>The native HUD button's lit state; asking it means the native HUD is drawing the button this frame.</summary>
+    /// <summary>The native HUD button's lit state; asking it means the native HUD is drawing the button this frame, in sight or scrolled away.</summary>
     public static bool NativeButtonActive()
     {
-        hudButtonSeen = Environment.TickCount64;
+        if (NativeHudButton.InSight) hudButtonSeen = Environment.TickCount64;
         return open;
     }
     string toggle = "", close = "", view = "", turn = "", pick = "", change = "", preset = "", export = "", earned = "", search = "", clear = "", about = "";
@@ -243,6 +243,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         OutpostTownPanel.Register(r, LwMod.Log);
         PanelLines.Register(r, LwMod.Log);
         CharacterTitleDisplay.Register(r);
+        RivalNameTags.Register(r);
+        RecordLanguage.Register(r, LwMod.Log);
         CustodyStatusPanel.Register(r);
         GuestBedPanel.Register(r);
         GravePanel.Register(r);
@@ -526,7 +528,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         return new UiNode(reg!.Key("overview-record"), UiNodeKind.Button)
         {
             Placement = new UiPlacement(width, height, x - right, y - anchor.Y),
-            Style = Style(open ? "tabOn" : "button", scale), Text = "Squad record", Action = overviewOpen, Pickable = true,
+            Style = Style(open ? "tabOn" : "button", scale), Text = Shown("Squad record"), Action = overviewOpen, Pickable = true,
         };
     }
 
@@ -542,7 +544,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         float bw = anchor.Width, bh = anchor.Height;
         if (Environment.TickCount64 - OutpostMemories.LineShownAt < 500) return null;   // the town panel is over this spot
         hudButtonSeen = Environment.TickCount64;
-        if (!Vanilla)
+        if (Look == "Plain")
             return new UiNode(reg!.Key("hud-rec"), UiNodeKind.Button)
             {
                 Placement = new UiPlacement(bw, bh - gap, 0, 0), Style = Style("native", scale), Text = ShortcutLabel, Action = toggle, Pickable = true,
@@ -757,8 +759,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             {
                 Placement = new UiPlacement(w, h, (screen.Width - w) / 2, (screen.Height - h) / 2), Style = Style("window", s), Pickable = true,
             };
-            win.Children.Add(Node(0, 0, w, 38 * s, Style("header", s)));
-            win.Children.Add(Node(0, 0, w - 50 * s, 38 * s, Style("title", s), UiNodeKind.Label, "Squad record"));
+            if (Framed) Frame(win, w, h, s);
+            float edge = Framed ? 5 * s : 0;
+            win.Children.Add(Node(edge, edge, w - 2 * edge, 38 * s - edge, Style("header", s)));
+            win.Children.Add(Node(edge, edge, w - 50 * s - edge, 38 * s - edge, Style("title", s), UiNodeKind.Label, "Squad record"));
             win.Children.Add(Node(w - 44 * s, 5 * s, 36 * s, 28 * s, Style("button", s), UiNodeKind.Button, "X", close));
             win.Children.Add(Node(12 * s, 50 * s, w - 24 * s, 22 * s, Style("text", s), UiNodeKind.Label, $"The {page} page couldn't be drawn."));
             win.Children.Add(Node(12 * s, 74 * s, w - 24 * s, 22 * s, Style("muted", s), UiNodeKind.Label,
@@ -778,20 +782,22 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             Action = wheel,
         };
         Wheel(win);
-        if (!Vanilla) win.Children.Add(Node(0, 0, w, 2 * s, Style("rust", s)));
+        if (Framed) Frame(win, w, h, s);
+        else if (!Vanilla) win.Children.Add(Node(0, 0, w, 2 * s, Style("rust", s)));
 
-        // header: title, close, the tabs
-        win.Children.Add(Node(0, 2 * s, w, 38 * s, Style("header", s)));
+        // header: title, close, the tabs (inside the frame's edge in the framed look)
+        float edge = Framed ? 5 * s : 0, headY = Framed ? edge : 2 * s, headH = 40 * s - headY, buttonY = headY + (headH - 28 * s) / 2;
+        win.Children.Add(Node(edge, headY, w - 2 * edge, headH, Style("header", s)));
         string[] titles = ["Squad record", "Squad record - titles", "Squad record - history", "Squad record - the fallen", "Atlas", "Settings", "Squads - roles", "What’s active", "Jobs"];
-        win.Children.Add(Node(0, 2 * s, w - 50 * s, 38 * s, Style("title", s), UiNodeKind.Label, UiLanguage.Text(titles[tab])));
-        win.Children.Add(Node(w - 44 * s, 7 * s, 36 * s, 28 * s, Style("button", s), UiNodeKind.Button, "X", close));
+        win.Children.Add(Node(edge, headY, w - 50 * s - edge, headH, Style("title", s), UiNodeKind.Label, Framed ? FramedTitle(titles[tab]) : UiLanguage.Text(titles[tab])));
+        win.Children.Add(Node(w - 44 * s, buttonY, 36 * s, 28 * s, Style("button", s), UiNodeKind.Button, "X", close));
         string[] names = ["Record", "Titles", "History", "Fallen", "Atlas", "Jobs", "Squads", "Settings", "What’s active"], args = ["record", "titles", "history", "fallen", "atlas", "jobs", "squads", "settings", "active"];
         float tabWidth = Math.Min(112 * s, (w - 20 * s) / names.Length);
         for (int i = 0; i < names.Length; i++)
         {
             bool on = tab == Array.IndexOf(TabArgs, args[i]);
             win.Children.Add(Node(10 * s + i * tabWidth, 48 * s, tabWidth - 6 * s, 28 * s, Style(on ? "tabOn" : "tab", s), UiNodeKind.Button, names[i], view, args[i]));
-            if (on && Vanilla) win.Children.Add(Node(14 * s + i * tabWidth, 73 * s, tabWidth - 14 * s, 3 * s, Style("rust", s)));
+            if (on && Look != "Plain") win.Children.Add(Node(14 * s + i * tabWidth, 73 * s, tabWidth - 14 * s, 3 * s, Style("rust", s)));
         }
         win.Children.Add(Node(10 * s, 82 * s, w - 20 * s, 1 * s, Style("line", s)));
         if (tab == 8) return JobsWindow(win, w, h, s);
@@ -799,9 +805,9 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (tab == 6) return SquadsPage(win, w, h, s);
         if (tab == 2)
         {
-            win.Children.Add(Node(w - 214 * s, 7 * s, 160 * s, 28 * s, Style("button", s), UiNodeKind.Button, "Export playtest log", exportPlaytest));
+            win.Children.Add(Node(w - 214 * s, buttonY, 160 * s, 28 * s, Style("button", s), UiNodeKind.Button, "Export playtest log", exportPlaytest));
             if (PlaytestLog.Enabled)
-                win.Children.Add(Node(w - 354 * s, 7 * s, 132 * s, 28 * s, Style("button", s), UiNodeKind.Button, "Mark test point", markPlaytest));
+                win.Children.Add(Node(w - 354 * s, buttonY, 132 * s, 28 * s, Style("button", s), UiNodeKind.Button, "Mark test point", markPlaytest));
         }
         if (tab == 5) return SettingsPage(win, w, h, s, (screen.Width - w) / 2, (screen.Height - h) / 2);
         if (tab == 0 && tableView) return MemberTable(win, w, h, s);
@@ -1090,9 +1096,9 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                 rows = [];
                 string on = " · " + UiLanguage.Text("On");
                 var words = RecordView.Words(lastQuery);
-                foreach (string feature in ActiveFeatures.Lines().Where(l => words.All(word => l.Contains(word, StringComparison.OrdinalIgnoreCase))))
+                foreach (string feature in ActiveFeatures.Lines().Where(l => words.All(word => LineLanguage.Searched(l).Contains(word, StringComparison.OrdinalIgnoreCase))))
                 {
-                    var wrapped = Wrap(feature, width - 3, 3);
+                    var wrapped = Wrap(Shown(feature), width - 3, 3);
                     for (int i = 0; i < wrapped.Count; i++) rows.Add(new(RowKind.Text, wrapped[i], New: i == 0 && feature.EndsWith(on, StringComparison.Ordinal)));
                 }
                 return viewRows = rows;
@@ -1111,9 +1117,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         var wrapped = new List<ViewRow>(rows.Count);
         foreach (var row in rows)
         {
-            if (row.Kind is RowKind.Link or RowKind.Fold or RowKind.Blank || row.Text.Length <= width) { wrapped.Add(row); continue; }
-            var parts = Wrap(row.Text, width - (row.Group >= 0 ? 2 : 0), 12);
-            for (int i = 0; i < parts.Count; i++) wrapped.Add(row with { Text = i == 0 ? parts[i] : "   " + parts[i] });
+            var shown = row with { Text = Shown(row.Text) };
+            if (shown.Kind is RowKind.Link or RowKind.Fold or RowKind.Blank || TextWrap.Width(shown.Text) <= width) { wrapped.Add(shown); continue; }
+            var parts = Wrap(shown.Text, width - (row.Group >= 0 ? 2 : 0), 12);
+            for (int i = 0; i < parts.Count; i++) wrapped.Add(shown with { Text = i == 0 ? parts[i] : "   " + parts[i] });
         }
         return wrapped;
     }
@@ -1268,21 +1275,21 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     [
         ("Talk", [
             nameof(LwSettings.Talk), nameof(LwSettings.Gossip), nameof(LwSettings.RumoursFitSpeaker), nameof(LwSettings.BarTalk),
-            nameof(LwSettings.BarTalkPause), nameof(LwSettings.VictoryLines), nameof(LwSettings.EnemyVictoryLines),
+            nameof(LwSettings.BarTalkPause), nameof(LwSettings.OwnBar), nameof(LwSettings.BuildingStyleRemarks), nameof(LwSettings.VictoryLines), nameof(LwSettings.EnemyVictoryLines),
             nameof(LwSettings.LookoutCalls), nameof(LwSettings.TownCriers), nameof(LwSettings.AskForNews),
             nameof(LwSettings.TitleReactions), nameof(LwSettings.CageBeastTalk), nameof(LwSettings.MarkTwrLines)]),
         ("Jobs and outlaws", [
             nameof(LwSettings.Jobs), nameof(LwSettings.EntrustedCargo), nameof(LwSettings.JobCap), nameof(LwSettings.CapMessages),
             nameof(LwSettings.ContractReach), nameof(LwSettings.NewsReach), nameof(LwSettings.DistancePay),
-            nameof(LwSettings.GrowingBounties), nameof(LwSettings.ContractFavours), nameof(LwSettings.OutlawCamps),
+            nameof(LwSettings.GrowingBounties), nameof(LwSettings.ContractFavours), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutlawCampGround),
             nameof(LwSettings.ContractTargets), nameof(LwSettings.OutlawReprisals), nameof(LwSettings.OutlawSuccessors)]),
         ("Rivals", [
-            nameof(LwSettings.Rivals), nameof(LwSettings.RecruitRivals), nameof(LwSettings.RivalMilestones)]),
+            nameof(LwSettings.Rivals), nameof(LwSettings.RivalNameTags), nameof(LwSettings.RecruitRivals), nameof(LwSettings.RivalMilestones)]),
         ("The world", [
             nameof(LwSettings.Heat), nameof(LwSettings.TheftHeat), nameof(LwSettings.WitnessesRememberFaces),
-            nameof(LwSettings.ReputationPrices), nameof(LwSettings.BountyHunters), nameof(LwSettings.BountyCrewsWaitOutside),
+            nameof(LwSettings.ReputationPrices), nameof(LwSettings.BountyHunters), nameof(LwSettings.BountyCrewsWaitOutside), nameof(LwSettings.HuntersRob),
             nameof(LwSettings.HarassmentRaids), nameof(LwSettings.Alms), nameof(LwSettings.KindnessRemembered),
-            nameof(LwSettings.KindnessReunionDays), nameof(LwSettings.RelationNews), nameof(LwSettings.OtherModsNews),
+            nameof(LwSettings.KindnessReunionDays), nameof(LwSettings.RelationNews), nameof(LwSettings.OtherModsNews), nameof(LwSettings.CaravanCulprits),
             nameof(LwSettings.TownHandovers), nameof(LwSettings.FallenLeaderStories)]),
         ("Prisoners", [
             nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals), nameof(LwSettings.HiveEnvoys),
@@ -1290,7 +1297,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             nameof(LwSettings.PrisonerEscorts), nameof(LwSettings.GuestBeds)]),
         ("Your squad", [
             nameof(LwSettings.Memorials), nameof(LwSettings.BuildGraves), nameof(LwSettings.GraveRemembrance),
-            nameof(LwSettings.MemorialTownTalk), nameof(LwSettings.SquadMemories), nameof(LwSettings.Anniversaries),
+            nameof(LwSettings.MemorialTownTalk), nameof(LwSettings.SquadMemories), nameof(LwSettings.SquadNicknames), nameof(LwSettings.Anniversaries),
             nameof(LwSettings.Trophies), nameof(LwSettings.KeepsakeProvenance), nameof(LwSettings.VisibleNeckCharms),
             nameof(LwSettings.NeckSlotX), nameof(LwSettings.NeckSlotY), nameof(LwSettings.AnimalCompanions),
             nameof(LwSettings.RememberOutposts), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers)]),
@@ -1313,20 +1320,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static string SectionOf(string key) => SectionOrder.TryGetValue(key, out int i) ? SettingSections[i].Section : "Other";
 
     /// <summary>A description cut into lines of about <paramref name="width"/> characters, at most <paramref name="max"/> lines.</summary>
-    static List<string> Wrap(string text, int width, int max)
-    {
-        var lines = new List<string>();
-        var line = new System.Text.StringBuilder();
-        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (line.Length > 0 && line.Length + 1 + word.Length > width) { lines.Add(line.ToString()); line.Clear(); }
-            if (line.Length > 0) line.Append(' ');
-            line.Append(word);
-        }
-        if (line.Length > 0) lines.Add(line.ToString());
-        if (lines.Count > max) { lines = lines.Take(max).ToList(); lines[^1] += " ..."; }
-        return lines;
-    }
+    static List<string> Wrap(string text, int width, int max) => TextWrap.Lines(text, width, max);
 
     /// <summary>
     /// The Settings tab: every setting of this mod in sections, a switch as an On/Off button, a number with - and + around its value, a choice
@@ -1355,7 +1349,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
         string[] words = q.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var shown = all.Where(st => words.Length == 0 || words.All(word =>
-            $"{st.Label} {st.Hint} {SectionOf(st.Key)}".Contains(word, StringComparison.OrdinalIgnoreCase)))
+            $"{st.Label} {st.Hint} {SectionOf(st.Key)} {Shown(st.Label)} {Shown(st.Hint)} {Shown(SectionOf(st.Key))}".Contains(word, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(st => SectionOrder.GetValueOrDefault(st.Key, int.MaxValue)).ToList();      // each heading once
 
         // rows: a section header before the first setting of each section
@@ -1417,7 +1411,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                 ? (SettingsFile.PlayersOwn.Contains(b.St.Key) ? "Yours alone in multiplayer. " : "The server's: a change here applies for everyone. ") + baseHint
                 : baseHint;
             float bw = Math.Min(w - 40 * s, 620 * s), lineH = 22 * s;
-            var lines = Wrap(hint, Math.Max(30, (int)(bw / (8.2f * s))), 6);
+            var lines = Wrap(Shown(hint), Math.Max(30, (int)(bw / (8.2f * s))), 6);
             float bh = lines.Count * lineH + 12 * s;
             float by = b.Y + rowH + bh <= h - 46 * s ? b.Y + rowH : b.Y - bh - 2 * s;
             win.Children.Add(Node(20 * s - 1 * s, by - 1 * s, bw + 2 * s, bh + 2 * s, Style("line", s)));
@@ -1461,7 +1455,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             string name = chronicle ? $"Squad chronicle {DateTime.Now:yyyy-MM-dd HHmmssfff}.html"
                 : $"Squad story {DateTime.Now:yyyy-MM-dd HHmm}.txt";
             string file = Path.Combine(directory, name);
-            File.WriteAllText(file, chronicle ? ChronicleHtml() : StoryText());
+            File.WriteAllText(file, chronicle ? ChronicleHtml() : LineLanguage.Shown(StoryText()));
             return $"Saved to {file}";
         }
         catch (Exception e)
@@ -1572,7 +1566,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         foreach (var (title, body) in chapters)
         {
             html.Append("<section><h2>").Append(System.Net.WebUtility.HtmlEncode(title))
-                .Append("</h2><div class=\"lines\">").Append(System.Net.WebUtility.HtmlEncode(body))
+                .Append("</h2><div class=\"lines\">").Append(System.Net.WebUtility.HtmlEncode(LineLanguage.Shown(body)))
                 .AppendLine("</div></section>");
         }
         html.AppendLine("</main></body></html>");
@@ -1603,21 +1597,79 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         catch { return null; }
     }
 
+    /// <summary>
+    /// What the window shows for a text: the interface catalogue's words, else the lines files' (the texts the mod builds: History, the Atlas,
+    /// the record), English when neither has it.
+    /// </summary>
+    static string Shown(string text) => text.Length == 0 ? text : LineLanguage.Shown(UiLanguage.Text(text));
+
     UiNode Node(float x, float y, float w, float h, string style, UiNodeKind kind = UiNodeKind.Panel, string text = "", string? action = null,
         string argument = "") =>
         new(reg!.Key($"n{ids++}"), kind)
         {
-            Placement = new UiPlacement(Math.Max(0, w), Math.Max(0, h), x, y), Style = style, Text = text, Action = action ?? "",
+            Placement = new UiPlacement(Math.Max(0, w), Math.Max(0, h), x, y), Style = style, Text = Shown(text), Action = action ?? "",
             Argument = argument, Pickable = kind == UiNodeKind.Button,
         };
 
     /// <summary>The window's look (a setting): "Vanilla" dresses it in the game's own skins (Kenshi_UI.png's rusted plates, its buttons, its
-    /// paper text boxes), "Plain" in flat colours (the look before; also the fallback if a UI mod's skins clash).</summary>
-    public static readonly string[] Looks = ["Vanilla", "Plain"];
+    /// paper text boxes), "Plain" in flat colours (the look before; also the fallback if a UI mod's skins clash), "Framed" in a shadowed frame
+    /// under a parchment title band, after the look of the windows other Meitou mods draw (grizz's idea, Discord, 2026-12-20; our own code).</summary>
+    public static readonly string[] Looks = ["Vanilla", "Plain", "Framed"];
 
     public static volatile string Look = Looks[0];
 
-    static bool Vanilla => Look != "Plain";
+    static bool Vanilla => !Framed && Look != "Plain";
+    static bool Framed => Look == "Framed";
+
+    // the framed look: a soft shadow in two steps, a dark edge, a thin parchment line, then the window itself
+    static readonly System.Numerics.Vector4 Parchment = new(0.78f, 0.7f, 0.54f, 1f), ParchmentLine = new(0.55f, 0.47f, 0.33f, 1f),
+        FrameBody = new(0.085f, 0.075f, 0.06f, 1f), FrameEdge = new(0.03f, 0.025f, 0.02f, 1f);
+
+    /// <summary>Draws the frame under everything else in the window.</summary>
+    void Frame(UiNode win, float w, float h, float s)
+    {
+        foreach (var (inset, role) in new[] { (1.5f, "frameShadow"), (3f, "frameEdge"), (4f, "frameLine"), (5f, "frameBody") })
+            win.Children.Add(Node(inset * s, inset * s, w - 2 * inset * s, h - 2 * inset * s, Style(role, s)));
+    }
+
+    static readonly Dictionary<string, string> framedTitles = new()
+    {
+        ["Squad record"] = "Squad Record", ["Squad record - titles"] = "Squad Record: Titles", ["Squad record - history"] = "Squad Record: History",
+        ["Squad record - the fallen"] = "Squad Record: The Fallen", ["Squads - roles"] = "Squads: Roles", ["What’s active"] = "What’s Active",
+    };
+
+    /// <summary>The title as a heading in English; a translated title is left as its translator wrote it.</summary>
+    static string FramedTitle(string title) =>
+        UiLanguage.Text(title) is { } said && said != title ? said : framedTitles.GetValueOrDefault(title, title);
+
+    /// <summary>The framed look's style for a role; null where the plain one does.</summary>
+    static UiStyle? FramedStyle(string role, float s, UiInsets pad) => role switch
+    {
+        "window" => new UiStyle { Background = new(0, 0, 0, 0.3f) },
+        "frameShadow" => new UiStyle { Background = new(0, 0, 0, 0.55f) },
+        "frameEdge" => new UiStyle { Background = FrameEdge },
+        "frameLine" => new UiStyle { Background = ParchmentLine },
+        "frameBody" => new UiStyle { Background = FrameBody },
+        "header" => new UiStyle { Background = Parchment },
+        "title" => new UiStyle { Text = PaperInk, TextScale = 1.15f * s, TextPadding = new UiInsets(12 * s, 0, 6 * s, 0), FontName = "Kenshi_PaintedTextFont_Medium" },
+        "button" => new UiStyle { Background = new(0.24f, 0.19f, 0.13f, 1f), Hover = new(0.34f, 0.27f, 0.18f, 1f), Active = new(0.45f, 0.36f, 0.23f, 1f), Text = Ink,
+            TextScale = 0.9f * s, TextAlign = "Center VCenter" },
+        "tab" => new UiStyle { Background = new(0.17f, 0.14f, 0.1f, 1f), Hover = new(0.29f, 0.23f, 0.16f, 1f), Active = new(0.45f, 0.36f, 0.23f, 1f), Text = Muted,
+            TextScale = 0.9f * s, TextAlign = "Center VCenter" },
+        "tabOn" => new UiStyle { Background = new(0.42f, 0.34f, 0.22f, 1f), Hover = new(0.42f, 0.34f, 0.22f, 1f), Active = new(0.45f, 0.36f, 0.23f, 1f), Text = Ink,
+            TextScale = 0.9f * s, TextAlign = "Center VCenter" },
+        "row" => new UiStyle { Background = FrameBody, Hover = new(0.24f, 0.19f, 0.13f, 1f), Active = new(0.34f, 0.27f, 0.18f, 1f), Text = Ink, TextScale = 0.86f * s, TextPadding = pad },
+        "pageLabel" => new UiStyle { Background = FrameBody, Hover = new(0.24f, 0.19f, 0.13f, 1f), Active = new(0.34f, 0.27f, 0.18f, 1f), Text = Muted, TextScale = 0.82f * s, TextPadding = pad },
+        "fold" => new UiStyle { Background = new(0.19f, 0.155f, 0.11f, 1f), Hover = new(0.29f, 0.23f, 0.16f, 1f), Active = new(0.45f, 0.36f, 0.23f, 1f), Text = Parchment,
+            TextScale = 0.95f * s, TextPadding = pad },
+        "search" => new UiStyle { Background = new(0.045f, 0.04f, 0.03f, 1f), Hover = new(0.12f, 0.1f, 0.07f, 1f), Active = new(0.24f, 0.19f, 0.13f, 1f), Text = Muted,
+            TextScale = 0.86f * s, TextPadding = pad },
+        "card" or "stripe" => new UiStyle { Background = new(0.135f, 0.115f, 0.085f, 1f) },
+        "line" => new UiStyle { Background = ParchmentLine },
+        "rust" => new UiStyle { Background = Parchment },
+        "section" => new UiStyle { Text = Parchment, TextScale = 0.95f * s, TextPadding = pad },
+        _ => null,
+    };
 
     // the game's text colour on its paper boxes (#140806, the palette's Secondary: Meitou docs/game/ui-screens.md) and two softer inks
     static readonly System.Numerics.Vector4 PaperInk = new(0.08f, 0.03f, 0.02f, 1f), PaperMuted = new(0.27f, 0.19f, 0.13f, 1f),
@@ -1652,11 +1704,11 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     /// <summary>A style for a role at this scale, registered the first time it is asked for.</summary>
     string Style(string role, float s)
     {
-        bool vanilla = Vanilla;
-        string key = $"{(vanilla ? "v-" : "")}{role}-{(int)MathF.Round(s * 20)}";
+        bool vanilla = Vanilla, framed = Framed;
+        string key = $"{(vanilla ? "v-" : framed ? "f-" : "")}{role}-{(int)MathF.Round(s * 20)}";
         if (styles.TryGetValue(key, out var made)) return made;
         var pad = new UiInsets(8 * s, 0, 6 * s, 0);
-        var style = (vanilla ? VanillaStyle(role, s, pad) : null) ?? role switch
+        var style = (vanilla ? VanillaStyle(role, s, pad) : framed ? FramedStyle(role, s, pad) : null) ?? role switch
         {
             "window" => new UiStyle { Background = WindowBg },
             "header" => new UiStyle { Background = HeaderBg },

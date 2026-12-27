@@ -20,9 +20,9 @@ public static class WorldKinds
     public static bool CanCryNews(bool fighting, bool imprisoned, bool enslaved, bool carried, bool incapacitated) =>
         !fighting && !enslaved && !incapacitated && FreeToMove(imprisoned, carried);
 
-    public static bool CanShareNews(string faction, string? record = null) => !(faction is "Thrall Masters" or "Skeleton Legion"
+    public static bool CanShareNews(string faction, string? record = null) => !(EnglishNames.Faction(faction) is "Thrall Masters" or "Skeleton Legion"
         or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Fogmen" or "Shrieking Bandits" or "Old Machines"
-        || FactionAliases.Of("Cannibals").Contains(faction)
+        || OfPeople(faction, "Cannibals")
         || record is not null && SilentRecords.Contains(record));
 
     /// <summary>The vanilla records of the factions above, so a mod that renames one keeps it silent.</summary>
@@ -59,7 +59,7 @@ public static class WorldKinds
 
     /// <summary>Factions another mod sends after the squad for its own story, with its own follow-up: never TWR rivals. Rent & Ruin's debt
     /// collectors come back each week with a bigger crew when beaten; a TWR rival made of one would take that mod's crew for TWR's hunts.</summary>
-    public static bool AnotherModsCrew(string faction, string? record = null) => faction is "Debt Collectors" || record is DebtCollectors;
+    public static bool AnotherModsCrew(string faction, string? record = null) => EnglishNames.Faction(faction) is "Debt Collectors" || record is DebtCollectors;
 
     /// <summary>Rent & Ruin's collectors' faction record, which a rename (by any mod) doesn't change.</summary>
     public const string DebtCollectors = "101-RentAndRuin.mod";
@@ -67,6 +67,9 @@ public static class WorldKinds
     /// <summary>A grudge needs someone who can come back for it. These identifiers also cover renamed vanilla factions and thralls. A hive's
     /// drones serve their prince and hold no grudge of their own (princes can); a hiver who has left the hive is a person and still can.</summary>
     public static bool HoldsGrudges(string faction, string? factionRecord, string? race, string characterRecord) =>
+        Grudges(EnglishNames.Faction(faction), factionRecord, EnglishNames.Race(race), characterRecord);
+
+    static bool Grudges(string faction, string? factionRecord, string? race, string characterRecord) =>
         !(faction is "Fogmen" or "Fishmen" or "Thrall Masters" ||
         (faction is "Southern Hive" or "Western Hive" || factionRecord is "56777-Dialogue.mod" or "18000-gamedata.base")
             && race?.Contains("Drone") == true ||
@@ -84,12 +87,22 @@ public static class WorldKinds
     /// may (the game's own giver rules still apply).</summary>
     public static bool CanOfferWork(string? recordName) => recordName is null || !Destitute.IsMatch(recordName);
 
-    public static bool KeepsLaw(string? faction) => !(faction is "Fishmen" or "Fogmen" or "Skin Bandits" or "Berserkers"
-        or "Southern Hive" or "Thrall Masters" || faction is not null && FactionAliases.Of("Cannibals").Contains(faction));
+    public static bool KeepsLaw(string? faction) => !(EnglishNames.Faction(faction) is "Fishmen" or "Fogmen" or "Skin Bandits" or "Berserkers"
+        or "Southern Hive" or "Thrall Masters" || OfPeople(faction, "Cannibals"));
+
+    static bool OfPeople(string? faction, string people) =>
+        faction is not null && FactionAliases.Of(people).Contains(EnglishNames.Faction(faction));
+
+    /// <summary>The Fogmen: every town's guards cut them down on sight, and no town minds who picks over what's left.</summary>
+    public static bool Fogman(string? faction, string? record) => EnglishNames.Faction(faction) == "Fogmen" || record == FogmenRecord;
+
+    /// <summary>The Shek who still have a Kingdom to serve, or serve Kral's memory in its place: neither talks as someone cast out of it.</summary>
+    public static bool OfTheKingdom(string? faction, string? record) =>
+        EnglishNames.Faction(faction) is "Shek Kingdom" or "Kral's Chosen" || record is "11624-Dialogue (10).mod" or "51357-rebirth.mod";
 
     /// <summary>Lookout distance in world units. Fogmen need to be close enough to see through the fog.</summary>
     public static float LookoutRange(string faction, string? record = null) =>
-        faction == "Fogmen" || record == FogmenRecord ? 300 : 1500;
+        Fogman(faction, record) ? 300 : 1500;
 
     /// <summary>Meitou's line for a faction that attacks on sight.</summary>
     public const float HostileRelation = -30, AllyRelation = 50;
@@ -105,11 +118,12 @@ public static class WorldKinds
     /// <summary>Whether people of this faction will come for the squad: hostile by the game's own line, or the kind who attack anyone who isn't
     /// an ally.</summary>
     public static bool ComesForYou(string faction, float relation) =>
-        relation <= HostileRelation || relation < AllyRelation && attackAnyone.Contains(faction);
+        relation <= HostileRelation || relation < AllyRelation && attackAnyone.Contains(EnglishNames.Faction(faction));
 
     /// <summary>Roadmap 2.51: the few enemies called a second time when they close to <see cref="CloseCallRange"/> (30 m) before a fight
     /// starts, because being dragged off is the danger: cannibals (and their renamed overhauls) and Skin Bandits. Kept rare on purpose.</summary>
-    public static bool CallsAgainClose(string faction) => faction == "Skin Bandits" || FactionAliases.Of("Cannibals").Contains(faction);
+    public static bool CallsAgainClose(string faction) =>
+        EnglishNames.Faction(faction) == "Skin Bandits" || OfPeople(faction, "Cannibals");
     public const float CloseCallRange = 300;
 
     /// <summary>Roadmap 2.53: night by the game clock. The game's sunrise and sunset constants are 5 and 23, and a game day is 24 game

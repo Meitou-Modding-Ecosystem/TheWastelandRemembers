@@ -22,7 +22,7 @@ public sealed class ContractHandInWorldTests
     const int PayBounty = 10;
 
     // The line pays the bounty, closes the contract and takes one off the job count, all at once. Anything of ours that also answers the payment
-    // must not take a second one off, or the other job's slot is lost: the first try at SWEEP.md F43 did just that.
+    // must not take a second one off, or the other job's slot is lost (SWEEP.md F43).
     [SkippableFact]
     public void Handing_an_outlaw_to_the_giver_closes_that_contract_and_no_other_job()
     {
@@ -41,6 +41,22 @@ public sealed class ContractHandInWorldTests
         Assert.DoesNotContain(f.World.TakeMessages(), m => m.Contains("settles the contract"));
     }
 
+    // The faction's own desk (a Police Chief) pays without any line of ours, and so does another faction's: the contract can't be handed in
+    // any more, and a live outlaw can't be reported dead.
+    [SkippableFact]
+    public void Any_other_desk_settles_the_contract_once()
+    {
+        using var f = Fixture.Load() ?? throw new SkipException("needs the game data and the built mod");
+        f.Set("Contract " + Contract, 1);
+        f.Set(Jobs, 2);
+        f.World.TakeMessages();
+        Assert.Equal(5000, f.Desk.PayBounty(f.World, f.Officer, f.Player));
+        f.World.RunTicks(5);
+        Assert.Equal(2, f.Get("Contract " + Contract));
+        Assert.Equal(1, f.Get(Jobs));
+        Assert.Single(f.World.TakeMessages(), m => m.Contains("settles the contract"));
+    }
+
     internal sealed class Fixture : IDisposable
     {
         public required World World;
@@ -56,6 +72,11 @@ public sealed class ContractHandInWorldTests
             var db = BuiltTalkWorldTests.LoadFixture(out string folder);
             if (db is null) return null;
             var data = PopulationData.Create(db, []);
+            // On a Meitou without its own notice of a payment the mod patches the desk, once per game. An earlier test's copy of the mod has that
+            // patch by now, and this copy would never hear of the payment.
+            if (typeof(ArrestSystem).GetMethod("Note", Instance) is { } note)
+                foreach (string owner in HarmonyLib.Harmony.GetPatchInfo(note)?.Owners.ToArray() ?? [])
+                    new HarmonyLib.Harmony(owner).Unpatch(note, HarmonyLib.HarmonyPatchType.Postfix, owner);
             var pending = SystemRegistrationWorldTests.Register(typeof(LwMod).Assembly.Location, folder, data);
             T Of<T>(string name) => (T)pending.GetType().GetProperty(name, Instance)!.GetValue(pending)!;
             var population = new PopulationSystem(data);

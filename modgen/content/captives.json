@@ -5570,7 +5570,7 @@
       "Is that cargo breathing? Four hundred and fifty cats and I never saw it.",
       "Fresh stock on your shoulder. Four hundred and fifty, no papers, no names.",
       "You carry like someone who wants rid. Four hundred and fifty, cash.",
-      "Don't tell me who he was. Four hundred and fifty, and the name stays with you.",
+      "Don't tell me who that was. Four hundred and fifty, and the name stays with you.",
       "I can use another back. Four hundred and fifty. Fair, by any trader's measure."
      ],
      "then": [
@@ -5578,7 +5578,7 @@
        "say": [
         "Agreed.",
         "Sold.",
-        "He's yours."
+        "All yours."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "effects": [
@@ -5594,9 +5594,9 @@
        "then": [
         {
          "say": [
-          "Good. Set him down. Walk away lighter.",
-          "Pleasure. Don't come back asking where he went.",
-          "Done. He's ours now. Go and spend it.",
+          "Good. Set the load down. Walk away lighter.",
+          "Pleasure. Don't come back asking where this one went.",
+          "Done. This one's ours now. Go and spend it.",
           "Cash for flesh. It is an old arrangement."
          ],
          "pct": 0
@@ -5606,17 +5606,17 @@
       },
       {
        "say": [
-        "He's not for sale.",
+        "Not for sale.",
         "Not today."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "then": [
         {
          "say": [
-          "Then stop dangling him in front of me.",
+          "Then stop dangling the goods in front of me.",
           "Your loss. There are other posts.",
-          "Suit yourself. Carry him. He will get heavier.",
-          "No? Then why show him? Move along."
+          "Suit yourself. Carry on carrying. They only get heavier.",
+          "No? Then why show me? Move along."
          ],
          "pct": 0
         }
@@ -5632,10 +5632,10 @@
        "then": [
         {
          "say": [
-          "Four fifty is the price. Take it, or carry him to the next post.",
+          "Four fifty is the price. Take it, or carry your load to the next post.",
           "I don't haggle with merchandise I haven't touched yet.",
           "It is what the book says. Take it or leave it.",
-          "Ask the next buyer. Come back when he laughs."
+          "Ask the next buyer. Come back when they laugh."
          ],
          "pct": 0
         }
@@ -5700,17 +5700,17 @@
     {
      "say": [
       "That one worth anything? Three hundred cats, no questions.",
-      "Heavy, ain't he? Three hundred and I take the weight off you.",
+      "Heavy, ain't it? Three hundred and I take the weight off you.",
       "Hunters pay on delivery. Three hundred.",
-      "Three hundred. That ain't generous. That's what he is worth to people like us.",
-      "I'll take him. Three hundred. Do not haggle, my hands are busy."
+      "Three hundred. That ain't generous. That's what a body's worth to people like us.",
+      "I'll take this one. Three hundred. Don't haggle, my hands are busy."
      ],
      "then": [
       {
        "say": [
         "Agreed.",
         "Sold.",
-        "He's yours."
+        "All yours."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "effects": [
@@ -5727,7 +5727,7 @@
         {
          "say": [
           "Done. Easiest three hundred I paid this month.",
-          "Good. Now go before he wakes.",
+          "Good. Now go, before somebody wakes.",
           "Cats for the carcass. Fair trade.",
           "Pleasure doing business. Never saw you."
          ],
@@ -5738,15 +5738,15 @@
       },
       {
        "say": [
-        "He's not for sale.",
+        "Not for sale.",
         "Not today."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "then": [
         {
          "say": [
-          "Then don't wave him around.",
-          "Fine. Keep him. He will stink by morning.",
+          "Then don't wave the goods around.",
+          "Fine. Keep your prize. It'll stink by morning.",
           "Your funeral. Not mine.",
           "Nobody asked you to stand here, then."
          ],
@@ -5765,7 +5765,7 @@
         {
          "say": [
           "Three hundred. That's the price. I don't climb.",
-          "More? He's a weight, not a prize.",
+          "More? That's a weight, not a prize.",
           "You can argue with the next hunter.",
           "Three hundred. Final. Not a copper more."
          ],
@@ -6137,16 +6137,16 @@
    "lines": [
     {
      "say": [
-      "That one on your back. Is he on the list? The reward is paid at the post, in cats, by the book.",
-      "A live bounty. Good. The Cities pay more for the living. Hand him over and I record the claim.",
-      "Careful with the merchandise. Alive, he's worth the full bounty.",
-      "Bring him in, sign nothing, take the cats. That's how the Cities treat an honest hunter.",
+      "That one on your back. On the list, is it? The reward is paid at the post, in cats, by the book.",
+      "A live bounty. Good. The Cities pay more for the living. Hand it over and I record the claim.",
+      "Careful with the merchandise. Alive, that's worth the full bounty.",
+      "Bring the prisoner in, sign nothing, take the cats. That's how the Cities treat an honest hunter.",
       "A body for the cells, a purse for you. Sound arrangement?"
      ],
      "then": [
       {
        "say": [
-        "Take him off my hands.",
+        "Take this one off my hands.",
         "Here. Pay me."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
@@ -6179,14 +6179,14 @@
       },
       {
        "say": [
-        "I'm only carrying him.",
+        "I'm only doing the carrying.",
         "Not for hire."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "then": [
         {
          "say": [
-          "Then carry him somewhere else. Not through my street.",
+          "Then do it somewhere else. Not through my street.",
           "A bounty in your arms, no claim in your mouth.",
           "Hm. Don't waste a guard's time.",
           "Keep walking. The Cities have little patience for idle crowds."
@@ -6247,17 +6247,17 @@
    "lines": [
     {
      "say": [
-      "A captive on your shoulder, /FLATSKIN/. Is he wanted? A Shek pays for the wanted.",
-      "Give him to me. If he is wanted, you are paid. If not, you are a fool.",
-      "You hunt and you carry. That I respect. Hand him over and I'll see what he's worth.",
+      "A captive on your shoulder, /FLATSKIN/. Wanted? A Shek pays for the wanted.",
+      "Hand the captive to me. If there's a price, you are paid. If not, you are a fool.",
+      "You hunt and you carry. That I respect. Hand over your catch and I'll see what it's worth.",
       "A prisoner. Hm. The Kingdom has use for such things.",
       "Don't make me ask twice, /FLATSKIN/. Wanted or not, I'll judge."
      ],
      "then": [
       {
        "say": [
-        "Take him, then.",
-        "He's yours."
+        "Take the captive, then.",
+        "All yours."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "effects": [
@@ -6846,7 +6846,7 @@
          "say": [
           "Bail. So, a friend in the cells. Does a Shek buy back a friend? Yes. Honour requires it.",
           "You pay for another. That is a foreigner's way. Hm.",
-          "A friend in the cages. I hope he's worth the cats.",
+          "A friend in the cages. I hope they're worth the cats.",
           "Bail is simple. You pay, they walk, and if they run again, it is on your name.",
           "To free a prisoner by purse and not by blade. A strange custom."
          ],
@@ -7516,9 +7516,9 @@
      "say": [
       "You carry a body, /FLATSKIN/. Prisoner, or only the unlucky?",
       "If that is a Shek on your shoulder, put them down.",
-      "A load of a warrior's size. Did he fight well?",
+      "A load of a warrior's size. Was it a good fight?",
       "Hm. Taking a trophy? In my city, trophies walk on their own legs.",
-      "Carry him straight. Don't parade the helpless."
+      "Carry your load straight. Don't parade the helpless."
      ]
     }
    ]
@@ -7563,7 +7563,7 @@
       "Heavy load, friend. If it's a runaway or a bounty, there are offices for that.",
       "I don't ask who. Just keep it off my street.",
       "Cargo? Prisoner? Whatever it is, keep it out of the gutters.",
-      "If he has paper on him, the guard post pays. If not, the guard post will ask.",
+      "If there's paper on that one, the guard post pays. If not, the guard post will ask.",
       "Carrying people about. In the Cities, that's called work. In some places it's called worse."
      ]
     }
@@ -7759,11 +7759,11 @@
    "lines": [
     {
      "say": [
-      "/OI/! That one breathing? He's worth something. Drop him and I let you run.",
-      "Hah! Look at him, hauling a sack of meat. Set it down.",
+      "/OI/! That one breathing? Must be worth something. Drop the lot and I let you run.",
+      "Hah! Look at that, hauling a sack of meat. Set it down.",
       "A prisoner and a purse in one trip.",
-      "Whoever he is, he's ours now.",
-      "Carry him gently. You're about to be carried yourself."
+      "Whoever that is, they're ours now.",
+      "Carry that one gently. You're about to be carried yourself."
      ]
     }
    ]
@@ -8104,7 +8104,7 @@
     {
      "say": [
       "That's one of ours! Drop 'em!",
-      "/OI/! You got our boy! Put him down or you're done!",
+      "/OI/! That's one of ours! Put 'em down or you're done!",
       "Nobody takes our people! Get 'em!",
       "Right. You're dead. You know that, right?",
       "Put them down! Slowly! Do it, now!"
@@ -8142,11 +8142,11 @@
    "lines": [
     {
      "say": [
-      "Chain him. Don't mark the face.",
-      "Breathing? Good. Put him with the rest.",
+      "Chains on. Don't mark the face.",
+      "Breathing? Good. In with the rest.",
       "Alive is worth more than dead.",
-      "A strong one. He will last longer than the last.",
-      "Look at that. Somebody just paid for his own collar."
+      "A strong one. Ought to last longer than the last.",
+      "Look at that. Somebody just earned a collar."
      ]
     }
    ]
@@ -8213,11 +8213,11 @@
    "lines": [
     {
      "say": [
-      "Don't kill him. If he's got friends who pay, he lives.",
-      "Ransom him. Dead men don't have rich cousins.",
-      "Tie him up. Check his boots. Everybody hides something in their boots.",
-      "Easy. Easy. He's worth more with his teeth in.",
-      "Heh. Look at that. Somebody's going to miss him."
+      "No killing. Anyone with friends who pay gets to live.",
+      "Ransom this one. The dead don't have rich cousins.",
+      "Tie 'em up. Check the boots. Everybody hides something in their boots.",
+      "Easy. Easy. They're worth more with their teeth in.",
+      "Heh. Look at that. Somebody's going to miss this one."
      ]
     }
    ]
@@ -8243,8 +8243,8 @@
      "say": [
       "I don't like carrying them. If they wake, I'll tell them why.",
       "Gently. They're somebody's, whatever they did.",
-      "I carry him. I don't enjoy it. I don't drop him either.",
-      "Prisoner or not, he gets water first."
+      "I carry. I don't enjoy it. I don't drop anyone either.",
+      "Prisoner or not, they get water first."
      ],
      "has_package": [
       "Player THUG",
@@ -8323,9 +8323,9 @@
     {
      "say": [
       "If they wake up, I run. I'm telling you now.",
-      "Did he just move? He moved.",
+      "Did it just move? They moved. I felt it.",
       "I don't like this. I don't like this at all.",
-      "What if he screams? What if the people hear?"
+      "What if there's screaming? What if people hear?"
      ],
      "has_package": [
       "Player THUG",
@@ -8405,8 +8405,8 @@
      "say": [
       "Somebody will pay for this one. Let me hold the purse.",
       "Whatever the price, we shave a little. Nobody counts the crumbs.",
-      "Sell him fast. Split slow.",
-      "Check his pockets before the buyer does."
+      "Sell fast. Split slow.",
+      "Check the pockets before the buyer does."
      ],
      "has_package": [
       "Player THUG",
@@ -8487,7 +8487,7 @@
       "Heavy meat! Heavy, heavy meat! Ha!",
       "Wake up! Wake up! I want you awake for it!",
       "Let me hold the chain. Let me hold the chain!",
-      "Is he still breathing? Pity. Wait."
+      "Still breathing? Pity. Wait."
      ],
      "has_package": [
       "Player THUG",
@@ -8503,9 +8503,9 @@
     {
      "say": [
       "A fine kill, carried alive. I could finish it now.",
-      "Shall I wake him? I'd like to see the face.",
+      "Shall I wake this one? I'd like to see the face.",
       "Alive is only a postponement.",
-      "I'll carry him. Then I'll see what he's made of."
+      "I'll carry this one. Then I'll see what's inside."
      ],
      "has_package": [
       "Player SHEK Warrior"
@@ -8531,10 +8531,10 @@
     },
     {
      "say": [
-      "I carry. I wonder what he dreams.",
-      "Can we keep this one? Can we keep him?",
-      "He's so quiet. I prefer them quiet.",
-      "I won't hurt him. Yet."
+      "I carry. I wonder what they dream about.",
+      "Can we keep this one? Please. Can we keep it?",
+      "So quiet. I prefer them quiet.",
+      "I won't hurt anyone. Yet."
      ],
      "has_package": [
       "Player HIVER Ronin"
@@ -8561,6 +8561,11 @@
     {
      "cond": "DC_IS_IMPRISONED",
      "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IMPRISONED_BY_TARGET",
+     "who": "target",
      "value": 0
     }
    ],
@@ -8589,7 +8594,7 @@
     {
      "say": [
       "A caged warrior. Hm. I'd ask their name before I judge.",
-      "A prisoner. Is he guilty or only unlucky?",
+      "A prisoner. Guilty, or only unlucky?",
       "Hm. Honour isn't a matter of cages.",
       "We should look at the lock, kin."
      ],
@@ -8648,6 +8653,11 @@
      "cond": "DC_IS_IMPRISONED",
      "who": "me",
      "value": 0
+    },
+    {
+     "cond": "DC_IMPRISONED_BY_TARGET",
+     "who": "target",
+     "value": 0
     }
    ],
    "chance": 18,
@@ -8658,7 +8668,7 @@
      "say": [
       "Somebody in a cage. Somebody with something to trade.",
       "A prisoner. Prisoners have friends. Friends have cats.",
-      "Ask what he knows. Ask what he owns.",
+      "Ask what they know. Ask what they own.",
       "A cage is only a problem for the person in it."
      ],
      "has_package": [
@@ -8676,8 +8686,8 @@
      "say": [
       "A caged one. Hm. Is there profit in it, or only pity?",
       "Weakness isn't my problem.",
-      "Let the cage teach him what it teaches.",
-      "If he's worth freeing, he will say so."
+      "Let the cage teach what it teaches.",
+      "Anyone worth freeing will say so."
      ],
      "has_package": [
       "Player SHEK Warrior"
@@ -8734,6 +8744,11 @@
      "cond": "DC_IS_IMPRISONED",
      "who": "me",
      "value": 0
+    },
+    {
+     "cond": "DC_IMPRISONED_BY_TARGET",
+     "who": "target",
+     "value": 0
     }
    ],
    "chance": 18,
@@ -8760,10 +8775,10 @@
     },
     {
      "say": [
-      "A caged warrior. If they caught him, what will they do to us?",
+      "A caged warrior. If they caught that one, what will they do to us?",
       "I don't fear. I only see.",
       "Look away. Don't stare at the helpless.",
-      "Whoever caged him is stronger. Remember that."
+      "Whoever locked that cage is stronger. Remember that."
      ],
      "has_package": [
       "Player SHEK Warrior"

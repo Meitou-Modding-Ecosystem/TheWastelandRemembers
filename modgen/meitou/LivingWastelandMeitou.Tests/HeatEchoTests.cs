@@ -79,4 +79,29 @@ public sealed class HeatEchoTests
         Assert.Equal(30, back.Here("Squin"));
         Assert.DoesNotContain(back.All(), x => x.Town == "Fish Isle");
     }
+
+    // SWEEP.md F25: a save whose town heat an earlier build booked to the guild whose shop was robbed
+    [Fact]
+    public void Heat_booked_to_a_guild_goes_back_to_the_towns_law_after_a_load()
+    {
+        var before = new HeatMap();                                                     // the earlier build: nobody asked whose law it was
+        before.AddCrime("Heft", "United Cities", 20);
+        before.AddCrime("Heft", "Traders Guild", 4);
+        before.AddCrime("Squin", "Shek Kingdom", 10);
+        Assert.Equal(0, before.Settle("Heft", "United Cities"));
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) before.Write(w);
+        ms.Position = 0;
+
+        var after = new HeatMap { Law = (town, _) => town == "Heft" ? "United Cities" : "Dust Bandits" };      // Squin has fallen since
+        using (var r = new BinaryReader(ms)) after.Read(r);
+        bool canHold(string town, string who) => (town, who) is ("Heft", "United Cities") or ("Squin", "Shek Kingdom") or ("Squin", "Dust Bandits");
+        Assert.Equal(["Heft"], after.Rebook(canHold));
+        Assert.Equal(24, after.Here("Heft"));
+        Assert.Contains(after.All(), t => t is { Town: "Squin", Faction: "Shek Kingdom" });
+        Assert.Equal(0, after.For(null, "Traders Guild"));
+        Assert.Equal(24 * HeatMap.Echo, after.For(null, "United Cities"), 6);
+        Assert.Equal(12, after.Settle("Heft", "United Cities"));                         // the fine counts again
+        Assert.Empty(after.Rebook(canHold));
+    }
 }

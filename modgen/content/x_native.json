@@ -52,6 +52,8 @@
   },
   {
    "id": "nv_jaded_the_holy_nation",
+   "target_races": ["Greenlander", "Scorchlander", "Shek", "Hive Prince", "Hive Prince South Hive", "Hive Soldier Drone", "Hive Soldier Drone South Hive", "Hive Worker Drone", "Hive Worker Drone South Hive"],
+   "note": "The Nation holds that Skeletons are the Deceiver's and attacks them on its land (Fandom wiki, The Holy Nation): no blessing for one.",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
@@ -3673,7 +3675,7 @@
   },
   {
    "id": "nv_harass_united_cities",
-   "event": "EV_HARRASSMENT_SHOUTS",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
      "say": [
@@ -3687,9 +3689,26 @@
     "United Cities"
    ],
    "player_only": true,
-   "chance": 50,
-   "repeat": 1,
+   "chance": 6,
+   "repeat": 3,
+   "one_at_a_time": true,
    "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_RELATIONS",
+     "who": "target",
+     "cmp": "<",
+     "value": 20
+    },
     {
      "cond": "DC_IN_COMBAT",
      "who": "me",
@@ -3699,7 +3718,7 @@
   },
   {
    "id": "nv_harass_shek_kingdom",
-   "event": "EV_HARRASSMENT_SHOUTS",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
      "say": [
@@ -3713,9 +3732,26 @@
     "Shek Kingdom"
    ],
    "player_only": true,
-   "chance": 50,
-   "repeat": 1,
+   "chance": 6,
+   "repeat": 3,
+   "one_at_a_time": true,
    "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_RELATIONS",
+     "who": "target",
+     "cmp": "<",
+     "value": 20
+    },
     {
      "cond": "DC_IN_COMBAT",
      "who": "me",
@@ -3725,7 +3761,7 @@
   },
   {
    "id": "nv_harass_swampers",
-   "event": "EV_HARRASSMENT_SHOUTS",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
      "say": [
@@ -3739,9 +3775,26 @@
     "Swampers"
    ],
    "player_only": true,
-   "chance": 50,
-   "repeat": 1,
+   "chance": 6,
+   "repeat": 3,
+   "one_at_a_time": true,
    "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_RELATIONS",
+     "who": "target",
+     "cmp": "<",
+     "value": 20
+    },
     {
      "cond": "DC_IN_COMBAT",
      "who": "me",

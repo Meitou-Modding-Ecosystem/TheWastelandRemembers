@@ -41,14 +41,13 @@
   },
   {
    "id": "mem_uc_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "United Cities"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -121,14 +120,13 @@
   },
   {
    "id": "mem_hn_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "The Holy Nation"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -201,14 +199,13 @@
   },
   {
    "id": "mem_shek_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Shek Kingdom"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -282,14 +279,13 @@
   },
   {
    "id": "mem_as_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Anti-Slavers"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -362,14 +358,13 @@
   },
   {
    "id": "mem_th_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Tech Hunters"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -442,14 +437,13 @@
   },
   {
    "id": "mem_mg_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Mercenary Guild"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -522,14 +516,13 @@
   },
   {
    "id": "mem_sw_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Swampers"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -602,14 +595,13 @@
   },
   {
    "id": "mem_db_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Dust Bandits"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -682,14 +674,13 @@
   },
   {
    "id": "mem_tg_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Traders Guild"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",
@@ -762,14 +753,13 @@
   },
   {
    "id": "mem_mon_love",
-   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "event": "EV_CROWD_TRIGGERED",
    "factions": [
     "Mongrel"
    ],
    "player_only": true,
-   "chance": 35,
-   "repeat": 2,
-   "one_at_a_time": true,
+   "chance": 100,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_I_LOVE_THIS_GUY",

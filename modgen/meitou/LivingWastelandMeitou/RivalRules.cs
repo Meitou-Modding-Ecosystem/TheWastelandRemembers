@@ -16,8 +16,35 @@ public static class RivalRules
     public static bool AnotherModsCrew(string faction, string? record = null) => WorldKinds.AnotherModsCrew(faction, record);
     public const string DebtCollectors = WorldKinds.DebtCollectors;
 
+    /// <summary>
+    /// Out of a hundred rivals, how many keep the name people gave them ("Wick the Unbowed"). Jame (Discord, 2026-12-20): every rival having
+    /// one "sounded like a Skyrim character was gunning for me". The owner (2026-12-22): keep it for a few, the rest go by their name and
+    /// the news says who they are ("Fitch, who lost a leg to your squad").
+    /// </summary>
+    public const int BigNames = 10;
+
+    /// <summary>A name with one of the epithets, as every rival had before 2026-12-22 (saves keep those).</summary>
+    public static bool HasEpithet(string name) =>
+        new[] { arm, leg, leader, downed, scarred, grudge }.SelectMany(e => e).Any(e => name.EndsWith(" " + e, StringComparison.Ordinal));
+
+    /// <summary>How road news names a rival: with what lies between them and the squad, unless their name says it already.</summary>
+    public static string InTheNews(string name, string grudge) => HasEpithet(name) || grudge.Length == 0 ? name : $"{name}, who {grudge},";
+
     public static bool Mindless(string faction, string? factionRecord, string? race, string characterRecord) =>
         !WorldKinds.HoldsGrudges(faction, factionRecord, race, characterRecord);
+
+    static readonly string[] arm = ["One-Arm", "Short-Sleeve"], leg = ["Crutch", "Peg-Leg"], leader = ["the Unbowed", "the Unbroken"],
+        downed = ["Twice-Born", "the Left-for-Dead"], scarred = ["the Scarred", "the Stitched"], grudge = ["the Grudge-Keeper", "Long-Memory"];
+
+    /// <summary>What a rival is called after what the squad did to them. Two names for each, so one squad doesn't make two of the same (Meitou
+    /// #3465, 2026-12-23: Flint the Unbowed on day 30, Edda the Unbowed on day 38): the one no rival bears, or by turns.</summary>
+    public static string Epithet(bool lostArm, bool lostLeg, bool wasLeader, bool wasDowned, bool badlyHurt, IEnumerable<string> rivals, int made)
+    {
+        string[] names = lostArm ? arm : lostLeg ? leg : wasLeader ? leader : wasDowned ? downed : badlyHurt ? scarred : grudge;
+        var taken = rivals.ToList();
+        var free = names.Where(name => !taken.Any(rival => rival.EndsWith(" " + name, StringComparison.Ordinal))).ToList();
+        return free.Count == 1 ? free[0] : names[Math.Abs(made % names.Length)];
+    }
 
     public static float BloodFloor(float racialMinimum) => Math.Max(0, racialMinimum) * 0.4f;
 

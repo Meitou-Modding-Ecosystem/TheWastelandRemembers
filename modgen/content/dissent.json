@@ -4,6 +4,7 @@
  "dialogues": [
   {
    "id": "ds_exile_stranger",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
     "Shek"
@@ -43,6 +44,7 @@
   },
   {
    "id": "ds_exile_kin",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
     "Shek"
@@ -85,6 +87,7 @@
   },
   {
    "id": "ds_exile_wanted",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
     "Shek"
@@ -131,6 +134,7 @@
   },
   {
    "id": "ds_exile_hurt",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
     "Shek"
@@ -176,6 +180,7 @@
   },
   {
    "id": "ds_exile_runaway",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
     "Shek"
@@ -220,6 +225,7 @@
   },
   {"until_taken": "de_name", 
    "id": "ds_exile_errand",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "races": [
     "Shek"
@@ -258,6 +264,7 @@
   },
   {
    "id": "ds_exile_ally",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_ALLY_PLAYER",
    "races": [
     "Shek"
@@ -296,6 +303,7 @@
   },
   {
    "id": "ds_exile_foe",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "races": [
     "Shek"
@@ -334,6 +342,7 @@
   },
   {
    "id": "ds_exile_won",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_I_DEFEATED_SQUAD",
    "races": [
     "Shek"
@@ -371,6 +380,7 @@
   },
   {
    "id": "ds_exile_bar_kingdom",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_BAR_TALK",
    "races": [
     "Shek"
@@ -409,6 +419,7 @@
   },
   {
    "id": "ds_exile_bar_flinch",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_BAR_TALK",
    "races": [
     "Shek"
@@ -446,6 +457,7 @@
   },
   {
    "id": "ds_exile_bar_outcast",
+   "lw_if": [{"of_the_kingdom": 0}],
    "event": "EV_BAR_TALK",
    "races": [
     "Shek"
@@ -609,10 +621,10 @@
     }
    ],
    "chance": 8,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
-     "say": [
+     "give_items": [["Bread", 1]], "say": [
       "You are starving. Here. It was not taken from the master's table. Not much of it.",
       "Take it. Food is the one thing a servant can lose without being missed.",
       "Eat. Walk. Don't tell them where it came from.",
@@ -2145,10 +2157,10 @@
     }
    ],
    "chance": 8,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
-     "say": [
+     "give_items": [["Bread", 1]], "say": [
       "You require food. I don't. I kept some. I don't know why I kept it.",
       "You're starving. I have a ration. It's yours. It was always going to be someone's.",
       "Food is not a thing I need. I remember needing it. Take it before I remember more.",
@@ -2348,6 +2360,8 @@
   },
   {
    "id": "ds_sib_stranger",
+   "target_races": ["Greenlander", "Scorchlander", "Shek", "Hive Prince", "Hive Prince South Hive", "Hive Soldier Drone", "Hive Soldier Drone South Hive", "Hive Worker Drone", "Hive Worker Drone South Hive"],
+   "note": "The Nation holds that Skeletons are the Deceiver's and attacks them on its land (Fandom wiki, The Holy Nation): no blessing for one.",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "packages": [
     "Holy Nation Civilian",
@@ -2422,10 +2436,10 @@
     }
    ],
    "chance": 8,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
-     "say": [
+     "give_items": [["Bread", 1]], "say": [
       "Take it. It is only bread. It does not ask whom it feeds.",
       "You are starving. Eat. I know someone who was hungry once.",
       "Hunger makes outlaws of good people. Eat, and be what you were.",
@@ -3007,10 +3021,10 @@
     }
    ],
    "chance": 8,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
-     "say": [
+     "give_items": [["Bread", 1]], "say": [
       "A coin and a loaf. Not charity. A loan, if anyone asks. Nobody will ask.",
       "You look like you could eat a wall. Here, I have bread. Don't stand where I can be seen giving it.",
       "I'd rather feed you than count you.",
@@ -3276,10 +3290,10 @@
     }
    ],
    "chance": 8,
-   "repeat": 2,
+   "repeat": 3,
    "lines": [
     {
-     "say": [
+     "give_items": [["Bread", 1]], "say": [
       "Hunger again. It never leaves, does it? Take this.",
       "Nobody should stand like that in a city with granaries.",
       "I know how that feels. Take it, and don't say where from.",

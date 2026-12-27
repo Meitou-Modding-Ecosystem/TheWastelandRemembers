@@ -14,9 +14,11 @@ using Xunit;
 public sealed class PrisonerEscortsWorldTests
 {
     [SkippableTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_homecoming_needs_the_actual_captive_and_escort_after_reload(bool originLost)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]  // a go-between paid the Queen's ransom and walks her home
+    [InlineData(true, true)]   // and the Fogmen held the village while she was away
+    public void A_homecoming_needs_the_actual_captive_and_escort_after_reload(bool originLost, bool goBetween)
     {
         if (!Couriers.Available || !PrisonerHandover.Available) throw new SkipException("can't run here: !Couriers.Available || !PrisonerHandover.Available");
         bool previous = LwMod.Settings.PrisonerEscorts, casesSetting = LwMod.Settings.PrisonerCases;
@@ -31,20 +33,20 @@ public sealed class PrisonerEscortsWorldTests
             town.References["faction"] = [new FcsReference(hive.StringId, 0, 0, 0)];
             var takeover = W.Rec("lost-town", FcsRecordType.Town, "Lost Village");
             takeover.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
-            var data = W.Data([hive, town, takeover], [new TownPlacement("hive-place", town.StringId, home, null)]);
-            int faction = data.FactionIndex(hive.StringId);
+            var data = W.Data([hive, W.Rec("nomads", FcsRecordType.Faction, "Nomads"), town, takeover], [new TownPlacement("hive-place", town.StringId, home, null)]);
+            int faction = data.FactionIndex(hive.StringId), guides = goBetween ? data.FactionIndex("nomads") : faction;
 
             (Squad Squad, Platoon Party) Party(Meitou.Simulation.World world, Vector3 place, bool loaded)
             {
-                var squad = new Squad { Id = world.Squads.NextId(), Faction = faction, TemplateId = "escort" };
+                var squad = new Squad { Id = world.Squads.NextId(), Faction = guides, TemplateId = "escort" };
                 if (loaded)
                 {
-                    var guide = W.Spawn(world, "Guide", faction, place, squad: squad.Id);
+                    var guide = W.Spawn(world, "Guide", guides, place, squad: squad.Id);
                     squad.Members.Add(guide);
                     squad.Leader = guide;
                     world.Squads.Add(squad);
                 }
-                var party = new Platoon { Id = world.Platoons.NextId(), Key = 1, Origin = 0, TemplateId = "escort", Faction = faction,
+                var party = new Platoon { Id = world.Platoons.NextId(), Key = 1, Origin = 0, TemplateId = "escort", Faction = guides,
                     Position = Couriers.Flat(place), State = loaded ? PlatoonState.Loaded : PlatoonState.Unloaded,
                     SquadId = loaded ? squad.Id : -1 };
                 world.Platoons.Add(party);
@@ -82,7 +84,7 @@ public sealed class PrisonerEscortsWorldTests
             next.RunTicks(180);
             var history = LwDeeds.For(next)!.Record.History;
             Assert.Empty(history);
-            if (originLost)
+            if (originLost && !goBetween)
             {
                 Assert.Equal("", Pursuit.ReadTag(party));
                 return;
@@ -98,7 +100,7 @@ public sealed class PrisonerEscortsWorldTests
             next.RunTicks(180);
             Assert.Equal("The escort brought Prisoner home.", Assert.Single(history).Text);
             Assert.Equal("", Pursuit.ReadTag(party));
-            Assert.True(next.Characters.Cold(arriving.Leader.Slot)!.Faction == faction);
+            Assert.True(next.Characters.Cold(arriving.Leader.Slot)!.Faction == guides);
         }
         finally
         {

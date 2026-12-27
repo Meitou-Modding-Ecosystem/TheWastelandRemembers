@@ -66,6 +66,7 @@
  "quests": [
   {
    "id": "cr_cord",
+   "giver_pays": true,
    "job_title": "The Knotted Cord",
    "job_steps": [["Anti-Slavers"]],
    "job_payers": ["Holy Nation civilians or farmers"],
@@ -194,6 +195,7 @@
   },
   {
    "id": "cr_tally",
+   "giver_pays": true,
    "job_title": "A Ronin’s Day Tally",
    "job_steps": [["Western Hive or Southern Hive"]],
    "job_payers": ["Hive ronin"],
@@ -312,6 +314,7 @@
   },
   {
    "id": "cr_hide",
+   "giver_pays": true,
    "job_title": "The Scraped Hide Strip",
    "job_steps": [["Shek shopkeepers and retainers"]],
    "job_payers": ["Drifters or mercenaries"],
@@ -438,6 +441,7 @@
   },
   {
    "id": "cr_page",
+   "giver_pays": true,
    "job_title": "A Page to Translate",
    "job_steps": [["A Skeleton resident or barkeep (try Black Desert City)"]],
    "job_payers": ["Tech Hunters"],
@@ -545,6 +549,7 @@
   },
   {
    "id": "cr_coin",
+   "giver_pays": true,
    "job_title": "The Dented Coin",
    "job_steps": [["Flotsam Ninjas"]],
    "job_payers": ["Slave Traders"],
@@ -651,6 +656,7 @@
   },
   {
    "id": "cr_note",
+   "giver_pays": true,
    "job_title": "The Sealed Note",
    "job_steps": [["Mongrel"]],
    "job_payers": ["Empire farmers or bar patrons"],
@@ -986,10 +992,47 @@
    "lines": [
     {
      "say": [
-      "Someone spoke of a ronin and a strip of hide. If you're the one carrying it, don't stop.",
       "You carry the count? Good. Don't lose it. It's the only thing I have asked anyone for.",
-      "I heard a ronin gave a stranger his marks. I'd like to be the stranger, and I'm not.",
       "The days aren't heavy. They're only many. Take them to the hive."
+     ]
+    }
+   ],
+   "vars": [
+    [
+     "Quest cr_tally",
+     "==",
+     1
+    ]
+   ],
+   "packages": [
+    "Npc HIVER Ronin - Complete Package",
+    "Fresh Ronin"
+   ],
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "lw_if": [
+    {
+     "gave_job": "cr_tally"
+    }
+   ]
+  },
+  {
+   "id": "cr_tally_remind_other",
+   "lw_if": [
+    {
+     "didnt_give_job": "cr_tally"
+    }
+   ],
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "chance": 50,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "Someone spoke of a ronin and a strip of hide. If you're the one carrying it, don't stop.",
+      "I heard a ronin gave a stranger his marks. I'd like to be the stranger, and I'm not."
      ]
     }
    ],
@@ -1218,8 +1261,48 @@
      "say": [
       "You carry a hide for me. Don't stop. Don't ask.",
       "A Shek of the Kingdom, with his horns. Not one who has left.",
-      "Another told me of a /FLATSKIN/ with a hide. If that is you, you are slow.",
       "The hide isn't heavy. It isn't meant to be. Put it where it belongs."
+     ]
+    }
+   ],
+   "vars": [
+    [
+     "Quest cr_hide",
+     "==",
+     1
+    ]
+   ],
+   "factions": [
+    "Mercenary Guild",
+    "Bounty Hunters",
+    "Drifters",
+    "Nomads",
+    "Scavengers",
+    "Outlaw"
+   ],
+   "races": [
+    "Shek"
+   ],
+   "lw_if": [
+    {
+     "gave_job": "cr_hide"
+    }
+   ]
+  },
+  {
+   "id": "cr_hide_remind_other",
+   "lw_if": [
+    {
+     "didnt_give_job": "cr_hide"
+    }
+   ],
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "chance": 50,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "Another told me of a /FLATSKIN/ with a hide. If that is you, you are slow."
      ]
     }
    ],
@@ -1451,8 +1534,40 @@
     {
      "say": [
       "You have my page? Don't use it to light a fire. Find a skeleton and have it read.",
+      "Page, skeleton, words. Then me. That's all of the job."
+     ]
+    }
+   ],
+   "vars": [
+    [
+     "Quest cr_page",
+     "==",
+     1
+    ]
+   ],
+   "factions": [
+    "Tech Hunters"
+   ],
+   "lw_if": [
+    {
+     "gave_job": "cr_page"
+    }
+   ]
+  },
+  {
+   "id": "cr_page_remind_other",
+   "lw_if": [
+    {
+     "didnt_give_job": "cr_page"
+    }
+   ],
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "chance": 50,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
       "Another hunter said a stranger has a page to read. If that's you, don't dawdle.",
-      "Page, skeleton, words. Then me. That's all of the job.",
       "I hope you aren't a thief with a page. I know where to find thieves."
      ]
     }
@@ -1659,9 +1774,41 @@
     {
      "say": [
       "You have my coin. Don't spend it. It would be funny, and then it wouldn't.",
-      "Another trader said you carry a coin for someone. I didn't hear it from me.",
       "Carry it on, and say nothing. It's the only way this works.",
       "I did not ask for sympathy. Only a pair of legs."
+     ]
+    }
+   ],
+   "vars": [
+    [
+     "Quest cr_coin",
+     "==",
+     1
+    ]
+   ],
+   "factions": [
+    "Slave Traders"
+   ],
+   "lw_if": [
+    {
+     "gave_job": "cr_coin"
+    }
+   ]
+  },
+  {
+   "id": "cr_coin_remind_other",
+   "lw_if": [
+    {
+     "didnt_give_job": "cr_coin"
+    }
+   ],
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "chance": 50,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "Another trader said you carry a coin for someone. You didn't hear it from me."
      ]
     }
    ],
@@ -1859,9 +2006,42 @@
     {
      "say": [
       "You have the note? Don't open it. Please. It isn't much, but it's mine.",
-      "Someone told me a traveller was carrying a note for family. I hope that's you.",
       "If you haven't gone yet, I understand. If you've lost it, tell me.",
       "Say it is from home. Nothing else is needed."
+     ]
+    }
+   ],
+   "vars": [
+    [
+     "Quest cr_note",
+     "==",
+     1
+    ]
+   ],
+   "packages": [
+    "Empire Farmer",
+    "Empire bar patron"
+   ],
+   "lw_if": [
+    {
+     "gave_job": "cr_note"
+    }
+   ]
+  },
+  {
+   "id": "cr_note_remind_other",
+   "lw_if": [
+    {
+     "didnt_give_job": "cr_note"
+    }
+   ],
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "chance": 50,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "Someone told me a traveller was carrying a note for family. I hope that's you."
      ]
     }
    ],

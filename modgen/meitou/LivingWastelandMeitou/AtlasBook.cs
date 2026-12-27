@@ -26,13 +26,16 @@ internal sealed record LastKnownPlace(string Identity, float X, float Z, string 
 /// <summary>Tells which gossip template a said line is (a template's /TOKEN/ stands for any text), and whom it is about.</summary>
 public sealed class AtlasMatcher
 {
-    readonly Dictionary<string, List<(Regex Re, string Subject)>> byStart = new(StringComparer.Ordinal);
-    readonly List<(Regex Re, string Subject)> loose = [];
+    readonly Dictionary<string, List<(Regex Re, string Subject, string? English)>> byStart = new(StringComparer.Ordinal);
+    readonly List<(Regex Re, string Subject, string? English)> loose = [];
     const int Key = 10;
 
-    public AtlasMatcher(IEnumerable<(string Subject, string Template)> templates)
+    public AtlasMatcher(IEnumerable<(string Subject, string Template)> templates) : this(templates.Select(t => (t.Subject, t.Template, (string?)null))) { }
+
+    /// <summary>With the English line each translated one stands for (null for a line that is English already).</summary>
+    public AtlasMatcher(IEnumerable<(string Subject, string Template, string? English)> templates)
     {
-        foreach (var (subject, template) in templates)
+        foreach (var (subject, template, english) in templates)
         {
             var parts = Regex.Split(template, @"/[A-Z][A-Z0-9_]*/");
             var re = new Regex("^" + string.Join("(.+?)", parts.Select(Regex.Escape)) + "$", RegexOptions.CultureInvariant);
@@ -40,21 +43,25 @@ public sealed class AtlasMatcher
             {
                 string k = parts[0][..Key];
                 if (!byStart.TryGetValue(k, out var list)) byStart[k] = list = [];
-                list.Add((re, subject));
+                list.Add((re, subject, english));
             }
-            else loose.Add((re, subject));
+            else loose.Add((re, subject, english));
         }
     }
 
     /// <summary>The subject ("" for none) of the gossip line <paramref name="said"/>, or null when it is not one of ours.</summary>
-    public string? Match(string said)
+    public string? Match(string said) => Match(said, out _);
+
+    /// <summary>And the text to look for names in: ours are in English, so a translated line answers with the English one it stands for.</summary>
+    public string? Match(string said, out string named)
     {
+        named = said;
         said = said.Trim();
         if (said.Length >= Key && byStart.TryGetValue(said[..Key], out var list))
-            foreach (var (re, subject) in list)
-                if (re.IsMatch(said)) return subject;
-        foreach (var (re, subject) in loose)
-            if (re.IsMatch(said)) return subject;
+            foreach (var (re, subject, english) in list)
+                if (re.IsMatch(said)) { named = english ?? said; return subject; }
+        foreach (var (re, subject, english) in loose)
+            if (re.IsMatch(said)) { named = english ?? said; return subject; }
         return null;
     }
 }

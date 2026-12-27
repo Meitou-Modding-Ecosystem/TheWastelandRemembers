@@ -38,7 +38,7 @@ if [ ! -f "$DIR/MeitouClient.dll" ]; then
   unzip -qjo "$DIR/m.zip" '*/MeitouClient.dll' '*/Meitou.Simulation.dll' '*/Meitou.Core.dll' '*/Meitou.Data.dll' '*/0Harmony.dll' -d "$DIR" || { echo "FAIL: unexpected zip layout"; exit 2; }
   # newer releases' simulation needs Silk.NET's core types (0.22.2 nightlies from 20261122.2); the world tests load it from here
   unzip -qjo "$DIR/m.zip" '*/Silk.NET.Core.dll' '*/Silk.NET.Maths.dll' -d "$DIR" 2>/dev/null || true
-  unzip -qjo "$DIR/m.zip" '*/BepuPhysics.dll' '*/BepuUtilities.dll' '*/CoreMathSharp.dll' -d "$DIR" 2>/dev/null || true
+  unzip -qjo "$DIR/m.zip" '*/BepuPhysics.dll' '*/BepuUtilities.dll' '*/CoreMathSharp.dll' '*/StbImageSharp.dll' -d "$DIR" 2>/dev/null || true
   rm -f "$DIR/m.zip"
 fi
 

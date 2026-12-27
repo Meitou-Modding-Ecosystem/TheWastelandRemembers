@@ -77,7 +77,7 @@
      "say": [
       "A good house, /BROTHER/. May the Flame find it clean.",
       "Honest work on honest ground. The Lord of Light sees it.",
-      "You build like a man with faith. Keep it.",
+      "You build like someone with faith. Keep it.",
       "Peace on your roof, traveller. May no darkness cross it.",
       "Not many outlanders keep a decent house.",
       "The faithful would sleep easy here."
@@ -673,7 +673,7 @@
    "lines": [
     {
      "say": [
-      "A /FLATSKIN/ builds. Does he know what he builds on?",
+      "A /FLATSKIN/ builds. Do you know what you build on?",
       "Your wall faces the wrong way. A Shek child would see it.",
       "You hold ground. Can you hold it when warriors come?",
       "Poor ground. Good ground is won, not bought.",
@@ -868,7 +868,7 @@
    "lines": [
     {
      "say": [
-      "A whole settlement. A /FLATSKIN/ doesn't often finish what he starts.",
+      "A whole settlement. It isn't often a /FLATSKIN/ finishes the job.",
       "You have raised a town in the dust.",
       "So many roofs to defend. Do you have so many spears?",
       "The Kingdom may wish to know who rules this place."
@@ -2445,7 +2445,7 @@
     {
      "say": [
       "Good place. A free post, no fees.",
-      "A man who builds his own market. I salute him.",
+      "Somebody who builds their own market. I salute that.",
       "You have a good spot here.",
       "This is how every town in the Empire started. A man, a wall, a fire."
      ]
@@ -3671,7 +3671,7 @@
       "No-hive builds. Strange. What for?",
       "A home with no queen. How does it hold together?",
       "This one builds alone. Odd.",
-      "The drones do not build alone. Why does he?"
+      "The drones do not build alone. Why does this one?"
      ]
     }
    ],

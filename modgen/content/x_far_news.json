@@ -322,6 +322,104 @@
    "one_at_a_time": true,
    "lw_if": [
     {
+     "far_place": "Okran's Shield"
+    }
+   ],
+   "id": "fn_high_inquisitor_valtena_dead",
+   "states": [
+    [
+     "Valtena killed by player",
+     true
+    ]
+   ],
+   "lines": [
+    {
+     "say": [
+      "Word from the Iron Valleys border is that the High Inquisitor of Okran's Shield is dead. Or gone. It changes every time it's told.",
+      "Somebody big died over on the Iron Valleys border. The High Inquisitor of Okran's Shield, I think. Could be wrong.",
+      "A trader swore the High Inquisitor of Okran's Shield was killed. Said an army did it. Probably a handful of drifters with luck.",
+      "I heard the High Inquisitor of Okran's Shield is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+     ]
+    }
+   ]
+  },
+  {
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves"
+   ],
+   "chance": 30,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "far_place": "Okran's Shield"
+    }
+   ],
+   "id": "fn_high_inquisitor_valtena_taken",
+   "states": [
+    [
+     "Valtena imprisoned by player",
+     true
+    ],
+    [
+     "Valtena killed by player",
+     false
+    ]
+   ],
+   "lines": [
+    {
+     "say": [
+      "I heard the High Inquisitor of Okran's Shield was taken. Or killed. Somewhere over on the Iron Valleys border, anyway.",
+      "Story going round that the High Inquisitor of Okran's Shield is in someone's chains. Nobody agrees whose.",
+      "Someone caught the High Inquisitor of Okran's Shield, or so a caravan guard told me. Caravan guards lie.",
+      "Is the High Inquisitor of Okran's Shield dead or just caught? Depends which bar you drink in."
+     ]
+    }
+   ]
+  },
+  {
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves"
+   ],
+   "chance": 30,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lw_if": [
+    {
      "far_place": "Heft"
     }
    ],
@@ -2154,6 +2252,104 @@
       "Story going round that the leader of the Reavers is in someone's chains. Nobody agrees whose.",
       "Someone caught the leader of the Reavers, or so a caravan guard told me. Caravan guards lie.",
       "Is the leader of the Reavers dead or just caught? Depends which bar you drink in."
+     ]
+    }
+   ]
+  },
+  {
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves"
+   ],
+   "chance": 30,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "far_place": "Mourn"
+    }
+   ],
+   "id": "fn_blue_eyes_dead",
+   "states": [
+    [
+     "Blue Eyes killed by player",
+     true
+    ]
+   ],
+   "lines": [
+    {
+     "say": [
+      "Word from the Bonefields is that a smuggler and con artist is dead. Or gone. It changes every time it's told.",
+      "Somebody big died over in the Bonefields. A smuggler and con artist, I think. Could be wrong.",
+      "A trader swore a smuggler and con artist was killed. Said an army did it. Probably a handful of drifters with luck.",
+      "I heard a smuggler and con artist is dead. Couldn't tell you who did it. Everyone I ask names someone different."
+     ]
+    }
+   ]
+  },
+  {
+   "event": "EV_BAR_TALK",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Slave Traders",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves"
+   ],
+   "chance": 30,
+   "repeat": 3,
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "far_place": "Mourn"
+    }
+   ],
+   "id": "fn_blue_eyes_taken",
+   "states": [
+    [
+     "Blue Eyes imprisoned by player",
+     true
+    ],
+    [
+     "Blue Eyes killed by player",
+     false
+    ]
+   ],
+   "lines": [
+    {
+     "say": [
+      "I heard a smuggler and con artist was taken. Or killed. Somewhere over in the Bonefields, anyway.",
+      "Story going round that a smuggler and con artist is in someone's chains. Nobody agrees whose.",
+      "Someone caught a smuggler and con artist, or so a caravan guard told me. Caravan guards lie.",
+      "Is a smuggler and con artist dead or just caught? Depends which bar you drink in."
      ]
     }
    ]

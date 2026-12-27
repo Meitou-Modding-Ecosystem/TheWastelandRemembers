@@ -43,7 +43,7 @@ public static class PanelLines
             rows.Add(new Row("Known as", names[^1], names.Count > 1 ? "Titles: " + string.Join(", ", names) + "." : null));
         }
         if (m.Kills > 0 || m.Fights > 0)
-            rows.Add(new Row(RecordLabel(KillCounterLoaded), $"{m.Kills} {(m.Kills == 1 ? "kill" : "kills")}, {m.FightsWon} of {m.Fights} fights won"));
+            rows.Add(new Row(RecordLabel(KillCounterLoaded), m.Kills == 1 ? $"1 kill, {m.FightsWon} of {m.Fights} fights won" : $"{m.Kills} kills, {m.FightsWon} of {m.Fights} fights won"));
         return rows;
     }
 
@@ -199,7 +199,7 @@ public static class PanelLines
         var result = new List<TLine>(rows.Count);
         foreach (var row in rows)
         {
-            var line = Make<TLine>(row.Label, row.Value, null, row.Tooltip, null);
+            var line = Make<TLine>(Shown(row.Label), Shown(row.Value), null, Shown(row.Tooltip), null);
             if (LwMod.Settings.PanelIcons && titleStyle is not null && row.Label == "Known as") styleProperty!.SetValue(line, titleStyle);
             result.Add((TLine)line);
         }
@@ -211,7 +211,7 @@ public static class PanelLines
         if (context is null || ForItem(Prop<string>(context, "Record") ?? "", Prop<string>(context, "Name") ?? "", Prop<string>(context, "ModTag")) is not { } rows)
             return [];
         // UiItemTooltipLine(Label, Value)
-        return rows.Select(r => (TLine)Make<TLine>(r.Label, r.Value)).ToList();
+        return rows.Select(r => (TLine)Make<TLine>(Shown(r.Label), Shown(r.Value))).ToList();
     }
 
     static readonly Dictionary<(Type, string), PropertyInfo?> props = [];
@@ -223,6 +223,9 @@ public static class PanelLines
     }
 
     static readonly Dictionary<Type, ConstructorInfo> ctors = [];
+    /// <summary>A row's text in the game's language (the record keeps it in English).</summary>
+    static string? Shown(string? text) => text is null ? null : LineLanguage.Shown(UiLanguage.Text(text));
+
     static object Make<TLine>(params object?[] args)
     {
         ConstructorInfo? c;

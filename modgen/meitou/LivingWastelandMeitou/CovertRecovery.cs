@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Reflection;
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Ai;
@@ -127,6 +128,23 @@ internal static class CovertRecovery
         var from = world.Characters.Next[slot].Position;
         return PrisonerHandover.AtExit(world, slot, cage) && AtWork(world, from, cage.Position, cage.UseRange + LockSystem.Reach)
             ? Pick(world, locks, slot, cage) : LockAttempt.NoWorkSpot;
+    }
+
+    /// <summary>What a party without the skill for the lock does instead: cut it, at the game's own rate for a hacksaw. The cage comes open but isn't
+    /// left broken (a lock the game counts as broken never holds again, and it's the player's cage).</summary>
+    internal static LockAttempt CutCage(World world, int slot, Fixture cage, ref float cut)
+    {
+        var table = world.Characters;
+        var from = table.Next[slot].Position;
+        if (cage.Lock is not { EffectivelyLocked: true } held) return LockAttempt.Picked;
+        if (!PrisonerHandover.AtExit(world, slot, cage) || !AtWork(world, from, cage.Position, cage.UseRange + LockSystem.Reach)) return LockAttempt.NoWorkSpot;
+        if (table.Cold(slot) is not { } cutter || cutter.StaggeredUntil > world.Tick) return LockAttempt.Working;
+        if (TaskStart.OnAiWalk(table, slot)) TaskStart.Stand(table, slot);
+        cut += Math.Clamp(0.01f * (cutter.Stats?[StatsEnumerated.Strength] ?? 0), 0.05f, 0.2f) * 2 * world.TickSeconds * Cadence;
+        if (cut < held.Hardness) return LockAttempt.Working;
+        held.Locked = false;
+        world.Fixtures.Touch(cage);
+        return LockAttempt.Picked;
     }
 
     internal static LockAttempt Approach(World world, int slot, Vector3 at)

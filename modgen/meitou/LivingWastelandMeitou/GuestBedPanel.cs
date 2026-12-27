@@ -39,12 +39,12 @@ internal static class GuestBedPanel
             {
                 if (!LwMod.Settings.GuestBeds || building.GetValue(panel) is not { } selected ||
                     owned.GetValue(selected) is not true) return Array.Empty<object>();
-                const string tooltip = "Only visiting traders can book this bed. They pay when they lie down.";
+                string tooltip = LineLanguage.Shown("Only visiting traders can book this bed. They pay when they lie down.");
                 if (NetBridge.Replica)
                 {
                     var remote = NetMenus.ForBuilding(instance.GetValue(selected) as string) ?? NetMenus.ForBuilding(site.GetValue(selected) as string);
                     if (remote is null) return Array.Empty<object>();
-                    return new[] { ctor.Invoke([remote.Caption, tooltip, (Action)(() => NetMenus.Send(remote, []))]) };
+                    return new[] { ctor.Invoke([LineLanguage.Shown(remote.Caption), tooltip, (Action)(() => NetMenus.Send(remote, []))]) };
                 }
 
                 var available = Volatile.Read(ref rows);
@@ -55,7 +55,7 @@ internal static class GuestBedPanel
                     if (key is null || !available.TryGetValue(key, out row)) return Array.Empty<object>();
                 }
 
-                string caption = Caption(row.Offered);
+                string caption = LineLanguage.Shown(Caption(row.Offered));
                 Action press = () => enqueue.Invoke(panel,
                     [new GuestBedChoice(row.Session, key, !row.Offered) { Tick = (long)tick.GetValue(panel)! }]);
                 return new[] { ctor.Invoke([caption, tooltip, press]) };

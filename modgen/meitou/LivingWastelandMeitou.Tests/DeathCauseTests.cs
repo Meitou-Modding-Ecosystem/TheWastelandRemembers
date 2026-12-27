@@ -68,4 +68,43 @@ public class DeathCauseTests
         Assert.Null(back.FallenMembers[1].Cause);
         Assert.Equal("Dust Bandit", back.FallenMembers[1].Killer);
     }
+
+    /// <summary>A save as an earlier build left it: nothing says which Dust Bandit it was.</summary>
+    static SquadRecord Loaded(SquadRecord r, bool earlierBuild)
+    {
+        if (earlierBuild)
+            for (int i = 0; i < r.FallenMembers.Count; i++)
+                ((List<Fallen>)r.FallenMembers)[i] = r.FallenMembers[i] with { KillerMark = null };
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) r.Write(w);
+        ms.Position = 0;
+        var back = Squad();
+        using (var rd = new BinaryReader(ms)) Assert.True(back.Read(rd));
+        return back;
+    }
+
+    // SWEEP.md F24
+    [Fact]
+    public void A_death_from_an_earlier_build_is_avenged_by_the_name_one_kill_each()
+    {
+        var r = Squad();
+        r.Died("Ruka", 48, "Stack", "Dust Bandit", "Dust Bandits", null);
+        r.Died("Hollin", 50, "Stack", "Dust Bandit", "Dust Bandits", null);
+        var old = Loaded(r, earlierBuild: true);
+        Assert.Empty(old.Avenge("Beep", "Dust Bandit", "Hungry Bandits", null, "7", ownName: false));
+        Assert.Equal(["Ruka"], old.Avenge("Beep", "Dust Bandit", "Dust Bandits", null, "8", ownName: false));
+        Assert.Equal(["Hollin"], old.Avenge("Beep", "Dust Bandit", "Dust Bandits", null, "9", ownName: false));
+        Assert.Empty(old.Avenge("Beep", "Dust Bandit", "Dust Bandits", null, "10", ownName: false));
+    }
+
+    [Fact]
+    public void A_death_this_build_saw_needs_the_very_killer_after_a_load_too()
+    {
+        var r = Squad();
+        r.Died("Ruka", 48, "Stack", "Dust Bandit", "Dust Bandits", null, killerMark: "8");
+        r.Died("Hollin", 50, "Stack", "Dust Bandit", "Dust Bandits", null);                      // this client couldn't tell which one
+        var back = Loaded(r, earlierBuild: false);
+        Assert.Empty(back.Avenge("Beep", "Dust Bandit", "Dust Bandits", null, "7", ownName: false));
+        Assert.Equal(["Ruka"], back.Avenge("Beep", "Dust Bandit", "Dust Bandits", null, "8", ownName: false));
+    }
 }

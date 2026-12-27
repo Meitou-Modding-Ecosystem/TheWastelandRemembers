@@ -55,6 +55,8 @@
       "id": "gq_uc_edge",
       "event": "EV_I_SEE_NEUTRAL_SQUAD",
       "factions": ["United Cities"],
+      "packages": ["civilian normal", "Empire bar patron"],
+      "packages_only": true,
       "player_only": true,
       "if": [
         {"cond": "DC_IN_COMBAT", "who": "me", "cmp": "==", "value": 0},

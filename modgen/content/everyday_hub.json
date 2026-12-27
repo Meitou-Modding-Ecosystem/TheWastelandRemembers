@@ -1441,12 +1441,6 @@
       "Hash goes north, cats come south. You look like you're heading in a direction.",
       "I can smell that from here, friend. Nice.",
       "Careful with the Cities border. They're quite protective about what they make themselves."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -1473,7 +1467,7 @@
       "That is a heavy bag. That is a very heavy bag. Mind who sees it.",
       "Something in there's worth a fight. I just can't tell what.",
       "A bag like that draws eyes.",
-      "You carry like a man with something to lose. Careful with that.",
+      "You carry like someone with something to lose. Careful with that.",
       "Whatever it is, the Holy Nation would kill for it."
      ]
     }
@@ -1510,12 +1504,6 @@
       "You carry trouble in your pack, but you carry it among friends.",
       "If the law asks, you were never here. If the law pays, you were.",
       "I have a blind eye for people I like. Mind that I don't have two."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -1615,12 +1603,6 @@
       "A skeleton. Alive. Walking. I may need to sit down, and then write all of this down.",
       "There is a repair kit in my pack that is older than I am. It is yours if you ask.",
       "Do you mind if I measure your arm? For science. And, yes, for greed, a little."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ],
@@ -1646,12 +1628,6 @@
       "The sun is a bad idea. You know it, I know it. Walk in the shade of an old wall with me.",
       "I would say it is good to see you. I do not know what I am saying.",
       "Your joints click. So do mine. It's a kind of conversation."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ],
@@ -1911,14 +1887,8 @@
       "Who made that arm? I want to know. I want to know right now.",
       "The wiring on that limb is a work of art. The pain it took to install isn't. How are you managing?",
       "I have spares, if you need. Don't mention the price. We'll both be embarrassed.",
-      "A man who wears the old craft. Respect. And a drink, if you have the time.",
+      "Someone who wears the old craft. Respect. And a drink, if you have the time.",
       "You're carrying a piece of history on your shoulder. Treat it with the dignity of a museum."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ],
@@ -2158,12 +2128,6 @@
       "I've seen the look. Hunger first takes the colour out of the eyes, then the manners.",
       "Sit. Eat what I can spare. Pay later. Or never. I have a bad memory for hungry friends.",
       "You're one of the walking hungry. They fill the wastes these days. I wish there were a cure."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -2345,7 +2309,7 @@
    ],
    "player_only": true,
    "chance": 24,
-   "repeat": 2,
+   "repeat": 3,
    "if": [
     {
      "cond": "DC_STARVING",
@@ -2355,17 +2319,17 @@
    ],
    "lines": [
     {
+     "give_items": [
+      [
+       "Bread",
+       1
+      ]
+     ],
      "say": [
       "You are wasting away. There is bread in my pack. Take it. No payment.",
       "Feed yourself first. The rest of the world can wait for a plump man.",
       "Pale lips, hollow cheeks. I know that hunger.",
       "Slowly, now. Eating fast hurts after a long fast. I learned that the hard way."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -2618,12 +2582,6 @@
       "Do not die in front of me. I have a very small tolerance for it today.",
       "That's a lot of blood for one person. Keep it where it belongs.",
       "A man that pale ought to be lying down. Get yourself wrapped up."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -2761,7 +2719,7 @@
       "A servant with shackles. Fine. The Cities have a law for that, and a very long list of exceptions.",
       "I'd ask who owns you, but I wouldn't like the answer to be a noble.",
       "Don't make eye contact with the guards. They see a collar, they see a stamp.",
-      "You have the look of a man who has been very busy and very unpaid."
+      "You have the look of someone who has been very busy and very unpaid."
      ]
     }
    ],
@@ -2790,7 +2748,7 @@
    "lines": [
     {
      "say": [
-      "That one belongs to someone. I know the brand. Get him to a station before I get ideas.",
+      "That one belongs to someone. I know the brand. Get to a station before I get ideas.",
       "A runaway or a loan? I can't tell. Fortunately, I can charge for both.",
       "Looks like decent stock. A bit of rust on the manners.",
       "I hope you have your papers. Otherwise the three of us will have an awkward conversation."
@@ -2854,7 +2812,7 @@
   },
   {
    "id": "ev_slave_free",
-   "event": "EV_I_SEE_ALLY_PLAYER",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers",
     "Flotsam Ninjas"
@@ -2877,12 +2835,6 @@
       "I wore iron too. Don't look down. Look at the road. It's longer than the chain.",
       "Your shackles won't outlast the week. I give you my word, and my word is good.",
       "There are folk who will break that lock. Speak to the first one who doesn't look away."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -2944,7 +2896,7 @@
     {
      "say": [
       "I know that brand. That one is mine, or somebody's. Hold still.",
-      "A runaway! Take him alive, or take him in several pieces, but take him.",
+      "A runaway! Alive, or in several pieces, but bring that one back.",
       "You thought the wastes would hide you? Somebody always sells a runaway for a few cats.",
       "There you are, little bird. The cage is warm, and it's waiting.",
       "Papers or chains. You choose. I have both, and I'm not particular."
@@ -2982,7 +2934,7 @@
   },
   {
    "id": "ev_escaped_free",
-   "event": "EV_I_SEE_ALLY_PLAYER",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers",
     "Flotsam Ninjas"
@@ -3004,12 +2956,6 @@
       "Welcome, friend. Nobody here will ask you to explain a scar. We have the same ones.",
       "Keep going. Find food, find a door without a lock, find someone who asks your name and doesn't use it.",
       "I know the stare. You're listening for footsteps behind you. There are none."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
      ]
     }
    ]
@@ -3073,7 +3019,7 @@
      "say": [
       "Those shackles are locked. I'm not asking. I'm merely counting the turns of the key.",
       "A locked wrist on a free man. The key is somewhere, and so is the one who holds it.",
-      "You walk like a man who owes the world a very specific debt.",
+      "You walk like someone who owes the world a very specific debt.",
       "I know where the nearest file is. I won't mention it, but I know.",
       "Nobody chains himself. Whoever did that to you has a reason, and you have a problem."
      ]
@@ -3111,7 +3057,7 @@
   },
   {
    "id": "ev_shackles_free",
-   "event": "EV_I_SEE_ALLY_PLAYER",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Anti-Slavers",
     "Flotsam Ninjas"
@@ -3133,12 +3079,6 @@
       "That lock is nothing. I have opened worse. I'll open it, if you let me.",
       "Walk with me. I'll tell you when to stop.",
       "You don't owe me a word. You only owe yourself the next step."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -3204,16 +3144,10 @@
     {
      "say": [
       "A live delivery. Good. The station pays on arrival, and the paperwork is only a morning.",
-      "Hand him over at the desk and ask for the receipt. It is a surprise how often people forget the receipt.",
-      "Is that the one on the poster? You carried him in. Not bad.",
-      "The law approves. The law also warns you to watch his hands, and his friends.",
+      "Hand that one over at the desk and ask for the receipt. It is a surprise how often people forget the receipt.",
+      "Is that the one on the poster? Carried all the way in. Not bad.",
+      "The law approves. The law also warns you to watch the prisoner's hands, and the prisoner's friends.",
       "A prisoner and a poster. Well done. Watch your back on the way out."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ],
@@ -3252,10 +3186,10 @@
    "lines": [
     {
      "say": [
-      "A bounty on your shoulder. Don't stop here, friend. His friends may be looking for him.",
-      "You carry a man worth money. And a fool to carry him in the open.",
+      "A bounty on your shoulder. Don't stop here, friend. Bounties have friends, and friends come looking.",
+      "That's money you're carrying. And only a fool carries money in the open.",
       "Bounty hunters. Always the same face. Pale. Greedy.",
-      "He doesn't look worth the weight. But I suppose the weight is the point.",
+      "Doesn't look worth the weight, that one. But I suppose the weight is the point.",
       "A live one is worth more than a dead one. That's the first rule."
      ]
     }
@@ -3281,9 +3215,9 @@
     {
      "say": [
       "A sinner in hand. The Flame is pleased with those who bring them in.",
-      "If that one is a heretic, bring him to the pyre. If he's a thief, bring him to the magistrate. If neither, bring him home.",
-      "Carry him gently. The Flame punishes carelessness with the same fervour as crime.",
-      "I would help you carry him. I would not help you ask where."
+      "If that is a heretic, take them to the pyre. If that is a thief, take them to the magistrate. If neither, take them home.",
+      "Carry your prisoner gently. The Flame punishes carelessness with the same fervour as crime.",
+      "I would help you carry that one. I would not help you ask where."
      ]
     }
    ]
@@ -3318,11 +3252,11 @@
    "lines": [
     {
      "say": [
-      "A corpse on your back. Who was he? Let me guess: expensive.",
+      "A corpse on your back. Who was it? Let me guess: expensive.",
       "Dead men pay half. A rule older than the Cities. Don't argue with it.",
-      "He bleeds on your boots. That's a very personal kind of work.",
+      "There's blood on your boots, and it isn't yours. That's a very personal kind of work.",
       "The vultures will want a word about that. They won't get one.",
-      "Whoever he was, he's lighter now. That's a mercy, I suppose.",
+      "Whoever that was, they're past all worry now. That's a mercy, I suppose.",
       "That smell isn't pleasant. That smell is a kind of paycheque."
      ]
     }
@@ -3348,9 +3282,9 @@
     {
      "say": [
       "You kill, and you carry. A hunter. Not a warrior.",
-      "He fell well, I hope. Not in his sleep.",
+      "A good fall, I hope. Not in bed asleep.",
       "A kill for coin. The Kingdom does not praise it. The Kingdom does not blame it either.",
-      "Carry him elsewhere. We don't mourn the ones who fall to mercenaries."
+      "Carry your dead elsewhere. We don't mourn the ones who fall to mercenaries."
      ]
     }
    ]
@@ -3374,9 +3308,9 @@
    "lines": [
     {
      "say": [
-      "A body. If he was a sinner, he has already been judged. If not, may the Flame show mercy.",
-      "The dead are not mine to pass judgement on. Take him to the registry, quietly.",
-      "I'll say a word for the departed. Not for the killer. The killer has his own account to settle.",
+      "A body. A sinner has already been judged. If this was no sinner, may the Flame show mercy.",
+      "The dead are not mine to pass judgement on. Take the body to the registry, quietly.",
+      "I'll say a word for the departed. Not for the killer. The killer has an account of their own to settle.",
       "Hard work, bringing them in. The Lord of Light knows its worth."
      ]
     }
@@ -3403,17 +3337,11 @@
    "lines": [
     {
      "say": [
-      "Fresh stock, and still warm. You have an eye for it, friend. Where did you find him?",
+      "Fresh stock, and still warm. You have an eye for it, friend. Where did you find this one?",
       "Beaten, bound and carried. A fine trade. I know three buyers who would take that off your hands.",
       "I give twice what the stations do and ask only a quarter of the questions.",
-      "Bring him to a market soon, or I'll meet you on the road with a better offer.",
-      "Don't drop him. He's worth more whole than in parts, though I'd pay for either."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
+      "Get that one to a market soon, or I'll meet you on the road with a better offer.",
+      "Don't drop the goods. Worth more whole than in parts, though I'd pay for either."
      ]
     }
    ]
@@ -3438,7 +3366,35 @@
    "lines": [
     {
      "say": [
-      "Put him down. Put him down now, or I'll take him from your hands and your hands from your arms.",
+      "Put them down. Put them down now, or I'll take them from your hands and your hands from your arms.",
+      "A slaver carrying a body! Don't look away. Look at what you are.",
+      "You may wear a different coat, but I know the walk.",
+      "I won't let you sell that man. I'd sooner sell you."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ev_enslave_free_n",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Anti-Slavers",
+    "Flotsam Ninjas"
+   ],
+   "player_only": true,
+   "chance": 29,
+   "repeat": 3,
+   "if": [
+    {
+     "cond": "DC_CARRYING_SOMEONE_TO_ENSLAVE",
+     "who": "target",
+     "value": 1
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Put them down. Put them down now, or I'll take them from your hands and your hands from your arms.",
       "A slaver carrying a body! Don't look away. Look at what you are.",
       "You may wear a different coat, but I know the walk.",
       "I won't let you sell that man. I'd sooner sell you."
@@ -3497,8 +3453,8 @@
     {
      "say": [
       "The Flame has a use for every heretic. Whether it's a collar or a pyre, I don't decide.",
-      "Don't drag him past the faithful. Take the back way, with the rest of the cargo.",
-      "I would not carry a man I did not hate. Do you hate him? That is the real question.",
+      "Don't drag that one past the faithful. Take the back way, with the rest of the cargo.",
+      "I would not carry anyone I did not hate. Do you hate this one? That is the real question.",
       "You break a man's back for coin. I break my own in prayer."
      ]
     }
@@ -3532,10 +3488,10 @@
    "lines": [
     {
      "say": [
-      "Whose is that? Never mind. I don't want to know. Just don't let him wake near me.",
-      "Sell him in the next town. Sell him fast. Sell him far from anyone who knew him.",
+      "Whose is that? Never mind. I don't want to know. Just don't let that one wake near me.",
+      "Sell in the next town. Sell fast. Sell far from anyone who knows that face.",
       "A body on your shoulder, a coin in your eye. You're in the right trade.",
-      "Every slave starts as a free man. It's only a matter of who carries him."
+      "Every slave starts out free. It's only a matter of who does the carrying."
      ]
     }
    ]
@@ -4124,9 +4080,9 @@
     {
      "say": [
       "You hum with cats. I can hear them from here. Sweet.",
-      "A man with that much money doesn't need all of it.",
+      "Nobody with that much money needs all of it.",
       "I'm only looking. Looking is free.",
-      "You have the walk of a man with a very full purse and a very empty escort.",
+      "You have the walk of someone with a very full purse and a very empty escort.",
       "How many cats? A guess is enough. A hundred would do me. A thousand would be rude."
      ]
     }
@@ -4564,7 +4520,7 @@
       "That's a stolen look. Whose throat did you cut for it?",
       "You wear our colours, or something near them. I'd explain it to the boss, if I were you.",
       "Don't pretend. I know a costume when I see one.",
-      "You look familiar. You look like a man who has done this before."
+      "You look familiar. You look like someone who has done this before."
      ]
     }
    ]
@@ -4847,7 +4803,7 @@
      "say": [
       "No blade, no bow, nothing. A brave way to travel.",
       "Walking about with empty hands, friend. Brave, or lost.",
-      "You look like a man who has never been robbed. Lucky.",
+      "You look like someone who has never been robbed. Lucky.",
       "I don't need to threaten you. The road does that on its own.",
       "Lost your sword, or lost your mind? Either way, mind the road."
      ]
@@ -4905,12 +4861,6 @@
       "Good. You aren't armed. I like that. Keep it that way as long as you're in the Cities.",
       "Unarmed out here? You're either a monk or a madman.",
       "If anyone asks, I didn't tell you to buy a knife. Buy two."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ],
@@ -5045,12 +4995,6 @@
       "A good company. A strong company. Not as strong as a hundred Shek, but strong.",
       "If you come in numbers, come in honour.",
       "Do you count your warriors, or do you count what they have killed?"
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -5079,12 +5023,6 @@
       "You tread like a cat with a conscience. That's rare, and I don't trust it.",
       "If you are going to steal, do it somewhere less crowded. I would hate to be an accessory.",
       "Not bad. Not good. The footwork is fine. It is the face that gives it away."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -5319,12 +5257,6 @@
       "A friend returns. We have missed you, in our own awkward fashion.",
       "You look better than the rumours said.",
       "I kept a place for you. I wouldn't let anyone near it. Not really. But I thought about it."
-     ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       1
-      ]
      ]
     }
    ]
@@ -5579,6 +5511,8 @@
   },
   {
    "id": "ev_mem_hn_new",
+   "target_races": ["Greenlander", "Scorchlander", "Shek", "Hive Prince", "Hive Prince South Hive", "Hive Soldier Drone", "Hive Soldier Drone South Hive", "Hive Worker Drone", "Hive Worker Drone South Hive"],
+   "note": "The Nation holds that Skeletons are the Deceiver's and attacks them on its land (Fandom wiki, The Holy Nation): no blessing for one.",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "The Holy Nation"

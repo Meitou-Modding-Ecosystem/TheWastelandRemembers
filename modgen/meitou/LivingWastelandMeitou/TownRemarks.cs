@@ -83,11 +83,11 @@ internal sealed class TownRemarks
     }
 
     // the nearest awake local of the town's own faction who can see the squadmate
-    internal static CharacterId? Witness(World world, PopulationData data, int town, Vector3 at)
+    internal static CharacterId? Witness(World world, PopulationData data, int town, Vector3 at, float sight = Sight)
     {
         var table = world.Characters;
         CharacterId? best = null;
-        float bestD = Sight * Sight;
+        float bestD = sight * sight;
         for (int s = 0; s < table.HighWater; s++)
         {
             if (table.Next[s] is not { Alive: true, Dormant: false } next) continue;

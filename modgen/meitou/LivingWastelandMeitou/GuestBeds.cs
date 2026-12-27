@@ -59,6 +59,9 @@ public sealed class GuestBeds(PopulationData data) : ITickSystem, IModSaveData, 
         allowed || LwMod.Settings.GuestBeds && worlds.TryGetValue(world, out var system) &&
         Volatile.Read(ref system.admissions).TryGetValue(bed, out var booked) && booked == guest;
 
+    internal static bool Booked(World world, CharacterId guest) =>
+        LwMod.Settings.GuestBeds && worlds.TryGetValue(world, out var system) && Volatile.Read(ref system.admissions).ContainsValue(guest);
+
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         if (!LwMod.Settings.GuestBeds) return;
@@ -123,7 +126,7 @@ public sealed class GuestBeds(PopulationData data) : ITickSystem, IModSaveData, 
                 room.Paid = room.Booked;
                 if (LwDeeds.For(world) is { } deeds && deeds.Record.NewEvent(FirstGuestEvent(town.Number)))
                     deeds.Record.Note($"{guest.Name} paid for a bed at {town.Name}.", world.GameHours, town.Name);
-                world.Post(UiLanguage.Format("A guest paid {0} cats for a bed.", Fee));
+                world.PostShown(UiLanguage.Format("A guest paid {0} cats for a bed.", Fee));
                 LwMod.Log($"guest beds: {guest.Name} paid {Fee} cats at {town.Name}");
             }
             else if (town is not null)

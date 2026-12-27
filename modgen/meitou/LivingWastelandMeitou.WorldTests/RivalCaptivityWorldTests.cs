@@ -149,7 +149,7 @@ public sealed class RivalCaptivityWorldTests
         Assert.Equal("hunting", Assert.Single(rivals.Told()).Phase);
         Assert.DoesNotContain("taken", Assert.Single(rivals.AtlasRows(null, 2)).Row);
         Assert.False(Assert.IsType<bool>(Assert.Single(WastelandApi.Rivals())["PursuitPaused"]));
-        Assert.Single(world.TakeMessages(), m => m.Contains("Nyla is hunting"));
+        Assert.Single(world.TakeMessages(), m => m.Contains("Nyla, who ") && m.Contains("is hunting you"));
     }
 
     [Theory]

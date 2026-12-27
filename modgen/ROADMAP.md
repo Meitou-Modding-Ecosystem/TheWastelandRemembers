@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-22 (build dh, Meitou 0.17.3 through 0.47.x).
+Updated 2026-12-26 (build dj, Meitou 0.17.3 through 0.60.x).
 
 
 For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
@@ -31,7 +31,7 @@ Players asked for the existing features to work properly before more are added, 
 - **The chronicle.** More chapters: kindness, outposts, outlaws.
 - **Meitou's newer hooks.** How someone left a cell (bought free, broke out, released) and how a limb was lost, so the record says what
   really happened.
-- **Translations.** The interface text is already gathered in one catalogue, ready to translate.
+- **Translations.** Nine languages are in (dj). About 600 of the newest lines are still in English.
 
 ## Later: bigger or depending on others
 - Records added from your real load order: criers, gossip and titles for modded factions and towns.
@@ -45,6 +45,17 @@ Players asked for the existing features to work properly before more are added, 
 - Criers with something to say in towns that are quiet now, starting with the Fishing Villages.
 
 ## Recently done
+- Prisoners matter: a caged gang leader's men may come for them, and the Western Hive pays for its Queen (di).
+- Squadmates call each other by nicknames they've earned (di).
+- Five wanted outlaws who never appeared can be found, and go for your squad only (di).
+- Tora's duel can be finished, and a dozen jobs that almost nobody could offer are easier to find (di).
+- One person in a squad offers work instead of all of them, which also makes holding Alt lighter (di).
+- Rivals mostly keep their own names (di).
+- Nine languages, translated by Beep Tofuson, who also wrote the first version of the code behind them (Russian in di, the rest in dj).
+- A rival's name over their head, and their story in the Atlas. Jame's idea (dj).
+- With the script refused by Meitou, the mod's people stay quiet and pay nothing. Reported by SMIDGE and Porkatree (dj).
+- The mod's rules work in translated games (di).
+- Off by default: hunters who rob a beaten squad and leave, and a bar of your own (di).
 - The twelve recruits can be hired again, and pay is only taken when they join (dh).
 - Prisoners say the lines they were given (dh).
 - Jobs and contracts on an outlaw stop once they're dead (dh).
@@ -59,7 +70,7 @@ Players asked for the existing features to work properly before more are added, 
 - The Squad record's What's active tab no longer makes the window vanish (dg).
 - Locals asked for news talk about Supply Lines' sieges, hunger, prices and shortages, and its caravans stay its own (dg).
 - Wild-squad rivals use Meitou's TakeWildSquad when a Meitou build has it, and turn it off if it fails (dg).
-- Runs on Meitou up to 0.47 (dg).
+- Runs on Meitou up to 0.60 (dj).
 - Outlaws stay out of zones they outclass: Skin Bandits back in the Sonorous Dark, not next to the Hub (de).
 - Caravan traders trade again instead of offering jobs on every Trade click (de).
 - Works with Excavation: an outlaw's gang in one of its caves stays there (de).

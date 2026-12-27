@@ -58,7 +58,7 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
     internal static void NoteRole(World world, string key, CharacterCold member)
     {
         if (!worlds.TryGetValue(world, out var book)) return;
-        bool skeleton = member.Race?.Name?.Contains("Skeleton", StringComparison.OrdinalIgnoreCase) == true;
+        bool skeleton = EnglishNames.Race(member.Race?.Name)?.Contains("Skeleton", StringComparison.OrdinalIgnoreCase) == true;
         float fighting = 0, building = 0, farming = 0;
         if (member.Stats is { } s)
         {
@@ -288,7 +288,7 @@ internal static class GravePanel
                     if (remote) NetBridge.Send("grave-choose", chosen, 0, 0);
                     else enqueue.Invoke(panel, [new GraveChoice(session, chosen) { Tick = (long)tick.GetValue(panel)! }]);
                 };
-                return new[] { ctor.Invoke([row.Caption, row.Tooltip, press]) };
+                return new[] { ctor.Invoke([LineLanguage.Shown(row.Caption), LineLanguage.Shown(row.Tooltip), press]) };
             }
 
             var parameter = Expression.Parameter(context, "panel");

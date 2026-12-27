@@ -16,8 +16,9 @@ public static class CageBeastRules
     /// <summary>One remark per caravan, and per town for the squad's own beast, in this many game hours.</summary>
     public const double Quiet = 24;
 
-    /// <summary>How close (metres) a squadmate has to be before anyone remarks.</summary>
-    public const float Near = 40;
+    /// <summary>How close a squadmate has to be before anyone remarks, and how far from its crew a cage is still theirs: 40 m and 30 m in
+    /// the game's units (tenths of a metre; SWEEP.md: written as metres, it took someone standing 4 m away).</summary>
+    public const float Near = 400, CageNear = 300;
 
     public static Kind Of(string? template) => template switch
     {

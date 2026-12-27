@@ -1,6 +1,8 @@
 using System.Numerics;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Factions;
+using Meitou.Simulation.Population;
 
 namespace LivingWasteland.MeitouMod;
 
@@ -30,6 +32,9 @@ public static class TestCaptive
         }, hasField: true);
     }
 
+    /// <summary>The same as typing the name in the row, for the shortcuts.</summary>
+    internal static void Ask(string name) { lock (requests) requests.Enqueue(name); }
+
     /// <summary>The record and display name a typed name means, or null.</summary>
     internal static (string Record, string Name)? Resolve(string typed, IReadOnlyList<CampCode> outlaws)
     {
@@ -45,6 +50,14 @@ public static class TestCaptive
         return null;
     }
 
+    /// <summary>The faction id of the gang the character leads. The outlaws' own records name none, only their gangs' do, so a spawn of the record
+    /// alone put them in the first faction hostile to the player (Bloodraiders on the test bench, 2026-12-23) and nobody of theirs could come for
+    /// them. The queen's names none either: hers is the Western Hive. Null, the record's own faction, for anyone else.</summary>
+    internal static string? GangFaction(PopulationData? data, string record, IReadOnlyList<CampCode> outlaws) =>
+        outlaws.Select(o => o.Character == record ? o.Squad : o.Successor is { } s && s.Character == record ? s.Squad : null).FirstOrDefault(q => q is not null)
+            is { } squad ? data?.Db.Find(squad)?.GetReferences("faction").Select(f => f.TargetStringId).FirstOrDefault()
+            : record == PrisonerCases.WesternQueen ? data?.Factions.FirstOrDefault(f => f.BaseName == "Western Hive")?.Id : null;
+
     /// <summary>Spawns queued captives and knocks each out once Meitou has made it. Called every tick (lw-state).</summary>
     internal static void Tick(World world)
     {
@@ -54,7 +67,9 @@ public static class TestCaptive
             if (world.Uniques.Find(w.Record) is { } unique && !unique.Handle.IsNone)
             {
                 world.Commands.Enqueue(new DebugKnockOut([unique.Handle], (float)KnockOutSeconds) { Tick = world.Tick });
-                string hostile = MakeHostile(world, unique.Handle);
+                string hostile = w.Record == PrisonerCases.WesternQueen ? "" : MakeHostile(world, unique.Handle);  // no gang comes for her: an envoy does, from a hive that still talks
+                GiveBounty(world, unique.Handle);
+                GiveRoad(world, unique.Handle, w.Record);
                 Report($"test captive: {w.Name} spawned and knocked out; carry them to a cage{hostile}");
                 waiting = null;
             }
@@ -78,7 +93,7 @@ public static class TestCaptive
             Report("test captive: select one of your characters first");
             return;
         }
-        // the record's own faction: the four-argument DebugSpawn (Meitou 0.23+) with no faction named uses it; the floor's has none
+        // in their gang's faction: with no faction named, the four-argument DebugSpawn (Meitou 0.23+) uses the record's own; the floor's has none
         var spawnType = typeof(DebugSpawn);
         var ctor = spawnType.GetConstructors().FirstOrDefault(c => c.GetParameters().Length == 4);
         if (ctor is null)
@@ -86,7 +101,7 @@ public static class TestCaptive
             Report("test captive: this Meitou cannot spawn in a chosen faction (needs 0.23 or newer)");
             return;
         }
-        var spawn = (DebugSpawn)ctor.Invoke([found.Record, new Vector2(at.X, at.Z), null, null]);
+        var spawn = (DebugSpawn)ctor.Invoke([found.Record, new Vector2(at.X, at.Z), GangFaction(LwState.For(world).Data, found.Record, camps), null]);
         world.Commands.Enqueue(spawn with { Tick = world.Tick });
         waiting = (found.Record, found.Name, world.Tick);
         Report($"test captive: spawning {found.Name}");
@@ -109,6 +124,35 @@ public static class TestCaptive
     }
 
     internal const float HostileLine = -30;
+
+    /// <summary>A debug spawn rolls no bounty (only the population's own spawns do), so no police chief paid for the outlaw lying beside you (seen
+    /// on the test bench, 2026-12-23). They get the one their record gives anyone the game makes from it.</summary>
+    internal static void GiveBounty(World world, CharacterId captive)
+    {
+        if (LwState.For(world).Data is not { } data || !world.Characters.TryResolveNext(captive, out int slot) ||
+            world.Characters.Cold(slot) is not { Bounties: null } cold) return;
+        cold.Bounties = Meitou.Simulation.Crime.SpawnBounties.Roll(data, data.Db.Find(cold.RecordId), world.Seed, captive, world.Tick);
+    }
+
+    /// <summary>A debug spawn belongs to no town and no party, so the captive was gone after a load and nobody could walk them home out of sight (the
+    /// test bench, 2026-12-23). They get what the game gives anybody it cages: a party of their own, from their gang's squad and nearest home.</summary>
+    internal static bool GiveRoad(World world, CharacterId captive, string record)
+    {
+        if (LwState.For(world).Data is not { } data || !world.Characters.TryResolveNext(captive, out int slot) ||
+            world.Characters.Cold(slot) is not { } cold || world.Squads.Find(cold.SquadId) is not { PlatoonId: < 0 } squad) return false;
+        if (squad.Town < 0)
+        {
+            var at = world.Characters.Next[slot].Position;
+            int home = Enumerable.Range(0, Math.Min(data.Sites.Count, data.SiteFactions.Count))
+                .OrderBy(i => data.SiteFactions[i] == cold.Faction ? 0 : 1).ThenBy(i => Vector3.DistanceSquared(data.Sites[i].Position, at)).DefaultIfEmpty(-1).First();
+            if (home < 0) return false;
+            typeof(Squad).GetProperty(nameof(Squad.Town))!.SetValue(squad, home);
+        }
+        string? theirs = record == PrisonerCases.WesternQueen ? "96294-Dialogue.mod"
+            : camps.Select(o => o.Character == record ? o.Squad : o.Successor is { } s && s.Character == record ? s.Squad : null).FirstOrDefault(q => q is not null);
+        if (theirs is not null && data.Db.Find(theirs) is not null) typeof(Squad).GetProperty(nameof(Squad.TemplateId))!.SetValue(squad, theirs);
+        return EscortStandIns.GiveRoad(world, cold, captive);
+    }
 
     static Vector3? Beside(World world)
     {

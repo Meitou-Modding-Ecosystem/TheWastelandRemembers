@@ -132,7 +132,7 @@
     "Tech Hunters"
    ],
    "player_only": true,
-   "chance": 50,
+   "chance": 100,
    "repeat": 6,
    "score": 0,
    "if": [
@@ -157,7 +157,11 @@
      "say": [
       "Hear this! Books and old tech bought, fair prices for what the ruins give up.",
       "The ruins are open to those brave enough.",
-      "Bring back what the old world left. The Hunters pay in cats."
+      "Bring back what the old world left. The Hunters pay in cats.",
+      "The Machinists want old parts. Don't polish them and don't open them.",
+      "Going into the ruins? Take splints, and tell someone which way you went.",
+      "A map costs less than a funeral. Buy the map.",
+      "Room at the bar for anyone off the road. Boots off the table."
      ]
     }
    ]
@@ -350,6 +354,125 @@
       "Caravan leaving at dawn if anyone wants to walk with it.",
       "Buying hides and copper. Good rates.",
       "Keep the peace in here and nobody gets hurt."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr_dc",
+   "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
+   "factions": [
+    "Deadcat"
+   ],
+   "player_only": true,
+   "chance": 100,
+   "repeat": 6,
+   "score": 0,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Catch is in! Fresh fish, while it's still fresh!",
+      "Somebody's goat is in the fish again. Come and get it.",
+      "Nobody walks out alone after dark. Not with what's out there.",
+      "We lost a whole city once. Keep your eyes open and we'll keep the village.",
+      "Dust Bandits about. Hide the good fish.",
+      "Strangers in the village. Be polite, and count your knives after."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr_fl",
+   "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
+   "factions": [
+    "Flotsam Ninjas"
+   ],
+   "player_only": true,
+   "chance": 100,
+   "repeat": 6,
+   "score": 0,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Keep it down out there. The Nation has ears in these woods.",
+      "Cannibals near the paths again. Nobody goes out alone.",
+      "New faces in from the Nation. Find them a blanket, and don't ask what they left.",
+      "Okran's light on you all, whatever the priests say.",
+      "Blades sharp, fires low. You know the rule.",
+      "Supplies are late. Go easy on the food."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr_mg",
+   "event": "EV_I_SEE_PLAYER_NICE_BUILDING",
+   "factions": [
+    "Mongrel"
+   ],
+   "player_only": true,
+   "chance": 100,
+   "repeat": 6,
+   "score": 0,
+   "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Fog's up to the walls. Nobody goes out without a reason.",
+      "Fogmen at the gate again. The guards have it. Go back to your drinks.",
+      "Settle your debts before you walk out into that.",
+      "Whoever went out yesterday, they're not back. Their bed's free.",
+      "No priests, no nobles, no questions. That's Mongrel."
      ]
     }
    ]

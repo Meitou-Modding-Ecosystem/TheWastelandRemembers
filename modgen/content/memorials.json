@@ -1,6 +1,7 @@
 {
  "pack": "memorials",
  "mod": "LivingWasteland",
+ "feature": "memorials",
  "note": "Meitou only (helper conditions, Notoriety.cs / Deeds.cs): the squad mourns its dead by name over the body (/YOURNAME/ is the fallen, the target of the helper-fired event 4), remembers where it lost them for ten days, mutters at the faction that killed them, and goes quiet after a win while a loss is fresh. Town list as the war talk's. Wounds remembered: back in a town where they lost an arm, a leg or got knocked down, that squadmate says so (code SCAR).",
  "word_swaps": [
   {
@@ -369,7 +370,7 @@
   },
   {
    "id": "mm_scar_arm",
-   "event": "EV_ENTER_TOWN",
+   "event": "EV_CROWD_TRIGGERED",
    "packages": [
     "player:all"
    ],
@@ -392,7 +393,7 @@
   },
   {
    "id": "mm_scar_leg",
-   "event": "EV_ENTER_TOWN",
+   "event": "EV_CROWD_TRIGGERED",
    "packages": [
     "player:all"
    ],
@@ -415,7 +416,7 @@
   },
   {
    "id": "mm_scar_down",
-   "event": "EV_ENTER_TOWN",
+   "event": "EV_CROWD_TRIGGERED",
    "packages": [
     "player:all"
    ],

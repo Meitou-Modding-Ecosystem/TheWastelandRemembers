@@ -243,7 +243,7 @@ public sealed class RivalIdentityWorldTests
             var decoy = W.Spawn(next, name, W.Bandits, new Vector3(500, 150, 0));
             next.RunTicks(301);  // the real actor is still off screen
             Assert.Equal("recovering", Assert.Single(loaded.Told()).Phase);
-            Assert.DoesNotContain(next.TakeMessages(), m => m.Contains("is hunting your squad"));
+            Assert.DoesNotContain(next.TakeMessages(), m => m.Contains("is hunting you"));
             rivals = loaded;
             void Win(CharacterId opponent)
             {
@@ -262,7 +262,7 @@ public sealed class RivalIdentityWorldTests
             Assert.Equal(actual, LastingActors.Find(next, identity));
             next.RunTicks(300);
             Assert.Equal("hunting", Assert.Single(loaded.Told()).Phase);
-            Assert.Single(next.TakeMessages(), m => m.Contains("is hunting your squad"));
+            Assert.Single(next.TakeMessages(), m => m.Contains("is hunting you"));
             Win(actual);
             Assert.Contains(next.TakeMessages(), m => m.Contains("got away again"));
             Assert.Contains("Has come back for your squad once and got away.", W.Page(loaded));

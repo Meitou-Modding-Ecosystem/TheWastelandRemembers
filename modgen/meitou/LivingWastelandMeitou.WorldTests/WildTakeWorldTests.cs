@@ -12,7 +12,7 @@ using Xunit;
 using SimWorld = Meitou.Simulation.World;
 
 // Merrow the Unbowed (2026-12-20): a rival from a squad of the wilds had no party of their own, so off screen nothing could send them. On a
-// Meitou with PopulationSystem.TakeWildSquad (the owner's Meitou change, not yet released) the rival's wild squad becomes their own party,
+// Meitou with PopulationSystem.TakeWildSquad (proposed in MeitouClient #3267, closed; in no Meitou yet) the rival's wild squad becomes their own party,
 // tagged and sent like any other. Runs only where Meitou has the call; members the 0.17.3 floor lacks are set by reflection.
 [Collection("settings")]
 public sealed class WildTakeWorldTests
@@ -24,7 +24,7 @@ public sealed class WildTakeWorldTests
     static FcsReference Ref(string id, int a = 0) => new(id, a, 0, 0);
 
     /// <summary>A wild biome over the four zones round <see cref="Origin"/> whose homeless squads are Dust Bandits, and a town far off.</summary>
-    static PopulationData WildData()
+    internal static PopulationData WildData()
     {
         var race = W.Rec("race-t", FcsRecordType.Race, "Testers");
         race.Floats["walk speed"] = 15;
@@ -60,7 +60,7 @@ public sealed class WildTakeWorldTests
     static void Set(object target, string name, object value) => target.GetType().GetProperty(name)?.SetValue(target, value);
 
     /// <summary>A world with the population and movement systems over <see cref="WildData"/>, and the rivals system on top.</summary>
-    static (SimWorld World, PopulationSystem Population, RivalsSystem Rivals) WildWorld(PopulationData data)
+    internal static (SimWorld World, PopulationSystem Population, RivalsSystem Rivals) WildWorld(PopulationData data, params ITickSystem[] extra)
     {
         var walk = new OpenGroundWalkability((_, _) => 150);
         var settings = new PopulationSettings();
@@ -71,14 +71,14 @@ public sealed class WildTakeWorldTests
         var set = StandardSystems.Build(data, walk, options);
         var rivals = new RivalsSystem(data) { Population = set.Population };
         var world = new SimWorld(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false, MinPartitionSize = 4 }, walk,
-            [.. set.Systems, rivals]);
+            [.. set.Systems, rivals, .. extra]);
         world.Player.Faction = W.Player;
         world.Commands.Enqueue(new FocusCommand(Origin) { Tick = 0 });
         return (world, set.Population!, rivals);
     }
 
     /// <summary>A Dust Bandit squad filed in a loaded sector of the wilds (read by reflection: <c>WildSites</c> came after the floor).</summary>
-    static Squad? LoadedWildSquad(SimWorld world, PopulationSystem population)
+    internal static Squad? LoadedWildSquad(SimWorld world, PopulationSystem population)
     {
         if (typeof(PopulationSystem).GetProperty("WildSites")?.GetValue(population) is not System.Collections.IEnumerable sites) return null;
         foreach (var site in sites)
@@ -161,5 +161,64 @@ public sealed class WildTakeWorldTests
             Assert.Contains(Rival, rivals.Summary());
         }
         finally { LwMod.Settings.Rivals = on; LwMod.Log = log; WildTake.Bind(null, real: true); }
+    }
+
+    // Meitou #3428 and #3408 (2026-12-22): Kell, Edda and Arlo recovered while an unloaded sector of the wilds kept their squad, and half a
+    // day later each was "never seen again". The sector still had them. Fails on dh's code (lost).
+    [SkippableFact]
+    public void A_rival_whose_squad_an_unloaded_sector_keeps_is_not_written_off()
+    {
+        if (!LastingActors.Available) throw new SkipException("read by the lasting id");
+        bool on = LwMod.Settings.Rivals;
+        var log = LwMod.Log;
+        var logged = new List<string>();
+        try
+        {
+            LwMod.Log = l => { lock (logged) logged.Add(l); };
+            LwMod.Settings.Rivals = true;
+            var (world, population, rivals) = WildWorld(WildData());
+            using var _ = world;
+            W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));   // rivals wait for a squad in the world
+            world.RunTicks(300);
+            var squad = LoadedWildSquad(world, population);
+            Assert.NotNull(squad);
+            var cold = world.Characters.Cold(squad.Leader.Slot)!;
+            cold.Name = Rival;
+            ulong actor = LastingActors.Grant(world, squad.Leader);
+            var at = world.Characters.Next[squad.Leader.Slot].Position;
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24));
+            world.RunTicks(301);                                             // seen in the world: bound to this character
+            Assert.False(WildTake.Keeps(population, c => LastingActors.Of(c) == actor));
+
+            world.Commands.Enqueue(new FocusCommand(Origin + new Vector3(100000, 0, 100000)) { Tick = world.Tick });
+            world.RunTicks(600);
+            Assert.True(LastingActors.Find(world, actor).IsNone, "the sector never unloaded");
+            Assert.True(WildTake.Keeps(population, c => LastingActors.Of(c) == actor), "the sector does not keep them");
+            Assert.False(WildTake.Keeps(population, c => c.Name == "Nobody"));
+
+            world.GameHours += 30;
+            world.RunTicks(301);
+            world.GameHours += 13;
+            world.RunTicks(301);
+            Assert.Equal("recovering", Assert.Single(rivals.Told()).Phase);
+            Assert.Contains(logged, l => l.Contains("their squad is kept by an unloaded sector of the wilds"));
+
+            // back where they were: the sector makes the same people again, and the hunt starts
+            world.Commands.Enqueue(new FocusCommand(Origin) { Tick = world.Tick });
+            world.RunTicks(601);
+            Assert.False(LastingActors.Find(world, actor).IsNone, "the sector did not bring them back");
+            Assert.Equal("hunting", Assert.Single(rivals.Told()).Phase);
+
+            // one the squad never goes back to does not hold a slot for ever
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24));
+            world.Commands.Enqueue(new FocusCommand(Origin + new Vector3(100000, 0, 100000)) { Tick = world.Tick });
+            world.RunTicks(600);
+            world.GameHours += 25;
+            world.RunTicks(301);
+            world.GameHours += RivalsSystem.WildWait + 13;
+            world.RunTicks(301);
+            Assert.Contains(logged, l => l.Contains("no longer knows them: lost"));
+        }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
     }
 }

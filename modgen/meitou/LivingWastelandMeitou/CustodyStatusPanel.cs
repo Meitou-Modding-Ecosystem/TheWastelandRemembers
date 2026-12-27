@@ -72,7 +72,7 @@ public static class CustodyStatusPanel
                 NetPanels network => network.Custody,
                 _ => null,
             };
-            if (view is not null && view.Rows.TryGetValue(actor.Id, out var row)) return row.Text;
+            if (view is not null && view.Rows.TryGetValue(actor.Id, out var row)) return LineLanguage.Shown(row.Text);
         }
         return null;
     }

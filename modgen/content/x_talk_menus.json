@@ -1541,6 +1541,11 @@
    "score": 12,
    "if": [
     {
+     "cond": "DC_IS_LEADER",
+     "who": "me",
+     "value": 0
+    },
+    {
      "cond": "DC_IN_COMBAT",
      "who": "me",
      "value": 0
@@ -1567,11 +1572,6 @@
      "cmp": "<"
     },
     {
-     "cond": "DC_STARVING",
-     "who": "me",
-     "value": 1
-    },
-    {
      "cond": "DC_REPUTATION",
      "who": "me",
      "cmp": ">",
@@ -1582,7 +1582,7 @@
    "target_has_item": [
     "Bread"
    ],
-   "chance": 85,
+   "repeat": 3,
    "lines": [
     {
      "say": [
@@ -1662,6 +1662,11 @@
    "score": 12,
    "if": [
     {
+     "cond": "DC_IS_LEADER",
+     "who": "me",
+     "value": 0
+    },
+    {
      "cond": "DC_IN_COMBAT",
      "who": "me",
      "value": 0
@@ -1688,11 +1693,6 @@
      "cmp": "<"
     },
     {
-     "cond": "DC_STARVING",
-     "who": "me",
-     "value": 1
-    },
-    {
      "cond": "DC_REPUTATION",
      "who": "me",
      "cmp": ">",
@@ -1703,7 +1703,7 @@
    "target_has_item": [
     "Dried Meat"
    ],
-   "chance": 85,
+   "repeat": 3,
    "lines": [
     {
      "say": [
@@ -1783,6 +1783,11 @@
    "score": 10,
    "if": [
     {
+     "cond": "DC_IS_LEADER",
+     "who": "me",
+     "value": 0
+    },
+    {
      "cond": "DC_IN_COMBAT",
      "who": "me",
      "value": 0
@@ -1809,11 +1814,6 @@
      "cmp": "<"
     },
     {
-     "cond": "DC_STARVING",
-     "who": "me",
-     "value": 1
-    },
-    {
      "cond": "DC_REPUTATION",
      "who": "me",
      "cmp": ">",
@@ -1821,7 +1821,7 @@
     }
    ],
    "relation": [">", -50, "target"],
-   "chance": 80,
+   "repeat": 3,
    "lines": [
     {
      "say": [
@@ -2358,9 +2358,9 @@
        "then": [
         {
          "say": [
-          "Then it is the sword. Get him!",
+          "Then it is the sword. Get them!",
           "We'll take it from the body.",
-          "Fine. Sabres, on him.",
+          "Fine. Sabres, cut them down.",
           "Stupid. Real stupid."
          ],
          "effects": [

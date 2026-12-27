@@ -224,6 +224,13 @@ public static class RelationRules
         return worse ? $"{who} turned against the squad, {why}." : $"{who} warmed to the squad, {why}.";
     }
 
+    /// <summary>Whether a History line is one of <see cref="Line"/>'s about this faction.</summary>
+    public static bool Tells(string line, string faction)
+    {
+        string who = Cap(KeepsakeText.Faction(faction));
+        return line.StartsWith($"{who} turned against the squad, ", StringComparison.Ordinal) || line.StartsWith($"{who} warmed to the squad, ", StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// "before to after" for the log, whole numbers unless they would read the same (play test cr, 2026-12-09: "-30 to -30" for a change
     /// from -29.6 across the -30 threshold); then one decimal.

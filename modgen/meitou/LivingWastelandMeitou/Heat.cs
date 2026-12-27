@@ -45,6 +45,30 @@ public sealed class HeatMap
     public double For(string? town, string faction) =>
         Math.Max(town is null ? 0 : Here(town), factionHeat.GetValueOrDefault(faction) * Echo);
 
+    /// <summary>The faction whose law a town is under now (town, price node), "" when unknown. Its whole heat is booked to that faction: what's
+    /// stolen from a guild's shop is trouble with the town, and used to hand the town's whole grudge to the guild (SWEEP.md F25).</summary>
+    internal Func<string, string, string>? Law;
+
+    string LawOf(string town, string node, string faction) =>
+        Law?.Invoke(town, node) is { Length: > 0 } law && WorldKinds.KeepsLaw(law) ? law : faction;
+
+    /// <summary>Once after a load: heat an earlier build booked to someone who never holds that town (a guild, for its shop) goes to the town's own
+    /// law, so a fine, a sentence or a pardon there works again. A holder that has lost the town keeps its grudge. Returns the towns moved.</summary>
+    internal List<string> Rebook(Func<string, string, bool> canHold)
+    {
+        var moved = new List<string>();
+        foreach (var (name, town) in towns)
+        {
+            if (town.Faction.Length == 0 || canHold(name, town.Faction) || LawOf(name, "", town.Faction) is var law && law == town.Faction) continue;
+            town.Faction = law;
+            moved.Add(name);
+        }
+        if (moved.Count == 0) return moved;
+        factionHeat.Clear();
+        foreach (var town in towns.Values) NoteHeat(town);
+        return moved;
+    }
+
     static double Total(Town town) => Math.Min(Max, town.Crime + town.Blood);
 
     void NoteHeat(Town town)
@@ -75,7 +99,7 @@ public sealed class HeatMap
         if (!towns.TryGetValue(town, out var t)) towns[town] = t = new Town();
         string previously = t.Faction;
         double before = Total(t);
-        if (faction.Length > 0) t.Faction = faction;
+        if (faction.Length > 0) t.Faction = LawOf(town, node, faction);
         AddTo(t, amount, blood);
         if ((previously != t.Faction || !(Total(t) >= before)) &&
             factionHeat.TryGetValue(previously, out double highest) && before.Equals(highest))

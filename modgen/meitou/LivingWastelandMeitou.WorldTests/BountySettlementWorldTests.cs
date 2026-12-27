@@ -44,6 +44,51 @@ public sealed class BountySettlementWorldTests
         }
     }
 
+    // SWEEP.md F43: the desk had them, the giver wanted them, and the contract stayed open for good
+    [Theory]
+    [InlineData(false, false, 1, 2)]     // alive: settled
+    [InlineData(true, false, 1, 2)]      // dead by someone else's hand: nobody could ever report it
+    [InlineData(true, true, 1, 1)]       // the squad's own kill still pays at the giver
+    [InlineData(false, false, 0, 0)]     // not our contract
+    public void Another_desks_payment_settles_a_contract_that_could_not_be_reported(bool dead, bool byPlayer, int before, int after)
+    {
+        var previousDetails = JobsPage.Details;
+        try
+        {
+            const string quest = "Quest test_outlaw";
+            JobsPage.Details = new Dictionary<string, JobDetails>
+            {
+                [Contract] = new("Wanted outlaw", "Wanted outlaw", Posted, ["Traders Guild"], TargetRecord: Outlaw),
+                [quest] = new("A long job", null, Posted, ["Traders Guild"], Steps: [], TargetRecord: Outlaw),
+            };
+            var data = W.Data([W.Rec("empire-t", FcsRecordType.Faction, "United Cities"), W.Rec(Outlaw, FcsRecordType.Character, "Wanted outlaw")]);
+            using var world = W.World(new LwSystem(null, null, data));
+            var carrier = W.Spawn(world, "Courier", W.Player, default);
+            var outlaw = W.Spawn(world, "Wanted outlaw", W.Bandits, default);
+            world.Uniques.Bind(Outlaw, outlaw);
+            world.RunTicks(2);
+            if (dead)
+            {
+                typeof(MedicalState).GetProperty(nameof(MedicalState.Dead))!.SetValue(world.Characters.Cold(outlaw.Slot)!.Medical, true);
+                world.Uniques.Died(Outlaw, byPlayer);
+            }
+            var state = LwState.For(world);
+            state.Set(world, Contract, before);
+            state.Set(world, quest, 1);
+            state.Set(world, LwMod.JobVariable, 1 + before);
+
+            BountyReceipts.Paid(world, carrier, outlaw, data.FactionIndex("empire-t"), 1000);
+            BountyReceipts.Paid(world, carrier, outlaw, data.FactionIndex("empire-t"), 1000);
+            Assert.Equal(before, state.Get(Contract));                              // the line that paid may still close it itself
+            world.RunTicks(3);
+
+            Assert.Equal(after, state.Get(Contract));
+            Assert.Equal(1, state.Get(quest));                                      // it has an ending of its own for "taken alive"
+            Assert.Equal(1 + (after == 1 ? 1 : 0), state.Get(LwMod.JobVariable));   // and the slot is free again, once
+        }
+        finally { JobsPage.Details = previousDetails; }
+    }
+
     [Theory]
     [InlineData(true, false, true)]
     [InlineData(true, true, true)]

@@ -77,6 +77,21 @@ public class RivalEscapeWorldTests
     });
 
     [Fact]
+    public void A_rival_struck_once_and_then_let_be_gets_away_after_all() => Run(_ =>
+    {
+        var (world, rivals, leaf, wick, _) = Beaten();
+        using var w = world;
+        rivals.Hit(world, W.Hit(world, leaf, wick), world.Characters.Cold(wick.Slot)!, world.Characters.Cold(leaf.Slot), "Leaf", false);
+        Med(world, wick).WakeUp();
+        world.RunTicks(300);
+        Assert.DoesNotContain(world.TakeMessages(), m => m.Contains("got away"));       // the squad may still be finishing them
+        world.GameHours += 1.1;
+        Med(world, wick).WakeUp();
+        world.RunTicks(300);
+        Assert.Contains(world.TakeMessages(), m => m.Contains("Wick the Unbowed got away again"));
+    });
+
+    [Fact]
     public void Once_up_the_rival_walks_off_and_only_then_got_away_is_told() => Run(_ =>
     {
         var (world, _, _, wick, party) = Beaten();

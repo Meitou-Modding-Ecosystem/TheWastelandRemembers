@@ -36,7 +36,8 @@ internal static class OutpostTownPanel
             {
                 var entries = Array.CreateInstance(line, value is null ? 0 : 1);
                 if (value is not null)
-                    entries.SetValue(ctor.Invoke(["Outpost history", value, "See the Atlas for this outpost's story.", null]), 0);
+                    entries.SetValue(ctor.Invoke([UiLanguage.Text("Outpost history"), LineLanguage.Shown(value),
+                        LineLanguage.Shown("See the Atlas for this outpost's story."), null]), 0);
                 return Expression.Constant(entries, types[1]);
             }
         }

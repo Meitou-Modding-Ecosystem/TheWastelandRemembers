@@ -10,6 +10,7 @@ from pathlib import Path
 sys.modules.setdefault("fcs_writer", types.ModuleType("fcs_writer"))
 
 import builder
+import gamedb
 import content
 from gamedb import T
 import meitou_target
@@ -701,6 +702,30 @@ class TalkBusinessPriority(unittest.TestCase):
         self.assertEqual("Fog Prince", manifest["jobDetails"]["Quest fog"]["reportNamed"])
         self.assertNotIn("reportNamed", manifest["jobDetails"]["Quest dust"])
 
+    def test_one_of_many_taken_alive_asks_for_the_squads_cage(self):
+        # SWEEP.md: "Fog Prince imprisoned by player" could never turn true, so the job paid for a live one was never paid
+        b = builder.ModBuilder("fixture")
+        data = {}
+        for sid, name, unique in (("prince", "Fog Prince", 0), ("king", "Dust King", 1)):
+            data[sid] = builder._rec(T["character"], sid, name)
+            data[sid]["bool"]["unique"] = unique
+            state = builder._rec(T["world_state"], sid + "-held", name + " imprisoned by player")
+            state["ref"]["NPC is"] = [(sid, 2, 0, 0)]
+            b.add(state)
+        made = {name: b.dialogue(name, [(b.line("Well?"), 0)], refs={"world state": [(state, 1)]})
+                for name, state in (("report", "prince-held"), ("other", "king-held"))}
+        manifest = meitou_target.convert([b], base_records=data, job_details={
+            "Quest fog": {"reportHeldStateId": "prince-held"}, "Quest dust": {"reportHeldStateId": "king-held"}})
+        records = {r["sid"]: r for r in b.records}
+        code = manifest["namedHeld"][0]["code"]
+        self.assertEqual(["Fog Prince"], [n["item"] for n in manifest["namedHeld"]])
+        root = records[made["report"]]
+        self.assertNotIn("world state", root["ref"])
+        self.assertEqual([(code, 1)], [(records[c]["int"]["condition name"], v) for c, v, *_ in root["ref"]["conditions"]])
+        self.assertEqual([("king-held", 1)], [e[:2] for e in records[made["other"]]["ref"]["world state"]])
+        self.assertEqual("Fog Prince", manifest["jobDetails"]["Quest fog"]["reportHeldNamed"])
+        self.assertNotIn("reportHeldNamed", manifest["jobDetails"]["Quest dust"])
+
     def test_talk_steps_aside_for_carried_people_and_imprisoned_speakers(self):
         b = builder.ModBuilder("fixture")
         off = b.line("Have you heard?")
@@ -1059,9 +1084,9 @@ class HeatRemarksOnSightCostNothing(unittest.TestCase):
     on whoever they looked at (twice on the same man) and took 2 off the relations each time. A remark on sight reacts to the heat; it
     never adds a bounty or a relation hit (the crimes that raised the heat already did)."""
 
-    def test_no_sight_remark_in_any_pack_posts_a_bounty_or_cuts_relations(self):
-        # It read only heat.json until 2026-12-22, while the boss and everyday packs did the same thing (SWEEP.md F27). Remarks that add to a
-        # standing are left as they were; the title remarks (*_once) lock themselves.
+    def test_no_sight_remark_in_any_pack_posts_a_bounty_or_moves_relations(self):
+        # It read only heat.json until 2026-12-22, while the boss and everyday packs did the same thing (SWEEP.md F27). What a faction thinks of a
+        # deed goes through lw_do {"deed", "relations"}, once per faction; the title remarks (*_once) lock themselves.
         import json
         def effects(node):
             if isinstance(node, list):
@@ -1079,7 +1104,7 @@ class HeatRemarksOnSightCostNothing(unittest.TestCase):
                 if d.get("event") in ("EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ENEMY_PLAYER", "EV_I_SEE_ALLY_PLAYER") and not d["id"].endswith("_once"):
                     read += 1
                     bad += [(path.name, d["id"], e[0]) for e in effects(d.get("lines", []))
-                            if e[0] == "DA_ASSIGN_BOUNTY" or e[0] == "DA_AFFECT_RELATIONS" and e[1] < 0]
+                            if e[0] in ("DA_ASSIGN_BOUNTY", "DA_AFFECT_RELATIONS")]
         self.assertGreater(read, 500)
         self.assertEqual([], bad)
 
@@ -1204,6 +1229,38 @@ class ContrabandChecksStayQuiet(unittest.TestCase):
                                            {"cond": "DC_COPS_AROUND", "who": "me", "value": 1}]}, target="kenshi")
         self.assertIsNone(stats.get("contraband_witnesses_left_out"))
         self.assertEqual("DC_HAS_ILLEGAL_ITEM", seen[0])
+
+
+@unittest.skipUnless(os.environ.get("TWR_GAME_DATA") and os.environ.get("TWR_TALK_MOD"), "needs the game data and the built mod")
+class TalkCheckAsksAboutTheListener(unittest.TestCase):
+    # Roadmap 2.147: the check meant to keep our lines off hosted guests and card players tested the speaker twice. It asks about the
+    # listener wherever there is one, and never makes Meitou pick a squadmate as the listener of a line said to nobody.
+    def test_only_lines_with_a_listener_ask_about_them(self):
+        recs = gamedb.GameDB(os.environ["TWR_GAME_DATA"], extra=[os.environ["TWR_TALK_MOD"]]).recs
+        events = {}
+        for r in recs.values():
+            if r["type"] == 73:
+                for sid, event, *_ in r["ref"].get("dialogs", []):
+                    events.setdefault(sid, set()).add(event)
+        seen_or_beaten = {builder.EV[name] for name in meitou_target.EVENTS_WITH_A_LISTENER}
+        asked = quiet = 0
+        for r in recs.values():
+            if r["type"] != 18:
+                continue
+            checks = [recs[c[0]]["int"] for c in r["ref"].get("conditions", []) if c[0] in recs]
+            ours = [c for c in checks if c.get("condition name") == meitou_target.TALK_CODE]
+            if not ours or r["sid"] not in events:
+                continue
+            self.assertEqual(1, len(ours), r["name"])
+            others = [c for c in checks if c is not ours[0] and c.get("who")]
+            if events[r["sid"]] <= seen_or_beaten:
+                self.assertEqual(1, ours[0]["who"], r["name"])
+                asked += 1
+            elif not others:
+                self.assertEqual(0, ours[0]["who"], r["name"])
+                quiet += 1
+        self.assertGreater(asked, 2000)
+        self.assertGreater(quiet, 200)
 
 if __name__ == "__main__":
     unittest.main()

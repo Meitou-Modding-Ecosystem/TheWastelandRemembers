@@ -48,7 +48,11 @@ public sealed class MemberRecord
 
     /// <summary>Kills of a title's faction, counting the names other mods give the same people: Kenshi Ultimate Overhaul (through Kaizo)
     /// renames the Cannibals "Painted Tribe" and splits off three more tribes, so "Eater-Killer" still counts them.</summary>
-    public int KillsOfPeople(string faction) => FactionAliases.Of(faction).Sum(KillsOf);
+    public int KillsOfPeople(string faction)
+    {
+        var people = FactionAliases.Of(faction);
+        return KillsBy.Where(killed => people.Contains(EnglishNames.Faction(killed.Key))).Sum(killed => killed.Value);
+    }
 
     public double SecondsOf(string activity) => Seconds.GetValueOrDefault(activity);
 }
@@ -63,7 +67,8 @@ public sealed record TitleRule(string Id, string Name, string Scope, string Stat
     bool Legendary = false)
 {
     public static bool Matches(string target, string name) =>
-        target.Split('|').Any(t => string.Equals(t.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        target.Split('|').Any(t => string.Equals(t.Trim(), name, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(t.Trim(), EnglishNames.Person(name), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>How the title is earned, for the catalog.</summary>
     public string Requirement() => Stat switch
@@ -115,7 +120,7 @@ public sealed record TitleRule(string Id, string Name, string Scope, string Stat
 /// </summary>
 public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 {
-    /// <summary>History entries kept (oldest dropped first).</summary>
+    /// <summary>History entries kept. Past it the oldest routine line goes first (<see cref="Routine"/>), then the oldest of any kind.</summary>
     public const int MaxHistory = 300;
 
     readonly SortedDictionary<string, MemberRecord> members = new(StringComparer.Ordinal);
@@ -142,10 +147,84 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     /// </summary>
     public void Note(string text, double hours, string place, IEnumerable<string>? about)
     {
-        history.Add((hours, place, text));
-        historyKeys.Add(about is null ? KeysIn(text) : [.. about.Distinct(StringComparer.Ordinal)]);
-        if (history.Count > MaxHistory) { history.RemoveAt(0); historyKeys.RemoveAt(0); }
+        // A death is dated by the blow, and the dying can take an hour: it goes in where it happened, not after what came later (Meitou #3465,
+        // 2026-12-23: a first kill of 09:51 under a fight of 10:43). A day at most, so an import into an earlier year still adds at the end.
+        int at = history.Count;
+        while (at > 0 && history[at - 1].Hours > hours && history[at - 1].Hours - hours <= 24) at--;
+        history.Insert(at, (hours, place, text));
+        historyKeys.Insert(at, about is null ? KeysIn(text) : [.. about.Distinct(StringComparer.Ordinal)]);
+        if (history.Count <= MaxHistory) return;
+        // Meitou #3428 (2026-12-22): 80 of 131 lines in 37 days were fights won, fights drawn and strangers patched up. The first rival and
+        // the first title would have been dropped to keep them
+        int drop = Math.Max(0, history.FindIndex(h => Routine(h.Text)));
+        history.RemoveAt(drop);
+        historyKeys.RemoveAt(drop);
     }
+
+    /// <summary>A line of the everyday kind: a fight come through, a draw (older saves), someone kept from bleeding out.</summary>
+    internal static bool Routine(string text) => text.StartsWith("A fight with ", StringComparison.Ordinal) ||
+        text.StartsWith("The squad traded blows", StringComparison.Ordinal) || text.EndsWith(" from bleeding out.", StringComparison.Ordinal);
+
+    /// <summary>Whether History already says the same within <paramref name="within"/> game hours.</summary>
+    internal bool SaidLately(string text, double hours, double within)
+    {
+        for (int i = history.Count - 1; i >= 0 && i >= history.Count - 40; i--)
+            if (history[i].Text == text && Math.Abs(hours - history[i].Hours) <= within) return true;
+        return false;
+    }
+
+    /// <summary>Whether an entry of the last <paramref name="within"/> game hours is one <paramref name="which"/> picks.</summary>
+    /// <summary>What History holds of one person since they came into it, oldest first, the latest <paramref name="most"/> (roadmap 2.152: a rival's
+    /// Atlas page said how it began and nothing of what came after).</summary>
+    internal List<string> StoryOf(string name, double since, int most)
+    {
+        if (name.Length == 0) return [];
+        var word = new System.Text.RegularExpressions.Regex($@"(?<!\w){System.Text.RegularExpressions.Regex.Escape(name)}(?!\w)");
+        return history.Where(h => h.Hours >= since - 1 && word.IsMatch(h.Text)).TakeLast(most)
+            .Select(h => $"Day {GameDay.FromHours(h.Hours)}, {h.Place}: {h.Text}").ToList();
+    }
+
+    internal bool Says(Func<string, bool> which, double hours, double within) =>
+        history.Any(h => Math.Abs(hours - h.Hours) <= within && which(h.Text));
+
+    /// <summary>Takes back the entries of the last <paramref name="within"/> game hours that <paramref name="which"/> picks: a later one replaces
+    /// them. Whether there were any.</summary>
+    internal bool TakeBack(Func<string, bool> which, double hours, double within)
+    {
+        bool any = false;
+        for (int i = history.Count - 1; i >= 0; i--)
+        {
+            if (Math.Abs(hours - history[i].Hours) > within || !which(history[i].Text)) continue;
+            history.RemoveAt(i);
+            historyKeys.RemoveAt(i);
+            any = true;
+        }
+        return any;
+    }
+
+    // Who of the squad is in someone's hands, and whose (Takings.cs), kept as an entry of the events set, which earlier builds carry along.
+    const string TakenPrefix = "\u0001taken:";
+
+    internal bool AnyTaken => taken.Count > 0;
+
+    internal string? TakenBy(string member) => taken.GetValueOrDefault(member);
+
+    internal void SetTaken(string member, string? takers)
+    {
+        if (taken.Remove(member, out var was)) events.Remove(TakenPrefix + member + CaptureSeparator + was);
+        if (takers is null) return;
+        taken[member] = takers;
+        events.Add(TakenPrefix + member + CaptureSeparator + takers);
+    }
+
+    void ReadTaken()
+    {
+        taken.Clear();
+        foreach (string e in events.Where(e => e.StartsWith(TakenPrefix, StringComparison.Ordinal)))
+            if (e[TakenPrefix.Length..].Split(CaptureSeparator) is [{ Length: > 0 } member, { Length: > 0 } takers]) taken[member] = takers;
+    }
+
+    readonly SortedDictionary<string, string> taken = new(StringComparer.Ordinal);
 
     void NoteAbout(IEnumerable<string> about, string text) => Note(text, Hours, Place, about);
 
@@ -327,6 +406,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         feuds.Clear();
         events.RemoveWhere(key => !key.StartsWith(CapturePrefix, StringComparison.Ordinal));
         captureKnockouts.Clear();
+        taken.Clear();
         foreach (string key in crewStats.Keys.Where(k => k.StartsWith('@')).ToArray())
             crewStats.Remove(key);
     }
@@ -415,26 +495,31 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         return firstSeen.ContainsKey(name) && !keyOf.ContainsValue(name) ? name : null;
     }
 
+    /// <summary>Days since a member was first seen in the squad; 0 when not known.</summary>
+    internal double DaysServed(string identity, string name, double now) =>
+        ServiceKey(identity, name) is { } key ? Math.Max(0, (now - firstSeen[key]) / 24) : 0;
+
     internal bool ServedBefore(string memberKey, double hour) =>
         firstSeen.TryGetValue(memberKey, out double since) && since < hour;
 
     internal double? FirstService => firstSeen.Count == 0 ? null : firstSeen.Values.Min();
 
     /// <summary>A member died: kept with their deeds; the faction of whoever killed them becomes a feud. Once per name.</summary>
-    public void Died(string name, double hours, string place, string? killer, string? killerFaction, string? killerRecord, bool atHome = false)
+    public void Died(string name, double hours, string place, string? killer, string? killerFaction, string? killerRecord, bool atHome = false,
+        string? killerMark = null)
     {
         if (fallen.Any(f => f.Name == name)) return;
         string? cause = null;
         if (noted.Remove(name, out var n))                   // the engine told of this death first (Meitou 0.22.2+): its cause, and its killer if no blow was seen
         {
             cause = n.Cause;
-            if (killer is null && n.Killer is not null) (killer, killerFaction, killerRecord) = (n.Killer, n.KillerFaction, n.KillerRecord);
+            if (killer is null && n.Killer is not null) (killer, killerFaction, killerRecord, killerMark) = (n.Killer, n.KillerFaction, n.KillerRecord, n.KillerMark);
         }
         MarkFightDown(name);                               // the dead are not "still standing" when the fight is judged
         var m = Member(name);
         double served = firstSeen.TryGetValue(name, out var since) ? Math.Max(0, (hours - since) / 24) : 0;
         var titles = m.Titles.Select(TitleName).Concat(crewTitles.Select(TitleName)).Distinct().ToList();
-        fallen.Add(new Fallen(name, hours, place, killer, killerFaction, killerRecord, m.Kills, served, titles, null, cause, atHome));
+        fallen.Add(new Fallen(name, hours, place, killer, killerFaction, killerRecord, m.Kills, served, titles, null, cause, atHome, killer is null ? null : killerMark ?? ""));
         string by = killer is null ? "" : !PlaceWords.NamesPeople(killerFaction) ? $", killed by {killer}" : $", killed by {killer} of {killerFaction}";
         string death = atHome ? $"died at home in {place}" : $"fell {PlaceWords.At(place)}";
         NoteAbout([name], $"{D(name)} {death}{by}.");
@@ -442,18 +527,26 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         if (!string.IsNullOrEmpty(killerFaction)) feuds[killerFaction] = hours;
     }
 
-    /// <summary>Whether a dead enemy was the one who killed a member (same record for a unique, else same name and faction); marks the
-    /// fallen avenged and returns their names.</summary>
-    public List<string> Avenge(string avenger, string victimName, string? victimFaction, string? victimRecord)
+    /// <summary>Whether a dead enemy was the one who killed a member (same record for a unique, else the same lasting mark, else
+    /// the same name and faction when the name is their own: every Dust Bandit is called Dust Bandit, so killing any one of them avenged
+    /// everyone a Dust Bandit ever killed, SWEEP.md F24). A death an earlier build recorded says nothing of which Dust Bandit it was: those
+    /// keep the name and faction, but one kill avenges one of them, the longest dead first. Marks the fallen avenged, returns their names.</summary>
+    public List<string> Avenge(string avenger, string victimName, string? victimFaction, string? victimRecord, string? victimMark = null,
+        bool ownName = true)
     {
         var done = new List<string>();
+        bool oldOne = false;
         for (int i = 0; i < fallen.Count; i++)
         {
             var f = fallen[i];
             if (f.AvengedBy is not null || f.Killer is null) continue;
+            bool called = f.Killer == victimName && (f.KillerFaction ?? "") == (victimFaction ?? "");
+            bool old = called && !ownName && f.KillerMark is null && f.KillerRecord is null && !oldOne;
             bool same = f.KillerRecord is not null && victimRecord is not null ? f.KillerRecord == victimRecord
-                : f.Killer == victimName && (f.KillerFaction ?? "") == (victimFaction ?? "");
+                : f.KillerMark is { Length: > 0 } && victimMark is not null ? f.KillerMark == victimMark
+                : called && (ownName || old);
             if (!same) continue;
+            oldOne |= old;
             fallen[i] = f with { AvengedBy = avenger };
             Member(avenger).Avenged++;
             NoteAbout([avenger, f.Name], $"{D(avenger)} avenged {D(f.Name)}.");
@@ -469,21 +562,22 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     /// <summary>Where the most recent loss happened ("the wilds" outside towns); null when nobody has fallen.</summary>
     public string? LastLossPlace => fallen.Count == 0 ? null : fallen[^1].Place;
 
-    readonly Dictionary<string, (string? Cause, string? Killer, string? KillerFaction, string? KillerRecord)> noted = new(StringComparer.Ordinal);
+    readonly Dictionary<string, (string? Cause, string? Killer, string? KillerFaction, string? KillerRecord, string? KillerMark)> noted = new(StringComparer.Ordinal);
 
     /// <summary>
     /// The engine's own word on a member's death (Meitou 0.22.2+, its death notice): how they died (<see cref="CausePhrase"/>), and the killer
     /// when a blow killed them that the squad record did not see (a bolt, an execution). Fills in a fallen member already recorded; before
     /// that, it waits for <see cref="Died"/>. Never replaces a killer the record already has.
     /// </summary>
-    public void DeathNoted(string name, string? cause, string? killer, string? killerFaction, string? killerRecord)
+    public void DeathNoted(string name, string? cause, string? killer, string? killerFaction, string? killerRecord,
+        string? killerMark = null)
     {
         int i = fallen.FindIndex(f => f.Name == name);
-        if (i < 0) { noted[name] = (cause, killer, killerFaction, killerRecord); return; }
+        if (i < 0) { noted[name] = (cause, killer, killerFaction, killerRecord, killerMark); return; }
         var f = fallen[i];
         if (f.Killer is null && killer is not null)
         {
-            f = f with { Killer = killer, KillerFaction = killerFaction, KillerRecord = killerRecord };
+            f = f with { Killer = killer, KillerFaction = killerFaction, KillerRecord = killerRecord, KillerMark = killerMark ?? "" };
             if (!string.IsNullOrEmpty(killerFaction)) feuds[killerFaction] = f.Hours;
         }
         fallen[i] = f with { Cause = f.Cause ?? cause };
@@ -549,6 +643,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 
     /// <summary>Whether the squad killed a named character (by record name; '|' alternatives as in titles), bleed-outs after its blow included.</summary>
     public bool KilledNamed(string name) => namedDead.Any(d => TitleRule.Matches(name, d));
+
+    /// <summary>Whether the squad brought a named character in alive and was paid for them.</summary>
+    public bool SoldAlive(string name) => captures.Values.Any(c => TitleRule.Matches(name, c.Name));
 
     /// <summary>Game days since the squad killed that named character; -1 when it has not.</summary>
     public double DaysSinceNamed(string name, double hoursNow)
@@ -687,7 +784,10 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} lost a{(kind == "arm" ? "n" : "")} {kind}{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
+        string tail = $"{(detail is null ? "" : $" {detail}")}{(town is null ? "" : $" at {town}")}";
+        // whole sentences per limb, so each is one catalogue text (LineLanguage.Shown)
+        string text = kind == "arm" ? $"{D(name)} lost an arm{tail}." : kind == "leg" ? $"{D(name)} lost a leg{tail}." : $"{D(name)} lost a {kind}{tail}.";
+        Note(text, hours, place, [name]);
         if (town is not null && kind is "arm" or "leg") AddScar(m, new Scar(kind, town, hours));
     }
 
@@ -698,7 +798,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     {
         var m = Member(name);
         m.LimbsLost++;
-        Note($"{D(name)} had a{(kind == "arm" ? "n" : "")} {kind} amputated{(town is null ? "" : $" at {town}")}.", hours, place, [name]);
+        string at = town is null ? "" : $" at {town}";
+        string text = kind == "arm" ? $"{D(name)} had an arm amputated{at}." : kind == "leg" ? $"{D(name)} had a leg amputated{at}." : $"{D(name)} had a {kind} amputated{at}.";
+        Note(text, hours, place, [name]);
     }
 
     /// <summary>A member was knocked down in a town: remembered there (once per town).</summary>
@@ -732,13 +834,13 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     /// again). Only the squad's own foes count, so other hostiles about (a busy road, a high population) never hold a fight open; a stand-off
     /// with foes up but nobody fighting ends after <see cref="FightState.StandOffLooks"/> looks.
     /// </summary>
-    public List<string> FightLook(IReadOnlyCollection<string> fighting, IReadOnlyCollection<string> downNow, int foesUp = 0)
+    public List<string> FightLook(IReadOnlyCollection<string> fighting, IReadOnlyCollection<string> downNow, int foesUp = 0, int foesLeft = 0)
     {
         var said = new List<string>();
         if (!fight.Look(fighting, downNow, foesUp)) return said;
         // A squadmate who fell elsewhere must not turn a win into a loss.
         var standing = fight.Standing().ToList();
-        bool won = (fight.EnemiesDown > 0 || fight.FoesFell) && standing.Count > 0;
+        bool won = fight.Won(foesLeft);
         foreach (var n in fight.Fought)
         {
             var m = Member(n);
@@ -755,15 +857,20 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         {
             var downKeys = fight.Fought.Where(fight.Down.Contains).OrderBy(x => x, StringComparer.Ordinal).ToList();
             var fallenInFight = downKeys.Select(D).ToList();
-            NoteAbout(downKeys, fallenInFight.Count > 0
-                ? $"A fight went badly: {Names(fallenInFight)} went down."
-                : "The squad traded blows and came away without a win.");
+            // a draw with nobody down is no story: it went into History 17 times in 37 days (Meitou #3428)
+            if (fallenInFight.Count > 0) NoteAbout(downKeys, $"A fight went badly: {Names(fallenInFight)} went down.");
         }
-        else if (fight.EnemiesDown >= 4) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {Names(standing.Select(D).ToList())} came through it.");
+        else if (fight.EnemiesDown >= 4) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {NamesInShort(standing.Select(D).ToList())} came through it.");
         foreach (var n in fight.Fought) said.AddRange(Award(n));
         LastFightEnd = (won, standing, fight.Down.Count);
         return said;
     }
+
+    // a squad of 14 was named in full after every fight (Meitou #3643): the fallen are all named, those who stood only so far
+    const int NamedInShort = 5;
+
+    internal static string NamesInShort(List<string> names) =>
+        names.Count <= NamedInShort + 1 ? Names(names) : $"{string.Join(", ", names.Take(NamedInShort))} and {names.Count - NamedInShort} others";
 
     static string Names(List<string> names) => names.Count switch
     {
@@ -791,8 +898,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     // Restored record credit can settle independently of the fights the rivalry system sees in this load.
     FightState? sinceLoad;
     internal bool HasResumedFight => sinceLoad is not null;
-    internal bool? FightLookSinceLoad(IReadOnlyCollection<string> fighting, IReadOnlyCollection<string> down, int foesUp) =>
-        sinceLoad?.Look(fighting, down, foesUp) == true ? (sinceLoad.EnemiesDown > 0 || sinceLoad.FoesFell) && sinceLoad.Standing().Any() : null;
+    internal bool? FightLookSinceLoad(IReadOnlyCollection<string> fighting, IReadOnlyCollection<string> down, int foesUp, int foesLeft = 0) =>
+        sinceLoad?.Look(fighting, down, foesUp) == true ? sinceLoad.Won(foesLeft) : null;
     internal bool SquadDownSinceLoad => sinceLoad is { Down.Count: > 0 };
     internal void FinishResumedFight() => sinceLoad = null;
 
@@ -866,6 +973,15 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         public int Quiet, EnemiesDown;
         public bool FoesFell;
         public readonly HashSet<string> Fought = new(StringComparer.Ordinal), Down = new(StringComparer.Ordinal);
+
+        /// <summary>A foe went down and someone who fought didn't. With foes still on their feet somewhere (<paramref name="foesLeft"/>) the
+        /// fight only went quiet, because one side ran: it's won when at least half of theirs are down, and more than the squad's own.
+        /// Running from a lost fight used to count as winning it (SWEEP.md F23).</summary>
+        public bool Won(int foesLeft)
+        {
+            int theirs = Math.Max(EnemiesDown, FoesFell ? 1 : 0);
+            return theirs > 0 && Standing().Any() && (foesLeft <= 0 || theirs >= foesLeft && theirs > Down.Count);
+        }
 
         public IEnumerable<string> Standing() => Fought.Where(n => !Down.Contains(n));
 
@@ -975,7 +1091,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var f in fallen)
         {
             string cause = f.Killer is null ? f.Cause ?? "Fell" : "Fell";
-            string when = $"{cause} {(f.Place == "the wilds" ? "in" : "at")} {f.Place} on day {GameDay.FromHours(f.Hours)}";
+            int day = GameDay.FromHours(f.Hours);
+            string when = f.Place == "the wilds" ? $"{cause} in the wilds on day {day}" : $"{cause} at {f.Place} on day {day}";
             if (f.Killer is { Length: > 0 } killer)
                 when += $", killed by {killer}{(PlaceWords.NamesPeople(f.KillerFaction) ? $" of {f.KillerFaction}" : "")}";
             string served = f.DaysServed < 1 ? "less than a day" : $"{f.DaysServed:0} days";
@@ -1170,6 +1287,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         }
         var saving = new SortedSet<string>(events, StringComparer.Ordinal);
         saving.UnionWith(HistoryKeyEvents());
+        foreach (var f in fallen)                          // an entry older builds keep without reading; empty: which one it was isn't known
+            if (f.KillerMark is { } mark && f.AvengedBy is null) saving.Add($"{KillerMarkPrefix}{mark}|{f.Name}");
         w.Write(saving.Count);
         foreach (var e in saving) w.Write(e);
         var causes = fallen.Where(f => f.AtHome || f.Cause is not null).ToList();
@@ -1182,6 +1301,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         }
     }
 
+    const string KillerMarkPrefix = "@killer mark:";
     const string HomeDeath = "Died at home";
 
     /// <summary>Reads a saved record; false (nothing read past the version) for a format this build does not know.</summary>
@@ -1237,7 +1357,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         namedHours.Clear();
         if (version >= 6)
             for (int n = r.ReadInt32(); n > 0; n--) namedHours[r.ReadString()] = r.ReadDouble();
-        crewStats.Clear(); events.Clear(); captures.Clear(); captureKnockouts.Clear();
+        crewStats.Clear(); events.Clear(); captures.Clear(); captureKnockouts.Clear(); taken.Clear();
         if (version >= 12)
         {
             for (int n = r.ReadInt32(); n > 0; n--)
@@ -1268,6 +1388,14 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 ReadCaptureEvent(entry);
             }
             ReadHistoryKeys();
+            foreach (string e in events.Where(e => e.StartsWith(KillerMarkPrefix, StringComparison.Ordinal)).ToArray())
+            {
+                events.Remove(e);
+                int bar = e.IndexOf('|', KillerMarkPrefix.Length);
+                int i = bar < 0 ? -1 : fallen.FindIndex(f => f.Name == e[(bar + 1)..]);
+                if (i >= 0) fallen[i] = fallen[i] with { KillerMark = e[KillerMarkPrefix.Length..bar] };
+            }
+            ReadTaken();
         }
         noted.Clear();
         if (version >= 14)
@@ -1346,7 +1474,8 @@ public sealed record Scar(string Kind, string Town, double Hours);
 
 /// <summary>A squadmate who died: when, where, who killed them, what they had done, and who avenged them.</summary>
 public sealed record Fallen(string Name, double Hours, string Place, string? Killer, string? KillerFaction, string? KillerRecord, int Kills,
-    double DaysServed, IReadOnlyList<string> Titles, string? AvengedBy, string? Cause = null, bool AtHome = false);
+    double DaysServed, IReadOnlyList<string> Titles, string? AvengedBy, string? Cause = null, bool AtHome = false,
+    string? KillerMark = null);
 
 /// <summary>What the engine side reports through: the log and whether to log every change (each mod sets these in Initialize).</summary>
 public static class RecordHost
@@ -1455,5 +1584,5 @@ public static class PlaceWords
         .Replace(" of the wilds", " in the wilds").Replace(" near the roads", " on the road");
 
     /// <summary>Whose people a killer was: nothing for an animal ("killed by Beak Thing of the Wildlife").</summary>
-    public static bool NamesPeople(string? faction) => faction is not (null or "" or "Wildlife");
+    public static bool NamesPeople(string? faction) => EnglishNames.Faction(faction) is not (null or "" or "Wildlife");
 }

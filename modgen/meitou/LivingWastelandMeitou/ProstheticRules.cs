@@ -22,7 +22,7 @@ public static class ProstheticRules
 
     /// <summary>What the rival's faction can afford.</summary>
     public static Tier Of(string? faction) =>
-        faction is null ? Tier.Poor : wealthy.Contains(faction) ? Tier.Wealthy : middle.Contains(faction) ? Tier.Middle : Tier.Poor;
+        (faction = EnglishNames.Faction(faction)) is null ? Tier.Poor : wealthy.Contains(faction) ? Tier.Wealthy : middle.Contains(faction) ? Tier.Middle : Tier.Poor;
 
     // the limb records by limb slot (0 left arm, 1 right arm, 2 left leg, 3 right leg): Newwworld.mod and rebirth.mod
     static readonly string[] economy = ["96134-Newwworld.mod", "96137-Newwworld.mod", "96136-Newwworld.mod", "96135-Newwworld.mod"];

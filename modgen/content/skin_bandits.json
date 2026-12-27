@@ -464,11 +464,11 @@
    "lines": [
     {
      "say": [
-      "You carry your friend so tenderly. We will be just as tender. Put him down.",
-      "Someone asleep on your back? Is he a good size? Do share.",
+      "You carry your friend so tenderly. We will be just as tender. Put your friend down.",
+      "Someone asleep on your back? A good size? Do share.",
       "You brought your own stock. How thoughtful.",
-      "He is not moving. That is excellent. It saves so much trouble on the road.",
-      "Carry him this way. Yes. We'll take him from here.",
+      "Your friend is not moving. That is excellent. It saves so much trouble on the road.",
+      "Carry your friend this way. Yes. We'll take over from here.",
       "Bring your burden, friend. We shall take good care of it."
      ]
     }
@@ -829,12 +829,12 @@
    "lines": [
     {
      "say": [
-      "Is he asleep? Or something else? I won't ask. I'll only say: if he wakes, be kind.",
-      "A heavy sleeper, your friend. Be careful where you set him down. Some of us are hungry for company.",
-      "You carry him as if he were precious. I carry people the same way. Gently, very gently.",
+      "Is your friend asleep? Or something else? I won't ask. I'll only say: be kind to the ones who wake.",
+      "A heavy sleeper, your friend. Be careful where you set such a load down. Some of us are hungry for company.",
+      "You carry your friend like something precious. I carry people the same way. Gently, very gently.",
       "That's a fine burden. Someone will want to talk with you about it. Not me.",
-      "He doesn't struggle. That's the polite way to be carried.",
-      "Mind his head. A head is the hardest part to mend."
+      "No struggling. That's the polite way to be carried.",
+      "Mind the head. A head is the hardest part to mend."
      ]
     }
    ],
@@ -3966,7 +3966,7 @@
    "lines": [
     {
      "say": [
-      "Don't set him down in the open. Don't set him down anywhere. He's exactly the right size for them.",
+      "Don't put this one down in the open. Don't put this one down anywhere. Exactly the right size for them.",
       "Carrying a sleeper through skinner land. Tell me how that goes wrong.",
       "Whoever holds the body is the one they'll take first. I'm only saying.",
       "Don't stop to rest. A rest is a gift in this place.",
@@ -3982,7 +3982,7 @@
       "Whoever we're carrying, keep their face covered.",
       "Heavy is good. Heavy means alive. Heavy means somebody wants it.",
       "Keep a hood on the sleeper. A face in the Dark is as good as a name on a sign.",
-      "If he wakes, he will scream. If he screams, they'll come."
+      "One waking means one scream. One scream, and they'll come."
      ],
      "has_package": [
       "Player TOUGH Merc"
@@ -3991,7 +3991,7 @@
     {
      "say": [
       "I can't stop thinking about them taking the one we carry. They would be so kind about it.",
-      "Every step I carry him, I hear a soft voice say, put him down, put him down.",
+      "Every step I carry this load, I hear a soft voice say, put it down, put it down.",
       "I'm not strong enough for this and I'm doing it anyway.",
       "What if they ask us nicely? What if they're polite?",
       "They love the sleepers. They write letters to the sleepers."
@@ -4018,7 +4018,7 @@
       "Do not let the dreamer wake in this place.",
       "The sleeper's breath is slow and even. The wind here wants to match it.",
       "Carry gently. A rough step wakes the whole valley.",
-      "He dreams of something near. The Dark knows what it is."
+      "The one I carry dreams of something near. The Dark knows what it is."
      ],
      "has_package": [
       "Player HIVER Ronin"
@@ -4041,8 +4041,8 @@
       "Light but not light. Take the weight. Take it quickly.",
       "I think the Dark knows what we carry.",
       "The sleeper's head turns toward the hills. Something over there turned too.",
-      "If they ask for him, I won't hand him over. I won't even speak.",
-      "The light drops when I lift him. I'd rather it didn't."
+      "If they ask for the one I carry, I won't hand anyone over. I won't even speak.",
+      "The light drops when I lift this one. I'd rather it didn't."
      ],
      "has_package": [
       "Player SUNDEMON"

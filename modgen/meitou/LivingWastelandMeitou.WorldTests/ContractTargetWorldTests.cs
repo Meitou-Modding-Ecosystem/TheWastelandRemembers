@@ -109,6 +109,28 @@ public sealed class ContractTargetWorldTests
         Assert.Single(f.Bands());               // never placed again for a closed contract
     }
 
+    // SWEEP.md F32: a longer job that ends with an outlaw places them too, from its last step before them
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]        // the last person to ask
+    [InlineData(4, true)]        // the outlaw
+    [InlineData(99, false)]      // done
+    public void A_longer_job_places_its_outlaw_when_their_turn_is_near(int step, bool placed)
+    {
+        using var f = new Fixture();
+        const string job = "Quest long";
+        JobsPage.Details = new Dictionary<string, JobDetails>
+        {
+            [job] = new("A long job", null, 13000, ["Tech Hunters"], [["a"], ["b"], ["c"]], ReportState: "Fixture outlaw killed by player", TargetRecord: f.Code.Character),
+        };
+        W.Spawn(f.World, "Leaf", W.Player, new Vector3(-60000, 150, -60000));
+        f.State.Core.Set(job, step);
+        f.Pass();
+        Assert.Equal(placed ? 1 : 0, f.Bands().Count);
+        Assert.Equal(placed, f.Lines.Any(l => l.StartsWith("contract targets: word on Fixture outlaw (placed)", StringComparison.Ordinal)));
+    }
+
     // SWEEP.md F1: nobody posts a new contract on the dead, on one of the squad, or on someone already in a cell or in chains
     [Fact]
     public void An_outlaw_who_is_dead_caught_or_one_of_yours_is_not_wanted_any_more()

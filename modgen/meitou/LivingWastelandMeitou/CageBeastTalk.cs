@@ -97,7 +97,7 @@ public sealed class CageBeastTalk(PopulationData? data) : ITickSystem
             if (table.Next[s] is not { Alive: true, Dormant: false } next || table.Cold(s) is not { IsPlayer: false, Animal: null, IsImprisoned: true,
                     Medical.Incapacitated: false } c || !CageBeastRules.IsCage(c.InWhat) || Silent(c.Faction)) continue;
             foreach (var m in crew)
-                if (Vector3.Distance(m.At, next.Position) < 30) return table.IdOf(s);
+                if (Vector3.Distance(m.At, next.Position) < CageBeastRules.CageNear) return table.IdOf(s);
         }
         return null;
     }

@@ -46,7 +46,7 @@ public sealed class CageBeastTalkWorldTests
     [InlineData(CageBeastRules.NobleHunt, Kind.Hunt)]
     public void A_caravan_crew_speaks_once_when_the_squad_comes_close(string template, Kind kind)
     {
-        var said = Run(template, 20);
+        var said = Run(template, 380);         // 38 m: the game counts in tenths of a metre
         var one = Assert.Single(said);
         Assert.Equal(kind, one.Kind);
         Assert.Contains(one.Line, CageBeastRules.All(kind));
@@ -64,7 +64,7 @@ public sealed class CageBeastTalkWorldTests
     [Fact]
     public void Nothing_from_far_off_from_other_squads_or_when_switched_off()
     {
-        Assert.Empty(Run(CageBeastRules.SlaverCaravan, 200));
+        Assert.Empty(Run(CageBeastRules.SlaverCaravan, 450));
         Assert.Empty(Run("1234-gamedata.base", 20));
         Assert.Empty(Run(CageBeastRules.SlaverCaravan, 20, on: false));
     }

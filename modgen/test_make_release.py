@@ -97,3 +97,13 @@ class SteamReleaseTests(TestCase):
             self.assertIn(b"<id>3839368189</id>", archive.read("mods/LivingWasteland/_LivingWasteland.info"))
             for name in ("README.txt", "Features.txt"):         # the range comes from meitou.json, not typed by hand (it went stale)
                 self.assertIn(b"- MeitouClient 0.17.3 to 0.47 (", archive.read(name), name)
+
+
+class BuildIdTests(TestCase):
+    def test_the_build_id_is_the_helpers_and_has_a_change_note(self):
+        """A bump once left BUILD_ID empty, and only the packaging noticed (2026-12-26)."""
+        here = Path(__file__).parent
+        build = (here / "BUILD_ID").read_text(encoding="utf-8").strip()
+        self.assertRegex(build, r"^\d{8}[a-z]{2}$")
+        self.assertIn(f'HelperBuild = "{build}"', (here / "meitou/LivingWastelandMeitou/LwMod.cs").read_text(encoding="utf-8-sig"))
+        self.assertIn(f"## Build {build}", (here / "CHANGELOG.md").read_text(encoding="utf-8"))
