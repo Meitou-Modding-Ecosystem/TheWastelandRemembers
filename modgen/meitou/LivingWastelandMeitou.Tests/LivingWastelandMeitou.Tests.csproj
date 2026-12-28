@@ -12,6 +12,7 @@
     <Compile Include="../LivingWastelandMeitou/TextWrap.cs" Link="TextWrap.cs" />
     <Compile Include="../LivingWastelandMeitou/AtlasText.cs" Link="AtlasText.cs" />
     <Compile Include="../LivingWastelandMeitou/GraveRules.cs" Link="GraveRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/ExileRules.cs" Link="ExileRules.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalk.cs" Link="BarTalk.cs" />
     <Compile Include="../LivingWastelandMeitou/Deeds.cs" Link="Deeds.cs" />
     <Compile Include="../LivingWastelandMeitou/TakingRules.cs" Link="TakingRules.cs" />
@@ -53,6 +54,7 @@
     <Compile Include="../LivingWastelandMeitou/NicknameRules.cs" Link="NicknameRules.cs" />
     <Compile Include="../LivingWastelandMeitou/AttackCauses.cs" Link="AttackCauses.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalkRules.cs" Link="BarTalkRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/Trouble.cs" Link="Trouble.cs" />
     <Compile Include="../LivingWastelandMeitou/TownImpacts.cs" Link="TownImpacts.cs" />
   </ItemGroup>
   <ItemGroup>

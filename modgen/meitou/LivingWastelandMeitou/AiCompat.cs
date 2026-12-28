@@ -67,12 +67,13 @@ internal static class AiCompat
 
     static readonly TaskType? moveOrder = Enum.TryParse<TaskType>("MoveCusOrdered", out var move) ? move : null;
 
-    /// <summary>Orders someone to walk to a point; their own plans wait until they're there. False where Meitou can't order an NPC (before API 3).</summary>
+    /// <summary>Orders someone to walk to a point; their own plans wait until they're there. False where Meitou can't order an NPC (before API 3), or drops the
+    /// order at once.</summary>
     internal static bool OrderWalk(World world, CharacterId who, Vector3 to)
     {
         if (giveOrder is null || moveOrder is not { } row) return false;
-        giveOrder.Invoke(world, [who, row, null, null, to, false]);
-        return true;
+        var check = giveOrder.Invoke(world, [who, row, null, null, to, false]);
+        return check?.GetType().GetProperty("Verdict")?.GetValue(check)?.ToString() is { } verdict && verdict != "Gone";
     }
 
     static bool CanGiveOrder => giveOrder is not null && defeatSquad is not null;

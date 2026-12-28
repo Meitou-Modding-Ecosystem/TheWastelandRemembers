@@ -52,6 +52,20 @@ public class FightHistoryTests
         Assert.Contains(r.History, h => h.Text == "Ana was the last one standing.");
     }
 
+    // Meitou #3871: "Soto was the last one standing." and "A fight with 13 down. Soto came through it." for one fight
+    [Fact]
+    public void ABigFightWithALastStandIsOneLine()
+    {
+        var r = new SquadRecord(Rules);
+        r.FightLook(["Ana", "Bo", "Cy"], []);
+        for (int i = 0; i < 4; i++) r.Knockout("Ana");
+        r.Downed("Bo");
+        r.Downed("Cy");
+        for (int i = 0; i < 5; i++) r.FightLook([], ["Bo", "Cy"]);
+        Assert.Equal(1, r.Member("Ana").LastStands);
+        Assert.Equal("A fight with 4 down. Ana was the last one standing.", Assert.Single(r.History, h => h.Text.StartsWith("A fight") || h.Text.EndsWith("the last one standing.")).Text);
+    }
+
     [Fact]
     public void HistoryKeepsPlaceAndDayAndShowsNewestFirst()
     {

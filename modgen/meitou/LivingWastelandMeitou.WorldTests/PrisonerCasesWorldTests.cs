@@ -51,6 +51,46 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         return captive;
     }
 
+    // On the bench, 2026-12-27: Coll Varrick, talked round five hours after going in the cage, joined, and History said nothing
+    [Fact]
+    public void One_talked_round_before_the_capture_was_told_is_told_as_joining_too()
+    {
+        LwMod.Settings.PrisonerCases = true;
+        var town = W.Rec("t-town", FcsRecordType.Town, "Squin");
+        var outlaw = W.Rec("lw-ol-coll", FcsRecordType.Character, "Coll Varrick");
+        var data = W.Data([town, outlaw], [new TownPlacement("i-squin", town.StringId, Cell + new Vector3(10000, 0, 0), null)]);
+        var deeds = new LwDeedsSystem([], data);
+        var cases = new PrisonerCases(data, [new CampCode(0, "Coll Varrick", "lw-ol-coll", "", [])]);
+        using var world = W.World(deeds, cases);
+        var captive = Arrest(world, "lw-ol-coll", "Coll Varrick");
+        Cage(world, "owned", captive);
+        world.RunTicks(150);
+        Assert.True(cases.TryHeld(world, "lw-ol-coll", out _));
+        Assert.Empty(deeds.Deeds.Record.History);                                  // nobody has told the capture yet
+        world.Characters.Cold(captive.Slot)!.IsPlayer = true;
+        world.RunTicks(150);
+        Assert.Contains(deeds.Deeds.Record.History, h => h.Text.Contains("Coll Varrick joined the squad."));
+    }
+
+    // roadmap 2.164
+    [Fact]
+    public void A_captive_who_joins_the_squad_is_told_as_that()
+    {
+        LwMod.Settings.PrisonerCases = true;
+        var data = Data();
+        var deeds = new LwDeedsSystem([], data);
+        var cases = new PrisonerCases(data, []);
+        using var world = W.World(deeds, cases);
+        var captive = Arrest(world, PrisonerCases.Esata, "Esata");
+        Cage(world, "owned", captive);
+        world.RunTicks(150);
+        Assert.True(cases.TryHeld(world, PrisonerCases.Esata, out _));
+        world.Characters.Cold(captive.Slot)!.IsPlayer = true;
+        world.RunTicks(150);
+        Assert.False(cases.TryHeld(world, PrisonerCases.Esata, out _));
+        Assert.Contains(deeds.Deeds.Record.History, h => h.Text.Contains("Esata the Stone Golem joined the squad."));
+    }
+
     [SkippableTheory]
     [InlineData("Released", true, false, "The squad released Esata the Stone Golem from its cage.")]
     [InlineData("Released", false, false, "Esata the Stone Golem was freed from the squad's cage.")]

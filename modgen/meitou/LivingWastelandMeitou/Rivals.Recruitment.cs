@@ -100,7 +100,7 @@ public sealed partial class RivalsSystem
     {
         recruitmentFailed = true;
         RivalOffers.Publish([], 0);
-        LwMod.Log($"rival offers: switched off for this session after an error: {e.GetBaseException().Message}");
+        LwMod.Log($"rival offers: switched off for this session after an error: {Trouble.Of(e)}");
     }
 
     bool HoldOfferCore(World world, Rival r, CharacterCold? cold)
@@ -184,7 +184,7 @@ public sealed partial class RivalsSystem
         var table = world.Characters;
         bool Joined(int slot) => table.Next[slot].Alive && table.Cold(slot) is
             { IsPlayer: true, IsImprisoned: false, Animal: null, Medical.Dead: false } actor &&
-            actor.Faction == world.Player.Faction && !OtherModsPeople.Runs(world, actor);
+            !OtherModsPeople.Runs(world, actor);
 
         if (rival.ActorId != 0 && LastingActors.Available)
             return table.TryResolveNext(LastingActors.Find(world, rival.ActorId), out int current) && Joined(current) ? current : null;

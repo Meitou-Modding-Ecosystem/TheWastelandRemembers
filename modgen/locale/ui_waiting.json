@@ -16,8 +16,10 @@
 "Rivals' names over their heads",
 "Show a rival's name above them, once you've heard of them. Needs Meitou 0.34 or later, and Show names on in the game's options.",
 "A few days after a named outlaw dies or is jailed, one of their gang takes over the same ground under a new name, with a smaller bounty and a new contract. If the outlaw gets out and stays out, the successor steps down.",
-"Hunters rob a beaten squad (test)",
-"When a bounty crew or an outlaw's men beat your squad, they take half your cats (5,000 at most) and walk off. Beat them before they get away and you get it back. Off: they stay and keep after you, as before.",
+"Hunters rob a beaten squad",
+"When a bounty crew or an outlaw's men beat your squad, they take half your cats (5,000 at most) and walk off. Beat them before they get away and you get it back. Off: they take nothing, and stay after you unless they bandage somebody.",
+"Bounty crews bandage a beaten squad",
+"A bounty crew that leaves nobody in your squad on their feet bandages one of you before it goes, so that one can help the others. Needs a first aid kit among them. Works with robbing on or off.",
 "Keep a Dust Bandit leader in your cage for a day and their gang may send people to break them out.",
 "Kral's Chosen may attack your gate to free Maruka Tal-Khesh. Needs outlaw recovery parties.",
 "Sand Ninjas may sneak in and pick your locks to free Sayo of the Grey Ribbon. Needs outlaw recovery parties.",
@@ -28,5 +30,6 @@
 "Word is, {0} is taking on men, not far from here.",
 "Wasteland Remembers: your bar",
 "Having a drink",
-"Importing the save ended your open jobs: {0}."
+"Importing the save ended your open jobs: {0}.",
+"{0} is in your squad now. Nobody pays for that, so dismiss the job"
 ]

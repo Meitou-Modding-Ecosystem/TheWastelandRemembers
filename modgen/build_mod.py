@@ -76,6 +76,8 @@ def main(argv=None):
                                                  getattr(comp, "var_moments", None), getattr(comp, "atlas", None),
                                                  getattr(comp, "raids", None), getattr(comp, "title_views", None),
                                                  base_records=db.recs, job_details=comp.job_details)
+    comp.outlaws_not_for_hire()     # after the conversion, which keeps job offers off packages with a hire menu: an outlaw has no jobs to give either
+    if a.target == "meitou":
         # graves (roadmap 2.98, Graves.cs): the three buildable graves, the display-only piece buildings and where TWR draws each piece
         layout_path = os.path.join(HERE, "content", "_grave_layout.json")
         tiers = {k: comp.created.get(("building", n)) for k, n in (("t1", "Stone Grave"), ("t2", "Cairn"), ("memorial", "Memorial"))}

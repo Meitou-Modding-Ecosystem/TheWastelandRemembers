@@ -47,6 +47,25 @@ public class CrierPerformanceWorldTests
         Assert.Equal(free, Criers.FindCrier(world, W.Bandits, [(listener, market)])!.Value.Crier);
     }
 
+    /// <summary>Seen on the bench (2026-12-27): in The Hub an escaped servant called "Bar's open. Water's extra." to the street. A runaway
+    /// hides. Somebody who was a servant once lives there openly, and may.</summary>
+    [Theory]
+    [InlineData("42020-rebirth.mod", false)]      // Escaped Servant
+    [InlineData("8907-Dialogue.mod", false)]      // Slave escapee Holy Nation
+    [InlineData("1304-gamedata.base", false)]     // Hungry bandit (Mourn's squatters)
+    [InlineData("42061-rebirth.mod", true)]       // Ex-Servant
+    public void A_runaway_slave_does_not_cry_the_news(string record, bool cries)
+    {
+        using var world = W.World();
+        var market = new Vector3(14000, 150, 14000);
+        var listener = W.Spawn(world, "Leaf", W.Player, market);
+        var local = W.Spawn(world, "Local", W.Bandits, market + new Vector3(120, 0, 0));
+        world.Characters.Cold(local.Slot)!.RecordId = record;
+        world.RunTicks(1);
+
+        Assert.Equal(cries, Criers.FindCrier(world, W.Bandits, [(listener, market)]) is not null);
+    }
+
     [Fact]
     public void Criers_keep_the_same_order_for_ties_and_choose_the_nearest_awake_speaker()
     {

@@ -155,6 +155,9 @@ public static class LineLanguage
             if (shown.Count >= ShownCache) shown.Clear();
             shown[text] = result;
         }
+#if PLAYTEST
+        if (result == text && text.Count(char.IsLetter) > 1) LwMod.Log($"no translation: {text.ReplaceLineEndings(" / ")}");
+#endif
         return result;
     }
 
@@ -169,12 +172,20 @@ public static class LineLanguage
         return seen == text ? text : text + " " + seen;
     }
 
+    /// <summary>The interface catalogue's word for a text (UiLanguage.Text), for a heading the window frames ("-- The squad --").</summary>
+    internal static Func<string, string>? Interface;
+
     static string Shown(string text, int depth)
     {
         string exact = Text(text);
         if (!ReferenceEquals(exact, text) && exact != text) return exact;
+        if (Interface?.Invoke(text) is { } said && said != text) return said;
+        // "the Headsman: 25 of the fallen finished off": a name we know, then its text. Before the templates, or "{0} of the fallen finished off" takes the name for its number
+        if (depth > 0 && Pair.Match(text.Trim()) is { Success: true } named && words.TryGetValue(named.Groups["name"].Value, out var known))
+            return text[..^text.TrimStart().Length] + $"{known}: {Shown(named.Groups["text"].Value, depth - 1)}";
         if (Matched(text, depth) is { } built) return built.Text;
         if (Framed(text, depth) is { } framed) return framed;
+        if (depth > 0 && Joined(text, depth - 1) is { } joined) return joined;
         if (!text.Contains('\n')) return text;
         return string.Join("\n", text.Split('\n').Select(line => line.Length == 0 ? line : Shown(line, depth)).ToArray());
     }
@@ -189,6 +200,38 @@ public static class LineLanguage
         string inside = m.Groups["text"].Value;
         string shown = Shown(inside, depth);
         return shown == inside ? null : m.Groups["lead"].Value + shown + m.Groups["tail"].Value;
+    }
+
+    static readonly Regex Aside = new(@"^(?<text>.+?)(?<gap> +)\((?<aside>.+)\)$", RegexOptions.CultureInvariant),
+        Pair = new(@"^(?<name>[^:]+): (?<text>.+)$", RegexOptions.CultureInvariant),
+        Pointer = new(@"^(?<text>.+)(?<mark>  [v^])$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// A row the window puts together from pieces, each translated by itself: counts with wide gaps ("Combat:   1 kill   2 fights"), an aside
+    /// ("1 kill (1 leader, 1 named)"), a name and its text ("the Hard Hand: 75 kills"), a menu button's arrow. Null when no piece has a translation.
+    /// </summary>
+    static string? Joined(string text, int depth)
+    {
+        string result = text;
+        string trimmed = text.Trim();
+        if (trimmed.Contains("   ", StringComparison.Ordinal))
+            result = text.Replace(trimmed, string.Join("   ", trimmed.Split("   ").Select(piece => piece.Length == 0 ? piece : Shown(piece, depth))), StringComparison.Ordinal);
+        else if (text.Contains(" · ", StringComparison.Ordinal))
+            result = string.Join(" · ", text.Split(" · ").Select(piece => Shown(piece, depth)));
+        else if (Pointer.Match(text) is { Success: true } menu)
+            result = Shown(menu.Groups["text"].Value, depth) + menu.Groups["mark"].Value;
+        else if (Aside.Match(text) is { Success: true } a)
+        {
+            string aside = a.Groups["aside"].Value;
+            var parts = aside.Split(", ");
+            aside = parts.All(part => char.IsAsciiDigit(part.FirstOrDefault())) ? string.Join(", ", parts.Select(part => Shown(part, depth))) : Shown(aside, depth);
+            result = $"{Shown(a.Groups["text"].Value, depth)}{a.Groups["gap"].Value}({aside})";
+        }
+        else if (Pair.Match(text) is { Success: true } p && Shown(p.Groups["name"].Value, depth) is var name && name != p.Groups["name"].Value)
+            result = $"{name}: {Shown(p.Groups["text"].Value, depth)}";
+        else if (text.LastIndexOf(", ", StringComparison.Ordinal) is > 0 and int comma && Text(text[(comma + 2)..]) is var told && told != text[(comma + 2)..])
+            result = $"{Shown(text[..comma], depth)}, {told}";                           // "Borun Vahl, a roaming berserker"
+        return result == text ? null : result;
     }
 
     /// <summary>A translated piece and how many of the English letters the catalogue covered (to pick between templates that all fit).</summary>
@@ -207,8 +250,12 @@ public static class LineLanguage
 
         Built? best = null;
         int tried = 0;
+        // a row of pieces set apart by wide gaps is done piece by piece (Joined), unless an entry has the gap itself: "{0} ({1} won, {2})" would
+        // take "36 damage dealt   1 fight" for a name
+        bool row = trimmed.Contains("   ", StringComparison.Ordinal);
         foreach (var t in Templates())
         {
+            if (row && !t.English.Contains("   ", StringComparison.Ordinal)) continue;
             if (!trimmed.Contains(t.Longest, StringComparison.Ordinal) || Try(t, trimmed) is not { } m) continue;
             if (Fill(t, m, depth - 1) is not { } built) continue;
             if (best is not { } b || built.Covered > b.Covered) best = built;
@@ -270,7 +317,7 @@ public static class LineLanguage
     {
         if (piece.Length == 0 || double.TryParse(piece, NumberStyles.Any, CultureInfo.InvariantCulture, out _)) return new(piece, 0);
         string exact = Text(piece);
-        if (exact != piece) return new(exact, piece.Count(char.IsLetter));
+        if (exact != piece || words.ContainsKey(piece)) return new(exact, piece.Count(char.IsLetter));       // a name can be the same in both
         // KeepsakeText.Faction's "the", before a faction's name: English ("the Holy Nation") or already the game's own ("the Heilige Nation")
         if (piece.StartsWith("the ", StringComparison.Ordinal) && piece.Length > 4 && char.IsUpper(piece[4]))
         {
@@ -302,10 +349,17 @@ public static class LineLanguage
         int letters = literals.Sum(l => l.Count(char.IsLetter));
         if (letters < MinimumLetters) return null;
 
-        string pattern = "^" + string.Join("(.*?)", literals.Select(Regex.Escape)) + "$";
+        // a hole with a number's format ("{0:0} kills") only takes a number, so a short count never fits a sentence that happens to end the same way
+        var pattern = new System.Text.StringBuilder("^");
+        for (int i = 0; i < literals.Length; i++)
+        {
+            pattern.Append(Regex.Escape(literals[i]));
+            if (i < holes.Count) pattern.Append(holes[i].Value.Contains(':') ? @"(-?\d[\d.,\s]*?)" : "(.*?)");
+        }
+        pattern.Append('$');
         string longest = literals.MaxBy(l => l.Length)!;
         int[] order = [.. holes.Select(h => int.Parse(h.Groups[1].Value, CultureInfo.InvariantCulture))];
-        var regex = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
+        var regex = new Regex(pattern.ToString(), RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
         return new Template(english, translated, regex, longest, letters, order);
     }
 

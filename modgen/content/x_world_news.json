@@ -6009,7 +6009,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6031,9 +6032,9 @@
    "lines": [
     {
      "say": [
-      "Ulla Weeper hit a caravan in the Swamp this week. Nobody got their goods back.",
-      "Travellers through the Swamp go in bigger groups now. Ulla Weeper is about.",
-      "Ulla Weeper's lot took a cart near the Swamp."
+      "Ulla Weeper hit a caravan near the Shrieking Forest this week. Nobody got their goods back.",
+      "Travellers through the Purple Sands go in bigger groups now. Ulla Weeper is about.",
+      "Ulla Weeper's lot took a cart near the Shrieking Forest."
      ]
     }
    ],
@@ -6064,7 +6065,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6086,9 +6088,9 @@
    "lines": [
     {
      "say": [
-      "Ulla Weeper hit a caravan in the Swamp this week. Nobody got their goods back.",
-      "Travellers through the Swamp go in bigger groups now. Ulla Weeper is about.",
-      "Ulla Weeper's lot took a cart near the Swamp."
+      "Ulla Weeper hit a caravan near the Shrieking Forest this week. Nobody got their goods back.",
+      "Travellers through the Purple Sands go in bigger groups now. Ulla Weeper is about.",
+      "Ulla Weeper's lot took a cart near the Shrieking Forest."
      ]
     }
    ],
@@ -6101,7 +6103,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6124,7 +6127,7 @@
     {
      "say": [
       "Ulla Weeper hasn't been seen in a while.",
-      "Ulla Weeper has gone quiet. Holed up somewhere in the Swamp, I'd bet.",
+      "Ulla Weeper has gone quiet. Holed up somewhere in the Shrieking Forest, I'd bet.",
       "Quiet on the roads. Ulla Weeper is lying low, they say."
      ]
     }
@@ -6156,7 +6159,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6179,7 +6183,7 @@
     {
      "say": [
       "Ulla Weeper hasn't been seen in a while.",
-      "Ulla Weeper has gone quiet. Holed up somewhere in the Swamp, I'd bet.",
+      "Ulla Weeper has gone quiet. Holed up somewhere in the Shrieking Forest, I'd bet.",
       "Quiet on the roads. Ulla Weeper is lying low, they say."
      ]
     }
@@ -6193,7 +6197,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6248,7 +6253,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6285,7 +6291,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6307,7 +6314,7 @@
    "lines": [
     {
      "say": [
-      "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Swamp.",
+      "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Shrieking Forest.",
       "Somebody finally gave Ulla Weeper a proper thrashing.",
       "Heard Ulla Weeper can barely stand. Someone should cash in that bounty."
      ]
@@ -6340,7 +6347,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "one_at_a_time": true,
    "states": [
@@ -6362,7 +6370,7 @@
    "lines": [
     {
      "say": [
-      "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Swamp.",
+      "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Shrieking Forest.",
       "Somebody finally gave Ulla Weeper a proper thrashing.",
       "Heard Ulla Weeper can barely stand. Someone should cash in that bounty."
      ]

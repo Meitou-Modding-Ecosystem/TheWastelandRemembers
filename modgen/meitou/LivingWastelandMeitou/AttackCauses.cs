@@ -12,4 +12,8 @@ public static class AttackCauses
     /// <summary>A rival's party closing on the squad.</summary>
     public static string Rival(string? name) =>
         string.IsNullOrWhiteSpace(name) ? $"a rival's grudge against the squad ({Mod})" : $"{name.Trim()}'s grudge against the squad ({Mod})";
+
+    /// <summary>A bounty crew, or an outlaw's men, once the usual order has got them nowhere.</summary>
+    public static string Sent(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? $"sent after the squad ({Mod})" : $"{name.Trim()} was sent after the squad ({Mod})";
 }

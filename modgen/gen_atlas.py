@@ -66,7 +66,7 @@ ROAMERS = {
     "Maruka Tal-Khesh": ("a wandering exile of Kral's Chosen", "She marches from canyon to canyon looking for a worthy fight."),
     "Aldous Peel": ("a travelling skin collector", "He walks the ash edge looking for new skins and never sleeps twice in the same place."),
     "Mister Tuppence": ("a wandering skeleton bandit", "He doesn't tire and doesn't stop, so his camp is wherever he is."),
-    "Ulla Weeper": ("a roaming shrieker", "Her band moves through the forest and the swamp, and you hear them before you see them."),
+    "Ulla Weeper": ("a roaming shrieker", "Her band moves through the forest and the purple sands to its north, and you hear them before you see them."),
     "Dunmar Quell": ("a roaming Red Sabre", "He moves between the swamp villages, collecting what he calls tax."),
     "Gammer Tuck": ("a wandering rebel captain", "His rebels move from farm to farm, taking the harvest as they go."),
     "Sayo of the Grey Ribbon": ("a wandering sand ninja", "She takes work in one town and is gone by the next."),

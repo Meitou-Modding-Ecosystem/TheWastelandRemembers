@@ -60,6 +60,44 @@ public sealed class RecordOverviewWorldTests
         finally { StatsUi.open = wasOpen; }
     }
 
+    /// <summary>Jame (Discord, 2026-12-26): "That UI button is gone", then found the TWR button at the bottom of the screen; the owner heard that no
+    /// place in the settings brought the top one back. While the TWR button shows, a place the player picked must still count.</summary>
+    [SkippableTheory]
+    [InlineData("Top, beside Feedback", true, false)]
+    [InlineData("Top, beside Feedback", false, true)]
+    [InlineData("Top right, lower", true, true)]
+    [InlineData("Top right", true, true)]
+    [InlineData("Top left, lower", true, true)]
+    [InlineData("Top left", true, true)]
+    [InlineData("Hidden", true, false)]
+    [InlineData("Hidden", false, false)]
+    public void The_top_button_goes_where_the_player_put_it(string position, bool twrButtonShows, bool shown)
+    {
+        var ui = typeof(UiRegistration);
+        if (ui.Assembly.GetType("Meitou.Game.Ui.UiHost") is not { } hostType) throw new SkipException("can't run here: no UiHost");
+        var host = Activator.CreateInstance(hostType, nonPublic: true)!;
+        var constructor = Assert.Single(ui.GetConstructors(Members));
+        using var registration = (UiRegistration)constructor.Invoke([host, "record-place-test",
+            .. constructor.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+        var record = new StatsUi();
+        record.Register(registration);
+        var frameCtor = Assert.Single(typeof(UiFrameContext).GetConstructors(Members));
+        var frame = (UiFrameContext)frameCtor.Invoke([host, default(UiMode), 1280, 720, new UiBindings()]);
+        var seen = typeof(StatsUi).GetField("hudButtonSeen", BindingFlags.Static | BindingFlags.NonPublic)!;
+        string before = StatsUi.Position;
+        bool wasOpen = StatsUi.open;
+        object? wasSeen = seen.GetValue(null);
+        try
+        {
+            StatsUi.open = false;
+            StatsUi.Position = position;
+            seen.SetValue(null, twrButtonShows ? Environment.TickCount64 + 60_000 : long.MinValue / 2);
+            var root = (UiNode)typeof(StatsUi).GetMethod("BuildFrame", Members)!.Invoke(record, [frame])!;
+            Assert.Equal(shown, root.Children.Any(c => c.Text == "Squad record"));
+        }
+        finally { (StatsUi.Position, StatsUi.open) = (before, wasOpen); seen.SetValue(null, wasSeen); }
+    }
+
     [SkippableFact]
     public void Hud_puts_a_square_button_just_above_the_build_button()
     {

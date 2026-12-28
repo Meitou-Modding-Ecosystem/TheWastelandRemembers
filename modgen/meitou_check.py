@@ -118,6 +118,9 @@ def handlers(build):
     for key in ("atRebirth", "livedIn", "ofTheKingdom", "pacifier"):
         if code := m.get(key):
             conds.add(code)
+    if code := m.get("tip"):                                   # LwMod: tips take turns with ordinary bar talk (TipTurns.cs)
+        conds.add(code)
+        effects.add(code)
     if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
         conds.add(code)
     for key in ("carryingStranger", "animal", "outnumbered"):               # LwMod: carries someone not of their own faction (#3031); is an animal

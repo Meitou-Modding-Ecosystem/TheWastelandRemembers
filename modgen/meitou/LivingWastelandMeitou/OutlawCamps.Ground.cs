@@ -86,7 +86,7 @@ public sealed partial class OutlawCampsSystem
         catch (Exception e)
         {
             groundOff = true;
-            LwMod.Log($"camp ground: off after an error: {e.GetBaseException().Message}");
+            LwMod.Log($"camp ground: off after an error: {Trouble.Of(e)}");
         }
     }
 

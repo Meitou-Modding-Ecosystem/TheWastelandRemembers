@@ -8,7 +8,7 @@ namespace LivingWasteland.MeitouMod;
 /// <summary>Preserves the exact platoon matched by a live pursuit when the engine asks to remove it.</summary>
 public static class PlatoonRetention
 {
-    internal enum Kind { Crew, Reprisal, Rival }
+    internal enum Kind { Crew, Reprisal, Rival, Hired }
 
     // Mutated only in the serial slow-world phase. The veto reads this state at the engine's settled-tick boundary.
     sealed class Job(string tag)
@@ -94,6 +94,7 @@ public static class PlatoonRetention
             Kind.Reprisal => LwMod.Settings.OutlawReprisals,
             Kind.Rival => LwMod.Settings.Rivals && job.Rival is { } r && r.PlatoonId == platoon &&
                 (r.Phase == RivalsSystem.Phase.Recovering || r is { Told: true, Phase: RivalsSystem.Phase.Hunting } && world.GameHours < r.Next),
+            Kind.Hired => LwMod.Settings.Rivals && job.Rival is { Told: true, Phase: RivalsSystem.Phase.Hunting } boss && world.GameHours < boss.Next,
             _ => false,
         };
         bool keep = active && Pursuit.ReadTag(party) == job.Tag;
@@ -102,7 +103,7 @@ public static class PlatoonRetention
     }
 
     // How often the veto kept a party since the last report, by Kind. Written on workers with Interlocked, read and reset in Report.
-    static readonly int[] kept = new int[3];
+    static readonly int[] kept = new int[4];
     static int wildKept;
     static double lastReport = double.NegativeInfinity;
     static WeakReference<World>? reportWorld;
@@ -115,7 +116,7 @@ public static class PlatoonRetention
             (reportWorld, lastReport) = (new WeakReference<World>(world), double.NegativeInfinity);   // a new game or a load: report afresh
         if (world.GameHours - lastReport < 1 && world.GameHours >= lastReport) return;
         int crews = Interlocked.Exchange(ref kept[(int)Kind.Crew], 0), reprisals = Interlocked.Exchange(ref kept[(int)Kind.Reprisal], 0),
-            rivals = Interlocked.Exchange(ref kept[(int)Kind.Rival], 0), wilds = Interlocked.Exchange(ref wildKept, 0);
+            rivals = Interlocked.Exchange(ref kept[(int)Kind.Rival], 0) + Interlocked.Exchange(ref kept[(int)Kind.Hired], 0), wilds = Interlocked.Exchange(ref wildKept, 0);
         if (crews + reprisals + rivals + wilds == 0) return;
         lastReport = world.GameHours;
         if (wilds > 0) LwMod.Log($"platoon retention: Meitou was about to drop a squad of the wilds with a rival in it and was refused: {wilds} time(s) since the last note");

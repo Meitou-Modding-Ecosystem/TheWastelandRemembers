@@ -1,10 +1,14 @@
 using System.Numerics;
 using LivingWasteland.MeitouMod;
+using Meitou.Data.Characters;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Dialogue;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Items;
 using Meitou.Simulation.Population;
 using Xunit;
 
@@ -13,7 +17,7 @@ using Xunit;
 [Collection("settings")]
 public sealed class PursuitWinWorldTests : IDisposable
 {
-    readonly bool rob = LwMod.Settings.HuntersRob;
+    readonly (bool Rob, bool Bandage) won = (LwMod.Settings.HuntersRob, LwMod.Settings.CrewsBandage);
     readonly (bool Crews, bool Outside, bool Reprisals, bool Camps) old = (LwMod.Settings.BountyHunters, LwMod.Settings.BountyCrewsWaitOutside,
         LwMod.Settings.OutlawReprisals, LwMod.Settings.OutlawCamps);
     readonly Action<string> log = LwMod.Log;
@@ -22,15 +26,27 @@ public sealed class PursuitWinWorldTests : IDisposable
     public PursuitWinWorldTests()
     {
         (LwMod.Settings.BountyHunters, LwMod.Settings.BountyCrewsWaitOutside, LwMod.Settings.OutlawReprisals, LwMod.Settings.OutlawCamps) = (true, true, true, false);
-        LwMod.Settings.HuntersRob = true;
+        (LwMod.Settings.HuntersRob, LwMod.Settings.CrewsBandage) = (true, true);
         LwMod.Log = lines.Add;
     }
 
     public void Dispose()
     {
         (LwMod.Settings.BountyHunters, LwMod.Settings.BountyCrewsWaitOutside, LwMod.Settings.OutlawReprisals, LwMod.Settings.OutlawCamps) = old;
-        LwMod.Settings.HuntersRob = rob;
+        (LwMod.Settings.HuntersRob, LwMod.Settings.CrewsBandage) = won;
         LwMod.Log = log;
+    }
+
+    /// <summary>The first aid orders given (the bodies here are too plain for the engine to bandage: that part was watched on the bench).</summary>
+    sealed class Treatments : ITickSystem
+    {
+        public string Name => "test-treatments";
+        public readonly List<(CharacterId Medic, CharacterId Patient)> Given = [];
+        public void Inputs(World world, IReadOnlyList<SimCommand> commands)
+        {
+            foreach (var order in commands.OfType<Meitou.Simulation.FirstAid.TreatOrder>()) Given.Add((order.Medics.Single(), order.Patient));
+        }
+        public void Tick(World world) { }
     }
 
     sealed class Fixture : IDisposable
@@ -42,6 +58,7 @@ public sealed class PursuitWinWorldTests : IDisposable
         public readonly Platoon Party;
         public readonly CharacterId Leaf, Fern;
         public readonly List<CharacterId> Blades = [];
+        public readonly Treatments Orders = new();
 
         public Fixture(bool crew, long cats = 900, Stream? state = null, Stream? hunters = null)
         {
@@ -52,7 +69,7 @@ public sealed class PursuitWinWorldTests : IDisposable
             var system = new LwSystem(null, null, data);
             Deeds = new LwDeedsSystem([], data);
             Talk = new DialogueSystem(data);
-            World = W.World(system, Hunters, Camps, Deeds, Talk);
+            World = W.World(system, Hunters, Camps, Deeds, Talk, Orders);
             World.GameHours = 200;
             World.Player.Money = cats;
             Leaf = W.Spawn(World, "Leaf", W.Player, new Vector3(-20000, 150, 0));
@@ -94,6 +111,19 @@ public sealed class PursuitWinWorldTests : IDisposable
             LwSystem = system;
         }
 
+        /// <summary>Cut across the chest, <paramref name="flesh"/> left of 100, with <paramref name="ko"/> seconds to sleep off.</summary>
+        public HealthPart Cut(CharacterId id, float flesh, float ko)
+        {
+            var chest = new HealthPart(new BodyPartTemplate { StringId = "chest", Name = "Chest", Vital = true }, 1, 100) { Flesh = flesh };
+            var cold = World.Characters.Cold(id.Slot)!;
+            cold.Race = new RaceData { MinBlood = 75, MaxBlood = 150, HealRate = 0 };
+            cold.Medical = new MedicalState([chest]) { Blood = 100 };
+            cold.Medical.KnockOut(ko);
+            return chest;
+        }
+        public void Kit(CharacterId id) => (World.Characters.Cold(id.Slot)!.Inventory ??= new Inventory()).Items.Add(
+            new ItemInstance { Record = "kit", Name = "First Aid Kit", ItemFunction = ItemInfo.FirstAidKitFunction });
+
         public readonly LwSystem LwSystem;
         public readonly LwDeedsSystem Deeds;
         public readonly DialogueSystem Talk;
@@ -116,7 +146,7 @@ public sealed class PursuitWinWorldTests : IDisposable
         public void Dispose() => World.Dispose();
     }
 
-    // Off in a release until it's been played: they beat the squad and stay on it, as before. Turned off while they walk away, they still go.
+    // Nobody here has a kit: they beat the squad and stay on it, as before. Turned off while they walk away, they still go.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -182,6 +212,151 @@ public sealed class PursuitWinWorldTests : IDisposable
         f.World.RunTicks(1500);
         Assert.False(f.Hunting(crew));                                         // and nobody new comes for it
         Assert.Equal(450, f.World.Player.Money);
+    }
+
+    // ---- one bandaged before they go (the user, 2026-12-27) ----
+
+    [Fact]
+    public void A_crew_bandages_only_the_one_best_off_and_then_goes()
+    {
+        using var f = new Fixture(crew: true);
+        f.World.RunTicks(300);
+        f.Beat(f.Blades[0], f.Leaf, f.Fern);
+        f.Cut(f.Leaf, 40, 100000);
+        var chest = f.Cut(f.Fern, 40, 50000);
+        f.Kit(f.Blades[1]);
+        f.World.RunTicks(600);
+        Assert.NotEmpty(f.Orders.Given);
+        Assert.All(f.Orders.Given, o => Assert.Equal((f.Blades[1], f.Fern), o));        // up sooner, by the one who has a kit
+        f.Away();
+        f.World.RunTicks(300);
+        Assert.True(f.Hunting(true));                                                  // not done while there's one of them still at it
+
+        chest.Bandage = 60;
+        f.World.RunTicks(300);
+        Assert.Contains(f.World.TakeMessages(), m => m.Contains("bandaged Fern before they left"));
+        int given = f.Orders.Given.Count;
+        f.World.RunTicks(600);
+        Assert.Equal(given, f.Orders.Given.Count);                                     // and nobody after them
+        Assert.False(f.Hunting(true));
+        Assert.Equal(450, f.World.Player.Money);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public void Robbing_and_bandaging_are_two_settings(bool rob, bool bandage)
+    {
+        (LwMod.Settings.HuntersRob, LwMod.Settings.CrewsBandage) = (rob, bandage);
+        using var f = new Fixture(crew: true);
+        f.World.RunTicks(300);
+        f.Beat(f.Blades[0], f.Leaf, f.Fern);
+        f.Cut(f.Leaf, 40, 100000);
+        var chest = f.Cut(f.Fern, 40, 50000);
+        f.Kit(f.Blades[1]);
+        f.World.RunTicks(600);
+        Assert.Equal(rob ? 450 : 900, f.World.Player.Money);
+        Assert.Equal(bandage, f.Orders.Given.Count > 0);
+        Assert.Equal(rob, f.World.TakeMessages().Any(m => m.Contains("took 450 cats")));
+        Assert.DoesNotContain(lines, l => l.Contains("pockets") && !rob);
+        chest.Bandage = 60;
+        f.World.RunTicks(300);
+        f.Away();
+        f.World.RunTicks(300);
+        Assert.Equal(!rob && !bandage, f.Hunting(true));                               // either way they go; with neither they stay after the squad
+        Assert.Equal(rob ? 450 : 900, f.World.Player.Money);
+    }
+
+    [Fact]
+    public void Best_off_is_whoever_wakes_first()
+    {
+        // both in a coma: Leaf looks the worse, but most of it is bruises, which wear off while the flesh heals
+        using var f = new Fixture(crew: true);
+        f.World.RunTicks(300);
+        f.Beat(f.Blades[0], f.Leaf, f.Fern);
+        f.Cut(f.Leaf, -10, 200).Stun = 30;
+        f.Cut(f.Fern, -30, 200);
+        foreach (var id in new[] { f.Leaf, f.Fern })
+            typeof(MedicalState).GetProperty(nameof(MedicalState.Coma))!.SetValue(f.World.Characters.Cold(id.Slot)!.Medical, true);
+        f.Kit(f.Blades[1]);
+        f.World.RunTicks(300);
+        Assert.NotEmpty(f.Orders.Given);
+        Assert.All(f.Orders.Given, o => Assert.Equal(f.Leaf, o.Patient));
+    }
+
+    [Theory]
+    [InlineData(false, true, true)]     // an outlaw's men come for revenge
+    [InlineData(true, false, true)]     // nobody has a kit
+    [InlineData(true, true, false)]     // somebody is awake, crawling, to see to the rest
+    public void Nobody_is_bandaged_otherwise(bool crew, bool kit, bool allOut)
+    {
+        using var f = new Fixture(crew);
+        f.World.RunTicks(300);
+        f.Beat(f.Blades[0], f.Leaf, f.Fern);
+        f.Cut(f.Leaf, 40, 100000);
+        f.Cut(f.Fern, 40, 100000);
+        if (kit) f.Kit(f.Blades[1]);
+        if (!allOut)
+        {
+            f.Up(f.Fern);
+            f.World.Characters.Cold(f.Fern.Slot)!.Medical!.StayingLow = true;
+        }
+        f.World.RunTicks(600);
+        Assert.Equal(450, f.World.Player.Money);
+        Assert.Empty(f.Orders.Given);
+        f.Away();
+        f.World.RunTicks(300);
+        Assert.False(f.Hunting(crew));
+    }
+
+    [Fact]
+    public void They_give_up_bandaging_after_two_hours()
+    {
+        using var f = new Fixture(crew: true);
+        f.World.RunTicks(300);
+        f.Beat(f.Blades[0], f.Leaf, f.Fern);
+        f.Cut(f.Leaf, 40, 100000);
+        f.Cut(f.Fern, 40, 100000);
+        f.Kit(f.Blades[0]);
+        f.World.RunTicks(300);
+        Assert.NotEmpty(f.Orders.Given);
+        f.World.GameHours += 3.1;
+        f.World.RunTicks(300);
+        int given = f.Orders.Given.Count;
+        f.World.RunTicks(300);
+        Assert.Equal(given, f.Orders.Given.Count);
+        f.Away();
+        f.World.RunTicks(300);
+        Assert.False(f.Hunting(true));
+    }
+
+    [Fact]
+    public void A_save_made_while_they_bandage_somebody_carries_on()
+    {
+        using var state = new MemoryStream();
+        using var hunters = new MemoryStream();
+        using (var f = new Fixture(crew: true))
+        {
+            f.World.RunTicks(300);
+            f.Beat(f.Blades[0], f.Leaf, f.Fern);
+            f.Cut(f.Leaf, 40, 100000);
+            f.Cut(f.Fern, 40, 50000);
+            f.Kit(f.Blades[0]);
+            f.World.RunTicks(300);
+            Assert.NotEmpty(f.Orders.Given);
+            f.LwSystem.Write(state);
+            f.Hunters.Write(hunters);
+        }
+        using var g = new Fixture(crew: true, cats: 450, state, hunters);
+        Pursuit.Mark(g.Party, "lw:bounty:Squin:198");
+        g.Cut(g.Leaf, 40, 100000);
+        g.Cut(g.Fern, 40, 50000);
+        g.Kit(g.Blades[0]);
+        g.World.RunTicks(300);
+        Assert.NotEmpty(g.Orders.Given);
+        Assert.All(g.Orders.Given, o => Assert.Equal(g.Fern, o.Patient));
+        Assert.Equal(450, g.World.Player.Money);
     }
 
     [Theory]

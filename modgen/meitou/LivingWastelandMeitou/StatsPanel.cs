@@ -245,6 +245,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         CharacterTitleDisplay.Register(r);
         RivalNameTags.Register(r);
         RecordLanguage.Register(r, LwMod.Log);
+        MissingLetters.Register(r, LwMod.Log);
         CustodyStatusPanel.Register(r);
         GuestBedPanel.Register(r);
         GravePanel.Register(r);
@@ -308,15 +309,16 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         nearAct = r.RegisterAction("atlas-near", _ => { nearOnly = !nearOnly; page = 0; });
         pinAct = r.RegisterAction("atlas-pin", c => RecordHost.AtlasAsks.Enqueue(("pin", c.Argument, 0)));
         markRead = r.RegisterAction("atlas-read", _ => RecordHost.AtlasAsks.Enqueue(("seen-all", "", 0)));
-        // in a multiplayer player's game the presets and the server's settings are asked of the server (NetBridge); the window's own stay here
-        preset = r.RegisterAction("preset", c => { if (!NetBridge.Replica || !NetBridge.Send("preset", c.Argument, 0, 0)) SettingsFile.Preset(c.Argument); });
+        // in a multiplayer player's game the presets and the server's settings are asked of the server (NetBridge); the window's own stay here.
+        // Meitou 0.53 and later: set here, and Meitou sends it for the host or an admin and puts it back for anyone else
+        preset = r.RegisterAction("preset", c => { if (!NetBridge.Replica || SettingsFile.ServerDecides || !NetBridge.Send("preset", c.Argument, 0, 0)) SettingsFile.Preset(c.Argument); });
         change = r.RegisterAction("set", c =>
         {
             int bar = c.Argument.LastIndexOf('|');
             if (bar <= 0) return;
             string key = c.Argument[..bar];
             int dir = c.Argument[(bar + 1)..] == "-" ? -1 : 1;
-            if (NetBridge.Replica && !SettingsFile.PlayersOwn.Contains(key) && NetBridge.Send("setting", key, dir, 0)) return;
+            if (NetBridge.Replica && !SettingsFile.ServerDecides && !SettingsFile.PlayersOwn.Contains(key) && NetBridge.Send("setting", key, dir, 0)) return;
             SettingsFile.Step(key, dir);
         });
         pick = r.RegisterAction("atlas", c => Open(c.Argument));
@@ -604,6 +606,8 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
     UiNode BuildFrame(UiFrameContext ctx)
     {
+        SettingsFile.Settle();
+        frame = ctx;
         ids = 0;
         var screen = ctx.Viewport;
         float s = Math.Clamp(screen.Height / 1080f, 0.75f, 2.5f);
@@ -612,7 +616,9 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (open) Keys();
         Remember();
         var (bx, by) = ButtonAt(screen, s);
-        if (!OverviewShowing && !HudButtonShowing && Position != "Hidden")
+        // a place the player picked always counts; the default one steps aside for the TWR button (Jame and the owner, 2026-12-26: with that
+        // button up, no place in the settings did anything)
+        if (!OverviewShowing && Position != "Hidden" && (!HudButtonShowing || Position != Positions[0]))
             root.Children.Add(Node(bx, by, 130 * s, 26 * s, Style(open ? "tabOn" : "native", s), UiNodeKind.Button, "Squad record", toggle));
         if (open) root.Children.Add(SafeWindow(screen, s));
         if (!open || !SearchesHere) UiInput.Typing = false;
@@ -792,12 +798,14 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         win.Children.Add(Node(edge, headY, w - 50 * s - edge, headH, Style("title", s), UiNodeKind.Label, Framed ? FramedTitle(titles[tab]) : UiLanguage.Text(titles[tab])));
         win.Children.Add(Node(w - 44 * s, buttonY, 36 * s, 28 * s, Style("button", s), UiNodeKind.Button, "X", close));
         string[] names = ["Record", "Titles", "History", "Fallen", "Atlas", "Jobs", "Squads", "Settings", "What’s active"], args = ["record", "titles", "history", "fallen", "atlas", "jobs", "squads", "settings", "active"];
-        float tabWidth = Math.Min(112 * s, (w - 20 * s) / names.Length);
+        float x = 10 * s;
+        var tabWidths = TextWrap.Shares([.. names.Select(n => Room(n, 0, s))], Math.Min(112 * s * names.Length, w - 20 * s));
         for (int i = 0; i < names.Length; i++)
         {
             bool on = tab == Array.IndexOf(TabArgs, args[i]);
-            win.Children.Add(Node(10 * s + i * tabWidth, 48 * s, tabWidth - 6 * s, 28 * s, Style(on ? "tabOn" : "tab", s), UiNodeKind.Button, names[i], view, args[i]));
-            if (on && Look != "Plain") win.Children.Add(Node(14 * s + i * tabWidth, 73 * s, tabWidth - 14 * s, 3 * s, Style("rust", s)));
+            win.Children.Add(Node(x, 48 * s, tabWidths[i] - 6 * s, 28 * s, Style(on ? "tabOn" : "tab", s), UiNodeKind.Button, names[i], view, args[i]));
+            if (on && Look != "Plain") win.Children.Add(Node(x + 4 * s, 73 * s, tabWidths[i] - 14 * s, 3 * s, Style("rust", s)));
+            x += tabWidths[i];
         }
         win.Children.Add(Node(10 * s, 82 * s, w - 20 * s, 1 * s, Style("line", s)));
         if (tab == 8) return JobsWindow(win, w, h, s);
@@ -824,8 +832,9 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         float y = 88 * s, right = w - 10 * s;
         foreach (var b in buttons)
         {
-            right -= b.Width * s;
-            win.Children.Add(Node(right, y, b.Width * s, 26 * s, Style(b.On ? "tabOn" : "button", s), UiNodeKind.Button, b.Text, b.Action, b.Argument));
+            float room = Room(b.Text, b.Width * s, s);
+            right -= room;
+            win.Children.Add(Node(right, y, room, 26 * s, Style(b.On ? "tabOn" : "button", s), UiNodeKind.Button, b.Text, b.Action, b.Argument));
             right -= 6 * s;
         }
         if (!SearchesHere) return y + 34 * s;
@@ -999,14 +1008,16 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         float fy = h - 40 * s, x = 10 * s;
         void Button(string text, string arg, float width)
         {
-            win.Children.Add(Node(x, fy, width * s, 28 * s, Style("button", s), UiNodeKind.Button, text, turn, arg));
-            x += (width + 4) * s;
+            float room = Room(text, width * s, s);
+            win.Children.Add(Node(x, fy, room, 28 * s, Style("button", s), UiNodeKind.Button, text, turn, arg));
+            x += room + 4 * s;
         }
         Button("First", "first", 60);
         Button("< Back", "prev", 84);
         Button("Next >", "next", 84);
         Button("Last", "last", 60);
-        string label = $"page {page + 1} of {pages}" + (note is null ? "" : "   " + note);
+        string label = Shown($"page {page + 1} of {pages}");
+        if (note is not null) label += "   " + Shown(note);
         win.Children.Add(Node(x + 4 * s, fy, Math.Max(0, w - x - right - 8 * s), 28 * s, Style(pages > 1 ? "pageLabel" : "muted", s),
             pages > 1 ? UiNodeKind.Button : UiNodeKind.Label, label, pages > 1 ? jump : null));
         if (!jumping || pages < 2) return;
@@ -1189,7 +1200,11 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         int open = rows.Count(row => !row.Debt);
         Text(91 * s, rows.Length == 0 ? UiLanguage.Text("No open jobs.")
             : UiLanguage.Format("{0} open jobs (limit {1})", open, LwMod.Settings.JobCap));
-        float height = (rows.Any(row => row.Objective is not null) ? 125 : 106) * s, y = 116 * s;
+        // what the job asks, on two lines when one is too short for it (a German one ran out of the window)
+        List<string> Asked(string objective) => frame is null ? [objective]
+            : TextWrap.Lines(objective, TextWrap.Letters(objective, MeasuredWidth(frame, objective, 0.9f * s), w - 34 * s), 2);
+        int asked = rows.Select(row => row.Objective is { } text ? Asked(text).Count : 0).DefaultIfEmpty(0).Max();
+        float height = (106 + 19 * asked) * s, y = 116 * s;
         int perPage = Math.Max(1, (int)((h - y - 40 * s) / height));
         int pages = Math.Max(1, (rows.Length + perPage - 1) / perPage);
         page = Math.Clamp(page, 0, pages - 1);
@@ -1197,13 +1212,14 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         {
             Text(y, row.Debt ? UiLanguage.Format("Owed: {0}", row.Title) : row.Title, "welcomeHead", w - 142 * s);
             Text(y + 19 * s, UiLanguage.Format("Offered by {0}", row.Giver));
-            Text(y + 38 * s, UiLanguage.Format("Destination: {0}", row.Destination));
+            Text(y + 38 * s, UiLanguage.Format("Destination: {0}", LineLanguage.Shown(row.Destination)));
             float payAt = y + 57 * s;
             if (row.Objective is { } objective)
-            {
-                Text(payAt, objective);
-                payAt += 19 * s;
-            }
+                foreach (string line in Asked(objective))
+                {
+                    Text(payAt, line);
+                    payAt += 19 * s;
+                }
             Text(payAt, UiLanguage.Format("Pay: {0} · {1}", row.Pay, row.Payee));
             if (row.Replacement is { } replacement) Text(payAt + 19 * s, replacement);
             if (!row.Debt)
@@ -1288,6 +1304,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         ("The world", [
             nameof(LwSettings.Heat), nameof(LwSettings.TheftHeat), nameof(LwSettings.WitnessesRememberFaces),
             nameof(LwSettings.ReputationPrices), nameof(LwSettings.BountyHunters), nameof(LwSettings.BountyCrewsWaitOutside), nameof(LwSettings.HuntersRob),
+            nameof(LwSettings.CrewsBandage),
             nameof(LwSettings.HarassmentRaids), nameof(LwSettings.Alms), nameof(LwSettings.KindnessRemembered),
             nameof(LwSettings.KindnessReunionDays), nameof(LwSettings.RelationNews), nameof(LwSettings.OtherModsNews), nameof(LwSettings.CaravanCulprits),
             nameof(LwSettings.TownHandovers), nameof(LwSettings.FallenLeaderStories)]),
@@ -1343,6 +1360,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         string boxText = !UiInput.CanType ? "Search is not available on this Meitou version"
             : UiInput.Typing ? $"Search: {q}_   (Enter when done)"
             : q.Length > 0 ? $"Search: {q}   (click to change)"
+            : SettingsFile.Ruled ? "Host and admins only. Click here to search"
             : NetBridge.Replica ? "Search the server's settings: click here, then type" : "Search settings: click here, then type";
         win.Children.Add(Node(10 * s, sy, sw, 26 * s, Style(UiInput.Typing ? "tabOn" : "search", s), UiNodeKind.Button, boxText, search));
         if (q.Length > 0) win.Children.Add(Node(10 * s + sw + 4 * s, sy, 30 * s, 26 * s, Style("button", s), UiNodeKind.Button, "X", clear));
@@ -1408,7 +1426,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         if (box is { } b && b.St.Hint is { Length: > 0 } baseHint)
         {
             string hint = NetBridge.Replica
-                ? (SettingsFile.PlayersOwn.Contains(b.St.Key) ? "Yours alone in multiplayer. " : "The server's: a change here applies for everyone. ") + baseHint
+                ? (SettingsFile.PlayersOwn.Contains(b.St.Key) ? "Yours alone in multiplayer. " : SettingsFile.ServerDecides ? "The server's: only its host and admins can change it, for everyone. " : "The server's: a change here applies for everyone. ") + baseHint
                 : baseHint;
             float bw = Math.Min(w - 40 * s, 620 * s), lineH = 22 * s;
             var lines = Wrap(Shown(hint), Math.Max(30, (int)(bw / (8.2f * s))), 6);
@@ -1604,12 +1622,15 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     static string Shown(string text) => text.Length == 0 ? text : LineLanguage.Shown(UiLanguage.Text(text));
 
     UiNode Node(float x, float y, float w, float h, string style, UiNodeKind kind = UiNodeKind.Panel, string text = "", string? action = null,
-        string argument = "") =>
-        new(reg!.Key($"n{ids++}"), kind)
+        string argument = "")
+    {
+        string shown = Shown(text);
+        return new(reg!.Key($"n{ids++}"), kind)
         {
-            Placement = new UiPlacement(Math.Max(0, w), Math.Max(0, h), x, y), Style = style, Text = Shown(text), Action = action ?? "",
-            Argument = argument, Pickable = kind == UiNodeKind.Button,
+            Placement = new UiPlacement(Math.Max(0, w), Math.Max(0, h), x, y), Style = kind == UiNodeKind.Button ? Fitted(style, shown, w) : style,
+            Text = shown, Action = action ?? "", Argument = argument, Pickable = kind == UiNodeKind.Button,
         };
+    }
 
     /// <summary>The window's look (a setting): "Vanilla" dresses it in the game's own skins (Kenshi_UI.png's rusted plates, its buttons, its
     /// paper text boxes), "Plain" in flat colours (the look before; also the fallback if a UI mod's skins clash), "Framed" in a shadowed frame
@@ -1744,6 +1765,29 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         };
         made = reg!.RegisterStyle(key, style);
         styles[key] = made;
+        dressed[made] = style;
         return made;
+    }
+
+    /// <summary>The registered styles by name, for the smaller copies <see cref="Fitted"/> makes.</summary>
+    readonly Dictionary<string, UiStyle> dressed = [];
+
+    UiFrameContext? frame;
+
+    /// <summary>The width a button needs for its text as the player sees it, never under <paramref name="least"/>.</summary>
+    float Room(string text, float least, float s) => frame is null ? least : Math.Max(least, MeasuredWidth(frame, Shown(text), 0.9f * s) + 22 * s);
+
+    /// <summary>
+    /// A button's style, or a copy with smaller letters when its text is wider than the button (translations: "¿Qué está activo?" on a tab made for
+    /// "What's active" lost both its ends). Down to 60% in steps of 5%.
+    /// </summary>
+    string Fitted(string style, string text, float width)
+    {
+        if (text.Length < 2 || frame is null || !dressed.TryGetValue(style, out var look)) return style;
+        float scale = TextWrap.FitScale(MeasuredWidth(frame, text, look.TextScale), width);
+        if (scale >= 1) return style;
+        string key = $"{style}-fit{(int)MathF.Round(scale * 100)}";
+        if (styles.TryGetValue(key, out var made)) return made;
+        return styles[key] = reg!.RegisterStyle(key.Split(':')[^1], look with { TextScale = look.TextScale * scale });
     }
 }

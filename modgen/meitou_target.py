@@ -54,6 +54,7 @@ CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
 ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
 TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the target (who = target; lookout calls held until close)
 NIGHT_CODE = 27921           # condition: night by the game clock (value 1) or day (value 0)
+TIP_CODE = 27933             # condition: the target's people have been given no tip lately (value 1); effect: they have just been given one (TipTurns.cs)
 ANIMAL_CODE = 27927           # condition: the condition's character is an animal (lookout calls: beasts get beast lines, people get people lines)
 CARRYING_STRANGER_CODE = 27926   # condition: the condition's character carries someone not of their own faction (a captive, not a downed squadmate)
 GEAR_WEAPON_CODE = 27923     # condition: level of the best blade the condition's character has equipped (0: none; 2.52)
@@ -640,6 +641,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             alms_replies[line_sid] = val
         elif key.startswith("deed:"):
             asid, val = _action_record(b, DEED_BASE + deeds.setdefault(key[5:], len(deeds))), int(value)
+        elif key == "tip":
+            asid, val = _action_record(b, TIP_CODE), int(value)
         elif key == "truce":
             asid, val = _action_record(b, TRUCE_CODE), int(value)
         elif key == "favour":
@@ -758,6 +761,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = job_givers.setdefault(job, len(job_givers) + 1) * (1 if kind == "jobgiver" else -1) - (NOT_THE_GIVER if kind == "notgavejob" else 0)
         elif key == "night":
             code = NIGHT_CODE
+        elif key == "tipdue":
+            code = TIP_CODE
         elif key == "carryingstranger":
             code = CARRYING_STRANGER_CODE
         elif key == "outnumbered":
@@ -1020,6 +1025,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "jobGivers": {"code": JOB_GIVER_CODE, "jobs": list(job_givers)} if job_givers else None,
         "pacifier": PACIFIER_CODE,
         "night": NIGHT_CODE,
+        "tip": TIP_CODE,
         "carryingStranger": CARRYING_STRANGER_CODE,
         "outnumbered": OUTNUMBERED_CODE,
         "animal": ANIMAL_CODE,
@@ -1062,7 +1068,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         # gossip agree on what the outlaw is doing; outlaws without news lines get indexes after those
         "camps": [{"index": camp_index(i, c),
                    "name": c["name"], "character": c["character"], "squad": c["squad"], "reprisal": c.get("reprisal"), "biomes": c["biomes"], "successor": c.get("successor"),
-                   **({"infiltrators": c["infiltrators"]} if "infiltrators" in c else {})}
+                   **{key: c[key] for key in ("infiltrators", "captive") if key in c}}
                   for i, c in enumerate(camps)],
         "gossip": {"code": GOSSIP_CODE, "dialogues": gossip, "road": GOSSIP_ROAD, "civic": GOSSIP_CIVIC, "writtenChance": True,
                    "uncounted": GOSSIP_UNCOUNTED, "delivery": GOSSIP_DELIVERY, "rival": GOSSIP_RIVAL},

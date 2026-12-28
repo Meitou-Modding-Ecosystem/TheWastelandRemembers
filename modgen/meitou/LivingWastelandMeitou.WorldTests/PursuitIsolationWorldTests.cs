@@ -1,5 +1,6 @@
+using Meitou.Simulation.Navigation;
+using Meitou.Simulation.Movement;
 using System.Numerics;
-using HarmonyLib;
 using Meitou.Data.Gameplay.Ai;
 using LivingWasteland.MeitouMod;
 using Meitou.Simulation;
@@ -12,12 +13,6 @@ using Xunit;
 public class PursuitIsolationWorldTests
 {
     static readonly List<(int Slot, Vector2 Goal)> Walks = [];
-    static World? trackedWorld;
-
-    static void RecordWalk(World __0, int __1, Vector2 __2)
-    {
-        if (ReferenceEquals(__0, trackedWorld)) Walks.Add((__1, __2));
-    }
 
     [Theory]
     [InlineData(false)]
@@ -63,23 +58,16 @@ public class PursuitIsolationWorldTests
             Faction = W.Bandits, SquadId = crew.Id, Position = new Vector2(at.X + 100, at.Z), State = PlatoonState.Loaded };
         world.Platoons.Add(party);
         var target = new Vector2(at.X, at.Z);
-        // On newer clients the engine's assault order can take precedence over a walking goal.
-        // Observe the live Walk call while letting the engine make that choice.
-        var walk = typeof(TaskStart).GetMethod(nameof(TaskStart.Walk),
-            [typeof(World), typeof(int), typeof(Vector2), typeof(byte), typeof(TaskType), typeof(TaskSource)])!;
-        var harmony = new Harmony("twr.test.pursuit-walk");
-        harmony.Patch(walk, prefix: new HarmonyMethod(typeof(PursuitIsolationWorldTests), nameof(RecordWalk)));
         try
         {
-            trackedWorld = world;
+            Pursuit.Walking = (where, slot, goal) => { if (ReferenceEquals(where, world)) Walks.Add((slot, goal)); };
             Pursuit.Steer(world, party, [(at.X, at.Z)], bark: null);
             Assert.Equal("attacking", Pursuit.Stage(world, crew.Id));
             Assert.Equal(crew.Members.Select(id => (id.Slot, target)), Walks);
         }
         finally
         {
-            trackedWorld = null;
-            harmony.Unpatch(walk, HarmonyPatchType.Prefix, harmony.Id);
+            Pursuit.Walking = null;
             Walks.Clear();
         }
     }
@@ -146,6 +134,104 @@ public class PursuitIsolationWorldTests
         world.Characters.Next[captain.Slot].Position = Vector3.UnitX * 300;
         Pursuit.Steer(world, party, [(0, 0)], "We've come to collect.", null, rivalCue: false);
         Assert.True(barks.Contains(captain));
+    }
+
+    sealed class Pass : ITickSystem
+    {
+        internal Action<World>? Run;
+        public void SlowWorld(World world) => Run?.Invoke(world);
+    }
+
+    // On the bench a bounty crew paced the same 20 m for ten game hours, 1 km off: told to walk again every pass, they turned back each time to where
+    // the late answer began. Told once, they walk on, and are led after a squad that moves.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_pursuer_on_the_way_is_not_sent_again_until_the_squad_has_moved(bool rival)
+    {
+        var walk = new OpenGroundWalkability((_, _) => 0);
+        var pass = new Pass();
+        using var world = new World(new WorldSettings { Seed = 3, Threads = 1 }, walk,
+            [new AiSystem(W.Data([])), new MovementSystem(new PathService(walk, true)), pass]);
+        world.Player.Faction = W.Player;
+        var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "crew", Faction = W.Bandits };
+        world.Squads.Add(squad);
+        var captain = W.Spawn(world, "Captain", W.Bandits, Vector3.UnitX * 9000, squad: squad.Id);
+        squad.Members.Add(captain);
+        squad.Leader = captain;
+        world.Characters.Cold(captain.Slot)!.Ai = new AiMind { Squad = squad, MemberIndex = 0 };
+        squad.Ai = new Blackboard([new SlottedPackage(0, new AiPackage { Id = "home", Name = "Home patrol", Roles = [[], [], [], [], []] })]);
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = "crew", SquadId = squad.Id,
+            Faction = W.Bandits, Position = new Vector2(9000, 0), State = PlatoonState.Loaded };
+        world.Platoons.Add(party);
+        float z = 0;
+        pass.Run = sim =>
+        {
+            sim.Characters.Next[leaf.Slot].Position = new Vector3(0, 0, z);
+            Pursuit.Steer(sim, party, [(0, z)], null, "Captain", rivalCue: rival);
+        };
+        try
+        {
+            Pursuit.Walking = (where, slot, goal) => { if (ReferenceEquals(where, world)) Walks.Add((slot, goal)); };
+            world.RunTicks(10);
+            Assert.Equal([(captain.Slot, Vector2.Zero)], Walks);
+            z = 500;
+            world.RunTicks(3);
+            Assert.Single(Walks);                                       // a step to the side, from 900 m off
+            z = 1500;
+            world.RunTicks(1);
+            Assert.Equal((captain.Slot, new Vector2(0, 1500)), Walks[^1]);
+            Assert.Equal(2, Walks.Count);
+        }
+        finally
+        {
+            Pursuit.Walking = null;
+            Walks.Clear();
+        }
+    }
+
+    // The bench (2026-12-27): a crew that got no nearer was ordered to attack from 1,065 m. The game drops such a chase within seconds, and the
+    // captain said "Damn, they got away..." a kilometre from a squad they never saw.
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stalled_party_far_off_is_ordered_to_walk_over_not_to_attack(bool rival)
+    {
+        Skip.If(AiCompat.CanAssault || !AiCompat.CanOrderAttack, "older clients have no order queue");
+        var walk = new OpenGroundWalkability((_, _) => 0);
+        var pass = new Pass();
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        using var world = new World(new WorldSettings { Seed = 3, Threads = 1 }, walk, [new AiSystem(data), new MovementSystem(new PathService(walk, true)), pass]);
+        world.Player.Faction = W.Player;
+        var own = new Squad { Id = world.Squads.NextId(), TemplateId = "player", Faction = W.Player };
+        world.Squads.Add(own);
+        own.Leader = W.Spawn(world, "Leaf", W.Player, Vector3.Zero, squad: own.Id);
+        own.Members.Add(own.Leader);
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "crew", Faction = W.Bandits };
+        world.Squads.Add(squad);
+        var captain = W.Spawn(world, "Captain", W.Bandits, Vector3.UnitX * 9000, squad: squad.Id);
+        squad.Members.Add(captain);
+        squad.Leader = captain;
+        var cold = world.Characters.Cold(captain.Slot)!;
+        cold.Ai = new AiMind { Squad = squad, MemberIndex = 0 };
+        squad.Ai = new Blackboard([new SlottedPackage(0, new AiPackage { Id = "home", Name = "Home patrol", Roles = [[], [], [], [], []] })]);
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = "crew", SquadId = squad.Id,
+            Faction = W.Bandits, Position = new Vector2(9000, 0), State = PlatoonState.Loaded };
+        world.Platoons.Add(party);
+        var rows = new HashSet<string>();
+        pass.Run = sim =>
+        {
+            Pursuit.Steer(sim, party, [(0, 0)], null, "Captain", rivalCue: rival);
+            foreach (var o in (System.Collections.IEnumerable)cold.GetType().GetProperty("OrderQueue")!.GetValue(cold)!)
+                rows.Add(o.GetType().GetProperty("Row")!.GetValue(o)!.ToString()!);
+            if (cold.Running is { } running) rows.Add(running.Row.ToString()!);
+        };
+        world.RunTicks(30);                                                 // nobody has legs here: no nearer in twelve passes
+        Assert.Contains("MoveCusOrdered", rows);
+        Assert.DoesNotContain("DefeatSquad", rows);
+        Assert.DoesNotContain(rows, r => r.Contains("Attack"));
     }
 
     [Fact]

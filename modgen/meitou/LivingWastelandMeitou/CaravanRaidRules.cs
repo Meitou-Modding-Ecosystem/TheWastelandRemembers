@@ -29,5 +29,5 @@ public static class CaravanRaidRules
 
     /// <summary>The news with the name people put to it.</summary>
     public static string Blame(string text, string name) =>
-        $"{text.Trim().TrimEnd('.')}. Word is it was {name}{(name.EndsWith('s') ? "'" : "'s")} lot.";
+        $"{text.Trim().TrimEnd('.')}. Word is {name} was behind it.";
 }

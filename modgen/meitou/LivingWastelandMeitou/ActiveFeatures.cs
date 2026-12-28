@@ -66,6 +66,7 @@ internal static class ActiveFeatures
             s => s.Rivals, "Rivals"),
         new("Bounty hunters", s => s.BountyHunters, "lw-hunters"),
         new("Hunters rob a beaten squad", s => s.HuntersRob, "lw-hunters"),
+        new("Bounty crews bandage a beaten squad", s => s.CrewsBandage, "lw-hunters", Prerequisite: s => s.BountyHunters, Needs: "Bounty hunters"),
         new("Faction raids", s => s.HarassmentRaids, "lw-raids"),
         new("Trophies and keepsakes", s => s.Trophies, "lw-deeds"),
         new("Keepsake stories", s => s.KeepsakeProvenance, "lw-keepsakes", Prerequisite: s => s.Trophies, Needs: "Trophies and keepsakes"),

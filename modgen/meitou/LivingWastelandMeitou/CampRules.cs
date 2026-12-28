@@ -57,8 +57,34 @@ public static class CampRules
         _ => (10000f, float.MaxValue),                    // 1 km or more
     };
 
+    /// <summary>
+    /// Whether the ground around a spot is level enough to camp on: no more than 1.2 m up and down within 3 m, and 4 m within 10 m. A spot is chosen while its
+    /// ground isn't loaded, so "walkable" says nothing about cliffs, and the height map read then is coarser than the ground (1.9 m at Elric Vosk's old
+    /// spot, which has 2.4). On the real land (2026-12-27) every outlaw's regions pass this often enough, Tobin Greycap's least: 7 in 192 tries.
+    /// </summary>
+    public static bool Level(Func<float, float, float> terrain, float x, float z)
+    {
+        float middle = terrain(x, z);
+        return Rise(30f) <= 12f && Rise(100f) <= 40f;
+
+        float Rise(float reach)
+        {
+            float low = middle, high = middle;
+            for (int i = 0; i < 8; i++)
+            {
+                float y = terrain(x + reach * MathF.Cos(i * MathF.PI / 4), z + reach * MathF.Sin(i * MathF.PI / 4));
+                low = MathF.Min(low, y);
+                high = MathF.Max(high, y);
+            }
+            return high - low;
+        }
+    }
+
     /// <summary>Tries before a spot is given up for this pass (each costs one walkability look).</summary>
     public const int Tries = 48;
+
+    /// <summary>Tries for level ground: hilly regions have little of it (Tobin Greycap's 7 in 192, on the real land). The first 48 are the same ones.</summary>
+    public const int LevelTries = 4 * Tries;
 
     /// <summary>No player character may be this close to a camp's old or new spot when it moves (three region cells, about 1.4 km: the
     /// zones around the player are loaded, and a camp must never appear or vanish in sight). World units are 0.1 m.</summary>
@@ -118,7 +144,7 @@ public static class CampRules
     /// Roam from Aldous Peel in build de): then it goes straight back to anywhere in it.
     /// </summary>
     public static (float X, float Z)? Spot(ulong seed, int outlaw, long period, int doing, IReadOnlyList<(int X, int Z)> cells,
-        IReadOnlyList<(float X, float Z)> towns, Func<float, float, bool> dry, (float X, float Z)? from = null)
+        IReadOnlyList<(float X, float Z)> towns, Func<float, float, bool> dry, (float X, float Z)? from = null, int tries = Tries)
     {
         if (from is { } outside && !cells.Contains(CellOf(outside.X, outside.Z))) from = null;
         if (from is { } origin)
@@ -130,7 +156,7 @@ public static class CampRules
         if (cells.Count == 0) return null;
         var (min, max) = TownDistance(doing);
         (float X, float Z)? fallback = null;
-        for (int i = 0; i < Tries; i++)
+        for (int i = 0; i < tries; i++)
         {
             ulong h = Hash(seed, (ulong)outlaw, (ulong)period, (ulong)i);
             var (cx, cz) = cells[(int)(h % (ulong)cells.Count)];
@@ -145,6 +171,27 @@ public static class CampRules
             if (d >= 3000f) fallback ??= (x, z);    // never inside a town, even as a fallback
         }
         return fallback;
+    }
+
+    /// <summary>How much farther than the nearest cell of their ground a contract's outlaw may be placed (4 km).</summary>
+    public const float NearSlack = 4 * Km;
+
+    /// <summary>One number for the map cell a point is in, to be kept with a job.</summary>
+    public static int CellIndex(float x, float z)
+    {
+        var (cx, cz) = CellOf(x, z);
+        return Math.Clamp(cz, 0, Cells - 1) * Cells + Math.Clamp(cx, 0, Cells - 1);
+    }
+
+    /// <summary>The part of an outlaw's ground nearest a map cell. Sonsee (Discord, 2026-12-24): a Hound in Shark offered an outlaw of two
+    /// far-off regions, and she was placed in the other one, across the map.</summary>
+    public static List<(int X, int Z)> NearestGround(IReadOnlyList<(int X, int Z)> cells, int cell)
+    {
+        int cx = cell % Cells, cz = cell / Cells;
+        float Far((int X, int Z) c) => MathF.Sqrt((c.X - cx) * (c.X - cx) + (c.Z - cz) * (c.Z - cz)) * CellSize;
+        if (cells.Count == 0) return [];
+        float reach = cells.Min(Far) + NearSlack;
+        return cells.Where(c => Far(c) <= reach).ToList();
     }
 
     public static float NearestTown(float x, float z, IReadOnlyList<(float X, float Z)> towns)
@@ -349,7 +396,9 @@ public sealed class CampBook
 
     public bool Remove(int outlaw) => camps.Remove(outlaw);
 
-    public void Write(BinaryWriter w)
+    /// <summary>Writes the book. <paramref name="closeCustody"/> writes the custody trailer even when nobody is held, so a section written
+    /// after the book (OutlawCampsSystem's knockouts) starts where Read stops.</summary>
+    public void Write(BinaryWriter w, bool closeCustody = false)
     {
         w.Write(Format);
         w.Write(camps.Count);
@@ -368,7 +417,7 @@ public sealed class CampBook
             w.Write(TaggedReprisals);
             foreach (var r in reprisals) w.Write(r.Tagged);
         }
-        if (Custody.Count > 0)
+        if (Custody.Count > 0 || closeCustody)
         {
             w.Write(TaggedCustody);
             w.Write(Custody.Count);

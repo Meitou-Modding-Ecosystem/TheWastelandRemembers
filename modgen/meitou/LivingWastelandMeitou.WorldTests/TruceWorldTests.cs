@@ -3,6 +3,7 @@ using LivingWasteland.MeitouMod;
 using Meitou.Simulation;
 using Meitou.Simulation.Dialogue;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Population;
 using Xunit;
 
 /// <summary>SWEEP.md F18: a beaten band that says "not today" keeps to it, and doesn't stay the squad's friend for good.</summary>
@@ -40,6 +41,8 @@ public sealed class TruceWorldTests
         }
 
         public bool AtPeace => Talk.Memory.HasShort(World, Band.Id, Leaf, MemoryTag.TempAlly);
+        /// <summary>What the game asks before anybody defends themselves (its own test, whatever it's called in this version).</summary>
+        public bool Friend => Talk.RegardsFriendly(World, Leaf.Slot, Chief.Slot);
         public void Dispose() => World.Dispose();
     }
 
@@ -56,6 +59,25 @@ public sealed class TruceWorldTests
         f.World.RunTicks(120);
         Assert.False(f.AtPeace);
         Assert.DoesNotContain(LwState.For(f.World).Core.Ordered(), v => v.Name.StartsWith("@truce "));
+    }
+
+    /// <summary>On the bench, 2026-12-27: five people let a bounty crew beat them down one by one. The contract that walks a crew over makes everyone in
+    /// it hold the squad for a friend, and the game has nobody defend themselves against a friend.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_crew_that_attacks_is_nobodys_friend_unless_a_truce_holds(bool truce)
+    {
+        if (truce && !Truces.Available) return;                                                  // this Meitou can't take a truce back
+        using var f = new Fixture();
+        if (truce) Assert.True(Truces.Begin(f.World, f.Chief, f.Leaf, 12, "test"));
+        else f.Talk.Memory.Flag(f.World, f.Band.Id, f.Leaf, MemoryTag.TempAlly);                 // what being hired leaves behind
+        Assert.True(f.Friend);
+        var party = new Platoon { Id = f.World.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = f.Band.TemplateId,
+            Faction = W.Bandits, Position = new Vector2(300, 0), State = PlatoonState.Loaded, SquadId = f.Band.Id };
+        f.World.Platoons.Add(party);
+        Pursuit.Steer(f.World, party, [(0, 0)], null, null, rivalCue: false);
+        Assert.Equal(truce, f.Friend);
     }
 
     [SkippableFact]

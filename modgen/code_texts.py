@@ -19,7 +19,7 @@ SKIP_FILES = {'PlaytestLog.cs', 'PlayTestShortcuts.cs', 'TestCaptive.cs', 'LogTa
               'RivalOffers.cs', 'Rivals.Recovery.cs', 'GraveRules.cs'}
 
 # Log and play-test row openings.
-SKIP_PREFIXES = ('graves:', 'no enquiry', 'outlaw news:', 'kindness reunion lines:', 'lifecycle notices:', 'panels:', 'outlaw camp:',
+SKIP_PREFIXES = ('sent after the squad', '{0} was sent after', 'graves:', 'no enquiry', 'outlaw news:', 'kindness reunion lines:', 'lifecycle notices:', 'panels:', 'outlaw camp:',
                  'outpost history:', 'rivals:', 'thefts:', 'WARNING:', 'calling Rivalry Core', 'kindness remembered:', 'type a town',
                  'type the job', 'reporting a siege', 'giving up', 'build {0}', 'could not be read', ';', ', about ', ', sent ', ', in the world',
                  ', not found', ', on the road (off', ', back in', ', due back', ', waiting outside', ', arriving', ', {0} placed')
@@ -65,7 +65,7 @@ SKIP_TEXTS = {
     'faction roster', 'hostile faction', 'open case', 'unclaimed bounty', 'free recovery slot', 'supported faction and approach',
     'no reprisal already out', 'successor can send', 'cage at founded outpost', 'new attempt or a follow-up lead', 'source outside sight',
     'valid origin', '24 hours held', 'prisoner recovery', 'hostile slot', 'held by another party', 'release requested',
-    'health unavailable', 'is taken by section', 'no bone meshes here', 'English fallback', 'bounty amount',
+    'dialog leader', 'health unavailable', 'is taken by section', 'no bone meshes here', 'English fallback', 'bounty amount',
 }
 # PrisonerRecovery.cs's own status words: everything it says that starts in lower case.
 LOWER_STATUS_FILES = {'PrisonerRecovery.cs', 'HiveEnvoys.cs', 'Couriers.cs', 'OutlawCamps.cs'}
@@ -73,13 +73,29 @@ LOWER_STATUS_FILES = {'PrisonerRecovery.cs', 'HiveEnvoys.cs', 'Couriers.cs', 'Ou
 
 # Texts built from a choice joined to more text with +, which the harvest can't put together: (a ? "x " : "y ") + more.
 EXTRA = {
+    'features': 'StatsPanel.cs:841',
     'A year since {0}.': 'Anniversaries.cs:56', 'Another year since {0}.': 'Anniversaries.cs:56',
     'Last reported {0}, {1}.': 'AtlasBook.cs:22', 'Last seen {0}, {1}.': 'AtlasBook.cs:22',
     '{0} (whole squad)': 'Deeds.cs:107', '{0} (outgrown)': 'Deeds.cs:1094', '{0} Not yet avenged.': 'KeepsakeText.cs:74',
     '{0} Avenged by {1}.': 'KeepsakeText.cs:74', 'Whereabouts unknown.': 'Rivals.cs:1173', 'Hunting your squad': 'Rivals.cs:1174',
     'Yours alone in multiplayer.': 'StatsPanel.cs:1419', '{0} (twice)': 'ChronicleRules.cs:18', '{0} ({1} times)': 'ChronicleRules.cs:18',
     'Everyone': 'StatsPanel.cs:847',
-    # one-word tabs and buttons
+    'Since you last looked: {0}.': 'StatsPanel.cs', 'Day {0:0}': 'StatsPanel.cs', '{0:0} named': 'StatsPanel.cs', '{0:0} won': 'StatsPanel.cs',
+    'on your map': 'Atlas.cs', 'Combat:': 'StatsPanel.cs', 'Wounds:': 'StatsPanel.cs', 'Travel:': 'StatsPanel.cs', 'Time spent:': 'StatsPanel.cs',
+    'Teaching:': 'StatsPanel.cs', 'First aid:': 'StatsPanel.cs', 'Food and crafting:': 'StatsPanel.cs', 'nothing yet': 'StatsPanel.cs',
+    'kill {0}': 'Deeds.cs', '{0:0} {1} killed': 'Deeds.cs', '{0:0} {1} crafted': 'Deeds.cs', '{0:0} hours {1}': 'Deeds.cs', '{0:0} days': 'Deeds.cs',
+    'downed {0:0} times': 'StatsPanel.cs', 'Titles: {0}': 'PanelLines.cs', 'Sort: {0}': 'StatsPanel.cs', 'Owed: {0}': 'StatsPanel.cs', 'near {0}': 'AtlasBook.cs',
+    'visited, {0}': 'Atlas.cs', 'on your map, {0}': 'Atlas.cs', 'only heard of, {0}': 'Atlas.cs', 'survive {0:0} fights with the squad': 'Notoriety.cs',
+    'fighting': 'Deeds.cs', 'hauling': 'Deeds.cs', 'first aid': 'Deeds.cs', 'sneak attacks': 'Deeds.cs', 'working': 'Deeds.cs', 'learning': 'Deeds.cs',
+    'teaching': 'Deeds.cs', 'looting': 'Deeds.cs', 'building': 'Deeds.cs', 'weapons': 'Deeds.cs', 'armour': 'Deeds.cs', 'the wilds': 'Deeds.cs',
+    'today': 'AtlasBook.cs', 'titles': 'StatsPanel.cs', 'history': 'StatsPanel.cs', 'The squad': 'StatsPanel.cs', 'Animal companions': 'Notoriety.cs',
+    'Battle-tested Companion': 'Notoriety.cs', 'Grieving': 'StatsPanel.cs', 'Recorded': 'StatsPanel.cs', 'Full': 'StatsPanel.cs', 'Light': 'StatsPanel.cs',
+    'Standard': 'StatsPanel.cs', 'Roles:': 'StatsPanel.cs', 'Talk': 'StatsPanel.cs',
+    # what PZA's Supply Lines sends the news board
+    "Gate guards at {0} seized a smuggler's contraband shipment.": 'News.cs', 'A supply caravan carrying {0} near {1} was raided': 'News.cs',
+    'A supply caravan carrying {0} near {1} was raided ({2:0} lost)': 'News.cs', 'contraband': 'News.cs', 'food': 'News.cs',
+    # section heads, one-word tabs and buttons
+    'Members': 'Deeds.cs', 'Squad': 'Deeds.cs', 'Legendary': 'Deeds.cs', 'new': 'StatsPanel.cs', 'Closed': 'Atlas.cs',
     'Table': 'StatsPanel.cs', 'Text': 'StatsPanel.cs', 'First': 'StatsPanel.cs', 'Last': 'StatsPanel.cs', 'Next >': 'StatsPanel.cs',
     '< Back': 'StatsPanel.cs', '< Atlas': 'StatsPanel.cs', 'Squads': 'StatsPanel.cs', 'Defaults': 'StatsPanel.cs',
 }
@@ -248,6 +264,10 @@ def harvest(folder, skip_files=SKIP_FILES):
             if ' ' not in literal.strip() and not framed and text not in WORDS: continue
             if skipped(text, name): continue
             found.setdefault(text, f'code {name}:{s.count(chr(10), 0, lit.start) + 1}')
+        # a count and its word: N(m.Kills, "kill", "kills")
+        for m in re.finditer(r'\bN\([^"\n]*"([^"]+)", "([^"]+)"', s):
+            for word in m.groups():
+                found.setdefault('{0:0} ' + word, f'code {name}:{s.count(chr(10), 0, m.start()) + 1}')
     for text, where in EXTRA.items():
         found.setdefault(text, 'code ' + where)
     return found

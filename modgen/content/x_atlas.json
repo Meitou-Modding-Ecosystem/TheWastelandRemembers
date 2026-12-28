@@ -1134,17 +1134,17 @@
    },
    "Ulla Weeper": {
     "epithet": "a roaming shrieker",
-    "region": "The Shrieking Forest and The Swamp",
+    "region": "The Shrieking Forest and Purple Sands",
     "outlaw": true,
-    "about": "Ulla Weeper leads the shriekers. She was a mother once, they say, before the swamp took the rest. Now she screams and her followers scream with her, and anything that hears it dies. Her band moves through the forest and the swamp, and you hear them before you see them.",
-    "wanted_for": "Wanted by United Cities, Traders Guild, Swampers."
+    "about": "Ulla Weeper leads the shriekers. She was a mother once, they say, before the forest took the rest. Now she screams and her followers scream with her, and anything that hears it dies. Her band moves through the forest and the purple sands to its north, and you hear them before you see them.",
+    "wanted_for": "Wanted by United Cities, Traders Guild, Tech Hunters, Cannibal Hunters."
    },
    "Keening Bel": {
     "epithet": "who took over Ulla Weeper's gang",
-    "region": "The Shrieking Forest and The Swamp",
+    "region": "The Shrieking Forest and Purple Sands",
     "outlaw": true,
     "about": "The shrieker whose voice carries furthest in the forest. Ulla's band follows the sound now, the way they used to follow Ulla. Took over Ulla Weeper's gang. For now the price on them is smaller than Weeper's was.",
-    "wanted_for": "Wanted by United Cities, Traders Guild, Swampers."
+    "wanted_for": "Wanted by United Cities, Traders Guild, Tech Hunters, Cannibal Hunters."
    },
    "Dunmar Quell": {
     "epithet": "a roaming Red Sabre",
@@ -21020,7 +21020,7 @@
    ],
    [
     "",
-    "A woman in the swamp who won't stop crying, and a hundred who answer her."
+    "A woman in the forest who won't stop crying, and a hundred who answer her."
    ],
    [
     "",
@@ -21028,7 +21028,7 @@
    ],
    [
     "",
-    "There's a screaming woman in the swamp and everyone near her screams too."
+    "There's a screaming woman in the Shrieking Forest and everyone near her screams too."
    ],
    [
     "",
@@ -21040,11 +21040,11 @@
    ],
    [
     "",
-    "In the swamp a woman cries and the earth listens."
+    "In the forest a woman cries and the trees listen."
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper is dead. The swamp is so quiet that the Swampers keep checking their ears."
+    "Ulla Weeper is dead. The forest is so quiet that the patrols keep checking their ears."
    ],
    [
     "",
@@ -21056,7 +21056,7 @@
    ],
    [
     "",
-    "The mud has her now. The mud has everyone eventually."
+    "The forest has her now. The forest has everyone eventually."
    ],
    [
     "",
@@ -21072,7 +21072,7 @@
    ],
    [
     "",
-    "The swamp is quiet, and her cell isn't. That's justice, of a kind."
+    "The forest is quiet, and her cell isn't. That's justice, of a kind."
    ],
    [
     "Dunmar Quell",
@@ -29717,6 +29717,262 @@
    [
     "",
     "A woman in the Nation is a guest of whoever claims her. Claim yourself first, and walk away."
+   ],
+   [
+    "",
+    "Beak things don't chase you because they're angry. They chase you because you ran."
+   ],
+   [
+    "",
+    "You can't outrun a beak thing. You can outrun whoever you came with."
+   ],
+   [
+    "",
+    "Someone always says they killed a beak thing alone. Someone always bought the first round to hear it."
+   ],
+   [
+    "",
+    "If you can see the beak thing's neck over the hill, it saw you a while ago."
+   ],
+   [
+    "",
+    "Beak thing eggs fetch good money. Ask yourself why the seller only has the one arm."
+   ],
+   [
+    "",
+    "A bonedog will follow you for a week for the sake of one arm. Preferably yours."
+   ],
+   [
+    "",
+    "Saw a bonedog trot past with a foot in its mouth, boot and all. Nobody asked it whose."
+   ],
+   [
+    "",
+    "Feed a bonedog early and often. They've a very loose idea of what counts as dinner."
+   ],
+   [
+    "",
+    "People trust a man with a dog. They should be counting the man's visitors."
+   ],
+   [
+    "",
+    "Buy a garru. It carries more than you do, complains less, and never once asks for a share."
+   ],
+   [
+    "",
+    "A pack bull's worth three porters. Four, when something tries to rob it."
+   ],
+   [
+    "",
+    "Never load everything you own on the one animal. It only has to panic once."
+   ],
+   [
+    "",
+    "Nomads know their animals. If a nomad won't sell you one, ask what's wrong with you."
+   ],
+   [
+    "",
+    "Dustwich again. Half of that's in the name and the other half's in your teeth."
+   ],
+   [
+    "",
+    "Foodcubes keep for ever. That isn't a compliment."
+   ],
+   [
+    "",
+    "Dried meat doesn't say what it was. Good manners not to ask."
+   ],
+   [
+    "",
+    "Pack food for the road there and the road back. Most people only remember the one."
+   ],
+   [
+    "",
+    "You can walk on a broken purse. You can't walk far on an empty belly."
+   ],
+   [
+    "",
+    "Sake for the good days, grog for the rest. Look round and count the cups."
+   ],
+   [
+    "",
+    "Rum's cheaper than a bed and lets you sleep nearly as well. The floor's the catch."
+   ],
+   [
+    "",
+    "I've heard every plan ever made in a bar. The good ones left before the second cup."
+   ],
+   [
+    "",
+    "Drink with your back to a wall. It isn't rude. The wall's used to it."
+   ],
+   [
+    "",
+    "If the grog's cloudy, wait. If it's still cloudy, order something else."
+   ],
+   [
+    "",
+    "Pay for the bed. Whatever it costs, it's less than waking up in the desert without your trousers."
+   ],
+   [
+    "",
+    "A camp bed in the wild's a fine thing, if somebody else is awake."
+   ],
+   [
+    "",
+    "Nobody ever got robbed in a cage, I'll say that for them. Terrible beds, though."
+   ],
+   [
+    "",
+    "Rent the bed upstairs before you're bleeding. It's hard to haggle from the floor."
+   ],
+   [
+    "",
+    "If the rain stings, that isn't weather. Get under something."
+   ],
+   [
+    "",
+    "Good boots and a hat. Half the wasteland's trying to kill you from above or below."
+   ],
+   [
+    "",
+    "Dust storm coming, some will say. There's always a dust storm coming. One day they'll be right and unbearable."
+   ],
+   [
+    "",
+    "Acid in the water, acid in the rain. And people wonder why the ground's in a mood."
+   ],
+   [
+    "",
+    "A cheap metal arm's still an arm. Better than a sleeve."
+   ],
+   [
+    "",
+    "Lose a leg and see who waits for you. It's never who you'd have guessed."
+   ],
+   [
+    "",
+    "I knew a fighter who swore by the new arm. Said it was the first one that did as it was told."
+   ],
+   [
+    "",
+    "Good replacement legs run faster than the old ones. Don't go getting ideas."
+   ],
+   [
+    "",
+    "Economy limbs, the shop calls them. You save the money and pay it back in stairs."
+   ],
+   [
+    "",
+    "Carry bandages. Then carry the same again, for whoever didn't."
+   ],
+   [
+    "",
+    "It isn't the sword that gets most people. It's the lying there afterwards, with nobody coming."
+   ],
+   [
+    "",
+    "Two of you should know how to tie a bandage. One of you'll be the one bleeding."
+   ],
+   [
+    "",
+    "Splints, bandages, water, in that order. Then your sword, if there's room."
+   ],
+   [
+    "",
+    "The dead ones all had fine weapons. Go and look. Not one good medkit among them."
+   ],
+   [
+    "",
+    "Katana's a lovely thing until the other fellow's wearing plate. Then it's a lovely noise."
+   ],
+   [
+    "",
+    "Everyone buys a sword too heavy for them. The desert's full of them, one careful owner each."
+   ],
+   [
+    "",
+    "Don't stand in front of your own crossbowman. Sounds simple. Ask around."
+   ],
+   [
+    "",
+    "Armour first, then the sword. You'll be hit long before you're any good."
+   ],
+   [
+    "",
+    "Rusty blade still cuts. It just takes longer and everybody's embarrassed."
+   ],
+   [
+    "",
+    "Every old ruin's been emptied already, they'll tell you. Then they'll ask which one you're going to."
+   ],
+   [
+    "",
+    "If a ruin's door is locked, somebody wanted something kept in. Have a think about that."
+   ],
+   [
+    "",
+    "Iron spiders don't sleep, don't tire and don't want your money. Worst guards you could hope to meet."
+   ],
+   [
+    "",
+    "Tech Hunters go into the old places for books. Books! And they come out smiling, the ones who come out."
+   ],
+   [
+    "",
+    "Whoever built the old places built them to last. Didn't help them much."
+   ],
+   [
+    "",
+    "There's honest money in copper. Not much of it, and it's all in your back."
+   ],
+   [
+    "",
+    "Dig, carry, sell, sleep. You'd be amazed how few people get robbed for a sack of rocks."
+   ],
+   [
+    "",
+    "Everyone wants to be a swordsman. Nobody ever got their head taken off by a lump of iron ore. Not often."
+   ],
+   [
+    "",
+    "Best strength I ever saw was on a porter. Never swung a thing in anger. Never had to."
+   ],
+   [
+    "",
+    "Count them before you draw. Then count your own side, and be honest."
+   ],
+   [
+    "",
+    "The road's safe in the middle of the day with ten friends. That's what people mean by safe."
+   ],
+   [
+    "",
+    "If a camp fire's burning and nobody's sat at it, keep walking."
+   ],
+   [
+    "",
+    "Travel light and look poor. If you are poor, you're ahead of the rest of us."
+   ],
+   [
+    "",
+    "The short way's short because nobody comes back to say how long it was."
+   ],
+   [
+    "",
+    "You can tell who's new out here. They still tell people where they're going."
+   ],
+   [
+    "",
+    "Nobody asks where you came from. That's not manners. They don't want to be asked back."
+   ],
+   [
+    "",
+    "Everyone in here's running from something or walking to it. The walkers tip better."
+   ],
+   [
+    "",
+    "A quiet stranger's just a stranger. It's the friendly ones you count your cats after."
    ],
    [
     "",
@@ -39496,15 +39752,15 @@
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper hit a caravan in the Swamp this week. Nobody got their goods back."
+    "Ulla Weeper hit a caravan near the Shrieking Forest this week. Nobody got their goods back."
    ],
    [
     "Ulla Weeper",
-    "Travellers through the Swamp go in bigger groups now. Ulla Weeper is about."
+    "Travellers through the Purple Sands go in bigger groups now. Ulla Weeper is about."
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper's lot took a cart near the Swamp."
+    "Ulla Weeper's lot took a cart near the Shrieking Forest."
    ],
    [
     "Ulla Weeper",
@@ -39512,7 +39768,7 @@
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper has gone quiet. Holed up somewhere in the Swamp, I'd bet."
+    "Ulla Weeper has gone quiet. Holed up somewhere in the Shrieking Forest, I'd bet."
    ],
    [
     "Ulla Weeper",
@@ -39532,7 +39788,7 @@
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Swamp."
+    "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Shrieking Forest."
    ],
    [
     "Ulla Weeper",

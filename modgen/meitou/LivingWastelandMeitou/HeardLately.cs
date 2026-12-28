@@ -73,7 +73,7 @@ internal static class HeardLately
             !table.TryResolveNext(line.Speaker, out int speaker) || table.Cold(speaker) is not { } cold ||
             string.IsNullOrWhiteSpace(line.Text)) return;
 
-        string place = LwDeeds.For(world)?.TownAt(table.Next[speaker].Position).Town ?? PlaceWords.Wilds;
+        string place = AtlasSystem.HeardAt(LwDeeds.For(world)?.Data, table.Next[speaker].Position) ?? PlaceWords.Wilds;
         string text = line.Text.ReplaceLineEndings(" ").Trim();
         if (session.Entries.Count == Limit) session.Entries.Dequeue();
         session.Entries.Enqueue($"Day {GameDay.FromHours(world.GameHours)}, {place} · {cold.Name}: {text}");
@@ -82,7 +82,7 @@ internal static class HeardLately
     internal static string Append(World world, string panel)
     {
         if (!attempted && (LwMod.Settings.HeardLately || LwMod.Settings.MarkTwrLines))
-            Install(new Harmony("livingwasteland.heardlately"));
+            Install(new Harmony($"{LwMod.ModId}.heardlately"));
         return LwMod.Settings.HeardLately && sessions.TryGetValue(world, out var session) && session.Entries.Count != 0
             ? panel + "\n\n-- Heard lately --\n" + string.Join("\n", session.Entries.Reverse())
             : panel;

@@ -102,6 +102,20 @@ internal static class Truces
         LwMod.Log($"truce: over ({why})");
     }
 
+    /// <summary>A band about to attack holds nobody of the squad for a friend any more (Pursuit.NotHired). Meitou before 0.24 can't take that back, so
+    /// there they are marked as enemies, which the game asks first. A band at truce with the squad is left as it is.</summary>
+    internal static void NoFriends(World world, int squad)
+    {
+        if (squad < 0 || Holds(world, squad) || Memory(world) is not { } memory) return;
+        var table = world.Characters;
+        for (int i = 0; i < table.HighWater; i++)
+        {
+            if (table.Cold(i) is not { IsPlayer: true } || table.IdOf(i) is var id && !memory.HasShort(world, squad, id, MemoryTag.TempAlly)) continue;
+            if (clear is not null) clear.Invoke(memory, [world, squad, table.IdOf(i)]);
+            else if (!memory.HasShort(world, squad, table.IdOf(i), MemoryTag.TempEnemy)) memory.Flag(world, squad, table.IdOf(i), MemoryTag.TempEnemy);
+        }
+    }
+
     /// <summary>Every couple of seconds: ends the truces that are due.</summary>
     internal static void Look(World world)
     {

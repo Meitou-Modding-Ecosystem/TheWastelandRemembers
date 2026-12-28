@@ -5,6 +5,7 @@
 // file of our own (%LocalAppData%\Meitou\mods\<mod>.settings.txt, "key=value" lines) and put it back on load, after Meitou's. A change on
 // Meitou's page is written there too (the group's Changed event), so the two never disagree for long.
 using System.Globalization;
+using System.Reflection;
 using Meitou.Modding;
 
 namespace LivingWasteland.MeitouMod;
@@ -28,6 +29,7 @@ public static class SettingsFile
         {
             RecordHost.Log($"settings file: not read ({e.GetBaseException().Message})");
         }
+        Remember();
         group.Changed += _ => Save();
     }
 
@@ -46,7 +48,11 @@ public static class SettingsFile
     {
         Group = group;
         ownValues = null;
-        group.Changed += _ => revision++;
+        ServerDecides = HandToServer(group);
+        savedKept = 0;
+        settling = 0;
+        Remember();
+        group.Changed += _ => { revision++; settling = SettleFrames; };
     }
 
     /// <summary>Our file decides where there is one: what it doesn't name is at its default. Meitou keeps mods' settings too, and keeps a server's
@@ -134,6 +140,81 @@ public static class SettingsFile
         nameof(LwSettings.RivalNameTags),
     };
 
+    /// <summary>
+    /// Meitou 0.53 and later: the settings the server owns are given to it (docs/modding.md, "Server-wide settings"). The server sends its values,
+    /// keeps the player's own aside and gives them back, and only its host and admins can change one. Before that any player could change ours for
+    /// everyone. Older versions keep our own way (NetBridge). By reflection: 0.17.3 doesn't have it.
+    /// </summary>
+    internal static bool ServerDecides { get; private set; }
+
+    static bool HandToServer(ModSettingsGroup group)
+    {
+        if (typeof(ModSettingsGroup).GetMethod("MakeServerWide", [typeof(string[])]) is not { } give) return false;
+        try
+        {
+            give.Invoke(group, [group.Settings.Select(st => st.Key).Where(key => !PlayersOwn.Contains(key)).ToArray()]);
+            return true;
+        }
+        catch (Exception e)
+        {
+            RecordHost.Log($"settings: not handed to the server ({e.GetBaseException().Message})");
+            return false;
+        }
+    }
+
+    static readonly PropertyInfo? ruled = typeof(ModSetting).GetProperty("Ruled");
+    static readonly PropertyInfo? keptText = typeof(ModSetting).GetProperty("KeptText", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+    /// <summary>Whether a server's values stand in for the player's own now (Meitou 0.53 and later).</summary>
+    internal static bool Ruled => ServerDecides && Group is { } group && group.Settings.Any(st => ruled?.GetValue(st) is true);
+
+    /// <summary>The player's own values while a server's stand in for them, else null: what our file is written from.</summary>
+    static Dictionary<string, string>? Own() => ownValues is { } own ? Kept(own)
+        : Ruled ? Group!.Settings.ToDictionary(st => st.Key, KeptText, StringComparer.Ordinal) : null;     // a host's and admins' changes on their own server are in it
+
+    static string KeptText(ModSetting st) => keptText?.GetValue(st) as string ?? DefaultText(st);
+
+    const int SettleFrames = 30;
+    static int settling, frames, savedKept;
+
+    static int KeptNow()
+    {
+        var hash = new HashCode();
+        foreach (var st in Group!.Settings) hash.Add(KeptText(st), StringComparer.Ordinal);
+        return hash.ToHashCode();
+    }
+
+    /// <summary>
+    /// The window's frame. While a server's values stand in, Meitou changes the player's own without a word: a host's click becomes theirs a frame
+    /// after <c>Changed</c>, and its "Restore defaults" resets them (review 2026-12-28). So our file is written again when they differ from what it has.
+    /// </summary>
+    internal static void Settle()
+    {
+        if (path is null || loading || !ServerDecides || Group is null) return;
+        frames++;
+        if (settling > 0) settling--;
+        else if (frames % SettleFrames != 0) return;
+        if (Ruled && KeptNow() != savedKept) Save();
+    }
+
+    // What this process last knew of the player's own window settings. A game hosted from the menu runs its server as a second process with the same
+    // file: it wrote the look and the button's place it had started with over what the host had changed since (review 2026-12-28).
+    static readonly Dictionary<string, string> known = new(StringComparer.Ordinal);
+
+    static void Remember()
+    {
+        foreach (var st in Group?.Settings ?? []) if (PlayersOwn.Contains(st.Key)) known[st.Key] = st.Text;
+    }
+
+    /// <summary>The settings of the player's own that this process hasn't changed, as the file has them now (null: no file to read).</summary>
+    static Dictionary<string, string>? Elsewhere()
+    {
+        if (path is null || Group is null || !File.Exists(path)) return null;
+        var lines = File.ReadAllLines(path).Select(l => l.Split('=', 2)).Where(l => l.Length == 2).ToList();
+        return Group.Settings.Where(st => PlayersOwn.Contains(st.Key) && known.TryGetValue(st.Key, out var was) && was == st.Text)
+            .ToDictionary(st => st.Key, st => lines.LastOrDefault(l => l[0].Trim() == st.Key)?[1].Trim() ?? DefaultText(st), StringComparer.Ordinal);
+    }
+
     static int revision;
     static IReadOnlyDictionary<string, string>? published;
     static int publishedRevision = -1;
@@ -151,7 +232,7 @@ public static class SettingsFile
     /// settings come back when they play alone, and a change to one of their own saves theirs, not the server's (SWEEP.md F26).</summary>
     internal static void TakeServerValues(IReadOnlyDictionary<string, string> values)
     {
-        if (Group is null) return;
+        if (Group is null || ServerDecides) return;         // Meitou has set them, and an admin's change on its way must not be undone
         if (ownValues is null)
         {
             if (path is not null && !File.Exists(path)) Save();     // the next start needs a file to tell the player's own values by
@@ -225,7 +306,9 @@ public static class SettingsFile
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllLines(path, Lines(Group, ownValues is null ? null : Kept(ownValues)).Append(DefaultsMark));
+            File.WriteAllLines(path, Lines(Group, Own(), Elsewhere()).ToList().Append(DefaultsMark));
+            foreach (var st in Group.Settings.Where(st => PlayersOwn.Contains(st.Key) && known.GetValueOrDefault(st.Key) != st.Text)) known[st.Key] = st.Text;
+            if (Ruled) savedKept = KeptNow();
         }
         catch (Exception e)
         {
@@ -234,16 +317,19 @@ public static class SettingsFile
     }
 
     /// <summary>The lines of the settings file: what isn't at its default. On a server the page holds the server's values, so the settings the
-    /// server owns are written as the player had them (<paramref name="kept"/>).</summary>
-    internal static IEnumerable<string> Lines(ModSettingsGroup group, IReadOnlyDictionary<string, string>? kept) =>
-        group.Settings.Select(s => (s, Text: kept is null || PlayersOwn.Contains(s.Key) ? s.IsDefault ? null : s.Text
-                : kept.TryGetValue(s.Key, out var own) && !own.Equals(DefaultText(s), StringComparison.OrdinalIgnoreCase) ? own : null))
+    /// server owns are written as the player had them (<paramref name="kept"/>), and
+    /// those another process may have changed as the file has them (<paramref name="elsewhere"/>).</summary>
+    internal static IEnumerable<string> Lines(ModSettingsGroup group, IReadOnlyDictionary<string, string>? kept, IReadOnlyDictionary<string, string>? elsewhere = null) =>
+        group.Settings.Select(s => (s, From: elsewhere?.ContainsKey(s.Key) == true ? elsewhere : PlayersOwn.Contains(s.Key) ? null : kept))
+            .Select(p => (p.s, Text: p.From is null ? p.s.IsDefault ? null : p.s.Text
+                : p.From.TryGetValue(p.s.Key, out var own) && !own.Equals(DefaultText(p.s), StringComparison.OrdinalIgnoreCase) ? own : null))
             .Where(l => l.Text is not null).Select(l => $"{l.s.Key}={l.Text}");
 
     /// <summary>Every setting back to its default.</summary>
     public static void Defaults()
     {
-        foreach (var s in Group?.Settings ?? []) s.Reset();
+        bool server = Ruled;                                                   // the buttons are the server's there: the player's own stay as they are
+        foreach (var s in Group?.Settings ?? []) if (!server || !PlayersOwn.Contains(s.Key)) s.Reset();
     }
 
     /// <summary>
@@ -252,10 +338,11 @@ public static class SettingsFile
     /// </summary>
     public static void RecordOnly()
     {
+        bool server = Ruled;
         string[] keep = ["RecordButton", "HudButton", "RecordLook", "RecordHotkey", "NativeRecordHotkey", "NoticesPlace", "RecapMoments", "LogChanges", "PlaytestDiagnostics", "TitleMessages", "JobCap", "BarTalkPause", "NeckSlotX", "NeckSlotY", "ContractReach", "NewsReach"];
         foreach (var s in Group?.Settings ?? [])
         {
-            if (keep.Contains(s.Key)) continue;
+            if (keep.Contains(s.Key) || server && PlayersOwn.Contains(s.Key)) continue;
             try
             {
                 if (s.Kind == ModSettingKind.Switch) s.Set(false);
@@ -274,7 +361,7 @@ public static class SettingsFile
         nameof(LwSettings.AnimalCompanions), nameof(LwSettings.SquadMemories), nameof(LwSettings.FallenLeaderStories), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutlawCampGround), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers),
         nameof(LwSettings.OwnBar), nameof(LwSettings.BuildingStyleRemarks),
         nameof(LwSettings.TownHandovers), nameof(LwSettings.MapMarks), nameof(LwSettings.LastKnownPlaces),
-        nameof(LwSettings.ReputationPrices), nameof(LwSettings.HuntersRob), nameof(LwSettings.HarassmentRaids),
+        nameof(LwSettings.ReputationPrices), nameof(LwSettings.HarassmentRaids),
         nameof(LwSettings.KeepsakeProvenance),
         nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames),
         nameof(LwSettings.GuestBeds),   // review 2026-12-04: Light and Standard left it as it was; on only in Full. Entrusted cargo stays opt-in

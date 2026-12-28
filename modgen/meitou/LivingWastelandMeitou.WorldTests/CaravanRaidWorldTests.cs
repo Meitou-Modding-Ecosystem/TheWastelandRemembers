@@ -86,7 +86,7 @@ public sealed class CaravanRaidWorldTests : IDisposable
     public void The_outlaw_raiding_on_the_road_gets_the_blame_and_a_bigger_price()
     {
         double grown = camps.GrowthOf(world, 0);
-        Assert.Contains("Word is it was Rennik's lot.", Report());
+        Assert.Contains("Word is Rennik was behind it.", Report());
         Assert.Equal(Math.Min(1, grown + 0.1), camps.GrowthOf(world, 0), 6);
         Assert.Single(lines, l => l.StartsWith("caravan raid:", StringComparison.Ordinal));
     }
@@ -100,7 +100,7 @@ public sealed class CaravanRaidWorldTests : IDisposable
         W.Spawn(world, "Ruka", W.Player, Heft + Vector3.UnitX * 20);
         world.RunTicks(200);
         string page = RecordHost.AtlasPages.Values.First(p => p.Contains("-- Rennik, a dust boss --"));
-        Assert.Contains("Word is it was Rennik's lot.\" (Heft, day", page);
+        Assert.Contains("Word is Rennik was behind it.\" (Heft, day", page);
     }
 
     [Fact]
@@ -124,8 +124,9 @@ public sealed class CaravanRaidWorldTests : IDisposable
     [Fact]
     public void Other_news_and_other_mods_are_left_as_they_wrote_them()
     {
-        Assert.EndsWith("(12 lost).\" (weight 55)", Report(kind: "supply-route-cut"));
-        Assert.EndsWith("(12 lost).\" (weight 55)", Report(source: "someone-else"));
+        // but for the count in brackets, which nobody says (2.170)
+        Assert.EndsWith("was raided.\" (weight 55)", Report(kind: "supply-route-cut"));
+        Assert.EndsWith("was raided.\" (weight 55)", Report(source: "someone-else"));
     }
 
     [Fact]
@@ -152,7 +153,7 @@ public sealed class CaravanRaidWorldTests : IDisposable
         core.Set((string)typeof(OutlawCampsSystem).GetMethod("AtKey", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [0])!, (int)world.GameHours + 1);
         Until(OutlawNews.Raiding);
         double grown = camps.SuccessorGrowth(world, 0);
-        Assert.Contains("Word is it was Next's lot.", Report());
+        Assert.Contains("Word is Next was behind it.", Report());
         Assert.Equal(Math.Min(1, grown + 0.1), camps.SuccessorGrowth(world, 0), 6);
         Assert.Equal(0, OutlawCampsSystem.CaravansOf(world, "boss"));
     }

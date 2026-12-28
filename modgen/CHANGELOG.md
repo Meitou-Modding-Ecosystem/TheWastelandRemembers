@@ -1,5 +1,43 @@
 # The Wasteland Remembers: changelog
 
+## Next build
+
+## Build 20261228dk (Steam release)
+
+**Bounty hunters who beat your whole squad now take money and patch one of you up.** Also: your squad fights back against them, only the host and admins can change this mod's settings on a server, and a lot of bugs are fixed.
+It runs on Meitou 0.17.3 up to 0.65. Checked with automated tests on 0.55, 0.54 and 0.17.3, and by scripts in real Meitou games. Nobody has played it yet.
+
+If Meitou says "Script mod not loaded: built for Meitou ..." after updating, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again. Steam can keep the old download.
+
+**What changes in your game**
+- **Losing to bounty hunters costs you.** They take half your cats, 5,000 at most, and leave. Beat that crew later and you get it back. This was off unless you turned it on. Now it's on for everyone. The switch is "Hunters rob a beaten squad" in Settings.
+- **They don't leave you to bleed out.** If the whole squad is down, one of them with a first aid kit bandages whoever will wake up first, so that one can save the rest. It has its own switch, also on.
+- **Your squad defends itself.** Against bounty crews your people just stood there unless you ordered them to attack. Now they fight back.
+- **On a server, only the host and admins change this mod's settings** (Meitou 0.53 or later). Before, any player could change them for everyone. How your own window looks is still up to you. Thanks to Beep Tofuson for the Meitou side of it.
+
+**New**
+- **Exiles hold grudges.** Someone you exile from a town in the Fiefdom mod may come back for you with hired thugs. Jame's idea.
+- **Guides who lied.** In the Excavation mod, a guide who leads you into a trap and gets away may come back too.
+- **Recruit our outlaws.** With the mod Recruitable Prisoners, most of the 40 outlaws can be talked round once you have them in a cage. Asked for by PZA.
+- **More bar talk:** 14 new topics for anyone in a bar. Someone traveling alone no longer shouts orders to a squad that isn't there.
+
+**Fixed: rivals and bounties**
+- Rivals you looted come back dressed. Thanks to Alcomancer.
+- An outlaw you take a job on is placed near where you took the job, not at the far end of the map. Thanks to Sonsee.
+- An outlaw who joined your squad is no longer announced as coming for you. Thanks to Jame.
+- Hunters could pace one spot for hours, or get stuck behind a cliff or a locked door. Now they find a way round, break in where the game lets them, or wait outside.
+- Some outlaw camps stood where nobody could walk to them.
+- Caged outlaws no longer offer themselves as bodyguards.
+- Children are never made rivals or asked to give out jobs.
+
+**Fixed: everything else**
+- On a server, another clan could give orders to your squads. That and three things a save forgot were fixed by TheIvoryDisaster.
+- The Squad record button goes where you put it in Settings. Thanks to Jame.
+- Hosting a game no longer resets your own window settings.
+- In translated games, towns and factions have the names on your map, and the Squad record handles them properly.
+- One siege told by two mods is told once, and one big fight is one line in History.
+- Runaway slaves no longer shout the town news.
+
 ## Build 20261226dj (Steam release)
 
 **Fixes the mod on Meitou 0.51.** The last build stopped at 0.50, so on 0.51 its script didn't load ("Script mod not loaded: built for Meitou ..."). This one runs on every Meitou

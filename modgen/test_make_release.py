@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -54,6 +55,16 @@ class SteamReleaseTests(TestCase):
                 with self.assertRaisesRegex(SystemExit, "20261125bm.*20261125bp"):
                     make_release.main(["fake-data", "--out", str(self.out)])
         self.assertEqual([], list(self.out.glob("*.zip")))
+
+    def test_the_manifest_says_which_build_it_is(self):
+        manifest = self.root / "meitou.json"
+        manifest.write_text('{"id": "LivingWastelandMeitou", "version": "0.1.0", "gameVersion": ">=0.17.3 <0.48.0"}', encoding="utf-8")
+        make_release.stamp_version(manifest, "20261226dj")
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        self.assertEqual("0.1.20261226+dj", data["version"])
+        self.assertEqual(">=0.17.3 <0.48.0", data["gameVersion"])
+        with self.assertRaises(SystemExit):
+            make_release.mod_version("dj")
 
     def test_the_upload_folder_can_name_the_uploading_pc(self):
         with mock.patch.dict(make_release.os.environ, {"TWR_STEAM_FOLDER": "C:\\TWR\\"}):

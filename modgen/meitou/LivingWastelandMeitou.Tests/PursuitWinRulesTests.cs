@@ -52,4 +52,12 @@ public class PursuitWinRulesTests
         nameless.Accept("siege-began", "Stack", "", "", "x", 60, 100, 0, 0, out _);
         Assert.Empty(nameless.Sieges(101));
     }
+
+    [Fact]
+    public void A_crew_that_robs_nobody_does_not_speak_of_pockets()
+    {
+        for (int key = 0; key < 12; key++)
+            Assert.DoesNotContain("pockets", BarkLines.Won(crew: true, "Squin", key, 0, 0, rob: false));
+        Assert.Contains(Enumerable.Range(0, 12), key => BarkLines.Won(crew: true, "Squin", key, 0, 0).Contains("pockets"));
+    }
 }
