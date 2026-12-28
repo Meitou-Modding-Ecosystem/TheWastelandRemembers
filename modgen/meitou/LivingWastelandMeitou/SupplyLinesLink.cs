@@ -19,6 +19,7 @@ public static class SupplyLinesLink
     static Func<string, TownHardship?>? hardship;
     static Func<HashSet<string>>? besiegedNodes;
     static Func<string, string?>? raidedRoadEnd;
+    static Func<string?, string>? caravanWord;
     static HashSet<string> besiegedSeen = [];
     static long besiegedAt = long.MinValue;
 
@@ -26,15 +27,15 @@ public static class SupplyLinesLink
     const long BesiegedFor = 10_000;
 
     /// <summary>For tests: binds a stand-in (or nothing) instead of looking Supply Lines up.</summary>
-    internal static void Bind(Func<string, TownHardship?>? stand, Func<string, string?>? roadEnd = null)
+    internal static void Bind(Func<string, TownHardship?>? stand, Func<string, string?>? roadEnd = null, Func<string?, string>? word = null)
     {
-        lock (gate) { hardship = stand; besiegedNodes = null; raidedRoadEnd = roadEnd; off = false; assembliesSeen = int.MaxValue; }
+        lock (gate) { hardship = stand; besiegedNodes = null; raidedRoadEnd = roadEnd; caravanWord = word; off = false; assembliesSeen = int.MaxValue; }
     }
 
     /// <summary>For tests: forgets the binding, so the next call looks Supply Lines up again.</summary>
     internal static void Reset()
     {
-        lock (gate) { hardship = null; besiegedNodes = null; raidedRoadEnd = null; besiegedSeen = []; besiegedAt = long.MinValue; off = false; told = false; assembliesSeen = -1; }
+        lock (gate) { hardship = null; besiegedNodes = null; raidedRoadEnd = null; caravanWord = null; besiegedSeen = []; besiegedAt = long.MinValue; off = false; told = false; assembliesSeen = -1; }
     }
 
     /// <summary>How the town at <paramref name="node"/> ("town:" and its instance id) is doing; null without Supply Lines or for a place it doesn't know.</summary>
@@ -72,6 +73,16 @@ public static class SupplyLinesLink
     {
         if (string.IsNullOrEmpty(node) || !Find() || raidedRoadEnd is not { } read) return null;
         try { return read(node); }
+        catch (Exception e) { Off(e); return null; }
+    }
+
+    /// <summary>What a local tells of a Supply Lines caravan bound for a place the squad hasn't found (its EconomyApi version 9, <c>CaravanWord</c>);
+    /// null when there is no such word. Supply Lines marks the caravan on the World Map as it answers and gives a town one word a day, so ask
+    /// only when the line is about to be said.</summary>
+    public static string? CaravanWord(string node)
+    {
+        if (string.IsNullOrEmpty(node) || !Find() || caravanWord is not { } read) return null;
+        try { return read(node) is { Length: > 0 } line ? line : null; }
         catch (Exception e) { Off(e); return null; }
     }
 
@@ -126,6 +137,8 @@ public static class SupplyLinesLink
             var newsSince = news.CreateDelegate<Func<long, IReadOnlyList<IReadOnlyDictionary<string, object>>>>();
             raidedRoadEnd = node => isActive() ? RoadEnd(node, newsSince(0)) : null;
         }
+        if (version >= 9 && api.GetMethod("CaravanWord", flags, null, [typeof(string)], null) is { } word && word.ReturnType == typeof(string))
+            caravanWord = word.CreateDelegate<Func<string?, string>>();
         if (!told) { told = true; RecordHost.Log($"Supply Lines: EconomyApi version {version}; locals talk about sieges, hunger and prices in their town"); }
         return true;
     }
