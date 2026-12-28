@@ -2830,6 +2830,20 @@
 "18|gb_hn_m_women_inq|0": 17678,
 "18|gb_hn_m_women_pal|0": 17673,
 "18|gb_hn_m_women_pri|0": 17683,
+"18|gb_rum_any_bandage|0": 44518,
+"18|gb_rum_any_beaks|0": 44510,
+"18|gb_rum_any_beds|0": 44515,
+"18|gb_rum_any_blades|0": 44519,
+"18|gb_rum_any_dogs|0": 44511,
+"18|gb_rum_any_drink|0": 44514,
+"18|gb_rum_any_food|0": 44513,
+"18|gb_rum_any_limbs|0": 44517,
+"18|gb_rum_any_ore|0": 44521,
+"18|gb_rum_any_pack|0": 44512,
+"18|gb_rum_any_rain|0": 44516,
+"18|gb_rum_any_road|0": 44522,
+"18|gb_rum_any_ruins|0": 44520,
+"18|gb_rum_any_strangers|0": 44523,
 "18|gb_rum_hn_refused|0": 17873,
 "18|gb_rum_hn_took|0": 17871,
 "18|gb_rum_hn_women_far2|0": 17951,
@@ -7271,6 +7285,7 @@
 "73|LW law: United Cities|0": 44195,
 "73|LW live: Cannibals|0": 1212,
 "73|LW live: Traders Guild Gate Guard|0": 5958,
+"73|LW outlaw mercenary|0": 44509,
 "84|LWDIR_0|0": 19329,
 "84|LWDIR_10|0": 20099,
 "84|LWDIR_11|0": 20176,
@@ -7371,6 +7386,6 @@
 "84|LWWAR_UC|0": 28219,
 "84|LWWAR_WHIVE|0": 29011
 },
-"next": 44508
+"next": 44523
 }
 }

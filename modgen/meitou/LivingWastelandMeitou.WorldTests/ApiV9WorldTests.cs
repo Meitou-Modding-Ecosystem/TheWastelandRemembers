@@ -137,6 +137,21 @@ public sealed class ApiV9WorldTests : IDisposable
         Assert.Equal(tag ?? "", (string?)SharedTag!.GetValue(party) ?? "");
     }
 
+    /// <summary>Another mod's words over somebody's head (Living Voices' greeting on entering a town) aren't hidden behind an unprompted line of ours, which comes
+    /// once they're done.</summary>
+    [Fact]
+    public void Nobody_starts_on_a_line_of_ours_while_another_mod_has_them_talking()
+    {
+        var (world, talk, _) = Tavern();
+        using var closing = world;
+        var local = W.Spawn(world, "Patron", W.Bandits, At + Vector3.UnitZ * 50);
+        world.RunTicks(2);
+        world.Bark(local, "Fair greeting on rough ground.");
+        Assert.False(TalkPacer.Exempt(() => talk.FireEvent(world, local, world.Characters.IdOf(0), 72)));
+        world.RunTicks(300);
+        Assert.True(TalkPacer.Exempt(() => talk.FireEvent(world, local, world.Characters.IdOf(0), 72)));
+    }
+
     /// <summary>The other way round: nobody says an unprompted line to a hosted guest, or to someone at a card table.</summary>
     [SkippableTheory]
     [InlineData(Tag, false, false)]

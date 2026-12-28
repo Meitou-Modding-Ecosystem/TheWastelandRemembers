@@ -25,7 +25,7 @@ public static class RivalRules
 
     /// <summary>A name with one of the epithets, as every rival had before 2026-12-22 (saves keep those).</summary>
     public static bool HasEpithet(string name) =>
-        new[] { arm, leg, leader, downed, scarred, grudge }.SelectMany(e => e).Any(e => name.EndsWith(" " + e, StringComparison.Ordinal));
+        new[] { arm, leg, leader, downed, scarred, grudge, liar }.SelectMany(e => e).Any(e => name.EndsWith(" " + e, StringComparison.Ordinal));
 
     /// <summary>How road news names a rival: with what lies between them and the squad, unless their name says it already.</summary>
     public static string InTheNews(string name, string grudge) => HasEpithet(name) || grudge.Length == 0 ? name : $"{name}, who {grudge},";
@@ -34,7 +34,11 @@ public static class RivalRules
         !WorldKinds.HoldsGrudges(faction, factionRecord, race, characterRecord);
 
     static readonly string[] arm = ["One-Arm", "Short-Sleeve"], leg = ["Crutch", "Peg-Leg"], leader = ["the Unbowed", "the Unbroken"],
-        downed = ["Twice-Born", "the Left-for-Dead"], scarred = ["the Scarred", "the Stitched"], grudge = ["the Grudge-Keeper", "Long-Memory"];
+        downed = ["Twice-Born", "the Left-for-Dead"], scarred = ["the Scarred", "the Stitched"], grudge = ["the Grudge-Keeper", "Long-Memory"],
+        liar = ["Wrong-Turn", "the Liar"];
+
+    /// <summary>What a guide who led the squad into a trap may be called.</summary>
+    public static string LiarName(int made) => liar[Math.Abs(made % liar.Length)];
 
     /// <summary>What a rival is called after what the squad did to them. Two names for each, so one squad doesn't make two of the same (Meitou
     /// #3465, 2026-12-23: Flint the Unbowed on day 30, Edda the Unbowed on day 38): the one no rival bears, or by turns.</summary>

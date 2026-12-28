@@ -116,7 +116,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         catch (Exception e)
         {
             failed = true;
-            LwMod.Log($"raids: stopped after an error: {e.GetBaseException().Message}");
+            LwMod.Log($"raids: stopped after an error: {Trouble.Of(e)}");
         }
     }
 
@@ -186,10 +186,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
             int pick = RaidRules.PickTown(world.Seed, i, Math.Floor(now), towns.Count);
             if (pick < 0) continue;
             var (townIndex, site) = towns[pick];
-            var walk = world.Walkability;
-            if (HunterRules.Start(world.Seed, $"raid:{r.Name}", now, site.X, site.Z,
-                    (x, z) => walk.IsWalkable(x, z) && walk.GroundHeight(x, z) - walk.TerrainHeight(x, z) < 5f && CampRules.MayMove((x, z), (x, z), players))
-                is not { } at) continue;
+            if (Pursuit.StartNear(world, $"raid:{r.Name}", (site.X, site.Z), players) is not { } at) continue;
             var lurk = (X: site.X + (at.X - site.X) * 0.4f, Z: site.Z + (at.Z - site.Z) * 0.4f);    // about 1.2 km out, on the side it came from
             var next = new RaidRecord(townIndex, now, at.X, at.Z);
             string tagAtSend = Tag(r, next);

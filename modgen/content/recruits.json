@@ -877,6 +877,7 @@
   },
   {
    "name": "Aldric Roane",
+   "captive_talk": null,
    "voice": ["Npc TOUGH Merc Basic 1", "Npc TOUGH Merc Aggro 2", "Npc TOUGH Merc (Lawless) Crime 3 ", "Npc TOUGH Escape Holy 4"],
    "token": {"name": "Roane's Cut Seal", "description": "A seal cut from a piece of Holy Nation kit. Roane wore the blank reverse outwards."},
    "template": "Holy Sentinel",

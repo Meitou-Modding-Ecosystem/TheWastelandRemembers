@@ -126,6 +126,17 @@ class BuiltTalk(unittest.TestCase):
             self.assertIn("Cannibals", speakers, name)
             self.assertNotIn("Cannibal Hunters", speakers, name)
 
+    # Sonsee (Discord, 2026-12-24): Hounds offered a bounty on somebody at the other end of the map
+    def test_ulla_weepers_job_is_offered_up_north_and_paid_by_those_who_gave_it_before(self):
+        north, before = {"Tech Hunters", "Cannibal Hunters"}, {"Swampers", "Hounds"}
+        for job in ("ol_ulla_weeper_contract", "ol_ulla_weeper_successor_contract"):
+            offer, report = (next(r for r in self.recs.values() if r["name"].endswith(f"{job} - {part}")) for part in ("offer", "report"))
+            self.assertEqual(north, set(self.named(offer, "my faction")), job)
+            self.assertEqual(north | before, set(self.named(report, "my faction")), job)
+            carriers = {r["name"] for r in self.recs.values() if r["type"] == 73 and any(e[0] == report["sid"] for e in r["ref"].get("dialogs", ()))}
+            offering = {r["name"] for r in self.recs.values() if r["type"] == 73 and any(e[0] == offer["sid"] for e in r["ref"].get("dialogs", ()))}
+            self.assertTrue(carriers - offering, job)
+
     # F40
     def test_a_switch_silences_its_own_packs_and_no_others(self):
         import meitou_target

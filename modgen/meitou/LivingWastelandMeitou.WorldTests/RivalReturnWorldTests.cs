@@ -188,6 +188,113 @@ public sealed class RivalReturnWorldTests
         Assert.Equal(W.Bandits, party.Faction);
     }
 
+    /// <summary>On the bench, 2026-12-27: Izumi, exiled, had been a travelling trader and went shopping between our orders, for a whole day.</summary>
+    [SkippableFact]
+    public void A_hunting_rival_leaves_its_old_job_until_the_hunt_is_over()
+    {
+        Skip.If(typeof(World).Assembly.GetType("Meitou.Simulation.Ai.StartContract") is null, "Meitou before 0.19 has no contracts");
+        var assault = W.Rec(Pursuit.AssaultPackage, FcsRecordType.AiPackage, "Assault target squad (agg)");
+        var data = W.Data([assault]);
+        var walk = new OpenGroundWalkability((_, _) => 150);
+        var hunt = new HuntStep();
+        using var world = new World(new WorldSettings { Seed = 3, Threads = 1 }, walk,
+            [new AiSystem(data), new MovementSystem(new PathService(walk, true)), hunt]);
+        world.Player.Faction = W.Player;
+        W.Spawn(world, "Leaf", W.Player, new Vector3(4500, 150, 0));
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "trader", Faction = W.Bandits };
+        world.Squads.Add(squad);
+        var hunter = W.Spawn(world, "Izumi", W.Bandits, new Vector3(0, 150, 0), squad: squad.Id);
+        squad.Leader = hunter;
+        squad.Members.Add(hunter);
+        world.Characters.Cold(hunter.Slot)!.Ai = new AiMind { Squad = squad, MemberIndex = 0 };
+        var board = new Blackboard([new SlottedPackage(0, new AiPackage { Id = "shopping", Name = "Bar trader", Roles = [[], [], [], [], []] })]);
+        squad.Ai = board;
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = squad.TemplateId,
+            Faction = W.Bandits, Position = Vector2.Zero, State = PlatoonState.Loaded, SquadId = squad.Id };
+        world.Platoons.Add(party);
+
+        hunt.Run = sim => Pursuit.Steer(sim, party, [(4500, 0)], null, "Izumi", rivalCue: true);
+        world.RunTicks(60);
+        Assert.Equal(Pursuit.AssaultPackage, board.Contract?.Id);
+        // nobody is taken for hired by the player (Meitou 0.17.3 has no separate employer)
+        Assert.True(board.MissionTarget.IsNone && typeof(Blackboard).GetProperty("MissionEmployer")?.GetValue(board) is null or CharacterId { IsNone: true });
+
+        Pursuit.StopRival(world, party);
+        if (typeof(Blackboard).GetMethod("EndContract", Type.EmptyTypes) is not null) Assert.Null(board.Contract);   // without it, it runs out within 12 hours
+    }
+
+    /// <summary>One who waits for the hired men is still on the hunt: it went back to its old job for as long as it waited (review 2026-12-28).</summary>
+    [SkippableFact]
+    public void A_rival_waiting_for_hired_men_leaves_its_old_job_too()
+    {
+        Skip.If(typeof(World).Assembly.GetType("Meitou.Simulation.Ai.StartContract") is null, "Meitou before 0.19 has no contracts");
+        var assault = W.Rec(Pursuit.AssaultPackage, FcsRecordType.AiPackage, "Assault target squad (agg)");
+        var data = W.Data([assault]);
+        var walk = new OpenGroundWalkability((_, _) => 150);
+        var hunt = new HuntStep();
+        using var world = new World(new WorldSettings { Seed = 3, Threads = 1 }, walk,
+            [new AiSystem(data), new MovementSystem(new PathService(walk, true)), hunt]);
+        world.Player.Faction = W.Player;
+        W.Spawn(world, "Leaf", W.Player, new Vector3(4500, 150, 0));
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "trader", Faction = W.Bandits };
+        world.Squads.Add(squad);
+        var hunter = W.Spawn(world, "Izumi", W.Bandits, new Vector3(0, 150, 0), squad: squad.Id);
+        squad.Leader = hunter;
+        squad.Members.Add(hunter);
+        world.Characters.Cold(hunter.Slot)!.Ai = new AiMind { Squad = squad, MemberIndex = 0 };
+        var board = new Blackboard([new SlottedPackage(0, new AiPackage { Id = "shopping", Name = "Bar trader", Roles = [[], [], [], [], []] })]);
+        squad.Ai = board;
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = squad.TemplateId,
+            Faction = W.Bandits, Position = Vector2.Zero, State = PlatoonState.Loaded, SquadId = squad.Id };
+        world.Platoons.Add(party);
+
+        hunt.Run = sim => Pursuit.WaitOutside(sim, party, new Vector2(-3000, 0), 0, hunting: true);
+        world.RunTicks(60);
+        Assert.Equal(Pursuit.AssaultPackage, board.Contract?.Id);
+        // nobody is taken for hired by the player (Meitou 0.17.3 has no separate employer)
+        Assert.True(board.MissionTarget.IsNone && typeof(Blackboard).GetProperty("MissionEmployer")?.GetValue(board) is null or CharacterId { IsNone: true });
+
+        Pursuit.StopRival(world, party);
+        if (typeof(Blackboard).GetMethod("EndContract", Type.EmptyTypes) is not null) Assert.Null(board.Contract);   // without it, it runs out within 12 hours
+    }
+
+    /// <summary>On the bench, 2026-12-27: a rival trod water a metre from the one squad member in the river, with the others on the bank.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hunting_rival_goes_for_somebody_on_dry_land(bool rivalSwimsToo)
+    {
+        var walk = new OpenGroundWalkability((_, _) => 150);
+        var hunt = new HuntStep();
+        using var world = new World(new WorldSettings { Seed = 3, Threads = 1 }, walk,
+            [new MovementSystem(new PathService(walk, true)), hunt]);
+        world.Player.Faction = W.Player;
+        var swimmer = W.Spawn(world, "Beep", W.Player, new Vector3(20, 150, 0));
+        var ashore = W.Spawn(world, "Leaf", W.Player, new Vector3(300, 150, 0));
+        var squad = new Squad { Id = world.Squads.NextId(), TemplateId = "gang", Faction = W.Bandits };
+        world.Squads.Add(squad);
+        var hunter = W.Spawn(world, "Izumi", W.Bandits, new Vector3(0, 150, 0), squad: squad.Id);
+        squad.Leader = hunter;
+        squad.Members.Add(hunter);
+        var party = new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = squad.TemplateId,
+            Faction = W.Bandits, Position = Vector2.Zero, State = PlatoonState.Loaded, SquadId = squad.Id };
+        world.Platoons.Add(party);
+        Pursuit.Steering? told = null;
+        CharacterId? foe = null;
+        hunt.Run = sim =>
+        {
+            sim.Characters.Cold(swimmer.Slot)!.WaterState = 3;
+            if (rivalSwimsToo) sim.Characters.Cold(hunter.Slot)!.WaterState = 3;
+            told = Pursuit.Steer(sim, party, [(20, 0), (300, 0)], null, "Izumi", rivalCue: true);
+            foe = Pursuit.NearestPlayer(sim, Vector2.Zero);
+            if (rivalSwimsToo) Assert.Equal(new Vector2(300, 0), sim.Characters.Next[hunter.Slot].Goal);
+        };
+        world.RunTicks(3);
+
+        Assert.Equal(ashore, foe);
+        Assert.Equal(rivalSwimsToo ? Pursuit.Steering.Walk : Pursuit.Steering.Attack, told);
+    }
+
     [Theory]
     [InlineData(18f)]
     [InlineData(40f)]

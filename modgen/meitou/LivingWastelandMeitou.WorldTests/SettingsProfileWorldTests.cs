@@ -67,7 +67,7 @@ public sealed class SettingsProfileWorldTests
         return ctx.AddSettings(new LwSettings());
     }
 
-    // the user, 2026-12-23: prisoners and nicknames on for everyone; robbery, the squad's own bar, graves and camps stay the player's choice
+    // the user, 2026-12-23: prisoners and nicknames on for everyone; the squad's own bar, graves and camps stay the player's choice
     [Fact]
     public void A_new_player_gets_the_Standard_profile()
     {
@@ -76,7 +76,8 @@ public sealed class SettingsProfileWorldTests
         Assert.True(settings.PrisonerCases && settings.PrisonerDeals && settings.HiveEnvoys && settings.PrisonerRecovery && settings.ShekGateRecovery &&
             settings.CovertRecovery && settings.PrisonerEscorts && settings.SquadNicknames);
         if (PlayTest.On) return;
-        Assert.False(settings.HuntersRob || settings.OwnBar || settings.BuildingStyleRemarks || settings.BuildGraves || settings.OutlawCamps ||
+        Assert.True(settings.HuntersRob && settings.CrewsBandage);      // on for everyone, each its own switch (the user, 2026-12-28)
+        Assert.False(settings.OwnBar || settings.BuildingStyleRemarks || settings.BuildGraves || settings.OutlawCamps ||
             settings.OutlawCampGround || settings.HarassmentRaids || settings.CaravanCulprits);
         var data = W.Data([]);
         var ctor = Assert.Single(typeof(ModContext).GetConstructors(instance));
@@ -128,7 +129,8 @@ public sealed class SettingsProfileWorldTests
 
         apply.Invoke(null, [group, "standard"]);
         Assert.True(settings.BarTalk && settings.TownCriers);
-        Assert.False(settings.LighterChecks || settings.OutpostCouriers || settings.HuntersRob || settings.OwnBar);
+        Assert.False(settings.LighterChecks || settings.OutpostCouriers || settings.OwnBar);
+        Assert.True(settings.HuntersRob && settings.CrewsBandage);
         Assert.True(settings.PrisonerRecovery && settings.PrisonerDeals && settings.HiveEnvoys && settings.SquadNicknames);
         Assert.Equal((11, 9, 20, true), (settings.JobCap, settings.NewsReach, settings.Talk, settings.PlaytestDiagnostics));
     }

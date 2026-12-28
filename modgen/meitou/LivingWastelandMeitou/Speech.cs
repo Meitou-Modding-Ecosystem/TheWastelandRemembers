@@ -84,12 +84,15 @@ public static class Speech
     /// <summary>The lines waiting for their speakers (tests).</summary>
     public static int HeldCount(World world) => held.TryGetValue(world, out var h) ? h.Lines.Count : 0;
 
+    /// <summary>Whether <paramref name="who"/> has an unexpired <c>World.Bark</c> up, ours or another mod's. A dialogue line hides it: on entering a town
+    /// ours came up one tick after Living Voices' over the same head, and only the answer to theirs was seen (the real-world bench, 2026-12-27).</summary>
+    internal static bool Barking(World world, CharacterId who) =>
+        barks?.GetValue(world) is Dictionary<CharacterId, (string Text, long Until)> up && up.TryGetValue(who, out var bark) && bark.Until > world.Tick;
+
     /// <summary>Whether <paramref name="who"/> has a dialogue bubble or an unexpired bark up.</summary>
     public static bool Speaking(World world, CharacterId who)
     {
-        if (barks?.GetValue(world) is Dictionary<CharacterId, (string Text, long Until)> up &&
-            up.TryGetValue(who, out var bark) && bark.Until > world.Tick)
-            return true;
+        if (Barking(world, who)) return true;
         var h = held.GetOrCreateValue(world);
         if (!h.TalkLooked)
         {

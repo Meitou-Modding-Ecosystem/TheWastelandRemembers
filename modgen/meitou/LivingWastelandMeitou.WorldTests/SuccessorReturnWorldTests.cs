@@ -69,6 +69,22 @@ public sealed class SuccessorReturnWorldTests : IDisposable
         Assert.True(Leads);
     }
 
+    /// <summary>Whoever offers a contract on the successor went by where the old outlaw's leftover men were (review 2026-12-28).</summary>
+    [Fact]
+    public void A_contract_on_the_successor_goes_by_where_the_successor_is()
+    {
+        Jail();
+        After(1);
+        After(OutlawCampsSystem.SuccessorJailedHours + 1);
+        Assert.True(Leads);
+        var men = Assert.Single(world.Platoons.All, p => p is { Dead: false, TemplateId: "gang" });
+        world.Platoons.Add(new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 9, TemplateId = "old-squad", Faction = W.Bandits,
+            Position = men.Position + new Vector2(200_000, 0) });
+        world.RunTicks(1);
+        Assert.True(camps.DistanceToOffer(world, 0, men.Position.X, men.Position.Y) < 1000);
+        Assert.True(camps.DistanceToOffer(world, 0, men.Position.X + 200_000, men.Position.Y) > 100_000);
+    }
+
     [Theory]
     [InlineData(UniqueState.Dead, 71, false)]
     [InlineData(UniqueState.Dead, 73, true)]
@@ -159,5 +175,29 @@ public sealed class SuccessorReturnWorldTests : IDisposable
         Assert.False(Leads);
         Assert.Empty(Gang);
         Assert.Equal(0, state.Core.Get("@succup 0"));
+    }
+
+    // roadmap 2.164: Recruitable Prisoners lets a caged outlaw join the squad
+    [Fact]
+    public void An_outlaw_who_joins_the_squad_leaves_the_gang_to_the_second()
+    {
+        world.Uniques.Bind("old", W.Spawn(world, "Old", W.Player, new Vector3(-60000, 150, -60100)));
+        After(0);
+        After(121);
+        Assert.True(Leads);
+        Assert.Single(Gang);
+        Assert.Equal("joined", camps.ApiRows(world)[0]["Status"]);
+    }
+
+    [Fact]
+    public void A_second_who_joins_the_squad_leads_no_gang()
+    {
+        TakeOver();
+        world.Uniques.Bind("next", W.Spawn(world, "Next", W.Player, new Vector3(-60000, 150, -60100)));
+        foreach (var p in Gang) p.Dead = true;
+        ((HashSet<int>)typeof(OutlawCampsSystem).GetField("remadeSuccessors", Instance)!.GetValue(camps)!).Clear();   // as after a load
+        After(1);
+        Assert.False(Leads);
+        Assert.Empty(Gang);
     }
 }

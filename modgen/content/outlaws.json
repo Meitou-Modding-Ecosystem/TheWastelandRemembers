@@ -88,6 +88,7 @@
   },
   {
    "name": "Hask Morrow",
+   "captive_talk": null,
    "voice": ["Npc TOUGH Merc Basic 1", "Npc TOUGH Merc Aggro 2", "Npc TOUGH Merc (Lawless) Crime 3 ", "Npc TOUGH Escape Holy 4"],
    "token": {"name": "Morrow's Mended Prayer Cord", "description": "A prayer cord mended with common thread. The cut end still carries the wax of an old seal."},
    "template": "Holy Sentinel",
@@ -406,6 +407,7 @@
   },
   {
    "name": "Ysolde Gorehollow",
+   "captive_talk": null,
    "token": {"name": "Gorehollow's Pit Cord", "description": "A short cord doubled through two teeth. Gorehollow kept a long knot at one end for a second hand."},
    "template": "Blood Raider",
    "squad_template": "Blood bandits nest",
@@ -559,6 +561,7 @@
   },
   {
    "name": "Aldous Peel",
+   "captive_talk": null,
    "token": {"name": "Peel's Skinning Hook", "description": "A little hook honed on both sides. Peel kept the handle wrapped in cloth for grip."},
    "template": "Skin bandit",
    "squad_template": "skin bandit patrol",
@@ -634,6 +637,7 @@
   },
   {
    "name": "Ulla Weeper",
+   "captive_talk": "Shrieking Bandit",
    "token": {"name": "Ulla's Split Reed", "description": "A reed bound with thread at the root. The split opens when the reed is held back to the light."},
    "template": "Outlaw",
    "squad_template": "shrieking squad",
@@ -643,7 +647,8 @@
    "bounty_factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "henchmen": [
     [
@@ -654,12 +659,7 @@
    ],
    "zones": [
     "The Shrieking Forest",
-    "The Swamp"
-   ],
-   "biomes": [
-    "Swamp",
-    "Swamps",
-    "Mudpool Lands"
+    "Purple Sands"
    ],
    "weight": 3,
    "female": true,
@@ -712,6 +712,7 @@
   },
   {
    "name": "Gammer Tuck",
+   "captive_talk": null,
    "token": {"name": "Gammer's Bent Sickle Tip", "description": "A snapped sickle tip worn into a smooth curve. It still carries a little earth in the socket."},
    "template": "Rebel Captain",
    "squad_template": "empire rebel farmers small",
@@ -1501,6 +1502,10 @@
    "id": "ol_ulla_weeper_contract",
    "difficulty": "regular",
    "factions": [
+    "Tech Hunters",
+    "Cannibal Hunters"
+   ],
+   "also_paid_by": [
     "Swampers",
     "Hounds"
    ],
@@ -1509,24 +1514,24 @@
    "trust_rank": 0,
    "chance": 45,
    "offer": [
-    "Ulla Weeper leads the shriekers. She was a mother once, they say, before the swamp took the rest. Now she screams and her followers scream with her, and anything that hears it dies.",
-    "The swamp has a woman who sings with a scream. Ulla Weeper. Her mob follows the sound. Silence her, and the swamp will be a little less terrible.",
-    "A shrieker queen. That is what the Swampers call her. Ulla. She is quiet only when she is killing. Be quick."
+    "Ulla Weeper leads the shriekers. She was a mother once, they say, before the forest took the rest. Now she screams and her followers scream with her, and anything that hears it dies.",
+    "The Shrieking Forest has a woman who sings with a scream. Ulla Weeper. Her mob follows the sound. Silence her, and the north will be a little less terrible.",
+    "A shrieker queen. That is what our patrols call her. Ulla. She is quiet only when she is killing. Be quick."
    ],
    "accept": [
     "I'll give her silence.",
     "End the screaming. Understood."
    ],
    "accepted": [
-    "Stop your ears if you can. Her mob will come out of the mud before you see them.",
-    "She works the wet lands and the mud pools. If the frogs go quiet, she is near."
+    "Stop your ears if you can. Her mob will come out of the trees before you see them.",
+    "She roams the Shrieking Forest and the Purple Sands. If the birds go quiet, she is near."
    ],
    "decline": [
     "I cannot do that.",
     "No. Not her."
    ],
    "report": [
-    "Ulla is dead? The swamp is still. I was not sure I would ever hear that. Here is your pay.",
+    "Ulla is dead? The forest is still. I was not sure I would ever hear that. Here is your pay.",
     "The shriekers have lost their mother. May the quiet last. Take this.",
     "A hard job done. Here is the pay."
    ]
@@ -4708,7 +4713,8 @@
     }
    ],
    "factions": [
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "states": [
     [
@@ -4729,15 +4735,15 @@
       "The shriekers have a mother now. Ulla something. Worse than before.",
       "Weeper is her name. A good name for a bad thing.",
       "Her mob stands in a ring and screams until the target drops.",
-      "A woman in the swamp who won't stop crying, and a hundred who answer her.",
+      "A woman in the forest who won't stop crying, and a hundred who answer her.",
       "I sleep with wax in my ears. It does not help. It never helps."
      ]
     }
    ],
    "factions": [
-    "United Cities",
-    "Traders Guild",
-    "Red Sabres"
+    "The Holy Nation",
+    "Flotsam Ninjas",
+    "Mongrel"
    ],
    "states": [
     [
@@ -4755,18 +4761,18 @@
    "lines": [
     {
      "say": [
-      "There's a screaming woman in the swamp and everyone near her screams too.",
+      "There's a screaming woman in the Shrieking Forest and everyone near her screams too.",
       "A shrieker queen. That's what the traders say, and they say it quietly.",
       "Ulla, I think. She keeps a flock.",
-      "In the swamp a woman cries and the earth listens."
+      "In the forest a woman cries and the trees listen."
      ]
     }
    ],
    "factions": [
-    "The Holy Nation",
+    "United Cities",
+    "Traders Guild",
     "Shek Kingdom",
-    "Flotsam Ninjas",
-    "Tech Hunters",
+    "Swampers",
     "Drifters"
    ],
    "states": [
@@ -4789,7 +4795,7 @@
       "Do you hear them? The little ones? They want to meet you.",
       "Scream with me, stranger! It's the only way to be heard!",
       "Hush, hush, hush. No, louder. LOUDER.",
-      "I lost everything to the mud."
+      "I lost everything to the trees."
      ]
     }
    ],
@@ -4823,15 +4829,16 @@
    "lines": [
     {
      "say": [
-      "Ulla Weeper is dead. The swamp is so quiet that the Swampers keep checking their ears.",
+      "Ulla Weeper is dead. The forest is so quiet that the patrols keep checking their ears.",
       "The shriekers have stopped. For a day. Some say a night. Then they start again.",
       "I heard she went silent at the end. Strange.",
-      "The mud has her now. The mud has everyone eventually."
+      "The forest has her now. The forest has everyone eventually."
      ]
     }
    ],
    "factions": [
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "states": [
     [
@@ -4852,12 +4859,13 @@
       "Ulla is caged. She screams at the bars.",
       "They caught the Weeper alive. Her guards wear plugs.",
       "Ulla Weeper in a cell, crying. Her guards can't say if it's grief or tactics.",
-      "The swamp is quiet, and her cell isn't. That's justice, of a kind."
+      "The forest is quiet, and her cell isn't. That's justice, of a kind."
      ]
     }
    ],
    "factions": [
-    "Swampers"
+    "Tech Hunters",
+    "Cannibal Hunters"
    ],
    "states": [
     [

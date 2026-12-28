@@ -3934,7 +3934,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -3963,7 +3962,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4008,7 +4006,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4039,7 +4036,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4086,7 +4082,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4114,7 +4109,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4142,7 +4136,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4170,7 +4163,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -4201,7 +4193,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5250,7 +5241,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5278,7 +5270,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5322,7 +5315,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5352,7 +5346,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5398,7 +5393,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5425,7 +5421,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5452,7 +5449,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5479,7 +5477,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -5509,7 +5508,8 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Swampers",
+    "Tech Hunters",
+    "Cannibal Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7203,7 +7203,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7232,7 +7231,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7277,7 +7275,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7308,7 +7305,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7355,7 +7351,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7383,7 +7378,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7411,7 +7405,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7439,7 +7432,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,
@@ -7470,7 +7462,6 @@
     "United Cities",
     "Traders Guild",
     "Mercenary Guild",
-    "Bounty Hunters",
     "Nomads"
    ],
    "one_at_a_time": true,

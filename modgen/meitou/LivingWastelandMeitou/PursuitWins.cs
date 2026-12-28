@@ -7,9 +7,12 @@
 //   not the host's), and the job is done;
 // - a second one has the last word a moment later, and the party walks off under a truce (Truces): whoever gets up is let be unless they strike;
 // - out of the way (or off screen, or after six hours) it is let go, as one that has given up is.
+// A bounty crew that leaves nobody on their feet bandages one of the squad first, so that one can see to the rest (the user, 2026-12-27; CrewMercy).
 // Beat them yourself before they are gone and the cats come back; if someone else does, they don't. Who won and lost each time is kept in the
 // squad's variables, for the lines here and for the opening words of the next party from the same town or outlaw.
-// With the setting off they stay, as they always did. A party already on its way out with the cats still leaves.
+// Robbing and bandaging are two settings, both on (the user, 2026-12-28). With only the bandaging on, a crew that finds somebody to bandage takes
+// nothing, does that and leaves: staying, it would knock down the one it had just seen to. Otherwise, with the robbing off, they stay, as they always
+// did. A party already on its way out still leaves.
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Meitou.Simulation;
@@ -115,8 +118,13 @@ public static class PursuitWins
         int since = core.Get(LeavingKey(party.Tag));
         var fight = FightOf(world, core, party.Tag, platoon);
         if (since == 0)
-            return LwMod.Settings.HuntersRob && fight.Hour > 0 && world.GameHours - (fight.Hour - 1) is >= -1 and <= FoughtWithin && Won(world, platoon, sheltered, fight.Side)
-                ? Win(world, core, platoon!, party, players, fight.Side) : Stage.Hunting;
+        {
+            bool rob = LwMod.Settings.HuntersRob, bandage = party.Crew && LwMod.Settings.CrewsBandage;
+            if (!rob && !bandage || fight.Hour <= 0 || world.GameHours - (fight.Hour - 1) is not (>= -1 and <= FoughtWithin) ||
+                !Won(world, platoon, sheltered, fight.Side)) return Stage.Hunting;
+            bool tending = bandage && CrewMercy.Begin(world, core, platoon!, party.Tag, fight.Side);
+            return rob || tending ? Win(world, core, platoon!, party, players, fight.Side, rob, tending) : Stage.Hunting;
+        }
 
         // on their way out: beaten after all is told where every beaten party is
         if (platoon is not null && (platoon.Dead || Pursuit.Beaten(world, platoon))) return Stage.Hunting;
@@ -128,8 +136,11 @@ public static class PursuitWins
             ? at : platoon.Position;
         var near = Pursuit.Nearest(players, here.X, here.Y);
         var from = new Vector2(near.X, near.Z);
-        if (Vector2.Distance(from, here) >= Away)
+        // the last of them counts: one who stayed behind to bandage somebody is still among the squad when the first is well away
+        if (platoon.State == PlatoonState.Loaded && world.Squads.Find(platoon.SquadId) is { } crew && Pursuit.MembersAt(world, crew, from) is { } last) here = last;
+        if (Vector2.Distance(from, here) >= Away && !CrewMercy.Tending(core, party.Tag))
             return Done(world, core, party, platoon, FormattableString.Invariant($"{Vector2.Distance(from, here) / 10:0} m off"));
+        if (CrewMercy.Tend(world, core, platoon, party.Tag, party.Who, fight.Side, from, Away)) return Stage.Leaving;
         LastWord(world, platoon, party);
         Pursuit.WaitOutside(world, platoon, from, Away);
         return Stage.Leaving;
@@ -187,10 +198,10 @@ public static class PursuitWins
         return down;
     }
 
-    static Stage Win(World world, LwCore core, Platoon platoon, Party party, List<(float X, float Z)> players, int side)
+    static Stage Win(World world, LwCore core, Platoon platoon, Party party, List<(float X, float Z)> players, int side, bool rob, bool tending)
     {
-        long taken = BarkLines.Share(HumanSide.Money(world, side));
-        HumanSide.Pay(world, side, -taken);
+        long taken = rob ? BarkLines.Share(HumanSide.Money(world, side)) : 0;
+        if (taken > 0) HumanSide.Pay(world, side, -taken);
         var (won, lost) = (core.Get(WonKey(party.Sender)), core.Get(LostKey(party.Sender)));
         core.Set(WonKey(party.Sender), won + 1);
         core.Set(LeavingKey(party.Tag), Math.Max(1, (int)world.GameHours + 1));
@@ -199,20 +210,21 @@ public static class PursuitWins
         var squad = world.Squads.Find(platoon.SquadId)!;
         if (Pursuit.Speaker(world, squad, null) is { } first)
         {
-            Speech.Say(world, first, BarkLines.Won(party.Crew, party.Sender, party.Key + won, won, lost));
-            lastWords.GetOrCreateValue(world)[party.Tag] = (first, BarkLines.Leaving(party.Key + won, taken));
-            if (OneOf(world, side) is { } one) Truces.Begin(world, first, one, LeaveWithin, "robbed it and is leaving");
+            Speech.Say(world, first, BarkLines.Won(party.Crew, party.Sender, party.Key + won, won, lost, rob));
+            if (!tending) lastWords.GetOrCreateValue(world)[party.Tag] = (first, BarkLines.Leaving(party.Key + won, taken));
+            if (OneOf(world, side) is { } one) Truces.Begin(world, first, one, LeaveWithin, rob ? "robbed it and is leaving" : "beat it and is leaving");
         }
-        HumanSide.Post(world, side, taken > 0 ? FormattableString.Invariant($"{party.Who} beat your squad, took {taken:N0} cats and left.")
-            : $"{party.Who} beat your squad, found nothing worth taking and left.");
-        LwDeeds.For(world)?.Record.Note(taken > 0 ? FormattableString.Invariant($"{party.Who} beat the squad, took {taken:N0} cats and left.")
-            : $"{party.Who} beat the squad, found nothing worth taking and left.");
-        RecapLink.Moment($"{party.Who} beat and robbed your squad.", party.Place, 70);
+        string end = !rob ? "and left" : taken > 0 ? FormattableString.Invariant($"took {taken:N0} cats and left") : "found nothing worth taking and left";
+        string comma = rob ? "," : "";
+        HumanSide.Post(world, side, $"{party.Who} beat your squad{comma} {end}.");
+        LwDeeds.For(world)?.Record.Note($"{party.Who} beat the squad{comma} {end}.");
+        RecapLink.Moment(rob ? $"{party.Who} beat and robbed your squad." : $"{party.Who} beat your squad.", party.Place, 70);
         LwMod.Log(FormattableString.Invariant($"pursuit: {party.Who} won: took {taken} cats, leaving (beaten by them {won + 1} times, beat them {lost})"));
 
         var at = Pursuit.MembersAt(world, squad) ?? platoon.Position;
         var near = Pursuit.Nearest(players, at.X, at.Y);
-        Pursuit.WaitOutside(world, platoon, new Vector2(near.X, near.Z), Away);
+        if (!CrewMercy.Tend(world, core, platoon, party.Tag, party.Who, side, new Vector2(near.X, near.Z), Away))
+            Pursuit.WaitOutside(world, platoon, new Vector2(near.X, near.Z), Away);
         return Stage.Leaving;
     }
 
@@ -237,13 +249,13 @@ public static class PursuitWins
         if (platoon is not null) Truces.End(world, platoon.SquadId, "they are gone");
         Forget(world, core, party.Tag);
         if (lastWords.TryGetValue(world, out var words)) words.Remove(party.Tag);
-        LwMod.Log($"pursuit: {party.Who} are gone with what they took ({why})");
+        LwMod.Log($"pursuit: {party.Who} are gone ({why})");
         return Stage.Gone;
     }
 
     static void Forget(World world, LwCore core, string tag)
     {
-        foreach (string key in new[] { LeavingKey(tag), TakenKey(tag), FoughtKey(tag), SideKey(tag), DownsKey(tag) }) core.Forget(key);
+        foreach (string key in new[] { LeavingKey(tag), TakenKey(tag), FoughtKey(tag), SideKey(tag), DownsKey(tag), CrewMercy.Key(tag) }) core.Forget(key);
         if (!fights.TryGetValue(world, out var all) || !all.ByTag.Remove(tag, out var fight)) return;
         foreach (int squad in all.BySquad.Where(p => p.Value == fight).Select(p => p.Key).ToList()) all.BySquad.Remove(squad);
     }

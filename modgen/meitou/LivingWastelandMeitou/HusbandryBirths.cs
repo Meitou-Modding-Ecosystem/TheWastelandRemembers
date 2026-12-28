@@ -29,7 +29,7 @@ internal static class HusbandryBirths
                     args[0].ParameterType != typeof(World) || args[2].ParameterType != typeof(PopulationSystem))
                     return;
 
-                new Harmony("livingwasteland.husbandrybirths").Patch(birth,
+                new Harmony($"{LwMod.ModId}.husbandrybirths").Patch(birth,
                     transpiler: new HarmonyMethod(typeof(HusbandryBirths), nameof(ObserveBirthSpawn)));
             }
             catch (Exception e)

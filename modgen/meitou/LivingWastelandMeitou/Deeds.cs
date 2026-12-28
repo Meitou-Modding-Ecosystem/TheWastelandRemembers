@@ -847,10 +847,13 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             m.Fights++;
             if (won) m.FightsWon++;
         }
-        if (won && fight.Fought.Count >= 3 && standing.Count == 1)
+        bool lastStand = won && fight.Fought.Count >= 3 && standing.Count == 1;
+        if (lastStand)
         {
             Member(standing[0]).LastStands++;
-            NoteAbout([standing[0]], $"{D(standing[0])} was the last one standing.");
+            // one line for the fight: "was the last one standing" and "A fight with 13 down" came as two for the same moment (Meitou #3871)
+            NoteAbout([standing[0]], fight.EnemiesDown >= BigFight ? $"A fight with {fight.EnemiesDown} down. {D(standing[0])} was the last one standing."
+                : $"{D(standing[0])} was the last one standing.");
             OnMoment?.Invoke($"{D(standing[0])} was the last one standing.", 80);
         }
         if (!won)
@@ -860,7 +863,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             // a draw with nobody down is no story: it went into History 17 times in 37 days (Meitou #3428)
             if (fallenInFight.Count > 0) NoteAbout(downKeys, $"A fight went badly: {Names(fallenInFight)} went down.");
         }
-        else if (fight.EnemiesDown >= 4) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {NamesInShort(standing.Select(D).ToList())} came through it.");
+        else if (!lastStand && fight.EnemiesDown >= BigFight) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {NamesInShort(standing.Select(D).ToList())} came through it.");
         foreach (var n in fight.Fought) said.AddRange(Award(n));
         LastFightEnd = (won, standing, fight.Down.Count);
         return said;
@@ -868,6 +871,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 
     // a squad of 14 was named in full after every fight (Meitou #3643): the fallen are all named, those who stood only so far
     const int NamedInShort = 5;
+    const int BigFight = 4;
 
     internal static string NamesInShort(List<string> names) =>
         names.Count <= NamedInShort + 1 ? Names(names) : $"{string.Join(", ", names.Take(NamedInShort))} and {names.Count - NamedInShort} others";

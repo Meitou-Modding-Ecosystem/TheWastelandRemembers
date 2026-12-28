@@ -26,6 +26,21 @@ public class WorldKindsTests
         Assert.Equal(300, WorldKinds.LookoutRange("Fogmen"));
     }
 
+    /// <summary>Races of Children of Kenshi 0.1.1, who also stand in Dust Bandit, Starving Bandit and cannibal squads.</summary>
+    [Theory]
+    [InlineData("Greenlander Child", true)]
+    [InlineData("Shek Child", true)]
+    [InlineData("Hive Soldier South Juvenile", true)]
+    [InlineData("Hatchling", true)]
+    [InlineData("Greenlander", false)]
+    [InlineData("Hive Prince", false)]
+    [InlineData(null, false)]
+    public void No_child_is_made_a_rival(string? race, bool child)
+    {
+        Assert.Equal(child, WorldKinds.IsChild(race));
+        Assert.Equal(!child, WorldKinds.HoldsGrudges("Dust Bandits", null, race, "unknown"));
+    }
+
     [Theory]
     [InlineData(34, false)]   // a new game: day 1, 10:00
     [InlineData(36, false)]   // noon

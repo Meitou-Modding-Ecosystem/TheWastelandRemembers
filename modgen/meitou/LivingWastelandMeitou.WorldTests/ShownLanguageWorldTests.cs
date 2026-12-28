@@ -43,6 +43,33 @@ public sealed class ShownLanguageWorldTests
         Assert.Equal("Something new", Name("4401" + RecordLanguage.Own, "Something new"));
     });
 
+    /// <summary>Seen in a picture of an Italian game in the Faithful interface, 2026-12-27: "citt ", "pi ", "Cosa  attivo".</summary>
+    [SkippableFact]
+    public void Letters_the_games_font_list_leaves_out_come_from_the_games_own_font()
+    {
+        var fallbacks = typeof(UiRegistration).Assembly.GetType("Meitou.Game.Rendering.Ui.UiFontFallbacks");
+        Skip.If(fallbacks is null, "can't run here: this Meitou has no fallback fonts");
+        string root = Directory.CreateTempSubdirectory("lw-letters").FullName;
+        try
+        {
+            string font = Path.Combine(root, "data", "gui", "fonts", "Exo2-Medium.ttf");
+            Directory.CreateDirectory(Path.GetDirectoryName(font)!);
+            File.WriteAllText(font, "");
+            object host = Activator.CreateInstance(typeof(UiRegistration).Assembly.GetType("Meitou.Game.Ui.UiHost", throwOnError: true)!, nonPublic: true)!;
+            var ctor = typeof(UiRegistration).GetConstructors(Any).Single();
+            using var registration = (UiRegistration)ctor.Invoke([host, "letters.test",
+                .. ctor.GetParameters().Skip(2).Select(p => p.HasDefaultValue ? p.DefaultValue : null)]);
+            var said = new List<string>();
+            MissingLetters.Register(registration, said.Add, root);
+            Assert.Empty(said);
+            Assert.Contains(font, (string[])fallbacks!.GetProperty("Paths", Any)!.GetValue(null)!);
+
+            MissingLetters.Register(registration, said.Add, Path.Combine(root, "elsewhere"));   // no such font: nothing said, nothing broken
+            Assert.Empty(said);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     [Fact]
     public void A_message_is_posted_in_the_players_language() => Russian(() =>
     {

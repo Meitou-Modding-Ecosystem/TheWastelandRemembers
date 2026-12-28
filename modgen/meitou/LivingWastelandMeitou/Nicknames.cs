@@ -71,7 +71,7 @@ internal sealed class Nicknames
         catch (Exception e)
         {
             failed = true;
-            LwMod.Log($"nicknames: switched off for this session after an error: {e.GetBaseException().Message}");
+            LwMod.Log($"nicknames: switched off for this session after an error: {Trouble.Of(e)}");
         }
     }
 

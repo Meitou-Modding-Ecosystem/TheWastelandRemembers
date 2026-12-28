@@ -1,0 +1,3354 @@
+{
+ "es_ES": {
+  "Ashland Dome I": [
+   "Cúpula de las Tierras de Ceniza I",
+   "Domo Tierraceniza I"
+  ],
+  "Bad Teeth": [
+   "Bad Teeth",
+   "Malos Dientes"
+  ],
+  "Band of Bones": [
+   "Banda de Huesos",
+   "Banda de los Huesos"
+  ],
+  "Bast": [
+   "Bast",
+   "Líber"
+  ],
+  "Berserker Village": [
+   "Aldea Berserker",
+   "Aldea de los Desquiciados"
+  ],
+  "Berserkers": [
+   "Berserkers",
+   "Desquiciados"
+  ],
+  "Black Desert City": [
+   "Black Desert City",
+   "Ciudad Desierto Negro"
+  ],
+  "Black Dog": [
+   "Black Dog",
+   "Perro Negro"
+  ],
+  "Black Dog HQ": [
+   "Cuartel de Perro Negro",
+   "CG Perro Negro"
+  ],
+  "Black Scratch": [
+   "Black Scratch",
+   "Arañazo Negro"
+  ],
+  "Blackshifters": [
+   "Blackshifters",
+   "Ladronegros"
+  ],
+  "Blister Hill": [
+   "Blister Hill",
+   "Colina Burbujo"
+  ],
+  "Cactus Den": [
+   "Cactus Den",
+   "Guarida Cactus"
+  ],
+  "Cat-Lon's Exile": [
+   "Cat-Lon's Exile",
+   "Exilio de Cat-Lon"
+  ],
+  "Catun": [
+   "Catun",
+   "Catún"
+  ],
+  "Clownsteady": [
+   "Clownsteady",
+   "Payaserio"
+  ],
+  "Crab Raiders": [
+   "Asaltantes Cangrejo",
+   "Jinetes de Cangrejos"
+  ],
+  "Crab Town": [
+   "Crab Town",
+   "Ciudad Cangrejo"
+  ],
+  "Crab Village": [
+   "Aldea Cangrejo",
+   "Aldea Cangreja"
+  ],
+  "Cult Village": [
+   "Aldea del Culto",
+   "Aldea Sectaria"
+  ],
+  "Dead Fishing Village": [
+   "Aldea pesquera muerta",
+   "Aldea Pescadora Muerta"
+  ],
+  "Deadcat": [
+   "Deadcat",
+   "Gatomuerto"
+  ],
+  "Deadhive Overrun": [
+   "Deadhive Overrun",
+   "Colmenaseca Tomada"
+  ],
+  "Distant Hive Village": [
+   "Aldea Lejana de la Colmena",
+   "Aldea Enjambre Remota"
+  ],
+  "Drifter's Last": [
+   "Drifter's Last",
+   "Último Vagabundo"
+  ],
+  "Drifters": [
+   "Errantes",
+   "Vagabundos"
+  ],
+  "Dust Bandits": [
+   "Bandidos del Polvo",
+   "Bandidos de la Polvareda"
+  ],
+  "Dust King Tower": [
+   "Torre del Rey del Polvo",
+   "Torre del Rey de la Polvareda"
+  ],
+  "Empire Peasants": [
+   "Campesinos del Imperio",
+   "Campesinos Imperiales"
+  ],
+  "Eyesocket": [
+   "Eyesocket",
+   "Cavidócular"
+  ],
+  "First Village": [
+   "First Village",
+   "Aldea Primera"
+  ],
+  "Fish Isle": [
+   "Fish Isle",
+   "Isla del Pescado"
+  ],
+  "Fishmen": [
+   "Hombres Pez",
+   "Pezumanos"
+  ],
+  "Flats Lagoon": [
+   "Flats Lagoon",
+   "Laguna de Pisos"
+  ],
+  "Flotsam Ninjas": [
+   "Ninjas de Flotsam",
+   "Ninjas Flotsam"
+  ],
+  "Fogmen": [
+   "Hombres de la Niebla",
+   "Neblinos"
+  ],
+  "Fort Mirage": [
+   "Fort Mirage",
+   "Fuerte Espejismo"
+  ],
+  "Fort Simion": [
+   "Fort Simion",
+   "Fuerte Simión"
+  ],
+  "Fort Yabuta": [
+   "Fort Yabuta",
+   "Fuerte Yabuta"
+  ],
+  "Grayflayer Village": [
+   "Grayflayer Village",
+   "Aldea Desolladorcano"
+  ],
+  "Grayflayers": [
+   "Grayflayers",
+   "Desolladorcanos"
+  ],
+  "Heft": [
+   "Heft",
+   "Sopeso"
+  ],
+  "Hive Village": [
+   "Aldea de la Colmena",
+   "Aldea Enjambre"
+  ],
+  "Holy Farm": [
+   "Granja Santa",
+   "Granja Sagrada"
+  ],
+  "Holy Mines": [
+   "Minas Santas",
+   "Minas Sagradas"
+  ],
+  "Holy Nation Outlaws": [
+   "Proscritos de la Nación Santa",
+   "Forajidos de la Nación Sagrada"
+  ],
+  "Hounds": [
+   "Hounds",
+   "Sabuesos"
+  ],
+  "Iron HQ": [
+   "Iron HQ",
+   "CG Hierro"
+  ],
+  "Last Stand": [
+   "Last Stand",
+   "Último Cartucho"
+  ],
+  "Manhunter Base": [
+   "Manhunter Base",
+   "Base Cazahombres"
+  ],
+  "Manhunters": [
+   "Cazahombres",
+   "Cazadores de Hombres"
+  ],
+  "Mercenary Guild": [
+   "Gremio de Mercenarios",
+   "Gremio Mercenario"
+  ],
+  "Mongrel": [
+   "Mongrel",
+   "Chuchox"
+  ],
+  "Mourn": [
+   "Mourn",
+   "Luto"
+  ],
+  "Mud Town": [
+   "Mud Town",
+   "Pueblo Lodo"
+  ],
+  "Okran's Fist": [
+   "Okran's Fist",
+   "Puño de Okran"
+  ],
+  "Okran's Shield": [
+   "Okran's Shield",
+   "Escudo de Okran"
+  ],
+  "Old Frontlines": [
+   "Viejas Líneas del Frente",
+   "Viejas Vanguardias"
+  ],
+  "Port North": [
+   "Port North",
+   "Puerto Norte"
+  ],
+  "Port South": [
+   "Port South",
+   "Puerto Sur"
+  ],
+  "Raptor Island": [
+   "Raptor Island",
+   "Isla Rapaz"
+  ],
+  "Reaver Camp": [
+   "Reaver Camp",
+   "Campamento Bandolero"
+  ],
+  "Rebirth": [
+   "Rebirth",
+   "Renacimiento"
+  ],
+  "Red Sabre Hideout": [
+   "Escondite de los Sables Rojos",
+   "Escondrijo de los Sables Rojos"
+  ],
+  "Scraphouse": [
+   "Scraphouse",
+   "Viviertedero"
+  ],
+  "Second Empire": [
+   "Segundo Imperio",
+   "Imperio Segundo"
+  ],
+  "Secret Drug Farm": [
+   "Granja de Drogas Secreta",
+   "Granja Droga Incógnita"
+  ],
+  "Settled Nomad Village": [
+   "Aldea de Nómadas Asentados",
+   "Aldea Nómada Asentada"
+  ],
+  "Shark": [
+   "Shark",
+   "Tiburrón"
+  ],
+  "Shek Ruins": [
+   "Ruinas Shek",
+   "Ruinas de Shek"
+  ],
+  "Skimmer": [
+   "Skimmer",
+   "Oteador"
+  ],
+  "Skin Bandits": [
+   "Bandidos de las Pieles",
+   "Bandidos de la Piel"
+  ],
+  "Skinhouse": [
+   "Skinhouse",
+   "Casa de pieles"
+  ],
+  "Skinhouse HQ": [
+   "Skinhouse HQ",
+   "CG Casapelleja"
+  ],
+  "Slave Farm": [
+   "Slave Farm",
+   "Granja de Esclavos"
+  ],
+  "Slave Farm South": [
+   "Slave Farm South",
+   "Granja de Esclavos Sur"
+  ],
+  "South Stone Camp": [
+   "South Stone Camp",
+   "Campamento de Piedra del Sur"
+  ],
+  "Southern Hive": [
+   "Colmena del Sur",
+   "Enjambre del Sur"
+  ],
+  "Southern Hive Village": [
+   "Aldea de la Colmena del Sur",
+   "Aldea Enjambre del Sur"
+  ],
+  "Spider Factory": [
+   "Fábrica de Arañas",
+   "Fábrica Araña"
+  ],
+  "Spring": [
+   "Spring",
+   "Libertaka"
+  ],
+  "Stack": [
+   "Stack",
+   "Pila"
+  ],
+  "Stoat": [
+   "Stoat",
+   "Armiño"
+  ],
+  "Stone Camp": [
+   "Stone Camp",
+   "Campamento de Piedra"
+  ],
+  "Swamp Ninja Base": [
+   "Base de los Ninjas del Pantano",
+   "Base Ninja de la Ciénaga"
+  ],
+  "Swamp Ninjas": [
+   "Ninjas del Pantano",
+   "Ninjas de la Ciénaga"
+  ],
+  "Swampers": [
+   "Swampers",
+   "Cineagueses"
+  ],
+  "Tengu's Vault": [
+   "Cámara de Tengu",
+   "Bóveda de Tengu"
+  ],
+  "Holy Nation": [
+   "Nación Santa",
+   "Nación Sagrada"
+  ],
+  "Hub": [
+   "Hub",
+   "Meollob"
+  ],
+  "Throne of the Bugmaster": [
+   "Trono del Amo de los Insectos",
+   "Trono del Maestro Sabandija"
+  ],
+  "Tiny Settlement": [
+   "Tiny Settlement",
+   "Asentamiento Diminuto"
+  ],
+  "Trader's Edge": [
+   "Trader's Edge",
+   "Frontera Comercial"
+  ],
+  "Twinblades": [
+   "Twinblades",
+   "Doblehojas"
+  ],
+  "Vagrants": [
+   "Vagabundos",
+   "Errantes"
+  ],
+  "Waystation": [
+   "Waystation",
+   "Estación de Paso"
+  ],
+  "Waystation Four": [
+   "Waystation Four",
+   "Estación de Paso Cuatro"
+  ],
+  "Western Hive": [
+   "Colmena del Oeste",
+   "Enjambre Occidental"
+  ],
+  "World's End": [
+   "World's End",
+   "Fin del Mundo"
+  ],
+  "Stobe's Gamble": [
+   "Stobe's Gamble",
+   "Apuesta de Stobe"
+  ],
+  "Skinner's Roam": [
+   "Skinner's Roam",
+   "Ronda del Desollador"
+  ],
+  "Okran's Pride": [
+   "Okran's Pride",
+   "Orgullo de Okran"
+  ],
+  "Dreg": [
+   "Dreg",
+   "Posos"
+  ],
+  "Vain": [
+   "Vain",
+   "Vano"
+  ],
+  "Hidden Forest": [
+   "Bosque Oculto",
+   "Bosque Escondido"
+  ],
+  "Stenn Desert": [
+   "Desierto de Stenn",
+   "Desierto Stenn"
+  ],
+  "Spider Plains": [
+   "Llanuras de las Arañas",
+   "Llanuras Araña"
+  ],
+  "Darkfinger": [
+   "Darkfinger",
+   "Dedoscuro"
+  ],
+  "Venge": [
+   "Venge",
+   "Ganza"
+  ],
+  "Sonorous Dark": [
+   "Sonorous Dark",
+   "Sonoro Oscuro"
+  ],
+  "Bonefields": [
+   "Campos de Huesos",
+   "Campóseos"
+  ],
+  "Skimsands": [
+   "Skimsands",
+   "Patinarenal"
+  ],
+  "Greenbeach": [
+   "Greenbeach",
+   "Playaglauka"
+  ],
+  "Greyshelf": [
+   "Greyshelf",
+   "Gristante"
+  ],
+  "Stobe's Garden": [
+   "Stobe's Garden",
+   "Jardín de Stobe"
+  ],
+  "Stormgap Coast": [
+   "Costa de Stormgap",
+   "Costa Brechaguacero"
+  ],
+  "Outlands": [
+   "Tierras Exteriores",
+   "Tierras Lejanas"
+  ],
+  "Spine Canyon": [
+   "Cañón del Espinazo",
+   "Cañón Espina Dorsal"
+  ],
+  "Crags": [
+   "Riscos",
+   "Peñascos"
+  ],
+  "Hook": [
+   "The Hook",
+   "Gancho"
+  ],
+  "Pits": [
+   "The Pits",
+   "Fosos"
+  ]
+ },
+ "de_DE": {
+  "Anti-Slavers": [
+   "Anti-Sklaver",
+   "Sklavenbefreier"
+  ],
+  "Ashland Dome I": [
+   "Aschelande-Kuppel I",
+   "Aschlandkuppel I"
+  ],
+  "Bad Teeth": [
+   "Bad Teeth",
+   "Faulzahn"
+  ],
+  "Bark": [
+   "Bark",
+   "Borke"
+  ],
+  "Black Desert City": [
+   "Black Desert City",
+   "Schwarze Wüstenstadt"
+  ],
+  "Black Desert Ninjas": [
+   "Ninjas der Schwarzen Wüste",
+   "Ninja der Schwarzen Wüste"
+  ],
+  "Black Dog": [
+   "Black Dog",
+   "Schwarzer Hund"
+  ],
+  "Black Dog HQ": [
+   "Black-Dog-Hauptquartier",
+   "Hauptquartier des Schwarzen Hundes"
+  ],
+  "Black Dragon Ninjas": [
+   "Schwarze-Drachen-Ninjas",
+   "Schwarze Drachenninja"
+  ],
+  "Black Scratch": [
+   "Black Scratch",
+   "Schwarzriss"
+  ],
+  "Blackshifters": [
+   "Blackshifters",
+   "Schattenwandler"
+  ],
+  "Blister Hill": [
+   "Blister Hill",
+   "Blisterhügel"
+  ],
+  "Cactus Den": [
+   "Cactus Den",
+   "Kaktusversteck"
+  ],
+  "Cat-Lon's Exile": [
+   "Cat-Lon's Exile",
+   "Cat-Lons Exil"
+  ],
+  "Clownsteady": [
+   "Clownsteady",
+   "Clownsteg"
+  ],
+  "Crab Town": [
+   "Crab Town",
+   "Krabbenstadt"
+  ],
+  "Deadhive Overrun": [
+   "Deadhive Overrun",
+   "Todesschwarm-Überlauf"
+  ],
+  "Drifter's Last": [
+   "Drifter's Last",
+   "Verwehte Rast"
+  ],
+  "Empire Peasants": [
+   "Bauern des Kaiserreichs",
+   "Kleinbauern des Kaiserreichs"
+  ],
+  "Eyesocket": [
+   "Eyesocket",
+   "Augenhöhle"
+  ],
+  "Fish Isle": [
+   "Fish Isle",
+   "Fischinsel"
+  ],
+  "Flats Lagoon": [
+   "Flats Lagoon",
+   "Flachlagune"
+  ],
+  "Flotsam Ninjas": [
+   "Flotsam-Ninjas",
+   "Plunderheim-Ninja"
+  ],
+  "Flotsam Village": [
+   "Flotsam-Dorf",
+   "Plunderheim-Dorf"
+  ],
+  "Fogmen": [
+   "Nebelmenschen",
+   "Nebelschwärmer"
+  ],
+  "Grayflayer Village": [
+   "Grayflayer Village",
+   "Grauschänderdorf"
+  ],
+  "Grayflayers": [
+   "Grayflayers",
+   "Grauschänder"
+  ],
+  "Heft": [
+   "Heft",
+   "Hevt"
+  ],
+  "Holy Nation Outlaws": [
+   "Gesetzlose der Heiligen Nation",
+   "Geächtete der Heiligen Nation"
+  ],
+  "Hounds": [
+   "Hounds",
+   "Hunde"
+  ],
+  "Iron HQ": [
+   "Iron HQ",
+   "Eisenhauptquartier"
+  ],
+  "Kral's Chosen": [
+   "Krals Erwählte",
+   "Krals Auserwählte"
+  ],
+  "Last Stand": [
+   "Last Stand",
+   "Letzte Befestigung"
+  ],
+  "Mongrel": [
+   "Mongrel",
+   "Dorf Bastard"
+  ],
+  "Mourn": [
+   "Mourn",
+   "Klagen"
+  ],
+  "Mud Town": [
+   "Mud Town",
+   "Lehmstadt"
+  ],
+  "Port North": [
+   "Port North",
+   "Port Nord"
+  ],
+  "Port South": [
+   "Port South",
+   "Port Süd"
+  ],
+  "Raptor Island": [
+   "Raptor Island",
+   "Raptoreninsel"
+  ],
+  "Reaver Camp": [
+   "Plündererlager",
+   "Räuberlager"
+  ],
+  "Rebel Farmers": [
+   "Rebellische Bauern",
+   "Rebellenbauern"
+  ],
+  "Rebirth": [
+   "Rebirth",
+   "Wiedergeburtsmine"
+  ],
+  "Red Sabre Hideout": [
+   "Versteck der Roten Säbel",
+   "Rotsäbel-Versteck"
+  ],
+  "Red Sabres": [
+   "Rote Säbel",
+   "Rotsäbel"
+  ],
+  "Scavengers": [
+   "Scavengers",
+   "Plünderer"
+  ],
+  "Scraphouse": [
+   "Scraphouse",
+   "Schrotthaus"
+  ],
+  "Settled Nomad Village": [
+   "Dorf der sesshaften Nomaden",
+   "Dorf angesiedelter Nomaden"
+  ],
+  "Settled Nomads": [
+   "Sesshafte Nomaden",
+   "Angesiedelte Nomaden"
+  ],
+  "Shek Kingdom": [
+   "Shek-Königreich",
+   "Königreich Shek"
+  ],
+  "Skin Bandits": [
+   "Hautbanditen",
+   "Hauträuber"
+  ],
+  "Skinhouse": [
+   "Skinhouse",
+   "Hauthaus"
+  ],
+  "Skinhouse HQ": [
+   "Skinhouse HQ",
+   "Hauthaus-Hauptquartier"
+  ],
+  "South Stone Camp": [
+   "South Stone Camp",
+   "Südliches Steinlager"
+  ],
+  "Southern Hive Village": [
+   "Dorf des Südlichen Schwarms",
+   "Südschwarm-Dorf"
+  ],
+  "Spring": [
+   "Spring",
+   "Spreng"
+  ],
+  "Starving Bandits": [
+   "Hungerbanditen",
+   "Verhungernde Banditen"
+  ],
+  "Stoat": [
+   "Stoat",
+   "Hermelin"
+  ],
+  "Swamp Ninja Base": [
+   "Basis der Sumpfninjas",
+   "Sumpfninja-Basis"
+  ],
+  "Swampers": [
+   "Swamper",
+   "Sumpfleute"
+  ],
+  "Tech Hunters": [
+   "Techjäger",
+   "Technologiejäger"
+  ],
+  "Tengu's Vault": [
+   "Tengus Gewölbe",
+   "Tengus Verlies"
+  ],
+  "Free City": [
+   "Freien Stadt",
+   "Freie Stadt"
+  ],
+  "Hub": [
+   "Hub",
+   "Zentrum"
+  ],
+  "Tiny Settlement": [
+   "Tiny Settlement",
+   "Winzige Siedlung"
+  ],
+  "Trader's Edge": [
+   "Trader's Edge",
+   "Händlerecke"
+  ],
+  "Twinblades": [
+   "Twinblades",
+   "Zwillingsklingen"
+  ],
+  "Waystation": [
+   "Waystation",
+   "Wegpunkt"
+  ],
+  "Waystation Four": [
+   "Waystation Four",
+   "Wegpunkt Vier"
+  ],
+  "Western Hive": [
+   "Westlicher Schwarm",
+   "Westschwarm"
+  ],
+  "World's End": [
+   "World's End",
+   "Ende der Welt"
+  ],
+  "Stobe's Gamble": [
+   "Stobe's Gamble",
+   "Stobes Wagnis"
+  ],
+  "Dreg": [
+   "Dreg",
+   "Abschaum"
+  ],
+  "Vain": [
+   "Vain",
+   "Pfauenland"
+  ],
+  "Stenn Desert": [
+   "Stenn-Wüste",
+   "Stennwüste"
+  ],
+  "Hook": [
+   "The Hook",
+   "Haken"
+  ],
+  "Darkfinger": [
+   "Darkfinger",
+   "Dunkelfinger"
+  ],
+  "Venge": [
+   "Venge",
+   "Rachland"
+  ],
+  "Greyshelf": [
+   "Greyshelf",
+   "Grauriff"
+  ],
+  "Stobe's Garden": [
+   "Stobe's Garden",
+   "Stobes Garten"
+  ],
+  "Stormgap Coast": [
+   "Stormgap-Küste",
+   "Sturmspaltküste"
+  ],
+  "Crags": [
+   "Crags",
+   "Klippen"
+  ],
+  "Pits": [
+   "Pits",
+   "Gruben"
+  ],
+  "Fishman Island": [
+   "Fishman Island",
+   "Fischmenscheninsel"
+  ]
+ },
+ "fr_FR": {
+  "Ashland Dome I": [
+   "Dôme des Terres de Cendre I",
+   "Dôme Terres des Cendres I"
+  ],
+  "Bad Teeth": [
+   "Bad Teeth",
+   "Mauvaises Dents"
+  ],
+  "Band of Bones": [
+   "Bande des Os",
+   "Gang des Crânes"
+  ],
+  "Black Desert City": [
+   "Black Desert City",
+   "Ville Désert Noir"
+  ],
+  "Black Desert Ninjas": [
+   "Ninjas du Désert Noir",
+   "Ninjas du Dragon Noir"
+  ],
+  "Black Scratch": [
+   "Black Scratch",
+   "Griffure Noire"
+  ],
+  "Blackshifters": [
+   "Blackshifters",
+   "Panthériens"
+  ],
+  "Blister Hill": [
+   "Blister Hill",
+   "Colline de la Cloque"
+  ],
+  "Brink": [
+   "Brink",
+   "Pointe"
+  ],
+  "Burn's Tower": [
+   "Tour de Burn",
+   "Tour de Braise"
+  ],
+  "Cactus Den": [
+   "Cactus Den",
+   "Tanière Cactus"
+  ],
+  "Cat-Lon's Exile": [
+   "l'Exil de Cat-Lon",
+   "Exil de Cat-Lon"
+  ],
+  "Catun": [
+   "Catun",
+   "Catoun"
+  ],
+  "Clownsteady": [
+   "Clownsteady",
+   "Clownstable"
+  ],
+  "Crab Raiders": [
+   "Pillards Crabes",
+   "Crabeurs Voleurs"
+  ],
+  "Crab Town": [
+   "Crab Town",
+   "Crabeville"
+  ],
+  "Crab Village": [
+   "Village Crabe",
+   "Village des Crabes"
+  ],
+  "Cult Village": [
+   "Village du Culte",
+   "Village Culte"
+  ],
+  "Deadcat": [
+   "Deadcat",
+   "Chamort"
+  ],
+  "Deadhive Overrun": [
+   "Deadhive Overrun",
+   "Morte-Ruche Envahie"
+  ],
+  "Distant Hive Village": [
+   "Village Lointain de la Ruche",
+   "Village-Ruche Distant"
+  ],
+  "Drifter's Last": [
+   "Drifter's Last",
+   "Terminus des Chemineaux"
+  ],
+  "Dust Bandits": [
+   "Bandits de la Poussière",
+   "Bandits des Poussières"
+  ],
+  "Dust King Tower": [
+   "Tour du Roi de la Poussière",
+   "Tour Roi Poussières"
+  ],
+  "Empire Village": [
+   "Village de l'Empire",
+   "Village Empire"
+  ],
+  "Eyesocket": [
+   "Eyesocket",
+   "Orbite"
+  ],
+  "First Village": [
+   "First Village",
+   "Premier Village"
+  ],
+  "Fish Isle": [
+   "l'Île aux Poissons",
+   "Île Poisson"
+  ],
+  "Flats Lagoon": [
+   "Flats Lagoon",
+   "Lagon des Plaines"
+  ],
+  "Flotsam Ninjas": [
+   "Ninjas Épaves",
+   "Ninjas de Flotsam"
+  ],
+  "Flotsam Village": [
+   "Village Épave",
+   "Village Flotsam"
+  ],
+  "Grayflayer Village": [
+   "Village de Grayflayer",
+   "Village Écorcheurs"
+  ],
+  "Grayflayers": [
+   "Grayflayers",
+   "Écorcheurs"
+  ],
+  "Heft": [
+   "Heft",
+   "Mastoc"
+  ],
+  "Hive Village": [
+   "Village de la Ruche",
+   "Village-Ruche"
+  ],
+  "Holy Farm": [
+   "Ferme Sainte",
+   "Ferme Sacrée"
+  ],
+  "Holy Military Base": [
+   "Base Militaire Sainte",
+   "Base Militaire Sacrée"
+  ],
+  "Holy Mines": [
+   "Mines Saintes",
+   "Mines Sacrées"
+  ],
+  "Holy Nation Outlaws": [
+   "Hors-la-loi de la Nation Sainte",
+   "Hors-la-Loi de la Nation Sacrée"
+  ],
+  "Hounds": [
+   "Chiens",
+   "Molosses"
+  ],
+  "Iron HQ": [
+   "Iron HQ",
+   "QG Fer"
+  ],
+  "Last Stand": [
+   "Last Stand",
+   "Baroud"
+  ],
+  "Manhunter Base": [
+   "Base des Chasseurs d'Hommes",
+   "Base Chasseur d'Hommes"
+  ],
+  "Mercenary base": [
+   "base des mercenaires",
+   "Base Mercenaire"
+  ],
+  "Mongrel": [
+   "Mongrel",
+   "Hybride"
+  ],
+  "Mourn": [
+   "Mourn",
+   "Deuil"
+  ],
+  "Mud Town": [
+   "Mud Town",
+   "Boue-Ville"
+  ],
+  "Okran's Fist": [
+   "Okran's Fist",
+   "Poing d'Okran"
+  ],
+  "Okran's Shield": [
+   "Okran's Shield",
+   "Bouclier d'Okran"
+  ],
+  "Old Frontlines": [
+   "l'ancienne ligne de front",
+   "Ancient Fronts"
+  ],
+  "Port North": [
+   "Port North",
+   "Port du Nord"
+  ],
+  "Raptor Island": [
+   "Raptor Island",
+   "Île des Raptors"
+  ],
+  "Reaver Camp": [
+   "Camp des Ravageurs",
+   "Camp Ravageurs"
+  ],
+  "Rebirth": [
+   "Rebirth",
+   "Renaissance"
+  ],
+  "Red Sabre Hideout": [
+   "Repaire des Sabres Rouges",
+   "Sabre Rouge Cachette"
+  ],
+  "Scraphouse": [
+   "Scraphouse",
+   "Magasin-Dépôt"
+  ],
+  "Secret Drug Farm": [
+   "Ferme de Drogue Secrète",
+   "Ferme Drogues Secrète"
+  ],
+  "Settled Nomad Village": [
+   "Village de Nomades Sédentaires",
+   "Village Nomades Fixes"
+  ],
+  "Settled Nomads": [
+   "Nomades Sédentaires",
+   "Nomades Fixes"
+  ],
+  "Shark": [
+   "Shark",
+   "Requin"
+  ],
+  "Shek Ruins": [
+   "Ruines Shek",
+   "Ruines Sheks"
+  ],
+  "Skimmer": [
+   "Skimmer",
+   "Écumeur"
+  ],
+  "Skimmers": [
+   "Skimmers",
+   "Écumeurs"
+  ],
+  "Skin Bandits": [
+   "Bandits de Peau",
+   "Bandits écorcheurs"
+  ],
+  "Skinhouse": [
+   "Skinhouse",
+   "Maison-Peau"
+  ],
+  "Skinhouse HQ": [
+   "Skinhouse HQ",
+   "QG Maison-Peau"
+  ],
+  "Slave Farm": [
+   "Slave Farm",
+   "Ferme Esclaves"
+  ],
+  "Slave Farm South": [
+   "Slave Farm South",
+   "Ferme Esclaves Sud"
+  ],
+  "Slave Traders": [
+   "Marchands d'Esclaves",
+   "Vendeurs d'Esclaves"
+  ],
+  "South Stone Camp": [
+   "South Stone Camp",
+   "Camp de Pierre Sud"
+  ],
+  "Southern Hive Village": [
+   "Village de la Ruche du Sud",
+   "Village-Ruche Sud"
+  ],
+  "Spider Factory": [
+   "Usine aux Araignées",
+   "Usine Araignées"
+  ],
+  "Spring": [
+   "Spring",
+   "Envol"
+  ],
+  "Squin": [
+   "Squin",
+   "Skinne"
+  ],
+  "Stoat": [
+   "Stoat",
+   "Belette"
+  ],
+  "Stone Camp": [
+   "Stone Camp",
+   "Camp de Pierre"
+  ],
+  "Swamp Ninja Base": [
+   "Base des Ninjas des Marais",
+   "Base Ninja Marécages"
+  ],
+  "Swamp Ninjas": [
+   "Ninjas des Marais",
+   "Ninjas des Marécages"
+  ],
+  "Swampers": [
+   "Gens du Marais",
+   "Marécageurs"
+  ],
+  "Tech Hunters": [
+   "Chasseurs de Technologie",
+   "Chasseurs de Tech"
+  ],
+  "Tengu's Vault": [
+   "Chambre Forte de Tengu",
+   "Cachot de Tengu"
+  ],
+  "Free City": [
+   "Cité Libre",
+   "Ville Libre"
+  ],
+  "Holy Nation": [
+   "Nation Sainte",
+   "Nation Sacrée"
+  ],
+  "Tiny Settlement": [
+   "Tiny Settlement",
+   "Colonie Minuscule"
+  ],
+  "Tower of Abuse": [
+   "Tour des Sévices",
+   "Tour de la Maltraitance"
+  ],
+  "Trader's Edge": [
+   "Trader's Edge",
+   "Frontière Marchands"
+  ],
+  "Twinblades": [
+   "Twinblades",
+   "Double-Lames"
+  ],
+  "Waystation": [
+   "Waystation",
+   "Étape Voyageurs"
+  ],
+  "Waystation Four": [
+   "Waystation Four",
+   "Étape Quatre"
+  ],
+  "World's End": [
+   "World's End",
+   "Bout du Monde"
+  ],
+  "Ashlands": [
+   "Terres de Cendre",
+   "Terres des Cendres"
+  ],
+  "Deadlands": [
+   "Terres Mortes",
+   "Terres-Mortes"
+  ],
+  "Stobe's Gamble": [
+   "Stobe's Gamble",
+   "Pari de Stobe"
+  ],
+  "Okran's Pride": [
+   "Okran's Pride",
+   "Fierté d'Okran"
+  ],
+  "Dreg": [
+   "Dreg",
+   "Bas-Fonds"
+  ],
+  "Fog Islands": [
+   "Îles du Brouillard",
+   "Îles Brumeuses"
+  ],
+  "Spider Plains": [
+   "Plaines aux Araignées",
+   "Plaines des Araignées"
+  ],
+  "Hook": [
+   "Hook",
+   "Crochet"
+  ],
+  "Black Desert": [
+   "Black Desert",
+   "Désert Noir"
+  ],
+  "Darkfinger": [
+   "Darkfinger",
+   "Doigt-Noir"
+  ],
+  "Greenbeach": [
+   "Greenbeach",
+   "Plageverte"
+  ],
+  "Greyshelf": [
+   "Greyshelf",
+   "Étagère Grise"
+  ],
+  "Stobe's Garden": [
+   "Stobe's Garden",
+   "Jardin de Stobe"
+  ],
+  "Outlands": [
+   "Terres Extérieures",
+   "Terres Sauvages"
+  ],
+  "Spine Canyon": [
+   "Canyon de l'Épine",
+   "Canyon Dorsal"
+  ],
+  "Grey Desert": [
+   "Grey Desert",
+   "Désert Gris"
+  ],
+  "Crags": [
+   "Crags",
+   "Falaises"
+  ]
+ },
+ "pt_BR": {
+  "Anti-Slavers": [
+   "Antiescravagistas",
+   "Abolicionistas"
+  ],
+  "Ashland Dome I": [
+   "Cúpula das Terras de Cinza I",
+   "Domo da Cinerlanda I"
+  ],
+  "Bad Teeth": [
+   "Bad Teeth",
+   "Dentes Podres"
+  ],
+  "Black Desert City": [
+   "Black Desert City",
+   "Cidade do Deserto Negro"
+  ],
+  "Black Dog HQ": [
+   "QG do Cão Negro",
+   "QG de Cachorro Negro"
+  ],
+  "Black Scratch": [
+   "Black Scratch",
+   "Talho Negro"
+  ],
+  "Blackshifters": [
+   "Blackshifters",
+   "Umbrovagos"
+  ],
+  "Blister Hill": [
+   "Blister Hill",
+   "Colina Empolada"
+  ],
+  "Cactus Den": [
+   "Cactus Den",
+   "Covil do Cacto"
+  ],
+  "Cannibals": [
+   "terras canibais",
+   "Canibais"
+  ],
+  "Clownsteady": [
+   "Clownsteady",
+   "Palhaceiro"
+  ],
+  "Crab Town": [
+   "Crab Town",
+   "Cidade dos Caranguejos"
+  ],
+  "Crab Village": [
+   "Aldeia Caranguejo",
+   "Aldeia dos Caranguejos"
+  ],
+  "Dead Fishing Village": [
+   "Vila de Pescadores Morta",
+   "Aldeia de Pesca Deserta"
+  ],
+  "Deadcat": [
+   "Deadcat",
+   "Gatomorto"
+  ],
+  "Distant Hive Village": [
+   "Vila Distante da Colmeia",
+   "Aldeia Remota da Colônia"
+  ],
+  "Drifter's Last": [
+   "Drifter's Last",
+   "Última Parada do Andarilho"
+  ],
+  "Drifters": [
+   "Andarilhos",
+   "Retirantes"
+  ],
+  "Empire Peasants": [
+   "Camponeses do Império",
+   "Plebeus do Império"
+  ],
+  "Eyesocket": [
+   "Eyesocket",
+   "Globocular"
+  ],
+  "First Village": [
+   "First Village",
+   "Primeira Aldeia"
+  ],
+  "Fish Isle": [
+   "Ilha dos Peixes",
+   "Ilha de Peixes"
+  ],
+  "Flats Lagoon": [
+   "Flats Lagoon",
+   "Lagoa Plana"
+  ],
+  "Flotsam Ninjas": [
+   "Ninjas de Flotsam",
+   "Ninjas do Despojo"
+  ],
+  "Flotsam Village": [
+   "Vila de Flotsam",
+   "Aldeia do Despojo"
+  ],
+  "Fort Mirage": [
+   "Fort Mirage",
+   "Forte Miragem"
+  ],
+  "Fort Yabuta": [
+   "Fort Yabuta",
+   "Forte Yabuta"
+  ],
+  "Grayflayer Village": [
+   "Aldeia Grayflayer",
+   "Aldeia Esfolagris"
+  ],
+  "Grayflayers": [
+   "Grayflayers",
+   "Esfolagrises"
+  ],
+  "Hive Village": [
+   "Vila da Colmeia",
+   "Aldeia da Colônia"
+  ],
+  "Holy Military Base": [
+   "Base Militar Santa",
+   "Base Militar Sagrada"
+  ],
+  "Holy Nation Outlaws": [
+   "Foras da Lei da Nação Sagrada",
+   "Proscritos da Nação Sagrada"
+  ],
+  "Hounds": [
+   "Cães",
+   "Sabujos"
+  ],
+  "Iron HQ": [
+   "Iron HQ",
+   "QG de Ferro"
+  ],
+  "Last Stand": [
+   "Last Stand",
+   "Última Defesa"
+  ],
+  "Manhunter Base": [
+   "Base dos Caçadores de Homens",
+   "Base dos Caça-homens"
+  ],
+  "Manhunters": [
+   "Caçadores de Homens",
+   "Caça-homens"
+  ],
+  "Mercenary base": [
+   "base dos mercenários",
+   "Base Mercenária"
+  ],
+  "Mourn": [
+   "Mourn",
+   "Lamento"
+  ],
+  "Mud Town": [
+   "Mud Town",
+   "Cidade da Lama"
+  ],
+  "New Kralia": [
+   "New Kralia",
+   "Nova Kralia"
+  ],
+  "Okran's Fist": [
+   "Okran's Fist",
+   "Punho de Okran"
+  ],
+  "Okran's Shield": [
+   "Okran's Shield",
+   "Escudo de Okran"
+  ],
+  "Port North": [
+   "Port North",
+   "Porto Norte"
+  ],
+  "Port South": [
+   "Port South",
+   "Porto Sul"
+  ],
+  "Raptor Island": [
+   "Raptor Island",
+   "Ilha dos Raptores"
+  ],
+  "Reaver Camp": [
+   "Acampamento dos Saqueadores",
+   "Acampamento de Salteadores"
+  ],
+  "Rebirth": [
+   "Rebirth",
+   "Renascer"
+  ],
+  "Scraphouse": [
+   "Scraphouse",
+   "Ferro-velho"
+  ],
+  "Secret Drug Farm": [
+   "Fazenda Secreta de Drogas",
+   "Fazenda de Drogas Secreta"
+  ],
+  "Settled Nomad Village": [
+   "Vila dos Nômades Assentados",
+   "Aldeia de Nômades Assentados"
+  ],
+  "Shark": [
+   "Shark",
+   "Tubarão"
+  ],
+  "Shrieking Bandits": [
+   "Bandidos Gritadores",
+   "Bandidos Uivantes"
+  ],
+  "Skimmer": [
+   "Skimmer",
+   "Escumador"
+  ],
+  "Skimmers": [
+   "Skimmers",
+   "Escumadores"
+  ],
+  "Skin Bandits": [
+   "Bandidos de Pele",
+   "Bandidos Esfoladores"
+  ],
+  "Skinhouse HQ": [
+   "Skinhouse HQ",
+   "QG da Skinhouse"
+  ],
+  "Slave Farm": [
+   "Slave Farm",
+   "Fazenda de Escravos"
+  ],
+  "Slave Farm South": [
+   "Slave Farm South",
+   "Fazenda de Escravos do Sul"
+  ],
+  "Slave Traders": [
+   "Mercadores de Escravos",
+   "Comerciantes de Escravos"
+  ],
+  "South Stone Camp": [
+   "South Stone Camp",
+   "Sul do Campo das Pedras"
+  ],
+  "Southern Hive": [
+   "Colmeia do Sul",
+   "Colônia do Sul"
+  ],
+  "Southern Hive Village": [
+   "Vila da Colmeia do Sul",
+   "Aldeia da Colônia do Sul"
+  ],
+  "Spring": [
+   "Spring",
+   "Contragolpe"
+  ],
+  "Stone Camp": [
+   "Stone Camp",
+   "Campo das Pedras"
+  ],
+  "Stone Rat Village": [
+   "Stone Rat Village",
+   "Aldeia dos Ratos de Pedra"
+  ],
+  "Stone Rats": [
+   "Stone Rats",
+   "Ratos de Pedra"
+  ],
+  "Swamp Ninja Base": [
+   "Base dos Ninjas do Pântano",
+   "Base de Ninjas do Pântano"
+  ],
+  "Swampers": [
+   "Swampers",
+   "Pantaneiros"
+  ],
+  "Bastion": [
+   "Bastion",
+   "Bastião"
+  ],
+  "Hub": [
+   "Hub",
+   "Centro"
+  ],
+  "Old Prison": [
+   "Velha Prisão",
+   "Prisão Antiga"
+  ],
+  "Tiny Settlement": [
+   "Tiny Settlement",
+   "Povoado Minúsculo"
+  ],
+  "Trade Ninjas": [
+   "Ninjas Mercadores",
+   "Ninjas Comerciantes"
+  ],
+  "Trader's Edge": [
+   "Trader's Edge",
+   "Recanto do Comerciante"
+  ],
+  "Traders Guild": [
+   "Guilda dos Mercadores",
+   "Guilda dos Comerciantes"
+  ],
+  "Twinblades": [
+   "Twinblades",
+   "Lâminas Duplas"
+  ],
+  "United Cities": [
+   "Cidades Unidas",
+   "União das Cidades"
+  ],
+  "Vagrants": [
+   "Vagabundos",
+   "Errantes"
+  ],
+  "Waystation": [
+   "Waystation",
+   "Posto Intermediário"
+  ],
+  "Waystation Four": [
+   "Waystation Four",
+   "Posto Intermediário Quatro"
+  ],
+  "Western Hive": [
+   "Colmeia Ocidental",
+   "Colônia do Oeste"
+  ],
+  "World's End": [
+   "World's End",
+   "Fim do Mundo"
+  ],
+  "Stobe's Gamble": [
+   "Stobe's Gamble",
+   "Aposta de Stobe"
+  ],
+  "Skinner's Roam": [
+   "Skinner's Roam",
+   "Passo do Esfolador"
+  ],
+  "Cannibal Plains": [
+   "Planícies Canibais",
+   "Planícies dos Canibais"
+  ],
+  "Okran's Pride": [
+   "Okran's Pride",
+   "Orgulho de Okran"
+  ],
+  "Dreg": [
+   "Dreg",
+   "Ralé"
+  ],
+  "Vain": [
+   "Vain",
+   "Vão"
+  ],
+  "Border Zone": [
+   "Zona de Fronteira",
+   "Área de Fronteira"
+  ],
+  "Hidden Forest": [
+   "Floresta Oculta",
+   "Floresta Escondida"
+  ],
+  "Stenn Desert": [
+   "Deserto de Stenn",
+   "Deserto Stenn"
+  ],
+  "Spider Plains": [
+   "Planícies das Aranhas",
+   "Planícies de Aranhas"
+  ],
+  "Black Desert": [
+   "Black Desert",
+   "Deserto Negro"
+  ],
+  "Darkfinger": [
+   "Darkfinger",
+   "Dedo-escuro"
+  ],
+  "Sonorous Dark": [
+   "Sonorous Dark",
+   "Sonorous Sombrio"
+  ],
+  "Bonefields": [
+   "Campos de Ossos",
+   "Campos Ósseos"
+  ],
+  "Skimsands": [
+   "Skimsands",
+   "Areias Espumantes"
+  ],
+  "Greenbeach": [
+   "Greenbeach",
+   "Praia Verde"
+  ],
+  "Royal Valley": [
+   "Royal Valley",
+   "Vale Real"
+  ],
+  "Greyshelf": [
+   "Greyshelf",
+   "Recife Cinza"
+  ],
+  "Stobe's Garden": [
+   "Stobe's Garden",
+   "Jardim de Stobe"
+  ],
+  "Crags": [
+   "Crags",
+   "Penhascos"
+  ],
+  "Pits": [
+   "Pits",
+   "Crateras"
+  ]
+ },
+ "ru_RU": {
+  "Anti-Slavers": [
+   "Борцы с рабством",
+   "Противники рабства"
+  ],
+  "Bad Teeth": [
+   "Гнилые Зубы",
+   "Плохие Зубы"
+  ],
+  "Bast": [
+   "Баст",
+   "Мочалка"
+  ],
+  "Black Scratch": [
+   "Чёрный Скретч",
+   "Чёрная Ссадина"
+  ],
+  "Blister Hill": [
+   "Блистер-Хилл",
+   "Бугристый Холм"
+  ],
+  "Bounty Hunters": [
+   "Охотники за головами",
+   "Охотники за наградой"
+  ],
+  "Brink": [
+   "Бринк",
+   "Грань"
+  ],
+  "Burn's Tower": [
+   "Башня Берна",
+   "Башня Ожога"
+  ],
+  "Cannibal Hunters": [
+   "Охотники на каннибалов",
+   "Охотники на людоедов"
+  ],
+  "Cat-Lon's Exile": [
+   "Изгнание Кэт-Лона",
+   "Ссылка Кат-Лона"
+  ],
+  "Clownsteady": [
+   "Клаунстеди",
+   "Клаунстэди"
+  ],
+  "Crab Town": [
+   "Крабовый город",
+   "Город крабов"
+  ],
+  "Crab Village": [
+   "Крабовая деревня",
+   "Деревня крабов"
+  ],
+  "Cult Village": [
+   "Деревня культа",
+   "Деревня культистов"
+  ],
+  "Dead Fishing Village": [
+   "Мёртвая рыбацкая деревня",
+   "Рыбацкая деревня-призрак"
+  ],
+  "Deadcat": [
+   "Дохлый Кэт",
+   "Дохлокот"
+  ],
+  "Distant Hive Village": [
+   "Дальняя деревня Улья",
+   "Отдалённый улей"
+  ],
+  "Drifter's Last": [
+   "Последнее Пристанище",
+   "Выдержка Скитальца"
+  ],
+  "Empire Peasants": [
+   "Крестьяне Империи",
+   "Имперские селяне"
+  ],
+  "Empire Village": [
+   "Деревня Империи",
+   "Имперская деревня"
+  ],
+  "Fish Isle": [
+   "Рыбий остров",
+   "Рыбный остров"
+  ],
+  "Fishmen": [
+   "Рыболюди",
+   "Рыболюды"
+  ],
+  "Flats Lagoon": [
+   "Лагуна Равнин",
+   "Ровная лагуна"
+  ],
+  "Flotsam Ninjas": [
+   "Ниндзя Обломков",
+   "Ниндзя отщепенцы"
+  ],
+  "Flotsam Village": [
+   "Деревня Обломков",
+   "Деревня Отщепенцев"
+  ],
+  "Free Traders": [
+   "Вольные торговцы",
+   "Вольные купцы"
+  ],
+  "Ghost Village": [
+   "Деревня призраков",
+   "Деревня-призрак"
+  ],
+  "Grayflayer Village": [
+   "Деревня Серых Живодёров",
+   "Деревня Серодёров"
+  ],
+  "Grayflayers": [
+   "Серые Свежеватели",
+   "Серодёры"
+  ],
+  "Heft": [
+   "Хефт",
+   "Груз"
+  ],
+  "Heng": [
+   "Хенг",
+   "Хэн"
+  ],
+  "Hive Village": [
+   "Деревня Улья",
+   "Улей"
+  ],
+  "Holy Nation Outlaws": [
+   "Изгои Священной Нации",
+   "Изгои Святой Нации"
+  ],
+  "Last Stand": [
+   "Последний Рубеж",
+   "Последний Бой"
+  ],
+  "Manhunter Base": [
+   "База Охотников за людьми",
+   "База Охотников на людей"
+  ],
+  "Manhunters": [
+   "Ловцы людей",
+   "Охотники на людей"
+  ],
+  "Mongrel": [
+   "Монгрел",
+   "Безродный"
+  ],
+  "Mourn": [
+   "Морн",
+   "Траур"
+  ],
+  "Mud Town": [
+   "Грязный Город",
+   "Город из грязи"
+  ],
+  "Port North": [
+   "Порт-Норт",
+   "Порт Север"
+  ],
+  "Port South": [
+   "Порт-Саут",
+   "Порт Юг"
+  ],
+  "Reaver Camp": [
+   "Лагерь Разорителей",
+   "Лагерь Разбойников"
+  ],
+  "Rebel Base": [
+   "База повстанцев",
+   "База Мятежников"
+  ],
+  "Red Sabre Hideout": [
+   "Убежище Красных Сабель",
+   "Логово Красных сабель"
+  ],
+  "Secret Drug Farm": [
+   "Тайная ферма дурмана",
+   "Тайная наркоферма"
+  ],
+  "Settled Nomad Village": [
+   "Осевшая деревня кочевников",
+   "Деревня Оседлых Кочевников"
+  ],
+  "Settled Nomads": [
+   "Осевшие кочевники",
+   "Оседлые кочевники"
+  ],
+  "Shark": [
+   "Шарк",
+   "Акула"
+  ],
+  "Shek Ruins": [
+   "Руины шеков",
+   "Шекские руины"
+  ],
+  "Shinobi Thieves": [
+   "Воры-синоби",
+   "Воры шиноби"
+  ],
+  "Sho-Battai": [
+   "Шо-Баттай",
+   "Шо-Баттаи"
+  ],
+  "Shrieking Bandits": [
+   "Визжащие бандиты",
+   "Верещащие бандиты"
+  ],
+  "Skeleton Bandits": [
+   "Бандиты-скелеты",
+   "Скелетные бандиты"
+  ],
+  "Skin Bandits": [
+   "Бандиты-живодёры",
+   "Кожаные бандиты"
+  ],
+  "Skinhouse": [
+   "Дом свежевания",
+   "Дом кожи"
+  ],
+  "Skinhouse HQ": [
+   "Штаб Дома свежевания",
+   "Дом Кожи - Штаб"
+  ],
+  "Slave Hunters": [
+   "Охотники за рабами",
+   "Охотники на рабов"
+  ],
+  "Southern Hive Village": [
+   "Деревня Южного Улья",
+   "Улей"
+  ],
+  "Spider Factory": [
+   "Паучья фабрика",
+   "Завод пауков"
+  ],
+  "Spring": [
+   "Спринг",
+   "Скачок"
+  ],
+  "Squin": [
+   "Сквин",
+   "Скуин"
+  ],
+  "Stack": [
+   "Стак",
+   "Стопка"
+  ],
+  "Starving Bandits": [
+   "Голодающие бандиты",
+   "Голодные бандиты"
+  ],
+  "Stoat": [
+   "Стоут",
+   "Стоат"
+  ],
+  "Tech Hunters": [
+   "Техноохотники",
+   "Техохотники"
+  ],
+  "Tengu's Vault": [
+   "Хранилище Тэнгу",
+   "Хранилище Теньгу"
+  ],
+  "Holy Nation": [
+   "Священная Нация",
+   "Святая Нация"
+  ],
+  "Throne of the Bugmaster": [
+   "Трон Повелителя Жуков",
+   "Трон Хозяина Жуков"
+  ],
+  "Tiny Settlement": [
+   "Крошечное поселение",
+   "Маленькое селение"
+  ],
+  "Tower of Abuse": [
+   "Башня Мучений",
+   "Башня Жестокости"
+  ],
+  "Trade Ninjas": [
+   "Торговые ниндзя",
+   "Ниндзя торговцы"
+  ],
+  "Trader's Edge": [
+   "Торговый Край",
+   "Край Торговца"
+  ],
+  "United Cities": [
+   "Объединённые Города",
+   "Союзные Города"
+  ],
+  "Waystation": [
+   "Застава",
+   "Путевая станция"
+  ],
+  "Waystation Four": [
+   "Застава Четыре",
+   "Путевая станция четыре"
+  ],
+  "World's End": [
+   "Конец Света",
+   "Край Мира"
+  ],
+  "Arm of Okran": [
+   "Длань Окрана",
+   "Рука Окрана"
+  ],
+  "Deadlands": [
+   "Мёртвые Земли",
+   "Гиблые земли"
+  ],
+  "Cannibal Plains": [
+   "Равнины Каннибалов",
+   "Равнины людоедов"
+  ],
+  "Fog Islands": [
+   "Туманные Острова",
+   "Острова тумана"
+  ],
+  "South Wetlands": [
+   "Южные Топи",
+   "Южные болота"
+  ],
+  "Outlands": [
+   "Окраинные Земли",
+   "Дальние земли"
+  ],
+  "Spine Canyon": [
+   "Каньон Хребта",
+   "Хребтовый каньон"
+  ]
+ },
+ "zh_CN": {
+  "Admag": [
+   "阿德马格",
+   "阿德马克"
+  ],
+  "Anti-Slavers": [
+   "反奴隶者",
+   "反蓄奴者"
+  ],
+  "Ashland Dome I": [
+   "灰烬穹顶一",
+   "1级灰烬之地穹顶"
+  ],
+  "Bad Teeth": [
+   "烂牙镇",
+   "坏牙镇"
+  ],
+  "Band of Bones": [
+   "骨帮",
+   "骸骨团"
+  ],
+  "Bark": [
+   "巴克",
+   "巴克镇"
+  ],
+  "Bast": [
+   "巴斯特",
+   "巴斯特城"
+  ],
+  "Berserker Village": [
+   "狂战士村",
+   "狂战士之村"
+  ],
+  "Black Desert Ninjas": [
+   "黑色沙漠忍者",
+   "黑色沙漠忍者团"
+  ],
+  "Black Dog HQ": [
+   "黑狗帮总部",
+   "黑狗总部"
+  ],
+  "Black Dragon Ninjas": [
+   "黑龙忍者",
+   "黑龙忍者团"
+  ],
+  "Black Scratch": [
+   "黑痕",
+   "黑色划痕镇"
+  ],
+  "Blister Hill": [
+   "水泡山",
+   "水泡山丘"
+  ],
+  "Burn's Tower": [
+   "焚者之塔",
+   "伯恩之塔"
+  ],
+  "Cactus Den": [
+   "仙人掌巢",
+   "仙人掌窝"
+  ],
+  "Cannibal Capital": [
+   "食人族首都",
+   "食人族之都"
+  ],
+  "Cannibal Hunters": [
+   "食人族猎人",
+   "食人族猎手"
+  ],
+  "Cannibal Village": [
+   "食人村",
+   "食人族之村"
+  ],
+  "Cat-Lon's Exile": [
+   "卡特隆的流放地",
+   "卡特龙流亡者"
+  ],
+  "Catun": [
+   "卡顿",
+   "开顿城"
+  ],
+  "Clownsteady": [
+   "小丑镇",
+   "科隆斯城"
+  ],
+  "Cult Village": [
+   "邪教村",
+   "异教镇"
+  ],
+  "Dead Fishing Village": [
+   "死去的渔村",
+   "死鱼村"
+  ],
+  "Deadcat": [
+   "死猫镇",
+   "死猫村"
+  ],
+  "Deadhive Overrun": [
+   "死巢废墟",
+   "僵尸蜂巢族肆虐镇"
+  ],
+  "Distant Hive Village": [
+   "遥远的蜂巢村",
+   "远部蜂巢族之村"
+  ],
+  "Drifter's Last": [
+   "流浪者终点",
+   "漂泊终地"
+  ],
+  "Drifters": [
+   "流浪者",
+   "漂流者"
+  ],
+  "Drin": [
+   "德林",
+   "德林镇"
+  ],
+  "Dust Bandits": [
+   "尘土强盗",
+   "沙漠土匪"
+  ],
+  "Dust King Tower": [
+   "尘土之王之塔",
+   "砂之王塔"
+  ],
+  "Empire Peasants": [
+   "帝国农民",
+   "帝国平民"
+  ],
+  "Empire Village": [
+   "帝国村",
+   "帝国村庄"
+  ],
+  "Expedition 4": [
+   "第四远征队",
+   "探险队4"
+  ],
+  "First Village": [
+   "第一村",
+   "第一村庄"
+  ],
+  "Fishmen": [
+   "鱼人",
+   "鱼形人"
+  ],
+  "Flats Lagoon": [
+   "平原泻湖",
+   "洼地泻湖镇"
+  ],
+  "Flotsam Ninjas": [
+   "漂流者忍者",
+   "浪忍团"
+  ],
+  "Flotsam Village": [
+   "漂流者村",
+   "浪忍团之村"
+  ],
+  "Fort Mirage": [
+   "幻影堡",
+   "蜃楼堡垒"
+  ],
+  "Fort Simion": [
+   "西米恩堡",
+   "西蒙堡垒"
+  ],
+  "Fort Yabuta": [
+   "薮田堡",
+   "薮田堡垒"
+  ],
+  "Ghost Village": [
+   "幽灵村",
+   "鬼魂之村"
+  ],
+  "Grayflayer Village": [
+   "灰剥皮村",
+   "格雷剥皮人帮之村"
+  ],
+  "Grayflayers": [
+   "灰剥皮帮",
+   "格雷剥皮人帮"
+  ],
+  "Heft": [
+   "赫夫特",
+   "赫夫特城"
+  ],
+  "Heng": [
+   "亨格",
+   "恒城"
+  ],
+  "Hive Village": [
+   "蜂巢村",
+   "蜂巢族之村"
+  ],
+  "Holy Military Base": [
+   "神圣军事基地",
+   "神圣军队基地"
+  ],
+  "Holy Mines": [
+   "神圣矿场",
+   "神圣矿井"
+  ],
+  "Holy Nation Outlaws": [
+   "神圣国度逃犯",
+   "圣国逃犯"
+  ],
+  "Hounds": [
+   "猎犬帮",
+   "猎犬"
+  ],
+  "Iron HQ": [
+   "钢铁总部",
+   "铁之总部"
+  ],
+  "Last Stand": [
+   "最后防线",
+   "终极要塞"
+  ],
+  "Manhunter Base": [
+   "猎人者基地",
+   "猎人帮基地"
+  ],
+  "Mercenary Guild": [
+   "佣兵公会",
+   "雇佣兵行会"
+  ],
+  "Mercenary base": [
+   "佣兵基地",
+   "雇佣兵基地"
+  ],
+  "Mongrel": [
+   "杂种镇",
+   "蒙格勒"
+  ],
+  "Mourn": [
+   "哀悼镇",
+   "哀矿镇"
+  ],
+  "New Kralia": [
+   "新克拉利亚",
+   "新卡拉利亚"
+  ],
+  "Nomads": [
+   "游牧民",
+   "流浪者"
+  ],
+  "Okran's Fist": [
+   "奥克兰圣拳",
+   "奥克兰之拳"
+  ],
+  "Port North": [
+   "北港",
+   "北部港口"
+  ],
+  "Port South": [
+   "南港",
+   "南部港口"
+  ],
+  "Rebel Farmers": [
+   "叛乱农民",
+   "农民反抗团"
+  ],
+  "Rebirth": [
+   "重生",
+   "重生镇"
+  ],
+  "Red Sabre Hideout": [
+   "红刀帮藏身处",
+   "赤色剑客团藏匿处"
+  ],
+  "Red Sabres": [
+   "红刀帮",
+   "赤色剑客团"
+  ],
+  "Sand ninjas": [
+   "沙漠忍者",
+   "砂之忍者团"
+  ],
+  "Settled Nomad Village": [
+   "定居游牧民村",
+   "定居流浪者的村庄"
+  ],
+  "Settled Nomads": [
+   "定居游牧民",
+   "定居流浪者村"
+  ],
+  "Shark": [
+   "鲨鱼镇",
+   "鲨鱼村"
+  ],
+  "Shinobi Thieves": [
+   "忍者盗贼",
+   "忍者小偷"
+  ],
+  "Sho-Battai": [
+   "修巴泰",
+   "小巴泰镇"
+  ],
+  "Shrieking Bandits": [
+   "尖啸强盗",
+   "沙克族土匪"
+  ],
+  "Skeleton Bandits": [
+   "骷髅强盗",
+   "骨人土匪"
+  ],
+  "Skeletons": [
+   "骷髅",
+   "骨人"
+  ],
+  "Skin Bandits": [
+   "剥皮强盗",
+   "人皮土匪帮"
+  ],
+  "Skinhouse": [
+   "剥皮屋",
+   "人皮之屋"
+  ],
+  "Skinhouse HQ": [
+   "剥皮屋总部",
+   "人皮之屋总部"
+  ],
+  "Slave Traders": [
+   "奴隶贩子",
+   "奴隶商人"
+  ],
+  "Southern Hive": [
+   "南方蜂巢",
+   "南部蜂巢族"
+  ],
+  "Southern Hive Village": [
+   "南方蜂巢村",
+   "南部蜂巢族村庄"
+  ],
+  "Spring": [
+   "泉镇",
+   "泉眼镇"
+  ],
+  "Squin": [
+   "斯奎因",
+   "斯昆镇"
+  ],
+  "Stack": [
+   "斯塔克",
+   "斯塔克镇"
+  ],
+  "Starving Bandits": [
+   "饥饿的强盗",
+   "饥饿土匪帮"
+  ],
+  "Stoat": [
+   "斯托特",
+   "白鼬镇"
+  ],
+  "Swamp Ninja Base": [
+   "沼泽忍者基地",
+   "沼泽地忍者基地"
+  ],
+  "Swampers": [
+   "沼泽人",
+   "沼泽居民"
+  ],
+  "Tech Hunters": [
+   "技术猎人",
+   "科技猎手"
+  ],
+  "Tengu's Vault": [
+   "天狗的宝库",
+   "天狗的地牢"
+  ],
+  "Bastion": [
+   "堡垒",
+   "堡垒城"
+  ],
+  "Holy Nation": [
+   "神圣国度",
+   "圣国"
+  ],
+  "Hub": [
+   "枢纽",
+   "枢纽城"
+  ],
+  "Old Prison": [
+   "旧监狱",
+   "旧监狱城"
+  ],
+  "Throne of the Bugmaster": [
+   "虫王的王座",
+   "虫之主王座"
+  ],
+  "Tower of Abuse": [
+   "虐待之塔",
+   "滥用之塔"
+  ],
+  "Trade Ninjas": [
+   "贸易忍者",
+   "忍者商人"
+  ],
+  "Trader's Edge": [
+   "商人边境",
+   "商人刃"
+  ],
+  "Traders Guild": [
+   "商人公会",
+   "商人行会"
+  ],
+  "United Cities": [
+   "联合城市",
+   "联合城"
+  ],
+  "Vagrants": [
+   "流浪汉",
+   "流浪者"
+  ],
+  "Waystation": [
+   "驿站",
+   "中继站"
+  ],
+  "Waystation Four": [
+   "四号驿站",
+   "四号中继站"
+  ],
+  "Western Hive": [
+   "西部蜂巢",
+   "西部蜂巢族"
+  ],
+  "Skeleton": [
+   "骷髅",
+   "骨人"
+  ],
+  "Deadlands": [
+   "死地",
+   "死亡之地"
+  ],
+  "Stobe's Gamble": [
+   "斯托布的赌注",
+   "斯托伯的冒险"
+  ],
+  "Floodlands": [
+   "泛滥之地",
+   "洪泛地"
+  ],
+  "Okran's Gulf": [
+   "奥克兰海湾",
+   "奥克兰之湾"
+  ],
+  "Cannibal Plains": [
+   "食人平原",
+   "食人族平原"
+  ],
+  "Dreg": [
+   "德雷格",
+   "渣滓"
+  ],
+  "Vain": [
+   "瓦因",
+   "虚荣谷"
+  ],
+  "Border Zone": [
+   "边境地带",
+   "边境之地"
+  ],
+  "Hidden Forest": [
+   "隐秘森林",
+   "隐匿森林"
+  ],
+  "Stenn Desert": [
+   "斯滕沙漠",
+   "斯坦沙漠"
+  ],
+  "South Wetlands": [
+   "南湿地",
+   "南方湿地"
+  ],
+  "Hook": [
+   "胡克",
+   "钩子海滨"
+  ],
+  "Darkfinger": [
+   "暗指岬",
+   "黑暗之指"
+  ],
+  "Venge": [
+   "复仇之地",
+   "复仇之谷"
+  ],
+  "Sonorous Dark": [
+   "回响黑暗",
+   "暗黑穹苍"
+  ],
+  "Bonefields": [
+   "骨原",
+   "骸骨荒原"
+  ],
+  "Skimsands": [
+   "掠沙地",
+   "飞掠沙漠"
+  ],
+  "Greenbeach": [
+   "绿滩",
+   "绿色海岸"
+  ],
+  "Stobe's Garden": [
+   "斯托布花园",
+   "斯托伯的花园"
+  ],
+  "Stormgap Coast": [
+   "风暴峡海岸",
+   "风暴口海岸"
+  ],
+  "Outlands": [
+   "外域",
+   "偏远之地"
+  ],
+  "Forbidden Isle": [
+   "禁忌之岛",
+   "禁岛"
+  ],
+  "Spine Canyon": [
+   "脊骨峡谷",
+   "勇气峡谷"
+  ],
+  "Crags": [
+   "峭壁",
+   "环形山"
+  ]
+ },
+ "ja_JP": {
+  "Ashland Dome I": [
+   "アッシュランドのドームI",
+   "アッシュランド・ドームI"
+  ],
+  "Band of Bones": [
+   "骨の一団",
+   "バンド・オブ・ボーンズ"
+  ],
+  "Black Desert City": [
+   "黒砂漠の街",
+   "ブラックデザートシティ"
+  ],
+  "Black Desert Ninjas": [
+   "黒砂漠の忍者",
+   "ブラックデザートニンジャ"
+  ],
+  "Black Dog HQ": [
+   "ブラックドッグの本部",
+   "ブラックドッグ本部"
+  ],
+  "Black Dragon Ninjas": [
+   "黒竜忍者",
+   "ブラックドラゴンニンジャ"
+  ],
+  "Cactus Den": [
+   "サボテンの巣",
+   "カクタス・デン"
+  ],
+  "Cannibal Capital": [
+   "人食いの都",
+   "カニバルの首都"
+  ],
+  "Cannibal Hunters": [
+   "人食い狩り",
+   "カニバルハンター"
+  ],
+  "Cannibal Village": [
+   "人食いの村",
+   "カニバル村"
+  ],
+  "Cannibals": [
+   "人食い",
+   "カニバル"
+  ],
+  "Cat-Lon's Exile": [
+   "キャットロンの流刑地",
+   "キャットロン・エグザイル"
+  ],
+  "Catun": [
+   "カトゥン",
+   "カタン"
+  ],
+  "Crab Town": [
+   "クラブタウン",
+   "クラブの町"
+  ],
+  "Crab Village": [
+   "蟹の村",
+   "クラブの村"
+  ],
+  "Cult Village": [
+   "教団の村",
+   "カルト村"
+  ],
+  "Dead Fishing Village": [
+   "死んだ漁村",
+   "デッド漁村"
+  ],
+  "Deadhive Overrun": [
+   "デッドハイブ跡",
+   "デッドハイブオーバーラン"
+  ],
+  "Distant Hive Village": [
+   "遠くのハイブの村",
+   "辺境のハイブ村"
+  ],
+  "Drifter's Last": [
+   "ドリフターズ・ラスト",
+   "ドリフターズラスト"
+  ],
+  "Drifters": [
+   "流れ者",
+   "放浪者"
+  ],
+  "Dust Bandits": [
+   "ダストバンディット",
+   "ダスト盗賊"
+  ],
+  "Dust King Tower": [
+   "ダストキングの塔",
+   "ダストキングタワー"
+  ],
+  "Empire Village": [
+   "帝国の村",
+   "帝国領の村"
+  ],
+  "Expedition 4": [
+   "第四遠征隊",
+   "偵察地４"
+  ],
+  "First Village": [
+   "最初の村",
+   "ファースト・ビレッジ"
+  ],
+  "Fish Isle": [
+   "フィッシュアイル",
+   "フィッシュ・アイル"
+  ],
+  "Fishmen": [
+   "魚人",
+   "フィッシュマン"
+  ],
+  "Flats Lagoon": [
+   "フラッツラグーン",
+   "フラットラグーン"
+  ],
+  "Flotsam Ninjas": [
+   "フロットサムの忍者",
+   "浮浪ニンジャ"
+  ],
+  "Flotsam Village": [
+   "フロットサムの村",
+   "浮浪人の村"
+  ],
+  "Fort Simion": [
+   "フォート・サイモン",
+   "シミオン砦"
+  ],
+  "Free Traders": [
+   "自由商人",
+   "フリートレーダー"
+  ],
+  "Ghost Village": [
+   "幽霊村",
+   "ゴーストビレッジ"
+  ],
+  "Grayflayer Village": [
+   "グレイフレイヤーの村",
+   "グレイフレーヤーの村"
+  ],
+  "Grayflayers": [
+   "グレイフレイヤー",
+   "グレイフレーヤー"
+  ],
+  "Heng": [
+   "ヘン",
+   "ヘング"
+  ],
+  "Holy Farm": [
+   "聖なる農場",
+   "ホーリーネーション農場"
+  ],
+  "Holy Military Base": [
+   "聖王国軍の基地",
+   "ホーリーネーション軍基地"
+  ],
+  "Holy Mines": [
+   "聖なる鉱山",
+   "ホーリーネーション採掘場"
+  ],
+  "Holy Nation Outlaws": [
+   "聖王国の無法者",
+   "ホーリーネーションの追放者"
+  ],
+  "Iron HQ": [
+   "アイアンHQ",
+   "アイアン本部"
+  ],
+  "Kral's Chosen": [
+   "クラルの選ばれし者",
+   "クラル戦士団"
+  ],
+  "Manhunter Base": [
+   "マンハンターの基地",
+   "人狩りの拠点"
+  ],
+  "Manhunters": [
+   "マンハンター",
+   "人狩り"
+  ],
+  "Mercenary base": [
+   "傭兵の基地",
+   "傭兵の拠点"
+  ],
+  "Mourn": [
+   "モーン",
+   "モウン"
+  ],
+  "Okran's Fist": [
+   "オクランズ・フィスト",
+   "オクラン・フィスト"
+  ],
+  "Okran's Shield": [
+   "オクランズ・シールド",
+   "オクラン・シールド"
+  ],
+  "Old Frontlines": [
+   "旧前線",
+   "古い前線"
+  ],
+  "Reaver Camp": [
+   "リーヴァーの野営地",
+   "リーバーキャンプ"
+  ],
+  "Rebel Base": [
+   "反乱軍の基地",
+   "反乱分子の基地"
+  ],
+  "Rebel Farmers": [
+   "反乱農民",
+   "反乱分子農民"
+  ],
+  "Sand ninjas": [
+   "砂の忍者",
+   "砂ニンジャ"
+  ],
+  "Secret Drug Farm": [
+   "秘密の麻薬農場",
+   "秘密の薬物農場"
+  ],
+  "Settled Nomad Village": [
+   "定住した遊牧民の村",
+   "定住した遊牧民の村)"
+  ],
+  "Shek Kingdom": [
+   "シェクの王国",
+   "シェク王国"
+  ],
+  "Shek Ruins": [
+   "シェクの廃墟",
+   "シェクの遺跡"
+  ],
+  "Shinobi Thieves": [
+   "忍びの盗賊",
+   "シノビ盗賊団"
+  ],
+  "Sho-Battai": [
+   "ショウバタイ",
+   "ショーバタイ"
+  ],
+  "Shrieking Bandits": [
+   "金切り声の盗賊",
+   "叫ぶ野盗"
+  ],
+  "Skeleton Bandits": [
+   "スケルトンバンディット",
+   "スケルトン盗賊"
+  ],
+  "Skin Bandits": [
+   "スキンバンディット",
+   "皮剥ぎ盗賊"
+  ],
+  "Slave Markets": [
+   "奴隷市場",
+   "奴隷マーケット"
+  ],
+  "Slave Traders": [
+   "奴隷商人",
+   "奴隷トレーダー"
+  ],
+  "Southern Hive": [
+   "南のハイブ",
+   "サザンハイブ"
+  ],
+  "Southern Hive Village": [
+   "南のハイブの村",
+   "サザンハイブの村"
+  ],
+  "Spider Factory": [
+   "蜘蛛の工場",
+   "スパイダー工場"
+  ],
+  "Starving Bandits": [
+   "飢えた盗賊",
+   "飢えた野盗"
+  ],
+  "Swamp Ninja Base": [
+   "沼の忍者の基地",
+   "スワンプニンジャの基地"
+  ],
+  "Swamp Ninjas": [
+   "沼の忍者",
+   "スワンプニンジャ"
+  ],
+  "Swampers": [
+   "沼の民",
+   "スワンパー"
+  ],
+  "Tengu's Vault": [
+   "テングの地下牢",
+   "テングの収監所"
+  ],
+  "Great Fortress": [
+   "大要塞",
+   "グレート・フォートレス"
+  ],
+  "Holy Nation": [
+   "聖王国",
+   "ホーリーネーション"
+  ],
+  "Old Prison": [
+   "旧監獄",
+   "旧収監所"
+  ],
+  "Throne of the Bugmaster": [
+   "バグマスターの玉座",
+   "バグマスターの王座"
+  ],
+  "Tiny Settlement": [
+   "小さな集落",
+   "小さな定住地"
+  ],
+  "Tower of Fog": [
+   "霧の塔",
+   "フォグ・タワー"
+  ],
+  "Trade Ninjas": [
+   "交易忍者",
+   "トレード忍者"
+  ],
+  "Trader's Edge": [
+   "トレーダーズエッジ",
+   "トレイダーズエッジ"
+  ],
+  "Traders Guild": [
+   "商人ギルド",
+   "トレーダーズギルド"
+  ],
+  "Vagrants": [
+   "浮浪者",
+   "放浪者"
+  ],
+  "Waystation": [
+   "中継所",
+   "ウェイステーション"
+  ],
+  "Waystation Four": [
+   "第四中継所",
+   "ウェイステーション4"
+  ],
+  "Western Hive": [
+   "西のハイブ",
+   "ウェスタンハイブ"
+  ],
+  "World's End": [
+   "世界の果て",
+   "ワールドエンド"
+  ],
+  "Arm of Okran": [
+   "オクランの腕",
+   "アーム・オブ・オクラン"
+  ],
+  "Deadlands": [
+   "デッドランズ",
+   "デッドランド"
+  ],
+  "Stobe's Gamble": [
+   "ストーブの賭け",
+   "ストーブギャンブル"
+  ],
+  "Floodlands": [
+   "フラッドランズ",
+   "フラッドランド"
+  ],
+  "Okran's Gulf": [
+   "オクランの湾",
+   "オクラン・ガルフ"
+  ],
+  "Cannibal Plains": [
+   "人食い平原",
+   "カニバル・プレーン"
+  ],
+  "Okran's Pride": [
+   "オクランの誇り",
+   "オクラン・プライド"
+  ],
+  "Border Zone": [
+   "国境地帯",
+   "ボーダーゾーン"
+  ],
+  "Hidden Forest": [
+   "隠された森",
+   "ヒドゥン・フォレスト"
+  ],
+  "Fog Islands": [
+   "霧の島々",
+   "フォグ・アイランド"
+  ],
+  "Stenn Desert": [
+   "ステン砂漠",
+   "ステンデザート"
+  ],
+  "Arach": [
+   "アラク",
+   "アラック"
+  ],
+  "Spider Plains": [
+   "蜘蛛の平原",
+   "スパイダープレーン"
+  ],
+  "South Wetlands": [
+   "南の湿地",
+   "サウス・ウェットランド"
+  ],
+  "Great Desert": [
+   "大砂漠",
+   "グレート・デザート"
+  ],
+  "Royal Valley": [
+   "王の谷",
+   "ロイヤルバレー"
+  ],
+  "Stobe's Garden": [
+   "ストーブの庭",
+   "ストーブガーデン"
+  ],
+  "Stormgap Coast": [
+   "ストームギャップ海岸",
+   "ストームギャップ・コースト"
+  ],
+  "Outlands": [
+   "アウトランズ",
+   "アウトランド"
+  ],
+  "Forbidden Isle": [
+   "禁断の島",
+   "フォアビドン・アイル"
+  ],
+  "Spine Canyon": [
+   "スパイン峡谷",
+   "スパインキャニオン"
+  ],
+  "Crags": [
+   "クラッグス",
+   "クラッグ"
+  ]
+ },
+ "ko_KR": {
+  "Admag": [
+   "애드매그",
+   "아드마그"
+  ],
+  "Anti-Slavers": [
+   "반노예주의자",
+   "반노예상"
+  ],
+  "Bad Teeth": [
+   "배드 티스",
+   "썩은 이빨"
+  ],
+  "Band of Bones": [
+   "뼈의 무리",
+   "뼈 부대"
+  ],
+  "Bast": [
+   "Bast",
+   "바스트"
+  ],
+  "Berserker Village": [
+   "버서커 마을",
+   "광전사 마을"
+  ],
+  "Black Dog HQ": [
+   "블랙 독 본부",
+   "검은 개 본부"
+  ],
+  "Black Dragon Ninjas": [
+   "흑룡 닌자",
+   "검은 용 닌자"
+  ],
+  "Blister Hill": [
+   "블리스터 힐",
+   "물집 언덕"
+  ],
+  "Clownsteady": [
+   "클라운스테디",
+   "광대놀음 마을"
+  ],
+  "Crab Raiders": [
+   "게 습격단",
+   "게 추종자들"
+  ],
+  "Crab Town": [
+   "크랩 타운",
+   "게의 마을"
+  ],
+  "Cult Village": [
+   "광신도 마을",
+   "광신교 마을"
+  ],
+  "Deadhive Overrun": [
+   "데드하이브 폐허",
+   "들끓는 죽음의 하이브"
+  ],
+  "Distant Hive Village": [
+   "머나먼 하이브 마을",
+   "먼 하이브 마을"
+  ],
+  "Drifter's Last": [
+   "드리프터스 라스트",
+   "떠돌이들의 마지막 보금자리"
+  ],
+  "Drifters": [
+   "떠돌이",
+   "떠돌이들"
+  ],
+  "Dust Bandits": [
+   "먼지 산적",
+   "먼지 도적단"
+  ],
+  "Empire Peasants": [
+   "제국 농민",
+   "제국의 천민"
+  ],
+  "Empire Village": [
+   "제국 마을",
+   "제국의 마을"
+  ],
+  "Expedition 4": [
+   "제4 탐사대",
+   "원정 4"
+  ],
+  "Eyesocket": [
+   "아이소켓",
+   "눈구멍"
+  ],
+  "First Village": [
+   "첫 마을",
+   "첫 번째 마을"
+  ],
+  "Fish Isle": [
+   "피시 아일",
+   "물고기 섬"
+  ],
+  "Flats Lagoon": [
+   "플랫츠 라군",
+   "플랫 라군"
+  ],
+  "Flotsam Ninjas": [
+   "플롯섬 닌자",
+   "빈민 닌자"
+  ],
+  "Flotsam Village": [
+   "플롯섬 마을",
+   "빈민 마을"
+  ],
+  "Fort Mirage": [
+   "미라지 요새",
+   "신기루 요새"
+  ],
+  "Grayflayer Village": [
+   "그레이플레이어 마을",
+   "그레이의 백정들 마을"
+  ],
+  "Grayflayers": [
+   "그레이플레이어",
+   "그레이의 백정들"
+  ],
+  "Holy Farm": [
+   "성스러운 농장",
+   "신성한 농장"
+  ],
+  "Holy Military Base": [
+   "신성국 군사 기지",
+   "신성한 군사 기지"
+  ],
+  "Holy Mines": [
+   "성스러운 광산",
+   "신성한 광산"
+  ],
+  "Holy Nation Outlaws": [
+   "신성국 무법자",
+   "신성 왕국 무법자"
+  ],
+  "Hounds": [
+   "하운드",
+   "사냥개"
+  ],
+  "Iron HQ": [
+   "아이언 본부",
+   "강철 본부"
+  ],
+  "Kral's Chosen": [
+   "크랄의 선택받은 자들",
+   "크랄의 결사대"
+  ],
+  "Last Stand": [
+   "라스트 스탠드",
+   "최후의 보루"
+  ],
+  "Manhunter Base": [
+   "맨헌터 기지",
+   "인간 사냥꾼 기지"
+  ],
+  "Mercenary Guild": [
+   "용병 길드",
+   "용병 조합"
+  ],
+  "Mourn": [
+   "모운",
+   "모른"
+  ],
+  "Mud Town": [
+   "머드 타운",
+   "진흙 도시"
+  ],
+  "New Kralia": [
+   "뉴 크랄리아",
+   "새로운 크랄"
+  ],
+  "Old Frontlines": [
+   "옛 전선",
+   "오래된 전선"
+  ],
+  "Port North": [
+   "북항",
+   "북쪽 항구"
+  ],
+  "Port South": [
+   "남항",
+   "남쪽 항구"
+  ],
+  "Reaver Camp": [
+   "리버 야영지",
+   "약탈자 야영지"
+  ],
+  "Rebel Farmers": [
+   "반란 농부",
+   "농부 반란군"
+  ],
+  "Rebirth": [
+   "리버스",
+   "회개의 땅"
+  ],
+  "Red Sabre Hideout": [
+   "붉은 세이버 은신처",
+   "붉은 세이버의 은신처"
+  ],
+  "Second Empire": [
+   "제2제국",
+   "두 번째 제국"
+  ],
+  "Shek Kingdom": [
+   "셱 왕국",
+   "셰크 왕국"
+  ],
+  "Shek Ruins": [
+   "셱 폐허",
+   "셰크 유적"
+  ],
+  "Shrieking Bandits": [
+   "비명 산적",
+   "울부짖는 도적단"
+  ],
+  "Skeleton Bandits": [
+   "해골 산적",
+   "스켈레톤 도적단"
+  ],
+  "Skeletons": [
+   "해골",
+   "스켈레톤"
+  ],
+  "Skinhouse": [
+   "스킨하우스",
+   "가죽 도적단 서식지"
+  ],
+  "Skinhouse HQ": [
+   "스킨하우스 본부",
+   "가죽 도적단 서식지 본부"
+  ],
+  "Slave Hunters": [
+   "노예 사냥꾼",
+   "추노꾼"
+  ],
+  "Starving Bandits": [
+   "굶주린 산적",
+   "굶주린 도적단"
+  ],
+  "Stone Camp": [
+   "석재 채굴장",
+   "바위 마을"
+  ],
+  "Swamp Ninja Base": [
+   "늪 닌자 기지",
+   "습지 닌자 기지"
+  ],
+  "Swamp Ninjas": [
+   "늪 닌자",
+   "습지 닌자"
+  ],
+  "Swampers": [
+   "늪지인",
+   "습지인"
+  ],
+  "Tech Hunters": [
+   "테크 헌터",
+   "기술 사냥꾼"
+  ],
+  "Tengu's Vault": [
+   "텐구의 금고",
+   "텐구의 감옥"
+  ],
+  "Bastion": [
+   "바스티온",
+   "보루"
+  ],
+  "Great Fortress": [
+   "대요새",
+   "위대한 요새"
+  ],
+  "Holy Nation": [
+   "신성국",
+   "신성 왕국"
+  ],
+  "Hub": [
+   "허브",
+   "중심지"
+  ],
+  "Old Prison": [
+   "옛 감옥",
+   "오래된 감옥"
+  ],
+  "Throne of the Bugmaster": [
+   "버그마스터의 왕좌",
+   "벌레의 왕 왕좌"
+  ],
+  "Trade Ninjas": [
+   "교역 닌자",
+   "상인 닌자"
+  ],
+  "Trader's Edge": [
+   "트레이더스 엣지",
+   "상인의 협곡"
+  ],
+  "Traders Guild": [
+   "상인 길드",
+   "상인 조합"
+  ],
+  "Vagrants": [
+   "부랑자",
+   "유랑자"
+  ],
+  "Waystation": [
+   "역참",
+   "중간 정착지"
+  ],
+  "Waystation Four": [
+   "제4 역참",
+   "중간 정착지 4"
+  ],
+  "Western Hive": [
+   "서쪽 하이브",
+   "서부 하이브"
+  ],
+  "Skeleton": [
+   "해골",
+   "스켈레톤"
+  ],
+  "Deadlands": [
+   "죽음의 땅",
+   "죽은 땅"
+  ],
+  "Floodlands": [
+   "범람지",
+   "잠겨버린 땅"
+  ],
+  "Okran's Gulf": [
+   "오크란의 걸프",
+   "오크란의 만"
+  ],
+  "Border Zone": [
+   "국경 지대",
+   "국경 지역"
+  ],
+  "South Wetlands": [
+   "남부 습지대",
+   "남쪽 늪지"
+  ],
+  "Hook": [
+   "훅",
+   "갈고리"
+  ],
+  "Great Desert": [
+   "대사막",
+   "위대한 사막"
+  ],
+  "Darkfinger": [
+   "다크핑거",
+   "검은 손가락"
+  ],
+  "Venge": [
+   "벤지",
+   "복수의 협곡"
+  ],
+  "Sonorous Dark": [
+   "소노러스 다크",
+   "울리는 어둠"
+  ],
+  "Bonefields": [
+   "뼈벌판",
+   "뼈 들판"
+  ],
+  "Skimsands": [
+   "스킴샌즈",
+   "발발이 사막"
+  ],
+  "Greenbeach": [
+   "그린비치",
+   "초록 해변"
+  ],
+  "Stormgap Coast": [
+   "스톰갭 해안",
+   "스톰 갭 해안"
+  ],
+  "Outlands": [
+   "아웃랜드",
+   "외딴 땅"
+  ],
+  "Crags": [
+   "크래그",
+   "바위산"
+  ]
+ }
+}

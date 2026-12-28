@@ -40,7 +40,7 @@ public sealed partial class RivalsSystem
         Rearm(rival, cold);
         rival.Prepared = true;
         var kitAfter = Loadout(cold);
-        LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}{(irons > 0 ? ", shackles off" : "")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, tick {world.Tick}"));
+        LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}{(irons > 0 ? ", shackles off" : "")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, clothes worn {kitBefore.Worn} -> {kitAfter.Worn}, tick {world.Tick}"));
     }
 
     // grizz (Discord, 2026-12-18): rivals came back shackled. An escaped slave keeps the locked armour on until it is picked or cut, and
@@ -58,9 +58,10 @@ public sealed partial class RivalsSystem
         ? FormattableString.Invariant($"blood {med.Blood:0.0}, wounded parts {med.Parts.Count(p => p.Limb != LimbState.Stump && p.Flesh < p.MaxHp)}, down {med.Incapacitated}")
         : "health unavailable";
 
-    static (string Weapon, string Coat) Loadout(CharacterCold cold) =>
+    static (string Weapon, string Coat, int Worn) Loadout(CharacterCold cold) =>
         (cold.Inventory?.Items.FirstOrDefault(i => i.Type is FcsRecordType.Weapon or FcsRecordType.Crossbow)?.Name ?? "none",
-         cold.Inventory?.Items.FirstOrDefault(i => i.Type == FcsRecordType.Armour && i.EquipmentSection == "armour")?.Name ?? "none");
+         cold.Inventory?.Items.FirstOrDefault(i => i.Type == FcsRecordType.Armour && i.EquipmentSection == "armour")?.Name ?? "none",
+         cold.Inventory?.Items.Count(i => i.Type == FcsRecordType.Armour && InventoryCommands.IsEquipmentSection(i.Section)) ?? 0);
 
     static void LogDeath(Rival rival, CharacterCold? cold, string when) =>
         LwMod.Log($"rivals: {rival.Name} died ({when}, cause {cold?.Medical?.Cause.ToString() ?? "not reported"}, returns {rival.Returns})");

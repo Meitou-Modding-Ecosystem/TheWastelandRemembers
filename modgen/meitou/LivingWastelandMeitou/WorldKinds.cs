@@ -20,6 +20,14 @@ public static class WorldKinds
     public static bool CanCryNews(bool fighting, bool imprisoned, bool enslaved, bool carried, bool incapacitated) =>
         !fighting && !enslaved && !incapacitated && FreeToMove(imprisoned, carried);
 
+    /// <summary>Runaway slaves live among the squatters of The Hub and other towns, and hide there: they talk, but don't call out to the
+    /// street (seen on the bench: "Bar's open. Water's extra." from an escaped servant). An Ex-Servant is a free resident and may. Nor do the starving squatters of Mourn, The Hub and others, the game's
+    /// "Hungry bandit" in the town's colours ("Going into the ruins? Take splints" for the Tech Hunters).</summary>
+    static readonly HashSet<string> RunawayRecords = ["42020-rebirth.mod", "8907-Dialogue.mod", "54418-Dialogue.mod", "54295-rebirth.mod",
+        "9328-Dialogue.mod", "1304-gamedata.base"];
+
+    public static bool Runaway(string? record) => record is not null && RunawayRecords.Contains(record);
+
     public static bool CanShareNews(string faction, string? record = null) => !(EnglishNames.Faction(faction) is "Thrall Masters" or "Skeleton Legion"
         or "Second Empire Exile" or "Fishmen" or "Skimmers" or "Okranites" or "Medics Guild" or "Fogmen" or "Shrieking Bandits" or "Old Machines"
         || OfPeople(faction, "Cannibals")
@@ -64,13 +72,21 @@ public static class WorldKinds
     /// <summary>Rent & Ruin's collectors' faction record, which a rename (by any mod) doesn't change.</summary>
     public const string DebtCollectors = "101-RentAndRuin.mod";
 
+    // Mods that add children give them races of their own ("Greenlander Child", "Hive Worker Juvenile", "Hatchling": Children of Kenshi).
+    static readonly System.Text.RegularExpressions.Regex Child = new(@"\b(child|children|kid|juvenile|hatchling|toddler|baby|infant|teen|teenager)s?\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>A child, by race: Children of Kenshi puts them in ordinary gangs too (up to four "Dust Runts" with a Dust Bandit squad). No child is
+    /// made a rival who comes back for the squad, and none offers it work.</summary>
+    public static bool IsChild(string? race) => race is not null && Child.IsMatch(EnglishNames.Race(race) ?? race);
+
     /// <summary>A grudge needs someone who can come back for it. These identifiers also cover renamed vanilla factions and thralls. A hive's
     /// drones serve their prince and hold no grudge of their own (princes can); a hiver who has left the hive is a person and still can.</summary>
     public static bool HoldsGrudges(string faction, string? factionRecord, string? race, string characterRecord) =>
         Grudges(EnglishNames.Faction(faction), factionRecord, EnglishNames.Race(race), characterRecord);
 
     static bool Grudges(string faction, string? factionRecord, string? race, string characterRecord) =>
-        !(faction is "Fogmen" or "Fishmen" or "Thrall Masters" ||
+        !(faction is "Fogmen" or "Fishmen" or "Thrall Masters" || IsChild(race) ||
         (faction is "Southern Hive" or "Western Hive" || factionRecord is "56777-Dialogue.mod" or "18000-gamedata.base")
             && race?.Contains("Drone") == true ||
         factionRecord is FogmenRecord or "96359-rebirth.mod" or "97613-rebirth.mod" ||

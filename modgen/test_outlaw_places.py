@@ -14,7 +14,7 @@ ABOUT = ("outlaws.json", "quest_chains_outlaws.json", "quest_investigations.json
 # regions of the game's map the packs talk about
 REGIONS = ["Arm of Okran", "Ashlands", "Bast", "Berserker Country", "Bonefields", "Border Zone", "Cannibal Plains", "Crags", "Darkfinger", "Deadlands",
            "Dreg", "Floodlands", "Fog Islands", "Great Desert", "Greenbeach", "Greyshelf", "Heng", "Hidden Forest", "Okran's Gulf", "Okran's Pride",
-           "Okran's Valley", "Outlands", "Shem", "Shrieking Forest", "Sinkuun", "Skinner's Roam", "Sonorous Dark", "Spider Plains", "Spine Canyon",
+           "Okran's Valley", "Outlands", "Purple Sands", "Shem", "Shrieking Forest", "Sinkuun", "Skinner's Roam", "Sonorous Dark", "Spider Plains", "Spine Canyon",
            "Stenn Desert", "Stobe's Gamble", "Stobe's Garden", "Stormgap Coast", "Swamp", "Vain", "Venge"]
 # "Talk to the Swamp first": who to ask, not where he is
 WHO_TO_ASK = {("Orrin Vask", "Swamp")}

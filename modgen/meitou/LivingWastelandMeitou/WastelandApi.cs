@@ -104,7 +104,7 @@ public static class WastelandApi
     public static bool LeaveAlone(string name, string faction, string source)
     {
         if (RivalsSystem.Latest is not { } rivals || !rivals.LeftAlone.Add(name, faction)) return false;
-        LwMod.Log($"api: {source} asked to leave {name}{(string.IsNullOrWhiteSpace(faction) ? "" : $" ({faction})")} alone");
+        rivals.AskedAlone(source, $"{name}{(string.IsNullOrWhiteSpace(faction) ? "" : $" ({faction})")}");
         return true;
     }
 
@@ -115,7 +115,7 @@ public static class WastelandApi
     public static bool LeaveAloneId(ulong lastingId, string source)
     {
         if (RivalsSystem.Latest is not { } rivals || !rivals.LeftAlone.AddId(lastingId)) return false;
-        LwMod.Log($"api: {source} asked to leave character {lastingId} alone");
+        rivals.AskedAlone(source, $"character {lastingId}");
         return true;
     }
 

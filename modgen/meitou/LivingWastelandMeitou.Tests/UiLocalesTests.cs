@@ -83,7 +83,7 @@ public class UiLocalesTests
 
     static string Unescape(string literal) => JsonSerializer.Deserialize<string>(literal)!;
 
-    static string ModFolder()
+    internal static string ModFolder()
     {
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
             if (File.Exists(Path.Combine(d.FullName, "LivingWastelandMeitou", "ui_locales.json"))) return Path.Combine(d.FullName, "LivingWastelandMeitou");

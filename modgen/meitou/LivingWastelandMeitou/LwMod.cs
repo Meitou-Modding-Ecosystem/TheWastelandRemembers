@@ -198,8 +198,10 @@ public sealed class LwSettings
     public bool OutlawSuccessors { get; set; } = true;
     [Setting("Towns hire bounty hunters", Hint = "A town that has you marked as hunted hires a crew of blades to track your squad down.")]
     public bool BountyHunters { get; set; } = true;
-    [Setting("Hunters rob a beaten squad (test)", Hint = "When a bounty crew or an outlaw's men beat your squad, they take half your cats (5,000 at most) and walk off. Beat them before they get away and you get it back. Off: they stay and keep after you, as before.")]
-    public bool HuntersRob { get; set; } = PlayTest.On;     // off in a release until it's been played (the user, 2026-12-23)
+    [Setting("Hunters rob a beaten squad", Hint = "When a bounty crew or an outlaw's men beat your squad, they take half your cats (5,000 at most) and walk off. Beat them before they get away and you get it back. Off: they take nothing, and stay after you unless they bandage somebody.")]
+    public bool HuntersRob { get; set; } = true;            // on for everyone, and apart from the bandaging (the user, 2026-12-28)
+    [Setting("Bounty crews bandage a beaten squad", Hint = "A bounty crew that leaves nobody in your squad on their feet bandages one of you before it goes, so that one can help the others. Needs a first aid kit among them. Works with robbing on or off.")]
+    public bool CrewsBandage { get; set; } = true;
     [Setting("Bounty crews wait outside towns", Hint = "Crews wait outside any town your squad is in and pick up the hunt when you leave, so a town's guards are not drawn into the fight.")]
     public bool BountyCrewsWaitOutside { get; set; } = true;
 
@@ -265,7 +267,7 @@ public sealed class LwSettings
     [Setting("Lighter checks", Hint = "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.")]
     public bool LighterChecks { get; set; }
 
-    [Setting("Squad record button position", Hint = "Where the Squad record button at the top of the screen sits, if it covers another button. Hidden: no top button (the TWR button, the hotkey and the map screen's button still open the window).",
+    [Setting("Squad record button position", Hint = "Where the Squad record button at the top of the screen sits. The first place shows it only while the TWR button isn't on the HUD, any other place always shows it. Hidden: no top button (the TWR button, the hotkey and the map screen's button still open the window).",
         Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left", "Hidden"])]
     public string RecordButton { get => StatsUi.Position; set => StatsUi.Position = value; }
 
@@ -306,12 +308,15 @@ public sealed class LwSettings
 
 public sealed class LwMod : IMod
 {
+    /// <summary>Our id in meitou.json. Harmony ids start with it, so anything that asks who patches a game function (Watchdog) finds us.</summary>
+    internal const string ModId = "LivingWastelandMeitou";
+
     internal static LwSettings Settings = new();
     internal static Action<string> Log = _ => { };
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261226dj";
+    public const string HelperBuild = "20261228dk";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -335,7 +340,7 @@ public sealed class LwMod : IMod
         JobsPage.Context = c;
         JobsPage.Details = table.JobDetails ?? [];
         BountyReceipts.Camps = table.Camps ?? [];
-        BountyReceipts.Register(new HarmonyLib.Harmony("livingwasteland.bountyreceipts"));
+        BountyReceipts.Register(new HarmonyLib.Harmony($"{LwMod.ModId}.bountyreceipts"));
         JobsPage.CargoJobs = JobsPage.Details.Where(job => job.Value.Cargo is not null).Select(job => job.Key).Order(StringComparer.Ordinal).ToArray();
         EntrustedCargo.Register(c);
         RecordHost.LogChanges = () => Settings.LogChanges;
@@ -427,6 +432,11 @@ public sealed class LwMod : IMod
             });
         if (table.Night > 0)
             c.AddDialogueCondition(table.Night, check => check.Matches(WorldKinds.IsNight(check.World.GameHours)));
+        if (table.Tip > 0)
+        {
+            c.AddDialogueCondition(table.Tip, check => check.Matches(TipTurns.Due(check.World, check.Subject)));
+            c.AddDialogueEffect(table.Tip, act => TipTurns.Told(act.World, act.Target));
+        }
         if (table.Animal > 0)
             c.AddDialogueCondition(table.Animal, check => check.Matches(IsAnimal(check.World, check.Subject)));
         if (table.Outnumbered > 0)
@@ -627,6 +637,7 @@ public sealed class LwMod : IMod
             : $"WARNING: data build {data} but helper build {HelperBuild}: run install_meitou.bat from the newest build folder, then restart Meitou");
         c.Log($"engine AI calls: PlatoonJobs.For {AiCompat.JobsShape}, attack orders by {AiCompat.AttackOrder}");
         c.Log($"{table.Variables.Count} quest variables, {table.TakeItems.Count} take-item codes, {Rumours.Count} rumour subjects, job limit {Settings.JobCap}, bar talk {(Settings.BarTalk ? "on" : "off")}");
+        RecruitablePrisoners.Give(c.Data, table.Camps ?? [], Log);
         ScriptLock.Register(c, table.ScriptLock, Log);        // last: should anything above fail, our talk stays shut
     }
 
@@ -664,7 +675,7 @@ public sealed class LwMod : IMod
     }
 
     /// <summary>Whether a line of ours may be said at all (the condition every line of ours that nobody asked for carries).</summary>
-    internal static bool TalkAllowed(DialogueCheck check) => TalkPacer.Allow(check.World, check.Speaker)
+    internal static bool TalkAllowed(DialogueCheck check) => !Speech.Barking(check.World, check.Speaker) && TalkPacer.Allow(check.World, check.Speaker)
         // 2.88: nobody at a card table of PZA's Minigames speaks or is spoken to (CardTable)
         && !CardTable.Busy(check.World, check.Speaker) && !CardTable.Busy(check.World, check.Subject)
         // 2.97: nor does a guest another mod is hosting (Bathhouse, House of Pancakes), nor are they spoken to; bar talk aside, when the
@@ -895,7 +906,9 @@ public sealed class LwMod : IMod
     {
         var data = LwState.For(world).Data;
         var table = world.Characters;
-        var record = data is not null && table.TryResolveNext(who, out int s) && table.Cold(s) is { RecordId: { } id } ? data.Db.Find(id) : null;
+        var cold = table.TryResolveNext(who, out int s) ? table.Cold(s) : null;
+        if (WorldKinds.IsChild(cold?.Race?.Name)) return false;
+        var record = data is not null && cold?.RecordId is { } id ? data.Db.Find(id) : null;
         return GiverRules.MayOffer(record?.BaseName, record?.GetBool("is trader") ?? false);
     }
 
@@ -1073,12 +1086,12 @@ public sealed class LwMod : IMod
         Log($"contract offer: {who} offers nothing on {topic}: {why}");
     }
 
-    static float GroundDistance(World world, CharacterId who, int outlaw)
+    static float GroundDistance(World world, CharacterId who, int outlaw, bool offer = false)
     {
         var table = world.Characters;
         if (!table.TryResolveNext(who, out int s) || OutlawCampsSystem.For(world) is not { } camps) return float.MaxValue;
         var p = table.Next[s].Position;
-        return camps.DistanceToGround(outlaw, p.X, p.Z);
+        return offer ? camps.DistanceToOffer(world, outlaw, p.X, p.Z) : camps.DistanceToGround(outlaw, p.X, p.Z);
     }
 
     /// <summary>Moving outlaw camps (OutlawCamps.cs), behind the "Outlaw camps" setting.</summary>
@@ -1120,7 +1133,7 @@ public sealed class LwMod : IMod
                             OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name} is dead, caught or with the squad");
                             return check.Matches(false);
                         }
-                        float d = GroundDistance(check.World, check.Speaker, index);
+                        float d = GroundDistance(check.World, check.Speaker, index, offer: true);
                         bool near = d == float.MaxValue || CampRules.InReach(d, Settings.ContractReach);
                         // cv test (2026-12-13): no guard in Stoat offered a contract and nothing said why; once per giver and outlaw
                         if (!near) OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name}'s ground is {d / CampRules.Km:0.0} km away (reach {Settings.ContractReach} km)");
@@ -1209,7 +1222,7 @@ public sealed class LwMod : IMod
         c.AddUi(new StatsUi());
         NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
             () => StatsUi.open = !StatsUi.open, Log);
-        RecordHotkey.Install(c, new HarmonyLib.Harmony("livingwasteland.recordhotkey"), Log, Settings.NativeRecordHotkey);
+        RecordHotkey.Install(c, new HarmonyLib.Harmony($"{LwMod.ModId}.recordhotkey"), Log, Settings.NativeRecordHotkey);
         CameraWatch.Register(c, Log);
         NetBridge.Register(c, Log);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
@@ -1428,7 +1441,7 @@ public sealed class LwMod : IMod
         List<TakeCode>? SquadItems = null, List<TakeCode>? HeldTargets = null, List<TakeCode>? NamedHeld = null, List<TakeCode>? AboutPeople = null, List<TakeCode>? Deeds = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
         List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Outnumbered = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
         BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0, List<string>? Silent = null,
-        OwnBarTable? OwnBar = null, int OfTheKingdom = 0,
+        OwnBarTable? OwnBar = null, int OfTheKingdom = 0, int Tip = 0,
         JobGivers.Table? JobGivers = null, List<Been.Place>? Been = null, ScriptLock.Table? ScriptLock = null);
     /// <summary>
     /// Game business lines that start locked, and the condition that counts how many are unlocked for the speaker; and the condition that
@@ -1650,7 +1663,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
                     catch (Exception e)
                     {
                         anniversariesFailed = true;
-                        LwMod.Log($"anniversaries: switched off for this session after an error: {e.GetBaseException().Message}");
+                        LwMod.Log($"anniversaries: switched off for this session after an error: {Trouble.Of(e)}");
                     }
                 }
                 if (LwMod.Settings.SquadMemories) SquadMemories.Look(world, deeds);

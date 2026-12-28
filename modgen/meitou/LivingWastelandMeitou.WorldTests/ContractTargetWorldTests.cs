@@ -28,7 +28,7 @@ public sealed class ContractTargetWorldTests
         readonly Action<string> previousLog = LwMod.Log;
         readonly IReadOnlyDictionary<string, JobDetails> previousDetails = JobsPage.Details;
 
-        public Fixture()
+        public Fixture(IWalkability? walk = null)
         {
             var outlaw = W.Rec("outlaw-t", FcsRecordType.Character, "Fixture outlaw");
             outlaw.Bools["unique"] = true;
@@ -42,7 +42,7 @@ public sealed class ContractTargetWorldTests
             // the town sits in map cell (32, 32); the outlaw's region is the cell east of it, (33, 32)
             Data = W.Data([outlaw, camp, town], [new TownPlacement("i-town", town.StringId, new Vector3(2000, 150, 2300), null)]);
             Pop = new PopulationSystem(Data);
-            World = W.World(Pop);
+            World = walk is null ? W.World(Pop) : new World(new WorldSettings { Seed = 7, Threads = 1, PublishSnapshots = false }, walk, [Pop]);
             LwState.Register(World, State);
             Code = new CampCode(0, outlaw.Name, outlaw.StringId, camp.StringId, []);
             Camps = new OutlawCampsSystem([Code], Pop, Data);
@@ -53,6 +53,9 @@ public sealed class ContractTargetWorldTests
             };
             LwMod.Log = Lines.Add;
         }
+
+        public void Ground(params (int X, int Z)[] cells) =>
+            ((Dictionary<int, List<(int X, int Z)>>)typeof(OutlawCampsSystem).GetField("cellsOf", Instance)!.GetValue(Camps)!)[0] = [.. cells];
 
         public void Pass() => typeof(OutlawCampsSystem).GetMethod("ContractTargets", Instance)!.Invoke(Camps, [World, Pop, Data]);
 
@@ -222,5 +225,96 @@ public sealed class ContractTargetWorldTests
             Assert.Equal(places, OutlawCampsSystem.PlacesContractTargets);
         }
         finally { (settings.OutlawCamps, settings.ContractTargets) = old; }
+    }
+
+    // Sonsee (Discord, 2026-12-24): a Hound in Shark offered a bounty, and she was at the other end of the map
+    [Theory]
+    [InlineData(10)]
+    [InlineData(55)]
+    public void A_contract_places_the_outlaw_on_the_side_it_was_taken_and_there_again_after_a_load(int takenAt)
+    {
+        using var f = new Fixture();
+        f.Ground((8, 32), (9, 32), (56, 32), (57, 32));
+        W.Spawn(f.World, "Leaf", W.Player, new Vector3(0, 150, 100_000));
+        var (x, z) = CampRules.CellCentre(takenAt, 32);
+        var giver = W.Spawn(f.World, "Giver", W.Bandits, new Vector3(x, 150, z));
+        f.World.RunTicks(1);
+        f.State.Core.Set(Contract, 1);
+        JobsPage.Accepted(f.World, f.State, Contract, giver);
+        f.Pass();
+        var band = Assert.Single(f.Bands());
+        var at = band.Position;
+        Assert.InRange(Math.Abs(CampRules.CellOf(at.X, at.Y).X - takenAt), 0, 2);
+
+        f.World.Platoons.Remove(band.Id);       // a save drops a squad that never loaded
+        ((HashSet<int>)typeof(OutlawCampsSystem).GetField("targetPresent", Instance)!.GetValue(f.Camps)!).Clear();
+        f.Pass();
+        Assert.Equal(at, Assert.Single(f.Bands()).Position);
+    }
+
+    [Fact]
+    public void A_contract_from_an_earlier_build_keeps_the_spot_it_had()
+    {
+        using var f = new Fixture();
+        f.Ground((8, 32), (9, 32), (56, 32), (57, 32));
+        W.Spawn(f.World, "Leaf", W.Player, new Vector3(0, 150, 100_000));
+        f.State.Core.Set(Contract, 1);
+        f.State.Core.RememberJobOffer(Contract, System.Text.Json.JsonSerializer.Serialize(new JobGiver("Hound", "Shark", "Hounds", null)));
+        f.Pass();
+        var old = (ValueTuple<float, float>?)typeof(OutlawCampsSystem).GetMethod("SpotFor", Instance)!.Invoke(f.Camps,
+            [f.World, f.Data, f.Code, (long)(Rng.StableHash("lw:contract target:" + f.Code.Name) & 0x3fff_ffff), OutlawNews.Raiding, null, null]);
+        var at = Assert.Single(f.Bands()).Position;
+        Assert.Equal(old!.Value, (at.X, at.Y));
+    }
+
+    // seen on the real land (roadmap 2.167): camps on ledges nobody can walk to, picked because the ground isn't loaded yet and "walkable" only means dry
+    static float Ridges(float x, float z) => MathF.Floor(x / 500) % 2 == 0 ? 400 + 150 * MathF.Sin(x / 25) : 150;
+
+    [Fact]
+    public void A_camp_is_put_on_level_ground()
+    {
+        using var f = new Fixture(new OpenGroundWalkability(Ridges));
+        f.State.Core.Set(Contract, 1);
+        f.Pass();                                   // reads the towns
+        for (long period = 0; period < 30; period++)
+        {
+            var spot = (ValueTuple<float, float>?)typeof(OutlawCampsSystem).GetMethod("SpotFor", Instance)!.Invoke(f.Camps, [f.World, f.Data, f.Code, period, OutlawNews.Raiding, null, null]);
+            Assert.NotNull(spot);
+            Assert.True(CampRules.Level(Ridges, spot.Value.Item1, spot.Value.Item2), $"stretch {period}: {spot}");
+        }
+    }
+
+    [Fact]
+    public void A_crew_sets_out_from_level_ground_and_from_any_where_there_is_none()
+    {
+        using var f = new Fixture(new OpenGroundWalkability(Ridges));
+        for (int i = 0; i < 30; i++)
+        {
+            var at = Pursuit.StartNear(f.World, "crew " + i, (0, 0), [(0, 0)]);
+            Assert.NotNull(at);
+            Assert.True(CampRules.Level(Ridges, at.Value.X, at.Value.Z), $"crew {i}: {at}");
+        }
+        using var rough = new Fixture(new OpenGroundWalkability((x, _) => 1e6f + x));
+        Assert.NotNull(Pursuit.StartNear(rough.World, "crew", (0, 0), [(0, 0)]));
+    }
+
+    [Fact]
+    public void Whoever_offers_a_contract_goes_by_where_the_outlaws_squad_is()
+    {
+        using var f = new Fixture();
+        f.Ground((8, 32), (56, 32));
+        W.Spawn(f.World, "Leaf", W.Player, new Vector3(0, 150, 100_000));
+        var (west, z) = CampRules.CellCentre(8, 32);
+        var (east, _) = CampRules.CellCentre(56, 32);
+        f.World.RunTicks(1);
+        // nobody out: it goes by their regions, as before (this world has no region map, so the distance is unknown)
+        Assert.Equal(f.Camps.DistanceToGround(0, east, z), f.Camps.DistanceToOffer(f.World, 0, east, z));
+
+        f.State.Core.Set(Contract, 1);
+        f.State.Core.RememberJobOffer(Contract, System.Text.Json.JsonSerializer.Serialize(new JobGiver("Giver", "Town", null, null, Cell: CampRules.CellIndex(west, z))));
+        f.Pass();
+        f.World.RunTicks(1);
+        Assert.True(f.Camps.DistanceToOffer(f.World, 0, west, z) < CampRules.CellSize);
+        Assert.True(f.Camps.DistanceToOffer(f.World, 0, east, z) > 40 * CampRules.CellSize);
     }
 }

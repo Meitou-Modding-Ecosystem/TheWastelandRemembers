@@ -25,6 +25,23 @@ MODS = ["LivingWasteland"]
 TITLES = {"LivingWasteland": "[Meitou] The Wasteland Remembers"}
 CODE_KEEP = (".dll", ".mod", ".json", ".info", ".png")
 
+def mod_version(build):
+    """20261226dj -> "0.1.20261226+dj". Every build used to call itself 0.1.0, so Meitou's "was ... when this was saved" and a player's Watchdog
+    report couldn't say which one they had."""
+    m = re.fullmatch(r"(\d{8})([a-z]*)", build)
+    if not m:
+        raise SystemExit(f"BUILD_ID {build!r} isn't a date and letters, so the mod has no version to show.")
+    return f"0.1.{m[1]}" + (f"+{m[2]}" if m[2] else "")
+
+
+def stamp_version(manifest, build):
+    if not manifest.exists():
+        return
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["version"] = mod_version(build)
+    manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
 def meitou_versions():
     """"0.17.3 to 0.47": the range the mod loads on, from its own meitou.json (typed by hand it went stale twice)."""
     with open(os.path.join(HERE, "meitou", "LivingWastelandMeitou", "meitou.json"), encoding="utf-8") as fh:
@@ -218,6 +235,7 @@ def main(argv):
         for f in os.listdir(src):
             if f.endswith(CODE_KEEP):
                 shutil.copy2(os.path.join(src, f), dst)
+        stamp_version(Path(dst) / "meitou.json", build)
         info = Path(dst) / f"_{m}.info"
         if info.exists():
             t = info.read_text(encoding="utf-8").replace(f"<title>{m}</title>", f"<title>{TITLES[m]}</title>")

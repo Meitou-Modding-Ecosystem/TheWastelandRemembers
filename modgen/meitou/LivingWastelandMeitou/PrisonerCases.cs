@@ -25,7 +25,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         Esata, "17225-Dialogue.mod", "51751-Dialogue.mod", WesternQueen, "57334-Newwworld.mod",
     };
 
-    enum End : byte { Open, Left, Died, Executed, Ransomed, Recovered, CovertRecovered, Missing, SquadReleased, Released, Escaped, Bailed, Bought }
+    enum End : byte { Open, Left, Died, Executed, Ransomed, Recovered, CovertRecovered, Missing, SquadReleased, Released, Escaped, Bailed, Bought, Joined }
 
     sealed record Case(int Episode, string Record, string Name, string Faction, string Cage, string Node, string Place,
         double Since, string Warrant, bool Told = false, End Outcome = End.Open, Route Deal = Route.Open, string Claimant = "",
@@ -261,6 +261,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
                 ? End.Missing : End.Open;
         }
         if (actor.Medical is { Dead: true }) return End.Died;
+        if (actor.IsPlayer) return End.Joined;      // talked round in the cage (Recruitable Prisoners; roadmap 2.164)
         if (actor.IsImprisoned && (actor.InWhat is not { } cage || world.Fixtures.Find(cage) is null)) return End.Open;
         if (!actor.IsImprisoned && OwnSlaves.Obeys(world, actor)) return End.Open;    // let out to work or walked on a caravan (Open Arms)
 
@@ -314,7 +315,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "prisoner case", $"custody:{c.Episode}", outcome.ToString(),
                 $"{c.Name} / {c.Record} at {c.Node}, cage {c.Cage}");
-        if (outcome == End.CovertRecovered || (!c.Told && outcome != End.Executed)) return;
+        if (outcome == End.CovertRecovered || (!c.Told && outcome is not (End.Executed or End.Joined))) return;
         string line = CustodyLine(c, outcome);
         Record(world, deeds, c, line, outcome is End.Executed or End.Recovered ? 80 : 45,   // the envoy tells of a ransom, with the price
             offerRecap: outcome is not (End.Ransomed or End.Recovered));
@@ -335,6 +336,7 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         End.Escaped => $"{c.Name} escaped the squad's cage.",
         End.Bailed => $"{c.Name} left the squad's cage on bail.",
         End.Bought => $"{c.Name} was bought free from the squad's cage.",
+        End.Joined => $"{c.Name} joined the squad.",
         End.Ransomed => $"The Western Hive paid a ransom and the squad handed over {Inside(c)}.",
         End.Recovered => $"{c.Name}'s gang freed them from the squad's cage.",
         _ => $"{c.Name} is no longer in the squad's custody.",
