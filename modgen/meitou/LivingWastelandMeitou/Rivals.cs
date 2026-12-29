@@ -1268,7 +1268,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     static void Tell(World world, string post, string? history, int recap, Vector3? at = null, bool road = false)
     {
         if (road) world.PostRoadAlert(post, keep: history is null);
-        else world.PostShown(post);
+        else if (LwMod.Settings.RivalAlerts) world.PostShown(post);
         LwMod.Log("rivals: " + post);
         if (history is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(history);
         if (recap > 0) RecapLink.Moment(history ?? post, Place(world, at), recap, at);   // with a place, Recap can take a picture of it

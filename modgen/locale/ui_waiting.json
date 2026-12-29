@@ -33,5 +33,7 @@
 "Importing the save ended your open jobs: {0}.",
 "{0} is in your squad now. Nobody pays for that, so dismiss the job",
 "Word on the road alerts",
-"Show screen messages when word reaches your squad about news, bounty hunters, outlaws, raiders and rivals. Off: it all still happens and goes into History or the Atlas, without the message on screen."
+"Show screen messages when word reaches your squad about news, bounty hunters, outlaws, raiders and rivals. Off: it all still happens and goes into History or the Atlas, without the message on screen.",
+"Rival alerts",
+"Show screen messages when someone becomes a rival, gets away, beats your squad, ends up in chains or settles a grudge. Off: rivals still work the same and go into History and the Atlas, without the message on screen."
 ]

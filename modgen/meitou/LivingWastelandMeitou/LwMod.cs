@@ -69,6 +69,9 @@ public sealed class LwSettings
     [Setting("Word on the road alerts", Hint = "Show screen messages when word reaches your squad about news, bounty hunters, outlaws, raiders and rivals. Off: it all still happens and goes into History or the Atlas, without the message on screen.")]
     public bool RoadAlerts { get; set; } = true;
 
+    [Setting("Rival alerts", Hint = "Show screen messages when someone becomes a rival, gets away, beats your squad, ends up in chains or settles a grudge. Off: rivals still work the same and go into History and the Atlas, without the message on screen.")]
+    public bool RivalAlerts { get; set; } = true;
+
     [Setting("Town criers", Hint = "Now and then, in a town that is not hostile to you, a local calls out fresh news from the roads that their faction would care about (wars and marches, outlaws raiding, raids beaten off, big deaths), or now and then their faction's proclamation. About every six minutes per town; each piece of news once a day.")]
     public bool TownCriers { get; set; } = true;
 
