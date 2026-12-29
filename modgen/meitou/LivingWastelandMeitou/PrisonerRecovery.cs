@@ -166,9 +166,9 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
                 End(world, party, "the road to the outpost was refused");
                 return;
             }
-            if (method != Approach.Covert) world.PostShown(method == Approach.Siege
+            if (method != Approach.Covert) world.PostRoadAlert(method == Approach.Siege
                 ? $"Word on the road: {second.Name} has set out for {town.Name} to take {captive.Name} back by force."
-                : $"Word on the road: {second.Name} has sent people for {captive.Name}.");
+                : $"Word on the road: {second.Name} has sent people for {captive.Name}.", keep: true);
             Report(world, "on the road", planned, captive.Cage.Id);
             LwMod.Log($"prisoner recovery: {second.Name} sent a party for {captive.Name} at {town.Name}");
             return;

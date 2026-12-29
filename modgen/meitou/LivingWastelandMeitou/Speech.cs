@@ -17,10 +17,16 @@ public static class Speech
     /// <summary>A message to the player in the game's language (<see cref="LineLanguage.Shown(string)"/>): the mod builds it in English.</summary>
     public static void PostShown(this World world, string message) => world.Post(LineLanguage.Shown(message));
 
-    /// <summary>A "Word on the road" or background world-event message, skipped when those alerts are turned off.</summary>
-    public static void PostRoadAlert(this World world, string message)
+    const string RoadPrefix = "Word on the road: ";
+
+    /// <summary>A "Word on the road" or background world-event message, skipped when those alerts are turned off (Strawma's setting, public #75).
+    /// <paramref name="keep"/>: nothing else in the game tells of it, so with the alerts off it goes into History.</summary>
+    public static void PostRoadAlert(this World world, string message, bool keep = false)
     {
-        if (LwMod.Settings.RoadAlerts) world.PostShown(message);
+        if (LwMod.Settings.RoadAlerts) { world.PostShown(message); return; }
+        if (!keep || LwDeeds.For(world) is not { } deeds) return;
+        if (message.StartsWith(RoadPrefix, StringComparison.Ordinal)) message = char.ToUpperInvariant(message[RoadPrefix.Length]) + message[(RoadPrefix.Length + 1)..];
+        deeds.Record.Note(message, world.GameHours, "the road");
     }
 
     /// <summary>How long a held line waits for its speaker to fall quiet before it is dropped.</summary>

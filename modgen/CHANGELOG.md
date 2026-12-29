@@ -2,6 +2,19 @@
 
 ## Next build
 
+## Build 20261229dm (Steam release, hotfix)
+
+**People you turn in no longer think they owe you.** It also adds a setting to turn off the "Word on the road" messages. Safe to update in the middle of a game.
+It runs on Meitou 0.17.3 up to 0.72. Checked with automated tests on 0.57, 0.56 and 0.17.3, and the bounty and cage fixes were run in a real 0.57 game by a script. Nobody has played it yet.
+
+If Meitou says "Script mod not loaded: built for Meitou ..." after updating, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again. Steam can keep the old download.
+
+**Fixed**
+- **Nobody thanks you for selling them.** If you bandaged someone who was dying and then turned them in for the bounty, they could still act like you had saved them. Now they owe you nothing once your squad turns them in, puts them in a cage, keeps them as a slave or knocks them out. Bandaging them again in the cage doesn't win them back. The same goes for a rival you bandaged and then handed over. Someone you turned in before this update may still feel grateful. Thanks to Jame for catching it.
+
+**New**
+- **You can turn off the "Word on the road" messages.** There's a new setting, "Word on the road alerts", on by default. Turn it off and the messages about faraway news, bounty hunters, outlaws and rivals stay off your screen. You can still read what happened in History or the Atlas, and nothing else changes. Thanks to Strawma, who wrote it.
+
 ## Build 20261229dl (Steam release)
 
 **Rivals have a proper story now, with an ending. With the Excavation mod, three new outlaws live in caves.** Also: job targets are marked on your World Map, jailbreaks go down in History, and pursuers no longer go backward when you load a save.

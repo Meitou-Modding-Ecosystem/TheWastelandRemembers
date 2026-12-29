@@ -94,7 +94,7 @@ public sealed class SteamRollbackWorldTests
     }
 
     [SkippableFact]
-    public void A_rivals_limb_and_who_fought_them_are_saved_and_the_Steam_build_keeps_the_rest()
+    public void A_rivals_limb_and_who_fought_them_are_saved_and_the_Steam_build_keeps_what_it_knows()
     {
         const string name = nameof(RivalsSystem);
         var plain = Create(Current, name);
@@ -115,7 +115,9 @@ public sealed class SteamRollbackWorldTests
         if (Previous.Value is not { } old) throw new SkipException("checked in part: Previous.Value is not { } old");
         var before = Create(old, name); Read(before, without);
         var rollback = Create(old, name); Read(rollback, with);
-        Assert.Equal(Write(before), Write(rollback));
+        // dl was the first to know this part and writes it all back; a build before it drops the part and keeps the rest
+        bool knows = old.GetType("LivingWasteland.MeitouMod.RivalStoryRules") is not null;
+        Assert.Equal(knows ? with : Write(before), Write(rollback));
     }
 
     [SkippableFact]

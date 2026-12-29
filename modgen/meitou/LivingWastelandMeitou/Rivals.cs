@@ -742,6 +742,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             if (cold is { SlaveState: 1, Medical.Dead: false } && world.Characters.Next[r.Id.Slot].Alive)
             {
                 r.Condition = "enslaved";
+                if (OwnSlaves.Obeys(world, cold)) HandedOver(world, r.Id, "the squad's own slave");
                 PauseHunt(world, r);
                 continue;
             }
@@ -1128,7 +1129,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         string? town = deeds.TownAt(at).Town;
         string description = $"{rival.Name} was killed{(faction.Length > 0 ? $" by {faction}" : " in a fight")}{(town is not null ? $" near {town}" : "")}.";
         deeds.Record.Note(description, world.GameHours, town ?? "the wastes");
-        deeds.Pending.Add("Word on the road: " + description);
+        if (LwMod.Settings.RoadAlerts) deeds.Pending.Add("Word on the road: " + description);
         PlaytestLog.Event(world, "rival", TagOf(rival), "killed by another party", faction);
         wordsDirty = true;
     }
@@ -1266,7 +1267,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     static void Tell(World world, string post, string? history, int recap, Vector3? at = null, bool road = false)
     {
-        if (road) world.PostRoadAlert(post);
+        if (road) world.PostRoadAlert(post, keep: history is null);
         else world.PostShown(post);
         LwMod.Log("rivals: " + post);
         if (history is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(history);

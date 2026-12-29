@@ -15,9 +15,15 @@ internal sealed class KindnessHomes
     {
         var book = deeds.Kindness;
         bool tags = OwnedCharacterTags.Preview;
-        for (int i = 0; i < book.People.Count; i++)
+        for (int i = book.People.Count - 1; i >= 0; i--)
         {
             var memory = book.People[i];
+            if (LastingActors.Find(world, memory.Actor) is { IsNone: false } chained && world.Characters.TryResolveNext(chained, out int at) &&
+                world.Characters.Cold(at) is { SlaveState: 1 } slave && slave.SlaveOwner >= 0 && slave.SlaveOwner == world.Player.Faction)
+            {
+                KindnessWatch.Wronged(world, deeds, chained, slave, "the squad's own slave");
+                continue;
+            }
             if (tags && LastingActors.Find(world, memory.Actor) is { IsNone: false } actor)
                 OwnedCharacterTags.MarkRole(world, actor, OwnedCharacterTags.Kindness, "remembered");
             if (book.Home(memory.Actor) is { } home) MarkApproach(book, memory.Actor, home, squad);

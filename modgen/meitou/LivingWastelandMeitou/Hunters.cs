@@ -164,7 +164,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 {
                     crews.Remove(crew);
                     PursuitWins.Ended(world, tag);
-                    world.PostRoadAlert($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
+                    world.PostRoadAlert($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.", keep: true);
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} was beaten far off by someone else");
                     continue;
                 }

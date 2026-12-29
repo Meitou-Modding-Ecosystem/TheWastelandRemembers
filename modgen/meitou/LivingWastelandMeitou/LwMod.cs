@@ -66,7 +66,7 @@ public sealed class LwSettings
     [Setting("Story alert sounds", Hint = "Play a short vanilla notification when a lookout calls out or a rival confronts your squad nearby.")]
     public bool StoryAlertSounds { get; set; }
 
-    [Setting("Word on the road alerts", Hint = "Show screen messages when word reaches your squad about nearby news, bounty hunters, outlaw reprisals, gang takeovers or fallen rivals. Off: keep everything in History, the Atlas and the world without posting the banner.")]
+    [Setting("Word on the road alerts", Hint = "Show screen messages when word reaches your squad about news, bounty hunters, outlaws, raiders and rivals. Off: it all still happens and goes into History or the Atlas, without the message on screen.")]
     public bool RoadAlerts { get; set; } = true;
 
     [Setting("Town criers", Hint = "Now and then, in a town that is not hostile to you, a local calls out fresh news from the roads that their faction would care about (wars and marches, outlaws raiding, raids beaten off, big deaths), or now and then their faction's proclamation. About every six minutes per town; each piece of news once a day.")]
@@ -321,7 +321,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261229dl";
+    public const string HelperBuild = "20261229dm";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 

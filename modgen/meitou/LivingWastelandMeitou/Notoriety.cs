@@ -388,7 +388,11 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         if (sport) { LogTally.Add("arena blows"); deeds.NoteSport(world, hit.Attacker, hit.Victim); }
         else if (striker is not null && !victim.IsPlayer && victim.Animal is null && !hit.VictimWasIncapacitated &&
                  victim.Medical is { Incapacitated: true, Dead: false } && KindnessWatch.Enabled)
-            deeds.Kindness.NoteSquadDown(LastingActors.Grant(world, hit.Victim), world.GameHours);
+        {
+            ulong beaten = LastingActors.Grant(world, hit.Victim);
+            deeds.Kindness.NoteSquadDown(beaten, world.GameHours);
+            if (deeds.Kindness.Close(beaten) is not null) LwMod.Log($"kindness: {victim.Name} owes the squad nothing now (beaten down by it)");
+        }
         // the squad's foes in this fight (FoesUp): whoever it struck, and whoever struck it
         if (sport) { }
         else if (attacker is { IsPlayer: true } && !victim.IsPlayer) RememberFoe(world, hit.Victim, victim);

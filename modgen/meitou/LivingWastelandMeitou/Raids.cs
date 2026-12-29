@@ -217,7 +217,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         last[index] = raid with { EndedHours = world.GameHours, Caught = true, Tagged = true, Broke = false };    // someone else finished them
         parties.Forget((index, raid.SentHours));
         string town = TownName(raid.Town);
-        world.PostRoadAlert($"Word from {town}: the {raids[index].Name} raiders are gone. The road finished them first.");
+        world.PostRoadAlert($"Word from {town}: the {raids[index].Name} raiders are gone. The road finished them first.", keep: true);
         PlaytestLog.Event(world, "raid", tag, "wiped out off screen", town);
     }
 
