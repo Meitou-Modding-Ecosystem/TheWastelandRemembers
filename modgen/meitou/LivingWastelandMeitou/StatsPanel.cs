@@ -1325,7 +1325,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             nameof(LwSettings.Atlas), nameof(LwSettings.LiveAtlasPortraits), nameof(LwSettings.HeardLately), nameof(LwSettings.MapMarks),
             nameof(LwSettings.MapHeat), nameof(LwSettings.LastKnownPlaces), nameof(LwSettings.RecapMoments)]),
         ("Notices", [
-            nameof(LwSettings.Notices), nameof(LwSettings.NoticesPlace), nameof(LwSettings.StoryAlertSounds)]),
+            nameof(LwSettings.Notices), nameof(LwSettings.NoticesPlace), nameof(LwSettings.RoadAlerts), nameof(LwSettings.StoryAlertSounds)]),
         ("Upkeep", [
             nameof(LwSettings.LogChanges), nameof(LwSettings.PlaytestDiagnostics), nameof(LwSettings.LighterChecks),
             nameof(LwSettings.KeepImportMemory)]),

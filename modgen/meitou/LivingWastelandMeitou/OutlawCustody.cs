@@ -149,7 +149,7 @@ public sealed partial class OutlawCampsSystem
         lockedOn is not null && captive.Inventory?.Items.Any(item =>
             item.Type == FcsRecordType.Armour && lockedOn.GetValue(item) is true) == true;
 
-    static CharacterCold? CageCarrier(World world, CharacterId captive)
+    internal static CharacterCold? CageCarrier(World world, CharacterId captive)
     {
         if (cagingCarrier is null || cagingsOf?.Invoke(world.Fixtures, [world.Tick]) is not System.Collections.IEnumerable cagings)
             return null;

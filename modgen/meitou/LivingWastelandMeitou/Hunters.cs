@@ -164,7 +164,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
                 {
                     crews.Remove(crew);
                     PursuitWins.Ended(world, tag);
-                    world.PostShown($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.");
+                    world.PostRoadAlert($"The bounty hunters {crew.Town} hired never reached you. The road finished them first.", keep: true);
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} was beaten far off by someone else");
                     continue;
                 }
@@ -267,7 +267,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
         var crew = new Crew(town, now, at.X, at.Z);
         crews.Add(crew with { Tagged = Mark(platoon, crew) });
         lastSent[town] = now;
-        world.PostShown($"Word on the road: {town} has hired blades to bring you in.");
+        world.PostRoadAlert($"Word on the road: {town} has hired blades to bring you in.");
         RecapLink.Moment($"{town} hired bounty hunters to bring your squad in.", town, 65);
         LwDeeds.For(world)?.Record.Note($"{town} hired bounty hunters to bring the squad in.", now, town);   // the chronicle (seen in bv: missing)
         LwMod.Log($"bounty hunters: {town} ({why}) sent a crew from {at.X:0} {at.Z:0}, day {now / 24:0.0}");

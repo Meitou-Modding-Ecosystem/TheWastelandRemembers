@@ -191,6 +191,21 @@ public sealed class RivalStoryWorldTests
         Assert.Equal(LetBe.Left, fight.Rival.Let);                       // patched up, then hit again
     }
 
+    // Jame, 2026-12-29: bandaged and then turned in is no reason to be grateful
+    [SkippableTheory]
+    [InlineData(true, "None")]
+    [InlineData(false, "Bandaged")]
+    public void Turned_in_after_the_bandages_they_have_nothing_to_thank_the_squad_for(bool turnedIn, string let)
+    {
+        using var fight = new Fight(drop: false, downed: true);
+        fight.Rivals.Bandaged(fight.World, fight.Hollin, "Leaf");
+        fight.Pass();
+        BountyReceipts.Paid(fight.World, fight.Leaf, fight.Hollin, W.Bandits, turnedIn ? 1000 : 0);
+        fight.Rivals.Bandaged(fight.World, fight.Hollin, "Leaf");         // seen to again in the cage
+        fight.Reload();
+        Assert.Equal(let, fight.Rival.Let.ToString());
+    }
+
     [SkippableTheory]
     [InlineData(1, true)]
     [InlineData(20, false)]                                              // bandaged half a day later: not over this fight

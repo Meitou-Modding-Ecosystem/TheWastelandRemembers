@@ -37,6 +37,19 @@ public sealed partial class RivalsSystem
         }
     }
 
+    /// <summary>The squad bandaged them and then turned them in, or put them in a cage: nothing to be grateful for.</summary>
+    internal void HandedOver(World world, CharacterId who, string how)
+    {
+        if (who.IsNone) return;
+        foreach (var r in rivals)
+        {
+            if (r.Id != who || r.Phase is not (Phase.Recovering or Phase.Hunting) || !IsRival(world, r, r.Id)) continue;
+            if (r.Let != LetBe.None) LwMod.Log($"rivals: {r.Name} has nothing to thank the squad for ({how})");
+            r.Let = LetBe.None;
+            if (r.Mind is Mind.Grateful or Mind.Torn) ChangeMind(r, how);
+        }
+    }
+
     /// <summary>One who is done with the squad, or one of their people, struck it: their band went its own way and is as hostile as its faction. Hitting
     /// back breaks no peace (from a review of the code: "Square, I said. My mistake." from somebody who had started it).</summary>
     void TurnedOnUs(World world, CharacterCold attacker)
