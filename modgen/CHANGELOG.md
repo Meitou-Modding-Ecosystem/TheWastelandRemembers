@@ -2,6 +2,10 @@
 
 ## Next build
 
+- **People you ask for news can tell you of a caravan.** With PZA's [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634)
+  0.17.1 or later, someone may know of a caravan bound for a place you haven't found. Supply Lines marks it on your World Map, so you can
+  follow it there. News you haven't heard comes first, and each town has such word once a day at most. Nothing changes without Supply Lines.
+
 ## Build 20261228dk (Steam release)
 
 **Bounty hunters who beat your whole squad now take money and patch one of you up.** Also: your squad fights back against them, only the host and admins can change this mod's settings on a server, and a lot of bugs are fixed.

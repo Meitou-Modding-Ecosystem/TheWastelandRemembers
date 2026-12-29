@@ -539,6 +539,12 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             i = -1;
             line = Said(world, urgent);
         }
+        // a caravan bound for somewhere the squad hasn't found (Supply Lines), before news they already know; news they don't know comes first
+        else if ((i < 0 || live[i].Heard) && CaravanWord(cold, at) is { } word)
+        {
+            i = -1;
+            line = word;
+        }
         else if (i >= 0)
         {
             toldAt[live[i]] = world.GameHours;
@@ -626,6 +632,15 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         if (EconomyTalkRules.Line(topic, roll) is not { } template) return null;
         string line = UiLanguage.Format(template, TownNames.Clean(data.Sites[site].Town.Name), UiLanguage.Text(EconomyTalkRules.Words(town.ScarceGood) ?? ""));
         return new Hardship(site, topic, line, EconomyTalkRules.Serious(topic));
+    }
+
+    // Supply Lines' word of a caravan, from anyone in a town who shares news (not only its own people: a bar's guests hear things too)
+    string? CaravanWord(CharacterCold speaker, Vector3 at)
+    {
+        if (!LwMod.Settings.OtherModsNews || data is null || speaker.Faction < 0 || speaker.Faction >= data.Factions.Count ||
+            data.TownAt(at) is not (>= 0 and var site) || site >= data.Sites.Count || TownHeatSite.Closed(data, site) ||
+            !WorldKinds.CanShareNews(data.Factions[speaker.Faction].Name, data.Factions[speaker.Faction].Id)) return null;
+        return SupplyLinesLink.CaravanWord(NodeOf(data.Sites[site]));
     }
 
     // a hardship line is said: logged, and not said again in that town for 12 game hours
