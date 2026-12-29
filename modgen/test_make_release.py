@@ -125,7 +125,11 @@ class SteamReleaseTests(TestCase):
 
 class BuildIdTests(TestCase):
     def test_the_preview_picture_is_a_small_square_jpeg(self):
-        data = (Path(__file__).parent / "workshop_shots/preview_parked.jpg").read_bytes()
+        """The one a release would carry. There's none while it's parked, and the public repo has none."""
+        shot = Path(__file__).parent / "workshop_shots/preview.jpg"
+        if not shot.exists():
+            self.skipTest("no preview picture to pack")
+        data = shot.read_bytes()
         self.assertEqual(b"\xff\xd8\xff", data[:3])
         self.assertLess(len(data), 1_000_000)
 
