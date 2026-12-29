@@ -95,6 +95,19 @@ public sealed class CrimeEndingWorldTests
         Assert.Equal(notes, deeds.Record.History.Count);
     }
 
+    [SkippableTheory]
+    [InlineData("Bailed", 500, 1000)]                       // bail costs twice the bounty
+    [InlineData("Bailed", 499, 0)]
+    [InlineData("SentenceServed", 5000, 0)]                 // nobody paid
+    public void A_dear_bail_is_kept_for_the_squad_to_talk_about(string reason, int bounty, int cats)
+    {
+        if (!Native) throw new SkipException("can't run here: !Native");
+        var (world, deeds, site, law, leaf, _) = Scene();
+        using var _w = world;
+        LifecycleWatch.Crime(world, WithBounty(Notice(world, "Cleared", leaf, law, reason, site), bounty));
+        Assert.Equal(cats > 0 ? [("Leaf", cats, false)] : [], deeds.Record.Tales.Select(t => (t.Who, t.Cats, t.Stand)));
+    }
+
     static IDictionary Barks(SimWorld world) =>
         (IDictionary)typeof(SimWorld).GetField("_barks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(world)!;
 

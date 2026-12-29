@@ -47,8 +47,11 @@ internal static class KindnessWatch
             KindnessKind.Saved => $"{helper} kept {actor.Name} from bleeding out.",
             _ => null,
         };
-        // "Cafrune kept Escaped Servant from bleeding out." four times in an hour (Meitou #3428): one line a day for people with the same name
-        if (story is not null && !deeds.Record.SaidLately(story, world.GameHours, 24)) deeds.Record.Note(story, world.GameHours, place);
+        // "Cafrune kept Escaped Servant from bleeding out." four times in an hour (Meitou #3428): one line a day for people with the same name,
+        // and one for a rescue however many hands were on it (#4182)
+        bool told = kind == KindnessKind.Saved ? deeds.Record.RescueTold(helper, actor.Name, world.GameHours)
+            : story is not null && deeds.Record.SaidLately(story, world.GameHours, 24);
+        if (story is not null && !told) deeds.Record.Note(story, world.GameHours, place);
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{id}"), kind.ToString(), $"{helper} helped {actor.Name} at {place}");
         LogTally.Add("kindness deeds");

@@ -97,11 +97,11 @@ public static class CrewMercy
         for (int i = 0; i < table.HighWater; i++)
         {
             if (!table.Next[i].Alive || table.Cold(i) is not { IsPlayer: true, Animal: null, Medical: { Dead: false } med } c || c.Faction != side ||
-                Pursuit.Captive(c) || OtherModsPeople.Runs(world, c)) continue;
+                Pursuit.Captive(c) || Babies.Is(c) || OtherModsPeople.Runs(world, c)) continue;
             var at = At(i);
             if (!med.Incapacitated)
             {
-                if (Off(at) <= Help) return null;                     // somebody is awake (crawling will do) to see to the rest
+                if (!Children.Is(world, table.IdOf(i), c) && Off(at) <= Help) return null;                     // somebody is awake (crawling will do) to see to the rest
             }
             else if (Off(at) <= Near) down.Add((table.IdOf(i), at, c));
         }

@@ -1209,6 +1209,10 @@ class Compiler:
                     self.lw_marks.append((sid, "tier:" + c["bounty_tier"], 0, {"=": 0, "<": 1, ">": 2}[c.get("cmp", "=")], int(c["value"])))
                 elif "camp" in c:                    # {"camp": outlaw}: the helper knows where that outlaw's camp is (OutlawCamps.cs)
                     self.lw_marks.append((sid, "camptown:" + c["camp"], 0, 2, 0))
+                elif "cave" in c:                    # {"cave": outlaw}: a cave outlaw has a cave (the news reach below is never met without one)
+                    pass
+                elif "in_cave" in c:                 # {"in_cave": outlaw, "value": 1 or 0}: the speaker stands in that cave outlaw's cave, or doesn't
+                    self.lw_marks.append((sid, "incave:" + c["in_cave"], 0, 0, int(c.get("value", 1))))
                 elif "struck" in c:                  # {"struck": outlaw, "cmp": "<", "value": days}: days since the squad hit them and they lived
                     self.lw_marks.append((sid, "struck:" + c["struck"], 0, {"=": 0, "<": 1, ">": 2}[c.get("cmp", "<")], int(c["value"])))
                 else:
@@ -1217,7 +1221,7 @@ class Compiler:
             # with the squad) is said only by someone within the "Outlaw news range" of the outlaw's ground (5 km by default: the map is
             # about 30 km across); bar talk and criers included (found in play: one town's bar filled the Atlas with
             # outlaws from across the map).
-            for o in dict.fromkeys(c.get(k) for c in lw_if for k in ("outlaw", "camp", "struck", "bounty_tier", "successor") if isinstance(c.get(k), str)):
+            for o in dict.fromkeys(c.get(k) for c in lw_if for k in ("outlaw", "camp", "cave", "struck", "bounty_tier", "successor") if isinstance(c.get(k), str)):
                 self.lw_marks.append((sid, f"newsreach:{o}", 0, 0, 1))
                 self.stats["news_reach"] = self.stats.get("news_reach", 0) + 1
 
@@ -1477,6 +1481,8 @@ class Compiler:
         self.without_trade(ch, o, ctx)
         self.b.add(ch)
         self.created[("character", name)] = ch["sid"]
+        if page := (getattr(self, "atlas", None) or {}).get("people", {}).get(name):
+            page.setdefault("id", ch["sid"])
         squad = self.clone(sq_t[-1], f"{name} squad")
         squad["ref"]["leader"] = [(ch["sid"], 1, 0, 0)]
         if o.get("henchmen"):
@@ -1486,10 +1492,17 @@ class Compiler:
                 if h:
                     hs.append((h, lo, hi, 0))
             squad["ref"]["squad"] = hs
+        if o.get("animals"):                         # [[name, least, most], ...]: beasts and machines that walk with them
+            squad["ref"]["animals"] = [(a, lo, hi, 100) for aname, lo, hi in o["animals"] if (a := self.look("animal", aname, ctx))]
         if o.get("faction"):
             f = self.look("faction", o["faction"], ctx)
             if f:
                 squad["ref"]["faction"] = [(f, 0, 0, 0)]
+        cave = bool(o.get("cave"))                   # lives in one of Excavation's caves: on no spawn list, placed only by the helper (OutlawCamps.Caves.cs)
+        if cave:                                     # stays put and goes for whoever comes in: the patrols their kind walks took them out of the cave (seen on the bench)
+            squad["ref"]["AI packages"] = [(self.look("ai_package", "robot static aggressive", ctx), 0, 0, 0)]
+        if o.get("well_fed"):
+            squad["bool"] = dict(squad["bool"], malnourished=0)
         self.b.add(squad)
         self.created[("squad", f"{name} squad")] = squad["sid"]
         for bname in o.get("biomes", []):
@@ -1515,12 +1528,33 @@ class Compiler:
         zone_sids = [z["sid"] for z in zone_recs]
         if not zone_recs:
             self.warnings.append(f"{ctx}: no zones, so it probably never spawns (zones carry the wild-squad spawn lists)")
-        for z in zone_recs:
+        for z in [] if cave else zone_recs:
             self.b.add_ref_change(z, "homeless spawns", [(squad["sid"], int(o.get("weight", 2)), 0, 0)])
         # for the Meitou helper's moving camps (OutlawCamps.cs): the outlaw, its squad and its zones
         if not hasattr(self, "camps"):
             self.camps = []
         camp = {"name": name, "character": ch["sid"], "squad": squad["sid"], "biomes": zone_sids}
+        if cave:
+            camp["cave"] = True
+            # what stands in the cave, the lamp by the way in, the note on the floor and what else lies about (CaveDressing.cs)
+            for key, names in (("furniture", o.get("furniture", [])), ("lamp", [o["lamp"]] if o.get("lamp") else [])):
+                found = [self.look("building", b, ctx) for b in names]
+                if found:
+                    camp[key] = found if key == "furniture" else found[0]
+            if o.get("note"):
+                self.make_lore_item_lw(dict(o["note"], id=f"note {name}"))
+                camp["note"] = self.created.get(("item", o["note"]["name"]))
+            if o.get("guests"):                              # [name, how many]: who they keep in their cages
+                who, n = o["guests"]
+                kept = self.clone(self.db.find("squad", o["guests_template"])[-1], f"{name}'s cages")
+                person = self.look("character", who, ctx)
+                kept["ref"]["leader"] = [(person, 1, 0, 0)]
+                kept["ref"]["squad"] = [(person, int(n) - 1, int(n) - 1, 0)]
+                self.b.add(kept)
+                camp["guests"] = kept["sid"]
+            for key in ("goods", "stores"):                  # what lies on the floor, and what is in their boxes and barrels
+                if o.get(key):
+                    camp[key] = [{"item": self.look("item", g, ctx), "count": int(n)} for g, n in o[key]]
         if getattr(self, "target", "kenshi") == "meitou":
             # whose talk they borrow in a cage when Recruitable Prisoners is loaded (RecruitablePrisoners.cs): the template's unless the content names
             # someone nearer (captive_talk), or null for one who would never join whoever caged them
@@ -1552,13 +1586,14 @@ class Compiler:
                 self.errors.append(f"{ctx}: no item 'Animal Teeth' for the outlaw's token")
             # the men an outlaw sends after the squad (outlaw reprisals, OutlawCamps.cs): the outlaw's own squad without the outlaw, so
             # the unique character is never made twice; Meitou only (the Kenshi build is unchanged)
-            rep = self.clone(sq_t[-1], f"{name} reprisal")
-            if squad["ref"].get("squad"):
-                rep["ref"]["squad"] = list(squad["ref"]["squad"])
-            if squad["ref"].get("faction"):
-                rep["ref"]["faction"] = list(squad["ref"]["faction"])
-            self.b.add(rep)
-            camp["reprisal"] = rep["sid"]
+            if not cave:
+                rep = self.clone(sq_t[-1], f"{name} reprisal")
+                if squad["ref"].get("squad"):
+                    rep["ref"]["squad"] = list(squad["ref"]["squad"])
+                if squad["ref"].get("faction"):
+                    rep["ref"]["faction"] = list(squad["ref"]["faction"])
+                self.b.add(rep)
+                camp["reprisal"] = rep["sid"]
             if name == "Sayo of the Grey Ribbon" and squad["ref"].get("faction"):
                 # Reserved ids leave every previously shipped outlaw, dialogue and equipment id in place.
                 scout = self.clone(tmpl[-1], "Grey Ribbon Infiltrator", f"950000-{self.b.file}")
@@ -2300,7 +2335,7 @@ class Compiler:
                     sid = found[-1]["sid"] if found else None
                 if sid:
                     p["id"] = sid
-                else:
+                elif not p.get("cave"):              # (their pack comes later: make_outlaw fills in the id)
                     self.warnings.append(f"atlas: no character named '{name}' (shown without fate or bounty)")
             self.atlas = atlas
         for r in pack.get("raids", []):              # harassment raids (Raids.cs): the raiding squad (made by this pack's clones) and its target

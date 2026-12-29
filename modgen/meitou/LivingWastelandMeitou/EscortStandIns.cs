@@ -77,7 +77,7 @@ internal static class EscortStandIns
                 guide.Faction == escort.Faction)
             : escort.Saved?.Members.Any(AliveInSave) == true);
 
-    static bool AliveInSave(Meitou.Simulation.Saving.SavedMember member) =>
+    internal static bool AliveInSave(Meitou.Simulation.Saving.SavedMember member) =>
         !member.Gone && !member.Dead && member.Medical is not ({ Dead: true } or { Incapacitated: true }) &&
         member.Source.Medical?.Bools.GetValueOrDefault("dead") != true;
 

@@ -188,15 +188,17 @@ def workshop_files(directory, item, short_note, full_note):
     directory.mkdir(parents=True, exist_ok=True)
     # TWR_STEAM_FOLDER: where the zip will be unpacked on the uploading PC (e.g. C:\TWR); without it, the folder beside the zip.
     upload_root = os.environ.get("TWR_STEAM_FOLDER", "").strip().rstrip("\\/")
-    content = (upload_root + "\\mods\\LivingWasteland" if "\\" in upload_root or ":" in upload_root
-               else upload_root + "/mods/LivingWasteland") if upload_root \
-        else (directory / "mods" / "LivingWasteland").resolve().as_posix()
+    root = upload_root or directory.resolve().as_posix()
+    slash = "\\" if "\\" in upload_root or ":" in upload_root else "/"
+    content, preview = slash.join((root, "mods", "LivingWasteland")), slash.join((root, "preview.jpg"))
     # SteamCMD can't read a double quote in the change note, not even escaped (KeyValues Error, 2026-12-07): use single quotes
     # The whole note on one line (SteamCMD uploads keep only this; BBCode lists need no line breaks), not just the first bullet
     one_line = " ".join(part.strip() for part in full_note.splitlines() if part.strip())
     escaped = one_line.replace("\\", "\\\\").replace('"', "'")
+    # no picture of ours: no line for it, and Steam keeps the one the page has
+    picture = f'    "previewfile" "{preview}"\n' if os.path.exists(os.path.join(HERE, "workshop_shots", "preview.jpg")) else ""
     vdf = f'"workshopitem"\n{{\n    "appid" "233860"\n    "publishedfileid" "{item}"\n' \
-          f'    "contentfolder" "{content}"\n    "changenote" "{escaped}"\n}}\n'
+          f'    "contentfolder" "{content}"\n{picture}    "changenote" "{escaped}"\n}}\n'
     (directory / "twr.vdf").write_text(vdf, encoding="utf-8")
     (directory / "change-note.bbcode.txt").write_text(full_note, encoding="utf-8")
 
@@ -248,6 +250,11 @@ def main(argv):
     for f in sorted(os.listdir(charms)) if os.path.isdir(charms) else []:      # the public repository has no models
         if f.endswith((".mesh", ".dds", ".material", ".json")):
             shutil.copy2(os.path.join(charms, f), os.path.join(pack, "mods", MODS[0]))
+    # the Workshop preview picture: FCS sends _<mod>.img from the mod's folder, SteamCMD the file twr.vdf names
+    picture = os.path.join(HERE, "workshop_shots", "preview.jpg")
+    if os.path.isfile(picture):                       # the public repository has no workshop pictures
+        shutil.copy2(picture, os.path.join(pack, "mods", MODS[0], f"_{MODS[0]}.img"))
+        shutil.copy2(picture, os.path.join(pack, "preview.jpg"))
     with open(os.path.join(pack, "README.txt"), "w", encoding="utf-8", newline="\r\n") as fh:
         fh.write(README.format(build=build, meitou=meitou_versions()))
     with open(os.path.join(pack, "Save logs for a bug report.bat"), "w", encoding="utf-8", newline="\r\n") as fh:

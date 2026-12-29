@@ -32,6 +32,7 @@ internal static class ActiveFeatures
         new("Alms and offerings", s => s.Alms, "lw-state"),
         new("Moving outlaw camps", s => s.OutlawCamps, "lw-camps"),
         new("Find contract targets", s => s.ContractTargets, "lw-camps"),
+        new("Job targets on the world map", s => s.JobMarks, "lw-news", "map markers", () => NightlyHooks.MarksRegistered),
         new("Outlaw reprisals", s => s.OutlawReprisals, "lw-camps"),
         new("Outlaw successors", s => s.OutlawSuccessors, "lw-camps"),
         new("Town heat", s => s.Heat, "lw-deeds"),

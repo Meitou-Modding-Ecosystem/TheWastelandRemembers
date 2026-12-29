@@ -115604,6 +115604,454 @@
 "context": "starter_tobin_greycap_contract - offer"
 },
 {
+"text": "Crale's dead? Good. Somebody should go and see who's still down there. Here's your pay.",
+"context": "cv_mercy_crale_contract - report"
+},
+{
+"text": "No more lamp, then. You've earned every cat of this.",
+"context": "cv_mercy_crale_contract - report"
+},
+{
+"text": "She sold forty people that we know of. Take the money, and my thanks.",
+"context": "cv_mercy_crale_contract - report"
+},
+{
+"text": "There's a woman called Hettie Crale who keeps a lamp lit outside a cave. Runaways follow it in and wake up in shackles. I want her stopped. It pays 4500 cats. They travel armed and keep company. Go ready for a fight.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "Hettie Crale takes in people with nowhere to go, feeds them for two nights and sells them on the third. She has bandits to do the carrying. I'd pay to see that lamp go out. Pay is 4500 cats. They travel armed and keep company. Go ready for a fight.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "We followed the tracks of nine lost people to a cave, and the tracks of a slaver's cart away from it. The cave is Hettie Crale's. Go in after her. 4500 cats, on proof. They travel armed and keep company. Go ready for a fight.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "I'll put her lamp out.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "I'll go down there.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "Don't eat anything she gives you.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "She'll talk kindly the whole way through. Don't let it slow you down.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "I don't fancy the dark.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "Not my trouble.",
+"context": "cv_mercy_crale_contract - offer"
+},
+{
+"text": "Harrigan's dead, and I'm told the cave smelled of ham. Here's your money.",
+"context": "cv_cask_harrigan_contract - report"
+},
+{
+"text": "That's the end of him, then. The next caravan can bring its own supper home.",
+"context": "cv_cask_harrigan_contract - report"
+},
+{
+"text": "Good. Two drivers' widows asked me to say thank you. This part's from me.",
+"context": "cv_cask_harrigan_contract - report"
+},
+{
+"text": "Three food caravans have been stripped this season, and all of it went down a hole in the hills. The hole belongs to Wilmot Harrigan. I want him dead. It pays 3400 cats. They travel armed and keep company. Go ready for a fight.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "Wilmot Harrigan tells hungry farmers he'll share out whatever they steal. Then he sits on it. The drivers they left tied up died of thirst. I'll pay for him. Pay is 3400 cats. They travel armed and keep company. Go ready for a fight.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "There's a cave out there with more grain in it than this town has. A man named Harrigan sleeps on top of it. See that he doesn't wake up. 3400 cats, on proof. They travel armed and keep company. Go ready for a fight.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "I'll find his larder.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "He's had his last supper.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "He won't run. He'd have to leave the food behind.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "His farmers think he's keeping it for them. You won't talk them out of it.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "I've eaten stolen bread myself.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "Find somebody else to go down there.",
+"context": "cv_cask_harrigan_contract - offer"
+},
+{
+"text": "So he's stopped. Did he see the sky, at the end? No, don't tell me. Here's your pay.",
+"context": "cv_old_perimeter_contract - report"
+},
+{
+"text": "We'll go in for the notes now. He'll have kept good ones. Your money, as agreed.",
+"context": "cv_old_perimeter_contract - report"
+},
+{
+"text": "All that time looking after one hole in the ground. Take the cats, and have a drink for him.",
+"context": "cv_old_perimeter_contract - report"
+},
+{
+"text": "We sent a survey team into a cave and one came back. She says a Skeleton in there asked her which room she was from. When she said she was from outside, he killed the others. It pays 6500 cats. This is dangerous work. Bring people you trust in a fight.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "There's a Skeleton called Dol-Ket who thinks a cave is the whole world. He's not mad about it. He's very calm. He has killed eleven of us and swept the floor after. Pay is 6500 cats. This is dangerous work. Bring people you trust in a fight.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "Dol-Ket keeps iron spiders in a cave and kills whatever comes in. We've tried explaining the sky to him. I'd like you to try something else. 6500 cats, on proof. This is dangerous work. Bring people you trust in a fight.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "I'll show him the way out.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "I'll go in.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "Don't argue with him about the outside. It makes him faster.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "He knows every stone in there. He'll know which ones you've moved.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "Leave him to it. He's happy.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "I'd rather not be corrected.",
+"context": "cv_old_perimeter_contract - offer"
+},
+{
+"text": "My cousin got out of the mines and somebody told him to follow the lamp. That was Hettie Crale's lamp. He's been sold.",
+"context": "cv_mercy_crale_rum_local"
+},
+{
+"text": "If you meet a runaway, tell them to keep away from Hettie Crale. She'll give them soup, and then she'll give them shackles.",
+"context": "cv_mercy_crale_rum_local"
+},
+{
+"text": "Hettie Crale never chases anybody. She lights a lamp by her cave and they come to her.",
+"context": "cv_mercy_crale_rum_local"
+},
+{
+"text": "They say Hettie Crale learns all their names. It helps with the price.",
+"context": "cv_mercy_crale_rum_local"
+},
+{
+"text": "I carried water for Hettie Crale once. I thought she was hiding those people. I didn't sleep for a month after.",
+"context": "cv_mercy_crale_rum_local"
+},
+{
+"text": "Somebody's buying a lot of rope for a woman who lives in a cave. Hettie Crale, she's called.",
+"context": "cv_mercy_crale_rum_near"
+},
+{
+"text": "Hettie Crale has a kind voice. Every one of the people she's sold would tell you that.",
+"context": "cv_mercy_crale_rum_near"
+},
+{
+"text": "A lad came through here asking the way to Hettie Crale's cave. He'd heard it was safe. I hope I talked him out of it.",
+"context": "cv_mercy_crale_rum_near"
+},
+{
+"text": "There's a lamp outside a cave that I wouldn't walk towards if I was freezing. It's Hettie Crale's.",
+"context": "cv_mercy_crale_rum_near"
+},
+{
+"text": "The slavers pay Hettie Crale by the head, and they say she always throws in a joke.",
+"context": "cv_mercy_crale_rum_near"
+},
+{
+"text": "Come in out of the cold, my dear. There's soup on. Shut the door, boys.",
+"context": "cv_mercy_crale_taunt"
+},
+{
+"text": "Oh, you poor thing, you've walked all this way. Sit down. Somebody take their boots.",
+"context": "cv_mercy_crale_taunt"
+},
+{
+"text": "Nobody will find you here, poppet. I've been very careful about that.",
+"context": "cv_mercy_crale_taunt"
+},
+{
+"text": "Healthy, good teeth, still angry. I know a buyer who likes them angry.",
+"context": "cv_mercy_crale_taunt"
+},
+{
+"text": "Don't cry, now. They all cry, and it only brings the price down.",
+"context": "cv_mercy_crale_taunt"
+},
+{
+"text": "There now. That's the worst of it over. Fetch the shackles.",
+"context": "cv_mercy_crale_won"
+},
+{
+"text": "Mind their faces, boys. Bruises cost me money.",
+"context": "cv_mercy_crale_won"
+},
+{
+"text": "Sleep, now. You'll have a new home by the end of the week.",
+"context": "cv_mercy_crale_won"
+},
+{
+"text": "Hettie Crale's dead. Somebody went all the way down into that cave to do it.",
+"context": "cv_mercy_crale_killed"
+},
+{
+"text": "The lamp's out. I walked up the hill to look, and I stood there a good while.",
+"context": "cv_mercy_crale_killed"
+},
+{
+"text": "Hettie Crale got a grave, which is more than she gave anybody.",
+"context": "cv_mercy_crale_killed"
+},
+{
+"text": "They found a book of names in Crale's cave. People have been coming in to ask what's in it.",
+"context": "cv_mercy_crale_killed"
+},
+{
+"text": "Hettie Crale's in a cage. Somebody ought to light her a lamp.",
+"context": "cv_mercy_crale_imprisoned"
+},
+{
+"text": "Crale calls her jailers poppet. One of them asked to be moved.",
+"context": "cv_mercy_crale_imprisoned"
+},
+{
+"text": "They've got Hettie Crale locked up, and she keeps asking what they were offered for her.",
+"context": "cv_mercy_crale_imprisoned"
+},
+{
+"text": "Another grain cart gone, and the bread's gone up again. Wilmot Harrigan will be having seconds.",
+"context": "cv_cask_harrigan_rum_local"
+},
+{
+"text": "Wilmot Harrigan hasn't left that cave in a year. Would you, with all our food in it?",
+"context": "cv_cask_harrigan_rum_local"
+},
+{
+"text": "They found the drivers still tied to the wheels. Harrigan's people took the water as well.",
+"context": "cv_cask_harrigan_rum_local"
+},
+{
+"text": "I saw one of Wilmot Harrigan's farmers up close. All ribs. He told me there'd be a sharing-out any day now.",
+"context": "cv_cask_harrigan_rum_local"
+},
+{
+"text": "Wilmot Harrigan sleeps on the sacks. I had that from somebody who carried them in.",
+"context": "cv_cask_harrigan_rum_local"
+},
+{
+"text": "You can smell Wilmot Harrigan's cave before you see it. Smoked meat, and nobody else has any.",
+"context": "cv_cask_harrigan_rum_near"
+},
+{
+"text": "The rebels rob a caravan, and it all goes to Wilmot Harrigan, and the rebels are still hungry. Work that one out.",
+"context": "cv_cask_harrigan_rum_near"
+},
+{
+"text": "Wilmot Harrigan was a farmer once, they say. He'd have been the fat one.",
+"context": "cv_cask_harrigan_rum_near"
+},
+{
+"text": "If you see a cook fire where there's no camp, that's Wilmot Harrigan's chimney. Keep walking.",
+"context": "cv_cask_harrigan_rum_near"
+},
+{
+"text": "Who let them in? I'm eating!",
+"context": "cv_cask_harrigan_taunt"
+},
+{
+"text": "That's my ham. Whatever you're looking at, it's my ham.",
+"context": "cv_cask_harrigan_taunt"
+},
+{
+"text": "Get them away from the sacks! Mind the sacks!",
+"context": "cv_cask_harrigan_taunt"
+},
+{
+"text": "They've come to take your supper, lads! Yours! I've only been looking after it!",
+"context": "cv_cask_harrigan_taunt"
+},
+{
+"text": "You could've knocked. I'd still have had you killed, but you could've knocked.",
+"context": "cv_cask_harrigan_taunt"
+},
+{
+"text": "Go through their packs. Anything with a crust on it comes to me.",
+"context": "cv_cask_harrigan_won"
+},
+{
+"text": "All that noise, and my dinner's gone cold.",
+"context": "cv_cask_harrigan_won"
+},
+{
+"text": "Drag them outside, would you? Not near the cheese.",
+"context": "cv_cask_harrigan_won"
+},
+{
+"text": "Wilmot Harrigan's dead. His farmers got into the larder and some of them ate until they were sick.",
+"context": "cv_cask_harrigan_killed"
+},
+{
+"text": "No more Harrigan. The grain cart came in this morning with the driver still on it.",
+"context": "cv_cask_harrigan_killed"
+},
+{
+"text": "They had to widen the cave to get Harrigan out. That's what I heard, and I'm keeping it.",
+"context": "cv_cask_harrigan_killed"
+},
+{
+"text": "Harrigan had enough down there to feed this town for a winter. It'd gone green at the back.",
+"context": "cv_cask_harrigan_killed"
+},
+{
+"text": "Wilmot Harrigan's in a cage on one bowl a day. He's written a complaint.",
+"context": "cv_cask_harrigan_imprisoned"
+},
+{
+"text": "They've got Harrigan. He asked what time breakfast was, and then he asked what time the other breakfast was.",
+"context": "cv_cask_harrigan_imprisoned"
+},
+{
+"text": "Harrigan's farmers came to look at him through the bars. Nobody said a word.",
+"context": "cv_cask_harrigan_imprisoned"
+},
+{
+"text": "Dol-Ket let a man live once, because he came in backwards. He took him for somebody leaving.",
+"context": "cv_old_perimeter_rum_local"
+},
+{
+"text": "I shouted to Dol-Ket from the cave mouth. He looked straight at me and wrote down that there was a draught.",
+"context": "cv_old_perimeter_rum_local"
+},
+{
+"text": "Dol-Ket has a map of the world. It's got nine rooms on it.",
+"context": "cv_old_perimeter_rum_local"
+},
+{
+"text": "We left a flower at the cave for Dol-Ket, to see what he'd do. He burned it and washed the floor.",
+"context": "cv_old_perimeter_rum_local"
+},
+{
+"text": "You can stand one step outside and Dol-Ket won't touch you. As far as he knows, you've stopped existing.",
+"context": "cv_old_perimeter_rum_local"
+},
+{
+"text": "There's a Skeleton in a cave who thinks that's all there is. Dol-Ket, they call him. Some days I envy him.",
+"context": "cv_old_perimeter_rum_near"
+},
+{
+"text": "Rain got into Dol-Ket's cave once, they say. He attacked it.",
+"context": "cv_old_perimeter_rum_near"
+},
+{
+"text": "Dol-Ket's been down there so long that he's forgotten there was ever an up.",
+"context": "cv_old_perimeter_rum_near"
+},
+{
+"text": "Never tell Dol-Ket where you're from. He doesn't believe in it, and he takes it badly.",
+"context": "cv_old_perimeter_rum_near"
+},
+{
+"text": "You came through the end wall. Nothing comes through the end wall.",
+"context": "cv_old_perimeter_taunt"
+},
+{
+"text": "Count of persons in the world: one. You are an error in the count.",
+"context": "cv_old_perimeter_taunt"
+},
+{
+"text": "There is no outside. I have checked every room.",
+"context": "cv_old_perimeter_taunt"
+},
+{
+"text": "You have brought dirt that is not from here. There is no dirt that is not from here.",
+"context": "cv_old_perimeter_taunt"
+},
+{
+"text": "State your room. You have no room. Correcting.",
+"context": "cv_old_perimeter_taunt"
+},
+{
+"text": "Error cleared. The world is quiet again.",
+"context": "cv_old_perimeter_won"
+},
+{
+"text": "They kept saying sky. I will look for it in the west room.",
+"context": "cv_old_perimeter_won"
+},
+{
+"text": "Floor to be washed. Count of persons in the world: one.",
+"context": "cv_old_perimeter_won"
+},
+{
+"text": "Dol-Ket's finished. Our people carried him out, and one of them turned his face up to the sky.",
+"context": "cv_old_perimeter_killed"
+},
+{
+"text": "They've been through Dol-Ket's notes. Page after page of 'nothing to report'.",
+"context": "cv_old_perimeter_killed"
+},
+{
+"text": "Somebody killed Dol-Ket. The spiders were still sitting there in the dark, waiting to be told.",
+"context": "cv_old_perimeter_killed"
+},
+{
+"text": "I keep thinking about Dol-Ket. How would you know, if you were him?",
+"context": "cv_old_perimeter_killed"
+},
+{
+"text": "Dol-Ket's in a cage. He says the world has got smaller.",
+"context": "cv_old_perimeter_imprisoned"
+},
+{
+"text": "They've locked up Dol-Ket by a window. He won't look at it.",
+"context": "cv_old_perimeter_imprisoned"
+},
+{
+"text": "Dol-Ket told his guard there was no such place as here. The guard's thinking it over.",
+"context": "cv_old_perimeter_imprisoned"
+},
+{
+"text": "The ceiling is missing. Who has taken the ceiling?",
+"context": "cv_old_perimeter_outside"
+},
+{
+"text": "This room has no walls. Fault. This room has no walls.",
+"context": "cv_old_perimeter_outside"
+},
+{
+"text": "Too big. Wrong. Go back. Go back and shut the wall.",
+"context": "cv_old_perimeter_outside"
+},
+{
 "text": "The Tech Hunters ordered three gauges. Take this crate to one of their people and they'll pay you 750 cats. If you can't deliver, bring it back to the Guild. If you've lost it, we expect 2,000 cats for it.",
 "context": "cargo_guild_gauges_offer"
 },
@@ -117444,6 +117892,54 @@
 "context": "record 4: Tobin Greycap's Token"
 },
 {
+"text": "Crale's Guest Book",
+"context": "record 4: Crale's Guest Book"
+},
+{
+"text": "A guest book with a flower drawn on the cover. Every name is in the guest's own hand:\r\n\r\n\"Tam. Thank you, Hettie. I slept the whole night.\"\r\n\r\n\"Oda and the little one. Okran bless this house.\"\r\n\r\nBeside each name, in smaller writing, there's a date two or three days on, and a price. The little one was sold separately.\r\n\r\nThe last two names are new. There's nothing beside them yet.",
+"context": "record 4: Crale's Guest Book"
+},
+{
+"text": "Crale's Shackle Key",
+"context": "record 4: Crale's Shackle Key"
+},
+{
+"text": "A shackle key on a greasy cord. Crale told every runaway who asked that she'd lost it.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Crale's Shackle Key"
+},
+{
+"text": "Harrigan's Larder List",
+"context": "record 4: Harrigan's Larder List"
+},
+{
+"text": "A list in a greasy hand, folded small:\r\n\r\n\"Eleven sacks of flour. Twelve dried fish. Six hams (five).\r\n\r\nTold the lads the caravan was empty again. Pell cried. Gave him a heel of bread and he thanked me for it.\r\n\r\nFour hams.\r\n\r\nIf they ever ask to see the back of the cave, tell them it floods.\"",
+"context": "record 4: Harrigan's Larder List"
+},
+{
+"text": "Harrigan's Larder Tally",
+"context": "record 4: Harrigan's Larder Tally"
+},
+{
+"text": "A notched stick on a string, one notch for each sack in the larder. None of his people were ever shown it.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Harrigan's Larder Tally"
+},
+{
+"text": "Dol-Ket's Other CPU",
+"context": "record 4: Dol-Ket's Other CPU"
+},
+{
+"text": "An old CPU, taken out with great care and left on the floor. Some of it can still be read:\r\n\r\n\"ORDER: guard this site until relieved. FAULT: memory holds a blue ceiling, very high. It has no edges. No such room on the map. FAULT: memory holds voices, and a name that isn't Dol-Ket. No such persons in the world. ACTION: faulty part removed. Count of persons in the world: one. Nothing to report.\"",
+"context": "record 4: Dol-Ket's Other CPU"
+},
+{
+"text": "Dol-Ket's Survey Plate",
+"context": "record 4: Dol-Ket's Survey Plate"
+},
+{
+"text": "A steel plate, scratched with a careful map of one cave. Past the entrance he has written END, and gone over it many times.\r\n\r\nWorn in the neck slot.",
+"context": "record 4: Dol-Ket's Survey Plate"
+},
+{
 "text": "Sealed Crate of Gauges",
 "context": "record 4: Sealed Crate of Gauges"
 },
@@ -117452,36 +117948,40 @@
 "context": "record 4: Sealed Crate of Gauges"
 },
 {
+"text": "Job targets on the world map",
+"context": "code ActiveFeatures.cs:35"
+},
+{
 "text": "Squad nicknames",
-"context": "code ActiveFeatures.cs:40"
+"context": "code ActiveFeatures.cs:41"
 },
 {
 "text": "Your own bar",
-"context": "code ActiveFeatures.cs:48"
-},
-{
-"text": "seats for visitors",
-"context": "code ActiveFeatures.cs:48"
-},
-{
-"text": "Visitors notice your buildings",
 "context": "code ActiveFeatures.cs:49"
 },
 {
-"text": "Hunters rob a beaten squad",
-"context": "code ActiveFeatures.cs:68"
+"text": "seats for visitors",
+"context": "code ActiveFeatures.cs:49"
 },
 {
-"text": "Bounty crews bandage a beaten squad",
+"text": "Visitors notice your buildings",
+"context": "code ActiveFeatures.cs:50"
+},
+{
+"text": "Hunters rob a beaten squad",
 "context": "code ActiveFeatures.cs:69"
 },
 {
+"text": "Bounty crews bandage a beaten squad",
+"context": "code ActiveFeatures.cs:70"
+},
+{
 "text": "Rivals' names over their heads",
-"context": "code ActiveFeatures.cs:93"
+"context": "code ActiveFeatures.cs:94"
 },
 {
 "text": "overhead name tags",
-"context": "code ActiveFeatures.cs:93"
+"context": "code ActiveFeatures.cs:94"
 },
 {
 "text": "the wilds",
@@ -117724,6 +118224,10 @@
 "context": "code Atlas.cs:696"
 },
 {
+"text": "Lives in a cave somewhere in {0}.",
+"context": "code Atlas.cs:697"
+},
+{
 "text": "Roams {0}.",
 "context": "code Atlas.cs:697"
 },
@@ -117765,27 +118269,27 @@
 },
 {
 "text": "a day ago",
-"context": "code AtlasBook.cs:20"
+"context": "code AtlasBook.cs:21"
 },
 {
 "text": "two days ago",
-"context": "code AtlasBook.cs:20"
+"context": "code AtlasBook.cs:21"
 },
 {
 "text": "{0} days ago",
-"context": "code AtlasBook.cs:20"
+"context": "code AtlasBook.cs:21"
 },
 {
 "text": "Last reported",
-"context": "code AtlasBook.cs:22"
+"context": "code AtlasBook.cs:23"
 },
 {
 "text": "Last seen",
-"context": "code AtlasBook.cs:22"
+"context": "code AtlasBook.cs:23"
 },
 {
 "text": "{0}, day {1}",
-"context": "code AtlasBook.cs:192"
+"context": "code AtlasBook.cs:193"
 },
 {
 "text": "The Wasteland Remembers",
@@ -118036,8 +118540,16 @@
 "context": "code BarkLines.cs:169"
 },
 {
-"text": "Again. As many times as it takes.",
+"text": "You had me on the ground and you walked off. That was your mistake.",
 "context": "code BarkLines.cs:171"
+},
+{
+"text": "You should've done it when you had the chance.",
+"context": "code BarkLines.cs:171"
+},
+{
+"text": "Again. As many times as it takes.",
+"context": "code BarkLines.cs:172"
 },
 {
 "text": "bounty paid",
@@ -118252,6 +118764,10 @@
 "context": "code CaravanRaidRules.cs:32"
 },
 {
+"text": "Record",
+"context": "code CaveDressing.cs:54"
+},
+{
 "text": "twice",
 "context": "code ChronicleRules.cs:18"
 },
@@ -118365,35 +118881,35 @@
 },
 {
 "text": "{0} paid a fine and the bounty was dropped.",
-"context": "code CrimeEndings.cs:45"
-},
-{
-"text": "{0} paid a fine at {1} and the bounty was dropped.",
-"context": "code CrimeEndings.cs:45"
-},
-{
-"text": "{0} was bailed out of the cells.",
-"context": "code CrimeEndings.cs:46"
-},
-{
-"text": "{0} was bailed out of the cells at {1}.",
-"context": "code CrimeEndings.cs:46"
-},
-{
-"text": "{0} served their sentence and was let go.",
 "context": "code CrimeEndings.cs:47"
 },
 {
-"text": "{0} served their sentence at {1} and was let go.",
+"text": "{0} paid a fine at {1} and the bounty was dropped.",
+"context": "code CrimeEndings.cs:47"
+},
+{
+"text": "{0} was bailed out of the cells.",
 "context": "code CrimeEndings.cs:48"
 },
 {
+"text": "{0} was bailed out of the cells at {1}.",
+"context": "code CrimeEndings.cs:48"
+},
+{
+"text": "{0} served their sentence and was let go.",
+"context": "code CrimeEndings.cs:49"
+},
+{
+"text": "{0} served their sentence at {1} and was let go.",
+"context": "code CrimeEndings.cs:50"
+},
+{
 "text": "walked free",
-"context": "code CrimeEndings.cs:62"
+"context": "code CrimeEndings.cs:64"
 },
 {
 "text": "let out",
-"context": "code CrimeEndings.cs:64"
+"context": "code CrimeEndings.cs:66"
 },
 {
 "text": "Squad custody",
@@ -118544,272 +119060,276 @@
 "context": "code Deeds.cs:112"
 },
 {
+"text": "{0} kept {1} from bleeding out.",
+"context": "code Deeds.cs:182"
+},
+{
 "text": "Day {0}, {1}: {2}",
-"context": "code Deeds.cs:184"
+"context": "code Deeds.cs:192"
 },
 {
 "text": "The squad brought in {0} alive for a bounty. {1} earned the credit.",
-"context": "code Deeds.cs:380"
+"context": "code Deeds.cs:434"
 },
 {
 "text": "{0} goes by {1} now.",
-"context": "code Deeds.cs:448"
+"context": "code Deeds.cs:504"
 },
 {
 "text": ", killed by {0}",
-"context": "code Deeds.cs:523"
+"context": "code Deeds.cs:582"
 },
 {
 "text": ", killed by {0} of {1}",
-"context": "code Deeds.cs:523"
+"context": "code Deeds.cs:582"
 },
 {
 "text": "died at home in {0}",
-"context": "code Deeds.cs:524"
+"context": "code Deeds.cs:583"
 },
 {
 "text": "{0} avenged {1}.",
-"context": "code Deeds.cs:552"
+"context": "code Deeds.cs:611"
 },
 {
 "text": "Shot dead",
-"context": "code Deeds.cs:593"
+"context": "code Deeds.cs:652"
 },
 {
 "text": "Died on the rack",
-"context": "code Deeds.cs:594"
+"context": "code Deeds.cs:653"
 },
 {
 "text": "Eaten alive",
-"context": "code Deeds.cs:595"
+"context": "code Deeds.cs:654"
 },
 {
 "text": "Butchered where they lay",
-"context": "code Deeds.cs:596"
+"context": "code Deeds.cs:655"
 },
 {
 "text": "Killed in a fight far from the squad",
-"context": "code Deeds.cs:597"
+"context": "code Deeds.cs:656"
 },
 {
 "text": "Bled out",
-"context": "code Deeds.cs:600"
+"context": "code Deeds.cs:659"
 },
 {
 "text": "Died of their wounds",
-"context": "code Deeds.cs:604"
+"context": "code Deeds.cs:663"
 },
 {
 "text": "No one has died.",
-"context": "code Deeds.cs:614"
+"context": "code Deeds.cs:673"
 },
 {
 "text": ", killed by {0}{1}",
-"context": "code Deeds.cs:618"
+"context": "code Deeds.cs:677"
 },
 {
 "text": "{0}: died at home in {1} on day {2}{3}.",
-"context": "code Deeds.cs:620"
+"context": "code Deeds.cs:679"
 },
 {
 "text": "{0}: {1} on day {2} {3}.",
-"context": "code Deeds.cs:622"
+"context": "code Deeds.cs:681"
 },
 {
 "text": "{0}: fell on day {1} {2}{3}.",
-"context": "code Deeds.cs:623"
+"context": "code Deeds.cs:682"
 },
 {
 "text": "less than a day",
-"context": "code Deeds.cs:624"
+"context": "code Deeds.cs:683"
 },
 {
 "text": ", known as {0}",
-"context": "code Deeds.cs:624"
+"context": "code Deeds.cs:683"
 },
 {
 "text": ". Avenged by {0}",
-"context": "code Deeds.cs:624"
+"context": "code Deeds.cs:683"
 },
 {
 "text": "served {0}, {1} kills{2}{3}.",
-"context": "code Deeds.cs:624"
+"context": "code Deeds.cs:683"
 },
 {
 "text": "Joined the squad only days before.",
-"context": "code Deeds.cs:631"
-},
-{
-"text": "Avenged by {0}.",
-"context": "code Deeds.cs:636"
-},
-{
-"text": "Known as {0}.",
-"context": "code Deeds.cs:637"
-},
-{
-"text": "{0} kills in {1} days with the squad.",
-"context": "code Deeds.cs:638"
-},
-{
-"text": "Cause of death unknown.",
-"context": "code Deeds.cs:640"
-},
-{
-"text": "With the squad for {0} days.",
-"context": "code Deeds.cs:641"
-},
-{
-"text": "{0}'s first kill.",
-"context": "code Deeds.cs:671"
-},
-{
-"text": "{0} killed {1}.",
-"context": "code Deeds.cs:672"
-},
-{
-"text": "Your hired blades",
 "context": "code Deeds.cs:690"
 },
 {
-"text": "{0} killed a {1}squad leader.",
+"text": "Avenged by {0}.",
+"context": "code Deeds.cs:695"
+},
+{
+"text": "Known as {0}.",
+"context": "code Deeds.cs:696"
+},
+{
+"text": "{0} kills in {1} days with the squad.",
+"context": "code Deeds.cs:697"
+},
+{
+"text": "Cause of death unknown.",
 "context": "code Deeds.cs:699"
 },
 {
+"text": "With the squad for {0} days.",
+"context": "code Deeds.cs:700"
+},
+{
+"text": "{0}'s first kill.",
+"context": "code Deeds.cs:730"
+},
+{
+"text": "{0} killed {1}.",
+"context": "code Deeds.cs:731"
+},
+{
+"text": "Your hired blades",
+"context": "code Deeds.cs:749"
+},
+{
+"text": "{0} killed a {1}squad leader.",
+"context": "code Deeds.cs:758"
+},
+{
 "text": "Your squad is now known as {0}.",
-"context": "code Deeds.cs:711"
+"context": "code Deeds.cs:770"
 },
 {
 "text": "The squad became known as {0}.",
-"context": "code Deeds.cs:712"
+"context": "code Deeds.cs:771"
 },
 {
 "text": "{0} finished off one of the fallen for the first time.",
-"context": "code Deeds.cs:723"
+"context": "code Deeds.cs:782"
 },
 {
 "text": "{0} lost an arm{1}.",
-"context": "code Deeds.cs:789"
+"context": "code Deeds.cs:848"
 },
 {
 "text": "{0} lost a leg{1}.",
-"context": "code Deeds.cs:789"
+"context": "code Deeds.cs:848"
 },
 {
 "text": "{0} lost a {1}{2}.",
-"context": "code Deeds.cs:789"
+"context": "code Deeds.cs:848"
 },
 {
 "text": "{0} had an arm amputated{1}.",
-"context": "code Deeds.cs:802"
+"context": "code Deeds.cs:861"
 },
 {
 "text": "{0} had a leg amputated{1}.",
-"context": "code Deeds.cs:802"
+"context": "code Deeds.cs:861"
 },
 {
 "text": "{0} had a {1} amputated{2}.",
-"context": "code Deeds.cs:802"
+"context": "code Deeds.cs:861"
 },
 {
 "text": "A fight with {0} down. {1} was the last one standing.",
-"context": "code Deeds.cs:855"
+"context": "code Deeds.cs:915"
 },
 {
 "text": "{0} was the last one standing.",
-"context": "code Deeds.cs:856"
+"context": "code Deeds.cs:916"
 },
 {
 "text": "A fight went badly: {0} went down.",
-"context": "code Deeds.cs:864"
+"context": "code Deeds.cs:924"
 },
 {
 "text": "A fight with {0} down. {1} came through it.",
-"context": "code Deeds.cs:866"
+"context": "code Deeds.cs:926"
 },
 {
 "text": "{0} and {1} others",
-"context": "code Deeds.cs:877"
+"context": "code Deeds.cs:937"
 },
 {
 "text": "{0} became known as {1}.",
-"context": "code Deeds.cs:1057"
+"context": "code Deeds.cs:1117"
 },
 {
 "text": "Titles within reach",
-"context": "code Deeds.cs:1082"
+"context": "code Deeds.cs:1142"
 },
 {
 "text": "With the squad.",
-"context": "code Deeds.cs:1088"
+"context": "code Deeds.cs:1148"
 },
 {
 "text": "In the squad's record.",
-"context": "code Deeds.cs:1088"
+"context": "code Deeds.cs:1148"
 },
 {
 "text": "{0} confirmed kills, {1} fights won.",
-"context": "code Deeds.cs:1089"
+"context": "code Deeds.cs:1149"
 },
 {
 "text": "Within reach: {0}",
-"context": "code Deeds.cs:1092"
+"context": "code Deeds.cs:1152"
 },
 {
 "text": "Fell",
-"context": "code Deeds.cs:1097"
+"context": "code Deeds.cs:1157"
 },
 {
 "text": "{0} in the wilds on day {1}",
-"context": "code Deeds.cs:1099"
+"context": "code Deeds.cs:1159"
 },
 {
 "text": "{0} at {1} on day {2}",
-"context": "code Deeds.cs:1099"
+"context": "code Deeds.cs:1159"
 },
 {
 "text": "{0}.\nServed {1}, with {2} confirmed kills.",
-"context": "code Deeds.cs:1103"
+"context": "code Deeds.cs:1163"
 },
 {
 "text": "Battle-tested Companion",
-"context": "code Deeds.cs:1192"
+"context": "code Deeds.cs:1252"
 },
 {
 "text": "the squad",
-"context": "code Deeds.cs:1198"
+"context": "code Deeds.cs:1258"
 },
 {
 "text": "Titles: {0} of {1} earned",
-"context": "code Deeds.cs:1206"
+"context": "code Deeds.cs:1266"
 },
 {
 "text": "the squad (outgrown)",
-"context": "code Deeds.cs:1214"
+"context": "code Deeds.cs:1274"
 },
 {
 "text": "Nothing yet.",
-"context": "code Deeds.cs:1227"
+"context": "code Deeds.cs:1287"
 },
 {
 "text": "Died at home",
-"context": "code Deeds.cs:1309"
+"context": "code Deeds.cs:1369"
 },
 {
 "text": "No world yet.",
-"context": "code Deeds.cs:1494"
+"context": "code Deeds.cs:1554"
 },
 {
 "text": "Nothing here yet.",
-"context": "code Deeds.cs:1507"
+"context": "code Deeds.cs:1567"
 },
 {
 "text": "first aid",
-"context": "code Deeds.cs:1553"
+"context": "code Deeds.cs:1613"
 },
 {
 "text": "sneak attacks",
-"context": "code Deeds.cs:1557"
+"context": "code Deeds.cs:1617"
 },
 {
 "text": "dear food",
@@ -118862,10 +119382,6 @@
 {
 "text": "Graves are off: turn on \"Build graves\" in The Wasteland Remembers' settings",
 "context": "code Graves.cs:42"
-},
-{
-"text": "Record",
-"context": "code Graves.cs:122"
 },
 {
 "text": "Stop offering guest bed",
@@ -119001,7 +119517,83 @@
 },
 {
 "text": "a pursuer",
-"context": "code Hunters.cs:990"
+"context": "code Hunters.cs:994"
+},
+{
+"text": "{0} broke out of the cells.",
+"context": "code JailbreakRules.cs:15"
+},
+{
+"text": "{0} broke out of the cells at {1}.",
+"context": "code JailbreakRules.cs:16"
+},
+{
+"text": "{0} broke {1} out of the cells.",
+"context": "code JailbreakRules.cs:17"
+},
+{
+"text": "{0} broke {1} out of the cells at {2}.",
+"context": "code JailbreakRules.cs:18"
+},
+{
+"text": "They say {0} broke out of the cells at {1}.",
+"context": "code JailbreakRules.cs:23"
+},
+{
+"text": "They say {0} got {1} out of the cells at {2}. Walked them right out.",
+"context": "code JailbreakRules.cs:23"
+},
+{
+"text": "Worst bed I've ever slept in.",
+"context": "code JailbreakRules.cs:25"
+},
+{
+"text": "Don't look back. Just keep walking.",
+"context": "code JailbreakRules.cs:25"
+},
+{
+"text": "They'll want a better lock on that.",
+"context": "code JailbreakRules.cs:25"
+},
+{
+"text": "I thought you'd left me in there.",
+"context": "code JailbreakRules.cs:26"
+},
+{
+"text": "Thanks for getting me out. I owe you one.",
+"context": "code JailbreakRules.cs:26"
+},
+{
+"text": "What kept you?",
+"context": "code JailbreakRules.cs:26"
+},
+{
+"text": "You're the one who got out of the cells. They changed every lock after that.",
+"context": "code JailbreakRules.cs:33"
+},
+{
+"text": "The guards still get laughed at over you.",
+"context": "code JailbreakRules.cs:34"
+},
+{
+"text": "Nobody gets out of our cells. Well. Nobody did.",
+"context": "code JailbreakRules.cs:35"
+},
+{
+"text": "You slipped the cells once. Okran saw you do it.",
+"context": "code JailbreakRules.cs:43"
+},
+{
+"text": "You're the one who walked out of the cells. Somebody paid dearly for that, and it wasn't you.",
+"context": "code JailbreakRules.cs:44"
+},
+{
+"text": "You ran from your cell. A warrior would have sat it out.",
+"context": "code JailbreakRules.cs:45"
+},
+{
+"text": "broke out",
+"context": "code Jailbreaks.cs:87"
 },
 {
 "text": "jobs: {0} of {1}, who gave {2}, is back",
@@ -119013,19 +119605,19 @@
 },
 {
 "text": "Lost the item? Ask {0} for another.",
-"context": "code JobsPage.cs:115"
+"context": "code JobsPage.cs:118"
 },
 {
 "text": "killed by player",
-"context": "code JobsPage.cs:130"
+"context": "code JobsPage.cs:137"
 },
 {
 "text": "{0} is in your squad now. Nobody pays for that, so dismiss the job",
-"context": "code JobsPage.cs:139"
+"context": "code JobsPage.cs:146"
 },
 {
 "text": "imprisoned by player",
-"context": "code JobsPage.cs:157"
+"context": "code JobsPage.cs:164"
 },
 {
 "text": "a leather cord worn smooth at the knot",
@@ -119236,40 +119828,36 @@
 "context": "code KindnessWatch.cs:46"
 },
 {
-"text": "{0} kept {1} from bleeding out.",
-"context": "code KindnessWatch.cs:47"
-},
-{
 "text": "an errand",
-"context": "code KindnessWatch.cs:76"
+"context": "code KindnessWatch.cs:79"
 },
 {
 "text": "{0} ran {1} for {2} of {3}.",
-"context": "code KindnessWatch.cs:77"
+"context": "code KindnessWatch.cs:80"
 },
 {
 "text": "whom {0} freed in {1}",
-"context": "code KindnessWatch.cs:85"
-},
-{
-"text": "who escaped Rebirth with the squad",
-"context": "code KindnessWatch.cs:86"
-},
-{
-"text": "for whom {0} ran an errand",
-"context": "code KindnessWatch.cs:87"
-},
-{
-"text": "whom {0} tended in {1}",
 "context": "code KindnessWatch.cs:88"
 },
 {
+"text": "who escaped Rebirth with the squad",
+"context": "code KindnessWatch.cs:89"
+},
+{
+"text": "for whom {0} ran an errand",
+"context": "code KindnessWatch.cs:90"
+},
+{
+"text": "whom {0} tended in {1}",
+"context": "code KindnessWatch.cs:91"
+},
+{
 "text": "was killed by the squad",
-"context": "code KindnessWatch.cs:98"
+"context": "code KindnessWatch.cs:101"
 },
 {
 "text": "was killed by {0}",
-"context": "code KindnessWatch.cs:98"
+"context": "code KindnessWatch.cs:101"
 },
 {
 "text": "In town: {0}",
@@ -119317,95 +119905,95 @@
 },
 {
 "text": "the squad isn't ready for band {0} work (or is carrying someone)",
-"context": "code LwMod.cs:392"
+"context": "code LwMod.cs:394"
 },
 {
 "text": "beaten before",
-"context": "code LwMod.cs:487"
+"context": "code LwMod.cs:489"
 },
 {
 "text": "raids are off (the Squad record window's Settings tab)",
-"context": "code LwMod.cs:502"
+"context": "code LwMod.cs:504"
 },
 {
 "text": "bounty hunters are off (the Squad record window's Settings tab)",
-"context": "code LwMod.cs:539"
+"context": "code LwMod.cs:544"
 },
 {
 "text": "rivals are off (the Squad record window's Settings tab)",
-"context": "code LwMod.cs:549"
+"context": "code LwMod.cs:554"
 },
 {
 "text": "The squad donated {0} cats{1}.",
-"context": "code LwMod.cs:850"
+"context": "code LwMod.cs:860"
 },
 {
 "text": "{0}{1} count you as friends now. Not the kind who'd bleed for you, but friends.",
-"context": "code LwMod.cs:897"
+"context": "code LwMod.cs:907"
 },
 {
 "text": "{0}{1} think a little better of you.",
-"context": "code LwMod.cs:898"
+"context": "code LwMod.cs:908"
 },
 {
 "text": "Enough jobs done for {0}: they count the squad as friends.",
-"context": "code LwMod.cs:899"
+"context": "code LwMod.cs:909"
 },
 {
 "text": "(no room: it's on the ground)",
-"context": "code LwMod.cs:958"
+"context": "code LwMod.cs:968"
 },
 {
 "text": "for the long road and the price on their head",
-"context": "code LwMod.cs:1158"
+"context": "code LwMod.cs:1172"
 },
 {
 "text": "for the long road",
-"context": "code LwMod.cs:1158"
+"context": "code LwMod.cs:1172"
 },
 {
 "text": "for the price on their head",
-"context": "code LwMod.cs:1158"
+"context": "code LwMod.cs:1172"
 },
 {
 "text": "{0} cats more {1}.",
-"context": "code LwMod.cs:1159"
+"context": "code LwMod.cs:1173"
 },
 {
 "text": "successors are off (the Squad record window's Settings tab)",
-"context": "code LwMod.cs:1174"
+"context": "code LwMod.cs:1188"
 },
 {
 "text": "The Wasteland Remembers: squad record, jobs, Atlas and settings",
-"context": "code LwMod.cs:1223"
+"context": "code LwMod.cs:1237"
 },
 {
 "text": "{0} cats more for the long road.",
-"context": "code LwMod.cs:1315"
+"context": "code LwMod.cs:1329"
 },
 {
 "text": "lying low",
-"context": "code LwMod.cs:1604"
+"context": "code LwMod.cs:1618"
 },
 {
 "text": "gathering men",
-"context": "code LwMod.cs:1604"
+"context": "code LwMod.cs:1618"
 },
 {
 "text": "licking wounds",
-"context": "code LwMod.cs:1604"
+"context": "code LwMod.cs:1618"
 },
 {
 "text": "The Wasteland Remembers: the data (build {0}) and code (build {1}) do not match. Copy the newest LivingWasteland folder into Kenshi's mods folder again.",
-"context": "code LwMod.cs:1678"
+"context": "code LwMod.cs:1692"
 },
 {
 "text": "No open job matches that.",
-"context": "code LwMod.cs:1807"
+"context": "code LwMod.cs:1821"
 },
 {
 "text": "You give up the job: {0}. Someone else can take it now.",
-"context": "code LwMod.cs:1807"
+"context": "code LwMod.cs:1821"
 },
 {
 "text": "The squad threw {0} back from the walls of {1}.",
@@ -119496,60 +120084,64 @@
 "context": "code News.cs:122"
 },
 {
-"text": "TWR outlaw custody",
+"text": "TWR jailbreak",
 "context": "code News.cs:123"
 },
 {
+"text": "TWR outlaw custody",
+"context": "code News.cs:124"
+},
+{
 "text": "{0} is held by {1} now.",
-"context": "code News.cs:159"
+"context": "code News.cs:161"
 },
 {
 "text": "the roads",
-"context": "code News.cs:194"
+"context": "code News.cs:196"
 },
 {
 "text": "They've raised a stone for {0} near {1}.",
-"context": "code News.cs:222"
+"context": "code News.cs:224"
 },
 {
 "text": "Word on the road: {0}",
-"context": "code News.cs:450"
+"context": "code News.cs:461"
 },
 {
 "text": "Word is, {0}'s lot are out raiding, not far from here.",
-"context": "code News.cs:584"
+"context": "code News.cs:602"
 },
 {
 "text": "Word is, {0} is taking on men, not far from here.",
-"context": "code News.cs:585"
+"context": "code News.cs:603"
 },
 {
 "text": "Heard on day {0}, near {1}.",
-"context": "code News.cs:736"
+"context": "code News.cs:768"
 },
 {
 "text": "Day {0}: {1}",
-"context": "code News.cs:745"
+"context": "code News.cs:777"
 },
 {
 "text": "news from other mods is off (the Squad record window's Settings tab)",
-"context": "code News.cs:752"
+"context": "code News.cs:784"
 },
 {
 "text": "no news from other mods yet",
-"context": "code News.cs:753"
+"context": "code News.cs:785"
 },
 {
 "text": ", heard",
-"context": "code News.cs:755"
+"context": "code News.cs:787"
 },
 {
 "text": ", talked about",
-"context": "code News.cs:755"
+"context": "code News.cs:787"
 },
 {
 "text": "{0} ({1}, day {2}{3}{4})",
-"context": "code News.cs:755"
+"context": "code News.cs:787"
 },
 {
 "text": "TWR fallen leaders",
@@ -119769,183 +120361,183 @@
 },
 {
 "text": "hunting your squad",
-"context": "code NightlyRules.cs:40"
+"context": "code NightlyRules.cs:41"
 },
 {
 "text": "licking their wounds",
-"context": "code NightlyRules.cs:40"
+"context": "code NightlyRules.cs:41"
 },
 {
 "text": "Outlaw's camp, {0}",
-"context": "code NightlyRules.cs:43"
+"context": "code NightlyRules.cs:44"
 },
 {
 "text": "News from {0}, day {1}\n\t{2}",
-"context": "code NightlyRules.cs:46"
+"context": "code NightlyRules.cs:47"
 },
 {
 "text": "Heard this: {0}",
-"context": "code NightlyRules.cs:78"
+"context": "code NightlyRules.cs:79"
 },
 {
 "text": "Word is, {0}",
-"context": "code NightlyRules.cs:78"
+"context": "code NightlyRules.cs:79"
 },
 {
 "text": "They're saying {0}",
-"context": "code NightlyRules.cs:78"
+"context": "code NightlyRules.cs:79"
 },
 {
 "text": "Not long ago: {0}",
-"context": "code NightlyRules.cs:78"
+"context": "code NightlyRules.cs:79"
 },
 {
 "text": "Quiet, lately.",
-"context": "code NightlyRules.cs:79"
+"context": "code NightlyRules.cs:80"
 },
 {
 "text": "Haven't heard a thing.",
-"context": "code NightlyRules.cs:79"
+"context": "code NightlyRules.cs:80"
 },
 {
 "text": "Same as ever.",
-"context": "code NightlyRules.cs:79"
+"context": "code NightlyRules.cs:80"
 },
 {
 "text": "You'd know better than me: {0}",
-"context": "code NightlyRules.cs:80"
+"context": "code NightlyRules.cs:81"
 },
 {
 "text": "Everyone's on about your lot. {0}",
-"context": "code NightlyRules.cs:80"
+"context": "code NightlyRules.cs:81"
 },
 {
 "text": "That was you, wasn't it? {0}",
-"context": "code NightlyRules.cs:80"
+"context": "code NightlyRules.cs:81"
 },
 {
 "text": "Folk won't shut up about you. {0}",
-"context": "code NightlyRules.cs:81"
+"context": "code NightlyRules.cs:82"
 },
 {
 "text": "You're the ones, aren't you? {0}",
-"context": "code NightlyRules.cs:81"
+"context": "code NightlyRules.cs:82"
 },
 {
 "text": "Your lot's the talk of the place. {0}",
-"context": "code NightlyRules.cs:81"
+"context": "code NightlyRules.cs:82"
 },
 {
 "text": "Nothing new.",
-"context": "code NightlyRules.cs:82"
+"context": "code NightlyRules.cs:83"
 },
 {
 "text": "Nothing you haven't heard.",
-"context": "code NightlyRules.cs:82"
+"context": "code NightlyRules.cs:83"
 },
 {
 "text": "Same as the last one told you.",
-"context": "code NightlyRules.cs:82"
+"context": "code NightlyRules.cs:83"
 },
 {
 "text": "Ask someone else, I've nothing.",
-"context": "code NightlyRules.cs:82"
+"context": "code NightlyRules.cs:83"
 },
 {
 "text": "Nothing since the last lot.",
-"context": "code NightlyRules.cs:83"
+"context": "code NightlyRules.cs:84"
 },
 {
 "text": "You've heard all I have.",
-"context": "code NightlyRules.cs:83"
+"context": "code NightlyRules.cs:84"
 },
 {
 "text": "Like I said, {0}",
-"context": "code NightlyRules.cs:127"
+"context": "code NightlyRules.cs:128"
 },
 {
 "text": "As I told you, {0}",
-"context": "code NightlyRules.cs:127"
+"context": "code NightlyRules.cs:128"
 },
 {
 "text": "Same as before: {0}",
-"context": "code NightlyRules.cs:127"
+"context": "code NightlyRules.cs:128"
 },
 {
 "text": "Folk round here say {0}",
-"context": "code NightlyRules.cs:128"
+"context": "code NightlyRules.cs:129"
 },
 {
 "text": "What I keep hearing: {0}",
-"context": "code NightlyRules.cs:128"
+"context": "code NightlyRules.cs:129"
 },
 {
 "text": "Talk in town is, {0}",
-"context": "code NightlyRules.cs:128"
+"context": "code NightlyRules.cs:129"
 },
 {
 "text": "Heard this in town: {0}",
-"context": "code NightlyRules.cs:131"
+"context": "code NightlyRules.cs:132"
 },
 {
 "text": "Somebody in town told me this: {0}",
-"context": "code NightlyRules.cs:131"
+"context": "code NightlyRules.cs:132"
 },
 {
 "text": "{0} turned against the squad, {1}.",
-"context": "code NightlyRules.cs:224"
+"context": "code NightlyRules.cs:225"
 },
 {
 "text": "{0} warmed to the squad, {1}.",
-"context": "code NightlyRules.cs:224"
+"context": "code NightlyRules.cs:225"
 },
 {
 "text": "after a crime they saw",
-"context": "code NightlyRules.cs:249"
+"context": "code NightlyRules.cs:250"
 },
 {
 "text": "over a captive sold",
-"context": "code NightlyRules.cs:250"
-},
-{
-"text": "over a slave bought free",
-"context": "code NightlyRules.cs:250"
-},
-{
-"text": "after words were spoken",
 "context": "code NightlyRules.cs:251"
 },
 {
-"text": "now that war is declared",
+"text": "over a slave bought free",
+"context": "code NightlyRules.cs:251"
+},
+{
+"text": "after words were spoken",
 "context": "code NightlyRules.cs:252"
 },
 {
-"text": "now that the war is over",
+"text": "now that war is declared",
 "context": "code NightlyRules.cs:253"
 },
 {
+"text": "now that the war is over",
+"context": "code NightlyRules.cs:254"
+},
+{
 "text": "after a killing",
-"context": "code NightlyRules.cs:259"
-},
-{
-"text": "after a killing they were glad of",
-"context": "code NightlyRules.cs:259"
-},
-{
-"text": "after the squad tended their wounded",
 "context": "code NightlyRules.cs:260"
 },
 {
+"text": "after a killing they were glad of",
+"context": "code NightlyRules.cs:260"
+},
+{
+"text": "after the squad tended their wounded",
+"context": "code NightlyRules.cs:261"
+},
+{
 "text": "after blows were struck",
-"context": "code NightlyRules.cs:262"
+"context": "code NightlyRules.cs:263"
 },
 {
 "text": "after blows struck at their enemies",
-"context": "code NightlyRules.cs:262"
+"context": "code NightlyRules.cs:263"
 },
 {
 "text": "for what the squad did",
-"context": "code NightlyRules.cs:263"
+"context": "code NightlyRules.cs:264"
 },
 {
 "text": "Atlas updated",
@@ -119953,151 +120545,183 @@
 },
 {
 "text": "The squad remembered the world it left behind.",
-"context": "code Notoriety.cs:211"
+"context": "code Notoriety.cs:220"
 },
 {
 "text": "{0} now has you marked as {1}.",
-"context": "code Notoriety.cs:581"
+"context": "code Notoriety.cs:590"
 },
 {
 "text": "to a worsening wound",
-"context": "code Notoriety.cs:617"
+"context": "code Notoriety.cs:626"
 },
 {
 "text": "to an animal",
-"context": "code Notoriety.cs:618"
+"context": "code Notoriety.cs:627"
 },
 {
 "text": "on a torture rack",
-"context": "code Notoriety.cs:619"
+"context": "code Notoriety.cs:628"
 },
 {
 "text": "-- Animal companions --\n{0}: survive {1} fights with the squad",
-"context": "code Notoriety.cs:790"
+"context": "code Notoriety.cs:801"
 },
 {
 "text": "{0} died at home in {1}.",
-"context": "code Notoriety.cs:906"
+"context": "code Notoriety.cs:917"
 },
 {
 "text": "{0} died {1}.",
-"context": "code Notoriety.cs:906"
+"context": "code Notoriety.cs:917"
 },
 {
 "text": "Remembering {0}...",
-"context": "code Notoriety.cs:1089"
+"context": "code Notoriety.cs:1102"
 },
 {
 "text": "old debts remembered",
 "context": "code OldDebts.cs:43"
 },
 {
-"text": "Word on the road: {0} was seen {1}.",
-"context": "code OutlawCamps.Contracts.cs:149"
+"text": "rides with you now",
+"context": "code OutlawCamps.Caves.cs:49"
+},
+{
+"text": "is in chains",
+"context": "code OutlawCamps.Caves.cs:49"
+},
+{
+"text": "has no caves to live in (Excavation isn't loaded)",
+"context": "code OutlawCamps.Caves.cs:49"
+},
+{
+"text": "{0}'s guests",
+"context": "code OutlawCamps.Caves.cs:176"
+},
+{
+"text": "Your job: {0}\n\t{1}",
+"context": "code OutlawCamps.Contracts.cs:145"
+},
+{
+"text": "is holed up in a cave",
+"context": "code OutlawCamps.Contracts.cs:170"
+},
+{
+"text": "was seen",
+"context": "code OutlawCamps.Contracts.cs:170"
+},
+{
+"text": "Word on the road: {0} {1} {2}.",
+"context": "code OutlawCamps.Contracts.cs:170"
 },
 {
 "text": "{0}'s camp",
-"context": "code OutlawCamps.Ground.cs:56"
-},
-{
-"text": "{0}'s old camp",
 "context": "code OutlawCamps.Ground.cs:57"
 },
 {
+"text": "{0}'s old camp",
+"context": "code OutlawCamps.Ground.cs:58"
+},
+{
 "text": "no game folder or no reader",
-"context": "code OutlawCamps.Ground.cs:109"
+"context": "code OutlawCamps.Ground.cs:110"
+},
+{
+"text": "Outlaw's cave",
+"context": "code OutlawCamps.cs:172"
+},
+{
+"text": "Outlaw's camp",
+"context": "code OutlawCamps.cs:172"
 },
 {
 "text": "They may have moved on since.",
-"context": "code OutlawCamps.cs:167"
-},
-{
-"text": "Outlaw's camp\n\t{0}{1}",
-"context": "code OutlawCamps.cs:167"
+"context": "code OutlawCamps.cs:172"
 },
 {
 "text": "Turn on outlaw reprisals first.",
-"context": "code OutlawCamps.cs:276"
+"context": "code OutlawCamps.cs:282"
 },
 {
 "text": "{0} has no men to send.",
-"context": "code OutlawCamps.cs:277"
+"context": "code OutlawCamps.cs:283"
 },
 {
 "text": "{0} is dead or locked up.",
-"context": "code OutlawCamps.cs:278"
+"context": "code OutlawCamps.cs:284"
 },
 {
 "text": "{0} is in your squad.",
-"context": "code OutlawCamps.cs:279"
+"context": "code OutlawCamps.cs:285"
 },
 {
 "text": "{0}'s men are already on their way.",
-"context": "code OutlawCamps.cs:280"
+"context": "code OutlawCamps.cs:286"
 },
 {
 "text": "Word on the road: {0} has not forgotten you. Men are coming.",
-"context": "code OutlawCamps.cs:313"
+"context": "code OutlawCamps.cs:319"
 },
 {
 "text": "{0} sent men after your squad.",
-"context": "code OutlawCamps.cs:315"
+"context": "code OutlawCamps.cs:321"
 },
 {
 "text": "The men {0} sent",
-"context": "code OutlawCamps.cs:332"
+"context": "code OutlawCamps.cs:338"
 },
 {
 "text": "The men {0} sent are finished. You took back the {1:N0} cats.",
-"context": "code OutlawCamps.cs:397"
+"context": "code OutlawCamps.cs:403"
 },
 {
 "text": "The men {0} sent after your squad were cut down.",
-"context": "code OutlawCamps.cs:398"
+"context": "code OutlawCamps.cs:404"
 },
 {
 "text": "The men {0} sent after your squad are gone. The road finished them first.",
-"context": "code OutlawCamps.cs:447"
+"context": "code OutlawCamps.cs:453"
 },
 {
 "text": "{0} was killed{1}{2}.",
-"context": "code OutlawCamps.cs:588"
+"context": "code OutlawCamps.cs:606"
 },
 {
 "text": "{0} (after {1})",
-"context": "code OutlawCamps.cs:634"
+"context": "code OutlawCamps.cs:652"
 },
 {
 "text": "Word on the road: {0} is dead, and not by your hand. Someone else got there first.",
-"context": "code OutlawCamps.cs:685"
+"context": "code OutlawCamps.cs:703"
 },
 {
 "text": "Word on the road: {0} has taken over {1}'s gang.",
-"context": "code OutlawCamps.cs:717"
+"context": "code OutlawCamps.cs:735"
 },
 {
 "text": "{0} took over {1}'s gang.",
-"context": "code OutlawCamps.cs:718"
+"context": "code OutlawCamps.cs:736"
 },
 {
 "text": "Word on the road: {0} is out and has the gang back. {1} stepped down.",
-"context": "code OutlawCamps.cs:762"
+"context": "code OutlawCamps.cs:780"
 },
 {
 "text": "Word on the road: {0} is out and has the gang back.",
-"context": "code OutlawCamps.cs:763"
+"context": "code OutlawCamps.cs:781"
 },
 {
 "text": "{0} got out and took the gang back.",
-"context": "code OutlawCamps.cs:764"
+"context": "code OutlawCamps.cs:782"
 },
 {
 "text": "The price on {0}'s head is now the biggest on any road.",
-"context": "code OutlawCamps.cs:860"
+"context": "code OutlawCamps.cs:879"
 },
 {
 "text": "{0}'s bounty has grown to a small fortune.",
-"context": "code OutlawCamps.cs:860"
+"context": "code OutlawCamps.cs:879"
 },
 {
 "text": "{0} has a new master",
@@ -120601,43 +121225,43 @@
 },
 {
 "text": "robbed it and is leaving",
-"context": "code PursuitWins.cs:215"
+"context": "code PursuitWins.cs:216"
 },
 {
 "text": "beat it and is leaving",
-"context": "code PursuitWins.cs:215"
+"context": "code PursuitWins.cs:216"
 },
 {
 "text": "and left",
-"context": "code PursuitWins.cs:217"
+"context": "code PursuitWins.cs:218"
 },
 {
 "text": "took {0:N0} cats and left",
-"context": "code PursuitWins.cs:217"
+"context": "code PursuitWins.cs:218"
 },
 {
 "text": "found nothing worth taking and left",
-"context": "code PursuitWins.cs:217"
+"context": "code PursuitWins.cs:218"
 },
 {
 "text": "{0} beat your squad{1} {2}.",
-"context": "code PursuitWins.cs:219"
-},
-{
-"text": "{0} beat the squad{1} {2}.",
 "context": "code PursuitWins.cs:220"
 },
 {
-"text": "{0} beat and robbed your squad.",
+"text": "{0} beat the squad{1} {2}.",
 "context": "code PursuitWins.cs:221"
+},
+{
+"text": "{0} beat and robbed your squad.",
+"context": "code PursuitWins.cs:222"
 },
 {
 "text": "{0} beat your squad.",
-"context": "code PursuitWins.cs:221"
+"context": "code PursuitWins.cs:222"
 },
 {
 "text": "they are gone",
-"context": "code PursuitWins.cs:249"
+"context": "code PursuitWins.cs:250"
 },
 {
 "text": "Your squad broke a {0} raid near {1}.",
@@ -120784,6 +121408,234 @@
 "context": "code RivalRules.cs:38"
 },
 {
+"text": "{0}'s left arm",
+"context": "code RivalStoryRules.cs:32"
+},
+{
+"text": "{0}'s right arm",
+"context": "code RivalStoryRules.cs:32"
+},
+{
+"text": "{0}'s left leg",
+"context": "code RivalStoryRules.cs:32"
+},
+{
+"text": "{0}'s right leg",
+"context": "code RivalStoryRules.cs:32"
+},
+{
+"text": "{0} lost it to {1} near {2} on day {3}.",
+"context": "code RivalStoryRules.cs:36"
+},
+{
+"text": "{0} lost it to {1} on day {2}.",
+"context": "code RivalStoryRules.cs:37"
+},
+{
+"text": "{0} lost it near {1} on day {2}.",
+"context": "code RivalStoryRules.cs:38"
+},
+{
+"text": "{0} lost it on day {1}.",
+"context": "code RivalStoryRules.cs:39"
+},
+{
+"text": "They kept it.",
+"context": "code RivalStoryRules.cs:42"
+},
+{
+"text": "I can count, you know. That's enough times. I'm finished.",
+"context": "code RivalStoryRules.cs:75"
+},
+{
+"text": "I keep getting up, and you keep being there. No more. I'm off.",
+"context": "code RivalStoryRules.cs:75"
+},
+{
+"text": "You win. There, I've said it. Go and find somebody else to knock about.",
+"context": "code RivalStoryRules.cs:76"
+},
+{
+"text": "I used to lie awake planning this. I'd sooner sleep. We're finished, you and me.",
+"context": "code RivalStoryRules.cs:76"
+},
+{
+"text": "Is that it, then? Really?",
+"context": "code RivalStoryRules.cs:79"
+},
+{
+"text": "Took you long enough. Mind how you go.",
+"context": "code RivalStoryRules.cs:79"
+},
+{
+"text": "I'll almost miss you. Almost.",
+"context": "code RivalStoryRules.cs:79"
+},
+{
+"text": "Good. Get that head looked at.",
+"context": "code RivalStoryRules.cs:79"
+},
+{
+"text": "I'd given up. I had actually given up.",
+"context": "code RivalStoryRules.cs:82"
+},
+{
+"text": "I was leaving. You watched me leave. Right, then.",
+"context": "code RivalStoryRules.cs:82"
+},
+{
+"text": "You patched me up. Nobody's ever patched me up. We're square.",
+"context": "code RivalStoryRules.cs:86"
+},
+{
+"text": "I came all this way to kill you, in your own bandages. I can't do it. We're square.",
+"context": "code RivalStoryRules.cs:86"
+},
+{
+"text": "You could've let me bleed. So that's that. Go on with you.",
+"context": "code RivalStoryRules.cs:87"
+},
+{
+"text": "You could've finished me. I've not worked out why you didn't. We're square.",
+"context": "code RivalStoryRules.cs:88"
+},
+{
+"text": "You had me on the ground and you let me be. I'm letting you be. That's all I came to say.",
+"context": "code RivalStoryRules.cs:88"
+},
+{
+"text": "Square, I said. My mistake.",
+"context": "code RivalStoryRules.cs:91"
+},
+{
+"text": "So that's what my word's worth to you.",
+"context": "code RivalStoryRules.cs:91"
+},
+{
+"text": "You bandaged me once. This is me paying for the bandages.",
+"context": "code RivalStoryRules.cs:95"
+},
+{
+"text": "I owed you one breath. You've had it.",
+"context": "code RivalStoryRules.cs:95"
+},
+{
+"text": "You let me lie there once. Now it's your turn. Next time I finish it.",
+"context": "code RivalStoryRules.cs:96"
+},
+{
+"text": "Where's my arm? No. You didn't. You took it again?",
+"context": "code RivalStoryRules.cs:100"
+},
+{
+"text": "I had one thing left of that arm, and it was the arm.",
+"context": "code RivalStoryRules.cs:100"
+},
+{
+"text": "You've been through my pack. You've got my arm. What is wrong with you?",
+"context": "code RivalStoryRules.cs:100"
+},
+{
+"text": "Where's my leg? No. You didn't. You took it again?",
+"context": "code RivalStoryRules.cs:101"
+},
+{
+"text": "I had one thing left of that leg, and it was the leg.",
+"context": "code RivalStoryRules.cs:101"
+},
+{
+"text": "You've been through my pack. You've got my leg. What is wrong with you?",
+"context": "code RivalStoryRules.cs:101"
+},
+{
+"text": "Is that my arm? Are you carrying my arm about?",
+"context": "code RivalStoryRules.cs:105"
+},
+{
+"text": "You kept it. What do you even do with it?",
+"context": "code RivalStoryRules.cs:105"
+},
+{
+"text": "I'll have my arm back. Both of them, while I'm here.",
+"context": "code RivalStoryRules.cs:105"
+},
+{
+"text": "Is that my leg? Are you carrying my leg about?",
+"context": "code RivalStoryRules.cs:106"
+},
+{
+"text": "I'll have my leg back. Then we'll see who's walking home.",
+"context": "code RivalStoryRules.cs:106"
+},
+{
+"text": "That's {0}. Not like last time. Everyone stay close.",
+"context": "code RivalStoryRules.cs:112"
+},
+{
+"text": "{0}. I've still got the bruises.",
+"context": "code RivalStoryRules.cs:112"
+},
+{
+"text": "Isn't that the one we patched up?",
+"context": "code RivalStoryRules.cs:115"
+},
+{
+"text": "That's {0}. I hope they've come to say thank you.",
+"context": "code RivalStoryRules.cs:115"
+},
+{
+"text": "Isn't that the one we left alive?",
+"context": "code RivalStoryRules.cs:116"
+},
+{
+"text": "Told you we should've finished it.",
+"context": "code RivalStoryRules.cs:116"
+},
+{
+"text": "That's {0}. We had them on the ground, and we walked away.",
+"context": "code RivalStoryRules.cs:116"
+},
+{
+"text": "{0}. Again. Some people can't take a hint.",
+"context": "code RivalStoryRules.cs:117"
+},
+{
+"text": "Here's {0} back. I was starting to worry.",
+"context": "code RivalStoryRules.cs:117"
+},
+{
+"text": "That's {0}. Mind the arm they've still got.",
+"context": "code RivalStoryRules.cs:118"
+},
+{
+"text": "That's {0}. I know that face.",
+"context": "code RivalStoryRules.cs:120"
+},
+{
+"text": "Heads up. {0} found us.",
+"context": "code RivalStoryRules.cs:120"
+},
+{
+"text": "{0} has had enough",
+"context": "code Rivals.Ending.cs:45"
+},
+{
+"text": "rivals who gave up",
+"context": "code Rivals.Ending.cs:68"
+},
+{
+"text": "{0} has had enough, and won't be back.",
+"context": "code Rivals.Ending.cs:70"
+},
+{
+"text": "Word on the road: {0} has had enough of your squad, and won't be back.",
+"context": "code Rivals.Ending.cs:70"
+},
+{
+"text": "{0} fought the squad {1} times over {2} days, was put down {3} times running, and gave up.",
+"context": "code Rivals.Ending.cs:71"
+},
+{
 "text": "three rivals already",
 "context": "code Rivals.Exile.cs:32"
 },
@@ -120805,11 +121657,11 @@
 },
 {
 "text": "{0} is one of your own again. The grudge is forgotten.",
-"context": "code Rivals.Exile.cs:256"
+"context": "code Rivals.Exile.cs:255"
 },
 {
 "text": "{0}, once exiled from {1}, was taken back.",
-"context": "code Rivals.Exile.cs:256"
+"context": "code Rivals.Exile.cs:255"
 },
 {
 "text": "nothing to know them by",
@@ -120821,7 +121673,71 @@
 },
 {
 "text": "led your squad into a trap",
-"context": "code Rivals.Guides.cs:97"
+"context": "code Rivals.Guides.cs:96"
+},
+{
+"text": "was left for dead by your squad",
+"context": "code Rivals.Mercy.cs:21"
+},
+{
+"text": "barely survived your squad{0}",
+"context": "code Rivals.Mercy.cs:32"
+},
+{
+"text": "can't say it",
+"context": "code Rivals.Mercy.cs:79"
+},
+{
+"text": "the truce was broken",
+"context": "code Rivals.Mercy.cs:82"
+},
+{
+"text": "{0} means to call it square",
+"context": "code Rivals.Mercy.cs:83"
+},
+{
+"text": "no truce to be had",
+"context": "code Rivals.Mercy.cs:83"
+},
+{
+"text": "rivals at peace",
+"context": "code Rivals.Mercy.cs:104"
+},
+{
+"text": "{0} has called off the hunt.",
+"context": "code Rivals.Mercy.cs:105"
+},
+{
+"text": "{0} found the squad, and called it square.",
+"context": "code Rivals.Mercy.cs:105"
+},
+{
+"text": "the squad struck them",
+"context": "code Rivals.Mercy.cs:196"
+},
+{
+"text": "{0} had given up. Not any more.",
+"context": "code Rivals.Mercy.cs:204"
+},
+{
+"text": "{0} had given up on the squad, until the squad struck them.",
+"context": "code Rivals.Mercy.cs:204"
+},
+{
+"text": "{0} had called it square. Not any more.",
+"context": "code Rivals.Mercy.cs:205"
+},
+{
+"text": "{0} had called it square, until the squad struck them.",
+"context": "code Rivals.Mercy.cs:205"
+},
+{
+"text": "{0} pays the squad back for letting them live",
+"context": "code Rivals.Mercy.cs:215"
+},
+{
+"text": "rivals who spared the squad",
+"context": "code Rivals.Mercy.cs:219"
 },
 {
 "text": "Had enough of this. Got room for one more?",
@@ -120840,272 +121756,292 @@
 "context": "code Rivals.Rescue.cs:8"
 },
 {
+"text": "rival limb lines",
+"context": "code Rivals.Story.cs:148"
+},
+{
+"text": "rivals seen coming",
+"context": "code Rivals.Story.cs:160"
+},
+{
 "text": "the Grudge-Enders",
 "context": "code Rivals.cs:36"
 },
 {
+"text": "{0} beat your squad, and let you live.",
+"context": "code Rivals.cs:181"
+},
+{
+"text": "{0} beat the squad and let them live, for the time the squad did the same.",
+"context": "code Rivals.cs:181"
+},
+{
 "text": "{0} beat your squad and walked away laughing.",
-"context": "code Rivals.cs:156"
+"context": "code Rivals.cs:183"
 },
 {
 "text": "{0} beat the squad and left them in the dirt.",
-"context": "code Rivals.cs:156"
+"context": "code Rivals.cs:183"
 },
 {
 "text": "{0} got away again.",
-"context": "code Rivals.cs:168"
+"context": "code Rivals.cs:197"
 },
 {
 "text": "{0} lost again and got away again.",
-"context": "code Rivals.cs:168"
+"context": "code Rivals.cs:197"
 },
 {
 "text": "left alone for {0}",
-"context": "code Rivals.cs:241"
+"context": "code Rivals.cs:278"
 },
 {
 "text": "{0} was exiled from {1}, and left swearing you'd be sorry.",
-"context": "code Rivals.cs:370"
+"context": "code Rivals.cs:409"
 },
 {
 "text": "{0} was exiled from {1} and swore to come back for it.",
-"context": "code Rivals.cs:371"
+"context": "code Rivals.cs:410"
 },
 {
 "text": "{0}, the guide who led you into a trap, got away. You know their face now, and they don't like that.",
-"context": "code Rivals.cs:378"
+"context": "code Rivals.cs:417"
 },
 {
 "text": "{0} led the squad into a trap and got away.",
-"context": "code Rivals.cs:379"
+"context": "code Rivals.cs:418"
 },
 {
 "text": "was carried to safety by their own",
-"context": "code Rivals.cs:385"
+"context": "code Rivals.cs:424"
 },
 {
 "text": "crawled away from the fight",
-"context": "code Rivals.cs:385"
+"context": "code Rivals.cs:424"
 },
 {
 "text": "{0} ({1}) {2}. They won't forget your squad.",
-"context": "code Rivals.cs:389"
+"context": "code Rivals.cs:428"
 },
 {
 "text": "{0} {1}. They won't forget it.",
-"context": "code Rivals.cs:390"
+"context": "code Rivals.cs:429"
 },
 {
 "text": "{0} ({1}) {2}{3} and swore to come back for it.",
-"context": "code Rivals.cs:391"
+"context": "code Rivals.cs:430"
 },
 {
 "text": "lost an arm to your squad",
-"context": "code Rivals.cs:406"
+"context": "code Rivals.cs:444"
 },
 {
 "text": "lost a leg to your squad",
-"context": "code Rivals.cs:406"
+"context": "code Rivals.cs:444"
 },
 {
 "text": "watched your squad break their crew",
-"context": "code Rivals.cs:406"
-},
-{
-"text": "was left for dead by your squad",
-"context": "code Rivals.cs:407"
+"context": "code Rivals.cs:444"
 },
 {
 "text": "barely survived your squad",
-"context": "code Rivals.cs:407"
+"context": "code Rivals.cs:445"
 },
 {
 "text": "Word on the road: {0} won't be coming for a while{1}.",
-"context": "code Rivals.cs:518"
+"context": "code Rivals.cs:560"
 },
 {
 "text": "{0} was held up on the way{1}.",
-"context": "code Rivals.cs:519"
+"context": "code Rivals.cs:561"
 },
 {
 "text": "in chains",
-"context": "code Rivals.cs:592"
+"context": "code Rivals.cs:634"
 },
 {
 "text": "on the run",
-"context": "code Rivals.cs:595"
+"context": "code Rivals.cs:637"
 },
 {
 "text": "Word on the road: nobody has seen {0} in days.",
-"context": "code Rivals.cs:636"
+"context": "code Rivals.cs:678"
 },
 {
 "text": "{0} was never seen again.",
-"context": "code Rivals.cs:636"
+"context": "code Rivals.cs:678"
 },
 {
 "text": "{0} is in chains now.",
-"context": "code Rivals.cs:677"
+"context": "code Rivals.cs:756"
 },
 {
 "text": "{0} ended up in chains.",
-"context": "code Rivals.cs:677"
+"context": "code Rivals.cs:756"
 },
 {
 "text": "{0} is dead. The grudge died with them.",
-"context": "code Rivals.cs:684"
+"context": "code Rivals.cs:763"
 },
 {
 "text": "{0} never got to come back{1}. Your squad settled the grudge.",
-"context": "code Rivals.cs:685"
+"context": "code Rivals.cs:764"
 },
 {
 "text": "{0} came back once too often. Your squad settled the grudge.",
-"context": "code Rivals.cs:685"
+"context": "code Rivals.cs:764"
 },
 {
 "text": "Word on the road: {0} is dead, and not by your hand.",
-"context": "code Rivals.cs:692"
+"context": "code Rivals.cs:771"
 },
 {
 "text": "{0} died out in the wastes before they could come back for the squad.",
-"context": "code Rivals.cs:692"
+"context": "code Rivals.cs:771"
 },
 {
 "text": "their squad is kept by an unloaded sector of the wilds",
-"context": "code Rivals.cs:760"
+"context": "code Rivals.cs:843"
 },
 {
 "text": ", with {0} in tow",
-"context": "code Rivals.cs:790"
+"context": "code Rivals.cs:876"
 },
 {
 "text": "Word on the road: {0} is hunting your squad{1}{2}.",
-"context": "code Rivals.cs:793"
+"context": "code Rivals.cs:879"
 },
 {
 "text": "Word on the road: {0} is hunting you{1}{2}.",
-"context": "code Rivals.cs:793"
+"context": "code Rivals.cs:879"
 },
 {
 "text": "{0} came looking for the squad again.",
-"context": "code Rivals.cs:794"
+"context": "code Rivals.cs:880"
 },
 {
 "text": "{0} came looking for the squad.",
-"context": "code Rivals.cs:794"
+"context": "code Rivals.cs:880"
 },
 {
 "text": "Word on the road: {0} lost your {1}trail. They'll try again.",
-"context": "code Rivals.cs:804"
+"context": "code Rivals.cs:890"
 },
 {
 "text": "{0} lost the squad's trail.",
-"context": "code Rivals.cs:804"
+"context": "code Rivals.cs:890"
 },
 {
 "text": "your squad",
-"context": "code Rivals.cs:850"
+"context": "code Rivals.cs:925"
 },
 {
 "text": "Word on the road: {0} is waiting outside {1} for {2}.",
-"context": "code Rivals.cs:850"
+"context": "code Rivals.cs:925"
 },
 {
 "text": "another party",
-"context": "code Rivals.cs:1042"
+"context": "code Rivals.cs:1124"
 },
 {
 "text": "in a fight",
-"context": "code Rivals.cs:1047"
+"context": "code Rivals.cs:1129"
 },
 {
 "text": "Word on the road: {0} The road finished them first.",
-"context": "code Rivals.cs:1080"
+"context": "code Rivals.cs:1162"
 },
 {
 "text": "the road",
-"context": "code Rivals.cs:1081"
+"context": "code Rivals.cs:1163"
 },
 {
 "text": "out looking for your squad",
-"context": "code Rivals.cs:1245"
+"context": "code Rivals.cs:1327"
 },
 {
 "text": "joined your squad",
-"context": "code Rivals.cs:1246"
+"context": "code Rivals.cs:1328"
+},
+{
+"text": "had enough of your squad",
+"context": "code Rivals.cs:1328"
+},
+{
+"text": "square with your squad",
+"context": "code Rivals.cs:1328"
 },
 {
 "text": "not seen in a long while",
-"context": "code Rivals.cs:1246"
+"context": "code Rivals.cs:1328"
 },
 {
 "text": "{0}, a rival",
-"context": "code Rivals.cs:1252"
+"context": "code Rivals.cs:1334"
 },
 {
 "text": "{0} {1}{2}{3}, day {4}.",
-"context": "code Rivals.cs:1253"
+"context": "code Rivals.cs:1335"
 },
 {
 "text": "On the run.",
-"context": "code Rivals.cs:1258"
+"context": "code Rivals.cs:1340"
 },
 {
 "text": ", on the run",
-"context": "code Rivals.cs:1259"
+"context": "code Rivals.cs:1341"
 },
 {
 "text": "Whereabouts unknown.",
-"context": "code Rivals.cs:1264"
+"context": "code Rivals.cs:1346"
 },
 {
 "text": "Has come back for your squad once and got away.",
-"context": "code Rivals.cs:1268"
+"context": "code Rivals.cs:1350"
 },
 {
 "text": "Has come back for your squad {0} times and got away each time.",
-"context": "code Rivals.cs:1268"
+"context": "code Rivals.cs:1350"
 },
 {
 "text": "Has beaten your squad once, and tells everyone.",
-"context": "code Rivals.cs:1269"
+"context": "code Rivals.cs:1351"
 },
 {
 "text": "Has beaten your squad {0} times, and tells everyone.",
-"context": "code Rivals.cs:1269"
+"context": "code Rivals.cs:1351"
 },
 {
 "text": "Stronger each time they come back.",
-"context": "code Rivals.cs:1270"
+"context": "code Rivals.cs:1352"
 },
 {
 "text": "The story so far",
-"context": "code Rivals.cs:1274"
+"context": "code Rivals.cs:1356"
 },
 {
 "text": "Hunting your squad",
-"context": "code Rivals.cs:1320"
+"context": "code Rivals.cs:1402"
 },
 {
 "text": "Once one of your own.",
-"context": "code Rivals.cs:1327"
+"context": "code Rivals.cs:1409"
 },
 {
 "text": "Once a guide.",
-"context": "code Rivals.cs:1327"
+"context": "code Rivals.cs:1409"
 },
 {
 "text": "One of the {0}.",
-"context": "code Rivals.cs:1327"
+"context": "code Rivals.cs:1409"
 },
 {
 "text": "Once {0}.",
-"context": "code Rivals.cs:1327"
+"context": "code Rivals.cs:1409"
 },
 {
 "text": "Once {0}, of the {1}.",
-"context": "code Rivals.cs:1327"
+"context": "code Rivals.cs:1409"
 },
 {
 "text": "condition name",
@@ -121242,6 +122178,90 @@
 {
 "text": "{0} ({1} did not take)",
 "context": "code SquadRoles.cs:330"
+},
+{
+"text": "You were all lying down. I assumed it was a tactic.",
+"context": "code SquadTaleRules.cs:35"
+},
+{
+"text": "It was. You were the tactic.",
+"context": "code SquadTaleRules.cs:35"
+},
+{
+"text": "I still count heads after a fight. Just to see who's up.",
+"context": "code SquadTaleRules.cs:36"
+},
+{
+"text": "Count mine twice.",
+"context": "code SquadTaleRules.cs:36"
+},
+{
+"text": "I haven't said thanks. For still being on your feet, back there.",
+"context": "code SquadTaleRules.cs:37"
+},
+{
+"text": "Someone had to be. Your turn next time.",
+"context": "code SquadTaleRules.cs:37"
+},
+{
+"text": "What was it like, being the last one up?",
+"context": "code SquadTaleRules.cs:38"
+},
+{
+"text": "Quiet. I didn't care for it.",
+"context": "code SquadTaleRules.cs:38"
+},
+{
+"text": "{0} cats. That's what I'm worth, then.",
+"context": "code SquadTaleRules.cs:43"
+},
+{
+"text": "I'd have haggled.",
+"context": "code SquadTaleRules.cs:43"
+},
+{
+"text": "{0} cats to get me out. You could've had a decent sword for that.",
+"context": "code SquadTaleRules.cs:44"
+},
+{
+"text": "The sword would've moaned less.",
+"context": "code SquadTaleRules.cs:44"
+},
+{
+"text": "{0} cats, your bail was. Try not to get caught again.",
+"context": "code SquadTaleRules.cs:45"
+},
+{
+"text": "I wasn't trying the first time.",
+"context": "code SquadTaleRules.cs:45"
+},
+{
+"text": "It's odd, {0} not being out there hating us.",
+"context": "code SquadTaleRules.cs:50"
+},
+{
+"text": "Give it a week.",
+"context": "code SquadTaleRules.cs:50"
+},
+{
+"text": "So {0} really did just walk away.",
+"context": "code SquadTaleRules.cs:51"
+},
+{
+"text": "Good. I was running out of places to hit them.",
+"context": "code SquadTaleRules.cs:51"
+},
+{
+"text": "Do you ever wonder what {0} is doing now?",
+"context": "code SquadTaleRules.cs:52"
+},
+{
+"text": "Sleeping, I hope. I know I am.",
+"context": "code SquadTaleRules.cs:52"
+},
+{
+"text": "squad tales",
+"context": "code SquadTales.cs:47"
 },
 {
 "text": "This window keeps your squad's story: what each of you has done, the titles you earn, who you lost.",
@@ -122061,11 +123081,11 @@
 },
 {
 "text": "Importing the save ended your open jobs: {0}.",
-"context": "code WorldReady.cs:128"
+"context": "code WorldReady.cs:129"
 },
 {
 "text": "Open jobs ended with the import: {0}.",
-"context": "code WorldReady.cs:129"
+"context": "code WorldReady.cs:130"
 },
 {
 "text": "features",
@@ -125278,6 +126298,62 @@
 {
 "text": "Isolde's sergeant for eight years, who kept the company in line while she found the work. Now he finds the work as well. Took over Isolde Marr's gang. For now the price on them is smaller than Marr's was.",
 "context": "pack atlas: about"
+},
+{
+"text": "Hettie Crale",
+"context": "pack atlas: person name"
+},
+{
+"text": "a slaver who hides underground",
+"context": "pack atlas: epithet"
+},
+{
+"text": "Skinner's Roam or Border Zone",
+"context": "pack atlas: region"
+},
+{
+"text": "Hettie Crale hangs a lamp outside a cave and lets it be known that runaways are safe there. She feeds them, lets them sleep, and sells them.",
+"context": "pack atlas: about"
+},
+{
+"text": "Wanted by The Holy Nation, Shek Kingdom.",
+"context": "pack atlas: wantedFor"
+},
+{
+"text": "Wilmot Harrigan",
+"context": "pack atlas: person name"
+},
+{
+"text": "who lives on stolen suppers",
+"context": "pack atlas: epithet"
+},
+{
+"text": "The Hook or Bonefields",
+"context": "pack atlas: region"
+},
+{
+"text": "Wilmot Harrigan's farmers rob the food caravans for him and go hungry on the way home. He keeps what they bring in a cave, and he never goes far from it.",
+"context": "pack atlas: about"
+},
+{
+"text": "Dol-Ket",
+"context": "pack atlas: person name"
+},
+{
+"text": "a Skeleton who thinks a cave is the world",
+"context": "pack atlas: epithet"
+},
+{
+"text": "Floodlands, Iron Valleys or Deadlands",
+"context": "pack atlas: region"
+},
+{
+"text": "Dol-Ket is a Skeleton who has never been told about the outside. His world is one cave. Anything that walks into it is a fault, and he corrects it.",
+"context": "pack atlas: about"
+},
+{
+"text": "Wanted by Tech Hunters.",
+"context": "pack atlas: wantedFor"
 },
 {
 "text": "Vagrants",

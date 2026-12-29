@@ -38,6 +38,7 @@ public sealed partial class RivalsSystem
         bool treated = Treat(cold, 96);
         int irons = Unshackle(cold);
         Rearm(rival, cold);
+        PackLimb(rival, cold);
         rival.Prepared = true;
         var kitAfter = Loadout(cold);
         LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}{(irons > 0 ? ", shackles off" : "")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, clothes worn {kitBefore.Worn} -> {kitAfter.Worn}, tick {world.Tick}"));

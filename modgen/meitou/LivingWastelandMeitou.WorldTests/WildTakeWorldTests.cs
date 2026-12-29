@@ -12,7 +12,7 @@ using Xunit;
 using SimWorld = Meitou.Simulation.World;
 
 // Merrow the Unbowed (2026-12-20): a rival from a squad of the wilds had no party of their own, so off screen nothing could send them. On a
-// Meitou with PopulationSystem.TakeWildSquad (proposed in MeitouClient #3267, closed; in no Meitou yet) the rival's wild squad becomes their own party,
+// Meitou with PopulationSystem.DraftSquad (our second Meitou PR, roadmap 2.130; in Meitou 0.57.0) the rival's wild squad becomes their own party,
 // tagged and sent like any other. Runs only where Meitou has the call; members the 0.17.3 floor lacks are set by reflection.
 [Collection("settings")]
 public sealed class WildTakeWorldTests
@@ -94,7 +94,7 @@ public sealed class WildTakeWorldTests
     [SkippableFact]
     public void A_rival_in_a_squad_of_the_wilds_gets_that_squad_as_their_own_party()
     {
-        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without TakeWildSquad");
+        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without DraftSquad");
         bool on = LwMod.Settings.Rivals;
         var log = LwMod.Log;
         var logged = new List<string>();
@@ -126,8 +126,175 @@ public sealed class WildTakeWorldTests
         finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
     }
 
-    // Code sweep before dg: the take builds Meitou's LastingId by reflection, and an exception other than TargetInvocationException (a
-    // released TakeWildSquad or LastingId shaped differently from the owner's branch) reached the rivals' pass, which stops rivals for the
+    // 2.130: the squad is a party from the day the rival is made, so it is still theirs to send when its sector unloads before they set out.
+    [SkippableFact]
+    public void A_recovering_rivals_wild_squad_is_a_party_before_its_sector_unloads()
+    {
+        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without DraftSquad");
+        bool on = LwMod.Settings.Rivals;
+        var log = LwMod.Log;
+        try
+        {
+            LwMod.Log = _ => { };
+            LwMod.Settings.Rivals = true;
+            var (world, population, rivals) = WildWorld(WildData());
+            using var _ = world;
+            W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));
+            world.RunTicks(300);
+            var squad = LoadedWildSquad(world, population)!;
+            world.Characters.Cold(squad.Leader.Slot)!.Name = Rival;
+            ulong actor = LastingActors.Grant(world, squad.Leader);
+            var at = world.Characters.Next[squad.Leader.Slot].Position;
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24));
+            world.RunTicks(602);
+            Assert.True(squad.PlatoonId >= 0, "not taken while recovering");
+            int id = squad.PlatoonId;
+
+            world.Commands.Enqueue(new FocusCommand(Origin + new Vector3(100000, 0, 100000)) { Tick = world.Tick });
+            world.RunTicks(600);
+            Assert.True(LastingActors.Find(world, actor).IsNone, "never unloaded");
+            var party = world.Platoons.Find(id);
+            Assert.NotNull(party);
+            Assert.StartsWith("lw:rival:", Pursuit.ReadTag(party));
+            var from = party.Position;
+
+            world.GameHours += 30;                                           // recovered: they set out from off screen
+            world.RunTicks(3000);
+            Assert.Same(party, world.Platoons.Find(id));
+            Assert.True(Vector2.Distance(party.Position, from) > 200, $"never set out: {from} to {party.Position}");
+        }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
+    }
+
+    // On the bench (2026-12-28): Vance's crew unloaded with its sector two game hours before the player was told of Vance, and only a rival the
+    // player had been told of was asked for. Asked for at once now, as the fight ends, and again while the news waits.
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_untold_rivals_wild_squad_is_a_party_at_once(bool fought)
+    {
+        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without DraftSquad");
+        bool on = LwMod.Settings.Rivals;
+        var log = LwMod.Log;
+        var logged = new List<string>();
+        try
+        {
+            LwMod.Log = l => { lock (logged) logged.Add(l); };
+            LwMod.Settings.Rivals = true;
+            var (world, population, rivals) = WildWorld(WildData());
+            using var _ = world;
+            var squad = LoadUp(world, population, out var leaf);
+            var who = squad.Leader;
+            if (fought)
+            {
+                rivals.Hit(world, W.Hit(world, leaf, who), world.Characters.Cold(who.Slot)!, world.Characters.Cold(leaf.Slot), "Leaf", true);
+                rivals.FightEnded(world, true);
+                Assert.True(squad.PlatoonId >= 0, "not taken as the fight ended");
+            }
+            else
+            {
+                world.Characters.Cold(who.Slot)!.Name = Rival;
+                LastingActors.Grant(world, who);
+                world.GameHours = 1;                                                 // the fight was an hour ago: too early to be told
+                var at = world.Characters.Next[who.Slot].Position;
+                rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24, told: false));
+                world.RunTicks(301);
+                Assert.DoesNotContain(logged, l => l.Contains("is told"));
+            }
+            Assert.True(squad.PlatoonId >= 0, "not taken while the news waits");
+            Assert.StartsWith("lw:rival:", Pursuit.ReadTag(world.Platoons.Find(squad.PlatoonId)!));
+        }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
+    }
+
+    // On the bench (2026-12-28): Hollin's crew came from a save, where every wild squad has a party already, so it was used as it was and never
+    // drafted: saved half way to the player, it was back where it set out once loaded, and Meitou could still clear it.
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_wild_squad_a_save_brought_back_is_drafted_too(bool told)
+    {
+        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without DraftSquad");
+        bool on = LwMod.Settings.Rivals;
+        var log = LwMod.Log;
+        try
+        {
+            LwMod.Log = _ => { };
+            LwMod.Settings.Rivals = true;
+            var (first, wilds, _) = WildWorld(WildData());
+            using var __ = first;
+            var leader = LoadUp(first, wilds, out CharacterId _).Leader;
+            ulong actor = LastingActors.Grant(first, leader);
+            var save = Meitou.Simulation.Saving.SaveCapture.Capture(first, wilds.Data, new Meitou.Simulation.Saving.SaveClock(1, 13, 0));
+
+            var (world, population, rivals) = WildWorld(WildData());
+            using var ___ = world;
+            Meitou.Simulation.Saving.SaveLoader.Load(world, save, population.Data);
+            W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));
+            world.RunTicks(300);
+            var who = LastingActors.Find(world, actor);
+            var squad = world.Squads.Find(world.Characters.Cold(who.Slot)!.SquadId)!;
+            var party = world.Platoons.Find(squad.PlatoonId)!;
+            Assert.True(party.Wild && !WildTake.Drafted(party));
+            world.Characters.Cold(who.Slot)!.Name = Rival;
+            world.GameHours = 1;
+            var at = world.Characters.Next[who.Slot].Position;
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24, told: told));
+            world.RunTicks(602);
+
+            Assert.Same(party, world.Platoons.Find(squad.PlatoonId));
+            Assert.True(WildTake.Drafted(party), "used as it was, not drafted");
+            Assert.StartsWith("lw:rival:", Pursuit.ReadTag(party));
+        }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
+    }
+
+    // A party a mod drafted is never cleared by Meitou, so the crew of a rival who is dead or gone is let go by us, off screen only.
+    [SkippableTheory]
+    [InlineData("dead")]
+    [InlineData("")]
+    [InlineData("settled")]                                           // from a review of the code: the tag went, and nothing knew the party for ours
+    public void A_drafted_squad_is_let_go_off_screen_once_its_rival_is_gone(string how)
+    {
+        if (!WildTake.Available || !LastingActors.Available) throw new SkipException("Meitou without DraftSquad");
+        bool on = LwMod.Settings.Rivals;
+        var log = LwMod.Log;
+        try
+        {
+            LwMod.Log = _ => { };
+            LwMod.Settings.Rivals = true;
+            var (world, population, rivals) = WildWorld(WildData());
+            using var _ = world;
+            var squad = LoadUp(world, population, out CharacterId leaf);
+            world.Characters.Cold(squad.Leader.Slot)!.Name = Rival;
+            LastingActors.Grant(world, squad.Leader);
+            var at = world.Characters.Next[squad.Leader.Slot].Position;
+            rivals.Read(W.SavedRival(Rival, "watched your squad break their crew", 0, at.X, at.Z, next: world.GameHours + 24, told: false));
+            world.RunTicks(301);
+            int id = squad.PlatoonId;
+            Assert.True(id >= 0);
+            bool gone = how.Length > 0;
+            if (how == "settled") { var r = Assert.Single(rivals.All); (r.Told, r.Phase, r.Escaping) = (true, RivalsSystem.Phase.Settled, true); }
+            if (how == "dead") typeof(Meitou.Simulation.Bodies.MedicalState).GetProperty("Dead")!.SetValue(world.Characters.Cold(squad.Leader.Slot)!.Medical, true);   // died before the news
+            world.RunTicks(601);
+            Assert.False(world.Platoons.Find(id) is null or { Dead: true }, "vanished in plain sight");
+
+            world.Commands.Enqueue(new FocusCommand(Origin + new Vector3(100000, 0, 100000)) { Tick = world.Tick });
+            world.RunTicks(1200);
+            Assert.Equal(gone, world.Platoons.Find(id) is null or { Dead: true });
+        }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
+    }
+
+    static Squad LoadUp(SimWorld world, PopulationSystem population, out CharacterId leaf)
+    {
+        leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));   // rivals wait for a squad in the world
+        world.RunTicks(300);
+        return LoadedWildSquad(world, population)!;
+    }
+
+    // Code sweep before dg: Meitou's call is made by reflection, and an exception other than TargetInvocationException (a released call shaped
+    // differently from ours) reached the rivals' pass, which stops rivals for the
     // session. Whatever the call throws now turns only the take off.
     [SkippableFact]
     public void A_take_that_throws_turns_itself_off_and_rivals_keep_running()
@@ -140,7 +307,7 @@ public sealed class WildTakeWorldTests
         {
             LwMod.Log = l => { lock (logged) logged.Add(l); };
             LwMod.Settings.Rivals = true;
-            WildTake.Bind((_, _, _, _) => throw new MissingMethodException("LastingId", ".ctor"));
+            WildTake.Bind((_, _, _) => throw new MissingMethodException("PopulationSystem", "DraftSquad"));
             var (world, population, rivals) = WildWorld(WildData());
             using var _ = world;
             W.Spawn(world, "Leaf", W.Player, Origin + new Vector3(2000, 0, 0));
@@ -155,7 +322,7 @@ public sealed class WildTakeWorldTests
             world.RunTicks(1202);
 
             string all = string.Join(" / ", logged.Where(l => l.Contains("rival")));
-            Assert.Contains("TakeWildSquad threw", all);
+            Assert.Contains("DraftSquad threw", all);
             Assert.DoesNotContain("rivals: stopped after an error", all);
             Assert.False(WildTake.Available);
             Assert.Contains(Rival, rivals.Summary());
@@ -176,6 +343,7 @@ public sealed class WildTakeWorldTests
         {
             LwMod.Log = l => { lock (logged) logged.Add(l); };
             LwMod.Settings.Rivals = true;
+            WildTake.Bind(null);   // as on a Meitou without DraftSquad
             var (world, population, rivals) = WildWorld(WildData());
             using var _ = world;
             W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));   // rivals wait for a squad in the world
@@ -219,6 +387,6 @@ public sealed class WildTakeWorldTests
             world.RunTicks(301);
             Assert.Contains(logged, l => l.Contains("no longer knows them: lost"));
         }
-        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; }
+        finally { LwMod.Settings.Rivals = on; LwMod.Log = log; WildTake.Bind(null, real: true); }
     }
 }

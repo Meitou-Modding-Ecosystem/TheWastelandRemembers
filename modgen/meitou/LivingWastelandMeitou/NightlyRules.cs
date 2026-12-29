@@ -3,7 +3,7 @@
 // No engine types: unit tested.
 namespace LivingWasteland.MeitouMod;
 
-public enum MarkKind { Rival, Outlaw, News }
+public enum MarkKind { Rival, Outlaw, News, Job }
 
 /// <summary>One mark on the world map: a kind, a world point, a label (shown from map zoom 1) and a tooltip (rows split by new lines, a
 /// tab between a row's label and value), and the least zoom level it shows at (0 the whole map, 2 the closest).</summary>
@@ -22,6 +22,7 @@ public static class MapMarkRules
     {
         MarkKind.Rival => ("Character", 0.95f, 0.55f, 0.15f),
         MarkKind.Outlaw => ("Camp", 0.85f, 0.2f, 0.2f),
+        MarkKind.Job => ("Camp", 0.95f, 0.75f, 0.2f),
         _ => ("NewDiscovered", 0.95f, 0.85f, 0.35f),
     };
 

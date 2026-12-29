@@ -1298,7 +1298,7 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             nameof(LwSettings.Jobs), nameof(LwSettings.EntrustedCargo), nameof(LwSettings.JobCap), nameof(LwSettings.CapMessages),
             nameof(LwSettings.ContractReach), nameof(LwSettings.NewsReach), nameof(LwSettings.DistancePay),
             nameof(LwSettings.GrowingBounties), nameof(LwSettings.ContractFavours), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutlawCampGround),
-            nameof(LwSettings.ContractTargets), nameof(LwSettings.OutlawReprisals), nameof(LwSettings.OutlawSuccessors)]),
+            nameof(LwSettings.ContractTargets), nameof(LwSettings.JobMarks), nameof(LwSettings.OutlawReprisals), nameof(LwSettings.OutlawSuccessors)]),
         ("Rivals", [
             nameof(LwSettings.Rivals), nameof(LwSettings.RivalNameTags), nameof(LwSettings.RecruitRivals), nameof(LwSettings.RivalMilestones)]),
         ("The world", [

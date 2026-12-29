@@ -93,6 +93,36 @@ public sealed class ContractTargetWorldTests
         Assert.Single(f.Lines, l => l.Contains("placed at", StringComparison.Ordinal));
     }
 
+    // Rake - Draconus (Steam, 2026-12-28): the log only said "near" a town
+    [Fact]
+    public void The_job_says_which_side_of_the_town_and_marks_them_on_the_map()
+    {
+        using var f = new Fixture();
+        W.Spawn(f.World, "Leaf", W.Player, new Vector3(-60000, 150, -60000));
+        var atlas = new AtlasSystem(new AtlasTable(), null, f.Data);
+        atlas.SlowWorld(f.World);
+        f.State.Data = f.Data;
+        Assert.Empty(f.Camps.JobMarks(f.World, atlas.Locations));                  // no job, no mark
+        f.State.Core.Set(Contract, 1);
+        f.Pass();
+
+        Assert.Contains("Last seen east of Fixture town, today.", JobsPage.Row(f.World, f.State.Core, Contract, 1).Destination);
+        var band = Assert.Single(f.Bands());
+        var mark = Assert.Single(f.Camps.JobMarks(f.World, atlas.Locations));
+        Assert.Equal((MarkKind.Job, band.Position.X, band.Position.Y, "Fixture outlaw", 0), (mark.Kind, mark.X, mark.Z, mark.Label, mark.FromLevel));
+        Assert.Contains("east of Fixture town", mark.Tooltip);
+
+        // a longer job on its last step says it too (seen on the bench: Mara Tull's Missing Caravan gave no place, only the popup and the map did)
+        JobsPage.Details = new Dictionary<string, JobDetails>
+        {
+            [Contract] = new("Fixture outlaw", null, 3000, ["United Cities"], Steps: [["Ask someone"]], ReportState: "Fixture outlaw killed by player", TargetRecord: f.Code.Character),
+        };
+        Assert.Equal("Fixture outlaw · Last seen east of Fixture town, today", JobsPage.Row(f.World, f.State.Core, Contract, 1).Objective);
+
+        f.State.Core.Set(Contract, 0);                                             // dismissed or paid
+        Assert.Empty(f.Camps.JobMarks(f.World, atlas.Locations));
+    }
+
     [Fact]
     public void No_contract_no_band_and_a_closed_contract_lets_the_band_go()
     {

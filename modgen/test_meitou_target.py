@@ -1,6 +1,7 @@
 """Synthetic record check for the Meitou dialogue converter (no vanilla files needed)."""
 import json
 import os
+import re
 import sys
 import types
 import unittest
@@ -1261,6 +1262,44 @@ class TalkCheckAsksAboutTheListener(unittest.TestCase):
                 quiet += 1
         self.assertGreater(asked, 2000)
         self.assertGreater(quiet, 200)
+
+class OnePersonOneVoice(unittest.TestCase):
+    # Roadmap 2.198: one gate guard said 12 of our lines in six minutes, as several people. The talk check's value carries who must have rested
+    # and whose secret a line is; the lines that count as said carry the effect.
+    @classmethod
+    def setUpClass(cls):
+        recs = gamedb.GameDB(os.environ["TWR_GAME_DATA"], extra=[os.environ["TWR_TALK_MOD"]]).recs
+        cls.value, cls.marks = {}, {}
+        for r in recs.values():
+            if r["type"] == 18:
+                for c in r["ref"].get("conditions", []):
+                    if recs.get(c[0], {"int": {}})["int"].get("condition name") == meitou_target.TALK_CODE:
+                        cls.value[r["name"]] = c[1]
+                        cls.marks[r["name"]] = {e[1] for sid, *_ in r["ref"].get("lines", []) if sid in recs
+                                                for e in recs[sid]["ref"].get("effects", [])
+                                                if recs.get(e[0], {"int": {}})["int"].get("action name") == meitou_target.SPOKE_CODE}
+
+    def test_small_talk_rests_and_warnings_news_and_bar_talk_do_not(self):
+        for name in ("hw_watch_f_armed", "gb_hn_f_armed_gate", "gb_hn_f_alone_gate", "uc_hub_neut", "ev_mem_hn_new", "hz_hn_face"):
+            self.assertEqual(2, self.value[name], name)
+            self.assertEqual({0}, self.marks[name], name)
+        for name, value in self.value.items():
+            if name.startswith(("ht_", "gb_toll", "on_", "wn_")) or re.search(r"_bar(_|$)", name) and not name.startswith("ds_"):
+                self.assertEqual(1, value, name)
+        self.assertGreater(sum(v == 2 for v in self.value.values()), 700)
+
+    def test_every_line_of_a_shared_secret_belongs_to_it(self):
+        found = 0
+        for group in meitou_target.SECRETS:
+            for i, prefix in enumerate(group, 1):
+                for name, value in self.value.items():
+                    if name.startswith(prefix):
+                        self.assertEqual(100 * len(group) + 10 * i, value // 10 * 10, name)
+                        self.assertEqual({i}, self.marks[name], name)
+                        found += 1
+        self.assertGreater(found, 70)
+        self.assertEqual(211 + 1, self.value["ds_sib_errand"])
+
 
 if __name__ == "__main__":
     unittest.main()

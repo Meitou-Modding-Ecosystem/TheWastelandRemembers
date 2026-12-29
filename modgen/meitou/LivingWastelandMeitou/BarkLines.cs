@@ -154,7 +154,7 @@ public static class BarkLines
     /// replaced no longer says they have one arm.
     /// </summary>
     public static string Rival(string grudge, int returns, int wins, int key, string? faction = null,
-        ProstheticRules.Tier tier = ProstheticRules.Tier.Poor, bool armFitted = false, bool legFitted = false)
+        ProstheticRules.Tier tier = ProstheticRules.Tier.Poor, bool armFitted = false, bool legFitted = false, bool letLive = false)
     {
         if (wins > 0) return Pick(["Back for another hiding, are we?", "Last time went my way. So will this."], key);
         if (tier == ProstheticRules.Tier.Wealthy && (armFitted || legFitted) && faction is not null && wealthyLimb.TryGetValue(EnglishNames.Faction(faction), out var paid))
@@ -168,6 +168,7 @@ public static class BarkLines
             grudge.Contains("crew", StringComparison.Ordinal) ? ["You broke my crew. I've come for the rest of it.", "My lads are dead. Your turn."] :
             grudge.Contains("left for dead", StringComparison.Ordinal) ? ["You should have finished the job.", "You left me in the dirt. Big mistake."] :
             ["I said I'd come back for you.", "Thought you'd seen the last of me?"];
+        if (letLive) lines = [.. lines, "You had me on the ground and you walked off. That was your mistake.", "You should've done it when you had the chance."];
         if (returns > 0) lines = [.. lines, "Again. As many times as it takes."];
         return Pick(lines, key);
     }

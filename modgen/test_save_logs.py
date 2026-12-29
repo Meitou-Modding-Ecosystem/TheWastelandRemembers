@@ -121,6 +121,7 @@ class SaveLogsTests(unittest.TestCase):
         self.write(source / "meitou/LivingWastelandMeitou/meitou.json", '{"gameVersion": ">=0.17.3 <0.48.0"}')
         self.write(source / "The_Wasteland_Remembers_features.txt", "fixture")
         self.write(source / "MODDER_API.md", "fixture")
+        self.write(source / "workshop_shots/preview.jpg", "fixture")
         (source / SCRIPT.name).write_bytes(SCRIPT.read_bytes())
 
         def fake_build(args):

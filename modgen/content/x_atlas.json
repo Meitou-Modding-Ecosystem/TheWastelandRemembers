@@ -1411,6 +1411,30 @@
     "outlaw": true,
     "about": "Isolde's sergeant for eight years, who kept the company in line while she found the work. Now he finds the work as well. Took over Isolde Marr's gang. For now the price on them is smaller than Marr's was.",
     "wanted_for": "Wanted by Flotsam Ninjas, United Cities."
+   },
+   "Hettie Crale": {
+    "epithet": "a slaver who hides underground",
+    "region": "Skinner's Roam or Border Zone",
+    "outlaw": true,
+    "about": "Hettie Crale hangs a lamp outside a cave and lets it be known that runaways are safe there. She feeds them, lets them sleep, and sells them.",
+    "wanted_for": "Wanted by The Holy Nation, Shek Kingdom.",
+    "cave": true
+   },
+   "Wilmot Harrigan": {
+    "epithet": "who lives on stolen suppers",
+    "region": "The Hook or Bonefields",
+    "outlaw": true,
+    "about": "Wilmot Harrigan's farmers rob the food caravans for him and go hungry on the way home. He keeps what they bring in a cave, and he never goes far from it.",
+    "wanted_for": "Wanted by United Cities, Traders Guild.",
+    "cave": true
+   },
+   "Dol-Ket": {
+    "epithet": "a Skeleton who thinks a cave is the world",
+    "region": "Floodlands, Iron Valleys or Deadlands",
+    "outlaw": true,
+    "about": "Dol-Ket is a Skeleton who has never been told about the outside. His world is one cave. Anything that walks into it is a fault, and he corrects it.",
+    "wanted_for": "Wanted by Tech Hunters.",
+    "cave": true
    }
   },
   "lines": [
@@ -40313,6 +40337,202 @@
    [
     "",
     "War season. Word is it's /LWWAR_SLAVERS/ this time."
+   ],
+   [
+    "Hettie Crale",
+    "My cousin got out of the mines and somebody told him to follow the lamp. That was Hettie Crale's lamp. He's been sold."
+   ],
+   [
+    "Hettie Crale",
+    "If you meet a runaway, tell them to keep away from Hettie Crale. She'll give them soup, and then she'll give them shackles."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale never chases anybody. She lights a lamp by her cave and they come to her."
+   ],
+   [
+    "Hettie Crale",
+    "They say Hettie Crale learns all their names. It helps with the price."
+   ],
+   [
+    "Hettie Crale",
+    "I carried water for Hettie Crale once. I thought she was hiding those people. I didn't sleep for a month after."
+   ],
+   [
+    "Hettie Crale",
+    "Somebody's buying a lot of rope for a woman who lives in a cave. Hettie Crale, she's called."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale has a kind voice. Every one of the people she's sold would tell you that."
+   ],
+   [
+    "Hettie Crale",
+    "A lad came through here asking the way to Hettie Crale's cave. He'd heard it was safe. I hope I talked him out of it."
+   ],
+   [
+    "Hettie Crale",
+    "There's a lamp outside a cave that I wouldn't walk towards if I was freezing. It's Hettie Crale's."
+   ],
+   [
+    "Hettie Crale",
+    "The slavers pay Hettie Crale by the head, and they say she always throws in a joke."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale's dead. Somebody went all the way down into that cave to do it."
+   ],
+   [
+    "",
+    "The lamp's out. I walked up the hill to look, and I stood there a good while."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale got a grave, which is more than she gave anybody."
+   ],
+   [
+    "Hettie Crale",
+    "They found a book of names in Crale's cave. People have been coming in to ask what's in it."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale's in a cage. Somebody ought to light her a lamp."
+   ],
+   [
+    "Hettie Crale",
+    "Crale calls her jailers poppet. One of them asked to be moved."
+   ],
+   [
+    "Hettie Crale",
+    "They've got Hettie Crale locked up, and she keeps asking what they were offered for her."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Another grain cart gone, and the bread's gone up again. Wilmot Harrigan will be having seconds."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan hasn't left that cave in a year. Would you, with all our food in it?"
+   ],
+   [
+    "Wilmot Harrigan",
+    "They found the drivers still tied to the wheels. Harrigan's people took the water as well."
+   ],
+   [
+    "Wilmot Harrigan",
+    "I saw one of Wilmot Harrigan's farmers up close. All ribs. He told me there'd be a sharing-out any day now."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan sleeps on the sacks. I had that from somebody who carried them in."
+   ],
+   [
+    "Wilmot Harrigan",
+    "You can smell Wilmot Harrigan's cave before you see it. Smoked meat, and nobody else has any."
+   ],
+   [
+    "Wilmot Harrigan",
+    "The rebels rob a caravan, and it all goes to Wilmot Harrigan, and the rebels are still hungry. Work that one out."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan was a farmer once, they say. He'd have been the fat one."
+   ],
+   [
+    "Wilmot Harrigan",
+    "If you see a cook fire where there's no camp, that's Wilmot Harrigan's chimney. Keep walking."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan's dead. His farmers got into the larder and some of them ate until they were sick."
+   ],
+   [
+    "Wilmot Harrigan",
+    "No more Harrigan. The grain cart came in this morning with the driver still on it."
+   ],
+   [
+    "Wilmot Harrigan",
+    "They had to widen the cave to get Harrigan out. That's what I heard, and I'm keeping it."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Harrigan had enough down there to feed this town for a winter. It'd gone green at the back."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan's in a cage on one bowl a day. He's written a complaint."
+   ],
+   [
+    "Wilmot Harrigan",
+    "They've got Harrigan. He asked what time breakfast was, and then he asked what time the other breakfast was."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Harrigan's farmers came to look at him through the bars. Nobody said a word."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket let a man live once, because he came in backwards. He took him for somebody leaving."
+   ],
+   [
+    "Dol-Ket",
+    "I shouted to Dol-Ket from the cave mouth. He looked straight at me and wrote down that there was a draught."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket has a map of the world. It's got nine rooms on it."
+   ],
+   [
+    "Dol-Ket",
+    "We left a flower at the cave for Dol-Ket, to see what he'd do. He burned it and washed the floor."
+   ],
+   [
+    "Dol-Ket",
+    "You can stand one step outside and Dol-Ket won't touch you. As far as he knows, you've stopped existing."
+   ],
+   [
+    "Dol-Ket",
+    "There's a Skeleton in a cave who thinks that's all there is. Dol-Ket, they call him. Some days I envy him."
+   ],
+   [
+    "Dol-Ket",
+    "Rain got into Dol-Ket's cave once, they say. He attacked it."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket's been down there so long that he's forgotten there was ever an up."
+   ],
+   [
+    "Dol-Ket",
+    "Never tell Dol-Ket where you're from. He doesn't believe in it, and he takes it badly."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket's finished. Our people carried him out, and one of them turned his face up to the sky."
+   ],
+   [
+    "Dol-Ket",
+    "They've been through Dol-Ket's notes. Page after page of 'nothing to report'."
+   ],
+   [
+    "Dol-Ket",
+    "Somebody killed Dol-Ket. The spiders were still sitting there in the dark, waiting to be told."
+   ],
+   [
+    "Dol-Ket",
+    "I keep thinking about Dol-Ket. How would you know, if you were him?"
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket's in a cage. He says the world has got smaller."
+   ],
+   [
+    "Dol-Ket",
+    "They've locked up Dol-Ket by a window. He won't look at it."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket told his guard there was no such place as here. The guard's thinking it over."
    ]
   ],
   "factions": {

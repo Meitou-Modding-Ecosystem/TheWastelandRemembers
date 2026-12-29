@@ -100,7 +100,7 @@ public sealed class KeepsakeBook(PopulationData? data) : ITickSystem, IModSaveDa
     internal static string? FallenKeyOf(string? tag) =>
         tag is not null && tag.StartsWith(Provenance, StringComparison.Ordinal) ? tag[Provenance.Length..] : null;
 
-    static void SetName(ItemInstance item, string name)
+    internal static void SetName(ItemInstance item, string name)
     {
         if (item.Name != name) setItemName?.Invoke(item, [name]);
     }

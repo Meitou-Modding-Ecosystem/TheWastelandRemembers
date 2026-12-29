@@ -52,9 +52,11 @@ public static class Speech
         return false;
     }
 
-    /// <summary>Someone who only makes noises, a recruit included, or an NPC with no lines in the base game (<see cref="WorldKinds.NeverSpeaks"/>).</summary>
+    /// <summary>Someone who only makes noises, a recruit included, an NPC with no lines in the base game (<see cref="WorldKinds.NeverSpeaks"/>), or a
+    /// child (<see cref="Children"/>): what we write is for grown-ups to say.</summary>
     internal static bool Wordless(World world, CharacterId who) =>
-        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold && WorldKinds.NeverSpeaks(cold.RecordId, cold.IsPlayer);
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold &&
+        (WorldKinds.NeverSpeaks(cold.RecordId, cold.IsPlayer) || Children.Is(world, world.Characters.IdOf(slot), cold));
 
     /// <summary>Says the held lines whose speakers are now quiet and drops those that waited too long. Called once a tick (lw-state).</summary>
     public static void Flush(World world)

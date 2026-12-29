@@ -694,7 +694,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         yield return p.About;
         string where = p.Place is { } pl ? (inputs.KnowsPlace ? $"Found at {pl}" + (p.Region is { Length: > 0 } r ? $", {r}." : ".") : $"Somewhere in {places.GetValueOrDefault(pl)?.Region ?? "the wastes"}.")
             : $"Seen in {p.Region ?? "the wastes"}.";
-        if (p.Outlaw) where = $"Roams {p.Region}.";
+        if (p.Outlaw) where = p.Cave ? $"Lives in a cave somewhere in {p.Region}." : $"Roams {p.Region}.";
         yield return where;
         if (inputs.Camp is not null) yield return inputs.Camp;
         if (inputs.Fate.Length > 0) yield return "Now:" + inputs.Fate.TrimStart(',') + ".";
@@ -769,6 +769,7 @@ public static class GossipLink
 
     internal static void Queue(DialogueAct act)
     {
+        OwnVoiceSystem.Spoke(act.World, act.Speaker, 0);        // a rumour counts as having their say (2.198)
         if (!Preview || act.Effect.Value is not ((int)RumourTopic.Road or (int)RumourTopic.Civic)) return;
         act.World.Defer(new HearRumour(act.Speaker, (RumourTopic)act.Effect.Value) { Tick = act.World.Tick + 1 });
     }

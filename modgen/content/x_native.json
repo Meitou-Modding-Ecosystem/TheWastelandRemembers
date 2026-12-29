@@ -1828,7 +1828,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -1912,7 +1924,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -1996,7 +2020,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -2080,7 +2116,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -2164,7 +2212,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]

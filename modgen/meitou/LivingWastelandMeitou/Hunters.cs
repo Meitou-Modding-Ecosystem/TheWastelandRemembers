@@ -801,6 +801,7 @@ public static class Pursuit
         for (int i = 0; i < table.HighWater; i++)
         {
             if (!table.Next[i].Alive || table.Cold(i) is not { IsPlayer: true, Animal: null } c || c.Medical is { Incapacitated: true } ||
+                Children.Is(world, table.IdOf(i), c) ||                  // nobody is sent after a child
                 OtherModsPeople.Runs(world, c)) continue;                // Fiefdom's townsfolk and caravans are not the squad being hunted
             var pos = table.Next[i].Position;
             float d = (pos.X - at.X) * (pos.X - at.X) + (pos.Z - at.Y) * (pos.Z - at.Y);
@@ -854,6 +855,9 @@ public static class Pursuit
     internal enum Steering { None, Road, Walk, Attack }
 
     /// <param name="skip">Player characters at these spots are left alone (a rival skips those in a town).</param>
+    /// <summary>Their arrival line has been said, or something else in its place.</summary>
+    internal static void LineSaid(World world, int squad) => barked.GetOrCreateValue(world).Add(squad);
+
     internal static Steering Steer(World world, Platoon p, List<(float X, float Z)> players, string? bark, string? speakerName, bool rivalCue,
         Func<float, float, bool>? skip = null)
     {
@@ -1182,7 +1186,7 @@ public static class Pursuit
         {
             if (!table.TryResolveNext(m, out int s) || table.Next[s] is not { Alive: true, Dormant: false } ||
                 table.Cold(s) is not { SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true } c ||
-                c.Medical is { Incapacitated: true } or { Dead: true } || m == not) continue;
+                c.Medical is { Incapacitated: true } or { Dead: true } || m == not || Children.Is(world, m, c)) continue;
             if (name is not null && c.Name == name) return m;
             if (m == squad.Leader) first = m;
             first ??= m;

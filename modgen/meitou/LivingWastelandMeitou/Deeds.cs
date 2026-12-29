@@ -161,9 +161,11 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         historyKeys.RemoveAt(drop);
     }
 
-    /// <summary>A line of the everyday kind: a fight come through, a draw (older saves), someone kept from bleeding out.</summary>
+    /// <summary>A line of the everyday kind: a fight come through, a draw (older saves), someone kept from bleeding out, and a first kill
+    /// (Meitou #4182: 82 of a big squad's 159 lines). The member's own page still counts the kill.</summary>
     internal static bool Routine(string text) => text.StartsWith("A fight with ", StringComparison.Ordinal) ||
-        text.StartsWith("The squad traded blows", StringComparison.Ordinal) || text.EndsWith(" from bleeding out.", StringComparison.Ordinal);
+        text.StartsWith("The squad traded blows", StringComparison.Ordinal) || text.EndsWith(" from bleeding out.", StringComparison.Ordinal) ||
+        text.EndsWith("'s first kill.", StringComparison.Ordinal);
 
     /// <summary>Whether History already says the same within <paramref name="within"/> game hours.</summary>
     internal bool SaidLately(string text, double hours, double within)
@@ -174,6 +176,12 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     }
 
     /// <summary>Whether an entry of the last <paramref name="within"/> game hours is one <paramref name="which"/> picks.</summary>
+    /// <summary>Whether History already tells of this rescue: the same words within a day, or anyone in the squad keeping someone of that name
+    /// from bleeding out within the hour (Meitou #4182: five medics on one patient, five lines in a minute). The first helper's line stands.</summary>
+    internal bool RescueTold(string helper, string saved, double hours) =>
+        SaidLately($"{helper} kept {saved} from bleeding out.", hours, 24) ||
+        Says(t => t.EndsWith($" kept {saved} from bleeding out.", StringComparison.Ordinal), hours, 1);
+
     /// <summary>What History holds of one person since they came into it, oldest first, the latest <paramref name="most"/> (roadmap 2.152: a rival's
     /// Atlas page said how it began and nothing of what came after).</summary>
     internal List<string> StoryOf(string name, double since, int most)
@@ -217,9 +225,55 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         events.Add(TakenPrefix + member + CaptureSeparator + takers);
     }
 
+    // Who of the squad broke out of jail and hasn't been told of yet (Jailbreaks.cs), kept the same way.
+    const string BrokeOutPrefix = "\u0001broke-out:";
+    readonly SortedDictionary<string, BrokeOut> brokeOut = new(StringComparer.Ordinal);
+
+    internal bool AnyBrokeOut => brokeOut.Count > 0;
+
+    internal BrokeOut? BrokeOutOf(string member) => brokeOut.GetValueOrDefault(member);
+
+    internal void SetBrokeOut(string member, BrokeOut? broke)
+    {
+        if (brokeOut.Remove(member, out var was)) events.Remove(BrokeOutEntry(member, was));
+        if (broke is null) return;
+        brokeOut[member] = broke;
+        events.Add(BrokeOutEntry(member, broke));
+    }
+
+    // Last stands and bails the squad hasn't talked about yet (SquadTales.cs), kept the same way, oldest first.
+    const string TalePrefix = "\u0001tale:";
+    const int TalesKept = 6;
+    readonly List<SquadTale> tales = [];
+
+    internal IReadOnlyList<SquadTale> Tales => tales;
+
+    internal void AddTale(SquadTale tale)
+    {
+        if (!events.Add(TalePrefix + tale.Write(CaptureSeparator))) return;
+        tales.Add(tale);
+        while (tales.Count > TalesKept) DropTale(tales[0]);
+    }
+
+    internal void DropTale(SquadTale tale)
+    {
+        if (tales.Remove(tale)) events.Remove(TalePrefix + tale.Write(CaptureSeparator));
+    }
+
+    static string BrokeOutEntry(string member, BrokeOut b) => BrokeOutPrefix + string.Join(CaptureSeparator,
+        member, b.By ?? "", b.Hours.ToString("R", System.Globalization.CultureInfo.InvariantCulture), b.Site, b.Place);
+
     void ReadTaken()
     {
         taken.Clear();
+        brokeOut.Clear();
+        tales.Clear();
+        tales.AddRange(events.Where(e => e.StartsWith(TalePrefix, StringComparison.Ordinal)).Select(e => SquadTale.Read(e[TalePrefix.Length..], CaptureSeparator))
+            .OfType<SquadTale>().OrderBy(t => t.Hours).ThenBy(t => t.Who, StringComparer.Ordinal));
+        foreach (string e in events.Where(e => e.StartsWith(BrokeOutPrefix, StringComparison.Ordinal)))
+            if (e[BrokeOutPrefix.Length..].Split(CaptureSeparator) is [{ Length: > 0 } who, var by, var hours, var site, var place] &&
+                double.TryParse(hours, System.Globalization.CultureInfo.InvariantCulture, out double at))
+                brokeOut[who] = new(by.Length > 0 ? by : null, at, site, place);
         foreach (string e in events.Where(e => e.StartsWith(TakenPrefix, StringComparison.Ordinal)))
             if (e[TakenPrefix.Length..].Split(CaptureSeparator) is [{ Length: > 0 } member, { Length: > 0 } takers]) taken[member] = takers;
     }
@@ -407,6 +461,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         events.RemoveWhere(key => !key.StartsWith(CapturePrefix, StringComparison.Ordinal));
         captureKnockouts.Clear();
         taken.Clear();
+        brokeOut.Clear();
+        tales.Clear();
         foreach (string key in crewStats.Keys.Where(k => k.StartsWith('@')).ToArray())
             crewStats.Remove(key);
     }
@@ -458,6 +514,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         keyMet[key] = Hours;
         return key;
     }
+
+    /// <summary>Not named yet (a baby): the name it gets within an hour of this is its name, not news.</summary>
+    internal void Unnamed(string key) => keyMet[key] = Hours;
 
     internal bool HasIdentity(string identity) => keyOf.ContainsKey(identity);
 
@@ -851,6 +910,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         if (lastStand)
         {
             Member(standing[0]).LastStands++;
+            AddTale(new(true, standing[0], Hours, 0, [.. fight.Fought.Where(fight.Down.Contains).Order(StringComparer.Ordinal)]));
             // one line for the fight: "was the last one standing" and "A fight with 13 down" came as two for the same moment (Meitou #3871)
             NoteAbout([standing[0]], fight.EnemiesDown >= BigFight ? $"A fight with {fight.EnemiesDown} down. {D(standing[0])} was the last one standing."
                 : $"{D(standing[0])} was the last one standing.");

@@ -205,7 +205,7 @@ public sealed partial class RivalsSystem
 
     void RecordRecruitment(World world, Rival rival, int slot, Platoon? former)
     {
-        if (former is not null && Pursuit.ReadTag(former) == TagOf(rival)) Pursuit.Mark(former, "");
+        if (former is not null && Pursuit.ReadTag(former) == TagOf(rival)) Untag(former);
         rival.Id = world.Characters.IdOf(slot);
         rival.PlatoonId = -1;
         rival.OfferUntil = 0;
