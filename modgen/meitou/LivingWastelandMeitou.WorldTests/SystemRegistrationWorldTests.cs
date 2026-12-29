@@ -24,8 +24,8 @@ public sealed class SystemRegistrationWorldTests
     static IReadOnlyDictionary<int, DialogueEffectHandler> LastEffects = new Dictionary<int, DialogueEffectHandler>();
     static readonly string[] Common =
     [
-        "lw-atlas", "lw-cage-beast", "lw-camps", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
-        "lw-prisoner-cases", "lw-raids", "lw-rivals", "lw-state", "lw-thefts"
+        "lw-atlas", "lw-cage-beast", "lw-camps", "lw-children", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
+        "lw-prisoner-cases", "lw-raids", "lw-rivals", "lw-road-parties", "lw-state", "lw-thefts", "lw-voices"
     ];
     static readonly string[] Modern =
     [

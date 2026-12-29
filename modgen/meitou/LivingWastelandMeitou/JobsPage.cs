@@ -80,7 +80,7 @@ internal static class JobsPage
         if (detail?.Target is { } target)
         {
             var position = AtlasSystem.For(world)?.Locations.Position("camp:" + target, target);
-            destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {position.Line(world.GameHours)}";
+            destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {SeenLine(world, position)}";
             if (InSquad(world, detail, target) is { } joined) objective = joined;
             else if (step == 1 && LostToOthers(world, detail, target)) objective = UiLanguage.Format(
                 "{0} is dead, and not by your hand. Only their body will pay now, so bring it in or dismiss the job", target);
@@ -97,9 +97,12 @@ internal static class JobsPage
             {
                 objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
                 if (TargetName(detail) is { } name && AtlasSystem.For(world)?.Locations.Position("camp:" + name, name) is { } seen)
-                    objective += $" · {seen.Line(world.GameHours)}";
+                    objective += $" · {SeenLine(world, seen)}";
             }
             else if (TargetDealtWith(detail, world) is { } done) objective = UiLanguage.Format("{0}. Do this step first, then report to {1}", done, payee);
+            // the last step before the report: the target is out there already (OutlawCamps.Contracts.cs) and the word on the road said where
+            else if (step == steps.Length && TargetName(detail) is { } about && AtlasSystem.For(world)?.Locations.Position("camp:" + about, about) is { } word)
+                objective = $"{about} · {SeenLine(world, word).TrimEnd('.')}";
             if (!lost && detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
             {
                 string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
@@ -126,6 +129,10 @@ internal static class JobsPage
             replacement, giver?.Faction, detail?.Cargo?.StandingLoss ?? (giver?.FactionRecord is null ? 0 : detail?.StandingLoss ?? 0),
             Objective: objective);
     }
+
+    /// <summary>Where the target was last heard of, with the side of the town to look on.</summary>
+    static string SeenLine(World world, LastKnownPlace place) =>
+        place.Line(world.GameHours, OutlawCampsSystem.WhereFrom(LwState.For(world).Data, place.X, place.Z));
 
     const string Killed = " killed by player";
 

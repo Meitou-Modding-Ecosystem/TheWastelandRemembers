@@ -16,6 +16,7 @@
     <Compile Include="../LivingWastelandMeitou/BarTalk.cs" Link="BarTalk.cs" />
     <Compile Include="../LivingWastelandMeitou/Deeds.cs" Link="Deeds.cs" />
     <Compile Include="../LivingWastelandMeitou/TakingRules.cs" Link="TakingRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/JailbreakRules.cs" Link="JailbreakRules.cs" />
     <Compile Include="../LivingWastelandMeitou/GameDay.cs" Link="GameDay.cs" />
     <Compile Include="../LivingWastelandMeitou/WorldKinds.cs" Link="WorldKinds.cs" />
     <Compile Include="../LivingWastelandMeitou/EnglishNames.cs" Link="EnglishNames.cs" />
@@ -32,6 +33,7 @@
     <Compile Include="../LivingWastelandMeitou/OutlawNews.cs" Link="OutlawNews.cs" />
     <Compile Include="../LivingWastelandMeitou/RecapLink.cs" Link="RecapLink.cs" />
     <Compile Include="../LivingWastelandMeitou/CampRules.cs" Link="CampRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/CaveRules.cs" Link="CaveRules.cs" />
     <Compile Include="../LivingWastelandMeitou/OwnBarRules.cs" Link="OwnBarRules.cs" />
     <Compile Include="../LivingWastelandMeitou/GroundRules.cs" Link="GroundRules.cs" />
     <Compile Include="../LivingWastelandMeitou/HunterRules.cs" Link="HunterRules.cs" />
@@ -56,6 +58,9 @@
     <Compile Include="../LivingWastelandMeitou/BarTalkRules.cs" Link="BarTalkRules.cs" />
     <Compile Include="../LivingWastelandMeitou/Trouble.cs" Link="Trouble.cs" />
     <Compile Include="../LivingWastelandMeitou/TownImpacts.cs" Link="TownImpacts.cs" />
+    <Compile Include="../LivingWastelandMeitou/VoiceRules.cs" Link="VoiceRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/RivalStoryRules.cs" Link="RivalStoryRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/SquadTaleRules.cs" Link="SquadTaleRules.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

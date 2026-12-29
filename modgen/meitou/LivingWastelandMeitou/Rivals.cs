@@ -35,7 +35,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     internal static readonly TitleRule GrudgeTitle =
         new("lw_grudge_enders", "the Grudge-Enders", "squad", SettledGrudges, null, null, 3);
 
-    public enum Phase { Recovering = 0, Hunting = 1, Dead = 2, Jailed = 3, Lost = 4, Recruited = 5 }
+    public enum Phase { Recovering = 0, Hunting = 1, Dead = 2, Jailed = 3, Lost = 4, Recruited = 5, Settled = 6 }
 
     public sealed class Rival
     {
@@ -64,6 +64,19 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         // someone exiled from the player's Fiefdom town (Rivals.Exile.cs): the town, the squad of the gang they hire from, whether they have
         internal string Town = "", Gang = "";
         internal bool Hired, NoParty;
+        // what passes from one meeting to the next (Rivals.Story.cs)
+        internal LimbStory Limb;
+        internal string LimbRecord = "", LimbTag = "";
+        internal readonly List<string> Faced = [];     // who of the squad has fought them (record keys)
+        internal bool Spotted, LastWon;                // somebody said they're coming, this hunt; they won the last fight
+        // being let live (Rivals.Mercy.cs)
+        internal LetBe Let;
+        internal Mind Mind;
+        internal bool Turned;                           // done with the squad, and their people struck it since (not saved)
+        internal bool Spent, Peace;                    // they've had their one change of heart; came up under a truce (not saved)
+        // having had enough (Rivals.Ending.cs): put down by the squad this often in a row, and what they make of it
+        internal int Beaten;
+        internal Quit Quit;
         internal bool Exile => Town.Length > 0;
         /// <summary>A guide who led the squad into a trap (Rivals.Guides.cs): men of a gang like an exile, and no town.</summary>
         internal bool Guide => Town.Length == 0 && Gang.Length > 0;
@@ -89,7 +102,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     bool failed, wordsDirty;
 
     // this fight: enemies the squad hurt, and rivals that took part
-    sealed class Hurt { public double Damage; public bool Limb, Arm, Leg, Downed, Defeated, Leader, Rescued; public string By = ""; }
+    sealed class Hurt { public double Damage; public bool Limb, Arm, Leg, Downed, Defeated, Leader, Rescued, Bandaged; public string By = "", LimbBy = ""; }
     readonly Dictionary<CharacterId, Hurt> hurt = [];
     readonly HashSet<int> inFight = [];
     readonly HashSet<int> waitingOutside = [];     // rival slots waiting outside the town the squad is in (logged once each way)
@@ -112,6 +125,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         // only blows between the rival and the squad put the rival in the squad's fight: a town's guards beating the rival are not the squad
         // (Bric3d's log, Meitou #2380: guards knocked Wick the Unbowed out, the squad's own scuffle ended unwon, and Wick "beat your squad")
         bool withSquad = victim.IsPlayer || attacker is { IsPlayer: true };
+        if (victim.IsPlayer && attacker is { IsPlayer: false }) TurnedOnUs(world, attacker);
         if (striker is not null || attacker is { IsPlayer: true }) Struck(world, hit.Victim);
         foreach (var r in rivals)
             if (withSquad && r.Active && !r.Id.IsNone && (r.Id == hit.Victim || (!hit.Attacker.IsNone && r.Id == hit.Attacker)) && IsRival(world, r, r.Id))
@@ -125,6 +139,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         if (med.Incapacitated && !med.Dead && !hit.VictimWasIncapacitated) h.Defeated = true;
         if (hit.Part >= 0 && hit.Part < med.Parts.Count && med.Parts[hit.Part].Limb == LimbState.Stump)
         {
+            if (!h.Limb) h.LimbBy = striker;
             h.Limb = true;
             var type = med.Parts[hit.Part].Template.Type;
             h.Arm |= type == BodyPartType.Arm;
@@ -149,23 +164,37 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 var outcome = RivalRules.OnFightEnd(r.Phase == Phase.Hunting, won, world.GameHours, r.LastCounted, squadDown, rivalUp);
                 if (outcome == RivalRules.Outcome.None) { LwMod.Log($"rivals: {r.Name} was in a fight ({(won ? "squad won" : squadDown ? "squad lost" : "nobody of the squad went down")}{(rivalUp ? "" : ", the rival was down")}, {r.Phase.ToString().ToLowerInvariant()}): not counted"); continue; }
                 r.LastCounted = world.GameHours;
+                Face(world, r);
+                r.LastWon = outcome == RivalRules.Outcome.BeatSquad;
+                bool spares = r.LastWon && SparesThem(world, r, me);
+                if (r.Phase == Phase.Hunting) (r.Let, r.Mind) = (r.LastWon ? LetBe.None : LetLive(hurt.GetValueOrDefault(r.Id)), Mind.Open);
+                if (me is not null && hurt.TryGetValue(r.Id, out var cut)) MarkLimb(world, r, r.Id, me, cut);
                 if (outcome == RivalRules.Outcome.BeatSquad)
                 {
                     r.Wins++;
+                    r.Beaten = 0;
+                    if (r.Quit == Quit.Due) r.Quit = Quit.No;      // hadn't said so yet: one who beats the squad never retires on it
                     if (r.Phase == Phase.Hunting) { BeginRecovery(r, world.GameHours + 72); LetGo(world, r); }
-                    Tell(world, $"{r.Name} beat your squad and walked away laughing.", $"{r.Name} beat the squad and left them in the dirt.", 70, new Vector3(r.X, 0, r.Z));
+                    if (spares)
+                    {
+                        r.Escaping = true;                       // walks off (GetAway)
+                        Tell(world, $"{r.Name} beat your squad, and let you live.", $"{r.Name} beat the squad and let them live, for the time the squad did the same.", 70, new Vector3(r.X, 0, r.Z));
+                    }
+                    else Tell(world, $"{r.Name} beat your squad and walked away laughing.", $"{r.Name} beat the squad and left them in the dirt.", 70, new Vector3(r.X, 0, r.Z));
                 }
                 else
                 {
                     if (hurt.TryGetValue(r.Id, out var injury) && injury.Defeated) RecordDefeat(world, r);
                     r.Returns++;
+                    HadEnough(r, hurt.GetValueOrDefault(r.Id));
                     Anniversaries.WonAgainstARival(world);
                     BeginRecovery(r, world.GameHours + 48 + Spread(r.Name, r.Returns, 48));
                     LetGo(world, r);
                     // NopeGuy072 (2026-12-14): "got away" was said while the rival lay where they fell, and wildlife or passers-by finished
                     // them. Now they really get away (Rivals.Escape.cs), and one still down is told of only once they're gone
                     r.Escaping = true;
-                    if (rivalUp) Tell(world, $"{r.Name} got away again.", $"{r.Name} lost again and got away again.", 55, new Vector3(r.X, 0, r.Z));
+                    if (r.Quit == Quit.Due) LwMod.Log($"rivals: {r.Name} lost and has had enough: the news waits till they've said so or gone");
+                    else if (rivalUp) Tell(world, $"{r.Name} got away again.", $"{r.Name} lost again and got away again.", 55, new Vector3(r.X, 0, r.Z));
                     else
                     {
                         (r.HeldLine, r.HeldHistory) = ($"{r.Name} got away again.", $"{r.Name} lost again and got away again.");
@@ -182,6 +211,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
 
     void MaybeMake(World world)
     {
+        bleedingOut = [];
         int active = rivals.Count(r => r.Holds);
         if (active >= Slots || rivals.Any(r => !r.Told)) { if (hurt.Count > 0) LwMod.Log($"rivals: no new rival ({(active >= Slots ? "three already" : "one is still being made")})"); return; }
         bool first = !rivals.Any(r => r.Holds);    // with no rival about (none yet, or the last one is dead or jailed), the next one is sure
@@ -193,11 +223,12 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         var table = world.Characters;
         (CharacterId Id, int Slot, int Score, Hurt H)? best = null;
         var others = new List<(CharacterId Id, int Score, Hurt H)>();
+        var doomed = new List<(CharacterId Id, Hurt H)>();
         foreach (var (id, h) in hurt)
         {
             if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { } c || c.IsPlayer || c.Animal is not null
                 || c.SlaveState == 1 || c.IsImprisoned || c.Medical is { Dead: true } || world.Uniques.RecordOf(id) is not null || rivals.Any(r => r.Id == id || r.Name == c.Name)) continue;
-            if (TooFarGone(c) || !WorldKinds.HoldsGrudges(FactionOf(c), FactionRecord(c), c.Race?.Name, c.RecordId)) continue;
+            if (Children.Is(world, id, c) || !WorldKinds.HoldsGrudges(FactionOf(c), FactionRecord(c), c.Race?.Name, c.RecordId)) continue;
             if (WorldKinds.AnotherModsCrew(FactionOf(c), FactionRecord(c)))
             {
                 LwMod.Log($"rivals: {c.Name} ({FactionOf(c)}) belongs to another mod's story and is left alone");
@@ -208,6 +239,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 LwMod.Log($"rivals: {c.Name} was named by another mod and is left alone");
                 continue;
             }
+            if (TooFarGone(c)) { doomed.Add((id, h)); continue; }
             int score = (h.Limb ? 3 : 0) + (h.Leader ? 2 : 0) + (h.Downed ? 1 : 0) + (h.Damage >= 60 ? 1 : 0)
                 + (h.Rescued ? 1 : 0);
             others.Add((id, score, h));
@@ -216,7 +248,8 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         }
         if (best is not { } b || table.Cold(b.Slot) is not { } cold)
         {
-            if (hurt.Count > 0) LwMod.Log($"rivals: no new rival: of {hurt.Count} enemies the squad hurt, {others.Count} lived, none notable enough (a lost limb, a leader, knocked down or hurt badly)");
+            if (hurt.Count > 0) LwMod.Log($"rivals: no new rival: of {hurt.Count} enemies the squad hurt, {others.Count} lived, none notable enough (a lost limb, a leader, knocked down or hurt badly){(doomed.Count > 0 ? $"; {doomed.Count} bleeding out" : "")}");
+            (bleedingOut, bleedingSince) = (doomed, world.GameHours);
             return;
         }
         // the rest of the fight's survivors, best first: seen in play (build ae), the one picked was often killed a moment later (the fight
@@ -228,6 +261,10 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     }
 
     List<(CharacterId Id, Hurt H)> backups = [];
+
+    /// <summary>Those the last fight left dying, when nobody else of it became a rival: one the squad's bandages pull through does (Rivals.Mercy.cs).</summary>
+    List<(CharacterId Id, Hurt H)> bleedingOut = [];
+    double bleedingSince;
 
     /// <summary>Characters other mods named and asked us to leave alone (WastelandApi.LeaveAlone, MeitouMods #25).</summary>
     public readonly LeftAlone LeftAlone = new();
@@ -316,7 +353,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     void CancelPending(World world, Rival r, bool taken)
     {
         LwMod.Log($"rivals: {r.Name} did not make it ({(taken ? "taken" : "dead")}); no rival this time");
-        if (TaggedPlatoon(world, r) is { } abandoned) Pursuit.Mark(abandoned, "");
+        if (TaggedPlatoon(world, r) is { } abandoned) Untag(abandoned);
         rivals.Remove(r);
         made--;
     }
@@ -359,11 +396,13 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 }
                 var at = table.Next[s].Position;
                 (r.X, r.Z) = (at.X, at.Z);
+                if (OfTheWilds(CurrentParty(world, r, cold))) FromTheWilds(world, r, cold);
             }
             var near = Pursuit.Nearest(players, r.X, r.Z);
             bool away = !loaded || players.Count == 0 || (near.X - r.X) * (near.X - r.X) + (near.Z - r.Z) * (near.Z - r.Z) > 2500f * 2500f;
             if (!(away && since >= 2) && since < 8) continue;
             r.Told = true;
+            FetchLimb(world, r);
             r.Next = Math.Max(r.Next, world.GameHours + 12);
             if (r.Exile)
             {
@@ -398,13 +437,12 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     {
         var table = world.Characters;
         var b = (Id: id, Slot: s, H: h);
-        int slot = Enumerable.Range(0, Slots).First(k => rivals.All(r => !r.Holds || r.Slot != k));
-        rivals.RemoveAll(r => r.Slot == slot);
+        int slot = FreeSlot(world);
         ulong actor = LastingActors.Grant(world, b.Id);
         string epithet = RivalRules.Epithet(b.H.Arm, b.H.Leg, b.H.Leader, b.H.Downed, b.H.Damage >= 60, rivals.Select(r => r.Name), made);
         string name = RivalName(world, cold, epithet, plain: actor != 0 && LastingActors.Available);
         string grudge = b.H.Arm ? "lost an arm to your squad" : b.H.Leg ? "lost a leg to your squad" : b.H.Leader ? "watched your squad break their crew"
-            : b.H.Downed ? "was left for dead by your squad" : "barely survived your squad";
+            : b.H.Downed && !b.H.Bandaged ? LeftForDead : "barely survived your squad";
         if (h.Rescued) grudge += RescuedGrudge;
         var by = LwDeeds.For(world) is { } deeds ? deeds.Record.Display(b.H.By) : b.H.By;
         var r = new Rival
@@ -412,7 +450,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             Slot = slot, OldName = cold.Name, Name = name, Faction = data is not null && cold.Faction >= 0 && cold.Faction < data.Factions.Count
                 ? data.Factions[cold.Faction].Name : "no faction", Grudge = grudge, By = by, Made = world.GameHours,
             Next = world.GameHours + 24 + Spread(cold.Name, 0, 24), Phase = Phase.Recovering, Id = b.Id, Nameless = !lastNamed,
-            ActorId = actor,
+            ActorId = actor, Let = LetLive(h), Beaten = LetLive(h) == LetBe.None ? 0 : 1,
         };
         BindRecruitment(r, cold);
         if (h.Defeated) RecordDefeat(world, r);
@@ -426,11 +464,14 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             r.PlatoonId = pl.Id;
             Tag(pl, r);
         }
+        else if (OfTheWilds(Platoon(world, cold))) FromTheWilds(world, r, cold);
         r.Told = false;
         // the fight that made them is a sighting (seen in the bx play test: a rival who crawled off before the next rival pass was never
         // within sight at a pass, so with "Last known whereabouts" on they had no map mark and no place on their Atlas page)
         if (AtlasSystem.TrackPlaces && AtlasSystem.For(world) is { } seenAt)
             seenAt.Locate(world, LocationKey(r), LocationIdentity(r), r.X, r.Z);
+        Face(world, r);
+        MarkLimb(world, r, b.Id, cold, b.H);
         rivals.Add(r);
         made++;
         lastMade = world.GameHours;
@@ -474,6 +515,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             RivalOffers.Publish([], 0);
             Words(world);
         }
+        if (!limbsNamed && !failed && LwMod.Settings.Rivals) NameLimbs(world);
         if (Published.Due(world.Tick, 12)) Shown.Set(Summary);
         if (failed || world.Tick % TagsEvery != 0) return;
         bool on = LwMod.Settings.Rivals;
@@ -499,7 +541,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         var tags = new Dictionary<CharacterId, string>();
         foreach (var r in rivals)
         {
-            if (!r.Told || r.Phase is Phase.Dead or Phase.Recruited) continue;
+            if (!r.Told || r.Phase is Phase.Dead or Phase.Recruited or Phase.Settled) continue;
             var id = r.ActorId != 0 && LastingActors.Available ? LastingActors.Find(world, r.ActorId) : r.Id;
             if (!id.IsNone && IsRival(world, r, id)) tags[id] = r.Name;
         }
@@ -637,13 +679,50 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         return true;
     }
 
+    // No party, or the one a save gives every wild squad: Meitou can still clear that one, and one saved on its way starts over (drafting mends both).
+    static bool OfTheWilds(Platoon? party) => party is null || party.Saved?.Wild == WildKind.Sector && !WildTake.Drafted(party);
+
+    /// <summary>
+    /// A rival in a squad of the wilds has no party (or, after a load, only the one <see cref="OfTheWilds"/> tells of): on a Meitou with DraftSquad (<see cref="WildTake"/>) that squad becomes their own party,
+    /// kept and sent like any other. Done as soon as they are a rival, told or not: once their sector unloads there is nobody to ask for (on the
+    /// bench the squad was gone two game hours before the player was told). Null when they have no wild squad, or Meitou can't or won't.
+    /// </summary>
+    Platoon? FromTheWilds(World world, Rival r, CharacterCold? cold)
+    {
+        if (cold is null || !WildTake.Available || Population is not { } population || data is null) return null;
+        if (Platoon(world, cold) is { } own && (!OfTheWilds(own) || Pursuit.AnotherModsParty(own))) return null;
+        // a rival from an older save may have no lasting id yet: granted while they're in the world, as for a jailed one
+        if (r.ActorId == 0) r.ActorId = LastingActors.Grant(world, r.Id);
+        if (WildTake.Take(world, population, r.Id, r.ActorId) is not { } taken) return null;
+        r.PlatoonId = taken.Id;
+        taken.Persistent = true;
+        Tag(taken, r);
+        Note(r, $"taken out of the wilds into party {taken.Id} (Meitou DraftSquad)");
+        return taken;
+    }
+
+    // Meitou never clears a party a mod drafted: one whose rival is dead or gone would walk the land for good, one more with every grudge. It
+    // goes once nobody can see it, as its sector would have dropped it. One that holds captives stays.
+    void DropDrafted(World world)
+    {
+        if (!WildTake.Available || Population is not { } population) return;
+        foreach (var p in world.Platoons.All.Where(p => p is { Dead: false, State: PlatoonState.Unloaded } && WildTake.Drafted(p)).ToList())
+        {
+            if (Pursuit.ReadTag(p) is not { } tag || !tag.StartsWith(RivalTagPrefix, StringComparison.Ordinal) || Pursuit.HasCaptives(world, p) ||
+                rivals.Any(r => TagOf(r) == tag && (r.Holds || r.Phase == Phase.Jailed || r.Escaping))) continue;
+            if (WildTake.LetGo(world, population, p.Id)) LwMod.Log($"rivals: party {p.Id}, drafted for {tag[RivalTagPrefix.Length..]}, is let go off screen");
+        }
+    }
+
     void Pass(World world)
     {
+        DropDrafted(world);
         var players = Pursuit.Players(world);
         // none in view (the first ticks after a load): Announce's distance check needs one, and its throw stopped rivals for the session
         // (from a review of the code); the whole pass waits for the next
         if (players.Count == 0) { RivalOffers.Publish([], 0); return; }
         Announce(world, players);
+        NameLimbs(world);
         bool changed = wordsDirty;
         wordsDirty = false;
         foreach (var r in rivals)
@@ -728,6 +807,9 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 for (; r.Boosted < r.Returns + (r.Phase == Phase.Hunting ? 1 : 0); r.Boosted++) Stronger(cold, r.Boosted);
                 if (r.Phase == Phase.Hunting && r.Boosted > before) StoryStatuses.Returned(world, r.Id);
             }
+            if (cold is not null) Story(world, r, cold);
+            if (r.Phase == Phase.Hunting && world.GameHours < r.Next && MakePeace(world, r, cold, party)) { changed = true; continue; }
+            if (OfTheWilds(party)) party = FromTheWilds(world, r, cold) ?? party;
             // seen in play (2026-12-04, Pike Twice-Born): a rival who crawled off kept their own wandering party for the two days of recovery,
             // the squad teleported away, the engine cleared the unloaded party, and the hunt began with nobody to send. The party is kept
             // through recovery and the hunt that follows, found by the rival's tag once it is off screen.
@@ -743,6 +825,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             // nothing else tells them apart when Meitou asks whether that squad may go (PlatoonRetention.KeepWild) or a sector keeps it
             if (r.ActorId == 0 && cold is not null && party is null && PlatoonRetention.AsksForWildSquads) r.ActorId = LastingActors.Grant(world, r.Id);
             if (HoldOffer(world, r, cold)) continue;
+            if (GivesUp(world, r, cold)) { changed = true; continue; }
             // grizz (Discord, 2026-12-18): an escaped slave lies low (the engine makes one an ex-slave after 12 hours) rather than setting
             // out across the wastes in irons; the hunt waits until they are no longer on the run
             if (r.Phase == Phase.Recovering && world.GameHours >= r.Next && r.Condition == "on the run")
@@ -761,7 +844,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 changed |= MissingExpired(world, r);
                 continue;
             }
-            if (r.Phase == Phase.Recovering && world.GameHours >= r.Next && RivalryLink.MaySend(world, PartyClaims.Rival(r.Name)))
+            if (r.Phase == Phase.Recovering && r.Quit != Quit.Due && world.GameHours >= r.Next && RivalryLink.MaySend(world, PartyClaims.Rival(r.Name)))
             {
                 lost.Remove(r.Slot);
                 together.Remove(r.Slot);
@@ -771,6 +854,9 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 heldUpTold.Remove(r.Slot);
                 r.Exposed = r.RoadShielded = false;            // a new hunt: shielded on the road until the squad strikes (Rivals.Road.cs)
                 r.Phase = Phase.Hunting;
+                r.Spotted = false;
+                MakeUpTheirMind(world, r);
+                FetchLimb(world, r);
                 // gives up the trail after four days, or the walk to the squad and two days more: at walking pace (2.5 m/s, 275 m a game
                 // hour) four days reach only 26 km, and a rival who set out from across the map gave up on the road
                 var near = Pursuit.Nearest(players, r.X, r.Z);
@@ -809,17 +895,6 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 if (cold is not null && Mend(cold) is { } m && (m.Leg || m.Arm))
                     LwMod.Log($"rivals: {r.Name} was fitted{(m.Leg ? " a leg" : "")}{(m.Leg && m.Arm ? " and" : "")}{(m.Arm ? " an arm" : "")} ({m.Tier.ToString().ToLowerInvariant()})");
                 var p = party;
-                // a rival in a squad of the wilds has no party: on a Meitou with TakeWildSquad that squad becomes their own party, in the
-                // world or kept off it, and is sent like any other (WildTake.cs)
-                // a rival from an older save may have no lasting id yet: granted while they're in the world, as for a jailed one
-                if (p is null && players.Count > 0 && WildTake.Available && r.ActorId == 0 && cold is not null)
-                    r.ActorId = LastingActors.Grant(world, r.Id);
-                if (p is null && players.Count > 0 && Population is { } pop && data is not null &&
-                    WildTake.Take(world, pop, data, r.ActorId, r.X, r.Z, cold?.Faction ?? -1) is { } taken)
-                {
-                    p = taken;
-                    Note(r, $"taken out of the wilds into party {taken.Id} (Meitou TakeWildSquad)");
-                }
                 string tag = TagOf(r);
                 r.PlatoonId = p?.Id ?? -1;
                 lost[r.Slot] = p is null && !table.TryResolveNext(r.Id, out _);
@@ -856,7 +931,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     {
                         if (waitingOutside.Remove(r.Slot)) LwMod.Log($"rivals: {r.Name} comes on again: the squad is out of town");
                         headingFor.Remove(r.Slot);
-                        steering = WaitsForMen(world, r, p, prey) ? Pursuit.Steering.Road : Pursuit.Steer(world, p, prey, BarkLines.Rival(r.Grudge, r.Returns, r.Wins, r.Slot + r.Returns, faction, tier, arm, leg), r.Name, rivalCue: true, inTown);
+                        steering = WaitsForMen(world, r, p, prey) ? Pursuit.Steering.Road : Pursuit.Steer(world, p, prey, BarkLines.Rival(r.Grudge, r.Returns, r.Wins, r.Slot + r.Returns, faction, tier, arm, leg, r.Defeats > 0 || r.Let != LetBe.None), r.Name, rivalCue: true, inTown);
                     }
                     if (!table.TryResolveNext(r.Id, out _)) (r.X, r.Z) = (p.Position.X, p.Position.Y);   // off screen: where the stand-in is
                     onScreen[r.Slot] = p.State == PlatoonState.Loaded;
@@ -880,6 +955,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 }
             }
         }
+        foreach (var r in rivals.Where(r => r.Phase == Phase.Settled).ToList()) SeeOff(world, r, players);
         HiredHands(world, players);
         if (changed) Words(world);
         if (rivals.Any(r => r.Active && r.Phase == Phase.Hunting) && (int)world.GameHours != loggedHour)   // once a game hour, for play logs
@@ -1009,6 +1085,12 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     }
 
     const string RivalTagPrefix = "lw:rival:";
+
+    /// <summary>Whether <paramref name="party"/> is marked as some rival's.</summary>
+    internal static bool IsARivals(Platoon party) => Pursuit.ReadTag(party)?.StartsWith(RivalTagPrefix, StringComparison.Ordinal) == true;
+
+    /// <summary>Whether a rival is out hunting the squad with <paramref name="party"/>.</summary>
+    internal bool HuntsWith(Platoon party) => Pursuit.ReadTag(party) is { } tag && rivals.Any(r => r.Phase == Phase.Hunting && TagOf(r) == tag);
     static string TagOf(Rival r) => RivalTagPrefix + r.Name;
 
     internal void LimbObserved(World world, CharacterId id, string kind)
@@ -1243,7 +1325,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             string state = r.Phase switch
             {
                 Phase.Hunting => "out looking for your squad", Phase.Recovering => "licking their wounds", Phase.Dead => "dead",
-                Phase.Jailed => "in chains", Phase.Recruited => "joined your squad", _ => "not seen in a long while",
+                Phase.Jailed => "in chains", Phase.Recruited => "joined your squad", Phase.Settled => r.Quit == Quit.Gone ? "had enough of your squad" : "square with your squad", _ => "not seen in a long while",
             };
             if (r.Phase == Phase.Recovering && r.Condition is not null) state = r.Condition;
             bool unknown = locations is not null && WhereaboutsUnknown(r);
@@ -1576,6 +1658,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
             foreach (var r in rivals) w.Write(r.Stabilized);
         }
         WriteExiles(w);
+        WriteStory(w);
     }
 
     const int UsedNamesTag = 0x4C524E4D;   // "LRNM"
@@ -1633,6 +1716,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         if (ReadTag(rd, StabilizedTag, rivals.Count))
             foreach (var rival in rivals) rival.Stabilized = rd.ReadBoolean();
         ReadExiles(rd);
+        ReadStory(rd);
         seen = null;
     }
 
@@ -1652,6 +1736,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         h.Add(rivals.Count);
         foreach (var r in rivals) { h.Add(SquadRecord.StableHash(r.Name)); h.Add((int)r.Phase); h.Add(r.Returns); h.Add(r.Wins); h.Add(r.Prepared ? 1 : 0); h.Add(r.Stabilized ? 1 : 0); if (r.ActorId != 0) h.Add(r.ActorId); if (r.Exile) { h.Add(SquadRecord.StableHash(r.Town + "|" + r.Gang)); h.Add(r.Hired ? 1 : 0); } }
         HashOffers(ref h);
+        HashStory(ref h);
         if (usedFirstNames.Count > 0)
         {
             h.Add(usedFirstNames.Count);

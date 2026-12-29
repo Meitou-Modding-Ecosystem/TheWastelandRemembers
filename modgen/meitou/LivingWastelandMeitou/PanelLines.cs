@@ -132,6 +132,7 @@ public static class PanelLines
         if (!LwMod.Settings.RecordInPanels) return null;
         if (Trophies.Warrant is { } warrant && record == warrant && !string.IsNullOrEmpty(tag))
             return [new Row("Signed in", tag)];
+        if (LimbMark.Read(tag) is { } limb) return limb.Kept ? [new Row(limb.Lost, null), new Row(LimbMark.KeptIt, null)] : [new Row(limb.Lost, null)];
         if (!KeepsakeBook.Slots.Contains(record)) return null;
         var dead = fallen;
         if (KeepsakeBook.FallenKeyOf(tag) is { } key && dead.TryGetValue(key, out var byKey)) return byKey;

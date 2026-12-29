@@ -186,7 +186,8 @@ public static class PursuitWins
         bool down = false;
         for (int i = 0; i < table.HighWater; i++)
         {
-            if (!table.Next[i].Alive || table.Cold(i) is not { IsPlayer: true, Animal: null } c || Pursuit.Captive(c) || OtherModsPeople.Runs(world, c)) continue;
+            if (!table.Next[i].Alive || table.Cold(i) is not { IsPlayer: true, Animal: null } c || Pursuit.Captive(c) ||
+                Children.Is(world, table.IdOf(i), c) || OtherModsPeople.Runs(world, c)) continue;   // a child left standing is no squad still fighting
             var at = new Vector2(table.Next[i].Position.X, table.Next[i].Position.Z);
             if (sheltered?.Invoke(at.X, at.Y) == true) continue;
             float distance = theirs.Min(t => Vector2.Distance(t, at));

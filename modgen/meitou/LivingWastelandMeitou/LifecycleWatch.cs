@@ -202,7 +202,14 @@ public static class LifecycleWatch
                 if (world.Uniques.RecordOf(captured) is { } record) camps.CageChanged(world, captured, record);
             }
             if (Read<HeldState>(change, "Before") == HeldState.Imprisoned)
-                LwDeeds.For(world)?.Tracker?.Freed(world, Read<CharacterId>(change, "Character"), HeldActor(change));
+                if (LwDeeds.For(world)?.Tracker is { } tracker)
+                {
+                    var freed = Read<CharacterId>(change, "Character");
+                    // before the cage's keeper is forgotten: an escape is read off what Takings holds of them
+                    if (HeldCauseName(change) is { } how && Read<HeldState>(change, "After") != HeldState.Imprisoned)
+                        tracker.LeftCage(world, freed, how, HeldActor(change), Read<string>(change, "Fixture"));
+                    tracker.Freed(world, freed, HeldActor(change));
+                }
             if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics && !KindnessReleases.Enabled &&
                 !PrisonerCases.NativeDeparturesEnabled && !rescue) return;
             var before = Read<HeldState>(change, "Before");

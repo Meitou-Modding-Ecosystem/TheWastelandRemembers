@@ -1,0 +1,889 @@
+{
+ "pack": "zz_zcave_outlaws",
+ "mod": "LivingWasteland",
+ "meitou_only": true,
+ "note": "Outlaws who live in a cave of the Excavation mod and are only in the world with it loaded (roadmap 2.132, OutlawCamps.Caves.cs). \"cave\": true keeps an outlaw off every spawn list; every line about a living one carries lw_if cave, which holds only near the cave they have. Keep this file last of the outlaw packs: the camps are numbered in file order.",
+ "outlaws": [
+  {
+   "name": "Hettie Crale",
+   "cave": true,
+   "epithet": "a slaver who hides underground",
+   "template": "Dust Boss",
+   "squad_template": "Dust Bandit squad",
+   "faction": "Dust Bandits",
+   "bounty": 4500,
+   "combat": 34,
+   "bounty_factions": [
+    "The Holy Nation",
+    "Shek Kingdom"
+   ],
+   "henchmen": [
+    [
+     "Dust Bandit",
+     3,
+     5
+    ],
+    [
+     "Dust Bandit Bowman",
+     1,
+     2
+    ]
+   ],
+   "zones": [
+    "Skinner's Roam",
+    "Border Zone"
+   ],
+   "female": true,
+   "captive_talk": null,
+   "about": "Hettie Crale hangs a lamp outside a cave and lets it be known that runaways are safe there. She feeds them, lets them sleep, and sells them.",
+   "token": {
+    "name": "Crale's Shackle Key",
+    "description": "A shackle key on a greasy cord. Crale told every runaway who asked that she'd lost it."
+   },
+   "furniture": [
+    "Prisoner Cage",
+    "Prisoner Cage",
+    "Campfire",
+    "Camp Bed",
+    "Camp Bed",
+    "Small Table",
+    "Metal Chest"
+   ],
+   "lamp": "Large Torch Post",
+   "guests": [
+    "Slave escapee Holy Nation",
+    2
+   ],
+   "guests_template": "Holy Nation slave escapees",
+   "goods": [
+    [
+     "Bread",
+     2
+    ]
+   ],
+   "note": {
+    "name": "Crale's Guest Book",
+    "from": "_LETTER TEMPLATE",
+    "description": "A guest book with a flower drawn on the cover. Every name is in the guest's own hand:\n\n\"Tam. Thank you, Hettie. I slept the whole night.\"\n\n\"Oda and the little one. Okran bless this house.\"\n\nBeside each name, in smaller writing, there's a date two or three days on, and a price. The little one was sold separately.\n\nThe last two names are new. There's nothing beside them yet."
+   }
+  },
+  {
+   "name": "Wilmot Harrigan",
+   "cave": true,
+   "well_fed": true,
+   "voice": [
+    "Npc THUG / bandit - Base 1"
+   ],
+   "epithet": "who lives on stolen suppers",
+   "template": "Outlaw Swordsman",
+   "squad_template": "empire rebel farmers (south)",
+   "faction": "Rebel Farmers",
+   "bounty": 3400,
+   "combat": 30,
+   "bounty_factions": [
+    "United Cities",
+    "Traders Guild"
+   ],
+   "henchmen": [
+    [
+     "Outlaw Farmer",
+     3,
+     5
+    ],
+    [
+     "Outlaw Swordsman",
+     1,
+     2
+    ]
+   ],
+   "zones": [
+    "The Hook",
+    "Bonefields"
+   ],
+   "female": false,
+   "about": "Wilmot Harrigan's farmers rob the food caravans for him and go hungry on the way home. He keeps what they bring in a cave, and he never goes far from it.",
+   "token": {
+    "name": "Harrigan's Larder Tally",
+    "description": "A notched stick on a string, one notch for each sack in the larder. None of his people were ever shown it."
+   },
+   "furniture": [
+    "General Storage Boxes",
+    "Large Barrels",
+    "General Storage Boxes",
+    "Metal Chest",
+    "Small Table",
+    "Large Barrels",
+    "Campfire"
+   ],
+   "stores": [
+    [
+     "Strawflour",
+     11
+    ],
+    [
+     "Dried Fish",
+     12
+    ],
+    [
+     "Dried Meat",
+     4
+    ],
+    [
+     "Grog",
+     6
+    ],
+    [
+     "Sake",
+     4
+    ],
+    [
+     "Bread",
+     8
+    ],
+    [
+     "Greenfruit",
+     10
+    ]
+   ],
+   "lamp": "Torch Post",
+   "goods": [
+    [
+     "Dried Meat",
+     3
+    ],
+    [
+     "Bread",
+     3
+    ],
+    [
+     "Greenfruit",
+     2
+    ]
+   ],
+   "note": {
+    "name": "Harrigan's Larder List",
+    "from": "_LETTER TEMPLATE",
+    "description": "A list in a greasy hand, folded small:\n\n\"Eleven sacks of flour. Twelve dried fish. Six hams (five).\n\nTold the lads the caravan was empty again. Pell cried. Gave him a heel of bread and he thanked me for it.\n\nFour hams.\n\nIf they ever ask to see the back of the cave, tell them it floods.\""
+   }
+  },
+  {
+   "name": "Dol-Ket",
+   "cave": true,
+   "epithet": "a Skeleton who thinks a cave is the world",
+   "template": "Skeleton Outlaw",
+   "squad_template": "Skeleton Killer",
+   "faction": "Old Machines",
+   "bounty": 6500,
+   "combat": 52,
+   "bounty_factions": [
+    "Tech Hunters"
+   ],
+   "henchmen": [],
+   "animals": [
+    [
+     "Iron Spider",
+     2,
+     3
+    ]
+   ],
+   "weapons": [
+    "Fragment Axe"
+   ],
+   "zones": [
+    "Floodlands",
+    "Iron Valleys",
+    "Deadlands"
+   ],
+   "captive_talk": null,
+   "about": "Dol-Ket is a Skeleton who has never been told about the outside. His world is one cave. Anything that walks into it is a fault, and he corrects it.",
+   "token": {
+    "name": "Dol-Ket's Survey Plate",
+    "description": "A steel plate, scratched with a careful map of one cave. Past the entrance he has written END, and gone over it many times."
+   },
+   "furniture": [
+    "Skeleton Repair Bed",
+    "Machine Block",
+    "Machine Block",
+    "Storage Crate [Lost Race]",
+    "Machine Block",
+    "Storage Crate [Lost Race]"
+   ],
+   "note": {
+    "name": "Dol-Ket's Other CPU",
+    "from": "CPU Unit",
+    "description": "An old CPU, taken out with great care and left on the floor. Some of it can still be read:\n\n\"ORDER: guard this site until relieved. FAULT: memory holds a blue ceiling, very high. It has no edges. No such room on the map. FAULT: memory holds voices, and a name that isn't Dol-Ket. No such persons in the world. ACTION: faulty part removed. Count of persons in the world: one. Nothing to report.\""
+   }
+  }
+ ],
+ "contracts": [
+  {
+   "id": "cv_mercy_crale_contract",
+   "difficulty": "regular",
+   "factions": [
+    "The Holy Nation",
+    "Shek Kingdom"
+   ],
+   "state": "Hettie Crale killed by player",
+   "reward": 4500,
+   "chance": 45,
+   "offer": [
+    "There's a woman called Hettie Crale who keeps a lamp lit outside a cave. Runaways follow it in and wake up in shackles. I want her stopped.",
+    "Hettie Crale takes in people with nowhere to go, feeds them for two nights and sells them on the third. She has bandits to do the carrying. I'd pay to see that lamp go out.",
+    "We followed the tracks of nine lost people to a cave, and the tracks of a slaver's cart away from it. The cave is Hettie Crale's. Go in after her."
+   ],
+   "accept": [
+    "I'll put her lamp out.",
+    "I'll go down there."
+   ],
+   "accepted": [
+    "Don't eat anything she gives you.",
+    "She'll talk kindly the whole way through. Don't let it slow you down."
+   ],
+   "decline": [
+    "I don't fancy the dark.",
+    "Not my trouble."
+   ],
+   "report": [
+    "Crale's dead? Good. Somebody should go and see who's still down there. Here's your pay.",
+    "No more lamp, then. You've earned every cat of this.",
+    "She sold forty people that we know of. Take the money, and my thanks."
+   ]
+  },
+  {
+   "id": "cv_cask_harrigan_contract",
+   "difficulty": "regular",
+   "factions": [
+    "United Cities",
+    "Traders Guild"
+   ],
+   "state": "Wilmot Harrigan killed by player",
+   "reward": 3400,
+   "chance": 45,
+   "offer": [
+    "Three food caravans have been stripped this season, and all of it went down a hole in the hills. The hole belongs to Wilmot Harrigan. I want him dead.",
+    "Wilmot Harrigan tells hungry farmers he'll share out whatever they steal. Then he sits on it. The drivers they left tied up died of thirst. I'll pay for him.",
+    "There's a cave out there with more grain in it than this town has. A man named Harrigan sleeps on top of it. See that he doesn't wake up."
+   ],
+   "accept": [
+    "I'll find his larder.",
+    "He's had his last supper."
+   ],
+   "accepted": [
+    "He won't run. He'd have to leave the food behind.",
+    "His farmers think he's keeping it for them. You won't talk them out of it."
+   ],
+   "decline": [
+    "I've eaten stolen bread myself.",
+    "Find somebody else to go down there."
+   ],
+   "report": [
+    "Harrigan's dead, and I'm told the cave smelled of ham. Here's your money.",
+    "That's the end of him, then. The next caravan can bring its own supper home.",
+    "Good. Two drivers' widows asked me to say thank you. This part's from me."
+   ]
+  },
+  {
+   "id": "cv_old_perimeter_contract",
+   "difficulty": "dangerous",
+   "factions": [
+    "Tech Hunters"
+   ],
+   "state": "Dol-Ket killed by player",
+   "reward": 6500,
+   "trust_rank": 1,
+   "chance": 45,
+   "offer": [
+    "We sent a survey team into a cave and one came back. She says a Skeleton in there asked her which room she was from. When she said she was from outside, he killed the others.",
+    "There's a Skeleton called Dol-Ket who thinks a cave is the whole world. He's not mad about it. He's very calm. He has killed eleven of us and swept the floor after.",
+    "Dol-Ket keeps iron spiders in a cave and kills whatever comes in. We've tried explaining the sky to him. I'd like you to try something else."
+   ],
+   "accept": [
+    "I'll show him the way out.",
+    "I'll go in."
+   ],
+   "accepted": [
+    "Don't argue with him about the outside. It makes him faster.",
+    "He knows every stone in there. He'll know which ones you've moved."
+   ],
+   "decline": [
+    "Leave him to it. He's happy.",
+    "I'd rather not be corrected."
+   ],
+   "report": [
+    "So he's stopped. Did he see the sky, at the end? No, don't tell me. Here's your pay.",
+    "We'll go in for the notes now. He'll have kept good ones. Your money, as agreed.",
+    "All that time looking after one hole in the ground. Take the cats, and have a drink for him."
+   ]
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "cv_mercy_crale_rum_local",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "My cousin got out of the mines and somebody told him to follow the lamp. That was Hettie Crale's lamp. He's been sold.",
+      "If you meet a runaway, tell them to keep away from Hettie Crale. She'll give them soup, and then she'll give them shackles.",
+      "Hettie Crale never chases anybody. She lights a lamp by her cave and they come to her.",
+      "They say Hettie Crale learns all their names. It helps with the price.",
+      "I carried water for Hettie Crale once. I thought she was hiding those people. I didn't sleep for a month after."
+     ]
+    }
+   ],
+   "factions": [
+    "The Holy Nation",
+    "Shek Kingdom"
+   ],
+   "lw_if": [
+    {
+     "cave": "Hettie Crale"
+    }
+   ],
+   "states": [
+    [
+     "Hettie Crale killed by player",
+     false
+    ],
+    [
+     "Hettie Crale imprisoned by player",
+     false
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_mercy_crale_rum_near",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Somebody's buying a lot of rope for a woman who lives in a cave. Hettie Crale, she's called.",
+      "Hettie Crale has a kind voice. Every one of the people she's sold would tell you that.",
+      "A lad came through here asking the way to Hettie Crale's cave. He'd heard it was safe. I hope I talked him out of it.",
+      "There's a lamp outside a cave that I wouldn't walk towards if I was freezing. It's Hettie Crale's.",
+      "The slavers pay Hettie Crale by the head, and they say she always throws in a joke."
+     ]
+    }
+   ],
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Traders Guild",
+    "Tech Hunters"
+   ],
+   "lw_if": [
+    {
+     "cave": "Hettie Crale"
+    }
+   ],
+   "states": [
+    [
+     "Hettie Crale killed by player",
+     false
+    ],
+    [
+     "Hettie Crale imprisoned by player",
+     false
+    ]
+   ],
+   "chance": 50,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_mercy_crale_taunt",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "lines": [
+    {
+     "say": [
+      "Come in out of the cold, my dear. There's soup on. Shut the door, boys.",
+      "Oh, you poor thing, you've walked all this way. Sit down. Somebody take their boots.",
+      "Nobody will find you here, poppet. I've been very careful about that.",
+      "Healthy, good teeth, still angry. I know a buyer who likes them angry.",
+      "Don't cry, now. They all cry, and it only brings the price down."
+     ]
+    }
+   ],
+   "characters": [
+    "Hettie Crale"
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "in_cave": "Hettie Crale"
+    }
+   ],
+   "score": 10
+  },
+  {
+   "id": "cv_mercy_crale_won",
+   "event": "EV_I_DEFEATED_SQUAD",
+   "lines": [
+    {
+     "say": [
+      "There now. That's the worst of it over. Fetch the shackles.",
+      "Mind their faces, boys. Bruises cost me money.",
+      "Sleep, now. You'll have a new home by the end of the week."
+     ]
+    }
+   ],
+   "characters": [
+    "Hettie Crale"
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "in_cave": "Hettie Crale"
+    }
+   ],
+   "score": 10
+  },
+  {
+   "id": "cv_mercy_crale_killed",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Hettie Crale's dead. Somebody went all the way down into that cave to do it.",
+      "The lamp's out. I walked up the hill to look, and I stood there a good while.",
+      "Hettie Crale got a grave, which is more than she gave anybody.",
+      "They found a book of names in Crale's cave. People have been coming in to ask what's in it."
+     ]
+    }
+   ],
+   "factions": [
+    "The Holy Nation",
+    "Shek Kingdom"
+   ],
+   "states": [
+    [
+     "Hettie Crale killed by player",
+     true
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_mercy_crale_imprisoned",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Hettie Crale's in a cage. Somebody ought to light her a lamp.",
+      "Crale calls her jailers poppet. One of them asked to be moved.",
+      "They've got Hettie Crale locked up, and she keeps asking what they were offered for her."
+     ]
+    }
+   ],
+   "factions": [
+    "The Holy Nation",
+    "Shek Kingdom"
+   ],
+   "states": [
+    [
+     "Hettie Crale imprisoned by player",
+     true
+    ],
+    [
+     "Hettie Crale killed by player",
+     false
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_cask_harrigan_rum_local",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Another grain cart gone, and the bread's gone up again. Wilmot Harrigan will be having seconds.",
+      "Wilmot Harrigan hasn't left that cave in a year. Would you, with all our food in it?",
+      "They found the drivers still tied to the wheels. Harrigan's people took the water as well.",
+      "I saw one of Wilmot Harrigan's farmers up close. All ribs. He told me there'd be a sharing-out any day now.",
+      "Wilmot Harrigan sleeps on the sacks. I had that from somebody who carried them in."
+     ]
+    }
+   ],
+   "factions": [
+    "United Cities",
+    "Traders Guild"
+   ],
+   "lw_if": [
+    {
+     "cave": "Wilmot Harrigan"
+    }
+   ],
+   "states": [
+    [
+     "Wilmot Harrigan killed by player",
+     false
+    ],
+    [
+     "Wilmot Harrigan imprisoned by player",
+     false
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_cask_harrigan_rum_near",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "You can smell Wilmot Harrigan's cave before you see it. Smoked meat, and nobody else has any.",
+      "The rebels rob a caravan, and it all goes to Wilmot Harrigan, and the rebels are still hungry. Work that one out.",
+      "Wilmot Harrigan was a farmer once, they say. He'd have been the fat one.",
+      "If you see a cook fire where there's no camp, that's Wilmot Harrigan's chimney. Keep walking."
+     ]
+    }
+   ],
+   "factions": [
+    "Drifters",
+    "Nomads",
+    "Slave Traders"
+   ],
+   "lw_if": [
+    {
+     "cave": "Wilmot Harrigan"
+    }
+   ],
+   "states": [
+    [
+     "Wilmot Harrigan killed by player",
+     false
+    ],
+    [
+     "Wilmot Harrigan imprisoned by player",
+     false
+    ]
+   ],
+   "chance": 50,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_cask_harrigan_taunt",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "lines": [
+    {
+     "say": [
+      "Who let them in? I'm eating!",
+      "That's my ham. Whatever you're looking at, it's my ham.",
+      "Get them away from the sacks! Mind the sacks!",
+      "They've come to take your supper, lads! Yours! I've only been looking after it!",
+      "You could've knocked. I'd still have had you killed, but you could've knocked."
+     ]
+    }
+   ],
+   "characters": [
+    "Wilmot Harrigan"
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "in_cave": "Wilmot Harrigan"
+    }
+   ],
+   "score": 10
+  },
+  {
+   "id": "cv_cask_harrigan_won",
+   "event": "EV_I_DEFEATED_SQUAD",
+   "lines": [
+    {
+     "say": [
+      "Go through their packs. Anything with a crust on it comes to me.",
+      "All that noise, and my dinner's gone cold.",
+      "Drag them outside, would you? Not near the cheese."
+     ]
+    }
+   ],
+   "characters": [
+    "Wilmot Harrigan"
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "in_cave": "Wilmot Harrigan"
+    }
+   ],
+   "score": 10
+  },
+  {
+   "id": "cv_cask_harrigan_killed",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Wilmot Harrigan's dead. His farmers got into the larder and some of them ate until they were sick.",
+      "No more Harrigan. The grain cart came in this morning with the driver still on it.",
+      "They had to widen the cave to get Harrigan out. That's what I heard, and I'm keeping it.",
+      "Harrigan had enough down there to feed this town for a winter. It'd gone green at the back."
+     ]
+    }
+   ],
+   "factions": [
+    "United Cities",
+    "Traders Guild"
+   ],
+   "states": [
+    [
+     "Wilmot Harrigan killed by player",
+     true
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_cask_harrigan_imprisoned",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Wilmot Harrigan's in a cage on one bowl a day. He's written a complaint.",
+      "They've got Harrigan. He asked what time breakfast was, and then he asked what time the other breakfast was.",
+      "Harrigan's farmers came to look at him through the bars. Nobody said a word."
+     ]
+    }
+   ],
+   "factions": [
+    "United Cities",
+    "Traders Guild"
+   ],
+   "states": [
+    [
+     "Wilmot Harrigan imprisoned by player",
+     true
+    ],
+    [
+     "Wilmot Harrigan killed by player",
+     false
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_old_perimeter_rum_local",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Dol-Ket let a man live once, because he came in backwards. He took him for somebody leaving.",
+      "I shouted to Dol-Ket from the cave mouth. He looked straight at me and wrote down that there was a draught.",
+      "Dol-Ket has a map of the world. It's got nine rooms on it.",
+      "We left a flower at the cave for Dol-Ket, to see what he'd do. He burned it and washed the floor.",
+      "You can stand one step outside and Dol-Ket won't touch you. As far as he knows, you've stopped existing."
+     ]
+    }
+   ],
+   "factions": [
+    "Tech Hunters"
+   ],
+   "lw_if": [
+    {
+     "cave": "Dol-Ket"
+    }
+   ],
+   "states": [
+    [
+     "Dol-Ket killed by player",
+     false
+    ],
+    [
+     "Dol-Ket imprisoned by player",
+     false
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_old_perimeter_rum_near",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "There's a Skeleton in a cave who thinks that's all there is. Dol-Ket, they call him. Some days I envy him.",
+      "Rain got into Dol-Ket's cave once, they say. He attacked it.",
+      "Dol-Ket's been down there so long that he's forgotten there was ever an up.",
+      "Never tell Dol-Ket where you're from. He doesn't believe in it, and he takes it badly."
+     ]
+    }
+   ],
+   "factions": [
+    "Machinists",
+    "Drifters",
+    "Nomads",
+    "Traders Guild"
+   ],
+   "lw_if": [
+    {
+     "cave": "Dol-Ket"
+    }
+   ],
+   "states": [
+    [
+     "Dol-Ket killed by player",
+     false
+    ],
+    [
+     "Dol-Ket imprisoned by player",
+     false
+    ]
+   ],
+   "chance": 50,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_old_perimeter_taunt",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "lines": [
+    {
+     "say": [
+      "You came through the end wall. Nothing comes through the end wall.",
+      "Count of persons in the world: one. You are an error in the count.",
+      "There is no outside. I have checked every room.",
+      "You have brought dirt that is not from here. There is no dirt that is not from here.",
+      "State your room. You have no room. Correcting."
+     ]
+    }
+   ],
+   "characters": [
+    "Dol-Ket"
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "in_cave": "Dol-Ket"
+    }
+   ],
+   "score": 10
+  },
+  {
+   "id": "cv_old_perimeter_won",
+   "event": "EV_I_DEFEATED_SQUAD",
+   "lines": [
+    {
+     "say": [
+      "Error cleared. The world is quiet again.",
+      "They kept saying sky. I will look for it in the west room.",
+      "Floor to be washed. Count of persons in the world: one."
+     ]
+    }
+   ],
+   "characters": [
+    "Dol-Ket"
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "in_cave": "Dol-Ket"
+    }
+   ],
+   "score": 10
+  },
+  {
+   "id": "cv_old_perimeter_killed",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Dol-Ket's finished. Our people carried him out, and one of them turned his face up to the sky.",
+      "They've been through Dol-Ket's notes. Page after page of 'nothing to report'.",
+      "Somebody killed Dol-Ket. The spiders were still sitting there in the dark, waiting to be told.",
+      "I keep thinking about Dol-Ket. How would you know, if you were him?"
+     ]
+    }
+   ],
+   "factions": [
+    "Tech Hunters"
+   ],
+   "states": [
+    [
+     "Dol-Ket killed by player",
+     true
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_old_perimeter_imprisoned",
+   "event": "EV_BAR_TALK",
+   "lines": [
+    {
+     "say": [
+      "Dol-Ket's in a cage. He says the world has got smaller.",
+      "They've locked up Dol-Ket by a window. He won't look at it.",
+      "Dol-Ket told his guard there was no such place as here. The guard's thinking it over."
+     ]
+    }
+   ],
+   "factions": [
+    "Tech Hunters"
+   ],
+   "states": [
+    [
+     "Dol-Ket imprisoned by player",
+     true
+    ],
+    [
+     "Dol-Ket killed by player",
+     false
+    ]
+   ],
+   "chance": 60,
+   "repeat": 4,
+   "one_at_a_time": true
+  },
+  {
+   "id": "cv_old_perimeter_outside",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "lines": [
+    {
+     "say": [
+      "The ceiling is missing. Who has taken the ceiling?",
+      "This room has no walls. Fault. This room has no walls.",
+      "Too big. Wrong. Go back. Go back and shut the wall."
+     ]
+    }
+   ],
+   "characters": [
+    "Dol-Ket"
+   ],
+   "lw_if": [
+    {
+     "in_cave": "Dol-Ket",
+     "value": 0
+    }
+   ],
+   "chance": 100,
+   "repeat": 3,
+   "score": 10
+  }
+ ]
+}

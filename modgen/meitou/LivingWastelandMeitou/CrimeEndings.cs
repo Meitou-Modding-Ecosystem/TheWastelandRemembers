@@ -36,6 +36,8 @@ static class CrimeEndings
         LwMod.Log($"crime ending: {member.Name}'s bounty with {(lawName.Length > 0 ? lawName : "faction " + booked)} cleared ({why})" +
                   (place is null ? "" : $" at {place}") + (off > 0 ? $"; crime heat there {-off:0.0} ({deeds.Heat.Here(place!):0.0})" : ""));
         if (why is "Bailed" or "SentenceServed" && at >= 0) Released(world, deeds, at, who, member, why == "Bailed", amount?.GetValue(notice) is int cats ? cats : 0);
+        if (why == "Bailed" && amount?.GetValue(notice) is int owed && SquadTaleRules.BailPrice(owed) is >= SquadTaleRules.WorthTelling and var paid)
+            deeds.Record.AddTale(new(false, deeds.Who(world, who, member), world.GameHours, paid, []));
         if (Line(why, member.Name, place) is { } line)
             deeds.Record.Note(line, world.GameHours, place ?? "");
     }

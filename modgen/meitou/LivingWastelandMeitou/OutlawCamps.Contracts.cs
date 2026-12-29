@@ -55,7 +55,7 @@ public sealed partial class OutlawCampsSystem
         foreach (var group in open.GroupBy(t => t.Outlaw.Index))
         {
             var o = group.First().Outlaw;
-            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character)) continue;
+            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character) || o.Cave) continue;   // (a cave outlaw stays home: OutlawCamps.Caves.cs)
             var platoon = Find(world, o, null);
             if (platoon is not null && Remade(world, o, platoon, players))
             {
@@ -67,7 +67,7 @@ public sealed partial class OutlawCampsSystem
             {
                 targetPresent.Add(o.Index);
                 out_++;
-                if (platoon.Key == KeyOf(o)) Hold(world, platoon);
+                if (platoon.Key == KeyOf(o) && !OutWithARival(world, platoon)) Hold(world, platoon);
                 Word(world, core, group.Select(t => t.Contract), o, platoon.Position.X, platoon.Position.Y, placed: false);
                 continue;
             }
@@ -102,7 +102,7 @@ public sealed partial class OutlawCampsSystem
     /// <summary>Whether anyone would still put a price on them: not dead, not one of the squad, and not already in someone's cell or chains
     /// (SWEEP.md F1).</summary>
     internal bool StillWanted(World world, string record) =>
-        LwMod.StillAbout(world, record) && !book.Custody.ContainsKey(record)
+        LwMod.StillAbout(world, record) && !outlaws.Any(o => o.Character == record && Unsettled(o)) && !book.Custody.ContainsKey(record)
         && !(world.Uniques.Find(record) is { } entry && !entry.Handle.IsNone && world.Characters.TryResolveNext(entry.Handle, out int slot)
             && world.Characters.Cold(slot) is { IsPlayer: true });
 
@@ -122,12 +122,36 @@ public sealed partial class OutlawCampsSystem
         else if (platoon.State == PlatoonState.Unloaded) { platoon.Job = PlatoonJob.None; platoon.WaitLeft = HoldStill; }
     }
 
+    /// <summary>A place told from the nearest town ("north-east of Bast"), as the word on the road and the Jobs tab say it; null without towns.</summary>
+    internal static string? WhereFrom(PopulationData? data, float x, float z)
+    {
+        if (data is null || data.Sites.Count == 0) return null;
+        var site = data.Sites.MinBy(s => (s.Position.X - x) * (s.Position.X - x) + (s.Position.Z - z) * (s.Position.Z - z))!;
+        return CampRules.TargetWhere(TownNames.Clean(site.Town.Name), site.Position.X, site.Position.Z, x, z);
+    }
+
+    /// <summary>
+    /// World map marks for the outlaws the squad has an open job on, where word last had them (Rake - Draconus on Steam, 2026-12-28: "near" a town
+    /// can be two kilometres off). Its own setting, on by default; the other marks have theirs.
+    /// </summary>
+    internal IEnumerable<MapMark> JobMarks(World world, AtlasBook locations)
+    {
+        foreach (var group in OpenTargets(world).GroupBy(t => t.Outlaw.Index))
+        {
+            var o = group.First().Outlaw;
+            if (world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character) ||
+                locations.Position("camp:" + o.Name, o.Name) is not { } place) continue;
+            yield return new MapMark(MarkKind.Job, place.X, place.Z, o.Name,
+                $"\tYour job: {string.Join(", ", group.Select(t => JobsPage.TitleOf(t.Contract)))}\n\t{place.Line(world.GameHours, WhereFrom(data, place.X, place.Z))}", 0);
+        }
+    }
+
     /// <summary>A stand-in whose contract has closed (paid, dismissed) goes back to the world's own rules.</summary>
     void LetGo(World world, HashSet<int> wanted)
     {
         foreach (var o in outlaws)
         {
-            if (wanted.Contains(o.Index)) continue;
+            if (o.Cave || wanted.Contains(o.Index)) continue;
             targetPresent.Remove(o.Index);
             if (Find(world, o, null) is not { } p || p.Key != KeyOf(o) || !p.Persistent) continue;
             p.Persistent = false;
@@ -142,11 +166,8 @@ public sealed partial class OutlawCampsSystem
         var fresh = contracts.Where(c => core.Get(WordKey(c)) == 0).ToList();
         if (fresh.Count == 0) return;
         foreach (var c in fresh) core.Set(WordKey(c), 1);
-        if (data is null || data.Sites.Count == 0) return;
-        var site = data.Sites.MinBy(s => (s.Position.X - x) * (s.Position.X - x) + (s.Position.Z - z) * (s.Position.Z - z))!;
-        string town = TownNames.Clean(site.Town.Name);
-        string where = CampRules.TargetWhere(town, site.Position.X, site.Position.Z, x, z);
-        world.PostShown($"Word on the road: {o.Name} was seen {where}.");
+        if (WhereFrom(data, x, z) is not { } where) return;
+        world.PostShown($"Word on the road: {o.Name} {(o.Cave ? "is holed up in a cave" : "was seen")} {where}.");
         AtlasSystem.For(world)?.Locate(world, "camp:" + o.Name, o.Name, x, z);
         LwMod.Log($"contract targets: word on {o.Name} ({(placed ? "placed" : "already out")}): {where}");
     }

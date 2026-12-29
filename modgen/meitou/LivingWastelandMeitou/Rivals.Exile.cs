@@ -31,13 +31,12 @@ public sealed partial class RivalsSystem
             cold.SlaveState == 1 || cold.IsImprisoned || cold.Medical is { Dead: true }) return;
         string? no = rivals.Count(r => r.Holds) >= Slots ? "three rivals already"
             : rivals.Any(r => r.Holds && r.Name == cold.Name) ? "a rival has that name"
-            : !WorldKinds.HoldsGrudges(FactionOf(cold), FactionRecord(cold), cold.Race?.Name, cold.RecordId) ? "not the kind who holds one"
+            : Children.Is(world, id, cold) || !WorldKinds.HoldsGrudges(FactionOf(cold), FactionRecord(cold), cold.Race?.Name, cold.RecordId) ? "not the kind who holds one"
             : LeftAlone.Covers(cold.Name, FactionOf(cold)) || LeftAlone.CoversId(actor) ? "named by another mod"
             : !ExileRules.HoldsIt(ExileRoll(world, actor, "grudge")) ? "they let it go" : null;
         if (no is not null) { LwMod.Log($"rivals: {cold.Name} was exiled from {town}; no grudge ({no})"); return; }
 
-        int slot = Enumerable.Range(0, Slots).First(k => rivals.All(r => !r.Holds || r.Slot != k));
-        rivals.RemoveAll(r => r.Slot == slot);
+        int slot = FreeSlot(world);
         if (FirstWord(cold.Name) is { } first) usedFirstNames.Add(first);
         var at = table.Next[s].Position;
         string shown = FactionOf(cold);
@@ -252,7 +251,7 @@ public sealed partial class RivalsSystem
         if (r.ActorId == 0 || !world.Characters.TryResolveNext(LastingActors.Find(world, r.ActorId), out int s) ||
             !world.Characters.Next[s].Alive || world.Characters.Cold(s) is not { IsPlayer: true }) return false;
         if (!r.Told) return NeverMind(world, r);
-        if (TaggedPlatoon(world, r) is { } former) Pursuit.Mark(former, "");
+        if (TaggedPlatoon(world, r) is { } former) Untag(former);
         Tell(world, $"{r.Name} is one of your own again. The grudge is forgotten.", $"{r.Name}, once exiled from {r.Town}, was taken back.", 0);
         r.Phase = Phase.Recruited;
         r.PlatoonId = -1;
@@ -264,7 +263,7 @@ public sealed partial class RivalsSystem
     bool NeverMind(World world, Rival r)
     {
         LwMod.Log($"rivals: {r.Name} joined the squad before the grudge took");
-        if (TaggedPlatoon(world, r) is { } former) Pursuit.Mark(former, "");
+        if (TaggedPlatoon(world, r) is { } former) Untag(former);
         rivals.Remove(r);
         made--;
         return true;

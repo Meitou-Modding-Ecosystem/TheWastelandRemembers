@@ -53,15 +53,14 @@ public sealed partial class RivalsSystem
         string? gang = actor == 0 ? null : GangNear(world, actor, at.X, at.Z);
         string? no = actor == 0 ? "nothing to know them by" : gang is null ? "no gang to join"
             : rivals.Count(r => r.Holds) >= Slots ? "three rivals already"
-            : !WorldKinds.HoldsGrudges(FactionOf(cold), FactionRecord(cold), cold.Race?.Name, cold.RecordId) ? "not the kind who holds one"
+            : Children.Is(world, id, cold) || !WorldKinds.HoldsGrudges(FactionOf(cold), FactionRecord(cold), cold.Race?.Name, cold.RecordId) ? "not the kind who holds one"
             : LeftAlone.Covers(cold.Name, FactionOf(cold)) || LeftAlone.CoversId(actor) ? "named by another mod" : null;
         if (no is not null)
         {
             if (guidesLetGo.Add(actor)) LwMod.Log($"rivals: {cold.Name}, a lying guide, got away; no rival ({no})");
             return;
         }
-        int slot = Enumerable.Range(0, Slots).First(k => rivals.All(r => !r.Holds || r.Slot != k));
-        rivals.RemoveAll(r => r.Slot == slot);
+        int slot = FreeSlot(world);
         string old = cold.Name, faction = FactionOf(cold), name = RivalName(world, cold, RivalRules.LiarName(made), plain: true);
         var r = new Rival
         {

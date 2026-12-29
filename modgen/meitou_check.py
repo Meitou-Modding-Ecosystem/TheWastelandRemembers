@@ -92,7 +92,7 @@ def handlers(build):
     conds |= set((m.get("news") or {}).get("codes", []))
     conds |= {n["code"] for n in m.get("namedHeld", [])}
     conds |= {n["killed"] for n in m.get("namedKills", [])} | {n["days"] for n in m.get("namedKills", [])}
-    conds |= {c[k] for c in m.get("campNews", {}).get("outlaws", []) for k in ("town", "dir", "struck", "reach", "newsReach", "successor", "tier", "reprisal") if k in c}
+    conds |= {c[k] for c in m.get("campNews", {}).get("outlaws", []) for k in ("town", "dir", "struck", "reach", "newsReach", "inCave", "successor", "tier", "reprisal") if k in c}
     effects |= {c["pay"] for c in m.get("campNews", {}).get("outlaws", []) if "pay" in c}
     if m.get("campNews", {}).get("report"):
         effects.add(m["campNews"]["report"])
@@ -131,6 +131,8 @@ def handlers(build):
         conds.add(code)
     if code := (m.get("business") or {}).get("speakerCode"):   # LwMod: the speaker trades, hires or pays (2.139)
         conds.add(code)
+    if code := (m.get("talk") or {}).get("spoke"):             # OwnVoice.cs: the speaker has had their say (2.198)
+        effects.add(code)
     if m.get("said"):                                          # LwMod: logs each of our conversations (2.81)
         effects.add(m["said"]["code"])
     conds |= {n["code"] for n in m.get("nearPlaces", [])}

@@ -40,4 +40,21 @@ public sealed class OutlawGraceWorldTests
         }
         finally { settings.OutlawCamps = before; }
     }
+
+    // Excavation settles a hideout near the squad with an outlaw's squad: taking it out in the first days left the cave empty, as if beaten
+    [SkippableFact]
+    public void A_band_another_mod_holds_is_left_where_it_is_in_the_first_days()
+    {
+        if (typeof(Meitou.Simulation.Population.PopulationSystem).GetMethod("HoldPlatoon", [typeof(Meitou.Simulation.World), typeof(int), typeof(string), typeof(bool)]) is not { } hold)
+            throw new SkipException("can't run here: PopulationSystem.HoldPlatoon (this Meitou has none)");
+        var camps = new OutlawCampsSystem([new CampCode(0, "Fixture boss", "boss-t", "band-t", [])], null, null);
+        using var world = W.World(camps);
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        world.GameHours = 30;
+        var cave = new Platoon { Id = world.Platoons.NextId(), TemplateId = "band-t", Origin = 0, Key = 1, Position = new Vector2(1500, 0) };
+        world.Platoons.Add(cave);
+        Assert.True((bool)hold.Invoke(null, [world, cave.Id, "excavation", true])!);
+        world.RunTicks(61);
+        Assert.Contains(world.Platoons.All, p => p?.Id == cave.Id);
+    }
 }

@@ -180,4 +180,35 @@ public class FightHistoryTests
         Assert.False(r.SaidLately("Cafrune kept Escaped Servant from bleeding out.", 125, 24));
         Assert.False(r.SaidLately("Cafrune kept Hungry bandit from bleeding out.", 101, 24));
     }
+
+    // Meitou #4182 (2026-12-28): a squad of about ninety, and 82 of its 159 lines were first kills. Past 300 the first rival would have gone
+    // to keep them. Fails on dk's code.
+    [Fact]
+    public void Past_the_cap_first_kills_go_before_the_stories()
+    {
+        var r = new SquadRecord([]);
+        r.Note("Ivo swore to come back for it.");
+        r.Note("Ana's first kill.");
+        r.Note("Ana took a first kill from Ivo, and was never the same.");
+        for (int i = 0; i < SquadRecord.MaxHistory - 2; i++) r.Note($"story {i}");
+        Assert.Equal(SquadRecord.MaxHistory, r.History.Count);
+        Assert.Equal("Ivo swore to come back for it.", r.History[0].Text);
+        Assert.Equal("Ana took a first kill from Ivo, and was never the same.", r.History[1].Text);
+        Assert.Equal(r.History.Count, r.HistoryKeys.Count);
+    }
+
+    // Meitou #4182: five of the squad patched up one "Guerrero Shek" within a minute, and History had five lines of it. Fails on dk's code.
+    [Fact]
+    public void One_rescue_by_several_hands_is_one_line()
+    {
+        var r = new SquadRecord([]) { Hours = 100 };
+        Assert.False(r.RescueTold("Ana", "Guerrero Shek", 100));
+        r.Note("Ana kept Guerrero Shek from bleeding out.");
+        Assert.True(r.RescueTold("Bo", "Guerrero Shek", 100.02));       // another pair of hands on the same rescue
+        Assert.False(r.RescueTold("Bo", "Shek", 100.02));               // the end of the name isn't the name
+        Assert.False(r.RescueTold("Bo", "Hungry bandit", 100.02));
+        Assert.False(r.RescueTold("Bo", "Guerrero Shek", 101.5));       // a later rescue, by someone else: its own line
+        Assert.True(r.RescueTold("Ana", "Guerrero Shek", 101.5));       // the same words are still one line a day
+        Assert.False(r.RescueTold("Ana", "Guerrero Shek", 124.5));
+    }
 }

@@ -25,6 +25,8 @@ class SteamReleaseTests(TestCase):
         self.dll = self.root / "meitou/LivingWastelandMeitou/LivingWastelandMeitou.dll"
         self.dll.parent.mkdir(parents=True)
         self.dll.write_bytes(b"fixture")
+        (self.root / "workshop_shots").mkdir()
+        (self.root / "workshop_shots/preview.jpg").write_bytes(b"picture")
         for name in ("save-logs.sh", "The_Wasteland_Remembers_features.txt", "MODDER_API.md"):
             (self.root / name).write_text("- MeitouClient {meitou} (more)\n" if "features" in name else "", encoding="utf-8")
         (self.dll.parent / "meitou.json").write_text('{"gameVersion": ">=0.17.3 <0.48.0"}', encoding="utf-8")
@@ -71,6 +73,13 @@ class SteamReleaseTests(TestCase):
             make_release.workshop_files(self.out / "stage", "3839368189", "Note.", "Full.")
         vdf = (self.out / "stage" / "twr.vdf").read_text(encoding="utf-8")
         self.assertIn('"contentfolder" "C:\\TWR\\mods\\LivingWasteland"', vdf)
+        self.assertIn('"previewfile" "C:\\TWR\\preview.jpg"', vdf)
+
+    def test_without_a_picture_the_page_keeps_its_own(self):
+        (self.root / "workshop_shots/preview.jpg").unlink()
+        folder = self.root / "nopicture"
+        make_release.workshop_files(folder, "3839368189", "", "[b]Build[/b]")
+        self.assertNotIn("previewfile", (folder / "twr.vdf").read_text(encoding="utf-8"))
 
     def test_a_markdown_link_becomes_a_bbcode_link(self):
         _, full = make_release.workshop_notes("## Build 1x\n\n- **Works with [Supply Lines](https://example.com/?id=1).** Yes.\n", "1x")
@@ -92,6 +101,7 @@ class SteamReleaseTests(TestCase):
         self.assertIn('"appid" "233860"', vdf)
         self.assertIn('"publishedfileid" "3839368189"', vdf)
         self.assertIn(f'"contentfolder" "{(stage / "mods/LivingWasteland").as_posix()}"', vdf)
+        self.assertIn(f'"previewfile" "{(stage / "preview.jpg").as_posix()}"', vdf)
         # the whole note on one line (a first-bullet-only note reached Steam once, 2026-12-07), with no double quotes inside it
         change = next(line for line in vdf.splitlines() if line.strip().startswith('"changenote"'))
         self.assertIn("[*][b]A new feature.[/b] The squad remembers it. A continuation. [*]Setting also works.", change)
@@ -106,11 +116,19 @@ class SteamReleaseTests(TestCase):
         with ZipFile(self.out / (stem + ".zip")) as archive:
             self.assertEqual(archive.read("mods/LivingWasteland/" + self.dll.name), b"fixture")
             self.assertIn(b"<id>3839368189</id>", archive.read("mods/LivingWasteland/_LivingWasteland.info"))
+            # the item's preview picture: FCS sends the one named after the mod, SteamCMD the one the VDF names
+            self.assertEqual(archive.read("mods/LivingWasteland/_LivingWasteland.img"), b"picture")
+            self.assertEqual(archive.read("preview.jpg"), b"picture")
             for name in ("README.txt", "Features.txt"):         # the range comes from meitou.json, not typed by hand (it went stale)
                 self.assertIn(b"- MeitouClient 0.17.3 to 0.47 (", archive.read(name), name)
 
 
 class BuildIdTests(TestCase):
+    def test_the_preview_picture_is_a_small_square_jpeg(self):
+        data = (Path(__file__).parent / "workshop_shots/preview_parked.jpg").read_bytes()
+        self.assertEqual(b"\xff\xd8\xff", data[:3])
+        self.assertLess(len(data), 1_000_000)
+
     def test_the_build_id_is_the_helpers_and_has_a_change_note(self):
         """A bump once left BUILD_ID empty, and only the packaging noticed (2026-12-26)."""
         here = Path(__file__).parent

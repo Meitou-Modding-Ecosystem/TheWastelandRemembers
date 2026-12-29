@@ -31,7 +31,7 @@ public sealed class NicknamesWorldTests : IDisposable
 
     string[] Called => [.. lines.Where(l => l.StartsWith("nicknames: ", StringComparison.Ordinal))];
 
-    static (SimWorld World, LwDeedsSystem Deeds, CharacterId Leaf, CharacterId Ruka) Scene(float apart = 50, bool downed = true)
+    internal static (SimWorld World, LwDeedsSystem Deeds, CharacterId Leaf, CharacterId Ruka) Scene(float apart = 50, bool downed = true)
     {
         var deeds = new LwDeedsSystem([], null);
         var world = W.World(deeds, new LwSystem(null, null, null));
@@ -106,6 +106,57 @@ public sealed class NicknamesWorldTests : IDisposable
         }
         world.RunTicks(1801);
         Assert.Empty(Called);
+    }
+
+    /// <summary>A baby of Children of Kenshi: one of the squad, asleep for weeks on its mother's arm.</summary>
+    internal static CharacterId Baby(SimWorld world, Vector3 at, CharacterId? mother = null)
+    {
+        var baby = W.Spawn(world, "Pip", W.Player, at);
+        var cold = world.Characters.Cold(baby.Slot)!;
+        typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(cold.Medical, true);
+        var look = new Meitou.Data.Fcs.FcsRecord { StringId = "", Name = "", RecordType = default };
+        look.Floats[Babies.Mark] = 1;
+        var drawn = (Meitou.Data.Characters.CharacterAppearance)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(
+            typeof(Meitou.Data.Characters.CharacterAppearance));
+        typeof(Meitou.Data.Characters.CharacterAppearance).GetProperty("Body")!.SetValue(drawn, new Meitou.Data.Characters.AppearanceFile { Record = look });
+        cold.Appearance = drawn;
+        if (mother is { } hers) (world.Characters.Cold(hers.Slot)!.Carrying, cold.CarriedBy) = (baby, hers);
+        return baby;
+    }
+
+    [Fact]
+    public void A_baby_on_its_mothers_arm_is_nobody_hurt()
+    {
+        var (world, deeds, leaf, ruka) = Scene();
+        using var _ = world;
+        Baby(world, Camp + Vector3.UnitZ * 20, leaf);
+        world.GameHours = 400;
+        world.RunTicks(1801);
+        Assert.Equal(["nicknames: Leaf called Ruka Kipper"], Called);
+        Assert.Equal(0, deeds.Deeds.Record.Members.GetValueOrDefault("Leaf")?.SecondsOf(NicknameRules.Carrying) ?? 0);
+        Assert.Equal(0, deeds.Deeds.Record.Members.GetValueOrDefault("Pip")?.TimesDowned ?? 0);
+    }
+
+    /// <summary>That mod calls every one of them "Baby" until it can walk, and only then asks for a name.</summary>
+    [Fact]
+    public void A_baby_named_when_it_can_walk_is_no_news()
+    {
+        var (world, deeds, leaf, _) = Scene(downed: false);
+        using var w = world;
+        var cold = world.Characters.Cold(Baby(world, Camp + Vector3.UnitZ * 20, leaf).Slot)!;
+        world.RunTicks(60);
+        world.GameHours += 500;
+        world.RunTicks(60);
+        (cold.Appearance, cold.Name) = (null, "Ada");
+        world.RunTicks(60);
+        cold.Name = "Adabel";                                             // and changed at once in the window it opens
+        world.RunTicks(60);
+        Assert.DoesNotContain(deeds.Deeds.Record.HistoryLines(), l => l.Contains("goes by"));
+        world.GameHours += 5;
+        world.RunTicks(60);
+        cold.Name = "Pip";
+        world.RunTicks(60);
+        Assert.Contains(deeds.Deeds.Record.HistoryLines(), l => l.Contains("Adabel goes by Pip now."));
     }
 
     [Fact]

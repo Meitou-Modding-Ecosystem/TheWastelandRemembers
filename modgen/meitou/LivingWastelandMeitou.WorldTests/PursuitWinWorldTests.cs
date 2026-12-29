@@ -38,7 +38,7 @@ public sealed class PursuitWinWorldTests : IDisposable
     }
 
     /// <summary>The first aid orders given (the bodies here are too plain for the engine to bandage: that part was watched on the bench).</summary>
-    sealed class Treatments : ITickSystem
+    internal sealed class Treatments : ITickSystem
     {
         public string Name => "test-treatments";
         public readonly List<(CharacterId Medic, CharacterId Patient)> Given = [];
@@ -49,7 +49,7 @@ public sealed class PursuitWinWorldTests : IDisposable
         public void Tick(World world) { }
     }
 
-    sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         public readonly World World;
         public readonly LwState State;
@@ -216,11 +216,14 @@ public sealed class PursuitWinWorldTests : IDisposable
 
     // ---- one bandaged before they go (the user, 2026-12-27) ----
 
-    [Fact]
-    public void A_crew_bandages_only_the_one_best_off_and_then_goes()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_crew_bandages_only_the_one_best_off_and_then_goes(bool baby)
     {
         using var f = new Fixture(crew: true);
         f.World.RunTicks(300);
+        if (baby) NicknamesWorldTests.Baby(f.World, f.World.Characters.Next[f.Leaf.Slot].Position);     // let go of when its mother fell, and not hurt
         f.Beat(f.Blades[0], f.Leaf, f.Fern);
         f.Cut(f.Leaf, 40, 100000);
         var chest = f.Cut(f.Fern, 40, 50000);

@@ -33,7 +33,7 @@ public sealed partial class OutlawCampsSystem
         {
             if (LeaderAtLarge(world, o) is not { } who || core.Get(CaravanSpellKey(o.Index)) == (int)OutlawNews.Period(o.Index, world.GameHours) + 1) continue;
             var struck = who.Record == o.Character ? book.StruckOf(o.Index) : null;
-            if (CampRules.Doing(world.Seed, o.Index, world.GameHours, struck) != OutlawNews.Raiding || OwnPeople(d, o, faction)) continue;
+            if (o.Cave || CampRules.Doing(world.Seed, o.Index, world.GameHours, struck) != OutlawNews.Raiding || OwnPeople(d, o, faction)) continue;
             if (d.Biomes is null && !cellsOf.ContainsKey(o.Index)) continue;
             int covered = CellsOf(d, o).Count(road.Contains);
             if (covered == 0) continue;

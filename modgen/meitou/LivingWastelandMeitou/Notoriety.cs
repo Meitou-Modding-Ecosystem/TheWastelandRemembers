@@ -21,6 +21,9 @@ public sealed class LwDeeds(IReadOnlyList<TitleRule> rules, PopulationData? data
 
     public SquadRecord Record { get; internal set; } = new(rules);
 
+    /// <summary>What one of the squad is about to answer somebody (SquadTales.cs says it). Not saved.</summary>
+    internal (Meitou.Simulation.CharacterId Who, string Line, long At)? Reply;
+
     HeatMap? heat;
     public HeatMap Heat => heat ??= new() { Law = TownLaw };
     internal KindnessBook Kindness { get; } = new();
@@ -200,6 +203,12 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     Takings? takingsOf;
     Takings takings => takingsOf ??= new Takings(deeds);
     internal void Freed(World world, CharacterId prisoner, CharacterId by) => takings.Freed(world, prisoner, by);
+    Jailbreaks? jailbreaksOf;
+    Jailbreaks jailbreaks => jailbreaksOf ??= new Jailbreaks(deeds);
+    SquadTales? talesOf;
+    SquadTales tales => talesOf ??= new SquadTales(deeds);
+    internal void LeftCage(World world, CharacterId prisoner, string cause, CharacterId by, string? fixture) =>
+        jailbreaks.Left(world, prisoner, cause, by, fixture);
 
     internal bool ImportRecord(byte[] saved, double hours)
     {
@@ -773,6 +782,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         ForgetRecoveredCaptureTargets(world);
         var occupied = Look(world, panelPlayers);
         takings.Look(world);
+        jailbreaks.Look(world);
+        tales.Look(world);
         TakeTeaching(world);
         Benches(world);
         Fade(world, occupied);
@@ -945,6 +956,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 RecordFallen(world, id, cold, townHere);
                 continue;
             }
+            bool baby = Babies.Is(cold);                                          // always out, and never hurt by it
             if (cold.Animal is null) deeds.Record.Seen(me, world.GameHours);
             else if (companions && cold.PortraitSerial is not null && cold.Medical is { Dead: false } && !hot[s].Dormant)
                 (survivingCompanions ??= []).Add(me);
@@ -955,6 +967,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             }
             deeds.Record.Hours = world.GameHours;
             deeds.Record.Place = townHere ?? "the wilds";
+            if (baby) deeds.Record.Unnamed(me);
 
             // a spar (Sparring for Meitou) is training: one knocked out in it isn't downed, and it starts no fight
             bool spar = SparringLink.IsSparring(id) || ClanSpar.InSpar(world, id);
@@ -968,7 +981,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             {
                 moved = System.Numerics.Vector3.Distance(before.At, at);
                 if (moved > 3000) moved = 0;                                     // a teleport or a load, not a walk
-                if (down && !before.Down && !spar)
+                if (down && !before.Down && !spar && !baby)
                 {
                     deeds.Record.Downed(me);
                     if (townHere is not null) deeds.Record.DownedIn(me, townHere);
@@ -984,7 +997,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             if (cold.Animal is null) squad.Add((me, id, at, down));
             Nicknames.Sample(world, deeds.Record, me, cold, seconds);
             if (cold.Animal is null && !down) RecapLink.SquadIsAt(at);      // a place for Recap moments that name none
-            if (down) { if (!spar) downNow.Add(me); }
+            if (down) { if (!spar && !baby) downNow.Add(me); }
             else if (cold.InCombat && !hot[s].Dormant && !spar)        // a Proving Grounds bout counts too: a win there gets its victory line
             {
                 fighting.Add(me);
@@ -1330,6 +1343,8 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     {
         ResetFightTrailer();
         takings.Clear();
+        jailbreaks.Clear();
+        tales.Clear();
         ClearMourningBar();
         deeds.Kindness.Clear();
         deeds.KindnessWhere.Clear();

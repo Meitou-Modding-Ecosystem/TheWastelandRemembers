@@ -45,6 +45,7 @@ public sealed partial class OutlawCampsSystem
             var bare = new Dictionary<string, (int Spot, string Who)>(StringComparer.Ordinal);
             foreach (var o in outlaws)
             {
+                if (o.Cave) continue;
                 var was = new GroundRules.Ground(core.Get(HereKey(o.Index)), core.Get(BeforeKey(o.Index)), core.Get(LeftKey(o.Index)));
                 var now = was.At(book.Get(o.Index) is { } camp ? GroundRules.Pack(camp.X, camp.Z) : 0, world.GameHours);
                 if (now != was)

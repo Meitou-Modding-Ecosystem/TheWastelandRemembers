@@ -119,6 +119,8 @@ public sealed class LwSettings
 
     [Setting("Find contract targets", Hint = "When you take a contract on a named outlaw, word says which town they were seen near. If they aren't out in the world, they're placed once in their own regions. Moving outlaw camps does this itself when it's on.")]
     public bool ContractTargets { get; set; } = true;
+    [Setting("Mark job targets on the world map", Hint = "Someone you have an open job on is marked on the world map where they were last seen or reported.")]
+    public bool JobMarks { get; set; } = true;
 
     [Setting("Outlaws send men after you", Hint = "An outlaw whose people your squad bloodied, and who lived, sends men after you two to four days later.")]
     public bool OutlawReprisals { get; set; } = true;
@@ -316,7 +318,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261228dk";
+    public const string HelperBuild = "20261229dl";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -531,8 +533,11 @@ public sealed class LwMod : IMod
         RelationWatch.Register(c);
         TradeReputation.Register(c);
         c.AddSystem("lw-thefts", _ => new TheftsSystem(), SystemAnchor.End);
+        c.AddSystem("lw-voices", _ => new OwnVoiceSystem(), SystemAnchor.End);
+        c.AddSystem("lw-children", _ => new ChildrenSystem(), SystemAnchor.End);
         Thefts.Register(c);
         WorldReady.Register(c);
+        RoadParties.Register(c);
         if (table.Hunters is { Squad: { Length: > 0 } crew })
         {
             c.AddSystem("lw-hunters", ctx => new HuntersSystem(crew, ctx.Find<PopulationSystem>(), ctx.Data), SystemAnchor.End);
@@ -610,6 +615,7 @@ public sealed class LwMod : IMod
             if (t.Victory > 0)
                 c.AddDialogueCondition(t.Victory, check => check.Matches(VictoryTalkAllowed(check.World, check.Speaker, check.Subject)));
             c.AddDialogueCondition(t.Code, check => check.Matches(TalkAllowed(check)));
+            if (t.Spoke > 0) c.AddDialogueEffect(t.Spoke, act => OwnVoiceSystem.Spoke(act.World, act.Speaker, act.Effect.Value));
             foreach (var (feature, code) in t.Features ?? [])
             {
                 Func<bool> on = feature switch { "jobs" => () => Settings.Jobs, "titles" => () => Settings.TitleReactions, "memorials" => () => Settings.Memorials, "alms" => () => Settings.Alms, _ => () => true };
@@ -675,7 +681,11 @@ public sealed class LwMod : IMod
     }
 
     /// <summary>Whether a line of ours may be said at all (the condition every line of ours that nobody asked for carries).</summary>
-    internal static bool TalkAllowed(DialogueCheck check) => !Speech.Barking(check.World, check.Speaker) && TalkPacer.Allow(check.World, check.Speaker)
+    internal static bool TalkAllowed(DialogueCheck check) => !Speech.Barking(check.World, check.Speaker)
+        // 2.204: our lines are written for grown-ups: no child says one or is spoken to. Before the pacer, as below
+        && !Children.Is(check.World, check.Speaker) && !Children.Is(check.World, check.Subject)
+        // 2.198: before the pacer, so somebody resting doesn't take the next speaker's turn
+        && OwnVoiceSystem.Suits(check.World, check.Speaker, check.Condition.Value) && TalkPacer.Allow(check.World, check.Speaker)
         // 2.88: nobody at a card table of PZA's Minigames speaks or is spoken to (CardTable)
         && !CardTable.Busy(check.World, check.Speaker) && !CardTable.Busy(check.World, check.Subject)
         // 2.97: nor does a guest another mod is hosting (Bathhouse, House of Pancakes), nor are they spoken to; bar talk aside, when the
@@ -907,7 +917,7 @@ public sealed class LwMod : IMod
         var data = LwState.For(world).Data;
         var table = world.Characters;
         var cold = table.TryResolveNext(who, out int s) ? table.Cold(s) : null;
-        if (WorldKinds.IsChild(cold?.Race?.Name)) return false;
+        if (Children.Is(world, who, cold)) return false;
         var record = data is not null && cold?.RecordId is { } id ? data.Db.Find(id) : null;
         return GiverRules.MayOffer(record?.BaseName, record?.GetBool("is trader") ?? false);
     }
@@ -1128,6 +1138,7 @@ public sealed class LwMod : IMod
                 if (n.Reach > 0)
                     c.AddDialogueCondition(n.Reach, check =>
                     {
+                        if (o.Cave && OutlawCampsSystem.For(check.World)?.Unsettled(index) != false) return check.Matches(false);   // not in this world: nothing to log
                         if (OutlawCampsSystem.For(check.World)?.StillWanted(check.World, who) == false)
                         {
                             OfferWhy(check.World, check.Speaker, check.Subject, n.Name, $"{n.Name} is dead, caught or with the squad");
@@ -1146,6 +1157,9 @@ public sealed class LwMod : IMod
                         float d = GroundDistance(check.World, check.Speaker, index);
                         return check.Matches(d != float.MaxValue && CampRules.InReach(d, Math.Max(1, Settings.NewsReach)));
                     });
+                if (n.InCave > 0)
+                    c.AddDialogueCondition(n.InCave, check => check.Compare(check.World.Characters.TryResolveNext(check.Speaker, out int s) &&
+                        OutlawCampsSystem.For(check.World)?.InTheirCave(index, check.World.Characters.Next[s].Position) == true ? 1 : 0));
                 if (n.Pay > 0)
                     c.AddDialogueEffect(n.Pay, act =>
                     {
@@ -1457,7 +1471,7 @@ public sealed class LwMod : IMod
     sealed record SaidTable(int Code, List<string>? Roots = null);
     /// <summary>Roadmap 2.52: the codes of the best equipped blade's and armour piece's level.</summary>
     sealed record GearTable(int Weapon = 0, int Armour = 0);
-    sealed record TalkTable(int Code, Dictionary<string, int>? Features, int Victory = 0);
+    sealed record TalkTable(int Code, Dictionary<string, int>? Features, int Victory = 0, int Spoke = 0);
     sealed record QuestRouteCode(string Quest, int Leg, int Pay);
     sealed record MomentCode(string Caption, string Place, int Weight);
     sealed record TrophyTable(string? Keepsake, string? Warrant = null, List<string>? Keepsakes = null);

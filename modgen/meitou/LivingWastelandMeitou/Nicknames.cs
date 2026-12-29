@@ -32,8 +32,8 @@ internal sealed class Nicknames
         string? doing =
             cold.IsImprisoned ? cold.InWhat is { } at && world.Fixtures.Find(at) is { } cage && cage.Owner != cold.Faction && !Slavers(world, cage.Owner) ? Cell : null
             : cold.InSomething == HeldState.Bed ? cold.Medical?.Parts.Any(p => p.Flesh < p.MaxHp * 0.9f) == true ? Abed : null
-            : table.TryResolveNext(cold.Carrying, out int c) && table.Cold(c) is { IsPlayer: true, Animal: null, Medical: { Dead: false, Incapacitated: true } }
-                ? Carrying : null;
+            : table.TryResolveNext(cold.Carrying, out int c) && table.Cold(c) is { IsPlayer: true, Animal: null, Medical: { Dead: false, Incapacitated: true } } hurt &&
+                !Babies.Is(hurt) ? Carrying : null;
         if (doing is not null) record.Spend(key, doing, seconds, 0);
     }
 
@@ -93,7 +93,7 @@ internal sealed class Nicknames
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!table.Next[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null, Medical: { Dead: false } med } cold ||
-                OtherModsPeople.Runs(world, cold) || deeds.ServiceKey(cold) is not { } key) continue;
+                Babies.Is(cold) || Children.Is(world, table.IdOf(s), cold) || OtherModsPeople.Runs(world, cold) || deeds.ServiceKey(cold) is not { } key) continue;
             // someone is lying in their blood, slung over a shoulder or behind bars: nobody jokes
             if (cold.IsImprisoned || !cold.CarriedBy.IsNone || med.Incapacitated && cold.InSomething != HeldState.Bed && !Sleep.Is(world, table.IdOf(s))) return;
             var m = record.Members.GetValueOrDefault(key);

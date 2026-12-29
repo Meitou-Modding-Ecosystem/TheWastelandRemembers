@@ -7,18 +7,19 @@ namespace LivingWasteland.MeitouMod;
 public sealed record AtlasPlace(string Region = "", string Known = "", List<string>? Explored = null);
 
 public sealed record AtlasPerson(string? Id = null, string Epithet = "", string? Place = null, string? Region = null, string About = "",
-    string? WantedFor = null, bool Hidden = false, string? Vague = null, bool Outlaw = false);
+    string? WantedFor = null, bool Hidden = false, string? Vague = null, bool Outlaw = false, bool Cave = false);
 
 /// <summary>A line heard: what was said, where, when (game hours).</summary>
 public sealed record Heard(string Text, string Place, double Hours);
 
 internal sealed record LastKnownPlace(string Identity, float X, float Z, string Town, double Hours, bool Reported)
 {
-    internal string Line(double now)
+    /// <summary>"Last seen near Bast, today."; <paramref name="from"/> says it better where it's known ("north-east of Bast").</summary>
+    internal string Line(double now, string? from = null)
     {
         int days = (int)Math.Max(0, Math.Floor((now - Hours) / 24));
         string age = days switch { 0 => "today", 1 => "a day ago", 2 => "two days ago", _ => $"{days} days ago" };
-        string where = Town.Length > 0 ? $"near {Town}" : "out in the wilds";
+        string where = from ?? (Town.Length > 0 ? $"near {Town}" : "out in the wilds");
         return $"{(Reported ? "Last reported" : "Last seen")} {where}, {age}.";
     }
 }

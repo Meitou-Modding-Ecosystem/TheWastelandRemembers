@@ -2,9 +2,38 @@
 
 ## Next build
 
-- **People you ask for news can tell you of a caravan.** With PZA's [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634)
-  0.17.1 or later, someone may know of a caravan bound for a place you haven't found. Supply Lines marks it on your World Map, so you can
-  follow it there. News you haven't heard comes first, and each town has such word once a day at most. Nothing changes without Supply Lines.
+## Build 20261229dl (Steam release)
+
+**Rivals have a proper story now, with an ending. With the Excavation mod, three new outlaws live in caves.** Also: job targets are marked on your World Map, jailbreaks go down in History, and pursuers no longer go backward when you load a save.
+It runs on Meitou 0.17.3 up to 0.72. Checked with automated tests on 0.57, 0.56 and 0.17.3, and by scripts in real Meitou games. Nobody has played it yet.
+
+If Meitou says "Script mod not loaded: built for Meitou ..." after updating, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again. Steam can keep the old download.
+
+**Rivals**
+- **Mercy counts.** Leave a rival alive, or better, bandage them, and they may come back only to call it square. Some still fight you, but let your squad live once if they win. The rest just want you dead. Hit one who came in peace and the hunt is back on. Bandage a beaten enemy who was bleeding to death and they may be the one who comes back. (Needs Meitou 0.24 or later.)
+- **A rival can have enough.** Put the same rival down four times in a row and they may give up for good, more likely each time. If you're still standing there when they get up, they'll tell you (Meitou 0.24 or later). If they beat you, the count starts over, and about one in five never gives up at all, so a rivalry can last the whole game. Hit one after they've quit and they're back for good.
+- **Rivals may keep a lost arm or leg.** About a third of those who lose one to your squad take it with them and carry it when they come back. Its description says who took it, where and on what day. The rest leave it lying. Loot it or pick it up, and they'll have something to say about it. (Needs a Meitou newer than 0.17.3.)
+- **Rivals from roaming squads come after you from anywhere.** Someone out of a wandering band used to wait where you left them until you came back that way, or until you loaded a save. Now they set out for you however far off you are. Needs Meitou 0.57 or later, which has a change we wrote for this. Thanks to Jame for the advice on it and to VlcekM for taking it in.
+- **Your squad knows a rival when it sees one.** Somebody who was in the earlier fight speaks up when a rival is coming, and a rival you beat and left alive may throw it back at you.
+- **Loading a save no longer sends pursuers back.** A bounty crew or rival you had already met, saved while it was on its way to you, turned up back where you last saw it. Now it carries on from where it had got to. This helps saves you already have.
+
+**Caves (with [Excavation](https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142))**
+- **Three outlaws live underground.** Hettie Crale lets runaways think her cave is safe, then sells them. Wilmot Harrigan's farmers rob food caravans for him and go hungry while he hoards it. Dol-Ket is a Skeleton who thinks his cave is the whole world, so you must be a mistake. From day 4, once you've been in their part of the world, each picks an empty cave there, furnishes it and stays. There's talk of them, a job on each, and a note to find in each cave. Harrigan's boxes and barrels are full of food you can take, and Crale has two runaways locked in cages at the back of hers that you can free. Which cave it is changes from game to game. Without Excavation (2.0.6 or later) they aren't in the world at all. Thanks to LittleSauce, who makes Excavation, for adding what this needed.
+- **A cave near your starting squad keeps its people.** For the first three days we keep the named outlaws' bands away from a new squad, and that could also empty a cave hideout one of those bands had moved into.
+
+**New**
+- **Easier to find who a job is about.** The Jobs tab now says which side of the town they were last seen on, not only which town, and marks them on the World Map. There's a setting for the marks ("Mark job targets on the world map"), on by default. Thanks to Rake - Draconus on Steam for asking.
+- **Jailbreaks are remembered.** When one of your people breaks out of a town's cells, or somebody in your squad opens the cage for them, the History now says who, where and who opened it, once they've stayed free for an hour. The towns nearby talk about it, and a local may bring it up if they come back. Before, only bail, fines and served time were written down. Needs Meitou 0.26 or later. The idea came from reading DYLAN216's Better Imprisonment.
+- **People you ask for news can tell you of a caravan.** With PZA's [Supply Lines](https://steamcommunity.com/sharedfiles/filedetails/?id=3853017634) 0.17.1 or later, someone may know of a caravan bound for a place you haven't found. Supply Lines marks it on your World Map, so you can follow it there. News you haven't heard comes first, and each town has such word once a day at most. PZA wrote this one.
+- **The squad talks about its big moments.** A day or more after a last stand, a rival giving up, or a bail that cost 1,000 cats or more, two of your people may bring it up.
+
+**Fixed**
+- **Holy Nation guards no longer tell slaves they're free.** A guard letting a Rebirth slave out of a cage gave the speech meant for a prisoner whose time is up. Now only people who really are free to go hear it, there and in the other towns.
+- **Bandits only mention your heavy pack if somebody in your squad has one.**
+- **One guard no longer does all the talking.** Somebody who has just said something to you waits two game hours before starting on you again, so the talk is spread over the people around you. Warnings, news and answers still come at once. A person also keeps to one secret now in what they say to you unasked.
+- **Children are treated as children.** With Mazal's Repopulate The Wasteland (0.38 or later) or Children of Kenshi, nobody starts one of our lines on a child, and children don't say them. They don't get nicknames, offer jobs, tell you news or become rivals, and bounty hunters and outlaws' men don't go after them. If all the adults are down, the hunters take their money and leave.
+- **Babies from Children of Kenshi are no longer taken for wounded squadmates.** With that mod's 1.0 beta, a baby in the squad stopped your people using nicknames and could keep bounty hunters from bandaging anyone. Its first name isn't written up as a change of name either.
+- **History keeps the bigger stories in a very large squad.** Once History is full (300 lines), first kills now make room before titles, rivals and losses do. When several of your people patch up the same person at once, it's one line instead of one for each medic.
 
 ## Build 20261228dk (Steam release)
 

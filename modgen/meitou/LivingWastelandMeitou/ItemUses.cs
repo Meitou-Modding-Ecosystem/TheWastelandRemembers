@@ -17,6 +17,7 @@ public static class ItemUses
     static readonly MethodInfo? ownTagOf = typeof(ItemInstance).GetMethod("TagOf", [typeof(string)]);
     static readonly MethodInfo? ownSetTag = typeof(ItemInstance).GetMethod("SetTag", [typeof(string), typeof(string)]);
     const string Owner = "LivingWastelandMeitou";
+    internal static bool HasTags => modTag?.GetSetMethod(true) is not null;
 
     /// <summary>Registers a right click for each record where the engine can. Never throws; logs what happened.</summary>
     public static void Register(ModContext c, IEnumerable<string> records)

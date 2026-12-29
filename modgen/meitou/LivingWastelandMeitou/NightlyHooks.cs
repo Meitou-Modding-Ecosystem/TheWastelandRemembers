@@ -75,7 +75,8 @@ public static class NightlyHooks
             Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Group), BindingFlags.NonPublic | BindingFlags.Static)!, m),
             Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Tint), BindingFlags.NonPublic | BindingFlags.Static)!, m),
             Expression.Property(m, nameof(MapMark.Label)), Expression.Property(m, nameof(MapMark.Tooltip)),
-            Expression.Property(m, nameof(MapMark.FromLevel)), Expression.Constant(1f)), typeof(object)), m).Compile();
+            Expression.Property(m, nameof(MapMark.FromLevel)),
+            Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Scale), BindingFlags.NonPublic | BindingFlags.Static)!, m)), typeof(object)), m).Compile();
         var ctx = Expression.Parameter(contextType, "context");
         var marks = Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Markers), BindingFlags.NonPublic | BindingFlags.Static)!, Expression.Constant(make));
         var cast = Expression.Call(typeof(Enumerable).GetMethod(nameof(Enumerable.Cast))!.MakeGenericMethod(markerType), marks);
@@ -84,7 +85,11 @@ public static class NightlyHooks
         log("map marks: added (setting \"Marks on the world map\")");
     }
 
-    static IEnumerable<object> Markers(Func<MapMark, object> make) => LwMod.Settings.MapMarks ? Marks.Select(make) : [];
+    static IEnumerable<object> Markers(Func<MapMark, object> make) =>
+        Marks.Where(m => m.Kind == MarkKind.Job ? LwMod.Settings.JobMarks : LwMod.Settings.MapMarks).Select(make);
+
+    // the camp image is a dot of a few pixels on the whole map (seen on the bench, 2026-12-29): the one you were sent after is worth finding
+    static float Scale(MapMark m) => m.Kind == MarkKind.Job ? 2.5f : 1f;
 
     static string Group(MapMark m) => MapMarkRules.Look(m.Kind).Group;
 

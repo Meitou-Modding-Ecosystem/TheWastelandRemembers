@@ -8,7 +8,7 @@ static class SteamSaveSamples
         nameof(AtlasSystem), nameof(Couriers), nameof(GraveBook), nameof(GuestBeds), nameof(HiveEnvoys), nameof(HuntersSystem), nameof(KeepsakeBook),
         nameof(LwDeedsSystem), nameof(LwSystem), nameof(NewsSystem), nameof(OutlawCampsSystem), nameof(OutpostMemories),
         nameof(PrisonerCases), nameof(PrisonerEscorts), nameof(PrisonerRecovery), nameof(RaidsSystem), nameof(RecoveryClues),
-        nameof(RivalsSystem), nameof(TheftsSystem),
+        nameof(RivalsSystem), nameof(TheftsSystem), nameof(OwnVoiceSystem),
     ];
 
     // One nonempty sample of each section, with no game data dependencies. New sections may have no previous Steam reader.
@@ -119,6 +119,9 @@ static class SteamSaveSamples
             case nameof(TheftsSystem):
                 w.Write(2); w.Write(1); w.Write("Squin"); w.Write("Shek Kingdom"); w.Write("iron plates");
                 w.Write(800d); w.Write(137d); w.Write("town:squin");
+                break;
+            case nameof(OwnVoiceSystem):
+                w.Write(1); w.Write(1); w.Write("actor:23"); w.Write(2);
                 break;
             default:
                 throw new ArgumentException($"No rollback sample for {name}.", nameof(name));

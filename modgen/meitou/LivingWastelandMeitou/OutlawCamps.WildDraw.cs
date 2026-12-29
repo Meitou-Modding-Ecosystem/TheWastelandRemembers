@@ -40,6 +40,20 @@ public sealed partial class OutlawCampsSystem
         return this;
     }
 
+    /// <summary>
+    /// Whether this party follows a rival (<see cref="RivalsSystem"/>) and hasn't the outlaw in it. On a Meitou with DraftSquad a band met on the road becomes the
+    /// party of whoever in it holds a grudge: taken for the outlaw's camp, it was pinned down, moved, or taken out of the world for lacking its
+    /// leader, and the rival with it (2026-12-29).
+    /// </summary>
+    internal static bool ARivalsWithout(World world, string outlaw, Platoon p) => RivalsSystem.IsARivals(p) && !(
+        p.Stored?.Members.Any(m => m.Cold?.RecordId == outlaw) == true ||
+        p.Saved?.Members.Any(m => m is { Gone: false, Dead: false } && m.Source.RecordId == outlaw) == true ||
+        p.SquadId >= 0 && world.Uniques.Find(outlaw) is { } entry && !entry.Handle.IsNone && world.Characters.TryResolveNext(entry.Handle, out int slot) &&
+            world.Characters.Cold(slot)?.SquadId == p.SquadId);
+
+    /// <summary>Whether a band with its outlaw in it is out hunting for one of its own: neither held in camp nor moved until that's over.</summary>
+    static bool OutWithARival(World world, Platoon p) => RivalsSystem.IsARivals(p) && RivalsSystem.For(world)?.HuntsWith(p) == true;
+
     /// <summary>Whether a camp out of sight was left without its outlaw while nobody else has them (a save from before the draw left them out):
     /// the game never puts a leader back into a squad it has already made.</summary>
     internal static bool LostItsLeader(World world, CampCode o, Platoon camp) =>
