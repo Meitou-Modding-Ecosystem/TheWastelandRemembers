@@ -25,6 +25,7 @@ internal static class ActiveFeatures
         new("Lookout calls", s => s.LookoutCalls, "lw-deeds", Prerequisite: s => s.Talk > 0, Needs: "Added talk"),
         new("Town criers", s => s.TownCriers, "lw-state", Prerequisite: s => s.Talk > 0, Needs: "Added talk"),
         new("Story alert sounds", s => s.StoryAlertSounds, Hook: "interface sounds", Bound: () => StorySounds.Available),
+        new("Word on the road alerts", s => s.RoadAlerts, "lw-news"),
         new("Squad memorials", s => s.Memorials, "lw-deeds"),
         new("Factions react to titles", s => s.TitleReactions, "lw-deeds"),
         new("Quests and outlaw contracts", s => s.Jobs, "lw-state"),

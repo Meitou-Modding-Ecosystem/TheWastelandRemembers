@@ -158,7 +158,7 @@ internal sealed partial class HiveEnvoys(PopulationData data, PopulationSystem p
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "Hive envoy", active.Tag, "dispatched",
                 $"from {active.Origin} to {active.Outpost}, quote {active.Price}");
-        world.PostShown($"Word on the road: the Western Hive is sending someone to {destination.Name} about its Queen.");
+        world.PostRoadAlert($"Word on the road: the Western Hive is sending someone to {destination.Name} about its Queen.");
         LwMod.Log($"envoys: a caravan of {data.Factions[faction].Name} set out for {destination.Name}, for the Western Hive");
     }
 

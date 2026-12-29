@@ -316,7 +316,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             var reprisal = new Reprisal(o.Index, now, at.X, at.Z);
             book.Sent(reprisal with { Tagged = Pursuit.Mark(party, ReprisalTag(reprisal)) }, mark?.Hours ?? now);
             PlayTestShortcuts.ReprisalSent(world, o.Character);
-            world.PostShown($"Word on the road: {o.Name} has not forgotten you. Men are coming.");
+            world.PostRoadAlert($"Word on the road: {o.Name} has not forgotten you. Men are coming.");
             LwMod.Log($"outlaw reprisal: {o.Name} sent a party from {at.X:0} {at.Z:0}, day {now / 24:0.0}");
             RecapLink.Moment($"{o.Name} sent men after your squad.", "the road", 70);
         }
@@ -450,7 +450,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         PursuitWins.Ended(world, tag);
         book.Done(reprisal);
         parties.Forget((reprisal.Outlaw, reprisal.SentHours));
-        world.PostShown($"The men {outlaw} sent after your squad are gone. The road finished them first.");
+        world.PostRoadAlert($"The men {outlaw} sent after your squad are gone. The road finished them first.");
         PlaytestLog.Event(world, "outlaw reprisal", tag, "wiped out off screen", outlaw);
     }
 
@@ -700,7 +700,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
                 LwMod.Log($"outlaw successors: {o.Name} is gone (day {day}{(joined ? ", in the squad" : bySquad ? ", killed by the squad" : "")}); {sc.Name} takes over in a few days");
                 // killed by someone else: say so, once the squad has heard of them (the squad's own kills are in its record already)
                 if (!bySquad && core.Get(RoadDeathKey(o.Index)) == 0 && world.Uniques.StateOf(o.Character) == UniqueState.Dead && RecordHost.AtlasList.Contains($"@@w:{o.Name}|", StringComparison.Ordinal))
-                    world.PostShown($"Word on the road: {o.Name} is dead, and not by your hand. Someone else got there first.");
+                    world.PostRoadAlert($"Word on the road: {o.Name} is dead, and not by your hand. Someone else got there first.");
                 continue;
             }
             int up = core.Get(UpKey(o.Index));
@@ -732,7 +732,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             core.Set(UpKey(o.Index), 1);
             PlayTestShortcuts.ClearSuccessor(world, o.Character);
             core.Set(AtKey(o.Index), (int)world.GameHours + 1);
-            world.PostShown($"Word on the road: {sc.Name} has taken over {o.Name}'s gang.");
+            world.PostRoadAlert($"Word on the road: {sc.Name} has taken over {o.Name}'s gang.");
             RecapLink.Moment($"{sc.Name} took over {o.Name}'s gang.", "the wastes", 55);
             LwMod.Log($"outlaw successors: {sc.Name} took over {o.Name}'s gang at {at.X:0} {at.Z:0}, day {day}");
         }
@@ -777,7 +777,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
                 p.Persistent = false;                  // back in the ranks: their squad goes its own way
                 if (p.State == PlatoonState.Unloaded) p.WaitLeft = 0;
             }
-        world.PostShown(led ? $"Word on the road: {o.Name} is out and has the gang back. {sc.Name} stepped down."
+        world.PostRoadAlert(led ? $"Word on the road: {o.Name} is out and has the gang back. {sc.Name} stepped down."
             : $"Word on the road: {o.Name} is out and has the gang back.");
         RecapLink.Moment($"{o.Name} got out and took the gang back.", "the wastes", 55);
         LwMod.Log($"outlaw successors: {o.Name} has the gang back; {sc.Name} {(led ? "stepped down" : "was gone already")}");

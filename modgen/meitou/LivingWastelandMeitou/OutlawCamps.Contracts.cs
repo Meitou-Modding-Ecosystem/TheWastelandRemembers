@@ -167,7 +167,7 @@ public sealed partial class OutlawCampsSystem
         if (fresh.Count == 0) return;
         foreach (var c in fresh) core.Set(WordKey(c), 1);
         if (WhereFrom(data, x, z) is not { } where) return;
-        world.PostShown($"Word on the road: {o.Name} {(o.Cave ? "is holed up in a cave" : "was seen")} {where}.");
+        world.PostRoadAlert($"Word on the road: {o.Name} {(o.Cave ? "is holed up in a cave" : "was seen")} {where}.");
         AtlasSystem.For(world)?.Locate(world, "camp:" + o.Name, o.Name, x, z);
         LwMod.Log($"contract targets: word on {o.Name} ({(placed ? "placed" : "already out")}): {where}");
     }

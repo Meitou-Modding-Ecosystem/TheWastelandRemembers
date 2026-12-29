@@ -17,6 +17,12 @@ public static class Speech
     /// <summary>A message to the player in the game's language (<see cref="LineLanguage.Shown(string)"/>): the mod builds it in English.</summary>
     public static void PostShown(this World world, string message) => world.Post(LineLanguage.Shown(message));
 
+    /// <summary>A "Word on the road" or background world-event message, skipped when those alerts are turned off.</summary>
+    public static void PostRoadAlert(this World world, string message)
+    {
+        if (LwMod.Settings.RoadAlerts) world.PostShown(message);
+    }
+
     /// <summary>How long a held line waits for its speaker to fall quiet before it is dropped.</summary>
     public const double HoldSeconds = 15;   // a long line's bubble lasts about 14 s
 

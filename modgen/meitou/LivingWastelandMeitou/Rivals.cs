@@ -558,7 +558,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         if (r.Told && heldUpTold.Add(r.Slot) &&
             LwDeeds.For(world)?.Record.Says(h => h.StartsWith($"{r.Name} was held up on the way", StringComparison.Ordinal), world.GameHours, 48) != true)
             Tell(world, $"Word on the road: {News(r)} won't be coming for a while{(r.Condition is { } c ? $" ({c})" : "")}.",
-                $"{r.Name} was held up on the way{(r.Condition is { } h ? $" ({h})" : "")}.", 0);
+                $"{r.Name} was held up on the way{(r.Condition is { } h ? $" ({h})" : "")}.", 0, road: true);
         // the reason, so a player's log says which hold-up it was (Meitou #3077: Fitch Crutch was held from the first pass, cause unknown)
         Note(r, $"hunt on hold: {why ?? r.Condition ?? "captivity or a different party"}");
         // A hunt deadline is not a recovery date. Keep a later recovery already earned.
@@ -675,7 +675,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         r.Phase = Phase.Lost;
         LetGo(world, r);
         LwMod.Log(FormattableString.Invariant($"rivals: {r.Name} has no party and the game no longer knows them: lost ({elapsed:0.0} h with no one to send)"));
-        if (r.Told) Tell(world, $"Word on the road: nobody has seen {News(r)} in days.", $"{r.Name} was never seen again.", 0);
+        if (r.Told) Tell(world, $"Word on the road: nobody has seen {News(r)} in days.", $"{r.Name} was never seen again.", 0, road: true);
         return true;
     }
 
@@ -768,7 +768,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     // died out in the world, not at the squad's hands: a quiet line, no Recap moment (seen in play: a rival dead hours after
                     // being made, by someone else, read as the squad's own deed)
                     r.Phase = Phase.Dead;
-                    Tell(world, $"Word on the road: {News(r)} is dead, and not by your hand.", $"{r.Name} died out in the wastes before they could come back for the squad.", 0);
+                    Tell(world, $"Word on the road: {News(r)} is dead, and not by your hand.", $"{r.Name} died out in the wastes before they could come back for the squad.", 0, road: true);
                 }
                 if (r.Phase == Phase.Dead) LogDeath(r, cold, "between encounters");
                 changed = true;
@@ -877,7 +877,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 Reported(world, r, fresh: true);   // word on the road says where they set out from
                 string arrives = ProstheticRules.Arrival(mended.Tier, mended.Leg, mended.Arm);
                 Tell(world, RivalRules.HasEpithet(r.Name) ? $"Word on the road: {News(r)} is hunting your squad{arrives}{men}." : $"Word on the road: {News(r)} is hunting you{arrives}{men}.",
-                    r.Returns > 0 ? $"{r.Name} came looking for the squad again." : $"{r.Name} came looking for the squad.", 0);
+                    r.Returns > 0 ? $"{r.Name} came looking for the squad again." : $"{r.Name} came looking for the squad.", 0, road: true);
                 LwMod.Log(FormattableString.Invariant($"rivals: {r.Name} is hunting the squad (return {r.Returns + 1}); actor {origin}, recovery {(r.Prepared ? "complete" : "pending")}, pursuit pending, gives up in {r.Next - world.GameHours:0} h, tick {world.Tick}"));
             }
             else if (r.Phase == Phase.Hunting)
@@ -887,7 +887,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     BeginRecovery(r, world.GameHours + 48);
                     LetGo(world, r);
                     LwMod.Log($"rivals: {r.Name} lost the squad's trail");
-                    Tell(world, $"Word on the road: {News(r)} lost your {(RivalRules.HasEpithet(r.Name) ? "squad's " : "")}trail. They'll try again.", $"{r.Name} lost the squad's trail.", 0);
+                    Tell(world, $"Word on the road: {News(r)} lost your {(RivalRules.HasEpithet(r.Name) ? "squad's " : "")}trail. They'll try again.", $"{r.Name} lost the squad's trail.", 0, road: true);
                     continue;
                 }
                 // seen in play (bb): the iron leg was fitted only at the moment the hunt began, and a rival off screen then never got it
@@ -922,7 +922,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                         {
                             if (waitingOutside.Add(r.Slot))
                                 LwMod.Log($"rivals: {r.Name} is waiting outside {town.Name} for the squad{(siege ? ", clear of the siege" : "")}");
-                            if (waitTold.Add(r.Slot)) Tell(world, $"Word on the road: {News(r)} is waiting outside {town.Name} for {(RivalRules.HasEpithet(r.Name) ? "your squad" : "you")}.", null, 0);
+                            if (waitTold.Add(r.Slot)) Tell(world, $"Word on the road: {News(r)} is waiting outside {town.Name} for {(RivalRules.HasEpithet(r.Name) ? "your squad" : "you")}.", null, 0, road: true);
                         }
                         else if (headingFor.Add(r.Slot))
                             LwMod.Log($"rivals: {r.Name} is heading for {town.Name}, where the squad is, to wait outside");
@@ -1159,7 +1159,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         string? faction = winner >= 0 && world.Platoons.Find(winner) is { Faction: >= 0 and var by } && data is not null && by < data.Factions.Count
             ? data.Factions[by].Name : null;
         string description = $"{r.Name} was killed{(string.IsNullOrEmpty(faction) ? " in a fight" : $" by {faction}")}{(town is null ? " on the road" : $" near {town}")}.";
-        world.PostShown($"Word on the road: {description} The road finished them first.");
+        world.PostRoadAlert($"Word on the road: {description} The road finished them first.");
         LwDeeds.For(world)?.Record.Note(description, world.GameHours, town ?? "the road");
         PlaytestLog.Event(world, "rival", tag, "killed off screen", faction ?? "");
         Words(world);
@@ -1264,9 +1264,10 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         return cold is { Medical.Dead: false, IsImprisoned: false } && table.Next[s].Alive;
     }
 
-    static void Tell(World world, string post, string? history, int recap, Vector3? at = null)
+    static void Tell(World world, string post, string? history, int recap, Vector3? at = null, bool road = false)
     {
-        world.PostShown(post);
+        if (road) world.PostRoadAlert(post);
+        else world.PostShown(post);
         LwMod.Log("rivals: " + post);
         if (history is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(history);
         if (recap > 0) RecapLink.Moment(history ?? post, Place(world, at), recap, at);   // with a place, Recap can take a picture of it

@@ -66,6 +66,9 @@ public sealed class LwSettings
     [Setting("Story alert sounds", Hint = "Play a short vanilla notification when a lookout calls out or a rival confronts your squad nearby.")]
     public bool StoryAlertSounds { get; set; }
 
+    [Setting("Word on the road alerts", Hint = "Show screen messages when word reaches your squad about nearby news, bounty hunters, outlaw reprisals, gang takeovers or fallen rivals. Off: keep everything in History, the Atlas and the world without posting the banner.")]
+    public bool RoadAlerts { get; set; } = true;
+
     [Setting("Town criers", Hint = "Now and then, in a town that is not hostile to you, a local calls out fresh news from the roads that their faction would care about (wars and marches, outlaws raiding, raids beaten off, big deaths), or now and then their faction's proclamation. About every six minutes per town; each piece of news once a day.")]
     public bool TownCriers { get; set; } = true;
 

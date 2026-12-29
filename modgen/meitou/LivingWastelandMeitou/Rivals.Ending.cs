@@ -68,7 +68,7 @@ public sealed partial class RivalsSystem
         LogTally.Add("rivals who gave up");
         int fights = r.Returns + r.Wins + (r.Exile || r.Guide ? 0 : 1), days = Math.Max(1, GameDay.FromHours(world.GameHours) - GameDay.FromHours(r.Made) + 1);
         Tell(world, said ? $"{r.Name} has had enough, and won't be back." : $"Word on the road: {r.Name} has had enough of your squad, and won't be back.",
-            $"{r.Name} fought the squad {fights} times over {days} days, was put down {r.Beaten} times running, and gave up.", 75, at);
+            $"{r.Name} fought the squad {fights} times over {days} days, was put down {r.Beaten} times running, and gave up.", 75, at, road: !said);
         if (LwDeeds.For(world) is { } deeds && r.Faced.Find(m => deeds.Record.Members.ContainsKey(m) && !deeds.Record.FallenMembers.Any(f => f.Name == m)) is { } who)
             deeds.Record.AddTale(new(false, who, world.GameHours, 0, [r.Name]) { Rival = true });
         wordsDirty = true;
