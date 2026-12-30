@@ -899,6 +899,80 @@ public static class GossipLink
         world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold
             ? Key(who, cold.Name, LastingActors.Of(cold)) : who.ToString();
 
+    internal static bool TryFormatKey(CharacterId who, CharacterCold cold, Span<char> buffer, out int written)
+    {
+        ulong lasting = LastingActors.Of(cold);
+        if (lasting != 0)
+        {
+            const string prefix = "actor:";
+            if (buffer.Length < prefix.Length) { written = 0; return false; }
+            prefix.CopyTo(buffer);
+            if (!lasting.TryFormat(buffer[prefix.Length..], out int numLen, provider: CultureInfo.InvariantCulture))
+            {
+                written = 0;
+                return false;
+            }
+            written = prefix.Length + numLen;
+            return true;
+        }
+        int pos = 0;
+        if (who.IsNone)
+        {
+            const string none = "none";
+            if (buffer.Length < none.Length) { written = 0; return false; }
+            none.CopyTo(buffer);
+            pos = none.Length;
+        }
+        else
+        {
+            if (!who.Slot.TryFormat(buffer, out int slotLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+            pos = slotLen;
+            if (pos >= buffer.Length) { written = 0; return false; }
+            buffer[pos++] = '.';
+            if (!who.Generation.TryFormat(buffer[pos..], out int genLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+            pos += genLen;
+        }
+        if (pos + 1 + cold.Name.Length > buffer.Length) { written = 0; return false; }
+        buffer[pos++] = '|';
+        cold.Name.CopyTo(buffer[pos..]);
+        written = pos + cold.Name.Length;
+        return true;
+    }
+
+    internal static bool MayTell(World world, CharacterId who, double hours)
+    {
+        if (!memories.TryGetValue(world, out var memory) || !memory.HasSpeakers) return true;
+        if (world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold)
+        {
+            Span<char> buffer = stackalloc char[128];
+            if (TryFormatKey(who, cold, buffer, out int written))
+                return memory.MayTell(buffer[..written], hours);
+            return memory.MayTell(Key(who, cold.Name, LastingActors.Of(cold)), hours);
+        }
+        Span<char> idBuf = stackalloc char[32];
+        if (FormatCharacterId(who, idBuf, out int idLen))
+            return memory.MayTell(idBuf[..idLen], hours);
+        return memory.MayTell(who.ToString(), hours);
+    }
+
+    internal static bool FormatCharacterId(CharacterId who, Span<char> buffer, out int written)
+    {
+        if (who.IsNone)
+        {
+            const string none = "none";
+            if (buffer.Length < none.Length) { written = 0; return false; }
+            none.CopyTo(buffer);
+            written = none.Length;
+            return true;
+        }
+        if (!who.Slot.TryFormat(buffer, out int slotLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+        if (slotLen >= buffer.Length) { written = 0; return false; }
+        buffer[slotLen] = '.';
+        if (!who.Generation.TryFormat(buffer[(slotLen + 1)..], out int genLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+        written = slotLen + 1 + genLen;
+        return true;
+    }
+
     internal static void Remember(World world, CharacterId who, CharacterCold cold, string? town, string text, RumourTopic topic = RumourTopic.Any)
     {
         ulong lasting = LastingActors.Of(cold);

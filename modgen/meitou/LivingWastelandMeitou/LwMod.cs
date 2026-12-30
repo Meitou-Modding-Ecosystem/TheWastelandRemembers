@@ -682,7 +682,11 @@ public sealed class LwMod : IMod
     /// </summary>
     static double GossipRoll(DialogueCheck check, ulong salt = 0)
     {
-        ulong h = (ulong)check.World.Tick * 0x9E3779B97F4A7C15UL ^ (ulong)SquadRecord.StableHash(check.Speaker.ToString()) ^ salt * 0xC2B2AE3D27D4EB4FUL;
+        Span<char> speakerBuf = stackalloc char[32];
+        long speakerHash = GossipLink.FormatCharacterId(check.Speaker, speakerBuf, out int len)
+            ? SquadRecord.StableHash(speakerBuf[..len])
+            : SquadRecord.StableHash(check.Speaker.ToString());
+        ulong h = (ulong)check.World.Tick * 0x9E3779B97F4A7C15UL ^ (ulong)speakerHash ^ salt * 0xC2B2AE3D27D4EB4FUL;
         h = (h ^ (h >> 31)) * 0xBF58476D1CE4E5B9UL;
         h ^= h >> 29;
         return (h >> 11) / (double)(1UL << 53);
@@ -714,7 +718,7 @@ public sealed class LwMod : IMod
             if (topic != RumourTopic.Any && GiverRules.SpeakerTopic(RecordNameOf(check.World, check.Speaker)) is var role
                 && role != RumourTopic.Any && role != topic) return false;
         }
-        return GossipLink.For(check.World).MayTell(GossipLink.Key(check.World, check.Speaker), check.World.GameHours);
+        return GossipLink.MayTell(check.World, check.Speaker, check.World.GameHours);
     }
 
     /// <summary>

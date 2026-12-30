@@ -1448,12 +1448,26 @@ internal static class OtherModsPeople
     const string OurTag = "LivingWastelandMeitou";
     static readonly System.Reflection.PropertyInfo? independent = typeof(Meitou.Simulation.Factions.Squad).GetProperty("Independent");
     static readonly System.Reflection.PropertyInfo? tags = typeof(Meitou.Simulation.Factions.Squad).GetProperty("ModTags");
+    static readonly Func<Meitou.Simulation.Factions.Squad, bool>? isIndependent = CompileProp<bool>(independent);
+    static readonly Func<Meitou.Simulation.Factions.Squad, IDictionary<string, string>?>? getModTags = CompileProp<IDictionary<string, string>?>(tags);
+
+    static Func<Meitou.Simulation.Factions.Squad, T>? CompileProp<T>(System.Reflection.PropertyInfo? prop)
+    {
+        if (prop is null || !typeof(T).IsAssignableFrom(prop.PropertyType)) return null;
+        var sq = System.Linq.Expressions.Expression.Parameter(typeof(Meitou.Simulation.Factions.Squad), "sq");
+        System.Linq.Expressions.Expression body = System.Linq.Expressions.Expression.Property(sq, prop);
+        if (prop.PropertyType != typeof(T)) body = System.Linq.Expressions.Expression.Convert(body, typeof(T));
+        return System.Linq.Expressions.Expression.Lambda<Func<Meitou.Simulation.Factions.Squad, T>>(body, sq).Compile();
+    }
+
+    static IDictionary<string, string>? ModTagsOf(Meitou.Simulation.Factions.Squad squad) =>
+        getModTags is not null ? getModTags(squad) : tags?.GetValue(squad) as IDictionary<string, string>;
 
     internal static string? FiefdomHome(World world, CharacterCold c)
     {
         if (!c.IsPlayer || c.SlaveState != 0 && c.SlaveOwner == world.Player.Faction ||
             world.Squads.Find(c.SquadId) is not { } squad ||
-            tags?.GetValue(squad) is not IDictionary<string, string> values || !values.TryGetValue("fiefdom", out var tag))
+            ModTagsOf(squad) is not { } values || !values.TryGetValue("fiefdom", out var tag))
             return null;
         int colon = tag.IndexOf(':');
         return colon > 0 && tag[..colon] is "home" or "guards" or "shop" ? tag[(colon + 1)..] : null;
@@ -1465,7 +1479,7 @@ internal static class OtherModsPeople
         // a slave the squad's own faction owns (dxseba's SlaverMod port enslaves for the player; vanilla never does) is property, not a
         // squadmate: no record, titles, Fallen or keepsake. A squadmate who is someone else's slave (a Rebirth start) still counts.
         if (c.SlaveState != 0 && c.SlaveOwner >= 0 && c.SlaveOwner == world.Player.Faction) return true;
-        if (independent?.GetValue(squad) is true) return true;
-        return tags?.GetValue(squad) is IDictionary<string, string> t && t.Keys.Any(k => k != OurTag);
+        if (isIndependent is not null ? isIndependent(squad) : independent?.GetValue(squad) is true) return true;
+        return ModTagsOf(squad) is { Count: > 0 } t && (t.Count > 1 || !t.ContainsKey(OurTag));
     }
 }

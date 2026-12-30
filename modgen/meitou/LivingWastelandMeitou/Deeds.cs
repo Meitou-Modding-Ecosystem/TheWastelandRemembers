@@ -1557,12 +1557,14 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         for (int n = r.ReadInt32(); n > 0; n--) list.Add(r.ReadString());
     }
 
-    internal static long StableHash(string s)
+    internal static long StableHash(string s) => StableHash(s.AsSpan());
+
+    internal static long StableHash(ReadOnlySpan<char> s)
     {
         unchecked
         {
             long h = 1469598103934665603;
-            foreach (char c in s) h = (h ^ c) * 1099511628211;
+            for (int i = 0; i < s.Length; i++) h = (h ^ s[i]) * 1099511628211;
             return h;
         }
     }

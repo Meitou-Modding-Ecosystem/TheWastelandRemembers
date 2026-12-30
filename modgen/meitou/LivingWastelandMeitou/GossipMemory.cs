@@ -33,10 +33,15 @@ public sealed class GossipMemory
         if (talk.Count > TownKeeps) talk.RemoveAt(0);
     }
 
+    internal bool HasSpeakers => bySpeaker.Count > 0;
+
     /// <summary>Whether <paramref name="speaker"/> may tell another rumour: fewer than <see cref="MaxPerDay"/> in the last game day.</summary>
-    public bool MayTell(string speaker, double hours)
+    public bool MayTell(string speaker, double hours) => MayTell(speaker.AsSpan(), hours);
+
+    internal bool MayTell(ReadOnlySpan<char> speaker, double hours)
     {
-        if (!bySpeaker.TryGetValue(speaker, out var said) || said.Count < MaxPerDay) return true;
+        if (bySpeaker.Count == 0) return true;
+        if (!bySpeaker.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(speaker, out var said) || said.Count < MaxPerDay) return true;
         int withinWindow = 0;
         foreach (var entry in said)
             if (hours - entry.Hours <= 24 && hours >= entry.Hours && ++withinWindow == MaxPerDay)
