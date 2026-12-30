@@ -157,7 +157,7 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
                 var hot = characters.Next[slot];
                 if (!hot.Alive || hot.Dormant || (CharacterTask)hot.Task != CharacterTask.Idle ||
                     Vector3.DistanceSquared(hot.Position, site.Position) > nearGrave * nearGrave ||
-                    characters.Cold(slot) is not { IsPlayer: true, Animal: null, IsImprisoned: false, CarriedBy.IsNone: true } member ||
+                    characters.Cold(slot) is not { IsPlayer: true, Animal: null } member || Pursuit.Captive(member) ||
                     member.Faction != site.Owner || member.Medical?.Incapacitated == true || OtherModsPeople.Runs(world, member))
                     continue;
                 var who = characters.IdOf(slot);

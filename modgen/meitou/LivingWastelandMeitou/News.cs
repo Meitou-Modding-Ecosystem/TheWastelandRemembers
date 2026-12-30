@@ -34,8 +34,10 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     readonly string?[] shown = new string?[NewsBoard.Slots];
     World? seen;
     NightlyHooks.AskSession? asks;
-    StoryTaskBar? listeningBar;
-    CharacterId? stagedAsk;
+    readonly List<(CharacterId Who, CharacterId? Asker, long Due)> asking = [];           // questions put, their answers still to come
+    readonly Dictionary<string, (int Times, double Hours)> asked = [];  // who was asked, how often in the last day (a load starts afresh)
+    readonly AskMemory said = new();
+    readonly Dictionary<(string Where, string Topic), double> topicTold = [];
     readonly BathhouseGuests bathhouse = new();
 
     internal void BathhouseParty(World world, Meitou.Simulation.Factions.Platoon party, string change)
@@ -314,8 +316,9 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         Latest = this;
         if (!ReferenceEquals(seen, world))
         {
-            ClearListeningBar();
-            stagedAsk = null;
+            asking.Clear();
+            asked.Clear();
+            topicTold.Clear();
             kindnessTold.Clear();
             hardshipTold.Clear();
             seen = world;
@@ -330,23 +333,11 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             NightlyHooks.CurrentAsks = asks;
         }
         if (Published.Due(world.Tick, 13)) Shown.Set(Summary);
-        if (world.Tick % PassEvery != 40)
-        {
-            if (!LwMod.Settings.AskForNews && listeningBar is not null) ClearListeningBar();
-            else if (stagedAsk is null && StoryTaskBar.Available && LwMod.Settings.AskForNews &&
-                     asks is { } pending && !pending.Asks.IsEmpty && pending.Asks.TryDequeue(out var question))
-            {
-                stagedAsk = question;
-                if (AskSpeaker(world, question) is { Cold: { IsImprisoned: false } speaker })
-                    listeningBar = StoryTaskBar.TryShow(speaker, "Listening...");
-            }
-            return;
-        }
-        ClearListeningBar();
+        try { Talk(world); }
+        catch (Exception e) { asking.Clear(); LwMod.Log($"ask for news: skipped after an error: {Trouble.Of(e, stack: false)}"); }
+        if (world.Tick % PassEvery != 40) return;
         if (asks is { } hostileSession && HostileFactions(world) is var hostile && hostileSession.Hostile?.SetEquals(hostile) != true)
             hostileSession.Hostile = hostile;      // the same set while nothing changed: a server sends it to every player
-        var queued = stagedAsk;
-        stagedAsk = null;
         try
         {
             if (asks is { } guestSession)
@@ -354,10 +345,6 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
                 bathhouse.Publish(world, guestSession);
                 PublishSilent(world, guestSession);
             }
-            if (queued is { } first && LwMod.Settings.AskForNews)
-                AnswerAsk(world, first);
-            while (asks is { } session && session.Asks.TryDequeue(out var request))
-                if (LwMod.Settings.AskForNews) AnswerAsk(world, request);   // not if switched off since the click
             NightlyHooks.Marks = LwMod.Settings.MapMarks || LwMod.Settings.JobMarks ? Marks(world) : [];
             NightlyHooks.MapHeat = LwMod.Settings.MapHeat && NightlyHooks.MapHeatRegistered ? MapHeat(world) : null;
         }
@@ -415,6 +402,9 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         }
     }
 
+    /// <summary>Not marked as heard: the Atlas and the map list what was. Only so that the log has it once.</summary>
+    readonly HashSet<NewsItem> passedOver = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>News the squad has come within reach of is heard: History, Recap, the Atlas, a message for weighty news.</summary>
     void Hear(World world)
     {
@@ -429,6 +419,11 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
                 ? players.Any(p => WitnessesTown(p.X, p.Z, n))
                 : players.Any(p => CampRules.InReach(Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(n.X, n.Z)), km) && !WrongInTheTownItself(n, new Vector3(p.X, 0, p.Z)));
             if (!heard) continue;
+            if (board.Overtaken(n, world.GameHours))
+            {
+                if (passedOver.Add(n)) LwMod.Log($"news: over before the squad heard: \"{n.Text}\"");
+                continue;
+            }
             HearOne(world, n);
         }
     }
@@ -453,7 +448,8 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         // stays out of it (play test cr, 2026-12-09: History said the capture twice)
         // So does the squad's own outpost: a raid on it was told twice, a minute apart (Meitou #3643). The word is for the towns.
         if (n.Source is not (NewsBoard.LeaderSource or PrisonerSource or OutpostSource or JailbreakSource) && LwDeeds.For(world)?.Record is { } record &&
-            (n.Source == NewsBoard.TownSource || !record.History.Any(h => h.Text == n.Text && world.GameHours - h.Hours < 24)))
+            (n.Source == NewsBoard.TownSource || !record.History.Any(h => h.Text == n.Text && world.GameHours - h.Hours < 24)) &&
+            !NewsBoard.ToldLately(n, record.History, world.GameHours))
         {
             record.Note(n.Text, n.HeardHours, n.Place);
             RecapLink.Moment(n.Text, n.Place, Math.Clamp(n.Weight, 30, 80), new Vector3(n.X, 0, n.Z));
@@ -465,10 +461,58 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         LogTally.Add("news heard");
     }
 
-    void ClearListeningBar()
+    /// <summary>
+    /// Ask for news as a talk (roadmap 2.209): the squad member nearest whoever was clicked asks out loud at once, and the answer comes a
+    /// moment later. Before, a lockpicking bar stood half full over the local until the next pass.
+    /// </summary>
+    void Talk(World world)
     {
-        listeningBar?.Clear();
-        listeningBar = null;
+        while (asks is { } session && session.Asks.TryDequeue(out var who))
+        {
+            if (!LwMod.Settings.AskForNews || asking.Any(a => a.Who == who) || AskSpeaker(world, who) is not { } local) continue;
+            double wait = 0;
+            CharacterId? askedBy = null;
+            if (Asker(world, world.Characters.Next[local.Slot].Position) is { } asker)
+            {
+                ulong roll = (ulong)world.Tick * 31 ^ (ulong)local.Slot;
+                double? since = AskedLately(GossipLink.Key(world, who), world.GameHours) is { } last ? world.GameHours - last.Hours : null;
+                var pool = AskLines.Questions(EnglishNames.Race(asker.Cold.Race?.Name), since, roll);
+                string question = said.Pick(pool, roll);
+                Speech.Say(world, asker.Id, UiLanguage.Text(question));
+                LwMod.Log($"ask for news: {asker.Cold.Name} asks {local.Cold.Name} \"{question}\"");
+                (wait, askedBy) = (AskLines.AnswerAfter, asker.Id);
+            }
+            asking.Add((who, askedBy, world.Tick + (long)Math.Ceiling(wait / world.TickSeconds)));
+        }
+        for (int i = 0; i < asking.Count; i++)
+        {
+            if (asking[i].Due > world.Tick) continue;
+            var (who, asker, _) = asking[i];
+            asking.RemoveAt(i--);
+            if (LwMod.Settings.AskForNews) AnswerAsk(world, who, asker);   // not if switched off since the click
+        }
+    }
+
+    (int Times, double Hours)? AskedLately(string key, double now) =>
+        asked.TryGetValue(key, out var a) && now >= a.Hours && now - a.Hours <= AskLines.Remembers ? a : null;
+
+    /// <summary>The squad member who does the asking: the nearest within 50 m who can talk, is free to and isn't saying something already.</summary>
+    static (CharacterId Id, CharacterCold Cold)? Asker(World world, Vector3 at)
+    {
+        var table = world.Characters;
+        var hot = table.Next;
+        (CharacterId, CharacterCold)? best = null;
+        float nearest = 500f * 500f;
+        for (int k = 0; k < hot.Length; k++)
+        {
+            float dx = hot[k].Position.X - at.X, dz = hot[k].Position.Z - at.Z, d = dx * dx + dz * dz;
+            if (d > nearest || !hot[k].Alive || table.Cold(k) is not { IsPlayer: true, Animal: null, IsImprisoned: false, InCombat: false } cold ||
+                cold.Medical is { Dead: true } or { Incapacitated: true } or { PlayingDead: true } || !cold.CarriedBy.IsNone ||
+                cold.InSomething == HeldState.Bed || OtherModsPeople.Runs(world, cold) || Speech.Wordless(world, table.IdOf(k)) ||
+                Speech.Speaking(world, table.IdOf(k))) continue;
+            (best, nearest) = ((table.IdOf(k), cold), d);
+        }
+        return best;
     }
 
     static void PublishSilent(World world, NightlyHooks.AskSession session)
@@ -508,7 +552,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     }
 
     /// <summary>Answers a news question with the most important local news the speaker can share.</summary>
-    public void AnswerAsk(World world, CharacterId who)
+    public void AnswerAsk(World world, CharacterId who, CharacterId? asker = null)
     {
         if (AskSpeaker(world, who) is not { } speaker) return;
         var (s, cold) = speaker;
@@ -534,16 +578,22 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         }
         var at = table.Next[s].Position;
         // and nobody passes on news about themselves
-        var live = board.Items.Where(n => Enabled(n) && NewsBoard.IsLive(n, world.GameHours) && MemorialTalkHere(n, at) && !WrongInTheTownItself(n, at)
+        var live = board.Items.Where(n => Enabled(n) && NewsBoard.IsLive(n, world.GameHours) && !board.Overtaken(n, world.GameHours) && MemorialTalkHere(n, at) && !WrongInTheTownItself(n, at)
             && !(cold.Name.Length >= 4 && n.Text.Contains(cold.Name, StringComparison.OrdinalIgnoreCase))).ToList();
         var squad = new List<string>();
         var hot = table.Next;
         for (int k = 0; k < hot.Length; k++)
             if (hot[k].Alive && table.Cold(k) is { IsPlayer: true, Animal: null } pc && !OtherModsPeople.Runs(world, pc))
                 squad.Add(pc.Name);
-        var (line, i) = NewsAskRules.Answer(live.Select(n => (n.Text, n.X, n.Z, n.Weight, n.Hours)).ToList(), at.X, at.Z,
-            Math.Max(1, LwMod.Settings.NewsReach) * 10000f, (ulong)world.Tick ^ (ulong)s, squad,
-            live.Select(n => toldAt.TryGetValue(n, out double h) ? h : double.MinValue).ToList(), world.GameHours, UiLanguage.Format);
+        var (i, aboutYou, anyNews) = NewsAskRules.Choose(live.Select(n => (n.Text, n.X, n.Z, n.Weight, n.Hours)).ToList(), at.X, at.Z,
+            Math.Max(1, LwMod.Settings.NewsReach) * 10000f, squad,
+            live.Select(n => toldAt.TryGetValue(n, out double h) ? h : double.MinValue).ToList(), world.GameHours);
+        ulong roll = (ulong)world.Tick ^ (ulong)s;
+        string person = GossipLink.Key(world, who);
+        int times = AskedLately(person, world.GameHours)?.Times ?? 0;
+        var voice = AskVoice.Of(LwDeeds.For(world)?.FactionName(cold.Faction) is { } f ? EnglishNames.Faction(f) : null, EnglishNames.Race(cold.Race?.Name),
+            LwMod.RecordNameOf(world, who), cold.SlaveState == 1);   // one on the run, or free again, is nobody's
+        string line = "";
         // a siege or hunger in the speaker's own town matters more to them than news from the roads; dear food or a short good comes after it
         var hardship = LocalHardship(world, cold, at, (ulong)world.Tick ^ (ulong)s);
         if (hardship is { Serious: true } urgent)
@@ -560,13 +610,15 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         else if (i >= 0)
         {
             toldAt[live[i]] = world.GameHours;
-            line = LeaderStories.Reply(data, cold, at, live[i], line);
+            string opening = said.Pick(aboutYou ? AskLines.OpeningsAboutYou(voice) : times > 0 ? AskLines.OpeningsAgain(voice, times) : AskLines.Openings(voice), roll);
+            line = LeaderStories.Reply(data, cold, at, live[i], UiLanguage.Format(opening, aboutYou ? live[i].Text : AskLines.After(opening, live[i].Text)));
         }
         else if (hardship is { } mild) line = Said(world, mild);
         else if (LocalKindness(world, cold, at) is { } local) line = local;
         // the board has nothing: what they told the squad themselves lately, or what the town has been saying, never "Haven't heard a
         // thing" from someone who just told a rumour (seen in play, bv)
-        else if (RumourReply(world, who, at, s) is { } heard) line = heard;
+        else if (times < 3 && roll % 2 == 0 && SquadTalk(world, cold, at, voice, asker, roll) is { } you) line = you;
+        else if (times < 3 && RumourReply(world, who, at, s) is { } heard) line = heard;
         else if (data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
                  !TownHeatSite.Closed(data, site) && OutlawCampsSystem.For(world) is { } camps &&
                  camps.LocalReport(world, data.Sites[site].Town.Name, cold, at) is { } camp &&
@@ -578,11 +630,11 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             GossipLink.For(world).Relayed(GossipLink.Key(world, who), data.Sites[site].Town.Name, campLine, world.GameHours);
             if (AtlasSystem.TrackPlaces) camps.HeardCamp(world, camp.Index, who);
         }
-        else if (OutlawTalk(world, cold, at) is { } outlaws)
-        {
-            line = outlaws.Line;
-            GossipLink.For(world).Relayed(GossipLink.Key(world, who), outlaws.Town, line, world.GameHours);
-        }
+        else if (times < 3 && OutlawTalk(world, cold, at, roll) is { } outlaws) line = outlaws;
+        else if (times < 3 && SquadTalk(world, cold, at, voice, asker, roll) is { } yours) line = yours;
+        else if (times < 2 && PlaceTalk(world, cold, at, voice, roll) is { } place) line = place;
+        else line = UiLanguage.Text(said.Pick(AskLines.NothingLeft(voice, times, anyNews), roll));
+        asked[person] = (times + 1, world.GameHours);
         foreach (var gone in toldAt.Keys.Where(k => !board.Items.Contains(k)).ToList()) toldAt.Remove(gone);
         Speech.Say(world, who, line);
         if (i >= 0 && !live[i].Heard) HearOne(world, live[i]);
@@ -591,18 +643,111 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         LwMod.Log($"ask for news: {cold.Name} said \"{line}\"");
     }
 
-    /// <summary>What the nearest gangs are up to, one the town hasn't passed on in the last while.</summary>
-    (string Line, string Town)? OutlawTalk(World world, CharacterCold speaker, Vector3 at)
+    bool ToldLately(string where, string topic, double now, double hours)
+    {
+        if (topicTold.TryGetValue((where, topic), out double last) && now >= last && now - last < hours) return true;
+        topicTold[(where, topic)] = now;
+        return false;
+    }
+
+    /// <summary>
+    /// What this town would know of the squad itself: a price on somebody's head here, a big fight close by, a rival on their trail, a name
+    /// somebody present has made. Each once a day in a town. True things only, and never a price from whoever is there to collect it.
+    /// </summary>
+    string? SquadTalk(World world, CharacterCold speaker, Vector3 at, AskVoice voice, CharacterId? asker, ulong roll)
+    {
+        if (data is null || LwDeeds.For(world) is not { } deeds || data.TownAt(at) is not (>= 0 and var site) || site >= data.Sites.Count ||
+            TownHeatSite.Closed(data, site)) return null;
+        string town = data.Sites[site].Town.Name;
+        double now = world.GameHours;
+        var here = new List<(string Key, CharacterId Id, CharacterCold Cold)>();
+        var table = world.Characters;
+        for (int k = 0; k < table.Next.Length; k++)
+            if (table.Next[k].Alive && table.Cold(k) is { IsPlayer: true, Animal: null, IsImprisoned: false, Medical: not { Dead: true } } pc &&
+                Vector3.Distance(table.Next[k].Position, at) <= 500 && !OtherModsPeople.Runs(world, pc))
+                here.Add((deeds.Who(world, table.IdOf(k), pc), table.IdOf(k), pc));
+        if (here.Count == 0) return null;
+
+        if (!voice.Collects && voice.Job != AskJob.Slave && speaker.Faction >= 0)
+            foreach (var (key, id, pc) in here.OrderByDescending(m => m.Id == asker))
+                if (pc.SlaveState == 0 && pc.Bounties?.BookedFor(data.Relations, speaker.Faction) is { Amount: >= 100, Claimed: false, Faction: >= 0 } price &&
+                    !ToldLately(town, "price:" + key, now, 24))
+                    return UiLanguage.Format(said.Pick(id == asker ? AskLines.PriceOnYou : AskLines.PriceOnYours, roll), deeds.Record.Display(key),
+                        price.Amount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture));
+
+        if (LwMod.Settings.Heat && !voice.Collects && voice.Job != AskJob.Slave && site < data.SiteFactions.Count && data.SiteFactions[site] == speaker.Faction &&
+            HeatMap.Tier(deeds.Heat.Here(town)) is not "quiet" and var tier && !ToldLately(town, "heat", now, 12))
+            return UiLanguage.Text(said.Pick(tier == "noticed" ? AskLines.Watched : AskLines.Unwelcome, roll));
+
+        if (deeds.Record.LastBigFight is { } fight && now >= fight.Hours && now - fight.Hours <= 72 &&
+            string.Equals(EnglishNames.Town(fight.Place), EnglishNames.Town(town), StringComparison.OrdinalIgnoreCase) && !ToldLately(town, "fight", now, 72))
+            return UiLanguage.Format(said.Pick(AskLines.Fought, roll), fight.Down);
+
+        if (voice.Job != AskJob.Slave && RivalsSystem.For(world)?.All.FirstOrDefault(r => r.Told && r.Phase == RivalsSystem.Phase.Hunting && !r.PursuitPaused) is { } rival &&
+            !ToldLately(town, "rival:" + rival.Name, now, 24))
+            return UiLanguage.Format(said.Pick(AskLines.Hunted, roll), rival.Name);
+
+        foreach (var (key, id, _) in here)
+            if (deeds.Record.Members.TryGetValue(key, out var member) && member.Titles.LastOrDefault(t => deeds.Record.HoldsTop(key, t)) is { } title &&
+                !ToldLately(town, "title:" + key, now, 24))
+            {
+                string shownTitle = UiLanguage.Text(deeds.Record.TitleName(title));
+                return UiLanguage.Format(said.Pick(id == asker ? AskLines.KnownAsYou : AskLines.Known, roll), deeds.Record.Display(key), char.ToUpperInvariant(shownTitle[0]) + shownTitle[1..]);
+            }
+        return null;
+    }
+
+    /// <summary>What anyone who lives here could tell a stranger: who this town is at odds with, and where the next one is. Each once in half a
+    /// day in a town, one of the two first by chance.</summary>
+    string? PlaceTalk(World world, CharacterCold speaker, Vector3 at, AskVoice voice, ulong roll)
+    {
+        if (data is null || voice.Job == AskJob.Slave || data.TownAt(at) is not (>= 0 and var site) || site >= data.Sites.Count || site >= data.SiteFactions.Count ||
+            data.SiteFactions[site] != speaker.Faction || TownHeatSite.Closed(data, site)) return null;
+        string town = data.Sites[site].Town.Name;
+        var here = data.Sites[site].Position;
+        var others = Enumerable.Range(0, Math.Min(data.Sites.Count, data.SiteFactions.Count))
+            .Where(i => i != site && data.SiteFactions[i] >= 0 && data.SiteFactions[i] != world.Player.Faction && TownHeatSite.LivedIn(data.Sites[i]) &&
+                EnglishNames.Town(data.Sites[i].Town.Name) != EnglishNames.Town(town))
+            .OrderBy(i => Vector3.DistanceSquared(data.Sites[i].Position, here)).ToList();
+        string? AtOdds()
+        {
+            foreach (int f in others.Select(i => data.SiteFactions[i]).Distinct())
+                if (f != speaker.Faction && data.Relations.Get(speaker.Faction, f) <= -50 && WorldKinds.KeepsLaw(data.Factions[f].Name))
+                    return ToldLately(town, "at odds", world.GameHours, 12) ? null
+                        : UiLanguage.Format(said.Pick(AskLines.AtOdds, roll), KeepsakeText.Faction(data.Factions[f].Name));
+            return null;
+        }
+        string? Next()
+        {
+            foreach (int i in others)
+                if (data.Relations.Get(world.Player.Faction, data.SiteFactions[i]) > -30 && data.Relations.Get(speaker.Faction, data.SiteFactions[i]) > -50)
+                    return ToldLately(town, "next town", world.GameHours, 12) ? null
+                        : UiLanguage.Format(said.Pick(AskLines.NextTown, roll), TownNames.Clean(data.Sites[i].Town.Name),
+                            CampRules.TargetWhere("here", here.X, here.Z, data.Sites[i].Position.X, data.Sites[i].Position.Z));
+            return null;
+        }
+        return (roll >> 3) % 2 == 0 ? AtOdds() ?? Next() : Next() ?? AtOdds();
+    }
+
+    /// <summary>What the nearest gangs are up to, each once a day in a town and one every few hours.</summary>
+    string? OutlawTalk(World world, CharacterCold speaker, Vector3 at, ulong roll)
     {
         if (data?.TownAt(at) is not (>= 0 and var site) || site >= data.Sites.Count || TownHeatSite.Closed(data, site) ||
             OutlawCampsSystem.For(world) is not { } camps) return null;
         string town = data.Sites[site].Town.Name;
-        foreach (var (name, raiding) in camps.LocalDoings(world, speaker, at))
-        {
-            string line = raiding ? UiLanguage.Format("Word is, {0}'s lot are out raiding, not far from here.", name)
-                : UiLanguage.Format("Word is, {0} is taking on men, not far from here.", name);
-            if (!GossipLink.For(world).RelayedLately("town:" + town, line, world.GameHours)) return (line, town);
-        }
+        if (topicTold.TryGetValue((town, "gangs"), out double last) && world.GameHours >= last && world.GameHours - last < AskLines.GangEvery) return null;
+        foreach (var (name, doing) in camps.LocalDoings(world, speaker, at).Take(6))
+            if (!ToldLately(town, $"outlaw:{name}:{doing}", world.GameHours, 24))
+            {
+                topicTold[(town, "gangs")] = world.GameHours;
+                return UiLanguage.Format(said.Pick(doing switch
+                {
+                    OutlawNews.Raiding => AskLines.Raiding,
+                    OutlawNews.Gathering => AskLines.Recruiting,
+                    OutlawNews.Wounded => AskLines.Hurt,
+                    _ => AskLines.Hiding,
+                }, roll), name);
+            }
         return null;
     }
 
@@ -805,8 +950,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     {
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         board.Read(r);
-        ClearListeningBar();
-        stagedAsk = null;
+        asking.Clear();
         seen = null;
         Latest = null;   // until this world's first pass: a mod asking before it must not reach the last game's news
         toldAt.Clear();

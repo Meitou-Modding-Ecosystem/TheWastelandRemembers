@@ -58,11 +58,8 @@ public class NewsAskRulesTests
             ("Okran's Shield has fallen to the United Cities.", 100, 0, 80, 5),
             ("Far news.", 900000, 0, 99, 20),
         };
-        var (line, i) = NewsAskRules.Answer(live, 0, 0, reach: 50000, roll: 1);
-        Assert.Equal(1, i);
-        Assert.Equal("Word is, Okran's Shield has fallen to the United Cities.", line);
-        Assert.Equal("Word is, a caravan of the Traders Guild went missing.", NewsAskRules.Answer(live[..1], 0, 0, 50000, 1).Line);
-        Assert.Equal(-1, NewsAskRules.Answer([], 0, 0, 50000, 0).Index);
+        Assert.Equal((1, false, true), NewsAskRules.Choose(live, 0, 0, reach: 50000));
+        Assert.Equal((-1, false, false), NewsAskRules.Choose([], 0, 0, 50000));
     }
 
     [Fact]
@@ -74,11 +71,8 @@ public class NewsAskRulesTests
             ("A caravan of the Traders Guild went missing.", 0, 0, 40, 5),
         };
         string[] squad = ["Knife", "Zoo"];
-        var (line, i) = NewsAskRules.Answer(live, 0, 0, 50000, 1, squad);
-        Assert.Equal(1, i);                                                         // other news first, though lighter
-        var (own, j) = NewsAskRules.Answer(live[..1], 0, 0, 50000, 1, squad);
-        Assert.Equal(0, j);
-        Assert.Equal("Everyone's on about your lot. Knife defeated Ressa Vane at Scratch.", own);
+        Assert.Equal((1, false, true), NewsAskRules.Choose(live, 0, 0, 50000, squad));      // other news first, though lighter
+        Assert.Equal((0, true, true), NewsAskRules.Choose(live[..1], 0, 0, 50000, squad));
         Assert.False(NewsAskRules.Names("Knifeman Pell went missing.", squad));     // whole names only
         Assert.True(NewsAskRules.Names("They say Zoo did it.", squad));
     }
@@ -109,16 +103,12 @@ public class NewsAskRepeatTests
     public void A_piece_told_lately_is_not_told_again_and_people_say_nothing_new()
     {
         var live = new List<(string, float, float, int, double)> { ("A caravan of the Traders Guild went missing.", 0, 0, 40, 10) };
-        var (_, first) = NewsAskRules.Answer(live, 0, 0, 50000, 1, null, [double.MinValue], now: 20);
-        Assert.Equal(0, first);
-        var (line, again) = NewsAskRules.Answer(live, 0, 0, 50000, 1, null, [20], now: 22);      // asked two hours later, next door
-        Assert.Equal(-1, again);
-        Assert.Equal("Nothing you haven't heard.", line);
-        Assert.Equal(0, NewsAskRules.Answer(live, 0, 0, 50000, 1, null, [20], now: 20 + NewsAskRules.TellAgainAfter).Index);
+        Assert.Equal(0, NewsAskRules.Choose(live, 0, 0, 50000, null, [double.MinValue], now: 20).Index);
+        Assert.Equal((-1, false, true), NewsAskRules.Choose(live, 0, 0, 50000, null, [20], now: 22));      // asked two hours later, next door
+        Assert.Equal(0, NewsAskRules.Choose(live, 0, 0, 50000, null, [20], now: 20 + NewsAskRules.TellAgainAfter).Index);
         string[] squad = ["Knife"];
         var ours = new List<(string, float, float, int, double)> { ("Knife defeated Ressa Vane at Scratch.", 0, 0, 65, 10) };
-        Assert.Equal(-1, NewsAskRules.Answer(ours, 0, 0, 50000, 1, squad, [20], now: 20 + NewsAskRules.TellAgainAfter).Index);   // ours waits a day
-        Assert.Equal("Haven't heard a thing.", NewsAskRules.Answer([], 0, 0, 50000, 2).Line);  // nothing at all: as before
+        Assert.Equal(-1, NewsAskRules.Choose(ours, 0, 0, 50000, squad, [20], now: 20 + NewsAskRules.TellAgainAfter).Index);   // ours waits a day
     }
 }
 

@@ -43,7 +43,8 @@ public sealed class Lookout
         {
             if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c ||
                 c.Medical is { Dead: true } or { Incapacitated: true } ||
-                !WorldKinds.FreeToMove(c.IsImprisoned, !c.CarriedBy.IsNone) || OtherModsPeople.Runs(world, c)) continue;
+                Pursuit.Captive(c) ||                                 // at work in Rebirth, every guard was "Holy Nation, and they've seen us" (Pengo1)
+                OtherModsPeople.Runs(world, c)) continue;
             if (c.InCombat) return;                                   // a fight is on: no calls
             var caller = table.IdOf(s);
             if (!Sleep.Is(world, caller) && !CardTable.Busy(world, caller)) squad.Add((caller, hot[s].Position));   // 2.88: not from the card table

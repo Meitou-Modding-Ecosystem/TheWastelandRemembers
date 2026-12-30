@@ -863,16 +863,16 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                 var near = Pursuit.Nearest(players, r.X, r.Z);
                 r.Next = world.GameHours + HuntHours(MathF.Sqrt((near.X - r.X) * (near.X - r.X) + (near.Z - r.Z) * (near.Z - r.Z)) / 10);
                 string origin = "unresolved";
-                if (cold is not null) { origin = "loaded"; PrepareForHunt(world, r, cold); }
+                // one who lost a leg comes back on a prosthetic, never crawling after the squad for days; what kind, and whether a lost
+                // arm is restored too, depends on what their people can afford (ProstheticRules)
+                (bool Leg, bool Arm, ProstheticRules.Tier Tier) mended = default;
+                if (cold is not null) { origin = "loaded"; mended = PrepareForHunt(world, r, cold); }
                 else if (party?.Stored is { } stored &&
                     stored.Members.Select(m => m.Cold).FirstOrDefault(c => MatchesRoster(r, c)) is { } offscreen)
                 {
                     origin = "stored";
-                    PrepareForHunt(world, r, offscreen, origin);
+                    mended = PrepareForHunt(world, r, offscreen, origin);
                 }
-                // one who lost a leg comes back on a prosthetic, never crawling after the squad for days; what kind, and whether a lost
-                // arm is restored too, depends on what their people can afford (ProstheticRules)
-                (bool Leg, bool Arm, ProstheticRules.Tier Tier) mended = cold is not null ? Mend(cold) : (false, false, ProstheticRules.Tier.Poor);
                 Turn(world, r, party);
                 string men = Hire(world, r, players) ? $", with {GangName(r)} in tow" : "";
                 Reported(world, r, fresh: true);   // word on the road says where they set out from
@@ -891,10 +891,6 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
                     Tell(world, $"Word on the road: {News(r)} lost your {(RivalRules.HasEpithet(r.Name) ? "squad's " : "")}trail. They'll try again.", $"{r.Name} lost the squad's trail.", 0, road: true);
                     continue;
                 }
-                // seen in play (bb): the iron leg was fitted only at the moment the hunt began, and a rival off screen then never got it
-                // and crawled after the squad; fitted now whenever they're in the world (Mend skips a leg already fitted)
-                if (cold is not null && Mend(cold) is { } m && (m.Leg || m.Arm))
-                    LwMod.Log($"rivals: {r.Name} was fitted{(m.Leg ? " a leg" : "")}{(m.Leg && m.Arm ? " and" : "")}{(m.Arm ? " an arm" : "")} ({m.Tier.ToString().ToLowerInvariant()})");
                 var p = party;
                 string tag = TagOf(r);
                 r.PlatoonId = p?.Id ?? -1;
@@ -1030,7 +1026,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     static string? FirstWord(string name) => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
 
     /// <summary>
-    /// A rival who lost limbs comes back with what their people can afford (ProstheticRules: a shoddy Economy Leg for the poor; a standard
+    /// A rival who lost limbs comes back with what their people can afford (ProstheticRules: a shoddy Economy Leg for the poor, and an arm if their weapon wants it; a standard
     /// leg and arm for the middling; a high-grade Skeleton leg and arm for the wealthy), fitted as Meitou fits the prosthetics an NPC spawns
     /// with: the item in the limb's section and on the part. A limb already replaced is left alone. Says what was fitted.
     /// </summary>
@@ -1041,12 +1037,14 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
         bool leg = false, arm = false;
         try
         {
+            var weapons = inv.Items.Where(i => (i.Type is FcsRecordType.Weapon or FcsRecordType.Crossbow) && (i.Section is "back" or "hip"))
+                .Select(i => i.Type == FcsRecordType.Crossbow ? 6 : data.Db.Find(i.Record)?.GetInt("skill category") ?? 0).ToList();
             foreach (var part in med.Parts.ToList())
             {
                 if (part.Limb != LimbState.Stump || part.Replacement is not null) continue;
                 if (part.Template.Type is not (BodyPartType.Leg or BodyPartType.Arm)) continue;
                 int slot = part.Template.LimbSlot;
-                if (ProstheticRules.Limb(tier, slot) is not { } pick || data.Items.Limb(pick.Record) is not { } limb
+                if (ProstheticRules.Limb(tier, slot, ProstheticRules.NeedsArm(slot, weapons)) is not { } pick || data.Items.Limb(pick.Record) is not { } limb
                     || data.Items.Create(pick.Record) is not { } item) continue;
                 item.Level = pick.Level;
                 if (!med.FitReplacement(limb, item)) continue;
@@ -1268,7 +1266,7 @@ public sealed partial class RivalsSystem(PopulationData? data) : ITickSystem, IM
     static void Tell(World world, string post, string? history, int recap, Vector3? at = null, bool road = false)
     {
         if (road) world.PostRoadAlert(post, keep: history is null);
-        else world.PostShown(post);
+        else if (LwMod.Settings.RivalAlerts) world.PostShown(post);
         LwMod.Log("rivals: " + post);
         if (history is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(history);
         if (recap > 0) RecapLink.Moment(history ?? post, Place(world, at), recap, at);   // with a place, Recap can take a picture of it

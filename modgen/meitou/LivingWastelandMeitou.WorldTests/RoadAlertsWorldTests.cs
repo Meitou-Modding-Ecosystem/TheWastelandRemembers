@@ -38,6 +38,31 @@ public sealed class RoadAlertsWorldTests
         Assert.Single(news.AtlasRows());
     });
 
+    // Meitou #4406 (2026-12-30): a player's History had a siege begin and end in the same minute, and one caravan sentence after another
+    [Fact]
+    public void History_leaves_out_a_siege_already_over_and_a_sentence_it_has()
+    {
+        var stack = new Vector3(10000, 150, 10000);
+        var heft = new Vector3(20000, 150, 10000);
+        var data = W.Data([W.Rec("town-stack", FcsRecordType.Town, "Stack"), W.Rec("town-heft", FcsRecordType.Town, "Heft")],
+            [new TownPlacement("i-stack", "town-stack", stack, null), new TownPlacement("i-heft", "town-heft", heft, null)]);
+        var news = new NewsSystem(data);
+        var deeds = new LwDeedsSystem([], data);
+        using var world = W.World(news, deeds);
+        W.Spawn(world, "Ruka", W.Player, stack + new Vector3(500, 0, 0));
+        world.RunTicks(2);
+        Assert.True(news.Report("siege-began", "Stack", "Shek Kingdom", "", 45, "test"));
+        Assert.True(news.Report("siege-broken", "Stack", "Shek Kingdom", "", 55, "test"));
+        Assert.True(news.Report("supply-smuggler-bust", "Stack", "", "Gate guards at Stack seized a shipment.", 60, "test"));
+        Assert.True(news.Report("supply-smuggler-bust", "Heft", "", "Gate guards at Heft seized a shipment.", 60, "test"));
+        world.RunTicks(61);
+        var history = deeds.Deeds.Record.History.Select(h => h.Text).ToList();
+        Assert.DoesNotContain(history, t => t.Contains("laid siege", StringComparison.Ordinal));
+        Assert.Contains(history, t => t.Contains("The siege of Stack is broken", StringComparison.Ordinal));
+        Assert.Single(history, t => t.Contains("seized a shipment", StringComparison.Ordinal));
+        Assert.DoesNotContain(news.AtlasRows(), r => r.Row.Contains("laid siege", StringComparison.Ordinal));       // nor in the Atlas, as if heard
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

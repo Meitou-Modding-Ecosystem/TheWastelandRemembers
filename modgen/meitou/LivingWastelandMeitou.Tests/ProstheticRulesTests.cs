@@ -27,6 +27,21 @@ public class ProstheticRulesTests
         Assert.Null(Limb(Tier.Poor, 1));
     }
 
+    [Theory]
+    [InlineData(1, true)]                                   // no right arm, no weapon at all
+    [InlineData(1, true, 0)]
+    [InlineData(0, false)]
+    [InlineData(0, false, 0)]                               // a katana takes one hand
+    [InlineData(0, true, 8)]                                // a polearm two
+    [InlineData(0, true, 3)]
+    [InlineData(0, false, 3, 0)]                            // something on the hip will do
+    [InlineData(2, false, 8)]
+    public void An_arm_is_needed_when_the_weapon_cannot_be_used_without_it(int slot, bool needed, params int[] weapons)
+    {
+        Assert.Equal(needed, NeedsArm(slot, weapons));
+        if (slot < 2) Assert.Equal(needed, Limb(Tier.Poor, slot, needed) is { Level: 20 });
+    }
+
     [Fact]
     public void The_middling_get_standard_economy_limbs_arms_included()
     {

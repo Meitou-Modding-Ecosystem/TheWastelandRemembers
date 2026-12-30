@@ -19,6 +19,11 @@ public sealed partial class OutlawCampsSystem
     readonly SortedDictionary<string, (string Crew, int Faction, double Hours)> custodyKnockouts = new(StringComparer.Ordinal);
     /// <summary>The outlaws last seen as the squad's own slaves. Not saved: after a load the next look finds them again.</summary>
     readonly HashSet<string> squadsSlaves = new(StringComparer.Ordinal);
+    /// <summary>Outlaws in a cage nobody is named for: when they were first seen there, and those the squad let go of into it. A player's order
+    /// names no carrier (2.206), and the notice that they were let go of can come after the one that they are caged. Not saved: the
+    /// game's own record says it from then on.</summary>
+    readonly Dictionary<string, long> cagedUnseen = new(StringComparer.Ordinal);
+    readonly HashSet<string> cagedBySquad = new(StringComparer.Ordinal);
     Dictionary<string, string>? custodyNames, custodyCrews;
 
     Dictionary<string, string> CustodyNames => custodyNames ??= outlaws
@@ -55,6 +60,16 @@ public sealed partial class OutlawCampsSystem
     {
         if (!CustodyNames.TryGetValue(record, out var name) || world.Uniques.Find(record)?.Handle != id) return;
         ObserveCustody(world, record, name, id);
+    }
+
+    /// <summary>One of the squad put this person in a cage (LifecycleWatch.Carry).</summary>
+    internal void SquadCaged(World world, CharacterId who)
+    {
+        if (world.Uniques.RecordOf(who) is not { } record || !CustodyNames.ContainsKey(record)) return;
+        cagedBySquad.Add(record);
+        // the game notes the squad as captor only if its own look comes round while they're being carried: a short walk to the cage misses it
+        // where it did, it knows which clan has them too, and a second notice from us would lose that
+        if (world.Uniques.Find(record) is not { Player: true }) world.Uniques.Captured(record, true);
     }
 
     void ObserveCustody(World world)
@@ -110,18 +125,24 @@ public sealed partial class OutlawCampsSystem
         }
 
         squadsSlaves.Remove(record);
-        if (captive.IsImprisoned)
+        if (!captive.IsImprisoned)
+        {
+            cagedUnseen.Remove(record);
+            cagedBySquad.Remove(record);
+        }
+        else
         {
             if (captive.InWhat is not { } cageId || world.Fixtures.Find(cageId) is not { Kind: FixtureKind.Cage, Owner: >= 0 } cage)
                 return;
             var carrier = CageCarrier(world, id);
-            if (cage.Owner == world.Player.Faction || carrier is { IsPlayer: true } || carrier is not null && IsHiredBy(world, carrier))
+            if (cage.Owner == world.Player.Faction || cagedBySquad.Contains(record) || carrier is { IsPlayer: true } || carrier is not null && IsHiredBy(world, carrier))
             {
                 book.Custody.Remove(record);
                 custodyKnockouts.Remove(record);
                 return;
             }
             if (old == OutlawHold.Jailed) return;
+            if (carrier is null && (cagedUnseen.TryAdd(record, world.Tick) || world.Tick - cagedUnseen[record] < 5)) return;     // the next look, once every notice is in
             string? crew = carrier is null ? KnockoutCrew(record, cage.Owner, world.GameHours) : CaptorCrew(world, carrier.SquadId, name);
             string line = crew is not null ? $"{crew}'s people put {name} in a cage" :
                 TownJail(cage.Owner, at) ? $"The town guards jailed {name}" : $"{name} was put in a cage";

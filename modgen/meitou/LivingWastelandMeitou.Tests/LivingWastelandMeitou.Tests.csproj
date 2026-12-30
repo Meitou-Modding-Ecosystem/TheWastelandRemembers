@@ -51,6 +51,7 @@
     <Compile Include="../LivingWastelandMeitou/BarkLines.cs" Link="BarkLines.cs" />
     <Compile Include="../LivingWastelandMeitou/LineLanguage.cs" Link="LineLanguage.cs" />
     <Compile Include="../LivingWastelandMeitou/NightlyRules.cs" Link="NightlyRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/AskVoices.cs" Link="AskVoices.cs" />
     <Compile Include="../LivingWastelandMeitou/TheftRules.cs" Link="TheftRules.cs" />
     <Compile Include="../LivingWastelandMeitou/CaravanRaidRules.cs" Link="CaravanRaidRules.cs" />
     <Compile Include="../LivingWastelandMeitou/NicknameRules.cs" Link="NicknameRules.cs" />

@@ -251,6 +251,68 @@ public sealed class OutlawCustodyWorldTests
         else Assert.Contains("The town guards jailed Elric Vosk near Heft", Assert.Single(news.AtlasRows()).Row);
     }
 
+    // roadmap 2.206: Meitou names nobody for a cage filled on a player's order, so "the town guards jailed" whoever the squad had carried in
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_outlaw_put_in_a_cage_on_an_order_was_not_jailed_by_the_guards(bool bySquad)
+    {
+        if (!LifecycleWatch.BuildWatches().TryGetValue("Carry", out var carry) || !LifecycleWatch.BuildWatches().TryGetValue("Held", out var held))
+            throw new SkipException("this Meitou doesn't tell of carrying");
+        var city = W.Rec("test-city", FcsRecordType.Town, "Heft");
+        city.Ints["type"] = (int)Meitou.Data.Gameplay.TownType.Town;
+        city.References["faction"] = [new("60-t", 0, 0, 0)];
+        var data = W.Data([city], [new TownPlacement("heft", city.StringId, Road, null)]);
+        var driver = new NextTick();
+        var news = new NewsSystem(data);
+        var camps = new OutlawCampsSystem([Vosk], null, data);
+        using var world = W.World(driver, camps, news, (ITickSystem)Activator.CreateInstance(held)!, (ITickSystem)Activator.CreateInstance(carry)!);
+        var leaf = W.Spawn(world, "Leaf", W.Player, Road);
+        var guard = W.Spawn(world, "Guard", W.Bandits, Road);
+        var vosk = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, vosk);
+        var cage = new Fixture { Id = "station-cage", Building = "station", Kind = FixtureKind.Cage, Position = Road, Owner = W.Bandits };
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        ((List<Fixture>)typeof(FixtureRegistry).GetField("_all", flags)!.GetValue(world.Fixtures)!).Add(cage);
+        ((Dictionary<string, Fixture>)typeof(FixtureRegistry).GetField("_byId", flags)!.GetValue(world.Fixtures)!).Add(cage.Id, cage);
+        var by = bySquad ? leaf : guard;
+        void Holds(CharacterId whom, CharacterId carrier)
+        {
+            typeof(CharacterCold).GetProperty("Carrying")!.SetValue(world.Characters.Cold(by.Slot)!, whom);
+            typeof(CharacterCold).GetProperty("CarriedBy")!.SetValue(world.Characters.Cold(vosk.Slot)!, carrier);
+        }
+        world.RunTicks(61);
+        Holds(vosk, by);
+        world.RunTicks(1);
+        driver.Action = () =>
+        {
+            Holds(CharacterId.None, CharacterId.None);
+            var imprison = world.Fixtures.GetType().GetMethods().First(m => m.Name == "Imprison" && m.GetParameters().Length is >= 3 and <= 6);
+            Assert.Equal(true, imprison.Invoke(world.Fixtures, imprison.GetParameters().Select((p, i) => i switch { 0 => world, 1 => vosk, 2 => cage, 3 => 1f, _ => p.DefaultValue }).ToArray()));
+        };
+        world.RunTicks(400);
+        Assert.Equal(bySquad, world.Uniques.Find(Vosk.Character)?.Player == true);       // so it still holds after a load
+        if (bySquad) Assert.Empty(news.AtlasRows());
+        else Assert.Contains("Elric Vosk", Assert.Single(news.AtlasRows()).Row);
+    }
+
+    [SkippableFact]
+    public void Our_notice_of_a_cage_keeps_the_clan_the_game_noted()
+    {
+        const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var noted = typeof(UniqueCharacters).GetMethod("Captured", any, [typeof(string), typeof(bool), typeof(int)]);
+        Skip.If(noted is null, "this Meitou keeps no clan");
+        var news = new NewsSystem(W.Data([], []));
+        var camps = new OutlawCampsSystem([Vosk], null, W.Data([], []));
+        using var world = W.World(camps, news);
+        var vosk = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, vosk);
+        noted!.Invoke(world.Uniques, [Vosk.Character, true, 7]);
+        camps.SquadCaged(world, vosk);
+        var entry = world.Uniques.Find(Vosk.Character)!;
+        Assert.Equal(7, entry.GetType().GetProperties(any).Where(p => p.Name.StartsWith("Responsible", StringComparison.Ordinal) && p.PropertyType == typeof(int)).Select(p => (int)p.GetValue(entry)!).First());
+    }
+
     sealed class NextTick : ITickSystem
     {
         internal Action? Action;

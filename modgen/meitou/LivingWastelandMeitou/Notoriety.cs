@@ -933,6 +933,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         bool trackNodes = deeds.Heat.HasOwnedHeat;
         List<string>? survivingCompanions = null;
         bool companions = LwMod.Settings.AnimalCompanions && deeds.Record.InFight;
+        // before the first name is noted: a new game's first character was met at hour 0, so the name given in creation read as a rename (Steam, 2026-12-29)
+        deeds.Record.Hours = world.GameHours;
+        bool creating = world.Player.InCreation;
         var fighting = new List<string>();
         var downNow = new List<string>();
         var squad = new List<(string Name, CharacterId Id, System.Numerics.Vector3 At, bool Down)>();
@@ -971,7 +974,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             }
             deeds.Record.Hours = world.GameHours;
             deeds.Record.Place = townHere ?? "the wilds";
-            if (baby) deeds.Record.Unnamed(me);
+            if (baby || creating) deeds.Record.Unnamed(me);
 
             // a spar (Sparring for Meitou) is training: one knocked out in it isn't downed, and it starts no fight
             bool spar = SparringLink.IsSparring(id) || ClanSpar.InSpar(world, id);
@@ -985,7 +988,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             {
                 moved = System.Numerics.Vector3.Distance(before.At, at);
                 if (moved > 3000) moved = 0;                                     // a teleport or a load, not a walk
-                if (down && !before.Down && !spar && !baby)
+                if (down && !before.Down && !spar && !baby && !NeedsLink.Collapsed(cold))
                 {
                     deeds.Record.Downed(me);
                     if (townHere is not null) deeds.Record.DownedIn(me, townHere);
@@ -1053,24 +1056,12 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         return occupied;
     }
 
-    StoryTaskBar? mourningBar;
-    (CharacterId Body, string Name, double Hours)? shownMourning;
-
-    void ClearMourningBar()
-    {
-        mourningBar?.Clear();
-        mourningBar = null;
-        shownMourning = null;
-    }
-
     const int SeeRagdollEvent = 4;          // EV_I_SEE_RAGDOLL: Meitou does not fire it; vanilla gives player characters no lines on it
 
     /// <summary>Once the fight is over, the nearest standing squadmate (within 250 m) says something over each new body, by name
     /// (/YOURNAME/ is the fallen: the target). A body no longer in the world, or nobody near it within a game hour, is let go.</summary>
     void Mourn(World world, List<(string Name, CharacterId Id, System.Numerics.Vector3 At, bool Down)> squad)
     {
-        var finishedBar = shownMourning;
-        ClearMourningBar();
         // Keepsakes have a switch of their own ("Trophies and keepsakes"), and so do the words said over the body (SWEEP.md F40).
         if (!LwMod.Settings.Memorials && !LwMod.Settings.Trophies) { toMourn.Clear(); return; }
         if (toMourn.Count == 0 || deeds.Record.InFight) return;
@@ -1099,18 +1090,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             var at = table.Next[b].Position;
             var near = squad.Where(m => !m.Down).OrderBy(m => System.Numerics.Vector3.Distance(m.At, at)).FirstOrDefault();
             if (near.Name is null || System.Numerics.Vector3.Distance(near.At, at) > 2500) continue;
-            var memorial = (body, name, hours);
-            if (mourningBar is null && finishedBar != memorial && StoryTaskBar.Available &&
-                Trophies.Keepsake is not null && LwMod.Settings.Trophies &&
-                table.TryResolveNext(near.Id, out int mourner) && table.Cold(mourner) is { Inventory: not null } actor &&
-                StoryTaskBar.TryShow(actor, $"Remembering {deeds.Record.Display(name)}...") is { } bar)
-            {
-                mourningBar = bar;
-                shownMourning = memorial;
-                if (finishedBar != memorial) RecordHost.Log($"memorial: {near.Name} is remembering {name} (the keepsake comes when it's done)");
-                continue;
-            }
-            toMourn.Remove(memorial);
+            toMourn.Remove((body, name, hours));
             Trophies.GiveKeepsake(world, near.Id, deeds.Record.Display(near.Name), deeds.Record.Display(name), name);
             if (LivingVoicesLink.Shared(world, deeds.Record, name)) continue;
             if (Talk is null || !LwMod.Settings.Memorials) continue;
@@ -1349,7 +1329,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         takings.Clear();
         jailbreaks.Clear();
         tales.Clear();
-        ClearMourningBar();
         deeds.Kindness.Clear();
         deeds.KindnessWhere.Clear();
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);

@@ -887,6 +887,12 @@ class Compiler:
         praise = any(e.get("relations", 0) > 0 for ln in d["lines"] for e in ln.get("lw_do", []) if "deed" in e)
         return bool(praise or self.ALLIES_TOO.match(str(d.get("id", ""))))
 
+    def from_outside(self, d):
+        """Whether a remark at or about the squad is for people who aren't in it. The squad's own see an ally in each other, and some have the
+        same talk as townsfolk (the player's faction, recruits' packages): a player's leader told his own men "You're with the Headtakers,
+        aren't you" twelve times in a week (Meitou #4406)."""
+        return d.get("event") == "EV_I_SEE_ALLY_PLAYER" or self.for_allies_too(d) or d.get("event") == "EV_BAR_TALK" and str(d.get("id", "")).startswith("nt_bar_")
+
     def check_pause(self, spec, ctx):
         """The game's "repetition limit" is a code, not hours. Anything else is no pause at all (SWEEP.md: 154 dialogues said 24)."""
         if spec.get("repeat", 0) not in range(7):
@@ -895,6 +901,57 @@ class Compiler:
         for line in [*(spec.get("lines") or []), *(spec.get("then") or [])]:
             if isinstance(line, dict):
                 self.check_pause(line, ctx)
+
+    # What a squad member says of the road, a town, strangers or a won fight takes for granted that they walk where they like. Meitou asks
+    # the enslaved for it too: one at work in Rebirth went on about skirting the place (Pengo1, Discord 2026-12-29).
+    AT_LARGE = frozenset({"EV_ENTER_BIOME", "EV_ENTER_TOWN", "EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ANIMAL_SQUAD", "EV_SOUND_THE_ALARM",
+                          "EV_I_DEFEATED_SQUAD", "EV_LAUNCH_ATTACK", "EV_LOOTING_EVERYTHING", "EV_CROWD_TRIGGERED", "EV_WINDY"})
+
+    @classmethod
+    def squad_at_large(cls, d):
+        """Whether a dialogue is a squad member's talk that only somebody free would say."""
+        if d.get("event") not in cls.AT_LARGE:
+            return False
+        if any(c.get("who") == "me" and c.get("value") == 1 and c.get("cond") in ("DC_IS_SLAVE", "DC_IS_IMPRISONED", "DC_IS_IN_LOCKED_CAGE")
+               for c in d.get("if") or []):
+            return False
+        packages = d.get("packages") or []
+        return bool(d.get("zones")) or bool(packages) and all(p.startswith(("player:", "Player ")) for p in packages)
+
+    IN_IRONS = ("DC_IS_SLAVE", "DC_IS_ESCAPED_SLAVE", "DC_WEARING_LOCKED_SHACKLES", "DC_IS_IMPRISONED", "DC_IS_IN_LOCKED_CAGE")
+
+    @classmethod
+    def for_free_folk(cls, d):
+        """Whether a remark at the player's people in passing is for travellers: it says nothing of shackles, so nobody makes it to a slave.
+        Paladins told Rebirth's own that a woman shouldn't travel alone."""
+        if d.get("event") not in cls.IN_PASSING or not d.get("player_only") or set(d.get("factions") or []) & cls.THE_ENSLAVED:
+            return False
+        return not cls.of_captivity(d)
+
+    @classmethod
+    def of_captivity(cls, d):
+        """Whether a dialogue wants a captive in it. "The speaker is no slave" isn't that: it once let 778 remarks past (bench, 2026-12-30)."""
+        return any(c.get("cond") in cls.IN_IRONS and c.get("value", 1) for c in d.get("if") or [])
+
+    @staticmethod
+    def with_check(d, cond):
+        """The dialogue asking also that the listener isn't in this state, and whether that check is new (each one adds a point to its score)."""
+        if any(c.get("cond") == cond and c.get("who") == "target" for c in d.get("if") or []):
+            return d, False
+        return dict(d, **{"if": [*(d.get("if") or []), {"cond": cond, "who": "target", "value": 0}]}), True
+
+    # a price on the head too: a Holy Sentinel at Rebirth told a shackled runaway to settle their mark in the ledger (bench, 2026-12-30)
+    IN_PASSING = {"EV_I_SEE_NEUTRAL_SQUAD", "EV_BOUNTY_SPOTTED", "EV_I_SEE_ALLY_PLAYER"}
+    THE_ENSLAVED = {"Slaves", "Rebirth Slaves"}
+
+    @classmethod
+    def talk_with_the_free(cls, d):
+        """Whether an answer to someone who walks up and talks is for somebody at liberty. A guard at Rebirth asked his own shackled slave for a gift
+        to the temple (bench, 2026-12-30). The game's small talk asks the same. What speaks of captivity, and the enslaved among themselves, stay."""
+        if d.get("event") != "EV_PLAYER_TALK_TO_ME" or set(d.get("factions") or []) & cls.THE_ENSLAVED:
+            return False
+        # "you're not in a cage" isn't talk of captivity: 44 answers of the great and the good were open to a slave for having asked it
+        return not str(d.get("id")).startswith(("pc_buy_", "pc_bail_")) and not cls.of_captivity(d)
 
     WANTED_HEAT = 14   # Heat.cs HeatMap.Tier: "wanted" from 14
 
@@ -964,6 +1021,20 @@ class Compiler:
         if d.get("tip") and getattr(self, "target", "kenshi") == "meitou":
             d = dict(d, lw_if=list(d.get("lw_if") or []) + [{"tip_due": 1}],
                      lines=[dict(l, lw_do=list(l.get("lw_do") or []) + [{"tip": 1}]) for l in d["lines"]])
+        in_passing = getattr(self, "target", "kenshi") == "meitou" and self.for_free_folk(d)
+        if in_passing:
+            d, in_passing = self.with_check(d, "DC_IS_SLAVE")
+            self.stats["for_free_folk"] = self.stats.get("for_free_folk", 0) + 1
+        if getattr(self, "target", "kenshi") == "meitou" and self.squad_at_large(d):
+            d = dict(d, lw_if=list(d.get("lw_if") or []) + [{"unheld": 1}])
+            self.stats["squad_at_large"] = self.stats.get("squad_at_large", 0) + 1
+        if getattr(self, "target", "kenshi") == "meitou" and self.talk_with_the_free(d):
+            d = dict(d, lw_if=list(d.get("lw_if") or []) + [{"unheld": 1, "who": "target"}])
+            self.stats["talk_with_the_free"] = self.stats.get("talk_with_the_free", 0) + 1
+        by_outsider = getattr(self, "target", "kenshi") == "meitou" and self.from_outside(d)
+        if by_outsider:
+            d = dict(d, **{"if": [*(d.get("if") or []), {"cond": "DC_IS_PLAYER", "who": "me", "value": 0}]})
+            self.stats["from_outside"] = self.stats.get("from_outside", 0) + 1
         lw_if = d.get("lw_if") or []
         # #3031: DC_CARRYING_SOMEONE_TO_ENSLAVE is true for any living person carried whom the speaker doesn't count as a friend, the squad's own
         # downed members too (Meitou DialogueSystem.Conditions.cs, case 46): Anti-Slavers called the squad slavers, with heat, for carrying
@@ -1059,6 +1130,12 @@ class Compiler:
                               for_enemies=d.get("for_enemies", False), target_type=d.get("target_type", 0))
         if any("of_the_kingdom" in c for c in lw_if):       # the check adds a point, as below
             self.b.records[-1]["int"]["score bonus"] -= 1
+        if in_passing:                                      # so does this one
+            self.b.records[-1]["int"]["score bonus"] -= 1
+        if by_outsider:                                     # so does this one
+            self.b.records[-1]["int"]["score bonus"] -= 1
+        if any("unheld" in c for c in lw_if):               # so does this one
+            self.b.records[-1]["int"]["score bonus"] -= 1
         if any("tip_due" in c for c in lw_if):              # so does this one
             self.b.records[-1]["int"]["score bonus"] -= 1
         if quest := d.get("until_taken"):                   # points at an errand: said until it's taken (make_quest adds the check)
@@ -1147,6 +1224,8 @@ class Compiler:
                     self.lw_marks.append((sid, "animal", 0 if c.get("who") == "me" else 1, 0, int(c["animal"])))
                 elif "carrying_stranger" in c:       # {"carrying_stranger": 1, "who": "target"|"me"}: carries someone not of their own faction
                     self.lw_marks.append((sid, "carryingstranger", 0 if c.get("who") == "me" else 1, 0, int(c["carrying_stranger"])))
+                elif "unheld" in c:                  # {"unheld": 1, "who": "target"|"me"}: nobody holds them: not enslaved, caged or carried (squad_at_large)
+                    self.lw_marks.append((sid, "unheld", 1 if c.get("who") == "target" else 0, 0, int(c["unheld"])))
                 elif "tip_due" in c:                 # the listener's people haven't been given a tip lately (from "tip", above)
                     self.lw_marks.append((sid, "tipdue", 1, 0, int(c["tip_due"])))
                 elif "night" in c:                   # {"night": 1}: it is night by the game clock (sunset 23 to sunrise 5); {"night": 0}: day
@@ -1768,9 +1847,10 @@ class Compiler:
         # Meitou scores each required tag +2 (docs/game/dialogue.md "Score"): keep every contract offer at the one-tag score it always had,
         # so it neither wins nor loses more often against the other talk the giver has
         offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds,
-                                score_bonus=(adjustment + 2 - 2 * len([t for t in tagcs if t]) if meitou else 0) - (2 if dead else 0))
+                                score_bonus=(adjustment + 1 - 2 * len([t for t in tagcs if t]) if meitou else 0) - (2 if dead else 0))      # 1: "unheld", below, adds one
         if getattr(self, "target", "kenshi") == "meitou":    # only someone with standing offers work (Meitou helper, GiverRules.cs)
             self.lw_marks.append((offer, "giver", 0, 0, 1))
+            self.lw_marks.append((offer, "unheld", 1, 0, 1))        # nor to a slave: Rebirth's guards hired their own (bench, 2026-12-30)
         if difficulty:
             self.lw_marks.append((offer, "contractoffer", 1, 0, band + (4 if c.get("stretch") else 0)))
         if c.get("successor_of"):                  # a successor's contract: only once they have taken over (OutlawCamps.cs)
@@ -2103,11 +2183,12 @@ class Compiler:
             adjustment -= 2 * (len(tags) - 1)            # each tag scores +2: keep the rank one tag gave
         kingdom = "of_the_kingdom" in offer and getattr(self, "target", "kenshi") == "meitou"    # the check adds a point: keep the offer's rank
         od = self.b.dialogue(f"{qid}_offer", [(offer_line, 0)], monologue=True, refs=orefs, chance=ochance,
-                             conditions=ocs, score_bonus=adjustment - 2 * len(dead) - (1 if kingdom else 0))   # a world state scores +2: keep the offer's rank
+                             conditions=ocs, score_bonus=adjustment - 2 * len(dead) - (1 if kingdom else 0) - (1 if getattr(self, "target", "kenshi") == "meitou" else 0))   # "unheld", below, adds a point; a world state scores +2: keep the offer's rank
         if getattr(self, "target", "kenshi") == "meitou":       # no offers to a holder of a title the giver's faction despises
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
             self.lw_marks.append((od, "despised", 1, 0, 0))
+            self.lw_marks.append((od, "unheld", 1, 0, 1))         # nor to a slave
             self.lw_marks.append((od, "giver", 0, 0, 1))          # errands too: never from a vagrant (GiverRules.cs)
             if kingdom:                                           # an exile's errand isn't offered by someone who still serves the Kingdom
                 self.lw_marks.append((od, "kingdom", 0, 0, int(offer["of_the_kingdom"])))
@@ -2197,13 +2278,14 @@ class Compiler:
             tags = [self.condition({"cond": "DC_PERSONALITY_TAG", "who": "me", "tag": t, "value": 1}, ctx) for t in job_offer_tags(qid)] if label == "offer" else []
             dialogue = self.b.dialogue(f"{qid}_{label}", [(line, 0)], monologue=True,
                                        refs={"my faction": [(faction_sid, 1)]}, chance=100.0, conditions=[t for t in tags if t],
-                                       score_bonus=-2 * (len(tags) - 1) if label == "offer" else 12 if label != "repay" else 11)
+                                       score_bonus=-2 * (len(tags) - 1) - 1 if label == "offer" else 12 if label != "repay" else 11)
             for pkg in self.not_trade(self.packages_for({"factions": [who], "event": event}, [faction_sid], ctx)):
                 self.b.attach(pkg, dialogue, event)
                 self.stats["attached"] += 1
             self.lw_marks.append((dialogue, key, 1, 0, op))
             if label == "offer":
                 self.lw_marks.append((dialogue, "giver", 0, 0, 1))
+                self.lw_marks.append((dialogue, "unheld", 1, 0, 1))       # nor to a slave (the check adds the point taken off above)
             self.lw_effects.append((reply, key, op))
             self.stats["lines"] += 3
             self.stats["dialogues"] += 1

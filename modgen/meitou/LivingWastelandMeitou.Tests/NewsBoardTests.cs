@@ -24,6 +24,37 @@ public class NewsBoardTests
         Assert.Contains("Squin", b.Talked(24).Select(i => i.Place));       // our own are held to nothing
     }
 
+    [Theory]    // Meitou #4406 (2026-12-30): marched on, besieged and rid of it, all in the minute the squad came near
+    [InlineData("siege-began", "siege-broken", true)]
+    [InlineData("war-march", "town-fell", true)]
+    [InlineData("supply-siege-began", "supply-siege-lifted", true)]
+    [InlineData("war-march", "siege-began", false)]        // still going on
+    [InlineData("town-fell", "siege-broken", false)]
+    public void A_siege_that_is_over_is_no_news(string first, string then, bool over)
+    {
+        var b = new NewsBoard();
+        var old = b.Accept(first, "Holy Mines", "Shek Kingdom", "It began.", "dustlife", 45, 10, 0, 0, out _)!;
+        Assert.False(b.Overtaken(old, 11));
+        b.Accept(then, "Stack", "Shek Kingdom", "Something else.", "dustlife", 55, 20, 0, 0, out _);
+        Assert.False(b.Overtaken(old, 21));                 // another town
+        b.Accept(then, "Holy Mines", "Shek Kingdom", "It ended.", "dustlife", 55, 30, 0, 0, out _);
+        Assert.Equal(over, b.Overtaken(old, 31));
+        Assert.Equal(!over, b.Talked(31).Contains(old));
+    }
+
+    [Theory]
+    [InlineData("supply-smuggler-bust", "Gate guards at {0} seized a shipment.", 24, true)]
+    [InlineData("supply-smuggler-bust", "Gate guards at {0} seized a shipment.", 24 * 8, false)]
+    [InlineData("war-march", "The Holy Nation march on {0}.", 24, false)]
+    [InlineData("siege-broken", "The siege of {0} is broken.", 24, false)]
+    public void History_has_another_mods_sentence_once_a_week(string kind, string text, double later, bool told)
+    {
+        var item = new NewsItem { Kind = kind, Place = "Stack", Text = string.Format(text, "Stack"), Source = "supplylines", Hours = later };
+        (double, string, string)[] history = [(0, "Blister Hill", string.Format(text, "Blister Hill"))];
+        Assert.Equal(told, NewsBoard.ToldLately(item, history, later));
+        Assert.False(NewsBoard.ToldLately(item, [(0, "Blister Hill", "Something else at Blister Hill.")], later));
+    }
+
     [Fact]
     public void A_kind_without_text_uses_its_line()
     {

@@ -65,6 +65,42 @@ public sealed class BarTipWorldTests
         }
     }
 
+    // The Rebirth start on the bench (2026-12-30): guards told their own slaves what the bars were saying, every hour or two.
+    [SkippableTheory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(2, true)]           // on the run in somebody's bar: they hear it like anyone
+    public void Nobody_gossips_to_a_slave(byte slaveState, bool told)
+    {
+        var speaker = W.Rec("r-Patron", FcsRecordType.Character, "Patron");
+        var pack = W.Rec("pack", (FcsRecordType)73, "pack");
+        var root = W.Rec("root", (FcsRecordType)18, "talk");
+        var line = W.Rec("line", (FcsRecordType)19, "talk");
+        speaker.References["dialogue package"] = [new(pack.StringId, 0, 0, 0)];
+        pack.References["dialogs"] = [new(root.StringId, Bar, 0, 0)];
+        root.Bools["monologue"] = true;
+        root.References["lines"] = [new(line.StringId, 0, 0, 0)];
+        foreach (var node in new[] { root, line }) node.Floats["chance permanent"] = node.Floats["chance temporary"] = 100;
+        line.Strings["text0"] = "Never bribe the nervous ones.";
+        var data = W.Data([speaker, pack, root, line]);
+        var talk = new DialogueSystem(data, new DialogueSettings { AmbientEvents = true }) { Extensions = new SimulationExtensions() };
+        using var world = W.World(talk);
+        var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var patron = W.Spawn(world, "Patron", W.Bandits, Vector3.UnitX * 20);
+        world.Characters.Cold(leaf.Slot)!.SlaveState = slaveState;
+        world.Characters.Cold(leaf.Slot)!.SlaveOwner = slaveState > 0 ? W.Bandits : -1;
+        try
+        {
+            SquadMembershipWorldTests.fixtureSight = world.Sight;
+            world.RunTicks(2);
+            typeof(LwSystem).GetMethod("BarTalk", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .Invoke(new LwSystem(null, talk, data), [world]);
+            world.RunTicks(12);
+        }
+        finally { SquadMembershipWorldTests.fixtureSight = null; }
+        Assert.Equal(told, talk.PublishSpeech().Any(b => b.Speaker == patron && b.Text == "Never bribe the nervous ones."));
+    }
+
     static FcsRecord Condition()
     {
         var c = W.Rec("due", (FcsRecordType)31, "due");

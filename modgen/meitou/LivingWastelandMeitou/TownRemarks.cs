@@ -58,8 +58,8 @@ internal sealed class TownRemarks
             if (m.From > world.GameHours) continue;
             var id = LastingActors.Find(world, m.Who);
             if (!table.TryResolveNext(id, out int c) || table.Next[c] is not { Alive: true, Dormant: false } ||
-                table.Cold(c) is not { IsPlayer: true, Animal: null, IsImprisoned: false, InCombat: false, CarriedBy.IsNone: true,
-                    Medical.Incapacitated: false } member || OtherModsPeople.Runs(world, member)) continue;
+                table.Cold(c) is not { IsPlayer: true, Animal: null, InCombat: false,
+                    Medical.Incapacitated: false } member || Pursuit.Captive(member) || OtherModsPeople.Runs(world, member)) continue;
             var at = table.Next[c].Position;
             if (data.TownAt(at) != m.Site) continue;
             string tier = HeatMap.Tier(LwDeeds.For(world)?.Heat.Here(data.Sites[m.Site].Town.Name) ?? 0);

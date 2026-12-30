@@ -2,6 +2,36 @@
 
 ## Next build
 
+## Build 20261230dn (Steam release)
+
+**Asking for news is a real exchange now, being a slave finally feels like it, and rivals stop growing legs.** Safe to update in the middle of a game.
+It runs on Meitou 0.17.3 up to 0.72. Checked with automated tests on 0.59.2, 0.58 and 0.17.3, and by scripts in a real 0.59.2 game. Nobody has played it yet.
+
+If Meitou says "Script mod not loaded: built for Meitou ..." after updating, unsubscribe, delete `steamapps/workshop/content/233860/3839368189`, then subscribe again. Steam can keep the old download.
+
+**Ask for news**
+- **No more progress bar.** The squad member closest to them asks out loud, and the answer comes a moment later.
+- **People answer like who they are.** Holy Nation, Shek, Hivers, the United Cities, Tech Hunters, swampers and Skeletons each have their own way of saying it, and so do barmen, guards, traders, farmers, travelers and slaves.
+- **"Nothing new" is a lot less common.** With no fresh news they may bring up a price on your head, your last big fight there, a rival who's after you, your name and title, a gang nearby, who their town is at odds with or where the next town is.
+- **They remember you asked.** Ask again and you get something else, or a "You again?"
+
+**Slaves and Rebirth**
+- **Your enslaved people stop talking like travelers.** No more calling out Holy Nation patrols from inside Rebirth. Reported by Pengo1.
+- **Guards stop treating your slaves like customers.** They don't offer them jobs, ask for donations or greet them like someone passing through. Runaways in shackles don't get small talk either.
+
+**Rivals**
+- **No more endless prosthetics.** A rival who lost a limb got a new one on the spot every time you took it. Now it's one refit per hunt. Reported by Jame.
+- **No more rivals who can't fight.** One who lost their arms now gets iron ones if their weapon needs them. Also reported by Jame. A rival who's already on the way gets theirs the next time they come for you.
+- **New setting, "Rival alerts".** On by default. Turn it off to keep rival messages off your screen. You can still read it all in History and the Atlas. Thanks to Strawma, who wrote it.
+
+**Fixed**
+- **Job targets stuck on "whereabouts unknown".** With the "Moving outlaw camps" test setting on, you never got word of where Mara Crust, Ned Potlid and the others were. Now you do, and the Jobs page tells you which area to head for until then. Reported by mayamuya and Artichs.
+- **Naming your first character no longer shows up in History as a name change.** Reported by VolcanicThunder.
+- **Your own squad no longer greets you like a stranger** ("You're with the Headtakers, aren't you").
+- **An outlaw you put in a cage yourself** is no longer credited to the town guards.
+- **History is tidier.** Sieges that were already over when you heard about them stay out of it, and so do repeats of the same Supply Lines sentence.
+- **With Flesh and Fear,** the Fallen page says when somebody died of thirst, heat, cold or blood poisoning.
+
 ## Build 20261229dm (Steam release, hotfix)
 
 **People you turn in no longer think they owe you.** It also adds a setting to turn off the "Word on the road" messages. Safe to update in the middle of a game.
