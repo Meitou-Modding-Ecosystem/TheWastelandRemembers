@@ -326,6 +326,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             seen = world;
             byWorld.AddOrUpdate(world, this);
             NightlyHooks.Marks = [];
+            NightlyHooks.InvalidateMarkerCache();
             NightlyHooks.MapHeat = null;
             Refresh(world);
             var silent = data?.Factions.Select((faction, id) => (faction.Name, faction.Id, id))

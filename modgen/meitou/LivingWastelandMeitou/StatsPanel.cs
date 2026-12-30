@@ -752,9 +752,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
     static float MeasuredWidth(UiFrameContext ctx, string text, float scale)
     {
+        // MethodInfo.Invoke wrapped any Measurer failure in TargetInvocationException; the compiled delegate throws it directly.
+        // Either way fall back to 0 (the length estimate) rather than letting the overlay's outer guard drop the whole frame.
         try { return Measure(ctx, text, scale); }
-        catch (System.Reflection.TargetInvocationException) { return 0; }
-        catch (ArgumentException) { return 0; }
+        catch (Exception) { return 0; }
     }
 
     // UiFrameContext.Measure (Meitou 0.23+) is newer than this build's 0.17.3 floor: bound by reflection; 0 (the old estimate) without it.

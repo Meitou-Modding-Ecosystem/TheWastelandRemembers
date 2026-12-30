@@ -12,7 +12,7 @@ public static class Sleep
         ?.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
         .FirstOrDefault(m => m.Name == "Asleep" && m.GetParameters().Length == 2 && m.GetParameters()[1].ParameterType == typeof(int)
                              && m.ReturnType == typeof(bool));
-    static readonly Func<CharacterTable, int, bool>? asleepFn = BindAsleep();
+    static Func<CharacterTable, int, bool>? asleepFn = BindAsleep();
 
     static Func<CharacterTable, int, bool>? BindAsleep()
     {
@@ -24,8 +24,11 @@ public static class Sleep
     public static bool Is(World world, CharacterId who)
     {
         if (asleep is null || !world.Characters.TryResolveNext(who, out int s)) return false;
-        if (asleepFn is not null) return asleepFn(world.Characters, s);
-        try { return asleep.Invoke(null, [world.Characters, s]) is true; }
+        try
+        {
+            if (asleepFn is not null) return asleepFn(world.Characters, s);
+            return asleep.Invoke(null, [world.Characters, s]) is true;
+        }
         catch { return false; }
     }
 }

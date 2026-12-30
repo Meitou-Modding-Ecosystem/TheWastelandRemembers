@@ -414,9 +414,10 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
         // Ownership can change at any time. Share the lookup within this publication.
         ownersScratch.Clear();
+        EnsurePopulationCache();
         string? PublishedOwner(string town)
         {
-            if (!ownersScratch.TryGetValue(town, out var owner)) ownersScratch[town] = owner = Owner(town);
+            if (!ownersScratch.TryGetValue(town, out var owner)) ownersScratch[town] = owner = OwnerFromCache(town);
             return owner;
         }
 
@@ -713,6 +714,12 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     /// and its state when the swap says (an override's editor label: destroyed, half destroyed, malnourished, prosperous, takeover).
     /// </summary>
     string? Owner(string town)
+    {
+        EnsurePopulationCache();
+        return OwnerFromCache(town);
+    }
+
+    string? OwnerFromCache(string town)
     {
         if (data is null) return null;
         if (!ownerSiteCache.TryGetValue(town, out int site))

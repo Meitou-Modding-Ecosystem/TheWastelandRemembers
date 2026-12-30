@@ -155,26 +155,35 @@ internal static class Graves
                 countOf = Expression.Lambda<Func<object, int>>(
                     Expression.Property(Expression.Convert(listObj, readOnlyListType), countProp), listObj).Compile();
                 // Index over IReadOnlyList<T> directly so BuildingSnapshot structs are not boxed every frame.
+                // Skip null entries like the untyped scan does, rather than throwing and tripping broken for the session.
+                var visit = new List<Expression>
+                {
+                    Expression.IfThen(
+                        Expression.Property(item, "Complete"),
+                        Expression.Call(addHelper,
+                            Expression.Property(item, "Id"),
+                            Expression.Property(item, "Record"),
+                            Expression.Property(item, "Position"),
+                            Expression.Property(item, "Rotation"),
+                            tiers,
+                            target)),
+                };
+                var step = new List<Expression>
+                {
+                    Expression.IfThen(Expression.GreaterThanOrEqual(idx, count), Expression.Break(exit)),
+                    Expression.Assign(item, Expression.Property(typedList, indexerProp, idx)),
+                };
+                if (!element.IsValueType || Nullable.GetUnderlyingType(element) is not null)
+                    step.Add(Expression.IfThen(Expression.NotEqual(item, Expression.Constant(null, element)), Expression.Block(visit)));
+                else
+                    step.AddRange(visit);
+                step.Add(Expression.PostIncrementAssign(idx));
                 var loopBody = Expression.Block(
                     [typedList, idx, count, item],
                     Expression.Assign(typedList, Expression.Convert(listObj, readOnlyListType)),
                     Expression.Assign(count, Expression.Property(typedList, countProp)),
                     Expression.Assign(idx, Expression.Constant(0)),
-                    Expression.Loop(
-                        Expression.Block(
-                            Expression.IfThen(Expression.GreaterThanOrEqual(idx, count), Expression.Break(exit)),
-                            Expression.Assign(item, Expression.Property(typedList, indexerProp, idx)),
-                            Expression.IfThen(
-                                Expression.Property(item, "Complete"),
-                                Expression.Call(addHelper,
-                                    Expression.Property(item, "Id"),
-                                    Expression.Property(item, "Record"),
-                                    Expression.Property(item, "Position"),
-                                    Expression.Property(item, "Rotation"),
-                                    tiers,
-                                    target)),
-                            Expression.PostIncrementAssign(idx)),
-                        exit));
+                    Expression.Loop(Expression.Block(step), exit));
                 scanTyped = Expression.Lambda<Action<object, Dictionary<string, string>, List<GraveEntry>>>(loopBody, listObj, tiers, target).Compile();
             }
 

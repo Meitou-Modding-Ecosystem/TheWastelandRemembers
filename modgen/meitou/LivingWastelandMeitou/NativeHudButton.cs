@@ -56,8 +56,6 @@ public static class NativeHudButton
     static Func<bool> Watch(object api, string id, int rows)
     {
         object? host = null;
-        long lastCheckedAt = long.MinValue / 2;
-        bool lastResult = false;
         Type? cachedHostType = null;
         Func<object, System.Collections.IEnumerable?>? getButtons = null;
         Type? cachedButtonType = null;
@@ -68,23 +66,17 @@ public static class NativeHudButton
             pending.GetType().GenericTypeArguments is [var commit])
         {
             var arg = Expression.Parameter(commit.GenericTypeArguments[0], "host");
-            Action<object> keep = h =>
-            {
-                host = h;
-                // Invalidate immediately so dock placement is visible on the next query after commit.
-                lastCheckedAt = long.MinValue / 2;
-            };
+            Action<object> keep = h => host = h;
             pending.Add(Expression.Lambda(commit, Expression.Invoke(Expression.Constant(keep), Expression.Convert(arg, typeof(object))), arg).Compile());
         }
         return () =>
         {
             var currentHost = host;
             if (currentHost is null) return false;
-            long now = Environment.TickCount64;
-            if (now - lastCheckedAt < 500) return lastResult;
-            bool result = false;
             try
             {
+                // Checked live (like the old reflection scan, without its reflection): a dock button faulting or registering mid-frame
+                // changes our place at once, and a delayed answer would show two Squad record buttons or hide both.
                 var hostType = currentHost.GetType();
                 if (cachedHostType != hostType)
                 {
@@ -117,15 +109,13 @@ public static class NativeHudButton
                         }
                         if (getFaulted is not null ? getFaulted(button) : buttonType.GetProperty("Faulted", Any)?.GetValue(button) is true) continue;
                         string? its = getId is not null ? getId(button) : buttonType.GetProperty("Id", Any)?.GetValue(button) as string;
-                        if (its == id) { result = place < rows; break; }
+                        if (its == id) return place < rows;
                         place++;
                     }
                 }
             }
             catch (Exception) { }
-            lastResult = result;
-            lastCheckedAt = now;
-            return result;
+            return false;
         };
     }
 

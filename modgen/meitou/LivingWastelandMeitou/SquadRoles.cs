@@ -50,10 +50,12 @@ public static class SquadRoles
     const float GuardingDistance = 300;  // 30 m, in Meitou world units
     static readonly double renewalLead = typeof(Squad).Assembly.GetName().Version < new Version(0, 24, 3) ? 24 : 0;
     const string LegacyEscortPrefix = "@escort ";
+    const string TaggedEscortKeyPrefix = "@escort-tag ";
     const string NextEscortId = "@escort-tag next";
     const string ModId = "LivingWastelandMeitou";
     public static string EscortKey(int squadId) => LegacyEscortPrefix + squadId;
     static string TaggedEscortKey(int id) => FormattableString.Invariant($"@escort-tag {id}");
+    static readonly Dictionary<int, int> EmptyTagged = [];
 
     sealed class AimTick
     {
@@ -84,11 +86,67 @@ public static class SquadRoles
     static readonly Func<Squad, object?>? getAi = CompileObjectProp<Squad>(AiP);
     static readonly List<BuildSite> shelterScratch = [];
     static readonly object shelterGate = new();
-    static Func<object, object?>? getCurrent, getContract;
-    static Func<object, string?>? getPackageId;
-    static Func<object, CharacterId>? getMissionTarget;
-    static Func<object, double>? getContractEnd;
-    static Type? boardType, contractType, currentType;
+
+    // Each binding's Type and its compiled delegates travel together in one immutable object, published with Volatile.Write after the
+    // constructor has built every delegate. A reader does one Volatile.Read and uses only that local, so it never sees a half-bound set.
+    internal sealed class BoardBinding
+    {
+        public readonly Type Type;
+        public readonly Func<object, object?>? GetCurrent, GetContract;
+        public readonly Func<object, CharacterId>? GetMissionTarget;
+        public readonly Func<object, double>? GetContractEnd;
+
+        public BoardBinding(Type type)
+        {
+            Type = type;
+            GetCurrent = CompileDynamicProp<object?>(type, "Current");
+            GetContract = CompileDynamicProp<object?>(type, "Contract");
+            GetMissionTarget = CompileDynamicProp<CharacterId>(type, "MissionTarget");
+            GetContractEnd = CompileDynamicProp<double>(type, "ContractEnd");
+        }
+    }
+
+    internal sealed class IdBinding
+    {
+        public readonly Type Type;
+        public readonly Func<object, string?>? GetId;
+
+        public IdBinding(Type type)
+        {
+            Type = type;
+            GetId = CompileDynamicProp<string?>(type, "Id");
+        }
+    }
+
+    static BoardBinding? boardBinding;
+    static IdBinding? contractBinding, currentBinding;
+
+    internal static BoardBinding BoardFor(Type boardType)
+    {
+        var cached = Volatile.Read(ref boardBinding);
+        if (cached is not null && cached.Type == boardType) return cached;
+        var made = new BoardBinding(boardType);
+        Volatile.Write(ref boardBinding, made);
+        return made;
+    }
+
+    internal static IdBinding ContractIdFor(Type contractType)
+    {
+        var cached = Volatile.Read(ref contractBinding);
+        if (cached is not null && cached.Type == contractType) return cached;
+        var made = new IdBinding(contractType);
+        Volatile.Write(ref contractBinding, made);
+        return made;
+    }
+
+    internal static IdBinding CurrentIdFor(Type currentType)
+    {
+        var cached = Volatile.Read(ref currentBinding);
+        if (cached is not null && cached.Type == currentType) return cached;
+        var made = new IdBinding(currentType);
+        Volatile.Write(ref currentBinding, made);
+        return made;
+    }
 
     static Func<Squad, T>? CompileSquadProp<T>(PropertyInfo? prop)
     {
@@ -132,6 +190,28 @@ public static class SquadRoles
 
     static int TagOf(Squad squad) => Tags(squad) is { } tags && tags.TryGetValue(ModId, out var tag) &&
         int.TryParse(tag, NumberStyles.None, CultureInfo.InvariantCulture, out int id) && id > 0 ? id : 0;
+
+    /// <summary>The runtime squad id an escort preference points at (-1 for none). <paramref name="tagged"/> non-null selects the tagged
+    /// engine's link table (tag -> squad id); null selects the legacy <c>@escort</c> keys. Keys are formatted on the stack, not allocated.</summary>
+    internal static int EscortTargetOf(LwCore core, Squad squad, Dictionary<int, int>? tagged)
+    {
+        if (tagged is null)
+        {
+            Span<char> key = stackalloc char[32];
+            LegacyEscortPrefix.AsSpan().CopyTo(key);
+            return squad.Id.TryFormat(key[LegacyEscortPrefix.Length..], out int n, default, CultureInfo.InvariantCulture)
+                ? core.GetSpan(key[..(LegacyEscortPrefix.Length + n)]) - 1
+                : -1;
+        }
+        if (tagged.Count == 0) return -1;
+        Span<char> taggedKey = stackalloc char[32];
+        TaggedEscortKeyPrefix.AsSpan().CopyTo(taggedKey);
+        int id = TagOf(squad);
+        if (!id.TryFormat(taggedKey[TaggedEscortKeyPrefix.Length..], out int written, default, CultureInfo.InvariantCulture))
+            return -1;
+        int targetTag = core.GetSpan(taggedKey[..(TaggedEscortKeyPrefix.Length + written)]);
+        return targetTag > 0 && tagged.TryGetValue(targetTag, out int targetSquad) && targetSquad >= 0 ? targetSquad : -1;
+    }
 
     static int Identify(Squad squad, LwCore core, IReadOnlyList<Squad> squads)
     {
@@ -185,51 +265,58 @@ public static class SquadRoles
             var table = world.Characters;
             int player = world.Player.Faction;
             var squads = SquadManagement.PlayerSquads(world);
+            // Null means an untagged engine (no ModTags API) and only that: on tagged Meitou an empty dictionary means nobody has a tag yet,
+            // never "fall back to legacy @escort keys".
             Dictionary<int, int>? tagged = null;
-            if (squadTags is not null && squads.Count > 0)
+            if (squadTags is not null)
             {
+                Dictionary<int, int>? found = null;
                 foreach (var s in squads)
                 {
                     int tag = TagOf(s);
                     if (tag <= 0) continue;
-                    tagged ??= [];
-                    if (!tagged.TryAdd(tag, s.Id)) tagged[tag] = -1;
+                    found ??= [];
+                    if (!found.TryAdd(tag, s.Id)) found[tag] = -1;
                 }
+                tagged = found ?? EmptyTagged;
             }
             bool sheltersCollected = false;
             lock (shelterGate)
             {
-                foreach (var sq in squads)
+                try
                 {
-                    if (getIndependent is not null ? getIndependent(sq) : IndependentP?.GetValue(sq) is true) continue;
-                    int alive = 0;
-                    string? leaderName = null;
-                    Vector3? at = null;
-                    foreach (var id in sq.Members)
+                    foreach (var sq in squads)
                     {
-                        if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { Animal: null } c) continue;
-                        alive++;
-                        if (leaderName is null || id == sq.Leader) { leaderName = c.Name; at = table.Next[s].Position; }
+                        if (getIndependent is not null ? getIndependent(sq) : IndependentP?.GetValue(sq) is true) continue;
+                        int alive = 0;
+                        string? leaderName = null;
+                        Vector3? at = null;
+                        foreach (var id in sq.Members)
+                        {
+                            if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { Animal: null } c) continue;
+                            alive++;
+                            if (leaderName is null || id == sq.Leader) { leaderName = c.Name; at = table.Next[s].Position; }
+                        }
+                        if (alive == 0) continue;
+                        if (!sheltersCollected)
+                        {
+                            CollectShelters(world, player, shelterScratch);
+                            sheltersCollected = true;
+                        }
+                        bool auto = getAutonomous is not null ? getAutonomous(sq) : AutonomousP!.GetValue(sq) is true;
+                        string? home = getHome is not null ? getHome(sq) : HomeP!.GetValue(sq) as string;
+                        string? runBy = auto ? OtherOwner(getOwner is not null ? getOwner(sq) : OwnerP?.GetValue(sq) as string) : null;
+                        string? package = auto ? CurrentPackage(sq) : null;
+                        int role = auto ? Math.Max(1, Array.FindIndex(Roles, r => r.Package == package)) : 0;
+                        if (auto && package is not null && Array.FindIndex(Roles, r => r.Package == package) < 0) role = -1;     // a package not ours
+                        var (nearId, nearName) = at is { } p ? NearestIn(shelterScratch, p) : (null, null);
+                        string label = sq.Name is { Length: > 0 } n ? n : $"{leaderName}'s squad";
+                        int escortOf = EscortTargetOf(core, sq, tagged);
+                        var lead = !sq.Leader.IsNone ? sq.Leader : sq.Members.FirstOrDefault();
+                        rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf, runBy));
                     }
-                    if (alive == 0) continue;
-                    if (!sheltersCollected)
-                    {
-                        CollectShelters(world, player, shelterScratch);
-                        sheltersCollected = true;
-                    }
-                    bool auto = getAutonomous is not null ? getAutonomous(sq) : AutonomousP!.GetValue(sq) is true;
-                    string? home = getHome is not null ? getHome(sq) : HomeP!.GetValue(sq) as string;
-                    string? runBy = auto ? OtherOwner(getOwner is not null ? getOwner(sq) : OwnerP?.GetValue(sq) as string) : null;
-                    string? package = auto ? CurrentPackage(sq) : null;
-                    int role = auto ? Math.Max(1, Array.FindIndex(Roles, r => r.Package == package)) : 0;
-                    if (auto && package is not null && Array.FindIndex(Roles, r => r.Package == package) < 0) role = -1;     // a package not ours
-                    var (nearId, nearName) = at is { } p ? NearestIn(shelterScratch, p) : (null, null);
-                    string label = sq.Name is { Length: > 0 } n ? n : $"{leaderName}'s squad";
-                    int escortOf = tagged is null ? core.Get(EscortKey(sq.Id)) - 1 :
-                        tagged.TryGetValue(core.Get(TaggedEscortKey(TagOf(sq))), out int mapped) && mapped >= 0 ? mapped : -1;
-                    var lead = !sq.Leader.IsNone ? sq.Leader : sq.Members.FirstOrDefault();
-                    rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf, runBy));
                 }
+                finally { shelterScratch.Clear(); }
             }
             // A target can temporarily have no row (for example when its members are off screen). Keep its assignment.
             for (int i = 0; i < rows.Count; i++)
@@ -305,26 +392,12 @@ public static class SquadRoles
     {
         object? board = getAi is not null ? getAi(escort) : escort.GetType().GetProperty("Ai")?.GetValue(escort);
         if (board is null) return (null, CharacterId.None, 0);
-        var bt = board.GetType();
-        if (boardType != bt)
-        {
-            boardType = bt;
-            getCurrent = CompileDynamicProp<object?>(bt, "Current");
-            getContract = CompileDynamicProp<object?>(bt, "Contract");
-            getMissionTarget = CompileDynamicProp<CharacterId>(bt, "MissionTarget");
-            getContractEnd = CompileDynamicProp<double>(bt, "ContractEnd");
-        }
-        object? contract = getContract?.Invoke(board);
+        var binding = BoardFor(board.GetType());
+        object? contract = binding.GetContract?.Invoke(board);
         if (contract is null) return (null, CharacterId.None, 0);
-        var ct = contract.GetType();
-        if (contractType != ct)
-        {
-            contractType = ct;
-            getPackageId = CompileDynamicProp<string?>(ct, "Id");
-        }
-        string? package = getPackageId?.Invoke(contract);
-        var aim = getMissionTarget is not null ? getMissionTarget(board) : CharacterId.None;
-        double end = getContractEnd is not null ? getContractEnd(board) : 0;
+        string? package = ContractIdFor(contract.GetType()).GetId?.Invoke(contract);
+        var aim = binding.GetMissionTarget is not null ? binding.GetMissionTarget(board) : CharacterId.None;
+        double end = binding.GetContractEnd is not null ? binding.GetContractEnd(board) : 0;
         return (package, aim, end);
     }
 
@@ -343,27 +416,11 @@ public static class SquadRoles
     {
         object? board = getAi is not null ? getAi(sq) : sq.GetType().GetProperty("Ai")?.GetValue(sq);
         if (board is null) return null;
-        var bt = board.GetType();
-        if (boardType != bt)
-        {
-            boardType = bt;
-            getCurrent = CompileDynamicProp<object?>(bt, "Current");
-            getContract = CompileDynamicProp<object?>(bt, "Contract");
-            getMissionTarget = CompileDynamicProp<CharacterId>(bt, "MissionTarget");
-            getContractEnd = CompileDynamicProp<double>(bt, "ContractEnd");
-        }
-        object? current = getCurrent?.Invoke(board);
+        var binding = BoardFor(board.GetType());
+        object? current = binding.GetCurrent?.Invoke(board);
         if (current is null) return null;
-        var curType = current.GetType();
-        if (currentType != curType)
-        {
-            currentType = curType;
-            getCurrentId = CompileDynamicProp<string?>(curType, "Id");
-        }
-        return getCurrentId?.Invoke(current);
+        return CurrentIdFor(current.GetType()).GetId?.Invoke(current);
     }
-
-    static Func<object, string?>? getCurrentId;
 
     static void CollectShelters(World world, int player, List<BuildSite> target)
     {

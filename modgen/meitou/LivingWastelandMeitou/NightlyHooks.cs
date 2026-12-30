@@ -85,18 +85,19 @@ public static class NightlyHooks
         log("map marks: added (setting \"Marks on the world map\")");
     }
 
-    sealed class MarkerCache<TMarker>(IReadOnlyList<MapMark> source, bool showMap, bool showJobs, TMarker[] built)
+    sealed class CachedMarkerSet(Type markerType, object built, IReadOnlyList<MapMark> source, bool showMap, bool showJobs)
     {
+        public readonly Type MarkerType = markerType;
+        public readonly object Built = built;
         public readonly IReadOnlyList<MapMark> Source = source;
         public readonly bool ShowMap = showMap;
         public readonly bool ShowJobs = showJobs;
-        public readonly TMarker[] Built = built;
     }
 
-    static class CachedMarkers<TMarker>
-    {
-        public static volatile MarkerCache<TMarker>? Last;
-    }
+    static CachedMarkerSet? lastMarkers;
+
+    /// <summary>Drops the cached map markers on a world change so a previous world's source list and marker objects are neither reused nor kept alive.</summary>
+    internal static void InvalidateMarkerCache() => Volatile.Write(ref lastMarkers, null);
 
     // Reuse the built marker array across frames until the source snapshot or either toggle changes.
     static IEnumerable<TMarker> Markers<TMarker>(Func<MapMark, TMarker> make)
@@ -104,11 +105,13 @@ public static class NightlyHooks
         var source = Marks;
         bool showMap = LwMod.Settings.MapMarks;
         bool showJobs = LwMod.Settings.JobMarks;
-        if (CachedMarkers<TMarker>.Last is { } cached &&
+        var markerType = typeof(TMarker);
+        if (Volatile.Read(ref lastMarkers) is { } cached &&
+            cached.MarkerType == markerType &&
             ReferenceEquals(cached.Source, source) &&
             cached.ShowMap == showMap &&
             cached.ShowJobs == showJobs)
-            return cached.Built;
+            return (TMarker[])cached.Built;
         int count = 0;
         for (int i = 0; i < source.Count; i++)
             if (source[i].Kind == MarkKind.Job ? showJobs : showMap) count++;
@@ -119,7 +122,7 @@ public static class NightlyHooks
             var mark = source[i];
             if (mark.Kind == MarkKind.Job ? showJobs : showMap) built[at++] = make(mark);
         }
-        CachedMarkers<TMarker>.Last = new MarkerCache<TMarker>(source, showMap, showJobs, built);
+        Volatile.Write(ref lastMarkers, new CachedMarkerSet(markerType, built, source, showMap, showJobs));
         return built;
     }
 
