@@ -14,15 +14,24 @@ namespace LivingWasteland.MeitouMod;
 internal static class Graves
 {
     readonly record struct Row(string Id, string Record, Vector3 Position, Quaternion Rotation, bool Complete);
+    readonly record struct GraveEntry(string Id, string Record, string Tier, Vector3 Position, Quaternion Rotation);
 
     static GraveTable? table;
     static Dictionary<string, string> tierOf = new(StringComparer.Ordinal);       // grave record -> tier
     static readonly Dictionary<(string Tier, string? Role), List<GraveRules.Piece>> pieces = [];
     static Func<object, IEnumerable?>? buildings;
+    static Func<object, int>? countOf;
+    static Func<object, long>? readRevision;
+    static Action<object, Dictionary<string, string>, List<GraveEntry>>? scanTyped;
     static Func<object, Row>? read;
     static Func<string, string, Matrix4x4, bool>? draw;
     static volatile bool broken;
     static readonly HashSet<string> failed = new(StringComparer.Ordinal);
+    static object? lastBuildings;
+    static long lastBuildingsRevision = long.MinValue;
+    static int lastBuildingsCount = -1;
+    static readonly List<GraveEntry> cachedGraves = [];
+    static readonly Dictionary<string, string[]> drawKeys = new(StringComparer.Ordinal);
 
     /// <summary>The tier ("t1", "t2", "memorial") of a grave record, or null for any other building.</summary>
     internal static string? TierOf(string record) => tierOf.GetValueOrDefault(record);
@@ -86,6 +95,14 @@ internal static class Graves
     {
         table = codes;
         tierOf = codes.Tiers.Where(t => t.Value is { Length: > 0 }).ToDictionary(t => t.Value, t => t.Key, StringComparer.Ordinal);
+        lastBuildings = null;
+        lastBuildingsRevision = long.MinValue;
+        lastBuildingsCount = -1;
+        cachedGraves.Clear();
+        drawKeys.Clear();
+        countOf = null;
+        readRevision = null;
+        scanTyped = null;
         try
         {
             var meshes = context.GetType().GetProperty("Meshes")?.GetValue(context);
@@ -114,8 +131,53 @@ internal static class Graves
                 ?? throw new MissingMemberException("WorldSnapshot.Buildings' element");
 
             var any = Expression.Parameter(typeof(object), "frame");
+            var snapExpr = Expression.Property(Expression.Convert(any, frameType), snapshotProp);
             buildings = Expression.Lambda<Func<object, IEnumerable?>>(Expression.TypeAs(
-                Expression.Property(Expression.Property(Expression.Convert(any, frameType), snapshotProp), listProp), typeof(IEnumerable)), any).Compile();
+                Expression.Property(snapExpr, listProp), typeof(IEnumerable)), any).Compile();
+            if (snapshotProp.PropertyType.GetProperty("BuildingsRevision") is { PropertyType: var rt } revProp && rt == typeof(long))
+                readRevision = Expression.Lambda<Func<object, long>>(Expression.Property(snapExpr, revProp), any).Compile();
+
+            var readOnlyListType = typeof(IReadOnlyList<>).MakeGenericType(element);
+            if (readOnlyListType.IsAssignableFrom(listProp.PropertyType))
+            {
+                var countProp = typeof(IReadOnlyCollection<>).MakeGenericType(element).GetProperty("Count")!;
+                var indexerProp = readOnlyListType.GetProperty("Item")!;
+                var listObj = Expression.Parameter(typeof(object), "list");
+                var typedList = Expression.Variable(readOnlyListType, "typedList");
+                var tiers = Expression.Parameter(typeof(Dictionary<string, string>), "tiers");
+                var target = Expression.Parameter(typeof(List<GraveEntry>), "target");
+                var idx = Expression.Variable(typeof(int), "i");
+                var count = Expression.Variable(typeof(int), "n");
+                var item = Expression.Variable(element, "item");
+                var exit = Expression.Label("exit");
+                var addHelper = typeof(Graves).GetMethod(nameof(TryAddGrave), BindingFlags.NonPublic | BindingFlags.Static)!;
+
+                countOf = Expression.Lambda<Func<object, int>>(
+                    Expression.Property(Expression.Convert(listObj, readOnlyListType), countProp), listObj).Compile();
+                // Index over IReadOnlyList<T> directly so BuildingSnapshot structs are not boxed every frame.
+                var loopBody = Expression.Block(
+                    [typedList, idx, count, item],
+                    Expression.Assign(typedList, Expression.Convert(listObj, readOnlyListType)),
+                    Expression.Assign(count, Expression.Property(typedList, countProp)),
+                    Expression.Assign(idx, Expression.Constant(0)),
+                    Expression.Loop(
+                        Expression.Block(
+                            Expression.IfThen(Expression.GreaterThanOrEqual(idx, count), Expression.Break(exit)),
+                            Expression.Assign(item, Expression.Property(typedList, indexerProp, idx)),
+                            Expression.IfThen(
+                                Expression.Property(item, "Complete"),
+                                Expression.Call(addHelper,
+                                    Expression.Property(item, "Id"),
+                                    Expression.Property(item, "Record"),
+                                    Expression.Property(item, "Position"),
+                                    Expression.Property(item, "Rotation"),
+                                    tiers,
+                                    target)),
+                            Expression.PostIncrementAssign(idx)),
+                        exit));
+                scanTyped = Expression.Lambda<Action<object, Dictionary<string, string>, List<GraveEntry>>>(loopBody, listObj, tiers, target).Compile();
+            }
+
             var b = Expression.Parameter(typeof(object), "b");
             var typed = Expression.Convert(b, element);
             read = Expression.Lambda<Func<object, Row>>(Expression.New(typeof(Row).GetConstructors().Single(),
@@ -136,27 +198,67 @@ internal static class Graves
         }
     }
 
+    static void TryAddGrave(string id, string record, Vector3 position, Quaternion rotation, Dictionary<string, string> tiers, List<GraveEntry> target)
+    {
+        if (tiers.TryGetValue(record, out var tier))
+            target.Add(new GraveEntry(id, record, tier, position, rotation));
+    }
+
+    static string[] KeysFor(string id, int count)
+    {
+        if (!drawKeys.TryGetValue(id, out var keys) || keys.Length < count)
+        {
+            if (drawKeys.Count > 512) drawKeys.Clear();
+            keys = new string[count];
+            for (int i = 0; i < count; i++) keys[i] = $"grave/{id}/{i}";
+            drawKeys[id] = keys;
+        }
+        return keys;
+    }
+
     static void Frame(object frame)
     {
         if (broken || table is null || buildings is null || read is null || draw is null) return;
         try
         {
             if (buildings(frame) is not { } list) return;
-            foreach (var item in list)
+            long rev = readRevision is not null ? readRevision(frame) : long.MinValue;
+            int cnt = countOf is not null ? countOf(list) : -1;
+            if (!ReferenceEquals(list, lastBuildings) ||
+                (readRevision is not null && rev != lastBuildingsRevision) ||
+                (countOf is not null && cnt != lastBuildingsCount))
             {
-                if (item is null) continue;
-                var row = read(item);
-                if (!row.Complete || !tierOf.TryGetValue(row.Record, out var tier)) continue;
-                var role = tier == "memorial" ? RoleOf(row.Id) : null;
-                if (!pieces.TryGetValue((tier, role), out var set))
+                lastBuildings = list;
+                lastBuildingsRevision = rev;
+                lastBuildingsCount = cnt;
+                cachedGraves.Clear();
+                if (scanTyped is not null)
+                    scanTyped(list, tierOf, cachedGraves);
+                else
+                {
+                    foreach (var item in list)
+                    {
+                        if (item is null) continue;
+                        var row = read(item);
+                        if (row.Complete) TryAddGrave(row.Id, row.Record, row.Position, row.Rotation, tierOf, cachedGraves);
+                    }
+                }
+            }
+            if (cachedGraves.Count == 0) return;
+            for (int g = 0; g < cachedGraves.Count; g++)
+            {
+                var grave = cachedGraves[g];
+                var role = grave.Tier == "memorial" ? RoleOf(grave.Id) : null;
+                if (!pieces.TryGetValue((grave.Tier, role), out var set))
                 {
                     var missing = new List<string>();
-                    pieces[(tier, role)] = set = GraveRules.Pieces(tier, role, table.Layout, table.Pieces, missing);
+                    pieces[(grave.Tier, role)] = set = GraveRules.Pieces(grave.Tier, role, table.Layout, table.Pieces, missing);
                     if (missing.Count > 0) LwMod.Log($"graves: no record for {string.Join(", ", missing.Distinct())}");
                 }
+                var keys = KeysFor(grave.Id, set.Count);
                 for (int i = 0; i < set.Count; i++)
                 {
-                    if (!draw($"grave/{row.Id}/{i}", set[i].Record, GraveRules.World(set[i].Local, row.Position, row.Rotation)) && failed.Add(set[i].Record))
+                    if (!draw(keys[i], set[i].Record, GraveRules.World(set[i].Local, grave.Position, grave.Rotation)) && failed.Add(set[i].Record))
                         LwMod.Log($"graves: Meitou has no building {set[i].Record} to draw");
                 }
             }

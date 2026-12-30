@@ -71,22 +71,57 @@ public static class NightlyHooks
         if (ctor is null) { log("map marks: the engine's marker type changed; none added"); return; }
         var m = Expression.Parameter(typeof(MapMark), "m");
         var at = Expression.New(typeof(Vector2).GetConstructor([typeof(float), typeof(float)])!, Expression.Property(m, nameof(MapMark.X)), Expression.Property(m, nameof(MapMark.Z)));
-        var make = Expression.Lambda<Func<MapMark, object>>(Expression.Convert(Expression.New(ctor, at,
+        var make = Expression.Lambda(typeof(Func<,>).MakeGenericType(typeof(MapMark), markerType), Expression.New(ctor, at,
             Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Group), BindingFlags.NonPublic | BindingFlags.Static)!, m),
             Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Tint), BindingFlags.NonPublic | BindingFlags.Static)!, m),
             Expression.Property(m, nameof(MapMark.Label)), Expression.Property(m, nameof(MapMark.Tooltip)),
             Expression.Property(m, nameof(MapMark.FromLevel)),
-            Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Scale), BindingFlags.NonPublic | BindingFlags.Static)!, m)), typeof(object)), m).Compile();
+            Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Scale), BindingFlags.NonPublic | BindingFlags.Static)!, m)), m).Compile();
         var ctx = Expression.Parameter(contextType, "context");
-        var marks = Expression.Call(typeof(NightlyHooks).GetMethod(nameof(Markers), BindingFlags.NonPublic | BindingFlags.Static)!, Expression.Constant(make));
-        var cast = Expression.Call(typeof(Enumerable).GetMethod(nameof(Enumerable.Cast))!.MakeGenericMethod(markerType), marks);
-        add.Invoke(registration, [Expression.Lambda(funcType, cast, ctx).Compile()]);
+        var marksMethod = typeof(NightlyHooks).GetMethod(nameof(Markers), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(markerType);
+        var marks = Expression.Call(marksMethod, Expression.Constant(make));
+        add.Invoke(registration, [Expression.Lambda(funcType, marks, ctx).Compile()]);
         MarksRegistered = true;
         log("map marks: added (setting \"Marks on the world map\")");
     }
 
-    static IEnumerable<object> Markers(Func<MapMark, object> make) =>
-        Marks.Where(m => m.Kind == MarkKind.Job ? LwMod.Settings.JobMarks : LwMod.Settings.MapMarks).Select(make);
+    sealed class MarkerCache<TMarker>(IReadOnlyList<MapMark> source, bool showMap, bool showJobs, TMarker[] built)
+    {
+        public readonly IReadOnlyList<MapMark> Source = source;
+        public readonly bool ShowMap = showMap;
+        public readonly bool ShowJobs = showJobs;
+        public readonly TMarker[] Built = built;
+    }
+
+    static class CachedMarkers<TMarker>
+    {
+        public static volatile MarkerCache<TMarker>? Last;
+    }
+
+    // Reuse the built marker array across frames until the source snapshot or either toggle changes.
+    static IEnumerable<TMarker> Markers<TMarker>(Func<MapMark, TMarker> make)
+    {
+        var source = Marks;
+        bool showMap = LwMod.Settings.MapMarks;
+        bool showJobs = LwMod.Settings.JobMarks;
+        if (CachedMarkers<TMarker>.Last is { } cached &&
+            ReferenceEquals(cached.Source, source) &&
+            cached.ShowMap == showMap &&
+            cached.ShowJobs == showJobs)
+            return cached.Built;
+        int count = 0;
+        for (int i = 0; i < source.Count; i++)
+            if (source[i].Kind == MarkKind.Job ? showJobs : showMap) count++;
+        var built = count == 0 ? [] : new TMarker[count];
+        int at = 0;
+        for (int i = 0; i < source.Count; i++)
+        {
+            var mark = source[i];
+            if (mark.Kind == MarkKind.Job ? showJobs : showMap) built[at++] = make(mark);
+        }
+        CachedMarkers<TMarker>.Last = new MarkerCache<TMarker>(source, showMap, showJobs, built);
+        return built;
+    }
 
     // the camp image is a dot of a few pixels on the whole map (seen on the bench, 2026-12-29): the one you were sent after is worth finding
     static float Scale(MapMark m) => m.Kind == MarkKind.Job ? 2.5f : 1f;
