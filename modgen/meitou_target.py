@@ -54,6 +54,7 @@ CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
 ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
 TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the target (who = target; lookout calls held until close)
 NIGHT_CODE = 27921           # condition: night by the game clock (value 1) or day (value 0)
+UNHELD_CODE = 27934          # condition: nobody holds the condition's character: not enslaved, caged or carried (squad talk that takes freedom for granted)
 TIP_CODE = 27933             # condition: the target's people have been given no tip lately (value 1); effect: they have just been given one (TipTurns.cs)
 ANIMAL_CODE = 27927           # condition: the condition's character is an animal (lookout calls: beasts get beast lines, people get people lines)
 CARRYING_STRANGER_CODE = 27926   # condition: the condition's character carries someone not of their own faction (a captive, not a downed squadmate)
@@ -770,6 +771,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = job_givers.setdefault(job, len(job_givers) + 1) * (1 if kind == "jobgiver" else -1) - (NOT_THE_GIVER if kind == "notgavejob" else 0)
         elif key == "night":
             code = NIGHT_CODE
+        elif key == "unheld":
+            code = UNHELD_CODE
         elif key == "tipdue":
             code = TIP_CODE
         elif key == "carryingstranger":
@@ -1068,6 +1071,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "pacifier": PACIFIER_CODE,
         "night": NIGHT_CODE,
         "tip": TIP_CODE,
+        "unheld": UNHELD_CODE,
         "carryingStranger": CARRYING_STRANGER_CODE,
         "outnumbered": OUTNUMBERED_CODE,
         "animal": ANIMAL_CODE,

@@ -68,6 +68,7 @@ public static class LifecycleWatch
             if (Read<bool>(change, "PickedUp") || !world.Characters.TryResolveNext(Read<CharacterId>(change, "Carrier"), out int s) ||
                 world.Characters.Cold(s) is not { IsPlayer: true } carrier || Read<CharacterId>(change, "Carried") is var who &&
                 Cold(world, who) is not { IsImprisoned: true }) return;
+            if (!OtherModsPeople.Runs(world, carrier)) OutlawCampsSystem.For(world)?.SquadCaged(world, who);
             KindnessWatch.CagedBy(world, carrier, who);
         }
         catch (Exception e) { LwMod.Log($"lifecycle: carry notice: {e.GetBaseException().Message}"); }
@@ -279,7 +280,11 @@ public static class LifecycleWatch
             var id = Read<CharacterId>(change, "Character");
             if (Cold(world, id) is not { Animal: null } c) return;
             bool joined = Read<bool>(change, "Joined");
-            if (joined && LwDeeds.For(world) is { } deeds) deeds.Record.Seen(deeds.Who(c), world.GameHours);
+            if (joined && LwDeeds.For(world) is { } deeds)
+            {
+                deeds.Record.Hours = world.GameHours;
+                deeds.Record.Seen(deeds.Who(c), world.GameHours);
+            }
             Log($"{NameOf(world, id, c)} {(joined ? "joined the squad" : "left the squad")}", rare: true);
         }
         catch (Exception e) { LwMod.Log($"lifecycle: recruit notice: {e.GetBaseException().Message}"); }

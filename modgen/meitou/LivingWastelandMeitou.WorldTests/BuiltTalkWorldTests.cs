@@ -318,7 +318,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(turn, DialogueEvents.PlayerTalkToMe);
             conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
             object?[] args = [world, turn, set.For(DialogueEvents.PlayerTalkToMe), 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var chosen = pick.Invoke(talk, args);
             return ((DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen))?.Record.Name;
         }
@@ -376,7 +376,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(turn, 3);
             conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
             object?[] args = [world, turn, set.For(3), 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var chosen = pick.Invoke(talk, args);
             return (DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen);
         }
@@ -444,7 +444,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(turn, DialogueEvents.PlayerTalkToMe);
             conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
             object?[] args = [world, turn, choices, 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var chosen = pick.Invoke(talk, args);
             return (DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen);
         }
@@ -476,7 +476,6 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         ];
         var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
         var pick = typeof(DialogueSystem).GetMethod("Pick", Instance)!;
-        bool hasRetarget = pick.GetParameters().Length == 6;
         foreach (var (recordId, factionId, template, leader, guard, needsOffer) in probes)
         {
             var record = db.Find(recordId);
@@ -505,7 +504,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
                 conversation.GetField("Event", Instance)!.SetValue(state, DialogueEvents.PlayerTalkToMe);
                 conversation.GetProperty("DryRun", Instance)?.SetValue(state, true);
                 object?[] pickArgs = [world, state, choices, 0, null];
-                if (hasRetarget) pickArgs = [.. pickArgs, true];
+                pickArgs = W.Filled(pick, pickArgs);
                 var picked = pick.Invoke(talk, pickArgs);
                 return (DialogueNode?)picked?.GetType().GetProperty("Root", Instance)?.GetValue(picked);
             }

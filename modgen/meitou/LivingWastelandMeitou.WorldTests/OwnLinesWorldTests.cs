@@ -192,7 +192,7 @@ public sealed class OwnLinesWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(state, DialogueEvents.PlayerTalkToMe);
             conversation.GetProperty("DryRun", Instance)?.SetValue(state, true);
             object?[] args = [World, state, roots, 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var picked = pick.Invoke(Talk, args);
             return ((DialogueNode?)picked?.GetType().GetProperty("Root", Instance)?.GetValue(picked), roots);
         }

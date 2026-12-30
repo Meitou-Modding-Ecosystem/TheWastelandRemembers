@@ -2710,6 +2710,11 @@
      "cond": "DC_IS_SLAVE",
      "who": "target",
      "value": 1
+    },
+    {
+     "cond": "DC_IS_ESCAPED_SLAVE",
+     "who": "target",
+     "value": 0
     }
    ],
    "lines": [
@@ -2718,7 +2723,7 @@
       "Whose chain is that? Not mine, not my business.",
       "A servant with shackles. Fine. The Cities have a law for that, and a very long list of exceptions.",
       "I'd ask who owns you, but I wouldn't like the answer to be a noble.",
-      "Don't make eye contact with the guards. They see a collar, they see a stamp.",
+      "Eyes down. A collar wants a stamp, and somebody always checks.",
       "You have the look of someone who has been very busy and very unpaid."
      ]
     }
@@ -2770,6 +2775,11 @@
      "cond": "DC_IS_SLAVE",
      "who": "target",
      "value": 1
+    },
+    {
+     "cond": "DC_IS_ESCAPED_SLAVE",
+     "who": "target",
+     "value": 0
     }
    ],
    "lines": [
@@ -2919,13 +2929,18 @@
      "cond": "DC_IS_ESCAPED_SLAVE",
      "who": "target",
      "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
     }
    ],
    "lines": [
     {
      "say": [
       "Runaway property is runaway property. I don't like it, but the statutes are the statutes.",
-      "Look, I didn't see you. If I had seen you I'd be required to do something, and I'm very tired.",
+      "I know a runaway when I see one. If there's still paper out on you, I'll be the one who has to read it.",
       "A fugitive in plain sight. If I were you, I'd learn to blend, and to walk slower.",
       "The slave houses post descriptions. You fit three of them. Get off the main road."
      ]
@@ -2974,6 +2989,11 @@
      "cond": "DC_IS_ESCAPED_SLAVE",
      "who": "target",
      "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
     }
    ],
    "lines": [
@@ -2981,7 +3001,7 @@
      "say": [
       "You ran from servitude. The Flame is tolerant, but the Flame also keeps a ledger.",
       "A runaway. Run further, or kneel and be counted. Do not stand around in the open.",
-      "I will not call the guard. I am only a pilgrim. I am saying this out loud so you can hear it.",
+      "Shackles leave a mark, and I know it when I see it. Keep the Flame, and I'll have no cause to look twice.",
       "Escaped from your master? Your master's master may still call for you."
      ]
     }
@@ -3750,7 +3770,7 @@
     {
      "say": [
       "The name from the great notice! Brothers, the Flame has delivered the unclean to us!",
-      "A bounty to pay for a church. Seize them! Seize them, and send for the paladins!",
+      "A bounty to pay for a church. Seize them! Seize them, and wake the High Paladin!",
       "I have prayed for this. Don't move, sinner. Don't so much as bless yourself.",
       "The sin of this one stinks to the sky. To arms, all of you!"
      ],

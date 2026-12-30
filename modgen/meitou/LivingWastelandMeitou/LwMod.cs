@@ -324,7 +324,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261229dm";
+    public const string HelperBuild = "20261230dn";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -445,6 +445,8 @@ public sealed class LwMod : IMod
             c.AddDialogueCondition(table.Tip, check => check.Matches(TipTurns.Due(check.World, check.Subject)));
             c.AddDialogueEffect(table.Tip, act => TipTurns.Told(act.World, act.Target));
         }
+        if (table.Unheld > 0)
+            c.AddDialogueCondition(table.Unheld, check => check.Matches(!Held(check.World, check.Subject)));
         if (table.Animal > 0)
             c.AddDialogueCondition(table.Animal, check => check.Matches(IsAnimal(check.World, check.Subject)));
         if (table.Outnumbered > 0)
@@ -1374,6 +1376,10 @@ public sealed class LwMod : IMod
         }
     }
 
+    /// <summary>Whether somebody has them: enslaved, caged or carried. An escaped slave is nobody's.</summary>
+    internal static bool Held(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold && Pursuit.Captive(cold);
+
     /// <summary>#3031: lookout calls named Land Bats "someone" not here to trade. True for a beast, false for a person or no one.</summary>
     internal static bool IsAnimal(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { Animal: not null };
@@ -1459,7 +1465,7 @@ public sealed class LwMod : IMod
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, List<TakeCode>? HeldTargets = null, List<TakeCode>? NamedHeld = null, List<TakeCode>? AboutPeople = null, List<TakeCode>? Deeds = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
-        List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Outnumbered = 0, int Animal = 0, SaidTable? Said = null, GearTable? Gear = null,
+        List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Outnumbered = 0, int Animal = 0, int Unheld = 0, SaidTable? Said = null, GearTable? Gear = null,
         BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0, List<string>? Silent = null,
         OwnBarTable? OwnBar = null, int OfTheKingdom = 0, int Tip = 0,
         JobGivers.Table? JobGivers = null, List<Been.Place>? Been = null, ScriptLock.Table? ScriptLock = null);
@@ -1751,7 +1757,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             {
                 var listener = table.IdOf(s);
                 if (cold.InCombat) fighting.Add(building);
-                if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(cold.IsImprisoned) &&
+                if (!OtherModsPeople.Runs(world, cold) && BarTalkRules.Listens(Pursuit.Captive(cold)) &&
                     WorldKinds.CanSpeak(hasBody: cold.Animal is null, unconscious: cold.Medical?.Incapacitated == true,
                         dead: cold.Medical?.Dead == true, playingDead: cold.Medical?.PlayingDead == true,
                         carried: !cold.CarriedBy.IsNone, inBed: Sleep.Is(world, listener)) && !CardTable.Busy(world, listener))

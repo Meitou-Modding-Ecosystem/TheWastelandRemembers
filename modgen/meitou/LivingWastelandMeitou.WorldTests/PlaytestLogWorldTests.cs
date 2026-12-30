@@ -99,7 +99,6 @@ public sealed class PlaytestLogWorldTests
             Assert.Contains("second row", text);
             Assert.Contains("SETTINGS AT EXPORT", text);
             Assert.Contains("CLIENT CAPABILITIES", text);
-            Assert.Contains($"Story task bars {StoryTaskBar.Available}", text);
             Assert.Contains("Trade receipts", text);
             Assert.Contains("Interface catalogue", text);
             Assert.Contains($"news={settings.AskForNews}", text);

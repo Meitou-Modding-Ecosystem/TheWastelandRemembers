@@ -26,14 +26,14 @@
 "Escorts for freed prisoners",
 "Where the neck slot sits in the character window: pixels from its left edge. Takes effect after restarting the game. Not used when Extra Inventory Sections is on: charms go in its neck slot.",
 "Where the neck slot sits in the character window: pixels from its top edge. Takes effect after restarting the game. Not used when Extra Inventory Sections is on: charms go in its neck slot.",
-"Word is, {0}'s lot are out raiding, not far from here.",
-"Word is, {0} is taking on men, not far from here.",
 "Wasteland Remembers: your bar",
 "Having a drink",
 "Importing the save ended your open jobs: {0}.",
 "{0} is in your squad now. Nobody pays for that, so dismiss the job",
 "Word on the road alerts",
 "Show screen messages when word reaches your squad about news, bounty hunters, outlaws, raiders and rivals. Off: it all still happens and goes into History or the Atlas, without the message on screen.",
+"{0} · locked up or in chains somewhere. No word will come of them until they're out",
+"{0} · keeps to {1}. No word yet of where: head that way, and it should reach you on the road",
 "Rival alerts",
 "Show screen messages when someone becomes a rival, gets away, beats your squad, ends up in chains or settles a grudge. Off: rivals still work the same and go into History and the Atlas, without the message on screen."
 ]

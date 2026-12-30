@@ -21,7 +21,7 @@ public sealed class OldDebts
         List<(CharacterId Id, Vector3 At)>? squad = null;
         for (int s = 0; s < hot.Length; s++)
         {
-            if (!hot[s].Alive || hot[s].Dormant || table.Cold(s) is not { IsPlayer: true, Animal: null, IsImprisoned: false } c || OtherModsPeople.Runs(world, c)) continue;
+            if (!hot[s].Alive || hot[s].Dormant || table.Cold(s) is not { IsPlayer: true, Animal: null } c || Pursuit.Captive(c) || OtherModsPeople.Runs(world, c)) continue;
             if (c.InCombat) return;
             if (c.Medical is { Incapacitated: true } || !c.CarriedBy.IsNone) continue;
             (squad ??= []).Add((table.IdOf(s), hot[s].Position));

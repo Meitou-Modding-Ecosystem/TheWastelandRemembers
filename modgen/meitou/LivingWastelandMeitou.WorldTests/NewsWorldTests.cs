@@ -92,17 +92,18 @@ public class NewsHeardOnceWorldTests
             world.RunTicks(2);
             while (camps.DoingOf(world, 0) != OutlawNews.LyingLow) world.GameHours += 6;
             news.AnswerAsk(world, first);
-            Assert.DoesNotContain(lines, l => l.Contains("Bram", StringComparison.Ordinal));       // lying low: no word of them
+            Assert.Contains(lines, l => AskLines.Hiding.Any(t => l.Contains(string.Format(t, "Bram"), StringComparison.Ordinal)));      // lying low: only that
+            lines.Clear();
             while (camps.DoingOf(world, 0) != OutlawNews.Raiding) world.GameHours += 6;
             news.AnswerAsk(world, first);
-            Assert.Contains(lines, l => l.Contains("Local said \"Word is, Bram's lot are out raiding, not far from here.\"", StringComparison.Ordinal));
+            Assert.Contains(lines, l => AskLines.Raiding.Any(t => l.Contains($"Local said \"{string.Format(t, "Bram")}\"", StringComparison.Ordinal)));
             lines.Clear();
             news.AnswerAsk(world, second);
-            Assert.DoesNotContain(lines, l => l.Contains("Neighbour said \"Word is, Bram", StringComparison.Ordinal));     // not word for word again
+            Assert.DoesNotContain(lines, l => l.Contains("Bram", StringComparison.Ordinal));     // nor by the next one along
             world.GameHours += 48;
             world.Uniques.Died("outlaw-t", byPlayer: false, faction: W.Bandits);
             news.AnswerAsk(world, first);
-            Assert.DoesNotContain(lines, l => l.Contains("Word is, Bram", StringComparison.Ordinal));
+            Assert.DoesNotContain(lines, l => l.Contains("Bram", StringComparison.Ordinal));
         }
         finally { (LwMod.Settings.OutlawCamps, LwMod.Log) = before; }
     }
@@ -129,8 +130,7 @@ public class NewsHeardOnceWorldTests
             LwMod.Log = lines.Add;
             news.AnswerAsk(world, speaker);
             var said = Assert.Single(lines, line => line.StartsWith("ask for news: Local said", StringComparison.Ordinal));
-            Assert.Contains(new[] { "Heard this: ", "Word is, ", "They're saying ", "Not long ago: " },
-                lead => said.Contains(lead + report, StringComparison.Ordinal));
+            Assert.Contains(AskLines.Openings(new(AskPeople.None, AskJob.Any)), lead => said.Contains(string.Format(lead, report), StringComparison.Ordinal));
         }
         finally { LwMod.Log = log; }
     }

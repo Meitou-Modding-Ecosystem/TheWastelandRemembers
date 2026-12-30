@@ -169,7 +169,7 @@ public sealed class NewsBoard
     /// newest. Slot k is the k-th. One other mod gets at most <see cref="SlotsPerMod"/> of them while there is anything else to say.</summary>
     internal List<NewsItem> Talked(double hours, Func<NewsItem, bool>? enabled)
     {
-        var live = items.Where(i => (enabled is null || enabled(i)) && IsLive(i, hours))
+        var live = items.Where(i => (enabled is null || enabled(i)) && IsLive(i, hours) && !Overtaken(i, hours))
             .OrderByDescending(i => i.Weight).ThenByDescending(i => i.Hours).ThenBy(i => i.Id).ToList();
         var picked = new HashSet<NewsItem>();
         live.RemoveAll(i => !IsOwn(i) && live.Any(o => o != i && live.IndexOf(o) < live.IndexOf(i) && SameWords(o, i)));
@@ -189,6 +189,21 @@ public sealed class NewsBoard
     /// The big kinds (a war marching on one town and on another) are news each time.</summary>
     static bool SameWords(NewsItem a, NewsItem b) => a.Source == b.Source && a.Kind == b.Kind &&
         !Templates.ContainsKey(a.Kind) && !a.Kind.StartsWith("war-", StringComparison.Ordinal) && Bare(a) == Bare(b);
+
+    /// <summary>Whether a march or a siege was over before the squad heard of it: word of how it ended has come too, and the squad hears that. A player's
+    /// History had "laid siege to Holy Mines" and "the siege of Holy Mines is broken" in one minute, four times (Meitou #4406, 2026-12-30).</summary>
+    internal bool Overtaken(NewsItem n, double hours) =>
+        (n.Kind is "war-march" or "siege-began" or "supply-siege-began") && items.Any(o => o.Id > n.Id && o.Hours <= hours + 1 && SamePlace(o, n)
+            && o.Kind is ("town-fell" or "siege-broken" or "supply-siege-lifted"));
+
+    public const double SameWordsDays = 7;
+
+    /// <summary>Whether History already has this sentence of the last week, but for the town. "Gate guards at ... seized a smuggler's contraband shipment"
+    /// and "A supply caravan ... was raided" were 27 of a player's 204 lines (Meitou #4406). The big kinds are news each time.</summary>
+    internal static bool ToldLately(NewsItem n, IEnumerable<(double Hours, string Place, string Text)> history, double hours) =>
+        !IsOwn(n) && !Templates.ContainsKey(n.Kind) && !n.Kind.StartsWith("war-", StringComparison.Ordinal) && n.Place.Length > 0 &&
+        history.Any(h => Math.Abs(hours - h.Hours) < SameWordsDays * 24 && h.Place.Length > 0 && h.Text != n.Text
+            && h.Text.Replace(h.Place, "", StringComparison.OrdinalIgnoreCase) == Bare(n));
 
     static string Bare(NewsItem i) => i.Place.Length == 0 ? i.Text : i.Text.Replace(i.Place, "", StringComparison.OrdinalIgnoreCase);
 

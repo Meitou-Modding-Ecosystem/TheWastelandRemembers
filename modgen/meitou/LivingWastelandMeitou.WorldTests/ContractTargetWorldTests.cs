@@ -40,11 +40,11 @@ public sealed class ContractTargetWorldTests
             town.Floats["size radius"] = 300;
             town.References["faction"] = [new FcsReference("60-t", 0, 0, 0)];
             // the town sits in map cell (32, 32); the outlaw's region is the cell east of it, (33, 32)
-            Data = W.Data([outlaw, camp, town], [new TownPlacement("i-town", town.StringId, new Vector3(2000, 150, 2300), null)]);
+            Data = W.Data([outlaw, camp, town, W.Rec("land-t", FcsRecordType.BiomeGroup, "The Great Desert")], [new TownPlacement("i-town", town.StringId, new Vector3(2000, 150, 2300), null)]);
             Pop = new PopulationSystem(Data);
             World = walk is null ? W.World(Pop) : new World(new WorldSettings { Seed = 7, Threads = 1, PublishSnapshots = false }, walk, [Pop]);
             LwState.Register(World, State);
-            Code = new CampCode(0, outlaw.Name, outlaw.StringId, camp.StringId, []);
+            Code = new CampCode(0, outlaw.Name, outlaw.StringId, camp.StringId, ["land-t"]);
             Camps = new OutlawCampsSystem([Code], Pop, Data);
             ((Dictionary<int, List<(int X, int Z)>>)typeof(OutlawCampsSystem).GetField("cellsOf", Instance)!.GetValue(Camps)!)[0] = [(33, 32)];
             JobsPage.Details = new Dictionary<string, JobDetails>
@@ -255,6 +255,50 @@ public sealed class ContractTargetWorldTests
             Assert.Equal(places, OutlawCampsSystem.PlacesContractTargets);
         }
         finally { (settings.OutlawCamps, settings.ContractTargets) = old; }
+    }
+
+    // mayamuya and Artichs (Discord, 2026-12-29): with moving camps on the Jobs page said "whereabouts unknown", and no word ever came
+    [Fact]
+    public void With_moving_camps_on_word_says_where_the_camp_is_and_again_when_it_moves()
+    {
+        using var f = new Fixture();
+        W.Spawn(f.World, "Leaf", W.Player, new Vector3(-60000, 150, -60000));
+        void Camps() => typeof(OutlawCampsSystem).GetMethod("Pass", Instance)!.Invoke(f.Camps, [f.World, f.Pop, f.Data]);
+        void Word() => typeof(OutlawCampsSystem).GetMethod("CampWord", Instance)!.Invoke(f.Camps, [f.World]);
+        int Words() => f.Lines.Count(l => l.StartsWith("contract targets: word on Fixture outlaw", StringComparison.Ordinal));
+
+        Camps();
+        Assert.Single(f.Bands());
+        Word();
+        Assert.Equal(0, Words());                            // no job on them: nobody says a thing
+        f.State.Core.Set(Contract, 1);
+        Word();
+        Word();
+        Assert.Equal(1, Words());
+        Assert.Contains(f.Lines, l => l.EndsWith("): east of Fixture town", StringComparison.Ordinal));
+
+        f.Ground((36, 32));                                  // their ground for the next stretch is elsewhere
+        f.World.GameHours += 2000;
+        Camps();
+        Camps();
+        Word();
+        Word();
+        Assert.Equal(2, Words());
+        Assert.Single(f.Bands());
+    }
+
+    // mayamuya and Artichs again: until word comes, the page says which land to head for, or why none will come
+    [Fact]
+    public void Until_word_comes_the_page_says_where_to_look()
+    {
+        using var f = new Fixture();
+        f.State.Core.Set(Contract, 1);
+        f.World.RunTicks(1);
+        f.Camps.SlowWorld(f.World);
+        string Page() => JobsPage.Row(f.World, f.State.Core, Contract, 1).Destination;
+        Assert.StartsWith("Fixture outlaw · keeps to The Great Desert. No word yet of where", Page());
+        f.World.Uniques.Captured("outlaw-t", false);
+        Assert.StartsWith("Fixture outlaw · locked up or in chains somewhere.", Page());
     }
 
     // Sonsee (Discord, 2026-12-24): a Hound in Shark offered a bounty, and she was at the other end of the map

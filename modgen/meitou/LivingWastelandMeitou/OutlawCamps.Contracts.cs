@@ -99,6 +99,24 @@ public sealed partial class OutlawCampsSystem
         targetSummary = $"; {open.Count} open outlaw contracts, {out_} targets out" + (placed > 0 ? $", {placed} placed this pass" : "");
     }
 
+    /// <summary>
+    /// With moving camps on the camps are the targets, but nobody said where: the Jobs page kept "whereabouts unknown" until a rumour happened to
+    /// name the camp or the squad walked into it (mayamuya and Artichs, Discord, 2026-12-29). Word goes out as it does without them, and
+    /// again when the camp moves. What was told is kept as the camp's cell, not its place, which a rumour rewrites with the middle of the cell.
+    /// </summary>
+    void CampWord(World world)
+    {
+        var core = LwState.For(world).Core;
+        foreach (var group in OpenTargets(world).GroupBy(t => t.Outlaw.Index))
+        {
+            var o = group.First().Outlaw;
+            if (o.Cave || world.Uniques.StateOf(o.Character) != UniqueState.Alive || JoinedPlayer(world, o) || InChains(o.Character) ||
+                HeldTruth.Unsettled(world, o.Character) || book.Get(o.Index) is not { } camp || Find(world, o, camp) is not { } platoon ||
+                OutWithARival(world, platoon)) continue;
+            Word(world, core, group.Select(t => t.Contract), o, camp.X, camp.Z, placed: false, told: 2 + CampRules.CellIndex(camp.X, camp.Z));
+        }
+    }
+
     /// <summary>Whether anyone would still put a price on them: not dead, not one of the squad, and not already in someone's cell or chains
     /// (SWEEP.md F1).</summary>
     internal bool StillWanted(World world, string record) =>
@@ -146,6 +164,15 @@ public sealed partial class OutlawCampsSystem
         }
     }
 
+    /// <summary>The names of the lands an outlaw keeps to ("The Great Desert, Border Zone"), as the game shows them; null for a cave, which nobody knows of.</summary>
+    internal string? LandOf(string record) =>
+        data is null || outlaws.FirstOrDefault(o => o.Character == record || o.Successor?.Character == record) is not { Cave: false } outlaw ? null
+            : string.Join(", ", outlaw.Biomes.Select(id => data.Db.Find(id)?.Name).OfType<string>());
+
+    /// <summary>Whether the outlaw is in somebody's cage or chains, so that no word of them goes out.</summary>
+    internal bool HeldNow(World world, string record) =>
+        book.Custody.ContainsKey(record) || world.Uniques.StateOf(record) == UniqueState.Imprisoned;
+
     /// <summary>A stand-in whose contract has closed (paid, dismissed) goes back to the world's own rules.</summary>
     void LetGo(World world, HashSet<int> wanted)
     {
@@ -160,12 +187,13 @@ public sealed partial class OutlawCampsSystem
         }
     }
 
-    /// <summary>Word of where the target is, once per contract: the nearest town and which side of it.</summary>
-    void Word(World world, LwCore core, IEnumerable<string> contracts, CampCode o, float x, float z, bool placed)
+    /// <summary>Word of where the target is, once per contract (for a camp that moves, once per place: <paramref name="told"/>): the nearest
+    /// town and which side of it.</summary>
+    void Word(World world, LwCore core, IEnumerable<string> contracts, CampCode o, float x, float z, bool placed, int told = 1)
     {
-        var fresh = contracts.Where(c => core.Get(WordKey(c)) == 0).ToList();
+        var fresh = contracts.Where(c => core.Get(WordKey(c)) is var was && (was == 0 || told > 1 && was != told)).ToList();
         if (fresh.Count == 0) return;
-        foreach (var c in fresh) core.Set(WordKey(c), 1);
+        foreach (var c in fresh) core.Set(WordKey(c), told);
         if (WhereFrom(data, x, z) is not { } where) return;
         world.PostRoadAlert($"Word on the road: {o.Name} {(o.Cave ? "is holed up in a cave" : "was seen")} {where}.");
         AtlasSystem.For(world)?.Locate(world, "camp:" + o.Name, o.Name, x, z);

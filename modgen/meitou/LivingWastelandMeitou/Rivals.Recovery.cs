@@ -30,18 +30,24 @@ public sealed partial class RivalsSystem
         return true;
     }
 
-    void PrepareForHunt(World world, Rival rival, CharacterCold cold, string origin = "loaded")
+    /// <summary>Once for each hunt, whenever they are first at hand: healed, dressed, armed, and a lost limb replaced. Says what was fitted.</summary>
+    (bool Leg, bool Arm, ProstheticRules.Tier Tier) PrepareForHunt(World world, Rival rival, CharacterCold cold, string origin = "loaded")
     {
-        if (rival.Prepared || cold.InCombat || Pursuit.Captive(cold) || TooFarGone(cold)) return;
+        if (rival.Prepared || cold.InCombat || Pursuit.Captive(cold) || TooFarGone(cold)) return default;
         string before = Condition(cold);
         var kitBefore = Loadout(cold);
         bool treated = Treat(cold, 96);
         int irons = Unshackle(cold);
         Rearm(rival, cold);
+        // Jame (Discord, 2026-12-29): fitted all through the hunt before, so a leg taken off a downed rival grew back at once, to sell again
+        var mended = Mend(cold);
+        if (mended.Leg || mended.Arm)
+            LwMod.Log($"rivals: {rival.Name} was fitted{(mended.Leg ? " a leg" : "")}{(mended.Leg && mended.Arm ? " and" : "")}{(mended.Arm ? " an arm" : "")} ({mended.Tier.ToString().ToLowerInvariant()})");
         PackLimb(rival, cold);
         rival.Prepared = true;
         var kitAfter = Loadout(cold);
         LwMod.Log(FormattableString.Invariant($"rivals: {rival.Name} return {rival.Returns + 1}; {origin}, treatment {(treated ? "applied" : "unavailable")}{(irons > 0 ? ", shackles off" : "")}, {before} -> {Condition(cold)}; weapon {kitBefore.Weapon} -> {kitAfter.Weapon}, coat {kitBefore.Coat} -> {kitAfter.Coat}, clothes worn {kitBefore.Worn} -> {kitAfter.Worn}, tick {world.Tick}"));
+        return mended;
     }
 
     // grizz (Discord, 2026-12-18): rivals came back shackled. An escaped slave keeps the locked armour on until it is picked or cut, and

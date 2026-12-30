@@ -80,7 +80,7 @@ internal static class JobsPage
         if (detail?.Target is { } target)
         {
             var position = AtlasSystem.For(world)?.Locations.Position("camp:" + target, target);
-            destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {SeenLine(world, position)}";
+            destination = position is null ? NoWord(world, detail, target) : $"{target} · {SeenLine(world, position)}";
             if (InSquad(world, detail, target) is { } joined) objective = joined;
             else if (step == 1 && LostToOthers(world, detail, target)) objective = UiLanguage.Format(
                 "{0} is dead, and not by your hand. Only their body will pay now, so bring it in or dismiss the job", target);
@@ -131,6 +131,18 @@ internal static class JobsPage
     }
 
     /// <summary>Where the target was last heard of, with the side of the town to look on.</summary>
+    /// <summary>No word of the target yet: the land they keep to, which whoever gave the job said once, and what to do about it (mayamuya and
+    /// Artichs, 2.213: "whereabouts unknown" was all the page had, and one of them gave up other jobs over it).</summary>
+    static string NoWord(World world, JobDetails detail, string target)
+    {
+        if (detail.TargetRecord is not { } record || OutlawCampsSystem.For(world) is not { } camps) return UiLanguage.Format("{0} · whereabouts unknown", target);
+        if (camps.HeldNow(world, record))
+            return UiLanguage.Format("{0} · locked up or in chains somewhere. No word will come of them until they're out", target);
+        return camps.LandOf(record) is { Length: > 0 } land
+            ? UiLanguage.Format("{0} · keeps to {1}. No word yet of where: head that way, and it should reach you on the road", target, land)
+            : UiLanguage.Format("{0} · whereabouts unknown", target);
+    }
+
     static string SeenLine(World world, LastKnownPlace place) =>
         place.Line(world.GameHours, OutlawCampsSystem.WhereFrom(LwState.For(world).Data, place.X, place.Z));
 

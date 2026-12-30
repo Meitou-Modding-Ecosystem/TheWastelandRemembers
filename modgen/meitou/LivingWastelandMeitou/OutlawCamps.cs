@@ -487,13 +487,13 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         return closest;
     }
 
-    /// <summary>Whoever leads a gang that is out raiding or taking on men within the news reach of a place, raiders first, then the nearest:
+    /// <summary>Whoever leads a gang that is up to something within the news reach of a place, raiders first, then those taking on men, then the nearest:
     /// what a townsman asked for news has left when the board is empty and no camp is known (moving camps are off by default). Meitou #3428:
     /// asked twice on days 69 to 71, with two dozen outlaws about, people said "Same as ever." both times.</summary>
-    internal List<(string Name, bool Raiding)> LocalDoings(World world, CharacterCold speaker, Vector3 at)
+    internal List<(string Name, int Doing)> LocalDoings(World world, CharacterCold speaker, Vector3 at)
     {
         float reach = Math.Max(1, LwMod.Settings.NewsReach) * CampRules.Km;
-        var near = new List<(string Name, bool Raiding, float Distance)>();
+        var near = new List<(string Name, int Doing, float Distance)>();
         foreach (var o in outlaws)
         {
             bool alive = world.Uniques.StateOf(o.Character) == UniqueState.Alive && !JoinedPlayer(world, o);
@@ -501,11 +501,12 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             string character = alive ? o.Character : o.Successor!.Character;
             if (speaker.RecordId == character || InChains(character)) continue;
             int doing = DoingOf(world, o.Index);
-            if (doing is not (1 or 3)) continue;
+            if (doing is not (OutlawNews.Raiding or OutlawNews.Gathering or OutlawNews.LyingLow or OutlawNews.Wounded)) continue;
             float distance = DistanceToGround(o.Index, at.X, at.Z);
-            if (distance <= reach) near.Add((alive ? o.Name : o.Successor!.Name, doing == 1, distance));
+            if (distance <= reach) near.Add((alive ? o.Name : o.Successor!.Name, doing, distance));
         }
-        return near.OrderByDescending(n => n.Raiding).ThenBy(n => n.Distance).Select(n => (n.Name, n.Raiding)).ToList();
+        return near.OrderBy(n => n.Doing switch { OutlawNews.Raiding => 0, OutlawNews.Gathering => 1, _ => 2 }).ThenBy(n => n.Distance)
+            .Select(n => (n.Name, n.Doing)).ToList();
     }
 
     (int Town, int Dir) Place(int outlaw)
@@ -1050,6 +1051,11 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         {
             try { ContractTargets(world, population, data); }
             catch (Exception e) { LwMod.Log($"contract targets: skipped a pass after an error: {Trouble.Of(e, stack: false)}"); }
+        }
+        else if (LwMod.Settings.ContractTargets && LwMod.Settings.OutlawCamps && world.Tick % PassEvery == 200)
+        {
+            try { CampWord(world); }
+            catch (Exception e) { LwMod.Log($"contract targets: skipped word of a camp after an error: {Trouble.Of(e, stack: false)}"); }
         }
         if (!LwMod.Settings.OutlawCamps)
         {

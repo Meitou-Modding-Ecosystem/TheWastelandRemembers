@@ -665,6 +665,14 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         },
     };
 
+    /// <summary>
+    /// What someone died of whose needs were at their last stage (<see cref="NeedsLink"/>). Thirst goes with the heat or the cold it came with:
+    /// from outside nobody can tell which of the two was first.
+    /// </summary>
+    public static string? NeedPhrase(bool thirst, bool heat, bool cold, bool rot) =>
+        thirst ? heat ? "Died of thirst and heat" : cold ? "Died of thirst and cold" : "Died of thirst"
+        : heat ? "Died of the heat" : cold ? "Froze to death" : rot ? "Died of blood poisoning" : null;
+
     static string LowerFirst(string s) => s.Length == 0 ? s : char.ToLowerInvariant(s[0]) + s[1..];
 
     /// <summary>The Fallen page: one paragraph per member, newest first.</summary>
@@ -926,6 +934,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         else if (!lastStand && fight.EnemiesDown >= BigFight) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {NamesInShort(standing.Select(D).ToList())} came through it.");
         foreach (var n in fight.Fought) said.AddRange(Award(n));
         LastFightEnd = (won, standing, fight.Down.Count);
+        if (won && fight.EnemiesDown >= BigFight) LastBigFight = (Hours, Place, fight.EnemiesDown);
         return said;
     }
 
@@ -950,6 +959,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
 
     /// <summary>Set when a fight ends: whether it was won and who was still standing (for the squad's victory lines).</summary>
     public (bool Won, List<string> Standing, int Down)? LastFightEnd { get; private set; }
+
+    /// <summary>The last big fight the squad won, for the people near it to talk about (Ask for news). Not saved.</summary>
+    internal (double Hours, string Place, int Down)? LastBigFight { get; private set; }
 
     /// <summary>The engine side takes the last fight's end once (null afterwards).</summary>
     public (bool Won, List<string> Standing, int Down)? TakeFightEnd()
