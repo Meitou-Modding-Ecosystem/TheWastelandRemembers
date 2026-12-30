@@ -80,6 +80,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     // Cached immutable PopulationData lookups and reusable Publish scratch collections.
     string[]? siteVisitedKeys;
     string[]? siteTownNames;
+    string[]? siteRawTownNames;
     string[]? factionNames;
     readonly Dictionary<string, int> ownerSiteCache = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> knownScratch = new(StringComparer.Ordinal);
@@ -96,21 +97,46 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
 
     void EnsurePopulationCache()
     {
-        if (data is null || siteVisitedKeys is not null) return;
+        if (data is null) return;
         int siteCount = data.Sites.Count;
-        var visited = new string[siteCount];
-        var names = new string[siteCount];
+
+        // First use or site count change (a level-editor addition can change data.Sites length mid-world): rebuild all three arrays.
+        if (siteVisitedKeys is null || siteTownNames is null || siteRawTownNames is null
+            || siteVisitedKeys.Length != siteCount || siteTownNames.Length != siteCount || siteRawTownNames.Length != siteCount)
+        {
+            var visited = new string[siteCount];
+            var names = new string[siteCount];
+            var raw = new string[siteCount];
+            for (int i = 0; i < siteCount; i++)
+            {
+                string town = data.Sites[i].Town.Name;
+                raw[i] = town;
+                visited[i] = "@visited " + town;
+                names[i] = EnglishNames.Town(town);
+            }
+            siteVisitedKeys = visited;
+            siteTownNames = names;
+            siteRawTownNames = raw;
+            ownerSiteCache.Clear();
+
+            var factions = new string[data.Factions.Count];
+            for (int i = 0; i < data.Factions.Count; i++) factions[i] = data.Factions[i].Name;
+            factionNames = factions;
+            return;
+        }
+
+        // Same count: update only entries whose raw Town.Name changed (e.g. a takeover replacement with town name override).
+        bool anyChanged = false;
         for (int i = 0; i < siteCount; i++)
         {
             string town = data.Sites[i].Town.Name;
-            visited[i] = "@visited " + town;
-            names[i] = EnglishNames.Town(town);
+            if (string.Equals(siteRawTownNames[i], town, StringComparison.Ordinal)) continue;
+            siteRawTownNames[i] = town;
+            siteVisitedKeys[i] = "@visited " + town;
+            siteTownNames[i] = EnglishNames.Town(town);
+            anyChanged = true;
         }
-        siteVisitedKeys = visited;
-        siteTownNames = names;
-        var factions = new string[data.Factions.Count];
-        for (int i = 0; i < data.Factions.Count; i++) factions[i] = data.Factions[i].Name;
-        factionNames = factions;
+        if (anyChanged) ownerSiteCache.Clear();
     }
 
     public void SlowWorld(World world)
@@ -130,6 +156,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         }
         try
         {
+            EnsurePopulationCache();
             matcher ??= new AtlasMatcher((table.Lines ?? []).Where(l => l.Count == 2)
                 .SelectMany(l => LineLanguage.BothForms(l[1]).Select((t, i) => (l[0], t, i > 0 ? l[1] : null))));
             var players = Pursuit.Players(world);
