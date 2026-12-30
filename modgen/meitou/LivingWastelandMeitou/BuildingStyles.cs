@@ -31,7 +31,7 @@ public sealed class BuildingStyles(PopulationData data, PopulationSystem? popula
         if (world.Tick % Pass != Offset || !LwMod.Settings.BuildingStyleRemarks || LwMod.Settings.Talk <= 0 || world.Player.Faction < 0 ||
             LwDeeds.For(world) is not { } deeds || OwnBar.Table is not { Styles: { } styles, Remarks: { } remarks }) return;
         try { Look(world, deeds.Record, styles, remarks); }
-        catch (Exception e) { LwMod.Log($"building styles: skipped a pass ({e.GetBaseException().Message})"); }
+        catch (Exception e) { LwMod.Log($"building styles: skipped a pass ({Trouble.Of(e, stack: false)})"); }
     }
 
     internal static string LastRemark(int town) => FormattableString.Invariant($"@style remark {town}");

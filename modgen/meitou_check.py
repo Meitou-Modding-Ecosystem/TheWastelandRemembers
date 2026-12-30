@@ -92,7 +92,7 @@ def handlers(build):
     conds |= set((m.get("news") or {}).get("codes", []))
     conds |= {n["code"] for n in m.get("namedHeld", [])}
     conds |= {n["killed"] for n in m.get("namedKills", [])} | {n["days"] for n in m.get("namedKills", [])}
-    conds |= {c[k] for c in m.get("campNews", {}).get("outlaws", []) for k in ("town", "dir", "struck", "reach", "newsReach", "successor", "tier", "reprisal") if k in c}
+    conds |= {c[k] for c in m.get("campNews", {}).get("outlaws", []) for k in ("town", "dir", "struck", "reach", "newsReach", "inCave", "successor", "tier", "reprisal") if k in c}
     effects |= {c["pay"] for c in m.get("campNews", {}).get("outlaws", []) if "pay" in c}
     if m.get("campNews", {}).get("report"):
         effects.add(m["campNews"]["report"])
@@ -118,9 +118,12 @@ def handlers(build):
     for key in ("atRebirth", "livedIn", "ofTheKingdom", "pacifier"):
         if code := m.get(key):
             conds.add(code)
+    if code := m.get("tip"):                                   # LwMod: tips take turns with ordinary bar talk (TipTurns.cs)
+        conds.add(code)
+        effects.add(code)
     if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
         conds.add(code)
-    for key in ("carryingStranger", "animal", "outnumbered"):               # LwMod: carries someone not of their own faction (#3031); is an animal
+    for key in ("carryingStranger", "animal", "outnumbered", "unheld"):     # LwMod: carries someone not of their own faction (#3031); is an animal; nobody holds them
         if code := m.get(key):
             conds.add(code)
     conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)
@@ -128,6 +131,8 @@ def handlers(build):
         conds.add(code)
     if code := (m.get("business") or {}).get("speakerCode"):   # LwMod: the speaker trades, hires or pays (2.139)
         conds.add(code)
+    if code := (m.get("talk") or {}).get("spoke"):             # OwnVoice.cs: the speaker has had their say (2.198)
+        effects.add(code)
     if m.get("said"):                                          # LwMod: logs each of our conversations (2.81)
         effects.add(m["said"]["code"])
     conds |= {n["code"] for n in m.get("nearPlaces", [])}

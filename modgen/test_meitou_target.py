@@ -1,6 +1,7 @@
 """Synthetic record check for the Meitou dialogue converter (no vanilla files needed)."""
 import json
 import os
+import re
 import sys
 import types
 import unittest
@@ -1159,7 +1160,7 @@ class ContrabandChecksStayQuiet(unittest.TestCase):
                                     "if": [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1},
                                            {"cond": "DC_COPS_AROUND", "who": "me", "value": 1}]})
         self.assertEqual("DC_HAS_ILLEGAL_ITEM", seen[-1])
-        self.assertEqual(3, len(seen))
+        self.assertEqual(4, len(seen))         # with "a player" and "nobody's slave"
         self.assertEqual(1, stats.get("contraband_checks_quieted"))
 
     def chance(self, d, target="meitou"):
@@ -1232,6 +1233,48 @@ class ContrabandChecksStayQuiet(unittest.TestCase):
 
 
 @unittest.skipUnless(os.environ.get("TWR_GAME_DATA") and os.environ.get("TWR_TALK_MOD"), "needs the game data and the built mod")
+class NobodyHiresASlave(unittest.TestCase):
+    """On the bench (2026-12-30) a Holy Sentinel at Rebirth offered his own shackled slave 8,500 cats to hunt a runaway, and the slave could accept."""
+
+    def test_every_offer_asks_that_nobody_holds_the_listener(self):
+        recs = gamedb.GameDB(os.environ["TWR_GAME_DATA"], extra=[os.environ["TWR_TALK_MOD"]]).recs
+        offers = [r for r in recs.values() if r["sid"].endswith("LivingWasteland.mod") and r["name"].endswith((" - offer", "_offer"))]
+        self.assertGreater(len(offers), 100)
+        asks = lambda r: any(recs[c[0]]["int"].get("condition name") == meitou_target.UNHELD_CODE and recs[c[0]]["int"].get("who") == 1 and c[1] == 1
+                             for c in r["ref"].get("conditions", []) if c[0] in recs)
+        self.assertEqual([], [r["name"] for r in offers if not asks(r)])
+
+
+@unittest.skipUnless(os.environ.get("TWR_GAME_DATA") and os.environ.get("TWR_TALK_MOD"), "needs the game data and the built mod")
+class TheSquadDoesNotGreetItself(unittest.TestCase):
+    """A player's leader said the townsfolk's remarks to his own men: "You're with the Headtakers, aren't you." (Meitou #4406, 2026-12-30). The game
+    has squadmates see an ally in each other (event 67), and the player's faction and some recruits have the same talk as townsfolk."""
+
+    def test_every_remark_at_an_ally_asks_that_the_speaker_is_no_player(self):
+        recs = gamedb.GameDB(os.environ["TWR_GAME_DATA"], extra=[os.environ["TWR_TALK_MOD"]]).recs
+        at_ally = {sid for r in recs.values() if r["type"] == 73 for sid, *events in r["ref"].get("dialogs", [])
+                   if builder.EV["EV_I_SEE_ALLY_PLAYER"] in events and sid.endswith("LivingWasteland.mod")}
+        self.assertGreater(len(at_ally), 300)
+        ask = builder.DC["DC_IS_PLAYER"]
+        def outsider(r):
+            return any(recs[c[0]]["int"].get("condition name") == ask and recs[c[0]]["int"].get("who") == 0 and c[1] == 0
+                       for c in r["ref"].get("conditions", []) if c[0] in recs)
+        self.assertEqual([], sorted(recs[s]["name"] for s in at_ally if not outsider(recs[s]))[:20])
+
+
+@unittest.skipUnless(os.environ.get("TWR_GAME_DATA") and os.environ.get("TWR_TALK_MOD"), "needs the game data and the built mod")
+class NobodyGreetsARunawayInShackles(unittest.TestCase):
+    def test_the_night_guard_asks_that_nobody_is_a_slave(self):
+        """A Holy Sentinel at Stack to a runaway in shackles: "Abroad after dark? State your business" (bench, 2026-12-30)."""
+        recs = gamedb.GameDB(os.environ["TWR_GAME_DATA"], extra=[os.environ["TWR_TALK_MOD"]]).recs
+        guard = next(r for s, r in recs.items() if s.endswith("LivingWasteland.mod") and r["type"] == 18 and any(
+            "Abroad after dark?" in str(recs[l[0]].get("str", {}).get("text0")) for l in r["ref"].get("lines", []) if l[0] in recs))
+        asked = {(recs[c[0]]["int"].get("condition name"), recs[c[0]]["int"].get("who"), c[1]) for c in guard["ref"].get("conditions", []) if c[0] in recs}
+        self.assertIn((builder.DC["DC_IS_SLAVE"], 1, 0), asked)                    # Meitou's covers one on the run in shackles too
+        self.assertNotIn((builder.DC["DC_IS_ESCAPED_SLAVE"], 1, 0), asked)         # its other one, the ex-slave: four silent days (2.220)
+
+
+@unittest.skipUnless(os.environ.get("TWR_GAME_DATA") and os.environ.get("TWR_TALK_MOD"), "needs the game data and the built mod")
 class TalkCheckAsksAboutTheListener(unittest.TestCase):
     # Roadmap 2.147: the check meant to keep our lines off hosted guests and card players tested the speaker twice. It asks about the
     # listener wherever there is one, and never makes Meitou pick a squadmate as the listener of a line said to nobody.
@@ -1261,6 +1304,44 @@ class TalkCheckAsksAboutTheListener(unittest.TestCase):
                 quiet += 1
         self.assertGreater(asked, 2000)
         self.assertGreater(quiet, 200)
+
+class OnePersonOneVoice(unittest.TestCase):
+    # Roadmap 2.198: one gate guard said 12 of our lines in six minutes, as several people. The talk check's value carries who must have rested
+    # and whose secret a line is; the lines that count as said carry the effect.
+    @classmethod
+    def setUpClass(cls):
+        recs = gamedb.GameDB(os.environ["TWR_GAME_DATA"], extra=[os.environ["TWR_TALK_MOD"]]).recs
+        cls.value, cls.marks = {}, {}
+        for r in recs.values():
+            if r["type"] == 18:
+                for c in r["ref"].get("conditions", []):
+                    if recs.get(c[0], {"int": {}})["int"].get("condition name") == meitou_target.TALK_CODE:
+                        cls.value[r["name"]] = c[1]
+                        cls.marks[r["name"]] = {e[1] for sid, *_ in r["ref"].get("lines", []) if sid in recs
+                                                for e in recs[sid]["ref"].get("effects", [])
+                                                if recs.get(e[0], {"int": {}})["int"].get("action name") == meitou_target.SPOKE_CODE}
+
+    def test_small_talk_rests_and_warnings_news_and_bar_talk_do_not(self):
+        for name in ("hw_watch_f_armed", "gb_hn_f_armed_gate", "gb_hn_f_alone_gate", "uc_hub_neut", "ev_mem_hn_new", "hz_hn_face"):
+            self.assertEqual(2, self.value[name], name)
+            self.assertEqual({0}, self.marks[name], name)
+        for name, value in self.value.items():
+            if name.startswith(("ht_", "gb_toll", "on_", "wn_")) or re.search(r"_bar(_|$)", name) and not name.startswith("ds_"):
+                self.assertEqual(1, value, name)
+        self.assertGreater(sum(v == 2 for v in self.value.values()), 700)
+
+    def test_every_line_of_a_shared_secret_belongs_to_it(self):
+        found = 0
+        for group in meitou_target.SECRETS:
+            for i, prefix in enumerate(group, 1):
+                for name, value in self.value.items():
+                    if name.startswith(prefix):
+                        self.assertEqual(100 * len(group) + 10 * i, value // 10 * 10, name)
+                        self.assertEqual({i}, self.marks[name], name)
+                        found += 1
+        self.assertGreater(found, 70)
+        self.assertEqual(211 + 1, self.value["ds_sib_errand"])
+
 
 if __name__ == "__main__":
     unittest.main()

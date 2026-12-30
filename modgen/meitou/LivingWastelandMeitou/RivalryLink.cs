@@ -65,6 +65,9 @@ public static class RivalryLink
         RecordHost.Log($"Rivalry Core link: {why}; our hunters are sent as before");
     }
 
+    /// <summary>Whether this party was last told to wait, another being out.</summary>
+    public static bool Waits(string key) => refusedLogged.Contains(key);
+
     static object NewClaim(Binding b, string key) => b.NewClaim.Invoke([Source, b.Hostile, key, ClaimHours, -1]);
 
     /// <summary>

@@ -195,7 +195,7 @@ public class MultiplayerWorldTests
             void Choose()
             {
                 Assert.True(NetBridge.Send("grave-choose", site.Id, 0, 0));
-                var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued)));
+                var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued), seat: 0));
                 context.Queued.Clear();
                 NetBridge.Received(server, LwState.For(server), ask);
                 server.RunTicks(31);
@@ -426,7 +426,8 @@ public class MultiplayerWorldTests
         });
     }
 
-    static (LwSettings Settings, Meitou.Modding.ModSettingsGroup Group) Settings()
+    /// <param name="ours">Our own way, as before Meitou 0.53, whatever this Meitou has.</param>
+    static (LwSettings Settings, Meitou.Modding.ModSettingsGroup Group) Settings(bool ours = true)
     {
         const BindingFlags instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         var data = W.Data([]);
@@ -440,6 +441,7 @@ public class MultiplayerWorldTests
         var settings = new LwSettings();
         var group = ctx.AddSettings(settings);
         SettingsFile.Use(group);
+        if (ours) typeof(SettingsFile).GetProperty("ServerDecides", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, false);
         return (settings, group);
     }
 
@@ -637,6 +639,140 @@ public class MultiplayerWorldTests
         }
     }
 
+    /// <summary>Meitou 0.53 and later: the server's host and admins change our settings, through Meitou (ServerWorldSettings and its Rule, Unrule).</summary>
+    [SkippableFact]
+    public void On_a_newer_Meitou_the_server_decides_our_settings_and_the_players_file_stays_theirs()
+    {
+        if (!Networked || typeof(Meitou.Modding.ModSettingsGroup).GetMethod("MakeServerWide") is null) throw new SkipException("can't run here: before Meitou 0.53");
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        var before = SettingsFile.Group;
+        var path = typeof(SettingsFile).GetField("path", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var save = typeof(SettingsFile).GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var pathBefore = path.GetValue(null);
+        var folder = Directory.CreateTempSubdirectory("twr-settings-");
+        try
+        {
+            Run(context =>
+            {
+                var (settings, group) = Settings(ours: false);
+                Assert.True(SettingsFile.ServerDecides);
+                foreach (var one in group.Settings)
+                    Assert.Equal(!SettingsFile.PlayersOwn.Contains(one.Key), (bool)typeof(Meitou.Modding.ModSetting).GetProperty("ServerWide")!.GetValue(one)!);
+                void Tell(string how, string key, params object[] with) =>
+                    typeof(Meitou.Modding.ModSetting).GetMethod(how, hidden)!.Invoke(group.Settings.Single(st => st.Key == key), with);
+
+                string file = Path.Combine(folder.FullName, "settings.txt");
+                path.SetValue(null, file);
+                group.Changed += _ => save.Invoke(null, null);                          // as Attach does
+                settings.NewsReach = 3;                                                 // the player's own, not saved yet
+                using var server = Server();
+                var sent = NetBridge.PublishSettings(server)!;
+                Tell("Rule", nameof(LwSettings.JobCap), "9");                           // they join: Meitou sets the server's values
+                Tell("Rule", nameof(LwSettings.NewsReach), "7");
+                Assert.Equal((9, 7), (settings.JobCap, settings.NewsReach));
+                Assert.True(SettingsFile.Ruled);
+                Assert.Equal(["Defaults=2", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+
+                NetBridge.Frame(ThroughTheWire(context, sent));                         // ours is late: it must not undo what Meitou set
+                Assert.True(NetBridge.Replica);
+                Assert.Equal((9, 7), (settings.JobCap, settings.NewsReach));
+                settings.NeckSlotX = 350;                                               // their own window's place is theirs, and kept
+                save.Invoke(null, null);
+                Assert.Equal(["Defaults=2", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+
+                SettingsFile.RecordOnly();                                              // the buttons change the server's settings, not the player's own
+                SettingsFile.Defaults();
+                Assert.Equal((true, 350), (settings.RivalNameTags, settings.NeckSlotX));
+                Tell("Unrule", nameof(LwSettings.JobCap));                              // they leave
+                Tell("Unrule", nameof(LwSettings.NewsReach));
+                NetBridge.LocalWorld();
+                Assert.False(SettingsFile.Ruled);
+                Assert.Equal((new LwSettings().JobCap, 3, 350), (settings.JobCap, settings.NewsReach, settings.NeckSlotX));
+                Assert.Equal(["Defaults=2", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+
+                int cap = settings.JobCap;                                              // on the server: a player's own ask changes nothing
+                NetBridge.Received(server, LwState.For(server), new TwrAsk("setting", nameof(LwSettings.JobCap), 1, 0) { Tick = 1 });
+                NetBridge.Received(server, LwState.For(server), new TwrAsk("preset", "record", 0, 0) { Tick = 1 });
+                Assert.Equal((cap, true), (settings.JobCap, settings.Rivals));
+            });
+        }
+        finally
+        {
+            path.SetValue(null, pathBefore);
+            folder.Delete(true);
+            if (before is not null) SettingsFile.Use(before);
+        }
+    }
+
+    static void InAFile(Action<string, Action> run)
+    {
+        const BindingFlags hidden = BindingFlags.Static | BindingFlags.NonPublic;
+        var before = SettingsFile.Group;
+        var path = typeof(SettingsFile).GetField("path", hidden)!;
+        var save = typeof(SettingsFile).GetMethod("Save", hidden)!;
+        var pathBefore = path.GetValue(null);
+        var folder = Directory.CreateTempSubdirectory("twr-settings-");
+        try
+        {
+            string file = Path.Combine(folder.FullName, "settings.txt");
+            path.SetValue(null, file);
+            run(file, () => save.Invoke(null, null));
+        }
+        finally
+        {
+            path.SetValue(null, pathBefore);
+            folder.Delete(true);
+            if (before is not null) SettingsFile.Use(before);
+        }
+    }
+
+    /// <summary>A game hosted from the menu runs its server as a second process with the same settings file (review 2026-12-28).</summary>
+    [Fact]
+    public void The_server_process_leaves_the_hosts_own_window_as_the_file_has_it() => InAFile((file, save) =>
+    {
+        var (settings, group) = Settings(ours: false);
+        save();
+        File.WriteAllLines(file, ["NeckSlotX=350", "Defaults=2"]);                      // the host's own game wrote this meanwhile
+        settings.JobCap = 9;                                                            // the server takes a change of theirs
+        save();
+        Assert.Equal(["Defaults=2", "JobCap=9", "NeckSlotX=350"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+        group.Settings.Single(st => st.Key == nameof(LwSettings.NeckSlotX)).Set(200d);  // one this process changed is its own to write
+        save();
+        Assert.Contains("NeckSlotX=200", File.ReadAllLines(file));
+        settings.NeckSlotX = new LwSettings().NeckSlotX;
+        save();
+        Assert.DoesNotContain(File.ReadAllLines(file), l => l.StartsWith("NeckSlotX"));
+    });
+
+    /// <summary>Meitou changes the player's own values without a word: its "Restore defaults" on somebody's server, and a host's click (review 2026-12-28).</summary>
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void What_Meitou_changes_quietly_reaches_the_players_file(bool host)
+    {
+        Skip.If(typeof(Meitou.Modding.ModSettingsGroup).GetMethod("MakeServerWide") is null, "before Meitou 0.53");
+        InAFile((file, save) =>
+        {
+            var (settings, group) = Settings(ours: false);
+            group.Changed += _ => save();
+            settings.NewsReach = 3;
+            save();
+            void Tell(string how, string key, params object[] with) =>
+                typeof(Meitou.Modding.ModSetting).GetMethod(how, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
+                    .Invoke(group.Settings.Single(st => st.Key == key), with);
+            Tell("Rule", nameof(LwSettings.JobCap), "9");
+            Tell("Rule", nameof(LwSettings.NewsReach), "7");
+            if (host)
+            {
+                group.Settings.Single(st => st.Key == nameof(LwSettings.NewsReach)).Set(6d);
+                Tell("Adopt", nameof(LwSettings.NewsReach));
+            }
+            else Tell("ResetOwn", nameof(LwSettings.NewsReach));
+            for (int i = 0; i < 40; i++) SettingsFile.Settle();
+            Assert.Equal(host ? ["Defaults=2", "NewsReach=6"] : ["Defaults=2"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+        });
+    }
+
     /// <summary>What the settings page writes to the player's own file, through the real save.</summary>
     static string[] SavedSettings()
     {
@@ -758,12 +894,56 @@ public class MultiplayerWorldTests
                 Assert.Equal(clansSquad ? 0 : 1, SquadRoles.Squads.Count);
 
                 NetBridge.Received(server, LwState.For(server), Assert.IsType<TwrAsk>(CommandThroughTheWire(context,
-                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 })));      // Guard home
+                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 }, seat: 0)));      // Guard home
                 var autonomy = Activator.CreateInstance(rules, W.Data([]))!;
                 var orders = server.Commands.TakeDue(server.Tick).ToList();
                 foreach (var order in orders) rules.GetMethod("Apply")!.Invoke(autonomy, [server, order, null]);
                 Assert.Equal(!clansSquad, typeof(Squad).GetProperty("Autonomous")!.GetValue(squad));
                 Assert.Equal(clansSquad ? 0 : 1, orders.Count(o => o.GetType().Name == "ChangeAi"));
+            });
+        }
+        finally { (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context) = saved; }
+    }
+
+    // A player in another clan gets the squad's pages too, but their clicks must not reach the host faction's squads, jobs or graves (the
+    // test server has no seat one: a seat that doesn't play the squad's faction).
+    [SkippableFact]
+    public void A_seat_outside_the_squads_faction_cannot_change_its_squads_jobs_or_graves()
+    {
+        if (!Networked || !SquadRoles.Available) throw new SkipException("can't run here: !Networked || !SquadRoles.Available");
+        var saved = (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context);
+        try
+        {
+            Run(context =>
+            {
+                using var server = Server();
+                var squad = new Squad { Id = server.Squads.NextId(), TemplateId = "test", Faction = W.Player, Name = "Guard" };
+                server.Squads.Add(squad);
+                squad.Leader = W.Spawn(server, "Leaf", W.Player, default, squad: squad.Id);
+                squad.Members.Add(squad.Leader);
+                server.RunTicks(1);
+                SquadRoles.Context = EscortSaveWorldTests.ContextFor(server);
+                SquadRoles.Refresh(server, new LwCore());
+                Assert.Single(SquadRoles.Squads);
+                var state = LwState.For(server);
+                state.Core.Set("Quest qc_test", 2);
+
+                foreach (var ask in new[]
+                {
+                    new TwrAsk("squad-role", squad.Id.ToString(), 1, 0) { Tick = 1 },
+                    new TwrAsk("squad-home", squad.Id.ToString(), 0, 0) { Tick = 1 },
+                    new TwrAsk("job-dismiss", "Quest qc_test", 2, state.Core.JobRevision("Quest qc_test")) { Tick = 1 },
+                    new TwrAsk("grave-choose", "no-such-grave", 0, 0) { Tick = 1 },
+                })
+                    NetBridge.Received(server, state, Assert.IsType<TwrAsk>(CommandThroughTheWire(context, ask, seat: 1)));
+
+                Assert.Empty(server.Commands.TakeDue(server.Tick));
+                Assert.Equal(2, state.Core.Get("Quest qc_test"));
+
+                // the same give-up from the host's own seat goes through
+                NetBridge.Received(server, state, Assert.IsType<TwrAsk>(CommandThroughTheWire(context,
+                    new TwrAsk("job-dismiss", "Quest qc_test", 2, state.Core.JobRevision("Quest qc_test")) { Tick = 1 }, seat: 0)));
+                Assert.Equal(0, state.Core.Get("Quest qc_test"));
             });
         }
         finally { (SquadRoles.Squads, SquadRoles.Problem, SquadRoles.Context) = saved; }

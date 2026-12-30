@@ -38,6 +38,7 @@ public sealed class WildVetoWorldTests
             if (!PlatoonRetention.AsksForWildSquads) throw new SkipException("Meitou does not ask before it drops a squad of the wilds");
             LwMod.Log = l => { lock (Logged) Logged.Add(l); };
             LwMod.Settings.Rivals = true;
+            WildTake.Bind(null);   // the sector's own way: on a Meitou with DraftSquad the squad would be a party first
             (World, Population, Rivals) = WildTakeWorldTests.WildWorld(WildTakeWorldTests.WildData(),
                 (ITickSystem)Activator.CreateInstance(PlatoonRetention.BuildWatch()!)!);
             W.Spawn(World, "Leaf", W.Player, FarAway);                                     // rivals wait for a squad in the world
@@ -74,6 +75,7 @@ public sealed class WildVetoWorldTests
         public void Dispose()
         {
             (LwMod.Settings.Rivals, LwMod.Log) = (on, log);
+            WildTake.Bind(null, real: true);
             World?.Dispose();
         }
     }

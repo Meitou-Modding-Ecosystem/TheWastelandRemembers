@@ -79,6 +79,9 @@ public sealed class NewsBoard
         if (s.Length == 0) return null;
         // a goods id is said by its last word: "A supply caravan carrying food.cactus near Till was raided" (Supply Lines, Meitou #3665)
         s = System.Text.RegularExpressions.Regex.Replace(s, @"(?<=\bcarrying )[a-z]+\.([a-z_]{3,})\b", m => m.Groups[1].Value.Replace('_', ' '));
+        // nor does anybody say a count in brackets: "seized a smuggler's contraband shipment (1 confiscated)." (Supply Lines, the real-world bench, 2026-12-27)
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\s*\(\d+ [a-z ]+\)(?=[.!?]?$)", "");
+        if (s.Length == 0) return null;
         if (char.IsLower(s[0])) s = char.ToUpperInvariant(s[0]) + s[1..];
         if (!".!?".Contains(s[^1])) s += ".";
         return s;
@@ -93,7 +96,10 @@ public sealed class NewsBoard
         faction = (faction ?? "").Trim();
         if (place.Length == 0) { reason = "no place"; return null; }
         if (Line(kind, place, faction, text ?? "") is not { } line) { reason = "no text for this kind"; return null; }
-        if (items.Any(i => IsDuplicate(i, kind, place, node, faction, source, hours, line)))
+        // Supply Lines notices Dustlife's sieges and reports them too: one siege is one piece of news, and the one naming the besieger is kept
+        var twin = OtherWord.TryGetValue(kind, out var other) ? items.FindLast(i => i.Kind == other && Math.Abs(hours - i.Hours) < SameNewsHours && SameSpot(i, place, node)) : null;
+        bool second = twin is not null && kind.StartsWith("supply-", StringComparison.Ordinal);
+        if (second || items.Any(i => IsDuplicate(i, kind, place, node, faction, source, hours, line)))
         {
             reason = "already reported";
             return null;
@@ -101,19 +107,32 @@ public sealed class NewsBoard
         var item = new NewsItem
         {
             Id = nextId++, Kind = kind, Place = place, Faction = faction, Text = line, Source = (source ?? "").Trim(),
-            Weight = Math.Clamp(weight, 0, 100), Hours = hours, X = x, Z = z, Node = node,
+            Weight = Math.Clamp(Math.Max(weight, twin?.Weight ?? 0), 0, 100), Hours = hours, X = x, Z = z, Node = node,
         };
+        if (twin is not null)
+        {
+            (item.Heard, item.HeardHours) = (twin.Heard, twin.HeardHours);
+            items.Remove(twin);
+        }
         items.Add(item);
         if (items.Count > MaxItems) items.RemoveAt(0);
         reason = "";
         return item;
     }
 
+    /// <summary>The same event under two mods' names.</summary>
+    static readonly Dictionary<string, string> OtherWord = new(StringComparer.Ordinal)
+    {
+        ["siege-began"] = "supply-siege-began", ["supply-siege-began"] = "siege-began",
+        ["siege-broken"] = "supply-siege-lifted", ["supply-siege-lifted"] = "siege-broken",
+    };
+
+    static bool SameSpot(NewsItem item, string place, string node) => item.Node.Length > 0 && node.Length > 0 ? item.Node == node
+        : string.Equals(item.Place, place, StringComparison.OrdinalIgnoreCase);
+
     static bool IsDuplicate(NewsItem item, string kind, string place, string node, string faction, string source, double hours, string line)
     {
-        if (item.Kind != kind) return false;
-        if (item.Node.Length > 0 && node.Length > 0 ? item.Node != node
-            : !string.Equals(item.Place, place, StringComparison.OrdinalIgnoreCase)) return false;
+        if (item.Kind != kind || !SameSpot(item, place, node)) return false;
         if (source == TownSource || item.Source == TownSource)
             return source == item.Source && item.Hours == hours && item.Faction == faction && item.Text == line;
         // PZA limits big moments at the source, and all its games share this one kind.
@@ -142,8 +161,7 @@ public sealed class NewsBoard
                     : hours - i.Hours <= SiegeHours && !items.Any(o => o.Id > i.Id && o.Kind is ("siege-broken" or "town-fell") && SamePlace(o, i))))
             .Select(i => (i.Faction, i.Place)).ToList();
 
-    static bool SamePlace(NewsItem a, NewsItem b) => a.Node.Length > 0 && b.Node.Length > 0 ? a.Node == b.Node
-        : string.Equals(a.Place, b.Place, StringComparison.OrdinalIgnoreCase);
+    static bool SamePlace(NewsItem a, NewsItem b) => SameSpot(a, b.Place, b.Node);
 
     public List<NewsItem> Talked(double hours) => Talked(hours, null);
 
@@ -151,9 +169,10 @@ public sealed class NewsBoard
     /// newest. Slot k is the k-th. One other mod gets at most <see cref="SlotsPerMod"/> of them while there is anything else to say.</summary>
     internal List<NewsItem> Talked(double hours, Func<NewsItem, bool>? enabled)
     {
-        var live = items.Where(i => (enabled is null || enabled(i)) && IsLive(i, hours))
+        var live = items.Where(i => (enabled is null || enabled(i)) && IsLive(i, hours) && !Overtaken(i, hours))
             .OrderByDescending(i => i.Weight).ThenByDescending(i => i.Hours).ThenBy(i => i.Id).ToList();
         var picked = new HashSet<NewsItem>();
+        live.RemoveAll(i => !IsOwn(i) && live.Any(o => o != i && live.IndexOf(o) < live.IndexOf(i) && SameWords(o, i)));
         foreach (var i in live)
             if (picked.Count < Slots && (IsOwn(i) || picked.Count(p => p.Source == i.Source) < SlotsPerMod)) picked.Add(i);
         foreach (var i in live)
@@ -164,6 +183,29 @@ public sealed class NewsBoard
     /// <summary>A mod that reports a whole war (Dustlife: about one piece a day, half of them weighty) held all three slots up to three quarters
     /// of the time, and nobody told of the squad's own doings (measured 2026-12-23).</summary>
     internal const int SlotsPerMod = 2;
+
+    /// <summary>Another mod's sentence told of one place and then of the next: Supply Lines reported four contraband seizures in three days, word for word
+    /// but for the town (the real-world bench, 2026-12-27). Towns talk about the first in line only.
+    /// The big kinds (a war marching on one town and on another) are news each time.</summary>
+    static bool SameWords(NewsItem a, NewsItem b) => a.Source == b.Source && a.Kind == b.Kind &&
+        !Templates.ContainsKey(a.Kind) && !a.Kind.StartsWith("war-", StringComparison.Ordinal) && Bare(a) == Bare(b);
+
+    /// <summary>Whether a march or a siege was over before the squad heard of it: word of how it ended has come too, and the squad hears that. A player's
+    /// History had "laid siege to Holy Mines" and "the siege of Holy Mines is broken" in one minute, four times (Meitou #4406, 2026-12-30).</summary>
+    internal bool Overtaken(NewsItem n, double hours) =>
+        (n.Kind is "war-march" or "siege-began" or "supply-siege-began") && items.Any(o => o.Id > n.Id && o.Hours <= hours + 1 && SamePlace(o, n)
+            && o.Kind is ("town-fell" or "siege-broken" or "supply-siege-lifted"));
+
+    public const double SameWordsDays = 7;
+
+    /// <summary>Whether History already has this sentence of the last week, but for the town. "Gate guards at ... seized a smuggler's contraband shipment"
+    /// and "A supply caravan ... was raided" were 27 of a player's 204 lines (Meitou #4406). The big kinds are news each time.</summary>
+    internal static bool ToldLately(NewsItem n, IEnumerable<(double Hours, string Place, string Text)> history, double hours) =>
+        !IsOwn(n) && !Templates.ContainsKey(n.Kind) && !n.Kind.StartsWith("war-", StringComparison.Ordinal) && n.Place.Length > 0 &&
+        history.Any(h => Math.Abs(hours - h.Hours) < SameWordsDays * 24 && h.Place.Length > 0 && h.Text != n.Text
+            && h.Text.Replace(h.Place, "", StringComparison.OrdinalIgnoreCase) == Bare(n));
+
+    static string Bare(NewsItem i) => i.Place.Length == 0 ? i.Text : i.Text.Replace(i.Place, "", StringComparison.OrdinalIgnoreCase);
 
     static bool IsOwn(NewsItem item) => item.Source.StartsWith("TWR ", StringComparison.Ordinal);
 

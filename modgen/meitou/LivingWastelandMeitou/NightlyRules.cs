@@ -3,7 +3,7 @@
 // No engine types: unit tested.
 namespace LivingWasteland.MeitouMod;
 
-public enum MarkKind { Rival, Outlaw, News }
+public enum MarkKind { Rival, Outlaw, News, Job }
 
 /// <summary>One mark on the world map: a kind, a world point, a label (shown from map zoom 1) and a tooltip (rows split by new lines, a
 /// tab between a row's label and value), and the least zoom level it shows at (0 the whole map, 2 the closest).</summary>
@@ -22,6 +22,7 @@ public static class MapMarkRules
     {
         MarkKind.Rival => ("Character", 0.95f, 0.55f, 0.15f),
         MarkKind.Outlaw => ("Camp", 0.85f, 0.2f, 0.2f),
+        MarkKind.Job => ("Camp", 0.95f, 0.75f, 0.2f),
         _ => ("NewDiscovered", 0.95f, 0.85f, 0.35f),
     };
 
@@ -75,13 +76,6 @@ public static class NewsAskRules
 
     internal static bool NoConversationNews(string faction, string? record = null) => !WorldKinds.CanShareNews(faction, record);
 
-    static readonly string[] Leads = ["Heard this: {0}", "Word is, {0}", "They're saying {0}", "Not long ago: {0}"];
-    static readonly string[] Nothing = ["Nothing much, these days.", "Quiet, lately.", "Haven't heard a thing.", "Same as ever."];
-    static readonly string[] AboutYou = ["You'd know better than me: {0}", "Everyone's on about your lot. {0}", "That was you, wasn't it? {0}",
-        "Folk won't shut up about you. {0}", "You're the ones, aren't you? {0}", "Your lot's the talk of the place. {0}"];
-    static readonly string[] NothingNew = ["Nothing new.", "Nothing you haven't heard.", "Same as the last one told you.", "Ask someone else, I've nothing.",
-        "Nothing since the last lot.", "You've heard all I have."];
-
     /// <summary>Game hours before the same piece of news is told again by someone asked: with only a piece or two about, three people in a row
     /// told the squad the same thing (seen in play). News about the squad itself waits longer.</summary>
     public const double TellAgainAfter = 6, TellOursAgainAfter = 24;
@@ -90,16 +84,13 @@ public static class NewsAskRules
     public static bool Offer(bool isPlayer, bool fightsPlayer, float distanceToTown) => !isPlayer && !fightsPlayer && distanceToTown <= AskRange;
 
     /// <summary>
-    /// The answer, and which piece of news it gave (-1: none): the weightiest live piece within <paramref name="reach"/> world units of the
-    /// speaker, the newest of equal weight. News that names one of <paramref name="squad"/> (the squad's own deeds, e.g. an arena win) is
-    /// told only when there is nothing else, and as news about them ("Everyone's on about your lot."). <paramref name="roll"/> picks the
-    /// wording.
+    /// Which piece of news to tell (-1: none), whether it's about the squad, and whether there was any in reach at all: the weightiest live
+    /// piece within <paramref name="reach"/> world units of the speaker, the newest of equal weight. News that names one of
+    /// <paramref name="squad"/> (the squad's own deeds, e.g. an arena win) is told only when there is nothing else, and as news about them.
     /// </summary>
-    public static (string Line, int Index) Answer(IReadOnlyList<(string Text, float X, float Z, int Weight, double Hours)> live, float x, float z,
-        float reach, ulong roll, IReadOnlyCollection<string>? squad = null, IReadOnlyList<double>? toldHours = null, double now = 0,
-        Func<string, object?[], string>? format = null)
+    public static (int Index, bool AboutYou, bool AnyInReach) Choose(IReadOnlyList<(string Text, float X, float Z, int Weight, double Hours)> live,
+        float x, float z, float reach, IReadOnlyCollection<string>? squad = null, IReadOnlyList<double>? toldHours = null, double now = 0)
     {
-        format ??= (source, arguments) => string.Format(source, arguments);
         bool anyInReach = false;
         int best = -1;
         bool bestOurs = false;
@@ -115,13 +106,7 @@ public static class NewsAskRules
                 || (bestOurs == ours && (n.Weight > live[best].Weight || (n.Weight == live[best].Weight && n.Hours > live[best].Hours)));
             if (better) { best = i; bestOurs = ours; }
         }
-        if (best < 0)
-        {
-            var replies = anyInReach ? NothingNew : Nothing;
-            return (format(replies[(int)(roll % (ulong)replies.Length)], []), -1);
-        }
-        var leads = bestOurs ? AboutYou : Leads;
-        return (format(leads[(int)(roll % (ulong)leads.Length)], [bestOurs ? live[best].Text : Uncap(live[best].Text)]), best);
+        return (best, bestOurs, anyInReach);
     }
 
     static readonly string[] Again = ["Like I said, {0}", "As I told you, {0}", "Same as before: {0}"];
@@ -205,7 +190,11 @@ public static class NewsAskRules
 
     // "Okran's Shield has fallen" keeps its capital; "A caravan of..." after "Word is, " reads "a caravan of..."
     // "The caravan" reads "the caravan", but a name keeps its capital: "The Queen", "The Hub" (play test of bg: "Not long ago: the Queen")
-    static string Uncap(string s) => s.Length > 1 && s[0] == 'A' && s[1] == ' ' ? "a" + s[1..]
+    // so does a pronoun ("Somebody at the counter told me they're putting more soldiers into Stack")
+    static readonly string[] Lowered = ["They", "They're", "Somebody", "Someone", "Nobody", "Gate", "There's", "An", "Two", "Three", "Some"];
+
+    internal static string Uncap(string s) => s.IndexOf(' ') is > 0 and var end && Lowered.Contains(s[..end]) ? char.ToLowerInvariant(s[0]) + s[1..]
+        : s.Length > 1 && s[0] == 'A' && s[1] == ' ' ? "a" + s[1..]
         : s.Length > 4 && s.StartsWith("The ", StringComparison.Ordinal) && char.IsLower(s[4]) ? "the" + s[3..] : s;
 }
 

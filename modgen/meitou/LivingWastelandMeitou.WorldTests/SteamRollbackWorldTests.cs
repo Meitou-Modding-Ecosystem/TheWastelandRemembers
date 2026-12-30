@@ -94,6 +94,58 @@ public sealed class SteamRollbackWorldTests
     }
 
     [SkippableFact]
+    public void A_rivals_limb_and_who_fought_them_are_saved_and_the_Steam_build_keeps_what_it_knows()
+    {
+        const string name = nameof(RivalsSystem);
+        var plain = Create(Current, name);
+        Read(plain, SteamSaveSamples.For(name));
+        foreach (var r in ((RivalsSystem)plain).All) r.Beaten = 0;       // the old save's beatings carry over, which would write the story part already
+        byte[] without = Write(plain);
+        using var story = new MemoryStream();
+        using (var w = new BinaryWriter(story, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            w.Write(0x4C525359); w.Write((byte)3); w.Write("100-limbs.mod"); w.Write(new LimbMark("Hollin", 0, "Beep", "Squin", 41, true).Write());
+            w.Write(true); w.Write(true); w.Write((byte)2); w.Write((byte)3); w.Write(true); w.Write(6); w.Write((byte)1); w.Write(2); w.Write("Beep"); w.Write("Leaf");
+        }
+        byte[] with = [.. without, .. story.ToArray()];
+        var branch = Create(Current, name);
+        Read(branch, with);
+        Assert.Equal(with, Write(branch));
+
+        if (Previous.Value is not { } old) throw new SkipException("checked in part: Previous.Value is not { } old");
+        var before = Create(old, name); Read(before, without);
+        var rollback = Create(old, name); Read(rollback, with);
+        // dl was the first to know this part and writes it all back; a build before it drops the part and keeps the rest
+        bool knows = old.GetType("LivingWasteland.MeitouMod.RivalStoryRules") is not null;
+        Assert.Equal(knows ? with : Write(before), Write(rollback));
+    }
+
+    [SkippableFact]
+    public void What_the_squad_has_yet_to_talk_about_is_saved_and_the_Steam_build_carries_it_along()
+    {
+        const string name = nameof(LwDeedsSystem);
+        var branch = new LwDeedsSystem([], null);
+        Read(branch, SteamSaveSamples.For(name));
+        var record = branch.Deeds.Record;
+        record.AddTale(new(true, "Ruka", 140.25, 0, ["Leaf", "Bram"]));
+        record.AddTale(new(false, "Leaf", 150, 4000, []));
+        byte[] save = Write(branch);
+        static (bool, string, double, int, string)[] All(SquadRecord r) => [.. r.Tales.Select(t => (t.Stand, t.Who, t.Hours, t.Cats, string.Join(",", t.Others)))];
+        var again = new LwDeedsSystem([], null);
+        Read(again, save);
+        Assert.Equal(2, All(again.Deeds.Record).Length);
+        Assert.Equal(All(record), All(again.Deeds.Record));
+
+        if (Previous.Value is not { } old) throw new SkipException("checked in part: Previous.Value is not { } old");
+        var rollback = Create(old, name);
+        Read(rollback, save);
+        var back = new LwDeedsSystem([], null);
+        Read(back, Write(rollback));
+        Assert.Equal(All(record), All(back.Deeds.Record));
+        Assert.Equal(record.History.Count, back.Deeds.Record.History.Count);
+    }
+
+    [SkippableFact]
     public void Who_walks_a_ransomed_captive_home_is_saved_and_the_Steam_build_keeps_the_rest()
     {
         const string name = nameof(PrisonerEscorts);

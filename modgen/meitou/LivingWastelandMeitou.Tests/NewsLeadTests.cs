@@ -13,6 +13,8 @@ public class NewsLeadTests
     [InlineData("The Hub has fallen.", "The Hub has fallen.")]
     [InlineData("The caravan never arrived.", "the caravan never arrived.")]
     [InlineData("A caravan of salt was lost.", "a caravan of salt was lost.")]
+    [InlineData("They're putting more soldiers into Stack.", "they're putting more soldiers into Stack.")]
+    [InlineData("Gate guards at Stack seized a shipment.", "gate guards at Stack seized a shipment.")]
     [InlineData("Okran's Shield has fallen.", "Okran's Shield has fallen.")]
     public void A_name_keeps_its_capital_after_a_lead_in(string text, string expected) => Assert.Equal(expected, Uncap(text));
 }

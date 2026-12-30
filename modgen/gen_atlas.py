@@ -66,7 +66,7 @@ ROAMERS = {
     "Maruka Tal-Khesh": ("a wandering exile of Kral's Chosen", "She marches from canyon to canyon looking for a worthy fight."),
     "Aldous Peel": ("a travelling skin collector", "He walks the ash edge looking for new skins and never sleeps twice in the same place."),
     "Mister Tuppence": ("a wandering skeleton bandit", "He doesn't tire and doesn't stop, so his camp is wherever he is."),
-    "Ulla Weeper": ("a roaming shrieker", "Her band moves through the forest and the swamp, and you hear them before you see them."),
+    "Ulla Weeper": ("a roaming shrieker", "Her band moves through the forest and the purple sands to its north, and you hear them before you see them."),
     "Dunmar Quell": ("a roaming Red Sabre", "He moves between the swamp villages, collecting what he calls tax."),
     "Gammer Tuck": ("a wandering rebel captain", "His rebels move from farm to farm, taking the harvest as they go."),
     "Sayo of the Grey Ribbon": ("a wandering sand ninja", "She takes work in one town and is gone by the next."),
@@ -98,24 +98,33 @@ def says(lines):
         yield from says(ln.get("then"))
 
 
+def region(o):
+    """Where the Atlas says an outlaw is: a roaming one's first two regions, and every region a cave outlaw may have settled in (that one never moves)."""
+    zones = o.get("zones") or []
+    if o.get("cave") and len(zones) > 1:
+        return ", ".join(zones[:-1]) + " or " + zones[-1]
+    return " and ".join(zones[:2]) or "the wastes"
+
+
 def build():
     """The x_atlas pack as gen_atlas would write it (test_gen_atlas checks the committed file matches)."""
     src = json.load(open(os.path.join(CONTENT, "_atlas.json"), encoding="utf-8"))
     people = dict(src["people"])
     contracts = {}
-    for f in ("outlaws.json", "recruits.json"):
+    for f in ("outlaws.json", "recruits.json", "zz_zcave_outlaws.json"):
         d = json.load(open(os.path.join(CONTENT, f), encoding="utf-8"))
         for c in d.get("contracts", []):
             contracts[c["state"]] = c
-    for f in ("outlaws.json", "recruits.json"):
+    for f in ("outlaws.json", "recruits.json", "zz_zcave_outlaws.json"):
         for o in json.load(open(os.path.join(CONTENT, f), encoding="utf-8"))["outlaws"]:
             c = contracts.get(f"{o['name']} killed by player")
             by = o.get("bounty_factions") or []
             people.setdefault(o["name"], {
-                "epithet": ROAMERS.get(o["name"], ("a roaming outlaw",))[0], "region": " and ".join((o.get("zones") or [])[:2]) or "the wastes", "outlaw": True,
+                "epithet": o.get("epithet") or ROAMERS.get(o["name"], ("a roaming outlaw",))[0], "region": region(o), "outlaw": True,
                 "about": ((o.get("about") or (c["offer"][0] if c else "An outlaw with a price on their head.")) + (" " + ROAMERS[o["name"]][1] if o["name"] in ROAMERS else "")),
                 "wanted_for": ("Wanted by " + ", ".join(by) + ".") if by else "",
-                "rumours": [f"on_{slug(o['name'])}_"]})
+                "rumours": [f"on_{slug(o['name'])}_"] + ([f"cv_{slug(o['name'])}_rum_"] if o.get("cave") else []),
+                **({"cave": True} if o.get("cave") else {})})
             if o.get("successor"):
                 sc = o["successor"]
                 rel = sc.get("relation", "one of the gang")

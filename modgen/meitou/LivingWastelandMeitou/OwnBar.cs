@@ -71,7 +71,7 @@ public sealed class OwnBar(PopulationData data) : ITickSystem
     internal static void NameTheGoal()
     {
         if (typeof(TaskBehaviours).GetMethod("Text", [typeof(TaskType)]) is { } text)
-            new HarmonyLib.Harmony("livingwasteland.ownbar").Patch(text, prefix: new HarmonyLib.HarmonyMethod(typeof(OwnBar), nameof(GoalText)));
+            new HarmonyLib.Harmony($"{LwMod.ModId}.ownbar").Patch(text, prefix: new HarmonyLib.HarmonyMethod(typeof(OwnBar), nameof(GoalText)));
     }
 
     static bool GoalText(TaskType type, ref string __result)
@@ -87,7 +87,7 @@ public sealed class OwnBar(PopulationData data) : ITickSystem
         if (replies.Count > 0) Reply(world);
         if (world.Tick % Pass != Offset || !LwMod.Settings.OwnBar && guests.Count == 0) return;
         try { Look(world); }
-        catch (Exception e) { LwMod.Log($"own bar: skipped a pass ({e.GetBaseException().Message})"); }
+        catch (Exception e) { LwMod.Log($"own bar: skipped a pass ({Trouble.Of(e, stack: false)})"); }
     }
 
     void Look(World world)

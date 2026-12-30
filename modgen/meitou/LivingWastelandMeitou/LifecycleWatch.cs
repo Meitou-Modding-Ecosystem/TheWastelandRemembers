@@ -41,6 +41,7 @@ public static class LifecycleWatch
         ("Meitou.Simulation.Bodies.ICharacterRemovedObserver", "Removed", "Meitou.Simulation.Bodies.CharacterRemoved", nameof(Removed)),
         // Meitou 0.26.3 (VlcekM/MeitouClient#1989, #1987): native bounty payouts and the end of a hostile campaign on a player town
         ("Meitou.Simulation.Crime.IBountyPaymentObserver", "BountyPaid", "Meitou.Simulation.Crime.BountyPayment", nameof(BountyPaid)),
+        ("Meitou.Simulation.Carrying.ICarryObserver", "CarryChanged", "Meitou.Simulation.Carrying.CarryChange", nameof(Carry)),
         ("Meitou.Simulation.Population.IRaidObserver", "RaidEnded", "Meitou.Simulation.Population.RaidEnd", nameof(RaidEnded)),
     ];
 
@@ -56,6 +57,21 @@ public static class LifecycleWatch
                 Read<int>(payment, "PayingFaction"), Read<int>(payment, "Amount"));
         }
         catch (Exception error) { LwMod.Log($"bounty receipts: could not read a payment ({error.GetBaseException().Message})"); }
+    }
+
+    /// <summary>Somebody let go of a person who is in a cage now: they put them there. Meitou names no carrier for a player's order to do it
+    /// (bench, 2026-12-29), only for a guard's or a duty's, which <see cref="Held"/> sees.</summary>
+    public static void Carry(World world, object change)
+    {
+        try
+        {
+            if (Read<bool>(change, "PickedUp") || !world.Characters.TryResolveNext(Read<CharacterId>(change, "Carrier"), out int s) ||
+                world.Characters.Cold(s) is not { IsPlayer: true } carrier || Read<CharacterId>(change, "Carried") is var who &&
+                Cold(world, who) is not { IsImprisoned: true }) return;
+            if (!OtherModsPeople.Runs(world, carrier)) OutlawCampsSystem.For(world)?.SquadCaged(world, who);
+            KindnessWatch.CagedBy(world, carrier, who);
+        }
+        catch (Exception e) { LwMod.Log($"lifecycle: carry notice: {e.GetBaseException().Message}"); }
     }
 
     /// <summary>A hostile campaign against a town ended (beaten, retreated, won, timed out, went home, never assaulted).</summary>
@@ -201,8 +217,16 @@ public static class LifecycleWatch
                 var captured = Read<CharacterId>(change, "Character");
                 if (world.Uniques.RecordOf(captured) is { } record) camps.CageChanged(world, captured, record);
             }
+            if (Read<HeldState>(change, "After") == HeldState.Imprisoned) KindnessWatch.Caged(world, Read<CharacterId>(change, "Character"));
             if (Read<HeldState>(change, "Before") == HeldState.Imprisoned)
-                LwDeeds.For(world)?.Tracker?.Freed(world, Read<CharacterId>(change, "Character"), HeldActor(change));
+                if (LwDeeds.For(world)?.Tracker is { } tracker)
+                {
+                    var freed = Read<CharacterId>(change, "Character");
+                    // before the cage's keeper is forgotten: an escape is read off what Takings holds of them
+                    if (HeldCauseName(change) is { } how && Read<HeldState>(change, "After") != HeldState.Imprisoned)
+                        tracker.LeftCage(world, freed, how, HeldActor(change), Read<string>(change, "Fixture"));
+                    tracker.Freed(world, freed, HeldActor(change));
+                }
             if (!LwMod.Settings.LogChanges && !LwMod.Settings.PlaytestDiagnostics && !KindnessReleases.Enabled &&
                 !PrisonerCases.NativeDeparturesEnabled && !rescue) return;
             var before = Read<HeldState>(change, "Before");
@@ -256,7 +280,11 @@ public static class LifecycleWatch
             var id = Read<CharacterId>(change, "Character");
             if (Cold(world, id) is not { Animal: null } c) return;
             bool joined = Read<bool>(change, "Joined");
-            if (joined && LwDeeds.For(world) is { } deeds) deeds.Record.Seen(deeds.Who(c), world.GameHours);
+            if (joined && LwDeeds.For(world) is { } deeds)
+            {
+                deeds.Record.Hours = world.GameHours;
+                deeds.Record.Seen(deeds.Who(c), world.GameHours);
+            }
             Log($"{NameOf(world, id, c)} {(joined ? "joined the squad" : "left the squad")}", rare: true);
         }
         catch (Exception e) { LwMod.Log($"lifecycle: recruit notice: {e.GetBaseException().Message}"); }

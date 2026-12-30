@@ -63,6 +63,8 @@ public static class BarkLines
         "{town} said you were trouble. I've had worse in a bar.",
     ];
 
+    static readonly string[] CrewWonNoRobbing = [CrewWon[0], CrewWon[2]];     // nobody's pockets are gone through
+
     static readonly string[] CrewWonAgain =
     [
         "Same faces, same dirt. You don't learn, do you?",
@@ -96,12 +98,32 @@ public static class BarkLines
     ];
 
     /// <summary>What one of them says when the squad is down: about the last time their side won, or lost, if there was one.</summary>
-    public static string Won(bool crew, string sender, int key, int won, int lost) =>
-        Pick(crew ? won > 0 ? CrewWonAgain : lost > 0 ? CrewWonBack : CrewWon
+    public static string Won(bool crew, string sender, int key, int won, int lost, bool rob = true) =>
+        Pick(crew ? won > 0 ? CrewWonAgain : lost > 0 ? CrewWonBack : rob ? CrewWon : CrewWonNoRobbing
             : won > 0 ? ReprisalWonAgain : lost > 0 ? ReprisalWonBack : ReprisalWon, key).Replace("{town}", sender).Replace("{outlaw}", sender);
 
     static readonly string[] LeavingRich = ["Purse is ours. Come on, leave them.", "Not bad for a day's work. We're off.", "Got the cats. Don't get up on our account."];
     static readonly string[] LeavingPoor = ["Not a cat between them. Waste of a walk.", "Empty pockets. Come on, there's nothing here."];
+
+    // a crew that put the whole squad down bandages one of them before it goes (CrewMercy)
+    static readonly string[] BandagingLines =
+    [
+        "Hold still. I'm only doing the one of you.",
+        "This one's the least cut up. You'll do.",
+        "Stop bleeding on my boots. There.",
+        "You get a bandage. Your friends get you.",
+    ];
+
+    static readonly string[] BandagedLines =
+    [
+        "That's you done. See to the others when you wake.",
+        "One bandaged. The rest are your problem.",
+        "You'll live. Patch your friends up and stay out of our way.",
+        "Right, that'll hold. We're not paid to bury you.",
+    ];
+
+    public static string Bandaging(int key) => Pick(BandagingLines, key);
+    public static string Bandaged(int key) => Pick(BandagedLines, key);
 
     /// <summary>The last word as they go.</summary>
     public static string Leaving(int key, long taken) => Pick(taken > 0 ? LeavingRich : LeavingPoor, key);
@@ -132,18 +154,21 @@ public static class BarkLines
     /// replaced no longer says they have one arm.
     /// </summary>
     public static string Rival(string grudge, int returns, int wins, int key, string? faction = null,
-        ProstheticRules.Tier tier = ProstheticRules.Tier.Poor, bool armFitted = false, bool legFitted = false)
+        ProstheticRules.Tier tier = ProstheticRules.Tier.Poor, bool armFitted = false, bool legFitted = false, bool letLive = false)
     {
         if (wins > 0) return Pick(["Back for another hiding, are we?", "Last time went my way. So will this."], key);
         if (tier == ProstheticRules.Tier.Wealthy && (armFitted || legFitted) && faction is not null && wealthyLimb.TryGetValue(EnglishNames.Faction(faction), out var paid))
             return Pick(paid, key).Replace("{limb}", armFitted && (!legFitted || grudge.Contains("arm", StringComparison.Ordinal)) ? "arm" : "leg");
         string[] lines =
+            // first: a town's name can hold "arm" or "leg"
+            grudge.StartsWith("was exiled from ", StringComparison.Ordinal) ? ["You threw me out. I've come to return the favour.", "Remember me? You showed me the gate."] :
             grudge.Contains("arm", StringComparison.Ordinal) && armFitted ? ["Remember me? You took my arm. I've a new one.", "New arm. Same grudge."] :
             grudge.Contains("arm", StringComparison.Ordinal) ? ["Remember me? You took my arm.", "One arm's enough for you lot."] :
             grudge.Contains("leg", StringComparison.Ordinal) ? ["Walked a long way on this iron leg to find you.", "Remember me? I'll remind you."] :
             grudge.Contains("crew", StringComparison.Ordinal) ? ["You broke my crew. I've come for the rest of it.", "My lads are dead. Your turn."] :
             grudge.Contains("left for dead", StringComparison.Ordinal) ? ["You should have finished the job.", "You left me in the dirt. Big mistake."] :
             ["I said I'd come back for you.", "Thought you'd seen the last of me?"];
+        if (letLive) lines = [.. lines, "You had me on the ground and you walked off. That was your mistake.", "You should've done it when you had the chance."];
         if (returns > 0) lines = [.. lines, "Again. As many times as it takes."];
         return Pick(lines, key);
     }

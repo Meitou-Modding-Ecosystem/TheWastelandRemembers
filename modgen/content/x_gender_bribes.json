@@ -2579,7 +2579,320 @@
    ]
   },
   {
+   "id": "gb_rum_any_beaks",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Beak things don't chase you because they're angry. They chase you because you ran.",
+      "You can't outrun a beak thing. You can outrun whoever you came with.",
+      "Someone always says they killed a beak thing alone. Someone always bought the first round to hear it.",
+      "If you can see the beak thing's neck over the hill, it saw you a while ago.",
+      "Beak thing eggs fetch good money. Ask yourself why the seller only has the one arm."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_dogs",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "A bonedog will follow you for a week for the sake of one arm. Preferably yours.",
+      "Saw a bonedog trot past with a foot in its mouth, boot and all. Nobody asked it whose.",
+      "Feed a bonedog early and often. They've a very loose idea of what counts as dinner.",
+      "People trust a man with a dog. They should be counting the man's visitors."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_pack",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Buy a garru. It carries more than you do, complains less, and never once asks for a share.",
+      "A pack bull's worth three porters. Four, when something tries to rob it.",
+      "Never load everything you own on the one animal. It only has to panic once.",
+      "Nomads know their animals. If a nomad won't sell you one, ask what's wrong with you."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_food",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Dustwich again. Half of that's in the name and the other half's in your teeth.",
+      "Foodcubes keep for ever. That isn't a compliment.",
+      "Dried meat doesn't say what it was. Good manners not to ask.",
+      "Pack food for the road there and the road back. Most people only remember the one.",
+      "You can walk on a broken purse. You can't walk far on an empty belly."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_drink",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Sake for the good days, grog for the rest. Look round and count the cups.",
+      "Rum's cheaper than a bed and lets you sleep nearly as well. The floor's the catch.",
+      "I've heard every plan ever made in a bar. The good ones left before the second cup.",
+      "Drink with your back to a wall. It isn't rude. The wall's used to it.",
+      "If the grog's cloudy, wait. If it's still cloudy, order something else."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_beds",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Pay for the bed. Whatever it costs, it's less than waking up in the desert without your trousers.",
+      "A camp bed in the wild's a fine thing, if somebody else is awake.",
+      "Nobody ever got robbed in a cage, I'll say that for them. Terrible beds, though.",
+      "Rent the bed upstairs before you're bleeding. It's hard to haggle from the floor."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_rain",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "If the rain stings, that isn't weather. Get under something.",
+      "Good boots and a hat. Half the wasteland's trying to kill you from above or below.",
+      "Dust storm coming, some will say. There's always a dust storm coming. One day they'll be right and unbearable.",
+      "Acid in the water, acid in the rain. And people wonder why the ground's in a mood."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_limbs",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "in_town_of": [
+    "United Cities",
+    "Shek Kingdom",
+    "Holy Nation Outlaws",
+    "Tech Hunters",
+    "Swampers",
+    "Slave Traders",
+    "Anti-Slavers",
+    "Mongrel"
+   ],
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. Not in Holy Nation towns, where a machine limb is an abomination (gb_rum_svc_rob_hn). Says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "A cheap metal arm's still an arm. Better than a sleeve.",
+      "Lose a leg and see who waits for you. It's never who you'd have guessed.",
+      "I knew a fighter who swore by the new arm. Said it was the first one that did as it was told.",
+      "Good replacement legs run faster than the old ones. Don't go getting ideas.",
+      "Economy limbs, the shop calls them. You save the money and pay it back in stairs."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_bandage",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Carry bandages. Then carry the same again, for whoever didn't.",
+      "It isn't the sword that gets most people. It's the lying there afterwards, with nobody coming.",
+      "Two of you should know how to tie a bandage. One of you'll be the one bleeding.",
+      "Splints, bandages, water, in that order. Then your sword, if there's room.",
+      "The dead ones all had fine weapons. Go and look. Not one good medkit among them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_blades",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Katana's a lovely thing until the other fellow's wearing plate. Then it's a lovely noise.",
+      "Everyone buys a sword too heavy for them. The desert's full of them, one careful owner each.",
+      "Don't stand in front of your own crossbowman. Sounds simple. Ask around.",
+      "Armour first, then the sword. You'll be hit long before you're any good.",
+      "Rusty blade still cuts. It just takes longer and everybody's embarrassed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_ruins",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Every old ruin's been emptied already, they'll tell you. Then they'll ask which one you're going to.",
+      "If a ruin's door is locked, somebody wanted something kept in. Have a think about that.",
+      "Iron spiders don't sleep, don't tire and don't want your money. Worst guards you could hope to meet.",
+      "Tech Hunters go into the old places for books. Books! And they come out smiling, the ones who come out.",
+      "Whoever built the old places built them to last. Didn't help them much."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_ore",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "There's honest money in copper. Not much of it, and it's all in your back.",
+      "Dig, carry, sell, sleep. You'd be amazed how few people get robbed for a sack of rocks.",
+      "Everyone wants to be a swordsman. Nobody ever got their head taken off by a lump of iron ore. Not often.",
+      "Best strength I ever saw was on a porter. Never swung a thing in anger. Never had to."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_road",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "Count them before you draw. Then count your own side, and be honest.",
+      "The road's safe in the middle of the day with ten friends. That's what people mean by safe.",
+      "If a camp fire's burning and nobody's sat at it, keep walking.",
+      "Travel light and look poor. If you are poor, you're ahead of the rest of us.",
+      "The short way's short because nobody comes back to say how long it was."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gb_rum_any_strangers",
+   "event": "EV_BAR_TALK",
+   "packages": [
+    "bar:all"
+   ],
+   "one_at_a_time": true,
+   "chance": 45,
+   "repeat": 3,
+   "note": "Everyday talk for anyone in any bar, with no condition: what fills a room whose people belong to no faction with gossip of its own. True anywhere, says nothing about the speaker's body or kin, claims no news.",
+   "lines": [
+    {
+     "say": [
+      "You can tell who's new out here. They still tell people where they're going.",
+      "Nobody asks where you came from. That's not manners. They don't want to be asked back.",
+      "Everyone in here's running from something or walking to it. The walkers tip better.",
+      "A quiet stranger's just a stranger. It's the friendly ones you count your cats after."
+     ]
+    }
+   ]
+  },
+  {
    "id": "gb_rum_svc_pac_mud",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2618,6 +2931,7 @@
   },
   {
    "id": "gb_rum_svc_pac_hub",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2657,6 +2971,7 @@
   },
   {
    "id": "gb_rum_svc_pac_worldsend",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2695,6 +3010,7 @@
   },
   {
    "id": "gb_rum_svc_pac_stoat",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2732,6 +3048,7 @@
   },
   {
    "id": "gb_rum_svc_pac_lagoon",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2770,6 +3087,7 @@
   },
   {
    "id": "gb_rum_svc_pac_general",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2798,6 +3116,7 @@
   },
   {
    "id": "gb_rum_svc_pac_hn",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -2829,6 +3148,7 @@
   },
   {
    "id": "gb_rum_svc_thief_where",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "packages": [
     "bar:all"
@@ -2859,6 +3179,7 @@
   },
   {
    "id": "gb_rum_svc_thief_fee",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "packages": [
     "bar:all"
@@ -2888,6 +3209,7 @@
   },
   {
    "id": "gb_rum_svc_thief_uc",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "packages": [
     "bar:all"
@@ -2913,6 +3235,7 @@
   },
   {
    "id": "gb_rum_svc_thief_hn",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "packages": [
     "bar:all"
@@ -2938,6 +3261,7 @@
   },
   {
    "id": "gb_rum_svc_thief_shek",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "packages": [
     "bar:all"
@@ -2963,6 +3287,7 @@
   },
   {
    "id": "gb_rum_svc_rob_bdc",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3001,6 +3326,7 @@
   },
   {
    "id": "gb_rum_svc_rob_mongrel",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3038,6 +3364,7 @@
   },
   {
    "id": "gb_rum_svc_rob_hive",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3076,6 +3403,7 @@
   },
   {
    "id": "gb_rum_svc_rob_hn",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3107,6 +3435,7 @@
   },
   {
    "id": "gb_rum_svc_rob_skel",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3138,6 +3467,7 @@
   },
   {
    "id": "gb_rum_svc_doctor",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "packages": [
     "bar:all"
@@ -3159,6 +3489,7 @@
   },
   {
    "id": "gb_rum_svc_smith_weapons",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3197,6 +3528,7 @@
   },
   {
    "id": "gb_rum_svc_smith_scrap",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3235,6 +3567,7 @@
   },
   {
    "id": "gb_rum_svc_smith_armour",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {
@@ -3273,6 +3606,7 @@
   },
   {
    "id": "gb_rum_svc_smith_crossbow",
+   "tip": true,
    "event": "EV_BAR_TALK",
    "if": [
     {

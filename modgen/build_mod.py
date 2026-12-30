@@ -76,6 +76,8 @@ def main(argv=None):
                                                  getattr(comp, "var_moments", None), getattr(comp, "atlas", None),
                                                  getattr(comp, "raids", None), getattr(comp, "title_views", None),
                                                  base_records=db.recs, job_details=comp.job_details)
+    comp.outlaws_not_for_hire()     # after the conversion, which keeps job offers off packages with a hire menu: an outlaw has no jobs to give either
+    if a.target == "meitou":
         # graves (roadmap 2.98, Graves.cs): the three buildable graves, the display-only piece buildings and where TWR draws each piece
         layout_path = os.path.join(HERE, "content", "_grave_layout.json")
         tiers = {k: comp.created.get(("building", n)) for k, n in (("t1", "Stone Grave"), ("t2", "Cairn"), ("memorial", "Memorial"))}
@@ -105,7 +107,10 @@ def main(argv=None):
     if grew:
         record_ids.save(registry)
         print("record ids: new records pinned in record_ids.json (commit it)")
+    unhired = []
     if meitou_manifest is not None:
+        # before the ids below are swapped for the pinned ones: after, this compared two numberings and named the wrong lines (2026-12-30)
+        unhired = meitou_target.hiring_left_out(builders.values(), meitou_manifest["protectedTalkRoots"])
         meitou_manifest = record_ids.apply(meitou_manifest, full_map)
         protected_talk = meitou_manifest["protectedTalkRoots"]
     # a mod that points at records another of our mods created must depend on it
@@ -151,9 +156,7 @@ def main(argv=None):
     for who, root in speakers.given_words(base, whole, wordless):
         spoken.setdefault(who, []).append(root)
     problems += [f"silent in the base game, but ours gives them words: {who}: {', '.join(sorted(r)[:5])} ({len(r)})" for who, r in sorted(spoken.items())]
-    if meitou_manifest:
-        problems += [f"nobody can be hired with {name}: the build left it unattached (SWEEP.md F20)"
-                     for name in meitou_target.hiring_left_out(builders.values(), meitou_manifest["protectedTalkRoots"])]
+    problems += [f"nobody can be hired with {name}: the build left it unattached (SWEEP.md F20)" for name in unhired]
     for pr in problems:
         print("INVALID:", pr)
     if meitou_manifest is not None:

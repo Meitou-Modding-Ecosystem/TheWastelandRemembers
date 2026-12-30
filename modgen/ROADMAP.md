@@ -1,7 +1,7 @@
 # The Wasteland Remembers: roadmap
 
 What's planned for the mod, in rough order. Items move when play tests and player reports say they should.
-Updated 2026-12-26 (build dj, Meitou 0.17.3 through 0.60.x).
+Updated 2026-12-28 (build dk, Meitou 0.17.3 through 0.65.x).
 
 
 For TWR reports, run `Save logs for a bug report.bat` or `save-logs.sh` in LivingWasteland and send the ZIP to the mod author.
@@ -57,6 +57,13 @@ Players asked for the existing features to work properly before more are added, 
 - The mod's rules work in translated games (di).
 - Off by default: hunters who rob a beaten squad and leave, and a bar of your own (di).
 - The twelve recruits can be hired again, and pay is only taken when they join (dh).
+- The squad defends itself against bounty crews (dk).
+- A bounty crew that beats the squad robs it, bandages one person and leaves. Two settings, both on (dk).
+- Only the host and admins change the mod's settings on a server, on Meitou 0.53 or later (dk).
+- Someone exiled from a Fiefdom town, or an Excavation guide who led the squad into a trap, may come back as a rival (dk).
+- Most of the named outlaws can be recruited with Recruitable Prisoners (dk).
+- Rivals who were looted come back dressed, and bounties are offered near where the outlaw is (dk).
+- Translated games use their own names for towns and factions (dk).
 - Prisoners say the lines they were given (dh).
 - Jobs and contracts on an outlaw stop once they're dead (dh).
 - 15 jobs and 8 outlaw contracts that nobody offered can be found again (dh).
@@ -70,7 +77,7 @@ Players asked for the existing features to work properly before more are added, 
 - The Squad record's What's active tab no longer makes the window vanish (dg).
 - Locals asked for news talk about Supply Lines' sieges, hunger, prices and shortages, and its caravans stay its own (dg).
 - Wild-squad rivals use Meitou's TakeWildSquad when a Meitou build has it, and turn it off if it fails (dg).
-- Runs on Meitou up to 0.60 (dj).
+- Runs on Meitou up to 0.65 (dk).
 - Outlaws stay out of zones they outclass: Skin Bandits back in the Sonorous Dark, not next to the Hub (de).
 - Caravan traders trade again instead of offering jobs on every Trade click (de).
 - Works with Excavation: an outlaw's gang in one of its caves stays there (de).

@@ -54,6 +54,8 @@ CONTRACT_OFFER_CODE, CONTRACT_TARGET_CODE = 19422, 19423
 ALMS_QUOTE_CODE = 27919      # condition: donation price times ten plus the standing quote kind
 TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the target (who = target; lookout calls held until close)
 NIGHT_CODE = 27921           # condition: night by the game clock (value 1) or day (value 0)
+UNHELD_CODE = 27934          # condition: nobody holds the condition's character: not enslaved, caged or carried (squad talk that takes freedom for granted)
+TIP_CODE = 27933             # condition: the target's people have been given no tip lately (value 1); effect: they have just been given one (TipTurns.cs)
 ANIMAL_CODE = 27927           # condition: the condition's character is an animal (lookout calls: beasts get beast lines, people get people lines)
 CARRYING_STRANGER_CODE = 27926   # condition: the condition's character carries someone not of their own faction (a captive, not a downed squadmate)
 GEAR_WEAPON_CODE = 27923     # condition: level of the best blade the condition's character has equipped (0: none; 2.52)
@@ -90,6 +92,7 @@ RIVAL_BASE = 29400           # condition RIVAL_BASE + k: rival slot k near the s
 SUCCESSOR_BASE = 29500       # condition SUCCESSOR_BASE + k: outlaw k's successor has taken over and is alive (OutlawCamps.cs)
 NEARPLACE_BASE = 29900       # condition NEARPLACE_BASE + t: the speaker is near town t (talk about a boss stays near the boss's home)
 FARPLACE_BASE = 30300        # condition FARPLACE_BASE + t: the speaker is in town t's far ring (garbled news; content/x_far_news.json)
+INCAVE_BASE = 31800           # condition INCAVE_BASE + k: whether the speaker stands in cave outlaw k's cave, compared with the value (OutlawCamps.Caves.cs)
 NEWSREACH_BASE = 29800       # condition NEWSREACH_BASE + k: the speaker is within the "Outlaw news range" of outlaw k's ground (gossip)
 DISTPAY_BASE, REACH_BASE = 19600, 19700   # outlaw k (campNews order): effect "pay the distance bonus on a reward of `value`" (the giver is the
                               # speaker); condition "the speaker is within the contract reach of outlaw k's ground"
@@ -105,6 +108,14 @@ GOSSIP_ROAD, GOSSIP_CIVIC, GOSSIP_UNCOUNTED, GOSSIP_DELIVERY, GOSSIP_RIVAL = ran
 CAMP_REPORT = 19109
 TALK_CODE = 19103             # condition: passes with the chance set by the helper's "Living Wasteland talk" slider (every dialogue of ours that is
                               # only ever said unprompted: not one the player starts by talking to someone)
+SPOKE_CODE = 19120             # effect: the speaker has had their say (value: the secret they let slip, from 1; 0 none; OwnVoice.cs, 2.198)
+# One person, one voice (2.198). The talk check's value says more than yes: 2 instead of 1, the speaker must have rested since their last line;
+# tens and hundreds, the line belongs to secret n of m, and everybody has at most one of those their kind may keep.
+SEES_SQUAD = {"EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ALLY_PLAYER"}
+SECRETS = (("ds_prag_", "ds_doubt_"), ("ds_sib_", "ds_doubter_"), ("ds_tc_", "ds_rk_"), ("ds_hash_", "ds_framed_"))
+# Said however lately they spoke: warnings and demands (heat, tolls, contraband, the night watch, a duel) and captives. So are news (paced per
+# person already) and anything that does something when it's said.
+NO_REST = ("ht_", "gb_toll", "gb_br_", "nt_hn_guard", "nt_uc_guard", "ev_ill", "gt_guard_toll", "qc_duel", "pc_", "nv_mercy", "nv_nomercy", "mm_feud")
 # The talk check is asked about the listener on these, so a hosted guest or someone at a card table isn't spoken to either (2.147).
 EVENTS_WITH_A_LISTENER = ("EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ENEMY_PLAYER", "EV_I_SEE_ALLY_PLAYER", "EV_I_SEE_ANIMAL_SQUAD",
                           "EV_I_SEE_RAGDOLL", "EV_I_DEFEATED_SQUAD")
@@ -640,6 +651,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             alms_replies[line_sid] = val
         elif key.startswith("deed:"):
             asid, val = _action_record(b, DEED_BASE + deeds.setdefault(key[5:], len(deeds))), int(value)
+        elif key == "tip":
+            asid, val = _action_record(b, TIP_CODE), int(value)
         elif key == "truce":
             asid, val = _action_record(b, TRUCE_CODE), int(value)
         elif key == "favour":
@@ -758,6 +771,10 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = job_givers.setdefault(job, len(job_givers) + 1) * (1 if kind == "jobgiver" else -1) - (NOT_THE_GIVER if kind == "notgavejob" else 0)
         elif key == "night":
             code = NIGHT_CODE
+        elif key == "unheld":
+            code = UNHELD_CODE
+        elif key == "tipdue":
+            code = TIP_CODE
         elif key == "carryingstranger":
             code = CARRYING_STRANGER_CODE
         elif key == "outnumbered":
@@ -772,6 +789,9 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             assert len(far_places) <= 200, "far-place codes ran into the squad-item range"
         elif key.startswith("newsreach:"):
             code = NEWSREACH_BASE + camp_outlaws.setdefault(key[10:], len(camp_outlaws))
+        elif key.startswith("incave:"):
+            code = INCAVE_BASE + camp_outlaws.setdefault(key[7:], len(camp_outlaws))
+            assert len(camp_outlaws) <= SCRIPT_LOCK - INCAVE_BASE, "in-cave codes ran into the script lock"
         elif key == "despised":
             code = DESPISED_CODE
         elif key == "giver":
@@ -815,6 +835,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         # who offers comes first: it drops everyone else in a squad before the dearer checks (roadmap 2.154)
         rec["ref"]["conditions"] = [(csid, int(value), 0, 0)] + held if key == "giver" else held + [(csid, int(value), 0, 0)]
         stats["helper_conditions"] = stats.get("helper_conditions", 0) + 1
+    cave_names = {c["name"] for c in camps if c.get("cave")}
+
     def camp_index(index, spec):
         return outlaws[spec["name"]] - OUTLAW_BASE if spec["name"] in outlaws else len(outlaws) + index
 
@@ -838,6 +860,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                 events.setdefault(dsid, set()).add(-1)
 
     gossip = 0
+    newsy = set()
     for b in builders:
         records = {r["sid"]: r for r in b.records}
         gates = {}
@@ -869,6 +892,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             if gate not in gates:
                 gates[gate] = _condition_record(b, gate, 0)
             r["ref"].setdefault("conditions", []).append((gates[gate], 1, 0, 0))
+            newsy.add(r["sid"])
             gossip += 1
             if gate == GOSSIP_UNCOUNTED:
                 continue
@@ -905,8 +929,11 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             who_of[c[0]].get("who") and who_of[c[0]]["condition name"] not in ASKS_NOBODY
             for c in dialogue["ref"].get("conditions", []) if c[0] in who_of)
 
+    sees_squad = {B._enum(B.EV, name, "event") for name in SEES_SQUAD}
+    voiced = []                                                              # (builder, records, dialogue, secret) that count as said
     for b in builders:
         local = {r["sid"]: r for r in b.records}
+        does_something = {r["int"]["action name"] for r in b.records if "action name" in r["int"]}
         for r in b.records:
             if r["type"] != B.T_DIALOGUE:
                 continue
@@ -914,8 +941,12 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             # A wanted raider's threat starts the fight (content.py HUNT_THE_SQUAD): the talk amount must not decide whether they attack.
             if evs and talk_to_me not in evs and not (r["name"].startswith("ol_") and r["name"].endswith("_taunt_stranger") and
                                                       _performs_action(r, local, {B.DA["DA_ATTACK_CHASE_FOREVER"]})):
+                rests = evs <= sees_squad and r["sid"] not in newsy and not r["name"].startswith(NO_REST) and not _performs_action(r, local, does_something)
+                secret, of = next(((group.index(p) + 1, len(group)) for group in SECRETS for p in group if r["name"].startswith(p)), (0, 0))
                 r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [
-                    (_condition_record(b, TALK_CODE, 0, who=1 if listener_known(r, evs) else 0), 1, 0, 0)]
+                    (_condition_record(b, TALK_CODE, 0, who=1 if listener_known(r, evs) else 0), (2 if rests else 1) + 10 * secret + 100 * of, 0, 0)]
+                if rests or secret:
+                    voiced.append((b, local, r, secret))
                 talk += 1
             for feature, test in FEATURE_GATES:
                 if test(r["name"]):
@@ -979,6 +1010,25 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             r["ref"].setdefault("conditions", []).append((gate, 1, 0, 0))
     if alms_replies:
         _add_alms_quotes(by_sid_builder, alms_replies)
+    # The first voiced line along each branch marks its speaker as having spoken (effects run as a line is said). Last, so the checks above for
+    # lines that do something don't count it.
+    spoke, marked = {}, {}
+    for b, local, r, secret in voiced:
+        pending = [sid for sid, *_ in r["ref"].get("lines", [])]
+        while pending:
+            sid = pending.pop()
+            if (line := local.get(sid)) is None:
+                continue
+            if sid in marked:
+                assert marked[sid] == secret, f"{r['name']}: a line shared by two secrets"
+            elif line["int"].get("speaker") == B.TK["T_ME"] and any(line["str"].values()):
+                marked[sid] = secret
+                if id(b) not in spoke:
+                    spoke[id(b)] = _action_record(b, SPOKE_CODE)
+                line["ref"]["effects"] = list(line["ref"].get("effects", [])) + [(spoke[id(b)], secret, 0, 0)]
+            else:
+                pending.extend(child for child, *_ in line["ref"].get("lines", []))
+    stats["rested_dialogues"], stats["secret_dialogues"] = sum(1 for *_, s in voiced if not s), sum(1 for *_, s in voiced if s)
     said_roots = _mark_said(builders, by_sid_builder, talk_to_me)
     stats["said_roots"] = sum(1 for n in said_roots if n)
 
@@ -1020,6 +1070,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "jobGivers": {"code": JOB_GIVER_CODE, "jobs": list(job_givers)} if job_givers else None,
         "pacifier": PACIFIER_CODE,
         "night": NIGHT_CODE,
+        "tip": TIP_CODE,
+        "unheld": UNHELD_CODE,
         "carryingStranger": CARRYING_STRANGER_CODE,
         "outnumbered": OUTNUMBERED_CODE,
         "animal": ANIMAL_CODE,
@@ -1042,7 +1094,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         # quest variables whose first change from 0 is a Recap moment (LwMod.RegisterVariables)
         "variableMoments": var_moments or {},
         # the "Living Wasteland talk" slider and the feature switches (LwMod.RegisterTalk)
-        "talk": {"code": TALK_CODE, "features": FEATURE_CODES, "victory": VICTORY_TALK_CODE},
+        "talk": {"code": TALK_CODE, "features": FEATURE_CODES, "victory": VICTORY_TALK_CODE, "spoke": SPOKE_CODE},
         # quests paid by the length of their route (LwMod.RegisterQuestRoutes): leg and pay effect codes per quest
         "questRoutes": [{"quest": q, "leg": QUESTLEG_BASE + i, "pay": QUESTPAY_BASE + i} for q, i in quests.items()],
         # harassment raids (Raids.cs): the raiding squad template, the faction it harasses, its state and town codes
@@ -1051,18 +1103,19 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         # the Atlas tab (Atlas.cs): places, people (with their CHARACTER ids) and the gossip lines the helper listens for
         "atlas": {"places": atlas["places"], "people": {n: {"id": p.get("id"), "epithet": p.get("epithet", ""), "place": p.get("place"),
                                                             "region": p.get("region"), "about": p.get("about", ""), "wantedFor": p.get("wanted_for"),
-                                                            "hidden": bool(p.get("hidden")), "vague": p.get("vague"), "outlaw": bool(p.get("outlaw"))}
+                                                            "hidden": bool(p.get("hidden")), "vague": p.get("vague"), "outlaw": bool(p.get("outlaw")), **({"cave": True} if p.get("cave") else {})}
                                                         for n, p in atlas["people"].items()},
                   "lines": atlas["lines"], "factions": atlas.get("factions", {})} if atlas else None,
         # where outlaw camps are and who the squad has struck (OutlawCamps.cs): codes CAMPTOWN/CAMPDIR/STRUCK + k
         "campNews": {"towns": camp_towns, "report": CAMP_REPORT if camp_reports else 0, "outlaws": [{"name": n, "town": CAMPTOWN_BASE + k, "dir": CAMPDIR_BASE + k, "struck": STRUCK_BASE + k,
-                                                       "pay": DISTPAY_BASE + k, "reach": REACH_BASE + k, "newsReach": NEWSREACH_BASE + k, "successor": SUCCESSOR_BASE + k, "tier": TIER_BASE + k, "reprisal": REPRISAL_BASE + k}
+                                                       "pay": DISTPAY_BASE + k, "reach": REACH_BASE + k, "newsReach": NEWSREACH_BASE + k, "successor": SUCCESSOR_BASE + k, "tier": TIER_BASE + k, "reprisal": REPRISAL_BASE + k,
+                                                       **({"inCave": INCAVE_BASE + k} if n in cave_names else {})}
                                                       for n, k in camp_outlaws.items()]},
         # moving outlaw camps (OutlawCamps.cs): the index is the outlaw-news index when the outlaw has news lines, so the camp and the
         # gossip agree on what the outlaw is doing; outlaws without news lines get indexes after those
         "camps": [{"index": camp_index(i, c),
                    "name": c["name"], "character": c["character"], "squad": c["squad"], "reprisal": c.get("reprisal"), "biomes": c["biomes"], "successor": c.get("successor"),
-                   **({"infiltrators": c["infiltrators"]} if "infiltrators" in c else {})}
+                   **{key: c[key] for key in ("infiltrators", "captive", "cave", "furniture", "lamp", "note", "goods", "stores", "guests") if key in c}}
                   for i, c in enumerate(camps)],
         "gossip": {"code": GOSSIP_CODE, "dialogues": gossip, "road": GOSSIP_ROAD, "civic": GOSSIP_CIVIC, "writtenChance": True,
                    "uncounted": GOSSIP_UNCOUNTED, "delivery": GOSSIP_DELIVERY, "rival": GOSSIP_RIVAL},

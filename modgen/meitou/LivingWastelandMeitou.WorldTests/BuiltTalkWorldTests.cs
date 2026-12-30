@@ -172,6 +172,46 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         Assert.False(MeetsStanding(fails), $"{rootName} should fail at {fails}.");
     }
 
+    // heard in a player's log (Meitou #4353): a guard told a slave the light had set them free, and bandits a squad without a pack that theirs looked heavy
+    [SkippableFact]
+    public void Release_and_pack_lines_fit_who_hears_them()
+    {
+        var db = LoadFixture(out _);
+        if (db is null) throw new SkipException("can't run here: db is null");
+        var data = PopulationData.Create(db, []);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        world.Player.Faction = data.PlayerFaction;
+        var traveller = W.Spawn(world, "Traveller", data.PlayerFaction, Vector3.Zero);
+        var speaker = W.Spawn(world, "Speaker", data.Factions.Select((f, index) => (f, index)).First(p => p.f.Name == "Dust Bandits").index, Vector3.UnitX);
+        world.RunTicks(2);
+        var (speakerCold, cold) = (world.Characters.Cold(speaker.Slot)!, world.Characters.Cold(traveller.Slot)!);
+        var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
+        var state = Activator.CreateInstance(conversation, nonPublic: true)!;
+        conversation.GetField("Npc", Instance)!.SetValue(state, speaker);
+        conversation.GetField("Player", Instance)!.SetValue(state, traveller);
+        var check = typeof(DialogueSystem).GetMethod("Condition", Instance)!;
+        bool Passes(DialogueNode node, int condition) =>
+            node.Conditions.Where(c => c.Condition == condition).All(c => check.Invoke(talk, [world, state, c, speaker, speakerCold, traveller]) is true);
+
+        const int IsSlave = 59, Backpacks = 37;
+        var released = db.OfType((FcsRecordType)18).Where(r => r.Name.StartsWith("pc_free_", StringComparison.Ordinal))
+            .Select(r => data.Dialogue.Node(r.StringId)!).ToArray();
+        Assert.Equal(5, released.Length);
+        Assert.All(released, n => Assert.True(Passes(n, IsSlave)));
+        cold.SlaveState = 1;
+        Assert.All(released, n => Assert.False(Passes(n, IsSlave)));
+        cold.SlaveState = 0;
+
+        var heavy = db.OfType((FcsRecordType)18).Where(r => r.Name.StartsWith("nv_nomercy_", StringComparison.Ordinal))
+            .SelectMany(r => data.Dialogue.Node(r.StringId)!.Children).Where(n => n.Conditions.Any(c => c.Condition == Backpacks)).ToArray();
+        Assert.Equal(5, heavy.Length);
+        cold.Inventory = new Meitou.Simulation.Items.Inventory();
+        Assert.All(heavy, n => Assert.False(Passes(n, Backpacks)));
+        cold.Inventory.Items.Add(new Meitou.Simulation.Items.ItemInstance { Record = "bag", Name = "Small Backpack", Section = "backpack_attach" });
+        Assert.All(heavy, n => Assert.True(Passes(n, Backpacks)));
+    }
+
     [SkippableFact]
     public void Captives_keep_local_talk_and_skip_distant_service_gossip()
     {
@@ -278,7 +318,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(turn, DialogueEvents.PlayerTalkToMe);
             conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
             object?[] args = [world, turn, set.For(DialogueEvents.PlayerTalkToMe), 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var chosen = pick.Invoke(talk, args);
             return ((DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen))?.Record.Name;
         }
@@ -336,7 +376,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(turn, 3);
             conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
             object?[] args = [world, turn, set.For(3), 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var chosen = pick.Invoke(talk, args);
             return (DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen);
         }
@@ -404,7 +444,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
             conversation.GetField("Event", Instance)!.SetValue(turn, DialogueEvents.PlayerTalkToMe);
             conversation.GetProperty("DryRun", Instance)?.SetValue(turn, true);
             object?[] args = [world, turn, choices, 0, null];
-            if (pick.GetParameters().Length == 6) args = [.. args, true];
+            args = W.Filled(pick, args);
             var chosen = pick.Invoke(talk, args);
             return (DialogueNode?)chosen?.GetType().GetProperty("Root", Instance)?.GetValue(chosen);
         }
@@ -436,7 +476,6 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
         ];
         var conversation = typeof(DialogueSystem).GetNestedType("Conversation", BindingFlags.NonPublic)!;
         var pick = typeof(DialogueSystem).GetMethod("Pick", Instance)!;
-        bool hasRetarget = pick.GetParameters().Length == 6;
         foreach (var (recordId, factionId, template, leader, guard, needsOffer) in probes)
         {
             var record = db.Find(recordId);
@@ -465,7 +504,7 @@ public sealed class BuiltTalkWorldTests(ITestOutputHelper output)
                 conversation.GetField("Event", Instance)!.SetValue(state, DialogueEvents.PlayerTalkToMe);
                 conversation.GetProperty("DryRun", Instance)?.SetValue(state, true);
                 object?[] pickArgs = [world, state, choices, 0, null];
-                if (hasRetarget) pickArgs = [.. pickArgs, true];
+                pickArgs = W.Filled(pick, pickArgs);
                 var picked = pick.Invoke(talk, pickArgs);
                 return (DialogueNode?)picked?.GetType().GetProperty("Root", Instance)?.GetValue(picked);
             }

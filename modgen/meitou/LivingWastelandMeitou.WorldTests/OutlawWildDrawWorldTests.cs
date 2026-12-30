@@ -105,4 +105,42 @@ public sealed class OutlawWildDrawWorldTests
         if (leads || claimed) world.Uniques.TryClaim("isolde-t");
         Assert.Equal(lost, OutlawCampsSystem.LostItsLeader(world, Isolde, camp));
     }
+
+    // 2026-12-29, the bench on Meitou 0.57.0: a Dust Bandit out of Rennik Salt's own band became the rival Vance, and that band Vance's party.
+    [SkippableTheory]
+    [InlineData(false, false)]     // the outlaw isn't in it: not their camp, so never removed, held or moved
+    [InlineData(true, true)]       // the outlaw is in it: it is theirs, but free to hunt
+    [InlineData(true, false)]      // the hunt is over: held in camp again
+    public void A_band_that_follows_a_rival_is_not_held_as_the_outlaws_camp(bool leads, bool hunting)
+    {
+        if (!Pursuit.HasTags) throw new SkipException("Meitou without marks on parties");
+        const string rival = "Merrow the Unbowed";
+        bool camps = LwMod.Settings.OutlawCamps, on = LwMod.Settings.Rivals;
+        try
+        {
+            LwMod.Settings.OutlawCamps = LwMod.Settings.Rivals = true;
+            var data = Wilds();
+            var set = StandardSystems.Build(data, new OpenGroundWalkability((_, _) => 150), new StandardSystemOptions { Parts = StandardParts.Population | StandardParts.Movement });
+            var rivals = new RivalsSystem(data) { Population = set.Population };
+            using var world = new SimWorld(new WorldSettings { Seed = 3, Threads = 1, PublishSnapshots = false, MinPartitionSize = 4 }, new OpenGroundWalkability((_, _) => 150),
+                [rivals, new OutlawCampsSystem([Isolde], set.Population, data)]);
+            world.Player.Faction = W.Player;
+            W.Spawn(world, "Leaf", W.Player, new Vector3(100000, 150, 100000));
+            var stored = new StoredSquad { Name = "band" };
+            stored.Members.Add(new StoredMember(new CharacterCold { Name = rival, RecordId = "man-t", Faction = W.Bandits }, Vector3.One, 0, true));
+            if (leads) stored.Members.Add(new StoredMember(new CharacterCold { Name = "Isolde Marr", RecordId = "isolde-t", Faction = W.Bandits }, Vector3.One, 0, true));
+            var band = new Platoon { Id = world.Platoons.NextId(), Origin = -1, Key = 1, TemplateId = "gang-t", Faction = W.Bandits, State = PlatoonState.Unloaded, Stored = stored, Persistent = true };
+            world.Platoons.Add(band);
+            Pursuit.Mark(band, "lw:rival:" + rival);
+            if (leads) world.Uniques.TryClaim("isolde-t");
+            rivals.Read(W.SavedRival(rival, "lost an arm to your squad", hunting ? 1 : 0, 0, 0, next: world.GameHours + 48));
+            band.WaitLeft = 0;
+
+            world.RunTicks(700);
+
+            Assert.Same(band, world.Platoons.Find(band.Id));
+            Assert.Equal(leads && !hunting, band.WaitLeft > 1000);
+        }
+        finally { (LwMod.Settings.OutlawCamps, LwMod.Settings.Rivals) = (camps, on); }
+    }
 }

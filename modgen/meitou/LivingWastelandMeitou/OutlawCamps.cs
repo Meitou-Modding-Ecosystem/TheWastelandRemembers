@@ -22,7 +22,11 @@ namespace LivingWasteland.MeitouMod;
 
 /// <summary>One outlaw's camp entry from lw_codes.json: its news index, name, character and squad template ids, region (biome group) ids.</summary>
 public sealed record CampCode(int Index, string Name, string Character, string Squad, List<string> Biomes, string? Reprisal = null,
-    SuccessorCode? Successor = null, string? Infiltrators = null);
+    SuccessorCode? Successor = null, string? Infiltrators = null, string? Captive = null, bool Cave = false,
+    List<string>? Furniture = null, string? Lamp = null, string? Note = null, List<CaveGoods>? Goods = null, List<CaveGoods>? Stores = null, string? Guests = null);
+
+/// <summary>Something a cave outlaw keeps lying about: an item and how many (OutlawCamps.Caves.cs).</summary>
+public sealed record CaveGoods(string Item, int Count);
 
 /// <summary>One of the gang who takes over the outlaw's ground some days after the outlaw dies or is jailed: a unique character of its own and
 /// its squad, placed only by the helper (never in a spawn list).</summary>
@@ -31,7 +35,7 @@ public sealed record SuccessorCode(string Name, string Character, string Squad, 
 /// <summary>The outlaws the camp gossip names (lw_codes.json "campNews"): the towns its word swaps list, and each outlaw's three codes.</summary>
 public sealed record CampNewsTable(List<string> Towns, List<CampNewsCode> Outlaws, int Report = 0);
 public sealed record CampNewsCode(string Name, int Town, int Dir, int Struck, int Pay = 0, int Reach = 0, int Tier = 0, int Reprisal = 0, int NewsReach = 0,
-    int Successor = 0);
+    int Successor = 0, int InCave = 0);
 
 public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, PopulationSystem? population, PopulationData? data)
     : ICombatHitObserver, IModSaveData, IStateHashed
@@ -61,6 +65,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         foreach (var o in outlaws)
         {
             var state = world.Uniques.StateOf(o.Character);
+            if (state == UniqueState.Alive && Unsettled(o)) continue;       // not in this world (yet): without Excavation they never are
             bool succeeded = o.Successor is not null && SuccessorActive(world, o.Index);
             bool enslaved = state == UniqueState.Alive ? InChains(o.Character)
                 : succeeded && InChains(o.Successor!.Character);
@@ -111,7 +116,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     public bool StruckByOthers(World world, string name, bool bloodied, string by = "")
     {
         var o = outlaws.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
-        if (o is null || world.Uniques.StateOf(o.Character) != UniqueState.Alive && !(o.Successor is not null && SuccessorActive(world, o.Index))) return false;
+        if (o is null || o.Cave || world.Uniques.StateOf(o.Character) != UniqueState.Alive && !(o.Successor is not null && SuccessorActive(world, o.Index))) return false;
         // their own people don't strike them (Dustlife's Slave Trader patrols walk past Slave Trader outlaws' camps)
         if (by.Length > 0 && ApiRows(world).First(r => (string)r["Name"] == o.Name)["Faction"] is string { Length: > 0 } own &&
             WarNews.SameFaction(EnglishNames.Faction(by.Trim()), EnglishNames.Faction(own))) return false;
@@ -127,7 +132,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     {
         var o = outlaws.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)
             || string.Equals(x.Successor?.Name, name, StringComparison.OrdinalIgnoreCase));
-        if (o is null) return (-1, "unknown");
+        if (o is null || o.Cave) return (-1, "unknown");      // nobody else's war band finds its way down there
         var row = ApiRows(world).First(r => (string)r["Name"] == o.Name);
         string status = (string)row["Status"];
         var core = LwState.For(world).Core;
@@ -164,7 +169,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
                 // the old spot empty. Word that's out of date says so (the new place isn't given away)
                 bool moved = book.Get(o.Index) is { } now && MovedFrom(now.X, now.Z, place.X, place.Z);
                 yield return new MapMark(MarkKind.Outlaw, place.X, place.Z, o.Name,
-                    $"\tOutlaw's camp\n\t{place.Line(world.GameHours)}{(moved ? "\n\tThey may have moved on since." : "")}", 1);
+                    $"\t{(o.Cave ? "Outlaw's cave" : "Outlaw's camp")}\n\t{place.Line(world.GameHours)}{(moved ? "\n\tThey may have moved on since." : "")}", 1);
             }
     }
 
@@ -200,6 +205,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     internal World? LastWorld;
 
     readonly CampBook book = new();
+    readonly bool hasCaves = outlaws.Any(o => o.Cave);
 
     /// <summary>The reprisal parties out after the squad, by outlaw name (WastelandApi).</summary>
     internal IEnumerable<(string Outlaw, float X, float Z)> ReprisalParties() =>
@@ -232,7 +238,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             foreach (var p in world.Platoons.All)
                 if (p is not null && p.SquadId == victim.SquadId) { bySquad.TryGetValue(p.TemplateId, out o); break; }
         }
-        if (o is null) return;
+        if (o is null || o.Cave) return;                     // they don't move camp or send men after anyone
         bool bloodied = victim.Medical is { } m && (m.Dead || m.Incapacitated);
         blows.Add((o.Index, bloodied));
     }
@@ -241,7 +247,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
 
     /// <summary>What an outlaw is doing in this world (the news roll, unless the squad shook them lately).</summary>
     public int DoingOf(World world, int outlaw) =>
-        outlaws.FirstOrDefault(o => o.Index == outlaw) is { } person && InChains(person.Character)
+        outlaws.FirstOrDefault(o => o.Index == outlaw) is { } person && (person.Cave || InChains(person.Character))
             ? 0 : CampRules.Doing(world.Seed, outlaw, world.GameHours, book.StruckOf(outlaw));
 
     /// <summary>For the dialogue conditions when no system has ticked yet: the plain news roll.</summary>
@@ -310,7 +316,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             var reprisal = new Reprisal(o.Index, now, at.X, at.Z);
             book.Sent(reprisal with { Tagged = Pursuit.Mark(party, ReprisalTag(reprisal)) }, mark?.Hours ?? now);
             PlayTestShortcuts.ReprisalSent(world, o.Character);
-            world.PostShown($"Word on the road: {o.Name} has not forgotten you. Men are coming.");
+            world.PostRoadAlert($"Word on the road: {o.Name} has not forgotten you. Men are coming.", keep: true);
             LwMod.Log($"outlaw reprisal: {o.Name} sent a party from {at.X:0} {at.Z:0}, day {now / 24:0.0}");
             RecapLink.Moment($"{o.Name} sent men after your squad.", "the road", 70);
         }
@@ -444,7 +450,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         PursuitWins.Ended(world, tag);
         book.Done(reprisal);
         parties.Forget((reprisal.Outlaw, reprisal.SentHours));
-        world.PostShown($"The men {outlaw} sent after your squad are gone. The road finished them first.");
+        world.PostRoadAlert($"The men {outlaw} sent after your squad are gone. The road finished them first.", keep: true);
         PlaytestLog.Event(world, "outlaw reprisal", tag, "wiped out off screen", outlaw);
     }
 
@@ -470,7 +476,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         float best = Math.Max(1, LwMod.Settings.NewsReach) * CampRules.Km;
         foreach (var outlaw in outlaws)
         {
-            if (book.Get(outlaw.Index) is not { } camp || speaker.RecordId == outlaw.Character ||
+            if (outlaw.Cave || book.Get(outlaw.Index) is not { } camp || speaker.RecordId == outlaw.Character ||
                 world.Uniques.StateOf(outlaw.Character) != UniqueState.Alive ||
                 JoinedPlayer(world, outlaw) || InChains(outlaw.Character)) continue;
             float distance = Vector2.Distance(new Vector2(camp.X, camp.Z), new Vector2(at.X, at.Z));
@@ -481,25 +487,26 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         return closest;
     }
 
-    /// <summary>Whoever leads a gang that is out raiding or taking on men within the news reach of a place, raiders first, then the nearest:
+    /// <summary>Whoever leads a gang that is up to something within the news reach of a place, raiders first, then those taking on men, then the nearest:
     /// what a townsman asked for news has left when the board is empty and no camp is known (moving camps are off by default). Meitou #3428:
     /// asked twice on days 69 to 71, with two dozen outlaws about, people said "Same as ever." both times.</summary>
-    internal List<(string Name, bool Raiding)> LocalDoings(World world, CharacterCold speaker, Vector3 at)
+    internal List<(string Name, int Doing)> LocalDoings(World world, CharacterCold speaker, Vector3 at)
     {
         float reach = Math.Max(1, LwMod.Settings.NewsReach) * CampRules.Km;
-        var near = new List<(string Name, bool Raiding, float Distance)>();
+        var near = new List<(string Name, int Doing, float Distance)>();
         foreach (var o in outlaws)
         {
-            bool alive = world.Uniques.StateOf(o.Character) == UniqueState.Alive;
-            if (JoinedPlayer(world, o) || !alive && !SuccessorLeads(world, o.Index)) continue;
+            bool alive = world.Uniques.StateOf(o.Character) == UniqueState.Alive && !JoinedPlayer(world, o);
+            if (!alive && !SuccessorLeads(world, o.Index)) continue;
             string character = alive ? o.Character : o.Successor!.Character;
             if (speaker.RecordId == character || InChains(character)) continue;
             int doing = DoingOf(world, o.Index);
-            if (doing is not (1 or 3)) continue;
+            if (doing is not (OutlawNews.Raiding or OutlawNews.Gathering or OutlawNews.LyingLow or OutlawNews.Wounded)) continue;
             float distance = DistanceToGround(o.Index, at.X, at.Z);
-            if (distance <= reach) near.Add((alive ? o.Name : o.Successor!.Name, doing == 1, distance));
+            if (distance <= reach) near.Add((alive ? o.Name : o.Successor!.Name, doing, distance));
         }
-        return near.OrderByDescending(n => n.Raiding).ThenBy(n => n.Distance).Select(n => (n.Name, n.Raiding)).ToList();
+        return near.OrderBy(n => n.Doing switch { OutlawNews.Raiding => 0, OutlawNews.Gathering => 1, _ => 2 }).ThenBy(n => n.Distance)
+            .Select(n => (n.Name, n.Doing)).ToList();
     }
 
     (int Town, int Dir) Place(int outlaw)
@@ -519,6 +526,8 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     public float DistanceToGround(int outlaw, float x, float z)
     {
         float best = float.MaxValue;
+        if (CodeOf(outlaw) is { Cave: true } inCave)         // the way in, and nowhere at all until they have a cave
+            return homes.TryGetValue(inCave.Character, out var home) ? Vector2.Distance(new(home.X, home.Z), new(x, z)) : best;
         if (book.Get(outlaw) is { } e) best = MathF.Sqrt((e.X - x) * (e.X - x) + (e.Z - z) * (e.Z - z));
         if (data?.Biomes is not null && outlaws.FirstOrDefault(o => o.Index == outlaw) is { } code)
         {
@@ -530,6 +539,47 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         }
         return best;
     }
+
+    /// <summary>How far whoever offers a contract is from the outlaw: from their camp or their squad where one is out in the world (it may be
+    /// at the other end of their ground), else from their ground. The outlaw is then placed on the near side of it.</summary>
+    public float DistanceToOffer(World world, int outlaw, float x, float z)
+    {
+        if (Unsettled(outlaw)) return float.MaxValue;
+        if (book.Get(outlaw) is { } camp) return MathF.Sqrt((camp.X - x) * (camp.X - x) + (camp.Z - z) * (camp.Z - z));
+        if (outlaws.FirstOrDefault(o => o.Index == outlaw) is { } code &&
+            SquadsOut(world).TryGetValue(code.Successor is { } heir && SuccessorLeads(world, outlaw) ? heir.Squad : code.Squad, out var at))
+            return Vector2.Distance(at, new Vector2(x, z));
+        return DistanceToGround(outlaw, x, z);
+    }
+
+    World? squadsOutIn;
+    long squadsOutTick = -1;
+    readonly Dictionary<string, Vector2> squadsOut = new(StringComparer.Ordinal);
+
+    /// <summary>Where each outlaw's squad is now, read once a tick: everyone in sight is asked about every contract.</summary>
+    Dictionary<string, Vector2> SquadsOut(World world)
+    {
+        if (ReferenceEquals(squadsOutIn, world) && squadsOutTick == (long)world.Tick) return squadsOut;
+        squadsOutIn = world;
+        squadsOutTick = (long)world.Tick;
+        squadsOut.Clear();
+        if (squadLeaders is null)
+        {
+            squadLeaders = new(StringComparer.Ordinal);
+            foreach (var o in outlaws)
+            {
+                squadLeaders.TryAdd(o.Squad, o.Character);
+                if (o.Successor is { } heir) squadLeaders.TryAdd(heir.Squad, heir.Character);
+            }
+        }
+        foreach (var p in world.Platoons.All)
+            if (p is not null && !p.Dead && !p.Imprisoned && squadLeaders.TryGetValue(p.TemplateId, out var leader) && !HeldByAnotherMod(p) &&
+                !ARivalsWithout(world, leader, p) &&
+                (IsPersistent(p) || !squadsOut.ContainsKey(p.TemplateId))) squadsOut[p.TemplateId] = p.Position;
+        return squadsOut;
+    }
+
+    Dictionary<string, string>? squadLeaders;
 
     // ---- successors ----
 
@@ -556,7 +606,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         string? town = at is { } point ? deeds.TownAt(point).Town : null;
         string description = $"{outlaw.Name} was killed{(faction.Length > 0 ? $" by {faction}" : "")}{(town is null ? " on the road" : $" near {town}")}.";
         deeds.Record.Note(description, world.GameHours, town ?? "the road");
-        deeds.Pending.Add("Word on the road: " + description);
+        if (LwMod.Settings.RoadAlerts) deeds.Pending.Add("Word on the road: " + description);
         PlaytestLog.Event(world, "outlaw", record, "killed off screen", faction);
     }
 
@@ -589,7 +639,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     public bool SuccessorActive(World world, int index)
     {
         if (outlaws.FirstOrDefault(x => x.Index == index) is not { Successor: { } sc }) return false;
-        return LwState.For(world).Core.Get(UpKey(index)) == 1 && world.Uniques.StateOf(sc.Character) == UniqueState.Alive;
+        return LwState.For(world).Core.Get(UpKey(index)) == 1 && CanLead(world, sc);
     }
 
     CampCode? CodeOf(int index) => outlaws.FirstOrDefault(x => x.Index == index);
@@ -599,7 +649,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     internal static string? LoggedAs(World world, int index, string name)
     {
         if (For(world) is not { } camps || camps.CodeOf(index) is not { } o ||
-            world.Uniques.StateOf(o.Character) != UniqueState.Dead) return name;
+            world.Uniques.StateOf(o.Character) != UniqueState.Dead && !JoinedPlayer(world, o)) return name;
         return o.Successor is { } sc && camps.SuccessorActive(world, index) ? $"{sc.Name} (after {name})" : null;
     }
 
@@ -619,8 +669,10 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         towns ??= d.Sites.Select(s => (s.Position.X, s.Position.Z)).ToList();
         foreach (var o in outlaws)
         {
-            if (o.Successor is not { } sc || JoinedPlayer(world, o) || HeldTruth.Unsettled(world, o.Character)) continue;
-            if (world.Uniques.StateOf(o.Character) == UniqueState.Alive)
+            if (o.Successor is not { } sc || HeldTruth.Unsettled(world, o.Character)) continue;
+            // one who joined the squad is as gone to the gang as a jailed one
+            bool joined = JoinedPlayer(world, o);
+            if (!joined && world.Uniques.StateOf(o.Character) == UniqueState.Alive)
             {
                 // back on their feet before anyone took over: the wait starts afresh next time
                 if (core.Get(UpKey(o.Index)) != 1)
@@ -646,10 +698,10 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             {
                 core.Set(DownKey(o.Index), day + 1);
                 bool bySquad = SquadKilled.Contains(o.Character);
-                LwMod.Log($"outlaw successors: {o.Name} is gone (day {day}{(bySquad ? ", killed by the squad" : "")}); {sc.Name} takes over in a few days");
+                LwMod.Log($"outlaw successors: {o.Name} is gone (day {day}{(joined ? ", in the squad" : bySquad ? ", killed by the squad" : "")}); {sc.Name} takes over in a few days");
                 // killed by someone else: say so, once the squad has heard of them (the squad's own kills are in its record already)
                 if (!bySquad && core.Get(RoadDeathKey(o.Index)) == 0 && world.Uniques.StateOf(o.Character) == UniqueState.Dead && RecordHost.AtlasList.Contains($"@@w:{o.Name}|", StringComparison.Ordinal))
-                    world.PostShown($"Word on the road: {o.Name} is dead, and not by your hand. Someone else got there first.");
+                    world.PostRoadAlert($"Word on the road: {o.Name} is dead, and not by your hand. Someone else got there first.", keep: true);
                 continue;
             }
             int up = core.Get(UpKey(o.Index));
@@ -681,7 +733,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             core.Set(UpKey(o.Index), 1);
             PlayTestShortcuts.ClearSuccessor(world, o.Character);
             core.Set(AtKey(o.Index), (int)world.GameHours + 1);
-            world.PostShown($"Word on the road: {sc.Name} has taken over {o.Name}'s gang.");
+            world.PostRoadAlert($"Word on the road: {sc.Name} has taken over {o.Name}'s gang.", keep: true);
             RecapLink.Moment($"{sc.Name} took over {o.Name}'s gang.", "the wastes", 55);
             LwMod.Log($"outlaw successors: {sc.Name} took over {o.Name}'s gang at {at.X:0} {at.Z:0}, day {day}");
         }
@@ -726,8 +778,8 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
                 p.Persistent = false;                  // back in the ranks: their squad goes its own way
                 if (p.State == PlatoonState.Unloaded) p.WaitLeft = 0;
             }
-        world.PostShown(led ? $"Word on the road: {o.Name} is out and has the gang back. {sc.Name} stepped down."
-            : $"Word on the road: {o.Name} is out and has the gang back.");
+        world.PostRoadAlert(led ? $"Word on the road: {o.Name} is out and has the gang back. {sc.Name} stepped down."
+            : $"Word on the road: {o.Name} is out and has the gang back.", keep: true);
         RecapLink.Moment($"{o.Name} got out and took the gang back.", "the wastes", 55);
         LwMod.Log($"outlaw successors: {o.Name} has the gang back; {sc.Name} {(led ? "stepped down" : "was gone already")}");
         return true;
@@ -736,6 +788,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     /// <summary>Keeps the successor's gang in the world and moving while they lead.</summary>
     void KeepOut(World world, PopulationSystem pop, PopulationData d, CampCode o, SuccessorCode sc, List<(float X, float Z)> players)
     {
+        if (!CanLead(world, sc) && world.Uniques.StateOf(sc.Character) == UniqueState.Alive) return;     // with the squad now: no gang to keep
         // a successor's squad never loaded near the squad is not in Meitou's save: after a load, place it again on the ground (once)
         if (!ReferenceEquals(remadeIn, world)) { remadeSuccessors.Clear(); remadeIn = world; }
         bool there = world.Platoons.All.Any(x => x is not null && !x.Dead && x.TemplateId == sc.Squad);
@@ -801,6 +854,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     /// <summary>How much the outlaw's price has grown (0 to 1: up to double), from the stretches it spent raiding.</summary>
     public double GrowthOf(World world, int outlaw)
     {
+        if (CodeOf(outlaw) is { Cave: true }) return 0;      // they raid nobody we hear of, so the price stays put
         long now = OutlawNews.Period(outlaw, world.GameHours);
         if (!raids.TryGetValue(outlaw, out var r) || r.Period != now)
             raids[outlaw] = r = (now, CampRules.RaidingStretches(world.Seed, outlaw, world.GameHours));
@@ -817,7 +871,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         var table = world.Characters;
         foreach (var o in outlaws)
         {
-            if (InChains(o.Character)) continue;
+            if (InChains(o.Character) || JoinedPlayer(world, o)) continue;      // nobody raids for them any more, so their price stays put
             // a price grown to a fortune is a moment for Recap (tiers 2 and 3; the first pass after a load only notes where each stands)
             int tier = world.Uniques.StateOf(o.Character) == UniqueState.Alive ? TierOf(world, o.Index) : 0;
             // only for an outlaw the squad has heard of (listed in the Atlas, not a blur): an unknown name means nothing in a recap
@@ -927,7 +981,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         List<(int Id, string Name, float Distance)>? away = null;
         foreach (var p in world.Platoons.All)
         {
-            if (p is null || p.Dead || p.SquadId >= 0 || IsPersistent(p) || !squads.TryGetValue(p.TemplateId, out var name)) continue;
+            if (p is null || p.Dead || p.SquadId >= 0 || IsPersistent(p) || HeldByAnotherMod(p) || !squads.TryGetValue(p.TemplateId, out var name)) continue;
             float nearest = players.Min(q => Vector2.Distance(new Vector2(q.X, q.Z), p.Position));
             if (nearest < GraceKeepAway) (away ??= []).Add((p.Id, name, nearest));
         }
@@ -971,13 +1025,37 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         if (LwMod.Settings.OutlawSuccessors && world.Tick % PassEvery == 290 && population is not null && data?.Biomes is not null)
         {
             try { Successors(world, population, data); }
-            catch (Exception e) { LwMod.Log($"outlaw successors: skipped a pass after an error: {e.GetBaseException().Message}"); }
+            catch (Exception e) { LwMod.Log($"outlaw successors: skipped a pass after an error: {Trouble.Of(e, stack: false)}"); }
         }
         if (world.Tick % PassEvery == 190) TreadGround(world, Pursuit.Players(world));
+        if (hasCaves) dressed = world;
+        if (hasCaves && world.Tick % 30 == 17)
+        {
+            try
+            {
+                GiveBackStores(world);
+                if (homes.Count > 0)
+                {
+                    CageGuests(world);
+                    Greet(world, Pursuit.Players(world));
+                }
+            }
+            catch (Exception e) { LwMod.Log($"cave outlaws: skipped a look after an error: {Trouble.Of(e, stack: false)}"); }
+        }
+        if (hasCaves && world.Tick % PassEvery == 110 && population is not null && data?.Biomes is not null)
+        {
+            try { CavePass(world, population, data); }
+            catch (Exception e) { LwMod.Log($"cave outlaws: skipped a pass after an error: {Trouble.Of(e, stack: false)}"); }
+        }
         if (PlacesContractTargets && world.Tick % PassEvery == 200 && population is not null && data?.Biomes is not null)
         {
             try { ContractTargets(world, population, data); }
-            catch (Exception e) { LwMod.Log($"contract targets: skipped a pass after an error: {e.GetBaseException().Message}"); }
+            catch (Exception e) { LwMod.Log($"contract targets: skipped a pass after an error: {Trouble.Of(e, stack: false)}"); }
+        }
+        else if (LwMod.Settings.ContractTargets && LwMod.Settings.OutlawCamps && world.Tick % PassEvery == 200)
+        {
+            try { CampWord(world); }
+            catch (Exception e) { LwMod.Log($"contract targets: skipped word of a camp after an error: {Trouble.Of(e, stack: false)}"); }
         }
         if (!LwMod.Settings.OutlawCamps)
         {
@@ -999,7 +1077,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         {
             // never risk the game for this feature: switch it off and say why
             LwMod.Settings.OutlawCamps = false;
-            LwMod.Log($"outlaw camps: switched off after an error: {e.GetBaseException().Message}");
+            LwMod.Log($"outlaw camps: switched off after an error: {Trouble.Of(e)}");
             world.PostShown("Wasteland Remembers: outlaw camps hit an error and switched off (details in log.txt).");
         }
     }
@@ -1012,7 +1090,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         int alive = 0, made = 0, moved = 0;
         foreach (var o in outlaws)
         {
-            if (HeldTruth.Unsettled(world, o.Character)) continue;
+            if (o.Cave || HeldTruth.Unsettled(world, o.Character)) continue;
             if (world.Uniques.StateOf(o.Character) != UniqueState.Alive)
             {
                 if (book.Remove(o.Index)) LwMod.Log($"outlaw camps: {o.Name} is {world.Uniques.StateOf(o.Character).ToString().ToLowerInvariant()}; the camp is left to the world");
@@ -1054,6 +1132,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             present.Add(o.Index);
             platoon.Persistent = true;
             Visit(world, o, platoon, squad);
+            if (OutWithARival(world, platoon)) continue;
             if (platoon.State == PlatoonState.Loaded)
             {
                 Pin(world, platoon, entry);
@@ -1091,7 +1170,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         (bool, float) bestRank = (false, float.MaxValue);
         foreach (var p in world.Platoons.All)
         {
-            if (p is null || p.Dead || p.Imprisoned || p.TemplateId != o.Squad || HeldByAnotherMod(p)) continue;
+            if (p is null || p.Dead || p.Imprisoned || p.TemplateId != o.Squad || HeldByAnotherMod(p) || ARivalsWithout(world, o.Character, p)) continue;
             float dist = entry is null ? 0 : Vector2.Distance(p.Position, new Vector2(entry.X, entry.Z));
             var rank = (!IsPersistent(p), dist);
             if (best is null || rank.CompareTo(bestRank) < 0) { best = p; bestRank = rank; }
@@ -1118,14 +1197,16 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         return table.TryResolveNext(entry.Handle, out int slot) && table.Cold(slot) is { IsPlayer: true };
     }
 
-    (float X, float Z)? SpotFor(World world, PopulationData d, CampCode o, long period, int doing, (float X, float Z)? from = null)
+    (float X, float Z)? SpotFor(World world, PopulationData d, CampCode o, long period, int doing, (float X, float Z)? from = null, int? nearCell = null)
     {
         var walk = world.Walkability;
         // and away from every other camp (seen in the by play test: two rival outlaws' camps 30 m apart fought off screen, the loser's camp
         // was made again on the spot, and they fought again, about 120 times each)
         var others = book.All.Where(kv => kv.Key != o.Index).Select(kv => (kv.Value.X, kv.Value.Z)).ToList();
-        return CampRules.Spot(world.Seed, o.Index, period, doing, CellsOf(d, o), towns!,
-            (x, z) => walk.IsWalkable(x, z) && walk.GroundHeight(x, z) - walk.TerrainHeight(x, z) < 5f && CampRules.ApartFrom(others, x, z), from);
+        bool Open(float x, float z) => Pursuit.Walkable(world, x, z) && CampRules.ApartFrom(others, x, z);
+        (float X, float Z)? On(IReadOnlyList<(int X, int Z)> cells, Func<float, float, bool> ok, int tries) => CampRules.Spot(world.Seed, o.Index, period, doing, cells, towns!, ok, from, tries);
+        (float X, float Z)? In(IReadOnlyList<(int X, int Z)> cells) => On(cells, (x, z) => Open(x, z) && CampRules.Level(walk.TerrainHeight, x, z), CampRules.LevelTries) ?? On(cells, Open, CampRules.Tries);
+        return (nearCell is { } cell ? In(CampRules.NearestGround(CellsOf(d, o), cell)) : null) ?? In(CellsOf(d, o));
     }
 
     /// <summary>The region-map cells of the outlaw's regions (worked out once).</summary>
@@ -1155,16 +1236,19 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     }
 
     /// <summary>A new persistent, held-still stand-in for the outlaw's squad (the same steps the engine and Guild & Quests use).</summary>
-    static Platoon? Make(World world, PopulationSystem pop, PopulationData d, CampCode o, (float X, float Z) at, int doing)
+    static Platoon? Make(World world, PopulationSystem pop, PopulationData d, CampCode o, (float X, float Z) at, int doing) =>
+        MakeSquad(world, pop, d, o.Name, o.Squad, KeyOf(o), at, total => CampRules.Size(total, doing));
+
+    static Platoon? MakeSquad(World world, PopulationSystem pop, PopulationData d, string name, string squad, ulong key, (float X, float Z) at, Func<int, int> size)
     {
-        var record = d.Db.Find(o.Squad);
+        var record = d.Db.Find(squad);
         if (record is null)
         {
-            LwMod.Log($"outlaw camps: squad record {o.Squad} for {o.Name} is not in the game data; no camp");
+            LwMod.Log($"outlaw camps: squad record {squad} for {name} is not in the game data; no camp");
             return null;
         }
         var template = SquadTemplate.From(record);
-        var plan = SquadFactory.Plan(d.Db, template, pop.Settings.SquadSizeMultiplier, world.Seed, KeyOf(o), pop.States);
+        var plan = SquadFactory.Plan(d.Db, template, pop.Settings.SquadSizeMultiplier, world.Seed, key, pop.States);
         var (package, _) = AiCompat.JobsFor(d.Ai, template);
         // built by property name: see Pursuit.NewPlatoon (Platoon.Origin's setter changed between Meitou 0.17.3 and 0.23)
         var platoon = Pursuit.NewPlatoon(
@@ -1172,8 +1256,8 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             ("Origin", Pursuit.OriginFor(d, at.X, at.Z, template.Faction is { } f0 ? d.FactionIndex(f0) : -1)),
             ("TemplateId", template.Id),
             ("Faction", template.Faction is { } f ? d.FactionIndex(f) : -1),
-            ("Key", KeyOf(o)),
-            ("Size", CampRules.Size(plan.TotalMembers, doing)),
+            ("Key", key),
+            ("Size", size(plan.TotalMembers)),
             ("Position", new Vector2(at.X, at.Z)),
             ("Package", package?.Id),
             ("Job", PlatoonJob.None),
@@ -1247,26 +1331,50 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     {
         foreach (var o in outlaws)
         {
-            if (book.Get(o.Index) is not { } e) continue;
+            if (o.Cave || book.Get(o.Index) is not { } e) continue;
             var (cx, cz) = CampRules.CellOf(e.X, e.Z);
             string line = $"outlaw camp: {o.Name}, {DoingNames[e.Doing]}, at {e.X:0} {e.Z:0} (map cell {cx},{cz}), stretch {e.Period}";
             if (campLogged.TryGetValue(o.Index, out var last) && last == line) continue;
             campLogged[o.Index] = line;
             LwMod.Log(line);
         }
-        string summary = lastSummary + (LwMod.Settings.OutlawCamps ? "" : targetSummary) + CustodySummary();
+        string summary = lastSummary + (LwMod.Settings.OutlawCamps ? "" : targetSummary) + caveSummary + CustodySummary();
         if (!LwMod.Settings.OutlawReprisals) return summary;
         var senders = book.Reprisals.Select(r => outlaws.FirstOrDefault(o => o.Index == r.Outlaw)?.Name ?? "?").ToList();
         return summary + (senders.Count == 0 ? "; no outlaw has sent men after you" : $"; men out after you from {string.Join(", ", senders)}");
     }
 
-    public void Write(Stream stream) { using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true); book.Write(w); }
+    // "LWKO": the knockouts a crew is credited with for two game hours, after the book. They are hashed, so a save made inside those two
+    // hours has to keep them: lost, the world hashed differently after a load and the crew's people were told as nameless "Slavers".
+    const int KnockoutsTag = 0x4C574B4F;
+
+    public void Write(Stream stream)
+    {
+        using var w = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        book.Write(w, closeCustody: custodyKnockouts.Count > 0 || homes.Count + leftCaves.Count > 0);
+        if (custodyKnockouts.Count == 0 && homes.Count + leftCaves.Count == 0) return;
+        w.Write(KnockoutsTag);
+        w.Write(custodyKnockouts.Count);
+        foreach (var (record, source) in custodyKnockouts) { w.Write(record); w.Write(source.Crew); w.Write(source.Faction); w.Write(source.Hours); }
+        if (homes.Count + leftCaves.Count > 0)
+        {
+            CaveRules.Write(w, WithStores(homes));
+            CaveRules.Write(w, WithStores(leftCaves));
+        }
+    }
 
     public void Read(Stream stream)
     {
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         book.Read(r);
         custodyKnockouts.Clear();
+        homes.Clear();
+        leftCaves.Clear();
+        if (stream.Length - stream.Position < 2 * sizeof(int) || r.ReadInt32() != KnockoutsTag) return;
+        for (int count = r.ReadInt32(); count > 0 && stream.Position < stream.Length; count--)
+            custodyKnockouts[r.ReadString()] = (r.ReadString(), r.ReadInt32(), r.ReadDouble());
+        CaveRules.Read(r, homes);
+        CaveRules.Read(r, leftCaves);
     }
 
     public void Hash(ref StateHasher h)
@@ -1276,6 +1384,12 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         {
             h.Add(SquadRecord.StableHash(record)); h.Add(SquadRecord.StableHash(source.Crew)); h.Add(source.Faction); h.Add(source.Hours);
         }
+        foreach (var (who, home) in homes)
+        {
+            h.Add(SquadRecord.StableHash(who)); h.Add(SquadRecord.StableHash(home.Cave)); h.Add(home.InsideX); h.Add(home.InsideZ); h.Add(home.Claimed);
+            h.Add(home.NoteTaken ? 1 : 0); h.Add(home.GuestsHeld ? 1 : 0); h.Add(home.Pieces.Count);
+        }
+        foreach (string cave in leftCaves.Keys) h.Add(SquadRecord.StableHash(cave));
         h.Add(book.Struck.Count);
         foreach (var (k, st) in book.Struck) { h.Add(k); h.Add(st.Hours); h.Add(st.Bloodied ? 1 : 0); }
         h.Add(book.All.Count);

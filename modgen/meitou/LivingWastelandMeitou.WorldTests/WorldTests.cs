@@ -16,6 +16,10 @@ using SimWorld = Meitou.Simulation.World;
 /// <summary>Small synthetic worlds: a few records made in memory, open ground, the systems under test. No game files.</summary>
 static class W
 {
+    /// <summary>A private method's arguments with the later optional ones at their defaults: DialogueSystem.Pick got "retarget", then "firstOnly" (0.59.0).</summary>
+    internal static object?[] Filled(MethodInfo method, object?[] args) =>
+        [.. args, .. method.GetParameters().Skip(args.Length).Select(p => p.DefaultValue)];
+
     /// <summary>
     /// Makes a ModContext through its internal constructor with the arguments every Meitou release takes, later optional ones left null
     /// (nightly 20261212 added a session parameter; the tests passed six arguments and threw on it).

@@ -103,7 +103,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         catch (Exception e)
         {
             failed = true;
-            LwMod.Log($"atlas: stopped after an error: {e.GetBaseException().Message}");
+            LwMod.Log($"atlas: stopped after an error: {Trouble.Of(e)}");
         }
     }
 
@@ -131,7 +131,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             lastSeen[(b.Speaker, b.Text)] = world.GameHours;
             if (matcher!.Match(b.Text, out string named) is not { } subject) continue;
 
-            string? town = TownAt(at);
+            string? town = HeardAt(data, at);
             string where = town ?? "on the road";
             var heard = new Heard(b.Text.Trim(), where, world.GameHours);
             if (!GossipLink.Preview) GossipLink.Remember(world, b.Speaker, cold, town, heard.Text);
@@ -174,6 +174,24 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     }
 
     string? TownAt(Vector3 at) => data is not null && data.TownAt(at) is >= 0 and var t && t < data.Sites.Count ? data.Sites[t].Town.Name : null;
+
+    // The game counts someone who walked into a town as in it until they're half its radius past the edge (AiSystem.StayReach), and mods put
+    // halls out there: what was said in Guild & Quests' hall at Admag was kept as heard "on the road" (#4042's log).
+    const float StayReach = 1.5f;
+
+    internal static string? HeardAt(PopulationData? data, Vector3 at)
+    {
+        if (data is null) return null;
+        if (data.TownAt(at) is >= 0 and var t && t < data.Sites.Count) return data.Sites[t].Town.Name;
+        string? found = null;
+        float best = float.MaxValue;
+        foreach (var site in data.Sites)
+        {
+            float r = site.Town.Radius * StayReach, dx = site.Position.X - at.X, dz = site.Position.Z - at.Z, d = dx * dx + dz * dz;
+            if (d <= r * r && d < best) (found, best) = (site.Town.Name, d);
+        }
+        return found;
+    }
 
     // ---- the window's marks: pins and what the player has read, kept in the save (LwCore) ----
 
@@ -676,7 +694,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         yield return p.About;
         string where = p.Place is { } pl ? (inputs.KnowsPlace ? $"Found at {pl}" + (p.Region is { Length: > 0 } r ? $", {r}." : ".") : $"Somewhere in {places.GetValueOrDefault(pl)?.Region ?? "the wastes"}.")
             : $"Seen in {p.Region ?? "the wastes"}.";
-        if (p.Outlaw) where = $"Roams {p.Region}.";
+        if (p.Outlaw) where = p.Cave ? $"Lives in a cave somewhere in {p.Region}." : $"Roams {p.Region}.";
         yield return where;
         if (inputs.Camp is not null) yield return inputs.Camp;
         if (inputs.Fate.Length > 0) yield return "Now:" + inputs.Fate.TrimStart(',') + ".";
@@ -751,6 +769,7 @@ public static class GossipLink
 
     internal static void Queue(DialogueAct act)
     {
+        OwnVoiceSystem.Spoke(act.World, act.Speaker, 0);        // a rumour counts as having their say (2.198)
         if (!Preview || act.Effect.Value is not ((int)RumourTopic.Road or (int)RumourTopic.Civic)) return;
         act.World.Defer(new HearRumour(act.Speaker, (RumourTopic)act.Effect.Value) { Tick = act.World.Tick + 1 });
     }
@@ -782,8 +801,7 @@ public static class GossipLink
         foreach (var bubble in dialogue.PublishSpeech())
         {
             if (bubble.Speaker != speaker || string.IsNullOrWhiteSpace(bubble.Text)) continue;
-            string? town = data is not null && data.TownAt(at) is >= 0 and var site && site < data.Sites.Count
-                ? data.Sites[site].Town.Name : null;
+            string? town = AtlasSystem.HeardAt(data, at);
             Remember(world, speaker, cold, town, bubble.Text.Trim(), topic);
             return;
         }

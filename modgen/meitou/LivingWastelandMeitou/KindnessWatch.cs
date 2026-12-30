@@ -47,8 +47,11 @@ internal static class KindnessWatch
             KindnessKind.Saved => $"{helper} kept {actor.Name} from bleeding out.",
             _ => null,
         };
-        // "Cafrune kept Escaped Servant from bleeding out." four times in an hour (Meitou #3428): one line a day for people with the same name
-        if (story is not null && !deeds.Record.SaidLately(story, world.GameHours, 24)) deeds.Record.Note(story, world.GameHours, place);
+        // "Cafrune kept Escaped Servant from bleeding out." four times in an hour (Meitou #3428): one line a day for people with the same name,
+        // and one for a rescue however many hands were on it (#4182)
+        bool told = kind == KindnessKind.Saved ? deeds.Record.RescueTold(helper, actor.Name, world.GameHours)
+            : story is not null && deeds.Record.SaidLately(story, world.GameHours, 24);
+        if (story is not null && !told) deeds.Record.Note(story, world.GameHours, place);
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{id}"), kind.ToString(), $"{helper} helped {actor.Name} at {place}");
         LogTally.Add("kindness deeds");
@@ -78,6 +81,37 @@ internal static class KindnessWatch
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{giver.Actor}"), "Errand", $"{helper} ran {quest} for {giver.Name}");
         LogTally.Add("kindness deeds");
+    }
+
+    /// <summary>The squad did them wrong: turned them in for a bounty, put them in a cage or in chains, or beat them down. Whatever it did for them
+    /// before is no kindness now, and bandaging them in the cage is none either. (Jame, 2026-12-29: Shade was bandaged, sold to the Shek Kingdom's
+    /// cage, and still thought she owed the squad.)</summary>
+    internal static void Wronged(World world, LwDeeds deeds, CharacterId who, CharacterCold actor, string how)
+    {
+        if (actor.IsPlayer || actor.Animal is not null || actor.Medical is not { Dead: false }) return;      // a death closes it with a line of its own
+        RivalsSystem.For(world)?.HandedOver(world, who, how);
+        if (!Enabled) return;
+        ulong id = LastingActors.Of(actor);
+        if (id == 0) id = LastingActors.Grant(world, who);
+        deeds.Kindness.NoteSquadDown(id, world.GameHours);
+        if (deeds.Kindness.Close(id) is null) return;
+        LwMod.Log($"kindness: {actor.Name} owes the squad nothing now ({how})");
+        if (PlaytestLog.Enabled)
+            PlaytestLog.Event(world, "kindness", FormattableString.Invariant($"person:{id}"), "wronged", $"{actor.Name}: {how}");
+        LogTally.Add("kindness undone");
+    }
+
+    /// <summary>Somebody was put in a cage. By one of the squad: see <see cref="Wronged"/>.</summary>
+    internal static void Caged(World world, CharacterId who)
+    {
+        if (OutlawCampsSystem.CageCarrier(world, who) is { IsPlayer: true } carrier) CagedBy(world, carrier, who);
+    }
+
+    internal static void CagedBy(World world, CharacterCold carrier, CharacterId who)
+    {
+        if (OtherModsPeople.Runs(world, carrier) || LwDeeds.For(world) is not { } deeds ||
+            !world.Characters.TryResolveNext(who, out int slot) || world.Characters.Cold(slot) is not { } captive) return;
+        Wronged(world, deeds, who, captive, "the squad put them in a cage");
     }
 
     internal static string What(KindnessDeed deed) => deed.Kind switch

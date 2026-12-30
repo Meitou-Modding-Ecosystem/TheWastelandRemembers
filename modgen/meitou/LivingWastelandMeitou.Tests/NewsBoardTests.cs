@@ -4,6 +4,57 @@ using Xunit;
 
 public class NewsBoardTests
 {
+    [Theory]
+    [InlineData("Gate guards at Stack seized a smuggler's contraband shipment (1 confiscated).", "Gate guards at Stack seized a smuggler's contraband shipment.")]
+    [InlineData("A supply caravan carrying contraband near The Hub was raided (2 lost).", "A supply caravan carrying contraband near The Hub was raided.")]
+    [InlineData("The Shek (all of them) marched on Stack", "The Shek (all of them) marched on Stack.")]
+    public void Nobody_says_a_count_in_brackets(string sent, string said) =>
+        Assert.Equal(said, NewsBoard.Line("supply-smuggler-bust", "Stack", "", sent));
+
+    [Fact]
+    public void Another_mods_sentence_is_told_of_one_place_at_a_time()
+    {
+        var b = new NewsBoard();
+        foreach (var (town, hours) in new[] { ("Stack", 1d), ("Blister Hill", 10d), ("Heft", 20d) })
+            Assert.NotNull(b.Accept("supply-smuggler-bust", town, "", $"Gate guards at {town} seized a shipment.", "supplylines", 60, hours, 0, 0, out _));
+        Assert.Equal(["Heft"], b.Talked(24).Select(i => i.Place));
+        b.Accept("supply-caravan-raided", "The Hub", "", "A caravan near The Hub was raided.", "supplylines", 55, 21, 0, 0, out _);
+        Assert.Equal(["Heft", "The Hub"], b.Talked(24).Select(i => i.Place));
+        foreach (string town in new[] { "Squin", "Admag" }) b.Accept("raid", town, "", $"Bandits hit {town}.", "TWR raids", 50, 22, 0, 0, out _);
+        Assert.Contains("Squin", b.Talked(24).Select(i => i.Place));       // our own are held to nothing
+    }
+
+    [Theory]    // Meitou #4406 (2026-12-30): marched on, besieged and rid of it, all in the minute the squad came near
+    [InlineData("siege-began", "siege-broken", true)]
+    [InlineData("war-march", "town-fell", true)]
+    [InlineData("supply-siege-began", "supply-siege-lifted", true)]
+    [InlineData("war-march", "siege-began", false)]        // still going on
+    [InlineData("town-fell", "siege-broken", false)]
+    public void A_siege_that_is_over_is_no_news(string first, string then, bool over)
+    {
+        var b = new NewsBoard();
+        var old = b.Accept(first, "Holy Mines", "Shek Kingdom", "It began.", "dustlife", 45, 10, 0, 0, out _)!;
+        Assert.False(b.Overtaken(old, 11));
+        b.Accept(then, "Stack", "Shek Kingdom", "Something else.", "dustlife", 55, 20, 0, 0, out _);
+        Assert.False(b.Overtaken(old, 21));                 // another town
+        b.Accept(then, "Holy Mines", "Shek Kingdom", "It ended.", "dustlife", 55, 30, 0, 0, out _);
+        Assert.Equal(over, b.Overtaken(old, 31));
+        Assert.Equal(!over, b.Talked(31).Contains(old));
+    }
+
+    [Theory]
+    [InlineData("supply-smuggler-bust", "Gate guards at {0} seized a shipment.", 24, true)]
+    [InlineData("supply-smuggler-bust", "Gate guards at {0} seized a shipment.", 24 * 8, false)]
+    [InlineData("war-march", "The Holy Nation march on {0}.", 24, false)]
+    [InlineData("siege-broken", "The siege of {0} is broken.", 24, false)]
+    public void History_has_another_mods_sentence_once_a_week(string kind, string text, double later, bool told)
+    {
+        var item = new NewsItem { Kind = kind, Place = "Stack", Text = string.Format(text, "Stack"), Source = "supplylines", Hours = later };
+        (double, string, string)[] history = [(0, "Blister Hill", string.Format(text, "Blister Hill"))];
+        Assert.Equal(told, NewsBoard.ToldLately(item, history, later));
+        Assert.False(NewsBoard.ToldLately(item, [(0, "Blister Hill", "Something else at Blister Hill.")], later));
+    }
+
     [Fact]
     public void A_kind_without_text_uses_its_line()
     {
@@ -17,7 +68,7 @@ public class NewsBoardTests
     }
 
     [Theory]    // Meitou #3665: two mods' players read goods ids in History and in the news
-    [InlineData("A supply caravan carrying food.cactus near Till was raided (4 lost).", "A supply caravan carrying cactus near Till was raided (4 lost).")]
+    [InlineData("A supply caravan carrying food.cactus near Till was raided (4 lost).", "A supply caravan carrying cactus near Till was raided.")]
     [InlineData("A supply caravan carrying build.iron_plates near Till was raided.", "A supply caravan carrying iron plates near Till was raided.")]
     [InlineData("A supply caravan carrying food near Till was raided.", "A supply caravan carrying food near Till was raided.")]
     [InlineData("Everyone stopped carrying. They ran.", "Everyone stopped carrying. They ran.")]
@@ -95,5 +146,26 @@ public class NewsBoardTests
         Assert.True(c.Items[0].Heard);
         Assert.Equal("Okran's Shield has fallen to the United Cities.", c.Items[0].Text);
         Assert.Null(c.Accept("town-fell", "Okran's Shield", "United Cities", "", "dustlife", 80, 102, 0, 0, out _));
+    }
+
+    /// <summary>On the bench, 2026-12-27: Dustlife besieged Stack, Supply Lines noticed, and the squad heard of the one siege twice in a minute.</summary>
+    [Theory]
+    [InlineData("siege-began", "supply-siege-began")]
+    [InlineData("siege-broken", "supply-siege-lifted")]
+    public void One_siege_from_two_mods_is_one_piece_of_news(string war, string supply)
+    {
+        var first = new NewsBoard();
+        first.Accept(war, "Stack", "Shek Kingdom", "", "dustlife", 60, 100, 0, 0, out _, "town:stack");
+        Assert.Null(first.Accept(supply, "Stack", "", "Stack: the supply lines", "supplylines", 75, 101, 0, 0, out var why, "town:stack"));
+        Assert.Equal("already reported", why);
+        Assert.NotNull(first.Accept(supply, "Squin", "", "Squin: the supply lines", "supplylines", 75, 101, 0, 0, out _, "town:squin"));
+
+        // the other way round, the news that names the besieger takes the other's place, and isn't told again to a squad that heard it
+        var second = new NewsBoard();
+        second.Accept(supply, "Stack", "", "Stack: the supply lines", "supplylines", 75, 100, 0, 0, out _, "town:stack")!.Heard = true;
+        var named = second.Accept(war, "Stack", "Shek Kingdom", "", "dustlife", 60, 101, 0, 0, out _, "town:stack");
+        Assert.NotNull(named);
+        Assert.True(named.Heard);
+        Assert.Same(named, Assert.Single(second.Items));
     }
 }

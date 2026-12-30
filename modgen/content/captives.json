@@ -7139,6 +7139,13 @@
   {
    "id": "pc_free_hn",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "The Holy Nation"
    ],
@@ -7170,6 +7177,13 @@
   {
    "id": "pc_free_hn_beast",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "The Holy Nation"
    ],
@@ -7202,6 +7216,13 @@
   {
    "id": "pc_free_uc",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "United Cities",
     "Police"
@@ -7230,6 +7251,13 @@
   {
    "id": "pc_free_uc_nonhuman",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "United Cities",
     "Police"
@@ -7263,6 +7291,13 @@
   {
    "id": "pc_free_vigilante",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "packages": [
     "Npc TOUGH Vigilante Law 3"
    ],

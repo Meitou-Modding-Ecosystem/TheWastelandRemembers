@@ -118,6 +118,37 @@ public sealed class LookoutWorldTests
         finally { LwMod.Log = previous; LwMod.Settings.LogChanges = logChanges; }
     }
 
+    // Pengo1 (Discord, 2026-12-29): one of the squad enslaved at Rebirth kept calling out its guards, "Okran's men, and they've seen us"
+    [Theory]
+    [InlineData((byte)1, false, false)]                // enslaved
+    [InlineData((byte)0, false, true)]
+    [InlineData((byte)2, false, true)]                       // on the run, and the guards are after them
+    [InlineData((byte)1, true, true)]                        // a free squadmate near by calls instead
+    public void Somebody_enslaved_keeps_no_lookout(byte slaveState, bool freeMate, bool called)
+    {
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var cold = world.Characters.Cold(leaf.Slot)!;
+        cold.SlaveState = slaveState;
+        if (freeMate) W.Spawn(world, "Moss", W.Player, new Vector3(30, 150, 0));
+        W.Spawn(world, "Bandit", W.Bandits, new Vector3(500, 150, 0));
+        world.RunTicks(1);
+        var (previous, logChanges) = (LwMod.Log, LwMod.Settings.LogChanges);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges) = (lines.Add, true);
+            new Lookout().Look(world, talk, data);
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges) = (previous, logChanges); }
+        Assert.Equal(called, lines.Any(line => line.StartsWith("lookout: ", StringComparison.Ordinal)));
+        Assert.Equal(slaveState == 1, LwMod.Held(world, leaf));                   // the squad's written talk asks the same
+        Assert.Equal(slaveState != 1, Anniversaries.CanSpeak(world, leaf.Slot) is not null);
+    }
+
     [Fact]
     public void A_fresh_lookout_notices_its_first_hostile_and_then_waits()
     {

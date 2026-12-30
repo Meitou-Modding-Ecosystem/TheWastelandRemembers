@@ -25,7 +25,7 @@ public sealed class OldScars
             where[who] = town;
             // Only on coming back: not for a wound of a minute ago, and not on the first look after loading a save made in town.
             if (!known || town == before || town.Length == 0) continue;
-            if (c.InCombat || c.IsImprisoned || !c.CarriedBy.IsNone || c.Medical is { Incapacitated: true }) continue;
+            if (c.InCombat || Pursuit.Captive(c) || c.Medical is { Incapacitated: true }) continue;
             if (world.GameHours - lastSaid is >= 0 and < Rest) continue;
             if (deeds.Record.ScarHere(deeds.Record.PeekKey(who, c.Name), town) == 0) continue;
             if (TalkPacer.Exempt(() => talk.FireEvent(world, table.IdOf(s), CharacterId.None, OldDebts.ThanksEvent))) lastSaid = world.GameHours;

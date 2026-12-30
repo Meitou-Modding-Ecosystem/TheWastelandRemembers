@@ -16,7 +16,7 @@ internal static class DialogueLanguage
     {
         string? locale = typeof(ModContext).GetProperty("Language")?.GetValue(context) as string;
         string? loaded;
-        try { loaded = LineLanguage.Load(context.Folder, locale); }
+        try { loaded = LineLanguage.Load(context.Folder, locale); LineLanguage.Interface = UiLanguage.Text; }
         catch (Exception error)   // a damaged file must not stop the mod: the lines stay English
         {
             Diagnostics = $"{locale}: the lines file can't be read, English ({error.GetBaseException().Message})";
@@ -39,7 +39,7 @@ internal static class DialogueLanguage
         }
         try
         {
-            new Harmony("livingwasteland.dialoguelanguage").Patch(setter,
+            new Harmony($"{LwMod.ModId}.dialoguelanguage").Patch(setter,
                 prefix: new HarmonyMethod(typeof(DialogueLanguage).GetMethod(nameof(Translate), BindingFlags.Static | BindingFlags.NonPublic)));
         }
         catch (Exception error)

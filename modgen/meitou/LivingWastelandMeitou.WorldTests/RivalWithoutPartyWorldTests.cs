@@ -5,6 +5,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Bodies;
+using Meitou.Simulation.Movement;
 using Meitou.Data.Gameplay.Bodies;
 using Xunit;
 using SimWorld = Meitou.Simulation.World;
@@ -18,12 +19,14 @@ public class RivalWithoutPartyWorldTests
 {
     const int Hunting = 1;
 
-    static (SimWorld World, RivalsSystem Rivals, CharacterId Leaf, CharacterId Merrow) Partyless(float leafX)
+    static (SimWorld World, RivalsSystem Rivals, CharacterId Leaf, CharacterId Merrow) Partyless(float leafX, bool feet = false)
     {
         var data = W.Data([]);
         data.Relations.Add(W.Bandits, W.Player, -100);                // the engine drops an attack order on a party it is not hostile to
         var rivals = new RivalsSystem(data);
-        var world = W.World(new AiSystem(data), rivals);
+        var world = feet
+            ? W.World(new AiSystem(data), new MovementSystem(new PathService(new OpenGroundWalkability((_, _) => 150), true)), new Legs(), rivals)
+            : W.World(new AiSystem(data), rivals);
         var own = new Squad { Id = world.Squads.NextId(), TemplateId = "player", Faction = W.Player };   // an attack order needs a squad to defeat
         world.Squads.Add(own);
         var leaf = W.Spawn(world, "Leaf", W.Player, new Vector3(leafX, 150, 0), squad: own.Id);
@@ -47,6 +50,28 @@ public class RivalWithoutPartyWorldTests
             && (CharacterId)o.GetType().GetProperty("Target")!.GetValue(o)! == target);
     }
 
+    /// <summary>People made in memory have no speed of their own.</summary>
+    sealed class Legs : ITickSystem
+    {
+        public void SlowWorld(SimWorld world)
+        {
+            for (int i = 0; i < world.Characters.HighWater; i++)
+            {
+                if (world.Characters.Cold(i) is not { IsPlayer: false } cold) continue;
+                cold.SpeedOverride = 45;
+                world.Characters.Next[i].MaxSpeed = world.Characters.Next[i].WalkSpeed = 45;
+            }
+        }
+    }
+
+    static bool Ordered(SimWorld world, CharacterId who, string row)
+    {
+        Assert.True(world.Characters.TryResolveNext(who, out int slot));
+        var cold = world.Characters.Cold(slot)!;
+        var queue = (System.Collections.IEnumerable)cold.GetType().GetProperty("OrderQueue")!.GetValue(cold)!;
+        return queue.Cast<object>().Any(o => o.GetType().GetProperty("Row")!.GetValue(o)!.ToString() == row);
+    }
+
     static readonly List<string> logged = [];
 
     static void Run(Action test)
@@ -62,13 +87,32 @@ public class RivalWithoutPartyWorldTests
     public void A_hunting_rival_with_no_party_is_sent_at_the_squad_nearby() => Run(() =>
     {
         if (AiCompat.CanAssault || !AiCompat.CanOrderAttack) throw new SkipException("older clients use the old assault order (the hunters' tests)");
-        var (world, rivals, leaf, merrow) = Partyless(3000);           // 300 m off: past where the AI would see the squad itself
+        var (world, rivals, leaf, merrow) = Partyless(500);            // 50 m off: close enough to see
         using var _ = world;
         world.RunTicks(301);
         Assert.Contains("in the world", rivals.Shown.Text);
         Assert.DoesNotContain("off screen", rivals.Shown.Text);
         Assert.True(OrderedAt(world, merrow, leaf), string.Join(" | ", logged.Where(l => l.Contains("Merrow"))));
-        Assert.Contains(logged, l => l.Contains("Merrow the Unbowed has no party of their own; sent at the squad (300 m)"));
+        Assert.Contains(logged, l => l.Contains("Merrow the Unbowed has no party of their own; sent at the squad (50 m)"));
+    });
+
+    // The bench (2026-12-27, Meitou 0.54.0): Vance, 340 m off, was ordered to attack from there. The engine gives up a chase of somebody not in
+    // sight within seconds: they said "Screw it, let them run" and walked home, every game hour. Fails on the old code (attacks from 300 m).
+    [SkippableFact]
+    public void One_out_of_sight_walks_up_first_and_attacks_once_close() => Run(() =>
+    {
+        if (AiCompat.CanAssault || !AiCompat.CanOrderAttack) throw new SkipException("older clients use the old assault order (the hunters' tests)");
+        var (world, rivals, leaf, merrow) = Partyless(3000, feet: true);
+        using var _ = world;
+        world.RunTicks(301);
+        Assert.False(OrderedAt(world, merrow, leaf), "no attack from 300 m off");
+        Assert.Contains(logged, l => l.Contains("walks up to the squad"));
+        Assert.Contains("in the world", rivals.Shown.Text);
+        Assert.True(Ordered(world, merrow, "MoveCusOrdered"), "a walk to where they are");
+        for (int i = 0; i < 20 && !logged.Any(l => l.Contains("sent at the squad")); i++) world.RunTicks(300);
+        Assert.Contains(logged, l => l.Contains("Merrow the Unbowed has no party of their own; sent at the squad"));
+        float off = Vector3.Distance(world.Characters.Next[merrow.Slot].Position, world.Characters.Next[leaf.Slot].Position);
+        Assert.True(off < RivalsSystem.AttackReach, $"still {off / 10:0} m off");
     });
 
     [SkippableFact]
@@ -132,6 +176,8 @@ public class RivalWithoutPartyWorldTests
     [InlineData(36, ", back in 1.5 days")]
     [InlineData(0, ", due back (sets out once seen in the world)")]
     [InlineData(-5, ", due back (sets out once seen in the world)")]
-    public void Past_the_recovery_date_the_row_says_due_back_not_zero_days(double hours, string row) =>
-        Assert.Equal(row, RivalsSystem.RecoveryLeft(hours));
+    [InlineData(-5, ", due back (waits its turn: another party is after the squad, or was till lately)", true)]
+    [InlineData(36, ", back in 1.5 days", true)]
+    public void Past_the_recovery_date_the_row_says_due_back_not_zero_days(double hours, string row, bool turn = false) =>
+        Assert.Equal(row, RivalsSystem.RecoveryLeft(hours, turn));
 }

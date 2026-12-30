@@ -21,8 +21,8 @@ public class CaravanRaidRulesTests
         Assert.Equal(expected, CaravanRaidRules.Distance((x, z), (0, 0), (100, 0)), 3);
 
     [Theory]
-    [InlineData("A caravan near Heft was raided (12 lost)", "Rennik", "A caravan near Heft was raided (12 lost). Word is it was Rennik's lot.")]
-    [InlineData("A caravan was raided.", "Tchik of Seven Voices", "A caravan was raided. Word is it was Tchik of Seven Voices' lot.")]
+    [InlineData("A caravan near Heft was raided (12 lost)", "Rennik", "A caravan near Heft was raided (12 lost). Word is Rennik was behind it.")]
+    [InlineData("A caravan was raided.", "Tchik of Seven Voices", "A caravan was raided. Word is Tchik of Seven Voices was behind it.")]
     public void The_news_says_whose_lot_it_was(string text, string name, string expected) =>
         Assert.Equal(expected, CaravanRaidRules.Blame(text, name));
 }

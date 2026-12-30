@@ -24,8 +24,8 @@ public sealed class SystemRegistrationWorldTests
     static IReadOnlyDictionary<int, DialogueEffectHandler> LastEffects = new Dictionary<int, DialogueEffectHandler>();
     static readonly string[] Common =
     [
-        "lw-atlas", "lw-cage-beast", "lw-camps", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
-        "lw-prisoner-cases", "lw-raids", "lw-rivals", "lw-state", "lw-thefts"
+        "lw-atlas", "lw-cage-beast", "lw-camps", "lw-children", "lw-deeds", "lw-hunters", "lw-keepsakes", "lw-news",
+        "lw-prisoner-cases", "lw-raids", "lw-rivals", "lw-road-parties", "lw-state", "lw-thefts", "lw-voices"
     ];
     static readonly string[] Modern =
     [
@@ -74,6 +74,8 @@ public sealed class SystemRegistrationWorldTests
             expected = [..expected, "lw-lifecycle-bountypaid"];
         if (typeof(World).Assembly.GetType("Meitou.Simulation.Population.IRaidObserver") is not null)
             expected = [..expected, "lw-lifecycle-raidended"];
+        if (typeof(World).Assembly.GetType("Meitou.Simulation.Carrying.ICarryObserver") is not null)
+            expected = [..expected, "lw-lifecycle-carry"];
         var missing = expected.Except(names, StringComparer.Ordinal);
         var extra = version is { Major: 0, Minor: 17 or >= 23 } ? names.Except(expected, StringComparer.Ordinal) : [];
         Assert.True(!missing.Any() && !extra.Any() && names.Distinct().Count() == names.Length,

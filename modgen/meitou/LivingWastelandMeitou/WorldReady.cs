@@ -73,6 +73,7 @@ public static class WorldReady
             ready.ImportRead = true;
             Imported(world, start.GetType().GetProperty("SaveFolder")?.GetValue(start) as string);
         }
+        if (save) RoadParties.Gather(world);
         PlaytestLog.Event(world, "world", "", save ? "save loaded" : "new game");
         LwMod.Log($"world ready: {(save ? "a save has loaded" : "a new game")}");
     }

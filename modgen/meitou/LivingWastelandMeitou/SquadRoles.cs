@@ -292,6 +292,14 @@ public static class SquadRoles
         return true;
     }
 
+    /// <summary>The same with no target and so no employer, from inside a tick: the package runs in place of the squad's own for some hours.</summary>
+    public static bool Contract(World world, int squadId, string package, float hours)
+    {
+        if (ContractT is null || Activator.CreateInstance(ContractT, squadId, package, hours, (CharacterId?)null) is not SimCommand order) return false;
+        world.Defer(order with { Tick = world.Tick + 1 });
+        return true;
+    }
+
     /// <summary>Queues a command for the current tick (Meitou applies them in the order queued).</summary>
     static void Send(object? command)
     {

@@ -124,6 +124,24 @@ public class NightlyHooksWorldTests
         finally { LwMod.Settings.MapMarks = false; NightlyHooks.Marks = []; }
     }
 
+    [Theory]
+    [InlineData(false, true, "Rennik Salt")]
+    [InlineData(true, false, "Hollin One-Arm")]
+    [InlineData(false, false, "")]
+    public void Job_marks_have_their_own_setting(bool marks, bool jobs, string shown)
+    {
+        var old = (LwMod.Settings.MapMarks, LwMod.Settings.JobMarks);
+        var reg = new FakeRegistration();
+        NightlyHooks.RegisterUi(reg, _ => { });
+        NightlyHooks.Marks = [new MapMark(MarkKind.Rival, 10, 20, "Hollin One-Arm", "", 0), new MapMark(MarkKind.Job, 30, 40, "Rennik Salt", "", 0)];
+        try
+        {
+            (LwMod.Settings.MapMarks, LwMod.Settings.JobMarks) = (marks, jobs);
+            Assert.Equal(shown, string.Join(",", reg.Markers!(new FakeMapContext(0)).Select(m => m.Label)));
+        }
+        finally { (LwMod.Settings.MapMarks, LwMod.Settings.JobMarks) = old; NightlyHooks.Marks = []; }
+    }
+
     [Fact]
     public void Map_marks_use_only_the_current_worlds_rivals()
     {

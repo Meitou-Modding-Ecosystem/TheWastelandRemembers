@@ -13,9 +13,10 @@ internal sealed record JobDetails(string? Title, string? Target, int Pay, string
 internal sealed record JobItem(string Item, int Count);
 
 // Actor: the giver's lasting id, kept for an errand (2.54, 2.148), so the giver is the one to report to and remembers who ran it.
+// Cell: the map cell a contract was taken in (CampRules.CellIndex), so its outlaw is placed on the near side of their ground.
 // Gone, Missed: whether they can't be found, and since when the squad has been in their town without seeing them (JobGivers.cs).
 internal sealed record JobGiver(string Name, string Place, string? Faction, string? FactionRecord, ulong Actor = 0, bool Gone = false,
-    double? Missed = null);
+    double? Missed = null, int? Cell = null);
 
 internal sealed record JobRow(string Id, int Step, int Revision, string Title, string Giver, string Destination, string Pay,
     string Payee, string? Replacement, string? Faction, int StandingLoss, bool Debt = false, string? Objective = null);
@@ -52,7 +53,8 @@ internal static class JobsPage
         ulong actor = 0;
         if (JobGivers.InPerson(id) || JobGivers.Asked.Contains(id) || KindnessWatch.Enabled && KindnessVoices.Current?.IsErrand(id) == true)
             actor = LastingActors.Of(giver) is > 0 and var known ? known : LastingActors.Grant(world, npc);
-        state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord, actor)));
+        state.Core.RememberJobOffer(id, JsonSerializer.Serialize(new JobGiver(giver.Name, place, faction, factionRecord, actor,
+            Cell: CampRules.CellIndex(table.Next[slot].Position.X, table.Next[slot].Position.Z))));
     }
 
     internal static JobGiver? Giver(LwCore core, string id)
@@ -78,8 +80,9 @@ internal static class JobsPage
         if (detail?.Target is { } target)
         {
             var position = AtlasSystem.For(world)?.Locations.Position("camp:" + target, target);
-            destination = position is null ? UiLanguage.Format("{0} · whereabouts unknown", target) : $"{target} · {position.Line(world.GameHours)}";
-            if (step == 1 && LostToOthers(world, detail, target)) objective = UiLanguage.Format(
+            destination = position is null ? NoWord(world, detail, target) : $"{target} · {SeenLine(world, position)}";
+            if (InSquad(world, detail, target) is { } joined) objective = joined;
+            else if (step == 1 && LostToOthers(world, detail, target)) objective = UiLanguage.Format(
                 "{0} is dead, and not by your hand. Only their body will pay now, so bring it in or dismiss the job", target);
         }
         else if (detail is not null)
@@ -88,14 +91,18 @@ internal static class JobsPage
             destination = step <= steps.Length ? Describe(steps[step - 1], UiLanguage.Text("See the giver for the destination"))
                 : UiLanguage.Format("Report to {0}", payee);
             bool lost = TargetName(detail) is { } wanted && LostToOthers(world, detail, wanted);
-            if (lost) objective = UiLanguage.Format("{0} is dead, and not by your hand. Nobody pays for that, so dismiss the job", TargetName(detail)!);
+            if (InSquad(world, detail, TargetName(detail)) is { } ours) objective = ours;
+            else if (lost) objective = UiLanguage.Format("{0} is dead, and not by your hand. Nobody pays for that, so dismiss the job", TargetName(detail)!);
             else if (step > steps.Length)
             {
                 objective = ReportObjective(detail.ReportState, detail.ReportHeldState is not null);
                 if (TargetName(detail) is { } name && AtlasSystem.For(world)?.Locations.Position("camp:" + name, name) is { } seen)
-                    objective += $" · {seen.Line(world.GameHours)}";
+                    objective += $" · {SeenLine(world, seen)}";
             }
             else if (TargetDealtWith(detail, world) is { } done) objective = UiLanguage.Format("{0}. Do this step first, then report to {1}", done, payee);
+            // the last step before the report: the target is out there already (OutlawCamps.Contracts.cs) and the word on the road said where
+            else if (step == steps.Length && TargetName(detail) is { } about && AtlasSystem.For(world)?.Locations.Position("camp:" + about, about) is { } word)
+                objective = $"{about} · {SeenLine(world, word).TrimEnd('.')}";
             if (!lost && detail.RequiredItems is { } requirements && step <= requirements.Length && requirements[step - 1].Length > 0)
             {
                 string supplies = string.Join(", ", requirements[step - 1].Select(need => UiLanguage.Format("{0} × {1}", need.Count, need.Item)));
@@ -123,11 +130,32 @@ internal static class JobsPage
             Objective: objective);
     }
 
+    /// <summary>Where the target was last heard of, with the side of the town to look on.</summary>
+    /// <summary>No word of the target yet: the land they keep to, which whoever gave the job said once, and what to do about it (mayamuya and
+    /// Artichs, 2.213: "whereabouts unknown" was all the page had, and one of them gave up other jobs over it).</summary>
+    static string NoWord(World world, JobDetails detail, string target)
+    {
+        if (detail.TargetRecord is not { } record || OutlawCampsSystem.For(world) is not { } camps) return UiLanguage.Format("{0} · whereabouts unknown", target);
+        if (camps.HeldNow(world, record))
+            return UiLanguage.Format("{0} · locked up or in chains somewhere. No word will come of them until they're out", target);
+        return camps.LandOf(record) is { Length: > 0 } land
+            ? UiLanguage.Format("{0} · keeps to {1}. No word yet of where: head that way, and it should reach you on the road", target, land)
+            : UiLanguage.Format("{0} · whereabouts unknown", target);
+    }
+
+    static string SeenLine(World world, LastKnownPlace place) =>
+        place.Line(world.GameHours, OutlawCampsSystem.WhereFrom(LwState.For(world).Data, place.X, place.Z));
+
     const string Killed = " killed by player";
 
     /// <summary>The person a job's report is about ("Marta Cull killed by player"), or null.</summary>
     static string? TargetName(JobDetails detail) =>
         detail.ReportState?.EndsWith(Killed, StringComparison.Ordinal) == true ? detail.ReportState[..^Killed.Length] : null;
+
+    /// <summary>What an open job on someone who has joined the squad since says, or null (roadmap 2.164: a mod can let you recruit your prisoners).</summary>
+    static string? InSquad(World world, JobDetails detail, string? name) =>
+        name is not null && detail.TargetRecord is { } record && world.Uniques.StateOf(record) != Meitou.Simulation.Factions.UniqueState.Dead &&
+        !LwMod.StillAbout(world, record) ? UiLanguage.Format("{0} is in your squad now. Nobody pays for that, so dismiss the job", name) : null;
 
     /// <summary>The job's target is dead and the squad didn't do it, so the job can't be finished as it was given.</summary>
     static bool LostToOthers(World world, JobDetails detail, string name) =>

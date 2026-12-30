@@ -78,8 +78,8 @@ internal static class Anniversaries
     {
         var table = world.Characters;
         return table.Next[slot].Alive && !table.Next[slot].Dormant && table.Cold(slot) is
-            { IsPlayer: true, Animal: null, IsImprisoned: false, InCombat: false, Medical.Dead: false,
-                Medical.Incapacitated: false } actor && actor.CarriedBy.IsNone && !OtherModsPeople.Runs(world, actor) &&
-            !Sleep.Is(world, table.IdOf(slot)) ? actor : null;
+            { IsPlayer: true, Animal: null, InCombat: false, Medical.Dead: false,
+                Medical.Incapacitated: false } actor && !Pursuit.Captive(actor) && !OtherModsPeople.Runs(world, actor) &&
+            !Sleep.Is(world, table.IdOf(slot)) && !Children.Is(world, table.IdOf(slot), actor) ? actor : null;
     }
 }

@@ -1134,17 +1134,17 @@
    },
    "Ulla Weeper": {
     "epithet": "a roaming shrieker",
-    "region": "The Shrieking Forest and The Swamp",
+    "region": "The Shrieking Forest and Purple Sands",
     "outlaw": true,
-    "about": "Ulla Weeper leads the shriekers. She was a mother once, they say, before the swamp took the rest. Now she screams and her followers scream with her, and anything that hears it dies. Her band moves through the forest and the swamp, and you hear them before you see them.",
-    "wanted_for": "Wanted by United Cities, Traders Guild, Swampers."
+    "about": "Ulla Weeper leads the shriekers. She was a mother once, they say, before the forest took the rest. Now she screams and her followers scream with her, and anything that hears it dies. Her band moves through the forest and the purple sands to its north, and you hear them before you see them.",
+    "wanted_for": "Wanted by United Cities, Traders Guild, Tech Hunters, Cannibal Hunters."
    },
    "Keening Bel": {
     "epithet": "who took over Ulla Weeper's gang",
-    "region": "The Shrieking Forest and The Swamp",
+    "region": "The Shrieking Forest and Purple Sands",
     "outlaw": true,
     "about": "The shrieker whose voice carries furthest in the forest. Ulla's band follows the sound now, the way they used to follow Ulla. Took over Ulla Weeper's gang. For now the price on them is smaller than Weeper's was.",
-    "wanted_for": "Wanted by United Cities, Traders Guild, Swampers."
+    "wanted_for": "Wanted by United Cities, Traders Guild, Tech Hunters, Cannibal Hunters."
    },
    "Dunmar Quell": {
     "epithet": "a roaming Red Sabre",
@@ -1411,6 +1411,30 @@
     "outlaw": true,
     "about": "Isolde's sergeant for eight years, who kept the company in line while she found the work. Now he finds the work as well. Took over Isolde Marr's gang. For now the price on them is smaller than Marr's was.",
     "wanted_for": "Wanted by Flotsam Ninjas, United Cities."
+   },
+   "Hettie Crale": {
+    "epithet": "a slaver who hides underground",
+    "region": "Skinner's Roam or Border Zone",
+    "outlaw": true,
+    "about": "Hettie Crale hangs a lamp outside a cave and lets it be known that runaways are safe there. She feeds them, lets them sleep, and sells them.",
+    "wanted_for": "Wanted by The Holy Nation, Shek Kingdom.",
+    "cave": true
+   },
+   "Wilmot Harrigan": {
+    "epithet": "who lives on stolen suppers",
+    "region": "The Hook or Bonefields",
+    "outlaw": true,
+    "about": "Wilmot Harrigan's farmers rob the food caravans for him and go hungry on the way home. He keeps what they bring in a cave, and he never goes far from it.",
+    "wanted_for": "Wanted by United Cities, Traders Guild.",
+    "cave": true
+   },
+   "Dol-Ket": {
+    "epithet": "a Skeleton who thinks a cave is the world",
+    "region": "Floodlands, Iron Valleys or Deadlands",
+    "outlaw": true,
+    "about": "Dol-Ket is a Skeleton who has never been told about the outside. His world is one cave. Anything that walks into it is a fault, and he corrects it.",
+    "wanted_for": "Wanted by Tech Hunters.",
+    "cave": true
    }
   },
   "lines": [
@@ -2840,7 +2864,7 @@
    ],
    [
     "Holy Lord Phoenix",
-    "I should scream for the paladins. I'm old and I'm tired and I'd rather not."
+    "I ought to take you in on the rumour alone. I haven't the proof, and I haven't slept since."
    ],
    [
     "Holy Lord Phoenix",
@@ -21020,7 +21044,7 @@
    ],
    [
     "",
-    "A woman in the swamp who won't stop crying, and a hundred who answer her."
+    "A woman in the forest who won't stop crying, and a hundred who answer her."
    ],
    [
     "",
@@ -21028,7 +21052,7 @@
    ],
    [
     "",
-    "There's a screaming woman in the swamp and everyone near her screams too."
+    "There's a screaming woman in the Shrieking Forest and everyone near her screams too."
    ],
    [
     "",
@@ -21040,11 +21064,11 @@
    ],
    [
     "",
-    "In the swamp a woman cries and the earth listens."
+    "In the forest a woman cries and the trees listen."
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper is dead. The swamp is so quiet that the Swampers keep checking their ears."
+    "Ulla Weeper is dead. The forest is so quiet that the patrols keep checking their ears."
    ],
    [
     "",
@@ -21056,7 +21080,7 @@
    ],
    [
     "",
-    "The mud has her now. The mud has everyone eventually."
+    "The forest has her now. The forest has everyone eventually."
    ],
    [
     "",
@@ -21072,7 +21096,7 @@
    ],
    [
     "",
-    "The swamp is quiet, and her cell isn't. That's justice, of a kind."
+    "The forest is quiet, and her cell isn't. That's justice, of a kind."
    ],
    [
     "Dunmar Quell",
@@ -29717,6 +29741,262 @@
    [
     "",
     "A woman in the Nation is a guest of whoever claims her. Claim yourself first, and walk away."
+   ],
+   [
+    "",
+    "Beak things don't chase you because they're angry. They chase you because you ran."
+   ],
+   [
+    "",
+    "You can't outrun a beak thing. You can outrun whoever you came with."
+   ],
+   [
+    "",
+    "Someone always says they killed a beak thing alone. Someone always bought the first round to hear it."
+   ],
+   [
+    "",
+    "If you can see the beak thing's neck over the hill, it saw you a while ago."
+   ],
+   [
+    "",
+    "Beak thing eggs fetch good money. Ask yourself why the seller only has the one arm."
+   ],
+   [
+    "",
+    "A bonedog will follow you for a week for the sake of one arm. Preferably yours."
+   ],
+   [
+    "",
+    "Saw a bonedog trot past with a foot in its mouth, boot and all. Nobody asked it whose."
+   ],
+   [
+    "",
+    "Feed a bonedog early and often. They've a very loose idea of what counts as dinner."
+   ],
+   [
+    "",
+    "People trust a man with a dog. They should be counting the man's visitors."
+   ],
+   [
+    "",
+    "Buy a garru. It carries more than you do, complains less, and never once asks for a share."
+   ],
+   [
+    "",
+    "A pack bull's worth three porters. Four, when something tries to rob it."
+   ],
+   [
+    "",
+    "Never load everything you own on the one animal. It only has to panic once."
+   ],
+   [
+    "",
+    "Nomads know their animals. If a nomad won't sell you one, ask what's wrong with you."
+   ],
+   [
+    "",
+    "Dustwich again. Half of that's in the name and the other half's in your teeth."
+   ],
+   [
+    "",
+    "Foodcubes keep for ever. That isn't a compliment."
+   ],
+   [
+    "",
+    "Dried meat doesn't say what it was. Good manners not to ask."
+   ],
+   [
+    "",
+    "Pack food for the road there and the road back. Most people only remember the one."
+   ],
+   [
+    "",
+    "You can walk on a broken purse. You can't walk far on an empty belly."
+   ],
+   [
+    "",
+    "Sake for the good days, grog for the rest. Look round and count the cups."
+   ],
+   [
+    "",
+    "Rum's cheaper than a bed and lets you sleep nearly as well. The floor's the catch."
+   ],
+   [
+    "",
+    "I've heard every plan ever made in a bar. The good ones left before the second cup."
+   ],
+   [
+    "",
+    "Drink with your back to a wall. It isn't rude. The wall's used to it."
+   ],
+   [
+    "",
+    "If the grog's cloudy, wait. If it's still cloudy, order something else."
+   ],
+   [
+    "",
+    "Pay for the bed. Whatever it costs, it's less than waking up in the desert without your trousers."
+   ],
+   [
+    "",
+    "A camp bed in the wild's a fine thing, if somebody else is awake."
+   ],
+   [
+    "",
+    "Nobody ever got robbed in a cage, I'll say that for them. Terrible beds, though."
+   ],
+   [
+    "",
+    "Rent the bed upstairs before you're bleeding. It's hard to haggle from the floor."
+   ],
+   [
+    "",
+    "If the rain stings, that isn't weather. Get under something."
+   ],
+   [
+    "",
+    "Good boots and a hat. Half the wasteland's trying to kill you from above or below."
+   ],
+   [
+    "",
+    "Dust storm coming, some will say. There's always a dust storm coming. One day they'll be right and unbearable."
+   ],
+   [
+    "",
+    "Acid in the water, acid in the rain. And people wonder why the ground's in a mood."
+   ],
+   [
+    "",
+    "A cheap metal arm's still an arm. Better than a sleeve."
+   ],
+   [
+    "",
+    "Lose a leg and see who waits for you. It's never who you'd have guessed."
+   ],
+   [
+    "",
+    "I knew a fighter who swore by the new arm. Said it was the first one that did as it was told."
+   ],
+   [
+    "",
+    "Good replacement legs run faster than the old ones. Don't go getting ideas."
+   ],
+   [
+    "",
+    "Economy limbs, the shop calls them. You save the money and pay it back in stairs."
+   ],
+   [
+    "",
+    "Carry bandages. Then carry the same again, for whoever didn't."
+   ],
+   [
+    "",
+    "It isn't the sword that gets most people. It's the lying there afterwards, with nobody coming."
+   ],
+   [
+    "",
+    "Two of you should know how to tie a bandage. One of you'll be the one bleeding."
+   ],
+   [
+    "",
+    "Splints, bandages, water, in that order. Then your sword, if there's room."
+   ],
+   [
+    "",
+    "The dead ones all had fine weapons. Go and look. Not one good medkit among them."
+   ],
+   [
+    "",
+    "Katana's a lovely thing until the other fellow's wearing plate. Then it's a lovely noise."
+   ],
+   [
+    "",
+    "Everyone buys a sword too heavy for them. The desert's full of them, one careful owner each."
+   ],
+   [
+    "",
+    "Don't stand in front of your own crossbowman. Sounds simple. Ask around."
+   ],
+   [
+    "",
+    "Armour first, then the sword. You'll be hit long before you're any good."
+   ],
+   [
+    "",
+    "Rusty blade still cuts. It just takes longer and everybody's embarrassed."
+   ],
+   [
+    "",
+    "Every old ruin's been emptied already, they'll tell you. Then they'll ask which one you're going to."
+   ],
+   [
+    "",
+    "If a ruin's door is locked, somebody wanted something kept in. Have a think about that."
+   ],
+   [
+    "",
+    "Iron spiders don't sleep, don't tire and don't want your money. Worst guards you could hope to meet."
+   ],
+   [
+    "",
+    "Tech Hunters go into the old places for books. Books! And they come out smiling, the ones who come out."
+   ],
+   [
+    "",
+    "Whoever built the old places built them to last. Didn't help them much."
+   ],
+   [
+    "",
+    "There's honest money in copper. Not much of it, and it's all in your back."
+   ],
+   [
+    "",
+    "Dig, carry, sell, sleep. You'd be amazed how few people get robbed for a sack of rocks."
+   ],
+   [
+    "",
+    "Everyone wants to be a swordsman. Nobody ever got their head taken off by a lump of iron ore. Not often."
+   ],
+   [
+    "",
+    "Best strength I ever saw was on a porter. Never swung a thing in anger. Never had to."
+   ],
+   [
+    "",
+    "Count them before you draw. Then count your own side, and be honest."
+   ],
+   [
+    "",
+    "The road's safe in the middle of the day with ten friends. That's what people mean by safe."
+   ],
+   [
+    "",
+    "If a camp fire's burning and nobody's sat at it, keep walking."
+   ],
+   [
+    "",
+    "Travel light and look poor. If you are poor, you're ahead of the rest of us."
+   ],
+   [
+    "",
+    "The short way's short because nobody comes back to say how long it was."
+   ],
+   [
+    "",
+    "You can tell who's new out here. They still tell people where they're going."
+   ],
+   [
+    "",
+    "Nobody asks where you came from. That's not manners. They don't want to be asked back."
+   ],
+   [
+    "",
+    "Everyone in here's running from something or walking to it. The walkers tip better."
+   ],
+   [
+    "",
+    "A quiet stranger's just a stranger. It's the friendly ones you count your cats after."
    ],
    [
     "",
@@ -39496,15 +39776,15 @@
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper hit a caravan in the Swamp this week. Nobody got their goods back."
+    "Ulla Weeper hit a caravan near the Shrieking Forest this week. Nobody got their goods back."
    ],
    [
     "Ulla Weeper",
-    "Travellers through the Swamp go in bigger groups now. Ulla Weeper is about."
+    "Travellers through the Purple Sands go in bigger groups now. Ulla Weeper is about."
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper's lot took a cart near the Swamp."
+    "Ulla Weeper's lot took a cart near the Shrieking Forest."
    ],
    [
     "Ulla Weeper",
@@ -39512,7 +39792,7 @@
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper has gone quiet. Holed up somewhere in the Swamp, I'd bet."
+    "Ulla Weeper has gone quiet. Holed up somewhere in the Shrieking Forest, I'd bet."
    ],
    [
     "Ulla Weeper",
@@ -39532,7 +39812,7 @@
    ],
    [
     "Ulla Weeper",
-    "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Swamp."
+    "Ulla Weeper took a beating, people say. Licking wounds somewhere in the Shrieking Forest."
    ],
    [
     "Ulla Weeper",
@@ -40057,6 +40337,202 @@
    [
     "",
     "War season. Word is it's /LWWAR_SLAVERS/ this time."
+   ],
+   [
+    "Hettie Crale",
+    "My cousin got out of the mines and somebody told him to follow the lamp. That was Hettie Crale's lamp. He's been sold."
+   ],
+   [
+    "Hettie Crale",
+    "If you meet a runaway, tell them to keep away from Hettie Crale. She'll give them soup, and then she'll give them shackles."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale never chases anybody. She lights a lamp by her cave and they come to her."
+   ],
+   [
+    "Hettie Crale",
+    "They say Hettie Crale learns all their names. It helps with the price."
+   ],
+   [
+    "Hettie Crale",
+    "I carried water for Hettie Crale once. I thought she was hiding those people. I didn't sleep for a month after."
+   ],
+   [
+    "Hettie Crale",
+    "Somebody's buying a lot of rope for a woman who lives in a cave. Hettie Crale, she's called."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale has a kind voice. Every one of the people she's sold would tell you that."
+   ],
+   [
+    "Hettie Crale",
+    "A lad came through here asking the way to Hettie Crale's cave. He'd heard it was safe. I hope I talked him out of it."
+   ],
+   [
+    "Hettie Crale",
+    "There's a lamp outside a cave that I wouldn't walk towards if I was freezing. It's Hettie Crale's."
+   ],
+   [
+    "Hettie Crale",
+    "The slavers pay Hettie Crale by the head, and they say she always throws in a joke."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale's dead. Somebody went all the way down into that cave to do it."
+   ],
+   [
+    "",
+    "The lamp's out. I walked up the hill to look, and I stood there a good while."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale got a grave, which is more than she gave anybody."
+   ],
+   [
+    "Hettie Crale",
+    "They found a book of names in Crale's cave. People have been coming in to ask what's in it."
+   ],
+   [
+    "Hettie Crale",
+    "Hettie Crale's in a cage. Somebody ought to light her a lamp."
+   ],
+   [
+    "Hettie Crale",
+    "Crale calls her jailers poppet. One of them asked to be moved."
+   ],
+   [
+    "Hettie Crale",
+    "They've got Hettie Crale locked up, and she keeps asking what they were offered for her."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Another grain cart gone, and the bread's gone up again. Wilmot Harrigan will be having seconds."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan hasn't left that cave in a year. Would you, with all our food in it?"
+   ],
+   [
+    "Wilmot Harrigan",
+    "They found the drivers still tied to the wheels. Harrigan's people took the water as well."
+   ],
+   [
+    "Wilmot Harrigan",
+    "I saw one of Wilmot Harrigan's farmers up close. All ribs. He told me there'd be a sharing-out any day now."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan sleeps on the sacks. I had that from somebody who carried them in."
+   ],
+   [
+    "Wilmot Harrigan",
+    "You can smell Wilmot Harrigan's cave before you see it. Smoked meat, and nobody else has any."
+   ],
+   [
+    "Wilmot Harrigan",
+    "The rebels rob a caravan, and it all goes to Wilmot Harrigan, and the rebels are still hungry. Work that one out."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan was a farmer once, they say. He'd have been the fat one."
+   ],
+   [
+    "Wilmot Harrigan",
+    "If you see a cook fire where there's no camp, that's Wilmot Harrigan's chimney. Keep walking."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan's dead. His farmers got into the larder and some of them ate until they were sick."
+   ],
+   [
+    "Wilmot Harrigan",
+    "No more Harrigan. The grain cart came in this morning with the driver still on it."
+   ],
+   [
+    "Wilmot Harrigan",
+    "They had to widen the cave to get Harrigan out. That's what I heard, and I'm keeping it."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Harrigan had enough down there to feed this town for a winter. It'd gone green at the back."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Wilmot Harrigan's in a cage on one bowl a day. He's written a complaint."
+   ],
+   [
+    "Wilmot Harrigan",
+    "They've got Harrigan. He asked what time breakfast was, and then he asked what time the other breakfast was."
+   ],
+   [
+    "Wilmot Harrigan",
+    "Harrigan's farmers came to look at him through the bars. Nobody said a word."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket let a man live once, because he came in backwards. He took him for somebody leaving."
+   ],
+   [
+    "Dol-Ket",
+    "I shouted to Dol-Ket from the cave mouth. He looked straight at me and wrote down that there was a draught."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket has a map of the world. It's got nine rooms on it."
+   ],
+   [
+    "Dol-Ket",
+    "We left a flower at the cave for Dol-Ket, to see what he'd do. He burned it and washed the floor."
+   ],
+   [
+    "Dol-Ket",
+    "You can stand one step outside and Dol-Ket won't touch you. As far as he knows, you've stopped existing."
+   ],
+   [
+    "Dol-Ket",
+    "There's a Skeleton in a cave who thinks that's all there is. Dol-Ket, they call him. Some days I envy him."
+   ],
+   [
+    "Dol-Ket",
+    "Rain got into Dol-Ket's cave once, they say. He attacked it."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket's been down there so long that he's forgotten there was ever an up."
+   ],
+   [
+    "Dol-Ket",
+    "Never tell Dol-Ket where you're from. He doesn't believe in it, and he takes it badly."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket's finished. Our people carried him out, and one of them turned his face up to the sky."
+   ],
+   [
+    "Dol-Ket",
+    "They've been through Dol-Ket's notes. Page after page of 'nothing to report'."
+   ],
+   [
+    "Dol-Ket",
+    "Somebody killed Dol-Ket. The spiders were still sitting there in the dark, waiting to be told."
+   ],
+   [
+    "Dol-Ket",
+    "I keep thinking about Dol-Ket. How would you know, if you were him?"
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket's in a cage. He says the world has got smaller."
+   ],
+   [
+    "Dol-Ket",
+    "They've locked up Dol-Ket by a window. He won't look at it."
+   ],
+   [
+    "Dol-Ket",
+    "Dol-Ket told his guard there was no such place as here. The guard's thinking it over."
    ]
   ],
   "factions": {

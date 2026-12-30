@@ -17,6 +17,15 @@ public class CampRulesTests
         Assert.Equal(a, b);
     }
 
+    [Theory]
+    [InlineData(0f, true)]
+    [InlineData(0.15f, true)]    // a gentle slope, 9 degrees
+    [InlineData(0.32f, false)]   // 18 degrees: Elric Vosk's ledge as the height map had it
+    [InlineData(1f, false)]      // 45 degrees
+    [InlineData(-1f, false)]
+    public void Level_ground_is_told_from_a_cliffside(float slope, bool level) =>
+        Assert.Equal(level, CampRules.Level((x, _) => 150 + x * slope, 1000, -500));
+
     [Fact]
     public void NewStretchUsuallyNewSpot()
     {
@@ -267,5 +276,18 @@ public class CampRulesTests
         Assert.Equal(1, CampRules.NewsRing(8 * CampRules.Km + 1, 8));
         Assert.Equal(1, CampRules.NewsRing(16 * CampRules.Km, 8));
         Assert.Equal(2, CampRules.NewsRing(16 * CampRules.Km + 1, 8));
+    }
+
+    // Sonsee (Discord, 2026-12-24): two far-off regions, and the contract's outlaw was put in the wrong one
+    [Fact]
+    public void A_contract_uses_the_near_side_of_the_outlaws_ground()
+    {
+        List<(int X, int Z)> two = [(5, 5), (6, 5), (50, 50), (51, 50)];
+        var (x, z) = CampRules.CellCentre(12, 8);
+        Assert.Equal([(5, 5), (6, 5)], CampRules.NearestGround(two, CampRules.CellIndex(x, z)));
+        (x, z) = CampRules.CellCentre(40, 60);
+        Assert.Equal([(50, 50), (51, 50)], CampRules.NearestGround(two, CampRules.CellIndex(x, z)));
+        Assert.Empty(CampRules.NearestGround([], 0));
+        Assert.InRange(CampRules.CellIndex(-9e9f, 9e9f), 0, CampRules.Cells * CampRules.Cells - 1);
     }
 }

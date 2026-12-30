@@ -164,6 +164,54 @@ public sealed class RivalRecruitmentWorldTests : IDisposable
         Assert.DoesNotContain(next.Core.Claims, c => c.Key == PartyClaims.Rival(Name));
     }
 
+    /// <summary>Jame (Discord, 2026-12-27): an outlaw who joined through Open Arms was then announced as coming for the squad.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]          // another clan's squad on the same server (review 2026-12-28)
+    public void One_who_joins_before_the_grudge_is_told_is_never_told_as_a_rival(bool otherClan)
+    {
+        var rivals = new RivalsSystem(null);
+        using var world = W.World(rivals);
+        var player = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var foe = W.Spawn(world, "Opponent", W.Bandits, Vector3.One);
+        rivals.Hit(world, W.Hit(world, player, foe), world.Characters.Cold(foe.Slot)!, world.Characters.Cold(player.Slot), "Leaf", leader: true);
+        rivals.FightEnded(world, won: true);
+        var recruit = world.Characters.Cold(foe.Slot)!;
+        string name = recruit.Name;
+        Assert.NotEqual("Opponent", name);
+        recruit.Faction = otherClan ? 40 : W.Player;
+        recruit.IsPlayer = true;
+        world.TakeMessages();
+        world.GameHours += 9;
+        world.RunTicks(900);
+
+        Assert.DoesNotContain(world.TakeMessages(), m => m.Contains(name) || m.Contains("forget"));
+        Assert.Empty(rivals.Told());
+        Assert.Equal(name, recruit.Name);
+    }
+
+    [Fact]
+    public void A_told_rival_who_joins_without_ever_being_caged_ends_the_grudge()
+    {
+        var scene = new Scene(Legacy());
+        using var world = scene.World;
+        Assert.Single(scene.Rivals.Told());
+        var recruit = world.Characters.Cold(scene.Rival.Slot)!;
+        scene.EnemySquad.Members.Remove(scene.Rival);
+        scene.PlayerSquad.Members.Add(scene.Rival);
+        recruit.SquadId = scene.PlayerSquad.Id;
+        recruit.Faction = W.Player;
+        recruit.IsPlayer = true;
+        world.TakeMessages();
+        world.GameHours += 97;
+        world.RunTicks(900);
+
+        Assert.DoesNotContain(world.TakeMessages(), m => m.Contains(Name));
+        Assert.Empty(scene.Rivals.Told());
+        Assert.Single(scene.Deeds.Deeds.Record.History, h => h.Text == $"{Name} left their old crew and joined your squad.");
+        Assert.DoesNotContain(scene.Core.Claims, c => c.Key == PartyClaims.Rival(Name));
+    }
+
     [SkippableFact]
     public void Three_distinct_defeats_open_an_offer_and_the_same_actor_joins_after_reload()
     {

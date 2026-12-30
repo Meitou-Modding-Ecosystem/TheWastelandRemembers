@@ -40,6 +40,33 @@ public sealed class KindnessAidWorldTests
             LastingActors.Of(world.Characters.Cold(second.Slot)!) }, deeds.Deeds.Kindness.People.Select(row => row.Actor));
     }
 
+    // Meitou #4182 (2026-12-28): five of the squad on patients of one name in a minute, five lines in History. Each patient still remembers it.
+    [SkippableFact]
+    public void Several_medics_on_people_of_one_name_make_one_line_in_History()
+    {
+        if (itemUse is null || !LastingActors.Available) throw new SkipException("can't run here: itemUse is null || !LastingActors.Available");
+        var deeds = new LwDeedsSystem([], W.Data([]));
+        using var world = W.World(deeds);
+        var medics = new[] { W.Spawn(world, "Leaf", W.Player, Vector3.Zero), W.Spawn(world, "Bark", W.Player, new Vector3(3, 0, 0)) };
+        var patients = new[] { W.Spawn(world, "Shek Warrior", W.Bandits, Vector3.UnitX), W.Spawn(world, "Shek Warrior", W.Bandits, Vector3.UnitZ) };
+        foreach (var patient in patients)
+        {
+            var health = world.Characters.Cold(patient.Slot)!.Medical!;
+            health.Blood = 12;
+            typeof(MedicalState).GetProperty(nameof(MedicalState.Unconscious))!.SetValue(health, true);
+        }
+        world.RunTicks(2);
+        var kind = Enum.Parse(itemUse.GetProperty("Kind")!.PropertyType, "FirstAid");
+        for (int i = 0; i < 2; i++)
+        {
+            world.Characters.Cold(medics[i].Slot)!.TreatTarget = patients[i];
+            AidUseWatch.Used(world, Activator.CreateInstance(itemUse, world.Tick, kind, "kit", medics[i], null, 0.25f, false)!);
+        }
+        Assert.Equal(2, deeds.Deeds.Kindness.People.Count());
+        Assert.Equal("Leaf kept Shek Warrior from bleeding out.",
+            Assert.Single(deeds.Deeds.Record.History, h => h.Text.EndsWith("from bleeding out.", StringComparison.Ordinal)).Text);
+    }
+
     [SkippableTheory]
     [InlineData(false)]
     [InlineData(true)]

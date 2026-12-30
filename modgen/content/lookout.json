@@ -3,6 +3,7 @@
  "mod": "LivingWasteland",
  "meitou_only": true,
  "note": "Meitou only: lookout calls (Lookout.cs). The helper fires EV_SOUND_THE_ALARM (used by nothing else) on the squad member nearest a hostile person within 150 m; the line goes by the target's faction, a squadmate may answer. The generic lines (people) and the beast lines (animals, lw_if animal) have the lowest score. An enemy squad marching in a nation's campaign (an army on its way to take a town, as Kenshi Ultimate Overhaul sends) gets the army lines first (lw_if marching, Marches.cs).",
+ "alone_leaves_out": "\\b(we|we're|us|our|together|nobody|anyone|everyone|close up|stay close|bunched|flanks|wounded|downed|packs|spread out|all of you|don't let|not one of|don't stand alone|keep your heads|let's)\\b",
  "dialogues": [
   {
    "id": "lk_army",
@@ -104,6 +105,11 @@
    ],
    "lines": [
     {
+     "alone": [
+      "Beasts, coming my way. Hungry, by the look of them.",
+      "Something with teeth, heading straight for me.",
+      "Wild animals. Quietly now. Too late."
+     ],
      "say": [
       "Beasts coming our way. Hungry, by the look of them.",
       "Something with teeth, heading straight for us.",
@@ -221,6 +227,11 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Cannibals, and me on my own out here.",
+      "Cannibals coming. They like the ones who travel alone.",
+      "Cannibals. Run or fight, but don't fall."
+     ],
      "say": [
       "Cannibals! Nobody gets dragged off!",
       "Cannibals coming. Nobody goes down alone.",
@@ -340,6 +351,10 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Samurai. Somebody's sent the law after me.",
+      "A patrol from the Cities, and they've seen me."
+     ],
      "say": [
       "Samurai. Somebody sent the law after us.",
       "Cities' men coming. They won't be asking nicely.",
@@ -441,6 +456,11 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Skin Bandits. They've picked me out.",
+      "Skin Bandits. A bad lot to fall down near.",
+      "Skinned Ones, coming this way. No, thank you."
+     ],
      "say": [
       "Skin Bandits. Don't let them take anyone.",
       "Skin Bandits. Don't let them get near the downed.",
@@ -480,6 +500,11 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Manhunters. They'll say I'm an escaped slave, whatever I tell them.",
+      "Manhunters, and me on my own. Just what they like.",
+      "Manhunters. They want me alive. I'd sooner they didn't."
+     ],
      "say": [
       "Manhunters. They'll sell us as escaped slaves.",
       "Manhunters coming. They want us alive.",
@@ -520,6 +545,11 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Slavers coming. No chains for me today.",
+      "Slavers on the road. A lone traveller's easy money to them.",
+      "Slave traders. They've seen I'm on my own."
+     ],
      "say": [
       "Slavers. Not today.",
       "Slavers coming. Nobody wears chains today.",
@@ -719,6 +749,10 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Black Dragons. Dimak's lot. Fast and nasty.",
+      "Black Dragon Ninjas. They'll want paying, and I'm not paying."
+     ],
      "say": [
       "Black Dragon Ninjas. Stay close.",
       "Black Dragons. Dimak's lot. Together, now.",
@@ -799,6 +833,9 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Pink hivers. They'd offer me up to their King."
+     ],
      "say": [
       "Southern Hive drones! Stay together!",
       "Pink hivers. They'll offer us up to their King.",
@@ -960,6 +997,10 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Gutters! There's no outrunning them.",
+      "Gutters, heading straight for me."
+     ],
      "say": [
       "Beak Things! Don't try to outrun them!",
       "Gutters! They'll eat anyone who goes down.",
@@ -999,6 +1040,9 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "White Gorillo, and it's spotted me."
+     ],
      "say": [
       "Gorillo! A big one!",
       "Gorillo. It's slow, but it'll hit hard.",
@@ -1039,6 +1083,9 @@
    "score": 10,
    "lines": [
     {
+     "alone": [
+      "Spiders. I can outrun them on open ground."
+     ],
      "say": [
       "Spiders! Keep your legs moving!",
       "Spiders coming. Lots of them.",
@@ -1084,6 +1131,12 @@
    ],
    "lines": [
     {
+     "alone": [
+      "They're on me! Cannibals, right here!",
+      "Too close! Get your hands off!",
+      "Cannibals! Stay on your feet, stay on your feet!",
+      "Not today! Not by your lot!"
+     ],
      "say": [
       "They're on us! Cannibals, right here!",
       "Too close! Backs together, don't let them grab anyone!",
@@ -1127,6 +1180,12 @@
    ],
    "lines": [
     {
+     "alone": [
+      "Skin Bandits, right on top of me!",
+      "They're here! Keep those knives back!",
+      "Too close! Get away from me!",
+      "Stay up. Whatever happens, stay up!"
+     ],
      "say": [
       "Skin Bandits, right on top of us!",
       "They're here! Keep them off anyone who falls!",

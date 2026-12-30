@@ -17,6 +17,18 @@ public static class Speech
     /// <summary>A message to the player in the game's language (<see cref="LineLanguage.Shown(string)"/>): the mod builds it in English.</summary>
     public static void PostShown(this World world, string message) => world.Post(LineLanguage.Shown(message));
 
+    const string RoadPrefix = "Word on the road: ";
+
+    /// <summary>A "Word on the road" or background world-event message, skipped when those alerts are turned off (Strawma's setting, public #75).
+    /// <paramref name="keep"/>: nothing else in the game tells of it, so with the alerts off it goes into History.</summary>
+    public static void PostRoadAlert(this World world, string message, bool keep = false)
+    {
+        if (LwMod.Settings.RoadAlerts) { world.PostShown(message); return; }
+        if (!keep || LwDeeds.For(world) is not { } deeds) return;
+        if (message.StartsWith(RoadPrefix, StringComparison.Ordinal)) message = char.ToUpperInvariant(message[RoadPrefix.Length]) + message[(RoadPrefix.Length + 1)..];
+        deeds.Record.Note(message, world.GameHours, "the road");
+    }
+
     /// <summary>How long a held line waits for its speaker to fall quiet before it is dropped.</summary>
     public const double HoldSeconds = 15;   // a long line's bubble lasts about 14 s
 
@@ -52,9 +64,11 @@ public static class Speech
         return false;
     }
 
-    /// <summary>Someone who only makes noises, a recruit included, or an NPC with no lines in the base game (<see cref="WorldKinds.NeverSpeaks"/>).</summary>
+    /// <summary>Someone who only makes noises, a recruit included, an NPC with no lines in the base game (<see cref="WorldKinds.NeverSpeaks"/>), or a
+    /// child (<see cref="Children"/>): what we write is for grown-ups to say.</summary>
     internal static bool Wordless(World world, CharacterId who) =>
-        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold && WorldKinds.NeverSpeaks(cold.RecordId, cold.IsPlayer);
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold &&
+        (WorldKinds.NeverSpeaks(cold.RecordId, cold.IsPlayer) || Children.Is(world, world.Characters.IdOf(slot), cold));
 
     /// <summary>Says the held lines whose speakers are now quiet and drops those that waited too long. Called once a tick (lw-state).</summary>
     public static void Flush(World world)
@@ -84,12 +98,15 @@ public static class Speech
     /// <summary>The lines waiting for their speakers (tests).</summary>
     public static int HeldCount(World world) => held.TryGetValue(world, out var h) ? h.Lines.Count : 0;
 
+    /// <summary>Whether <paramref name="who"/> has an unexpired <c>World.Bark</c> up, ours or another mod's. A dialogue line hides it: on entering a town
+    /// ours came up one tick after Living Voices' over the same head, and only the answer to theirs was seen (the real-world bench, 2026-12-27).</summary>
+    internal static bool Barking(World world, CharacterId who) =>
+        barks?.GetValue(world) is Dictionary<CharacterId, (string Text, long Until)> up && up.TryGetValue(who, out var bark) && bark.Until > world.Tick;
+
     /// <summary>Whether <paramref name="who"/> has a dialogue bubble or an unexpired bark up.</summary>
     public static bool Speaking(World world, CharacterId who)
     {
-        if (barks?.GetValue(world) is Dictionary<CharacterId, (string Text, long Until)> up &&
-            up.TryGetValue(who, out var bark) && bark.Until > world.Tick)
-            return true;
+        if (Barking(world, who)) return true;
         var h = held.GetOrCreateValue(world);
         if (!h.TalkLooked)
         {
