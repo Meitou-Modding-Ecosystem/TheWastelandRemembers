@@ -15,11 +15,13 @@
 // (SetSquadAutonomy, ChangeAi, SetSquadHome) through ModContext.Enqueue. Those types are found by name: on Meitou before 0.19 the tab says
 // so and nothing else changes.
 using System.Numerics;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 
 namespace LivingWasteland.MeitouMod;
@@ -62,6 +64,7 @@ public static class SquadRoles
 
     static readonly PropertyInfo? squadTags = typeof(Squad).GetProperty("ModTags") is { CanRead: true } tags &&
         typeof(IDictionary<string, string>).IsAssignableFrom(tags.PropertyType) ? tags : null;
+    static readonly Func<Squad, IDictionary<string, string>?>? getSquadTags = CompileSquadProp<IDictionary<string, string>?>(squadTags);
 
     public static volatile IReadOnlyList<Row> Squads = [];
     public static volatile string? Problem;
@@ -73,6 +76,44 @@ public static class SquadRoles
         OwnerP = typeof(Squad).GetProperty("AutonomyOwner"),
         // Meitou 0.22+: a squad another mod runs as people of its own (Fiefdom's guards, shops and homes); not one the player commands
         IndependentP = typeof(Squad).GetProperty("Independent");      // Meitou 0.22+: the mod that switched the squad's autonomy on
+    static readonly Func<Squad, bool>? getAutonomous = CompileSquadProp<bool>(AutonomousP);
+    static readonly Func<Squad, string?>? getHome = CompileSquadProp<string?>(HomeP);
+    static readonly Func<Squad, string?>? getOwner = CompileSquadProp<string?>(OwnerP);
+    static readonly Func<Squad, bool>? getIndependent = CompileSquadProp<bool>(IndependentP);
+    static readonly PropertyInfo? AiP = typeof(Squad).GetProperty("Ai");
+    static readonly Func<Squad, object?>? getAi = CompileObjectProp<Squad>(AiP);
+    static readonly List<BuildSite> shelterScratch = [];
+    static readonly object shelterGate = new();
+    static Func<object, object?>? getCurrent, getContract;
+    static Func<object, string?>? getPackageId;
+    static Func<object, CharacterId>? getMissionTarget;
+    static Func<object, double>? getContractEnd;
+    static Type? boardType, contractType, currentType;
+
+    static Func<Squad, T>? CompileSquadProp<T>(PropertyInfo? prop)
+    {
+        if (prop is null || !typeof(T).IsAssignableFrom(prop.PropertyType)) return null;
+        var sq = Expression.Parameter(typeof(Squad), "sq");
+        Expression body = Expression.Property(sq, prop);
+        if (prop.PropertyType != typeof(T)) body = Expression.Convert(body, typeof(T));
+        return Expression.Lambda<Func<Squad, T>>(body, sq).Compile();
+    }
+
+    static Func<TDecl, object?>? CompileObjectProp<TDecl>(PropertyInfo? prop)
+    {
+        if (prop is null) return null;
+        var obj = Expression.Parameter(typeof(TDecl), "obj");
+        return Expression.Lambda<Func<TDecl, object?>>(Expression.Convert(Expression.Property(obj, prop), typeof(object)), obj).Compile();
+    }
+
+    static Func<object, T>? CompileDynamicProp<T>(Type owner, string name)
+    {
+        if (owner.GetProperty(name) is not { } prop || !typeof(T).IsAssignableFrom(prop.PropertyType)) return null;
+        var obj = Expression.Parameter(typeof(object), "obj");
+        Expression body = Expression.Property(Expression.Convert(obj, owner), prop);
+        if (prop.PropertyType != typeof(T)) body = Expression.Convert(body, typeof(T));
+        return Expression.Lambda<Func<object, T>>(body, obj).Compile();
+    }
     static readonly ConstructorInfo? autonomy = AutonomyT?.GetConstructors()
         .Where(c => c.GetParameters() is [{ ParameterType: var squad }, { ParameterType: var on }, .. var rest] &&
             squad == typeof(int) && on == typeof(bool) && rest.All(p => p.HasDefaultValue))
@@ -87,7 +128,7 @@ public static class SquadRoles
         return typeof(Squad).Assembly.GetType(name, false);
     }
 
-    static IDictionary<string, string>? Tags(Squad squad) => squadTags?.GetValue(squad) as IDictionary<string, string>;
+    static IDictionary<string, string>? Tags(Squad squad) => getSquadTags is not null ? getSquadTags(squad) : squadTags?.GetValue(squad) as IDictionary<string, string>;
 
     static int TagOf(Squad squad) => Tags(squad) is { } tags && tags.TryGetValue(ModId, out var tag) &&
         int.TryParse(tag, NumberStyles.None, CultureInfo.InvariantCulture, out int id) && id > 0 ? id : 0;
@@ -144,33 +185,51 @@ public static class SquadRoles
             var table = world.Characters;
             int player = world.Player.Faction;
             var squads = SquadManagement.PlayerSquads(world);
-            var tagged = squadTags is null ? null : squads.Select(s => (Tag: TagOf(s), s.Id))
-                .Where(s => s.Tag > 0).GroupBy(s => s.Tag).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single().Id);
-            foreach (var sq in squads)
+            Dictionary<int, int>? tagged = null;
+            if (squadTags is not null && squads.Count > 0)
             {
-                if (IndependentP?.GetValue(sq) is true) continue;
-                int alive = 0;
-                string? leaderName = null;
-                Vector3? at = null;
-                foreach (var id in sq.Members)
+                foreach (var s in squads)
                 {
-                    if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { Animal: null } c) continue;
-                    alive++;
-                    if (leaderName is null || id == sq.Leader) { leaderName = c.Name; at = table.Next[s].Position; }
+                    int tag = TagOf(s);
+                    if (tag <= 0) continue;
+                    tagged ??= [];
+                    if (!tagged.TryAdd(tag, s.Id)) tagged[tag] = -1;
                 }
-                if (alive == 0) continue;
-                bool auto = AutonomousP!.GetValue(sq) is true;
-                string? home = HomeP!.GetValue(sq) as string;
-                string? runBy = auto ? OtherOwner(OwnerP?.GetValue(sq) as string) : null;
-                string? package = auto ? CurrentPackage(sq) : null;
-                int role = auto ? Math.Max(1, Array.FindIndex(Roles, r => r.Package == package)) : 0;
-                if (auto && package is not null && Array.FindIndex(Roles, r => r.Package == package) < 0) role = -1;     // a package not ours
-                var (nearId, nearName) = at is { } p ? Nearest(world, player, p) : (null, null);
-                string label = sq.Name is { Length: > 0 } n ? n : $"{leaderName}'s squad";
-                int escortOf = tagged is null ? core.Get(EscortKey(sq.Id)) - 1 :
-                    tagged.GetValueOrDefault(core.Get(TaggedEscortKey(TagOf(sq))), -1);
-                var lead = !sq.Leader.IsNone ? sq.Leader : sq.Members.FirstOrDefault();
-                rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf, runBy));
+            }
+            bool sheltersCollected = false;
+            lock (shelterGate)
+            {
+                foreach (var sq in squads)
+                {
+                    if (getIndependent is not null ? getIndependent(sq) : IndependentP?.GetValue(sq) is true) continue;
+                    int alive = 0;
+                    string? leaderName = null;
+                    Vector3? at = null;
+                    foreach (var id in sq.Members)
+                    {
+                        if (!table.TryResolveNext(id, out int s) || !table.Next[s].Alive || table.Cold(s) is not { Animal: null } c) continue;
+                        alive++;
+                        if (leaderName is null || id == sq.Leader) { leaderName = c.Name; at = table.Next[s].Position; }
+                    }
+                    if (alive == 0) continue;
+                    if (!sheltersCollected)
+                    {
+                        CollectShelters(world, player, shelterScratch);
+                        sheltersCollected = true;
+                    }
+                    bool auto = getAutonomous is not null ? getAutonomous(sq) : AutonomousP!.GetValue(sq) is true;
+                    string? home = getHome is not null ? getHome(sq) : HomeP!.GetValue(sq) as string;
+                    string? runBy = auto ? OtherOwner(getOwner is not null ? getOwner(sq) : OwnerP?.GetValue(sq) as string) : null;
+                    string? package = auto ? CurrentPackage(sq) : null;
+                    int role = auto ? Math.Max(1, Array.FindIndex(Roles, r => r.Package == package)) : 0;
+                    if (auto && package is not null && Array.FindIndex(Roles, r => r.Package == package) < 0) role = -1;     // a package not ours
+                    var (nearId, nearName) = at is { } p ? NearestIn(shelterScratch, p) : (null, null);
+                    string label = sq.Name is { Length: > 0 } n ? n : $"{leaderName}'s squad";
+                    int escortOf = tagged is null ? core.Get(EscortKey(sq.Id)) - 1 :
+                        tagged.TryGetValue(core.Get(TaggedEscortKey(TagOf(sq))), out int mapped) && mapped >= 0 ? mapped : -1;
+                    var lead = !sq.Leader.IsNone ? sq.Leader : sq.Members.FirstOrDefault();
+                    rows.Add(new Row(sq.Id, label, alive, auto, role, home is null ? null : HomeName(world, home), nearId, nearName, lead, escortOf, runBy));
+                }
             }
             // A target can temporarily have no row (for example when its members are off screen). Keep its assignment.
             for (int i = 0; i < rows.Count; i++)
@@ -180,10 +239,18 @@ public static class SquadRoles
                 var target = rows.FirstOrDefault(x => x.Id == row.EscortOf && x.Id != row.Id);
                 rows[i] = row with { EscortStatus = RefreshEscort(world, row, escort, target) };
             }
-            Squads = rows;
+            if (!SameRows(rows, Squads)) Squads = rows;
             Problem = null;
         }
         catch (Exception e) { Problem = e.GetBaseException().Message; }
+    }
+
+    static bool SameRows(List<Row> next, IReadOnlyList<Row> prev)
+    {
+        if (next.Count != prev.Count) return false;
+        for (int i = 0; i < next.Count; i++)
+            if (next[i] != prev[i]) return false;
+        return true;
     }
 
     /// <summary>Another mod that runs a squad's autonomy (Squad Autonomy's window, say), by a name the player knows; null when no mod or
@@ -236,12 +303,28 @@ public static class SquadRoles
     /// <summary>The squad's running contract, whom it is aimed at, and the game hour it ends.</summary>
     static (string? Package, CharacterId Aim, double Ends) EscortContract(Squad escort)
     {
-        object? board = escort.GetType().GetProperty("Ai")?.GetValue(escort);
-        if (board is null || board.GetType().GetProperty("Contract")?.GetValue(board) is not { } contract)
-            return (null, CharacterId.None, 0);
-        string? package = contract.GetType().GetProperty("Id")?.GetValue(contract) as string;
-        var aim = board.GetType().GetProperty("MissionTarget")?.GetValue(board) is CharacterId c ? c : CharacterId.None;
-        double end = board.GetType().GetProperty("ContractEnd")?.GetValue(board) is double d ? d : 0;
+        object? board = getAi is not null ? getAi(escort) : escort.GetType().GetProperty("Ai")?.GetValue(escort);
+        if (board is null) return (null, CharacterId.None, 0);
+        var bt = board.GetType();
+        if (boardType != bt)
+        {
+            boardType = bt;
+            getCurrent = CompileDynamicProp<object?>(bt, "Current");
+            getContract = CompileDynamicProp<object?>(bt, "Contract");
+            getMissionTarget = CompileDynamicProp<CharacterId>(bt, "MissionTarget");
+            getContractEnd = CompileDynamicProp<double>(bt, "ContractEnd");
+        }
+        object? contract = getContract?.Invoke(board);
+        if (contract is null) return (null, CharacterId.None, 0);
+        var ct = contract.GetType();
+        if (contractType != ct)
+        {
+            contractType = ct;
+            getPackageId = CompileDynamicProp<string?>(ct, "Id");
+        }
+        string? package = getPackageId?.Invoke(contract);
+        var aim = getMissionTarget is not null ? getMissionTarget(board) : CharacterId.None;
+        double end = getContractEnd is not null ? getContractEnd(board) : 0;
         return (package, aim, end);
     }
 
@@ -258,9 +341,52 @@ public static class SquadRoles
 
     static string? CurrentPackage(Squad sq)
     {
-        object? board = sq.GetType().GetProperty("Ai")?.GetValue(sq);
-        object? current = board?.GetType().GetProperty("Current")?.GetValue(board);
-        return current?.GetType().GetProperty("Id")?.GetValue(current) as string;
+        object? board = getAi is not null ? getAi(sq) : sq.GetType().GetProperty("Ai")?.GetValue(sq);
+        if (board is null) return null;
+        var bt = board.GetType();
+        if (boardType != bt)
+        {
+            boardType = bt;
+            getCurrent = CompileDynamicProp<object?>(bt, "Current");
+            getContract = CompileDynamicProp<object?>(bt, "Contract");
+            getMissionTarget = CompileDynamicProp<CharacterId>(bt, "MissionTarget");
+            getContractEnd = CompileDynamicProp<double>(bt, "ContractEnd");
+        }
+        object? current = getCurrent?.Invoke(board);
+        if (current is null) return null;
+        var curType = current.GetType();
+        if (currentType != curType)
+        {
+            currentType = curType;
+            getCurrentId = CompileDynamicProp<string?>(curType, "Id");
+        }
+        return getCurrentId?.Invoke(current);
+    }
+
+    static Func<object, string?>? getCurrentId;
+
+    static void CollectShelters(World world, int player, List<BuildSite> target)
+    {
+        target.Clear();
+        var known = OutpostMemories.For(world);
+        foreach (var b in world.Buildings.All)
+        {
+            if (b.Complete && b.Owner == player && (known?.IsShelter(b) ?? b.Parent is null))
+                target.Add(b);
+        }
+    }
+
+    static (string?, string?) NearestIn(List<BuildSite> shelters, Vector3 at)
+    {
+        const float maxDistSq = 800f * 800f;
+        (string? Id, string? Name, float DSq) best = (null, null, maxDistSq);
+        for (int i = 0; i < shelters.Count; i++)
+        {
+            var b = shelters[i];
+            float dSq = Vector3.DistanceSquared(b.Position, at);
+            if (dSq < best.DSq) best = (b.Id, b.Name is { Length: > 0 } n ? n : "a building", dSq);
+        }
+        return (best.Id, best.Name);
     }
 
     /// <summary>The nearest finished building of the player's within 80 m of a point: (its id, its name).</summary>
@@ -268,12 +394,13 @@ public static class SquadRoles
     internal static (string?, string?) Nearest(World world, int player, Vector3 at)
     {
         var known = OutpostMemories.For(world);
-        (string? Id, string? Name, float D) best = (null, null, 800);
+        const float maxDistSq = 800f * 800f;
+        (string? Id, string? Name, float DSq) best = (null, null, maxDistSq);
         foreach (var b in world.Buildings.All)
         {
             if (!b.Complete || b.Owner != player || !(known?.IsShelter(b) ?? b.Parent is null)) continue;
-            float d = Vector3.Distance(b.Position, at);
-            if (d < best.D) best = (b.Id, b.Name is { Length: > 0 } n ? n : "a building", d);
+            float dSq = Vector3.DistanceSquared(b.Position, at);
+            if (dSq < best.DSq) best = (b.Id, b.Name is { Length: > 0 } n ? n : "a building", dSq);
         }
         return (best.Id, best.Name);
     }

@@ -127,6 +127,11 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     readonly List<(double Hours, string Place, string Text)> history = [];
     readonly FightState fight = new();
 
+    internal int HistoryVersion { get; private set; }
+    internal int FallenVersion { get; private set; }
+    internal int CatalogVersion { get; private set; }
+    internal void BumpCatalogVersion() => CatalogVersion++;
+
     /// <summary>Called with a caption and a weight (Recap's 0-100 scale) for moments worth a recap: titles and last stands.</summary>
     public Action<string, int>? OnMoment;
 
@@ -153,6 +158,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         while (at > 0 && history[at - 1].Hours > hours && history[at - 1].Hours - hours <= 24) at--;
         history.Insert(at, (hours, place, text));
         historyKeys.Insert(at, about is null ? KeysIn(text) : [.. about.Distinct(StringComparer.Ordinal)]);
+        HistoryVersion++;
         if (history.Count <= MaxHistory) return;
         // Meitou #3428 (2026-12-22): 80 of 131 lines in 37 days were fights won, fights drawn and strangers patched up. The first rival and
         // the first title would have been dropped to keep them
@@ -207,6 +213,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             historyKeys.RemoveAt(i);
             any = true;
         }
+        if (any) HistoryVersion++;
         return any;
     }
 
@@ -465,6 +472,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         tales.Clear();
         foreach (string key in crewStats.Keys.Where(k => k.StartsWith('@')).ToArray())
             crewStats.Remove(key);
+        HistoryVersion++;
+        FallenVersion++;
+        CatalogVersion++;
     }
 
     readonly List<string> namedDead = [];
@@ -503,6 +513,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 bool fresh = keyMet.TryGetValue(key, out double met) && Hours - met < QuietRenameHours && Hours >= met;
                 if (shown.ContainsKey(key) && !fresh) NoteAbout([key], $"{shown[key]} goes by {name} now.");
                 shown[key] = name;
+                FallenVersion++;
+                CatalogVersion++;
             }
             return key;
         }
@@ -512,6 +524,8 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         keyOf[identity] = key;
         shown[key] = name;
         keyMet[key] = Hours;
+        FallenVersion++;
+        CatalogVersion++;
         return key;
     }
 
@@ -579,6 +593,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         double served = firstSeen.TryGetValue(name, out var since) ? Math.Max(0, (hours - since) / 24) : 0;
         var titles = m.Titles.Select(TitleName).Concat(crewTitles.Select(TitleName)).Distinct().ToList();
         fallen.Add(new Fallen(name, hours, place, killer, killerFaction, killerRecord, m.Kills, served, titles, null, cause, atHome, killer is null ? null : killerMark ?? ""));
+        FallenVersion++;
         string by = killer is null ? "" : !PlaceWords.NamesPeople(killerFaction) ? $", killed by {killer}" : $", killed by {killer} of {killerFaction}";
         string death = atHome ? $"died at home in {place}" : $"fell {PlaceWords.At(place)}";
         NoteAbout([name], $"{D(name)} {death}{by}.");
@@ -607,6 +622,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             if (!same) continue;
             oldOne |= old;
             fallen[i] = f with { AvengedBy = avenger };
+            FallenVersion++;
             Member(avenger).Avenged++;
             NoteAbout([avenger, f.Name], $"{D(avenger)} avenged {D(f.Name)}.");
             OnMoment?.Invoke($"{D(avenger)} avenged {D(f.Name)}.", 85);
@@ -640,6 +656,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             if (!string.IsNullOrEmpty(killerFaction)) feuds[killerFaction] = f.Hours;
         }
         fallen[i] = f with { Cause = f.Cause ?? cause };
+        FallenVersion++;
     }
 
     /// <summary>
@@ -775,6 +792,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         {
             if (r.Scope != "squad" || crewTitles.Contains(r.Id) || CrewValue(r) < r.At) continue;
             crewTitles.Add(r.Id);
+            CatalogVersion++;
             said.Add($"Your squad is now known as {r.Name}.");
             Note($"The squad became known as {r.Name}.");
             OnMoment?.Invoke($"Your squad is now known as {r.Name}.", r.Legendary ? 95 : 85);
@@ -1117,6 +1135,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             {
                 if (crewTitles.Contains(r.Id) || !Earned(r, m)) continue;
                 crewTitles.Add(r.Id);
+                CatalogVersion++;
                 said.Add($"Your squad is now known as {r.Name}.");
                 Note($"The squad became known as {r.Name}.");
                 OnMoment?.Invoke($"Your squad is now known as {r.Name}.", r.Legendary ? 95 : 85);
@@ -1125,6 +1144,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             {
                 if (m.Titles.Contains(r.Id) || !Earned(r, m)) continue;
                 m.Titles.Add(r.Id);
+                CatalogVersion++;
                 said.Add($"{D(name)} is now known as {r.Name}.");
                 NoteAbout([name], $"{D(name)} became known as {r.Name}.");
                 OnMoment?.Invoke($"{D(name)} is now known as {r.Name}.", r.Legendary ? 95 : 70);
@@ -1484,6 +1504,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                 string? cause = !atHome ? how : how.Length == HomeDeath.Length ? null : how[(HomeDeath.Length + 2)..];
                 fallen[i] = fallen[i] with { Cause = cause, AtHome = atHome };
             }
+        HistoryVersion++;
+        FallenVersion++;
+        CatalogVersion++;
         return true;
     }
 

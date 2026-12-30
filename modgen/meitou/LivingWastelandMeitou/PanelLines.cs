@@ -96,8 +96,21 @@ public static class PanelLines
             dead[f.Name] = rows;                                             // by key (a keepsake's tag)
             dead["Keepsake of " + record.Display(f.Name)] = rows;              // by the keepsake's name
         }
-        squad = next;
-        fallen = dead;
+        if (!SameRowsMap(next, squad)) squad = next;
+        if (!SameRowsMap(dead, fallen)) fallen = dead;
+    }
+
+    static bool SameRowsMap<TKey>(Dictionary<TKey, IReadOnlyList<Row>> next, IReadOnlyDictionary<TKey, IReadOnlyList<Row>> prev)
+        where TKey : notnull
+    {
+        if (next.Count != prev.Count) return false;
+        foreach (var (key, rows) in next)
+        {
+            if (!prev.TryGetValue(key, out var old) || rows.Count != old.Count) return false;
+            for (int i = 0; i < rows.Count; i++)
+                if (rows[i] != old[i]) return false;
+        }
+        return true;
     }
 
     /// <summary>What a server publishes for its players (NetBridge).</summary>

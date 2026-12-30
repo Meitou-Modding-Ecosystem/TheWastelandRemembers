@@ -219,6 +219,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         record.OnMoment = deeds.Record.OnMoment;
         record.Note("The squad remembered the world it left behind.", hours, "");
         deeds.Record = record;
+        InvalidatePublished();
         return true;
     }
 
@@ -258,6 +259,38 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     long nextChronicle;
     readonly List<(CharacterId Id, string Key)> nativePanelMembers = [];
     bool observeLimbs;
+    int lastHistoryVersion = -1;
+    int lastFallenVersion = -1;
+    int lastCatalogVersion = -1;
+    int lastCompanionVersion = -1;
+    bool lastAnimalCompanions;
+    CompanionMemorials? lastCompanions;
+    System.Globalization.CultureInfo? lastPanelCulture;
+    string? lastHistoryText;
+    IReadOnlyList<string[]>? lastHistoryKeys;
+    string? lastFallenText;
+    string? lastCatalogText;
+    string? lastPanelText;
+    string? lastLocalPanelText;
+    IReadOnlyList<RecordView.MemberRow>? lastMembers;
+
+    void InvalidatePublished()
+    {
+        lastHistoryVersion = lastFallenVersion = lastCatalogVersion = lastCompanionVersion = -1;
+        lastCompanions = null;
+        lastPanelCulture = null;
+        lastHistoryText = lastFallenText = lastCatalogText = lastPanelText = lastLocalPanelText = null;
+        lastHistoryKeys = null;
+        lastMembers = null;
+    }
+
+    static bool SameMembers(IReadOnlyList<RecordView.MemberRow> next, IReadOnlyList<RecordView.MemberRow>? prev)
+    {
+        if (prev is null || next.Count != prev.Count) return false;
+        for (int i = 0; i < next.Count; i++)
+            if (next[i] != prev[i]) return false;
+        return true;
+    }
     double lastFadeHours = double.NaN;
     readonly HashSet<string> occupiedPriceNodes = new(StringComparer.Ordinal);
 
@@ -795,16 +828,33 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         {
             PublishPanelPlayers(world, panelPlayers);
             if (!publishedOnce) { publishedOnce = true; RecordHost.World++; }
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            bool cultureChanged = !Equals(culture, lastPanelCulture);
+            if (cultureChanged) lastPanelCulture = culture;
+
             var panel = StatsPanel.Text(deeds, occupied, presentInRecord);
-            RecordHost.LocalPanel = HeardLately.Append(world, panel);
-            RecordHost.Panel = panel;
-            RecordHost.Members = StatsPanel.Table(deeds.Record, presentInRecord);
-            var catalog = deeds.Record.Catalog();
-            var fallen = deeds.Record.FallenLines();
-            if (LwMod.Settings.AnimalCompanions)
-                catalog.Add($"-- Animal companions --\n{SquadRecord.CompanionTitleName}: survive {CompanionMemorials.Battles} fights with the squad");
+            var localPanel = HeardLately.Append(world, panel);
+            if (!ReferenceEquals(RecordHost.LocalPanel, lastLocalPanelText) || !string.Equals(localPanel, lastLocalPanelText, StringComparison.Ordinal))
+                lastLocalPanelText = RecordHost.LocalPanel = localPanel;
+            if (!ReferenceEquals(RecordHost.Panel, lastPanelText) || !string.Equals(panel, lastPanelText, StringComparison.Ordinal))
+                lastPanelText = RecordHost.Panel = panel;
+            var members = StatsPanel.Table(deeds.Record, presentInRecord);
+            if (!ReferenceEquals(RecordHost.Members, lastMembers) || !SameMembers(members, lastMembers))
+                lastMembers = RecordHost.Members = members;
+
             var companions = LwState.RegisteredIn(world)?.Companions;
-            companions?.AppendFallen(fallen, deeds.Record.FallenMembers.Count > 0);
+            bool animalCompanions = LwMod.Settings.AnimalCompanions;
+            int catalogVersion = deeds.Record.CatalogVersion;
+            if (cultureChanged || catalogVersion != lastCatalogVersion || animalCompanions != lastAnimalCompanions ||
+                !ReferenceEquals(RecordHost.CatalogText, lastCatalogText))
+            {
+                var catalog = deeds.Record.Catalog();
+                if (animalCompanions)
+                    catalog.Add($"-- Animal companions --\n{SquadRecord.CompanionTitleName}: survive {CompanionMemorials.Battles} fights with the squad");
+                lastCatalogText = RecordHost.CatalogText = string.Join("\n", catalog);
+                lastCatalogVersion = catalogVersion;
+                lastAnimalCompanions = animalCompanions;
+            }
             if (LwMod.Settings.ChronicleChapters && world.Tick >= nextChronicle)
             {
                 nextChronicle = world.Tick + 450;
@@ -821,10 +871,28 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
                 nextChronicle = 0;
                 RecordHost.Chronicle = [];
             }
-            RecordHost.CatalogText = string.Join("\n", catalog);
-            RecordHost.HistoryKeys = deeds.Record.HistoryKeysNewestFirst();
-            RecordHost.HistoryText = string.Join("\n", deeds.Record.HistoryLines());
-            RecordHost.FallenText = string.Join("\n", fallen);
+            int historyVersion = deeds.Record.HistoryVersion;
+            if (cultureChanged || historyVersion != lastHistoryVersion ||
+                !ReferenceEquals(RecordHost.HistoryText, lastHistoryText) ||
+                !ReferenceEquals(RecordHost.HistoryKeys, lastHistoryKeys))
+            {
+                lastHistoryKeys = RecordHost.HistoryKeys = deeds.Record.HistoryKeysNewestFirst();
+                lastHistoryText = RecordHost.HistoryText = string.Join("\n", deeds.Record.HistoryLines());
+                lastHistoryVersion = historyVersion;
+            }
+            int fallenVersion = deeds.Record.FallenVersion;
+            int companionVersion = companions?.Version ?? -1;
+            if (cultureChanged || fallenVersion != lastFallenVersion || companionVersion != lastCompanionVersion ||
+                !ReferenceEquals(companions, lastCompanions) ||
+                !ReferenceEquals(RecordHost.FallenText, lastFallenText))
+            {
+                var fallen = deeds.Record.FallenLines();
+                companions?.AppendFallen(fallen, deeds.Record.FallenMembers.Count > 0);
+                lastFallenText = RecordHost.FallenText = string.Join("\n", fallen);
+                lastFallenVersion = fallenVersion;
+                lastCompanionVersion = companionVersion;
+                lastCompanions = companions;
+            }
         }
         if (world.Tick % (LookEvery * 600) == 0) Prune(world);
     }
@@ -1329,6 +1397,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         takings.Clear();
         jailbreaks.Clear();
         tales.Clear();
+        InvalidatePublished();
         deeds.Kindness.Clear();
         deeds.KindnessWhere.Clear();
         using var r = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
