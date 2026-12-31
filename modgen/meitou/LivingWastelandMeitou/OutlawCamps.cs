@@ -1,5 +1,5 @@
 // Moving outlaw camps (Meitou only, behind the "Outlaw camps" setting, off by default until play-tested). Design and the engine
-// findings it rests on: modgen/OUTLAWS_LIVE_DESIGN.md. Pure rules: CampRules.cs.
+// findings it rests on: modgen/docs/OUTLAWS_LIVE_DESIGN.md. Pure rules: CampRules.cs.
 //
 // Each living outlaw with a camp entry in lw_codes.json gets one persistent squad in its regions. Where it sits follows the outlaw news
 // (OutlawNews.Doing): raiding near towns, lying low far from them, the rest in between; it moves when a new stretch starts, only while

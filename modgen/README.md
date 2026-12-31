@@ -1,26 +1,22 @@
-# modgen: build the Kenshi mod from authored content
+# modgen: the mod's source
 
-The mod reacts to the world with Kenshi's own dialogue system (no server, no AI at play time). `modgen` turns authored
-JSON content packs (`content/*.json`) into a `.mod` file that appends dialogues to the game's NPC dialogue packages.
+How to build is in the [main README](../README.md). What is where:
 
-```
-python modgen/build_mod.py "C:\Program Files (x86)\Steam\steamapps\common\Kenshi"
-```
-reads your game data (your own copy, read-only, with your mods.cfg load order), compiles every `content/*.json`, writes
-`modgen/build/LivingWasteland/LivingWasteland.mod`, and checks it: references resolve and have the right type, enum
-numbers are valid, every line has text, every dialogue is attached to some NPC package, and the file survives a
-read-and-write round trip. Copy the `LivingWasteland` folder into `Kenshi\mods`, tick it in the launcher, put it LAST in
-the load order.
+| Path | What it is |
+|---|---|
+| `content/` | The words and the data: dialogue, outlaws, quests, rivals, titles. Format: the top of `content.py`. Style: `AUTHORING.md` |
+| `locale/` | The interface's texts in other languages |
+| `meitou/LivingWastelandMeitou/` | The C# code that runs in Meitou |
+| `meitou/LivingWastelandMeitou.Tests/` | Unit tests |
+| `meitou/LivingWastelandMeitou.WorldTests/` | Tests in small worlds, on Meitou's own DLLs |
+| `interop/` | For other mod makers: the [API](interop/MODDER_API.md) and [what to know](interop/README.md) |
+| `docs/` | Design notes behind a few systems. Written when they were built, so details have moved on |
+| `CHANGELOG.md` | What changed in each build |
+| `COMPATIBILITY.md` | Other mods: which work, and what was checked |
+| `build_mod.py` | Builds `LivingWasteland.mod` from `content/` and your own Kenshi files |
+| `make_release.py` | Packs the release zip |
+| `test_*.py` | Tests for the build and the content. Run from this folder: `python3 -m unittest` |
+| `record_ids.json` | Our records' ids. Saves depend on them, so never edit it by hand |
+| `save-logs.sh` | Collects logs for a bug report on Linux and macOS. The release has a Windows one too |
 
-Files: `builder.py` (record encodings, learned from the game's own files), `content.py` (the pack format, documented at
-the top), `gamedb.py` (loads game data and decodes dialogues: `python gamedb.py DATA explain "dialogue name"`),
-`validate.py`, `extract_enums.py` (numbers from KenshiLib's headers into `enums.json`), `server/tools/fcs_writer.py`
-(re-creates the real game files byte for byte: `python fcs_writer.py roundtrip FILE`).
-
-Never commit Kenshi's data files; this repo only holds our own content and tools.
-
-### Bug reports on Linux and macOS
-
-Quit Meitou first, then run `bash save-logs.sh` from the unpacked release, or `bash modgen/save-logs.sh` from this checkout. The script prints where it put the ZIP. It collects Meitou logs, launcher and mod settings, and TWR playtest reports from the last 14 days.
-
-For a custom launcher installation, append its Meitou folder as an argument. The script also reads Kenshi's Proton prefix in registered Steam libraries and honours `STEAM_COMPAT_DATA_PATH`.
+Kenshi's own files are never in this repo.

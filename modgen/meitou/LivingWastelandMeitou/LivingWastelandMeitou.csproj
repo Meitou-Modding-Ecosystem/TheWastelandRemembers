@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Build: dotnet build -c Release -p:MeitouDir="<folder with the game's Meitou.*.dll and 0Harmony.dll>"
-       Built against the Meitou 0.17.2 win-x64 release files; see modgen/MEITOU_PORT.md. -->
+       Built against the Meitou 0.17.2 win-x64 release files; see modgen/docs/MEITOU_PORT.md. -->
   <PropertyGroup>
     <MeitouTfm Condition="'$(MeitouTfm)' == ''">net10.0</MeitouTfm>
     <TargetFramework>$(MeitouTfm)</TargetFramework>
