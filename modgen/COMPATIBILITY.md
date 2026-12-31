@@ -86,7 +86,7 @@ Use the [Xillcy2 repository index](https://github.com/Xillcy2?tab=repositories) 
 
 ### Meitou #2274, 770-file load order (2026-12-10)
 
-TWR cp and Meitou nightly 20261209.2 loaded together for part of game day 1. See the [log review and load-order inventory](playtests/2026-12-10/MEITOU_2274.md). Rows marked Watch identify the tested window or the published description.
+TWR cp and Meitou nightly 20261209.2 loaded together for part of game day 1. Rows marked Watch identify the tested window or the published description.
 
 | Mod | Evidence | Status | What happens |
 | --- | --- | --- | --- |

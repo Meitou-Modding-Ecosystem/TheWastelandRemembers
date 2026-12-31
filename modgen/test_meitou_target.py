@@ -1068,18 +1068,12 @@ class Criers(unittest.TestCase):
         self.assertEqual(["Drifters", "United Cities"], news["factions"])
 
 class RetiredPrototype(unittest.TestCase):
-    def test_guides_with_retired_lua_install_steps_are_marked_historical(self):
+    def test_no_guide_outside_the_archive_has_the_retired_lua_install_steps(self):
         from pathlib import Path
 
-        folder = Path(__file__).parent
-        command = "install_all_with_lua.bat"
-        for guide in sorted(folder.glob("*PLAY*.md")):
-            text = guide.read_text(encoding="utf-8")
-            if command not in text:
-                continue
+        for guide in sorted(Path(__file__).parent.glob("*.md")):
             with self.subTest(guide=guide.name):
-                self.assertIn("**Historical:**", text.partition("\n## ")[0])
-                self.assertIn("MEITOU_PLAY_GUIDE.md", text.partition("\n## ")[0])
+                self.assertNotIn("double-click `install_all_with_lua.bat`", guide.read_text(encoding="utf-8"))
 
     def test_build_cli_no_longer_offers_the_prototype_installer(self):
         import contextlib

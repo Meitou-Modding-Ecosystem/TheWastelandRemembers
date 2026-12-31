@@ -1,4 +1,4 @@
-// Living Wasteland, Meitou side: the quest helper. Built against the Meitou 0.17.2 release files (see modgen/MEITOU_PORT.md).
+// Living Wasteland, Meitou side: the quest helper. Built against the Meitou 0.17.2 release files (see modgen/docs/MEITOU_PORT.md).
 //
 // What it does: keeps the quest and contract state that the Kenshi build keeps in BFrizz variables. The data mods (built with
 // `build_mod.py --target meitou`) ask for it through dialogue condition and effect CODES; lw_codes.json (next to this DLL, written by the
@@ -659,7 +659,7 @@ public sealed class LwMod : IMod
         string data = table.Build is { Length: > 0 } b ? b : "unknown";
         DataBuild = data;
         c.Log(data == HelperBuild ? $"build {HelperBuild} (data and helper match)"
-            : $"WARNING: data build {data} but helper build {HelperBuild}: run install_meitou.bat from the newest build folder, then restart Meitou");
+            : $"WARNING: data build {data} but helper build {HelperBuild}: Steam kept part of an old download. Unsubscribe, delete steamapps/workshop/content/233860/3839368189, subscribe again");
         c.Log($"engine AI calls: PlatoonJobs.For {AiCompat.JobsShape}, attack orders by {AiCompat.AttackOrder}");
         c.Log($"{table.Variables.Count} quest variables, {table.TakeItems.Count} take-item codes, {Rumours.Count} rumour subjects, job limit {Settings.JobCap}, bar talk {(Settings.BarTalk ? "on" : "off")}");
         RecruitablePrisoners.Give(c.Data, table.Camps ?? [], Log);

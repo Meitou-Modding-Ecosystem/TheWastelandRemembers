@@ -1,12 +1,10 @@
 # The Wasteland Remembers: interop notes
 
-For mod makers working alongside The Wasteland Remembers (TWR), a Meitou-only Kenshi mod. This repo holds what other mods need: what TWR
-does, how to talk to it, what is planned for working together, and what we learnt about Meitou's engine along the way. TWR's own source
-stays in its own repo; nothing here needs it.
+For mod makers working alongside The Wasteland Remembers (TWR), a Meitou-only Kenshi mod: what TWR does, how to talk to it, what is
+planned for working together, and what we learned about Meitou's engine along the way.
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189
-- Supports MeitouClient 0.17.3 up to (not including) 0.22.0. Played on 0.20.0; builds and loads checked on 0.17.3 to 0.21.0.
-- Current build: 20261115aj (the API below is in it).
+- The Meitou versions it supports and the current build are at the top of the repo's own `README.md`.
 
 ## What TWR does (and so what other mods shouldn't do twice)
 

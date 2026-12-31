@@ -1,5 +1,5 @@
 // Moving outlaw camps, the pure part (no engine types; unit-tested): where a camp goes, how big it is, when it may move, and the book
-// of camps the helper keeps per world. The engine part is OutlawCamps.cs; the design is modgen/OUTLAWS_LIVE_DESIGN.md.
+// of camps the helper keeps per world. The engine part is OutlawCamps.cs; the design is modgen/docs/OUTLAWS_LIVE_DESIGN.md.
 namespace LivingWasteland.MeitouMod;
 
 public static class CampRules
