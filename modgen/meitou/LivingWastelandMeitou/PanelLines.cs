@@ -3,6 +3,7 @@
 // avenged; on a bounty hunter's warrant, which town signed it. Setting "Squad record in the game's panels".
 // The sources run on the interface thread every frame and must not touch the world: the squad look (LwDeedsSystem, every PanelEvery ticks)
 // publishes what they show (Publish), and they only look it up. Registered by reflection, as OutpostTownPanel, so the 0.17.3 build loads.
+using System.Linq.Expressions;
 using System.Reflection;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
@@ -95,8 +96,21 @@ public static class PanelLines
             dead[f.Name] = rows;                                             // by key (a keepsake's tag)
             dead["Keepsake of " + record.Display(f.Name)] = rows;              // by the keepsake's name
         }
-        squad = next;
-        fallen = dead;
+        if (!SameRowsMap(next, squad)) squad = next;
+        if (!SameRowsMap(dead, fallen)) fallen = dead;
+    }
+
+    static bool SameRowsMap<TKey>(Dictionary<TKey, IReadOnlyList<Row>> next, IReadOnlyDictionary<TKey, IReadOnlyList<Row>> prev)
+        where TKey : notnull
+    {
+        if (next.Count != prev.Count) return false;
+        foreach (var (key, rows) in next)
+        {
+            if (!prev.TryGetValue(key, out var old) || rows.Count != old.Count) return false;
+            for (int i = 0; i < rows.Count; i++)
+                if (rows[i] != old[i]) return false;
+        }
+        return true;
     }
 
     /// <summary>What a server publishes for its players (NetBridge).</summary>
@@ -193,46 +207,96 @@ public static class PanelLines
         return Delegate.CreateDelegate(func, method);
     }
 
+    static class CharacterLineBinder<TContext, TLine>
+    {
+        public static readonly Func<TContext, CharacterId>? GetId = CompileProp<TContext, CharacterId>("Id");
+        public static readonly Func<string?, string?, string?, TLine> Make = CompileCtor();
+        public static readonly Action<TLine, object>? SetStyle = CompileStyleSetter();
+
+        static Func<string?, string?, string?, TLine> CompileCtor()
+        {
+            var ctor = typeof(TLine).GetConstructors().First(k => k.GetParameters().Length == 5);
+            var ps = ctor.GetParameters();
+            var label = Expression.Parameter(typeof(string), "label");
+            var value = Expression.Parameter(typeof(string), "value");
+            var tooltip = Expression.Parameter(typeof(string), "tooltip");
+            var body = Expression.New(ctor, label, value, Expression.Default(ps[2].ParameterType), tooltip, Expression.Default(ps[4].ParameterType));
+            return Expression.Lambda<Func<string?, string?, string?, TLine>>(body, label, value, tooltip).Compile();
+        }
+
+        static Action<TLine, object>? CompileStyleSetter()
+        {
+            if (styleProperty is null || typeof(TLine) != styleProperty.DeclaringType) return null;
+            var line = Expression.Parameter(typeof(TLine), "line");
+            var style = Expression.Parameter(typeof(object), "style");
+            var assign = Expression.Assign(Expression.Property(line, styleProperty), Expression.Convert(style, styleProperty.PropertyType));
+            return Expression.Lambda<Action<TLine, object>>(assign, line, style).Compile();
+        }
+    }
+
+    static class TooltipLineBinder<TContext, TLine>
+    {
+        public static readonly Func<TContext, string?>? GetRecord = CompileProp<TContext, string?>("Record");
+        public static readonly Func<TContext, string?>? GetName = CompileProp<TContext, string?>("Name");
+        public static readonly Func<TContext, string?>? GetModTag = CompileProp<TContext, string?>("ModTag");
+        public static readonly Func<string?, string?, TLine> Make = CompileCtor();
+
+        static Func<string?, string?, TLine> CompileCtor()
+        {
+            var ctor = typeof(TLine).GetConstructors().First(k => k.GetParameters().Length == 2);
+            var label = Expression.Parameter(typeof(string), "label");
+            var value = Expression.Parameter(typeof(string), "value");
+            return Expression.Lambda<Func<string?, string?, TLine>>(Expression.New(ctor, label, value), label, value).Compile();
+        }
+    }
+
+    static Func<TContext, TProp>? CompileProp<TContext, TProp>(string name)
+    {
+        var prop = typeof(TContext).GetProperty(name);
+        if (prop is null || !typeof(TProp).IsAssignableFrom(prop.PropertyType)) return null;
+        var ctx = Expression.Parameter(typeof(TContext), "ctx");
+        Expression access = Expression.Property(ctx, prop);
+        if (prop.PropertyType != typeof(TProp)) access = Expression.Convert(access, typeof(TProp));
+        return Expression.Lambda<Func<TContext, TProp>>(access, ctx).Compile();
+    }
+
     static IEnumerable<TLine> CharacterLines<TContext, TLine>(TContext context)
     {
-        if (context is null || ForCharacter(Prop<CharacterId>(context, "Id")) is not { } rows) return [];
+        if (context is null || CharacterLineBinder<TContext, TLine>.GetId is not { } getId || ForCharacter(getId(context)) is not { } rows) return [];
         // UiCharacterLine(Label, Value, Bar, Tooltip, Press)
+        var make = CharacterLineBinder<TContext, TLine>.Make;
+        var setStyle = CharacterLineBinder<TContext, TLine>.SetStyle;
+        var style = LwMod.Settings.PanelIcons ? titleStyle : null;
         var result = new List<TLine>(rows.Count);
-        foreach (var row in rows)
+        for (int i = 0; i < rows.Count; i++)
         {
-            var line = Make<TLine>(Shown(row.Label), Shown(row.Value), null, Shown(row.Tooltip), null);
-            if (LwMod.Settings.PanelIcons && titleStyle is not null && row.Label == "Known as") styleProperty!.SetValue(line, titleStyle);
-            result.Add((TLine)line);
+            var row = rows[i];
+            var line = make(Shown(row.Label), Shown(row.Value), Shown(row.Tooltip));
+            if (style is not null && row.Label == "Known as")
+            {
+                if (setStyle is not null) setStyle(line, style);
+                else styleProperty!.SetValue(line, style);
+            }
+            result.Add(line);
         }
         return result;
     }
 
     static IEnumerable<TLine> TooltipLines<TContext, TLine>(TContext context)
     {
-        if (context is null || ForItem(Prop<string>(context, "Record") ?? "", Prop<string>(context, "Name") ?? "", Prop<string>(context, "ModTag")) is not { } rows)
-            return [];
+        if (context is null) return [];
+        string record = TooltipLineBinder<TContext, TLine>.GetRecord?.Invoke(context) ?? "";
+        string name = TooltipLineBinder<TContext, TLine>.GetName?.Invoke(context) ?? "";
+        string? tag = TooltipLineBinder<TContext, TLine>.GetModTag?.Invoke(context);
+        if (ForItem(record, name, tag) is not { } rows) return [];
         // UiItemTooltipLine(Label, Value)
-        return rows.Select(r => (TLine)Make<TLine>(Shown(r.Label), Shown(r.Value))).ToList();
+        var make = TooltipLineBinder<TContext, TLine>.Make;
+        var result = new List<TLine>(rows.Count);
+        for (int i = 0; i < rows.Count; i++)
+            result.Add(make(Shown(rows[i].Label), Shown(rows[i].Value)));
+        return result;
     }
 
-    static readonly Dictionary<(Type, string), PropertyInfo?> props = [];
-    static T? Prop<T>(object o, string name)
-    {
-        PropertyInfo? p;
-        lock (props) if (!props.TryGetValue((o.GetType(), name), out p)) props[(o.GetType(), name)] = p = o.GetType().GetProperty(name);
-        return p?.GetValue(o) is T v ? v : default;
-    }
-
-    static readonly Dictionary<Type, ConstructorInfo> ctors = [];
     /// <summary>A row's text in the game's language (the record keeps it in English).</summary>
     static string? Shown(string? text) => text is null ? null : LineLanguage.Shown(UiLanguage.Text(text));
-
-    static object Make<TLine>(params object?[] args)
-    {
-        ConstructorInfo? c;
-        lock (ctors)
-            if (!ctors.TryGetValue(typeof(TLine), out c))
-                ctors[typeof(TLine)] = c = typeof(TLine).GetConstructors().First(k => k.GetParameters().Length == args.Length);
-        return c.Invoke(args);
-    }
 }

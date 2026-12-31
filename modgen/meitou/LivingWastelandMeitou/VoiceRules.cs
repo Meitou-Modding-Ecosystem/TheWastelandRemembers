@@ -10,17 +10,25 @@ public sealed class VoiceMemory
     const int KeepsSpoken = 400, KeepsSecrets = 1000;
 
     readonly Dictionary<(string Id, string Name), double> spoke = [];
+    readonly HashSet<string> spokenNames = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> told = new(StringComparer.Ordinal);
 
     /// <summary>What the talk condition's value asks: 1 talk as before, 2 the speaker must have rested; tens: which secret the line is part of (0:
     /// none), hundreds: out of how many.</summary>
     public static (bool Rests, int Secret, int Of) Asks(int value) => (value % 10 == 2, value / 10 % 10, value / 100);
 
+    public bool HasSpokenName(string name) => spokenNames.Count > 0 && spokenNames.Contains(name);
+
     public void Spoke(string id, string name, double hours)
     {
         if (spoke.Count >= KeepsSpoken)
+        {
             foreach (var k in spoke.Where(p => !Fresh(p.Value, hours)).Select(p => p.Key).ToList()) spoke.Remove(k);
+            spokenNames.Clear();
+            foreach (var k in spoke.Keys) spokenNames.Add(k.Name);
+        }
         spoke[(id, name)] = hours;
+        spokenNames.Add(name);
     }
 
     static bool Fresh(double at, double hours) => hours >= at && hours - at < RestHours;
@@ -29,8 +37,12 @@ public sealed class VoiceMemory
 
     /// <summary>The one secret of <paramref name="of"/> that <paramref name="key"/> keeps, from 1, or 0 for somebody with none (as many as keep
     /// each of the secrets). One they have told of stays theirs.</summary>
-    public int SecretOf(string key, int of) =>
-        told.TryGetValue(key, out int kept) ? kept : (int)((ulong)SquadRecord.StableHash(key) % (ulong)(of + 1));
+    public int SecretOf(string key, int of) => SecretOf(key.AsSpan(), of);
+
+    internal int SecretOf(ReadOnlySpan<char> key, int of) =>
+        told.Count > 0 && told.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(key, out int kept)
+            ? kept
+            : (int)((ulong)SquadRecord.StableHash(key) % (ulong)(of + 1));
 
     public void Told(string key, int secret)
     {
@@ -46,6 +58,7 @@ public sealed class VoiceMemory
     public void Clear()
     {
         spoke.Clear();
+        spokenNames.Clear();
         told.Clear();
     }
 }

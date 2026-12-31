@@ -121,13 +121,14 @@ public sealed class LeaderStoryWorldTests
             world.RunTicks(360);
 
             string verb = captured ? "captured" : "killed";
-            Assert.Single(tracker.Deeds.Record.History, row => row.Text == $"Word reached Blister Hill that the squad {verb} Holy Lord Phoenix.");
+            Assert.Single(tracker.Deeds.Record.History, row => row.Text == (captured ? "Word reached Blister Hill that the squad captured Holy Lord Phoenix." : "Leaf killed Holy Lord Phoenix."));
+            Assert.Single(tracker.Deeds.Record.History, row => row.Text.Contains("Holy Lord Phoenix"));     // told once (review 2026-12-31)
             using var save = new MemoryStream();
             tracker.Write(save);
             save.Position = 0;
             var restored = new LwDeedsSystem([], data);
             restored.Read(save);
-            Assert.Single(restored.Deeds.Record.History, row => row.Text.Contains("Word reached Blister Hill"));
+            Assert.Single(restored.Deeds.Record.History, row => row.Text.Contains("Holy Lord Phoenix"));
             // Two game weeks later the road report is still eligible. Its text has no calendar number.
             world.GameHours += 14 * 24;
             world.RunTicks(120);

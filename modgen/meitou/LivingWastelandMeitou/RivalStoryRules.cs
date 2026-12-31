@@ -78,6 +78,35 @@ internal static class RivalStoryRules
     /// <summary>One of the squad who has fought them answers.</summary>
     internal static string Farewell(ulong roll) => Pick(["Is that it, then? Really?", "Took you long enough. Mind how you go.", "I'll almost miss you. Almost.", "Good. Get that head looked at."], roll);
 
+    /// <summary>One who can't fight any more, on seeing the squad again: they've had enough.</summary>
+    internal static string Finished(string? faction, ulong roll) => Pick(ProstheticRules.Refuses(faction)
+        ? ["Look at me. I can't lift a hand to you. Okran can have you.", "They offered me iron. I'd sooner be half a man than half a machine. Okran judge you."]
+        : ["Look what's left of me. You've won. I hope it chokes you.", "I can't fight you like this. I can still hate you. Remember that."], roll);
+
+    /// <summary>With neither arm, from behind friends who still have theirs.</summary>
+    internal static string Curse(string? faction, ulong roll) => Pick(ProstheticRules.Refuses(faction)
+        ? ["That's them! They cut me down! Okran's light on your blades, brothers!", "Okran sees you! He sees what you did to me!", "You took my arms. You'll not take my faith. Get them!"]
+        : ["That's them! That's who did this to me! Get them!", "No, I can't hit you. That's what this lot's for!", "I'll watch. I came all this way to watch."], roll);
+
+    /// <summary>One of the Holy Nation, on a friend's shoulder, while the others fight. In turn, so no line comes twice in a fight.</summary>
+    static readonly string[] shoulder =
+    [
+        "Closer! Closer! Not that close!", "Hold me up! I want Okran to see this!", "I'd sooner be carried than walk on a machine's legs!",
+        "Smite them! I'd do it myself, but you see how it is!", "If I had my legs you'd be running by now!", "Left! No, my left! I can't see from down here!",
+        "Don't you dare drop me, brother. Narko would love that.",
+    ];
+
+    internal const int ShoulderLines = 4;                                    // in one hunt
+
+    internal static string Shoulder(ulong start, int said) => shoulder[(int)((start + (ulong)said) % (ulong)shoulder.Length)];
+
+    /// <summary>The same one, when the friends are beaten and the last of them makes off with him.</summary>
+    internal static string CarriedOff(ulong roll) => Pick(["Turn round! Turn round! Run, you fool!", "This isn't running! I haven't any legs to run with!",
+        "Okran forgives a retreat! Faster!", "I'll be back! We'll both be back! Mind my head!"], roll);
+
+    /// <summary>The same one, dropped.</summary>
+    internal static string Dropped(ulong roll) => Pick(["You dropped me! You dropped me, you oaf!", "Pick me up! Somebody pick me up!"], roll);
+
     /// <summary>The squad struck one who had given up.</summary>
     internal static string Undone(ulong roll) => Pick(["I'd given up. I had actually given up.", "I was leaving. You watched me leave. Right, then."], roll);
 

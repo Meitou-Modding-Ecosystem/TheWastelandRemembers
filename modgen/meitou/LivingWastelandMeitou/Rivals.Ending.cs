@@ -13,9 +13,10 @@ public sealed partial class RivalsSystem
     /// <summary>A fight they came looking for is lost. One who was never put down only got away: that neither counts nor starts the count over.</summary>
     static void HadEnough(Rival r, Hurt? h)
     {
+        if (r.Able != ProstheticRules.Able.Fights) { r.FriendsBeaten++; return; }        // whether they go on is settled when they'd next set out
         if (LetLive(h) == LetBe.None) return;
         r.Beaten++;
-        if (r.Quit != Quit.No || !RivalStoryRules.GivesUp(r.Beaten, Spread(r.Name + ":nature", 0, 100), Spread(r.Name + ":enough", r.Returns, 100))) return;
+        if (r.Counting || r.Quit != Quit.No || !RivalStoryRules.GivesUp(r.Beaten, Spread(r.Name + ":nature", 0, 100), Spread(r.Name + ":enough", r.Returns, 100))) return;
         r.Quit = Quit.Due;
         LwMod.Log($"rivals: {r.Name}, put down {r.Beaten} times running, has had enough");
     }
@@ -45,7 +46,7 @@ public sealed partial class RivalsSystem
             if (says && Truces.Begin(world, r.Id, who, 6, $"{r.Name} has had enough"))
             {
                 ulong roll = (ulong)Spread(r.Name + ":done", r.Returns, 100);
-                string line = RivalStoryRules.Done(roll);
+                string line = r.Able != ProstheticRules.Able.Fights ? RivalStoryRules.Finished(FactionOf(cold), roll) : RivalStoryRules.Done(roll);
                 Speech.Say(world, r.Id, line);
                 LwMod.Log($"rivals: {r.Name}: \"{line}\"");
                 if (Known(world, r, at) is { IsNone: false } mate && LwDeeds.For(world) is { } deeds)
@@ -68,7 +69,8 @@ public sealed partial class RivalsSystem
         LogTally.Add("rivals who gave up");
         int fights = r.Returns + r.Wins + (r.Exile || r.Guide ? 0 : 1), days = Math.Max(1, GameDay.FromHours(world.GameHours) - GameDay.FromHours(r.Made) + 1);
         Tell(world, said ? $"{r.Name} has had enough, and won't be back." : $"Word on the road: {r.Name} has had enough of your squad, and won't be back.",
-            $"{r.Name} fought the squad {fights} times over {days} days, was put down {r.Beaten} times running, and gave up.", 75, at, road: !said);
+            r.Able != ProstheticRules.Able.Fights ? $"{r.Name} fought the squad {fights} {(fights == 1 ? "time" : "times")} over {days} {(days == 1 ? "day" : "days")}, lost too much of themselves to go on, and gave up."
+                : $"{r.Name} fought the squad {fights} times over {days} days, was put down {r.Beaten} times running, and gave up.", 75, at, road: !said);
         if (LwDeeds.For(world) is { } deeds && r.Faced.Find(m => deeds.Record.Members.ContainsKey(m) && !deeds.Record.FallenMembers.Any(f => f.Name == m)) is { } who)
             deeds.Record.AddTale(new(false, who, world.GameHours, 0, [r.Name]) { Rival = true });
         wordsDirty = true;

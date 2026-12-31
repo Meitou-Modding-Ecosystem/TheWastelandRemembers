@@ -26,6 +26,7 @@ public class RoadPartiesWorldTests
     static (SimWorld World, Platoon Party, Vector2 At) SavedOnTheRoad(string tag)
     {
         if (!Pursuit.HasTags || typeof(Platoon).GetProperty("ModSpawned") is null) throw new SkipException("a Meitou that saves no party of a mod's");
+        if (typeof(SimWorld).Assembly.GetName().Version < new Version(0, 26)) throw new SkipException("0.25 loads a party where its people stand: nothing to gather");
         var (first, population, _) = WildTakeWorldTests.WildWorld(WildTakeWorldTests.WildData());
         using var _ = first;
         var party = Pursuit.MakeCrew(first, population, population.Data, "wild-t", "a crew", (500, 500), (500, 20000))!;

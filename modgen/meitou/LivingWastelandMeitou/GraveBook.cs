@@ -119,6 +119,8 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
     {
         if (!LwMod.Settings.MemorialTownTalk || NewsSystem.For(world) is not { } news ||
             LwDeeds.For(world)?.Record is not { } record) return;
+        bool before = !record.HasCrewStat("@memorial news");               // standing already when this began to be told: no news (review 2026-12-31)
+        if (before) record.SetCrewStat("@memorial news", 1);
         foreach (var (siteId, key) in graves)
         {
             string flag = "@memorial-news:" + key;
@@ -126,7 +128,7 @@ public sealed class GraveBook : ITickSystem, IModSaveData, IStateHashed
                 world.Buildings.Find(siteId) is not { Complete: true } site ||
                 site.Owner != world.Player.Faction || Graves.TierOf(site.Record) != "memorial")
                 continue;
-            if (news.ReportMemorial(world, key, record.Display(key), site.Position))
+            if (before || news.ReportMemorial(world, key, record.Display(key), site.Position))
                 record.SetCrewStat(flag, 1);
         }
     }

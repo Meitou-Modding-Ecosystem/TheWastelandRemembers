@@ -203,7 +203,11 @@ public sealed class NewsBoard
     internal static bool ToldLately(NewsItem n, IEnumerable<(double Hours, string Place, string Text)> history, double hours) =>
         !IsOwn(n) && !Templates.ContainsKey(n.Kind) && !n.Kind.StartsWith("war-", StringComparison.Ordinal) && n.Place.Length > 0 &&
         history.Any(h => Math.Abs(hours - h.Hours) < SameWordsDays * 24 && h.Place.Length > 0 && h.Text != n.Text
-            && h.Text.Replace(h.Place, "", StringComparison.OrdinalIgnoreCase) == Bare(n));
+            && (h.Text.Replace(h.Place, "", StringComparison.OrdinalIgnoreCase) == Bare(n) || CaravanRaid(h.Text) && CaravanRaid(n.Text)));
+
+    /// <summary>Supply Lines' line for a raided caravan. Each names other goods, so no two were ever word for word the same: six of a player's 25 lines
+    /// (Meitou #4579).</summary>
+    static bool CaravanRaid(string text) => text.StartsWith("A supply caravan carrying ", StringComparison.Ordinal) && text.EndsWith(" was raided.", StringComparison.Ordinal);
 
     static string Bare(NewsItem i) => i.Place.Length == 0 ? i.Text : i.Text.Replace(i.Place, "", StringComparison.OrdinalIgnoreCase);
 

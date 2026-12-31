@@ -2,6 +2,80 @@
 
 ## Next build
 
+## Build 20261231dp (Steam release)
+
+**Rivals got a lot more personal, and the Squad record window got a lot easier to use.** Safe to update in the middle of a game.
+It runs on Meitou 0.25 up to 0.72. Checked with automated tests on 0.60, 0.59.2 and 0.25, and by scripts in a real 0.60 game.
+
+**Fewer settings, better window**
+- **101 settings are now 54.** Small ones joined the feature they belong to. Anything you had turned off stays off, and Defaults clears it.
+- **The Squad record window scrolls.** Mouse wheel, scroll bar or PgUp and PgDn on every tab, no more pages.
+- **A real search box** that takes any alphabet.
+- **The Settings tab has tick boxes and sections you can close,** and tells you what each setting does as you point at it.
+- **The TWR button can sit right above the build button again.** With Meitou's own interface it had been stuck in the column with INV and MAP.
+- **Ask for news and the Atlas remembers the answer.** Most people they name get a page right away (a hidden boss still takes a few rumors), and towns and factions get it on theirs.
+- Portraits in the Atlas stay inside their frame, and its text lines up.
+- In the Vanilla look, the row under your mouse no longer goes dark and unreadable.
+- **Things that were hidden behind "(test)" are on now:** your own bar gets customers, squadmates remember each other, animals are mourned, leaders you kill or cage are talked about, traders bring news to your outpost, the map marks your jobs and rivals, and more.
+
+**Rivals**
+- **One rival keeps count.** Beat somebody often enough and they start a list: every beating, every limb, every friend you killed. They read it out when they find you, shout the new number over their dead, and never give up from losing. One at a time.
+- **New limbs aren't free anymore.** Poor rivals get one scrap leg for each leg they lose and no arms. Better-off ones replace each limb once. Only the wealthy keep buying.
+- **The Holy Nation never wears iron.** One of theirs who can't walk gets carried in by a friend, shouts the whole time while the others fight, and gets carried off again when they lose. Asked by Jame.
+- **A rival who can't fight sends friends,** or gives up. With no arms they stand back, curse you, and run when their friends are beaten.
+- **One arm means a different way of fighting:** a one-handed weapon, or fists and feet.
+- **Their crew walks with them.** Nobody charges in while the rival is still limping along behind. Reported by Jame.
+- **Coming back stronger shows now.** Weapon skill and dexterity go up too, and so does the weapon. Asked by Jame and Alcomancer.
+- **Rivals answer when you talk to them.** One with a grudge has a word for you, and so does one who has called it square or given up. They used to chat like strangers, or ask you for a toll.
+- **A rival with a grudge no longer pays you for a finished job.** Neither does anyone sent after you.
+- A rival knocked out on the way doesn't wake up having "lost your trail". The hunt waits for them, two days at most.
+- A rival who is coming to make peace is "looking for you" in the News, not "hunting you".
+- "You're the ones they keep asking about" now fits one person as well as a squad.
+- **History tells you when somebody who matters is sold on as a slave:** an outlaw you turned in, or a jailed rival. From Bric3d's log.
+
+**PZA's Composer**
+- With [PZA's Composer](https://github.com/Meitou-Modding-Ecosystem/PZAComposer) installed, rivals, bounty crews, outlaw reprisals and rescue parties ask it before they set out, so they don't all land at once with trouble from Dustlife or Supply Lines. It can hold one back for a day and a half at most. Without it, nothing changes.
+
+**Flesh and Fear**
+- **Your people fear a rival by name,** not the whole faction behind them. Needs LittleSauce's Flesh and Fear 0.3.0 or newer.
+- **Beat a rival you were afraid of** and it goes into History. That person becomes the Unshaken.
+
+**Small fixes**
+- **A rival leads their own squad.** One who came from the ranks used to walk behind somebody else in it. Reported by Bric3d.
+- **Rivals, bounty crews and outlaws wait further from a town that hates them,** so a Holy Nation rival isn't cut down by samurai outside the walls before you ever meet. From Bric3d's report too.
+- **People hear about your fights late.** For a day after you fight a rival, someone may ask "Did they find you yet?" instead of telling you they're looking for you. Bric3d again.
+- Rivals, bounty crews and raiders sent after you no longer offer you work or turn you down for it (Bric3d: a rival he bandaged kept refusing him a job).
+- **An outlaw you turned in stays turned in.** When slavers led one out of the cage, or you left town before the guards had them in it, the game let them wander the road alone and get killed the same day. Now a slave travels with the slavers. If one really does get loose and dies, History says so. Reported by Bric3d.
+- **Town criers stop calling old deaths fresh news.** Only a death from the last few days gets shouted now. From Bric3d's log.
+- **People who keep getting beaten up in the same town have more to say about it,** and notice when it stops. The old "I remember this place" lines are for a town that did it once or twice. From Bric3d.
+- **Less work for your computer, mostly in big squads and long games.** The menus, the Atlas and the talk checks only redo things when something changed. By Strawma.
+- **Other mods can show their jobs in the Jobs tab.** The Three-Legged Bonedog's favors will be the first. They say which mod they're from and don't count toward your job limit.
+- **"Word on the road" stops repeating itself.** With Supply Lines, one story about seized contraband came up again for every town. Now it's one message a week.
+- **A tidier History.** The same person going down again the same day is one line, the first of your squad to finish off a fallen enemy speaks for the day, and raided supply caravans are one line a week.
+- **Fewer repeats.** Each lookout warning rests six hours. Each town crier's cry, and each thing your people say getting back up, rests two days.
+- **Asking around for work gets you different answers.** People who won't hire you have several ways to say it now, and the same one won't come back within six hours.
+- Nobody tells somebody with no arms to buy a weapon.
+- Someone killed by acid rain or acid water "died of acid burns", not "of their wounds".
+- **Squad record button position:** "Auto" is what the default always did. "Top, by Feedback" now really puts it there.
+- The United Cities no longer pay for Ilsa Hearthmourn. Heresy is the Holy Nation's problem.
+- **A prisoner over your shoulder no longer makes small talk in a bar.** From Bric3d's log.
+- "I remember this place. From the ground, mostly." comes up once every few days in a town, not every time you walk back in. The United Cities line about where their grandfathers came from is rarer too. From Bric3d's log.
+- Carrying a dead squadmate home no longer has the squad mourn them every half hour. Each person says it once a day, three people at most.
+- Other mods can now get a character's titles sorted best first, ready for Jame's Unintrusive Character Titles (Eddie's idea). It shows once his mod adds its side.
+- "Titles in character names" now shows the best title instead of the latest, and leaves out anyone you've titled in Unintrusive Character Titles.
+- Needs MeitouClient 0.25 or newer now (it was 0.17.3).
+- **One person alone with you in a shop stops talking eventually.** Before, they had something new to say every hour, all day.
+- **No more empty speech bubbles** after the first fight with a gang. Found in jaxperzxcy's log.
+- **Guards don't call out the news to their own slaves,** and nobody in your squad says "back on my feet" while a guard carries them off.
+
+**Talk that fits who's there** (found on the test bench)
+- **Hive Prince lines are for Princes.** Drones could say them, and Princes could get lines meant for drones. Greenlanders and Scorchlanders no longer get each other's lines either.
+- **Victory lines about people** aren't said over dead animals anymore.
+- **Guards at a bail desk** no longer ask a shackled slave to state their business.
+- **Guards don't talk to you like a visitor** while you're sitting in their cage: no greetings, no travel warnings, no errands, no "move along".
+- **Lookouts** don't raise the alarm over somebody who can only crawl.
+- **The Inquisitorium** no longer says "brother" twice in a row.
+
 ## Build 20261230dn (Steam release)
 
 **Asking for news is a real exchange now, being a slave finally feels like it, and rivals stop growing legs.** Safe to update in the middle of a game.

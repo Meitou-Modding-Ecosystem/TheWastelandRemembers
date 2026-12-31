@@ -69,4 +69,15 @@ public class EnglishNamesTests
         Assert.Equal("Dogs", known["Perros"]);
         Assert.Same(known, EnglishNames.With(known, [("Hounds", "Hounds")]));
     }
+
+    [Fact]
+    public void A_text_in_the_players_language_names_the_english_towns_and_people()
+    {
+        EnglishNames.LearnTowns([("Aguja de Prueba", "Testneedle"), ("Pueblo Ajeno", "Elsewhere")]);
+        EnglishNames.LearnPeople([("Orsa la Probadora", "Orsa Tester")]);
+        string text = "Orsa la Probadora has a camp near Aguja de Prueba, not Pueblo Ajeno, nor Admagtest.";
+        Assert.Equal(["Admagtest", "Testneedle"], EnglishNames.TownsIn(text, ["Testneedle", "Admagtest", "Nowhere"]).Order());
+        Assert.Equal(["Orsa Tester"], EnglishNames.PeopleIn(text, ["Orsa Tester", "Pyke Tester"]));
+        Assert.Equal(["Testneedle"], EnglishNames.TownsIn("Testneedle, or Aguja de Prueba.", ["Testneedle"]));
+    }
 }

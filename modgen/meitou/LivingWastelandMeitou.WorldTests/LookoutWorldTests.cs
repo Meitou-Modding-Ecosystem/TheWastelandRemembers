@@ -1,10 +1,13 @@
 using System.Numerics;
 using LivingWasteland.MeitouMod;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Dialogue;
 using Meitou.Simulation.Factions;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay;
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Data.World;
 using Xunit;
 
@@ -88,6 +91,34 @@ public sealed class LookoutWorldTests
         }
         finally { (LwMod.Log, LwMod.Settings.LogChanges) = (previous, logChanges); }
         Assert.Equal(called, lines.Any(line => line.StartsWith("lookout: ", StringComparison.Ordinal)));
+    }
+
+    // The test bench: "That's a Cities patrol. Close up." of one man dragging himself along without a leg, every half day.
+    [Fact]
+    public void Somebody_who_can_only_crawl_is_not_called_out()
+    {
+        var data = W.Data([]);
+        data.Relations.Add(W.Bandits, W.Player, -100);
+        var talk = new DialogueSystem(data);
+        using var world = W.World(talk);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var bandit = world.Characters.Cold(W.Spawn(world, "Bandit", W.Bandits, new Vector3(500, 150, 0)).Slot)!;
+        world.RunTicks(1);
+        bandit.Medical = new MedicalState([
+            new HealthPart(new BodyPartTemplate { StringId = "left", Name = "Left leg", Type = BodyPartType.Leg, CollapsePart = 0x20 }, 1, 100) { Limb = LimbState.Stump },
+        ]) { Blood = 150, StayingLow = true };
+        bandit.Medical.Tick(0.01f, new MedicalContext(GameConstants.Default, BodyOptions.Default, bandit.Race ?? new RaceData()));
+        bandit.Medical.StayingLow = false;
+        Assert.True(bandit.Medical.Crawling);
+        var (previous, logChanges) = (LwMod.Log, LwMod.Settings.LogChanges);
+        var lines = new List<string>();
+        try
+        {
+            (LwMod.Log, LwMod.Settings.LogChanges) = (lines.Add, true);
+            new Lookout().Look(world, talk, data);
+        }
+        finally { (LwMod.Log, LwMod.Settings.LogChanges) = (previous, logChanges); }
+        Assert.DoesNotContain(lines, line => line.StartsWith("lookout: ", StringComparison.Ordinal));
     }
 
     [Fact]

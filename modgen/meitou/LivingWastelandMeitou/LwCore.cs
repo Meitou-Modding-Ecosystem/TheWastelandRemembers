@@ -20,6 +20,16 @@ public sealed class LwCore
         lock (gate) return GetUnlocked(name);
     }
 
+    /// <summary>Reads a variable by a stack/span key without materialising the string (hot loops that build fixed prefixes).</summary>
+    internal int GetSpan(ReadOnlySpan<char> name)
+    {
+        lock (gate)
+        {
+            if (values.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(name, out int v)) return v;
+            return initial.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(name, out int init) ? init : 0;
+        }
+    }
+
     int GetUnlocked(string name) => values.TryGetValue(name, out int v) ? v : initial.GetValueOrDefault(name);
 
     /// <summary>Sets a variable; returns the value before and after.</summary>

@@ -33,7 +33,7 @@ public sealed partial class RivalsSystem
 
         try
         {
-            int quality = 20 + 20 * (int)ProstheticRules.Of(FactionOf(cold)) + Math.Clamp(rival.Returns, 0, 5) * 2;
+            int quality = Quality(rival, cold);
             var builder = assemble.Invoke([data]);
             bool changed = false;
             if (!hasWeapon)
@@ -48,10 +48,29 @@ public sealed partial class RivalsSystem
                     changed |= PutOn(item);
             if (changed) refreshKit.Invoke(builder, [cold]);
 
-            bool PutOn(ItemInstance item) =>
-                (equipFor is not null ? equipFor.Invoke(null, [kit, item, cold]) : equipLegacy!.Invoke(null, [kit, item])) is true;
+            bool PutOn(ItemInstance item) => Wear(kit, item, cold);
         }
         catch (Exception e) { LwMod.Log($"rivals: could not replace missing equipment ({e.GetBaseException().Message})"); }
+    }
+
+    /// <summary>The grade of what they come back with: what their people can afford, and better each time.</summary>
+    int Quality(Rival rival, CharacterCold cold) => 20 + 20 * (int)ProstheticRules.Of(FactionOf(cold)) + Math.Clamp(rival.Returns, 0, 5) * 4;
+
+    static bool Wear(Inventory kit, ItemInstance item, CharacterCold cold) =>
+        (equipFor is not null ? equipFor.Invoke(null, [kit, item, cold]) : equipLegacy?.Invoke(null, [kit, item])) is true;
+
+    void Refresh(CharacterCold cold) => refreshKit?.Invoke(assemble?.Invoke([data]), [cold]);
+
+    /// <summary>The weapon they kept is a better one by the next time: they've had days, and a reason.</summary>
+    void Sharpen(Rival rival, CharacterCold cold)
+    {
+        if (rival.Returns == 0 || cold.Inventory is not { } kit) return;
+        int quality = Quality(rival, cold);
+        var worse = kit.Items.Where(i => i.Type == FcsRecordType.Weapon && i.Section is "back" or "hip" && i.Level < quality).ToList();
+        if (worse.Count == 0) return;
+        foreach (var w in worse) w.Level = quality;
+        try { Refresh(cold); }
+        catch (Exception e) { LwMod.Log($"rivals: could not refresh {rival.Name}'s kit ({e.GetBaseException().Message})"); }
     }
 
     /// <summary>One piece for each place a character of this record wears something. A coat is always among them where they own one, as before.</summary>

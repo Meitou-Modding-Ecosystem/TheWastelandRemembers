@@ -28,6 +28,33 @@ public class NewsHeardOnceWorldTests
 
     static int Lines(SimWorld world, string text) => LwDeeds.For(world)!.Record.History.Count(h => h.Text == text);
 
+    // Meitou #4579 (2026-12-30): "Word on the road: Gate guards at ... seized a smuggler's contraband shipment." ten times in four days,
+    // one town after another. Fails on dn.
+    [Fact]
+    public void The_same_story_about_the_next_town_is_not_posted_again_within_a_week()
+    {
+        var before = LwMod.Settings.OtherModsNews;
+        LwMod.Settings.OtherModsNews = true;
+        try
+        {
+            var town = W.Rec("town-scratch", FcsRecordType.Town, "Scratch");
+            var next = W.Rec("town-next", FcsRecordType.Town, "Next Town");
+            var data = W.Data([town, next], [new TownPlacement("i-scratch", town.StringId, Scratch, null),
+                new TownPlacement("i-next", next.StringId, Scratch + Vector3.UnitX * 3000, null)]);
+            using var world = W.World(new LwDeedsSystem([], data), new NewsSystem(data));
+            W.Spawn(world, "Knife", W.Player, Scratch + new Vector3(100, 0, 0));
+            world.RunTicks(61);
+            Assert.True(WastelandApi.Report("supply-smuggler-bust", "Scratch", "", "Gate guards at Scratch seized a shipment.", 60, "supplylines"));
+            world.RunTicks(61);
+            Assert.True(WastelandApi.Report("supply-smuggler-bust", "Next Town", "", "Gate guards at Next Town seized a shipment.", 60, "supplylines"));
+            world.RunTicks(61);
+            Assert.All(WastelandApi.News(0), n => Assert.True((bool)n["Heard"]));
+            Assert.Equal(2, WastelandApi.News(0).Count);
+            Assert.Single(world.TakeMessages(), t => t.Contains("seized a shipment", StringComparison.Ordinal));
+        }
+        finally { LwMod.Settings.OtherModsNews = before; }
+    }
+
     [Fact]
     public void A_townsperson_can_report_a_nearby_live_camp_when_the_news_board_is_empty()
     {

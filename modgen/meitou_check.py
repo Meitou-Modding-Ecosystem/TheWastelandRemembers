@@ -115,17 +115,20 @@ def handlers(build):
     conds |= ({m["talk"]["code"]} | set(m["talk"]["features"].values())) if m.get("talk") else set()
     conds |= {t["tale"] for t in m.get("notoriety", {}).get("titles", []) if "tale" in t}
     conds |= set(m.get("marches", {}).values())
-    for key in ("atRebirth", "livedIn", "ofTheKingdom", "pacifier"):
+    for key in ("atRebirth", "livedIn", "ofTheKingdom", "rivalSelf", "hasHand", "pacifier"):
         if code := m.get(key):
             conds.add(code)
     if code := m.get("tip"):                                   # LwMod: tips take turns with ordinary bar talk (TipTurns.cs)
         conds.add(code)
+        effects.add(code)
+    if code := m.get("memorials", {}).get("mourn"):            # LwMod: the listener's body has been mourned (Mourning.cs)
         effects.add(code)
     if code := m.get("night"):                                 # LwMod: night by the game clock (WorldKinds.IsNight)
         conds.add(code)
     for key in ("carryingStranger", "animal", "outnumbered", "unheld"):     # LwMod: carries someone not of their own faction (#3031); is an animal; nobody holds them
         if code := m.get(key):
             conds.add(code)
+    conds |= {k["code"] for k in m.get("raceKinds") or []}     # LwMod: exactly that race, not its whole group (RaceKindRules.cs)
     conds |= set((m.get("gear") or {}).values())               # LwMod: best equipped blade and armour level (2.52)
     if code := (m.get("business") or {}).get("code"):          # LwMod: locked-at-start business lines unlocked for the speaker
         conds.add(code)

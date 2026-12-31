@@ -111,6 +111,7 @@ public sealed partial class OutlawCampsSystem
                 return;
             }
             bool handedOn = squadsSlaves.Remove(record);
+            if (!handedOn && LwDeeds.For(world)?.Record is { } deeds && deeds.SoldAlive(name)) NoteSoldOn(world, deeds, name, at);
             if (old == OutlawHold.Enslaved) return;
             if (handedOn)                                             // sold or taken over straight from the squad: nobody "took" them on the road
             {
@@ -165,6 +166,68 @@ public sealed partial class OutlawCampsSystem
         if (old != OutlawHold.Free)
             RecordCustody(world, news, record, name, at, OutlawHold.Free, $"{name} is free again");
     }
+
+    static readonly System.Reflection.PropertyInfo? masterPlatoon =
+        typeof(Platoon).GetProperty("MasterPlatoon") is { CanRead: true, CanWrite: true } m && m.PropertyType == typeof(int) ? m : null;
+
+    /// <summary>
+    /// Keeps an outlaw the squad was paid for with whoever has them. The game marks a party as captive only if its prisoner is in a cage at the
+    /// moment it leaves the world, and ties a slave to a master's party only when both were made together: one the slavers took out of the cage,
+    /// or one still on a guard's shoulder, goes on as a free traveller. Bric3d turned Hask Morrow in at Sho-Battai, slavers led him off, and the
+    /// Holy Nation killed him "on the road" the same day (Discord, 2026-12-30). A slave follows the master's party; anyone else stays put. Neither
+    /// is fought. Loading asks the outlaw themselves again, so one who really got away is still seen to (<see cref="HeldTruth"/>).
+    /// </summary>
+    internal void KeepTurnedIn(World world)
+    {
+        if (LwDeeds.For(world)?.Record is not { } record) return;
+        foreach (var o in outlaws)
+        {
+            if (world.Uniques.StateOf(o.Character) != UniqueState.Imprisoned || !record.SoldAlive(o.Name)) continue;
+            foreach (var p in world.Platoons.All)
+            {
+                if (p is not { State: PlatoonState.Unloaded, Dead: false, Imprisoned: false } || !HasStored(p, o.Character)) continue;
+                if (masterPlatoon?.GetValue(p) is >= 0) continue;                 // already led by somebody
+                if (masterPlatoon is not null && MastersParty(world, p, o.Character) is { } master)
+                {
+                    masterPlatoon.SetValue(p, master.Id);
+                    NoteSoldOn(world, record, o.Name, new Vector3(p.Position.X, 0, p.Position.Y));
+                    LwMod.Log($"outlaw custody: {o.Name} was turned in and sold on as a slave; they go where that party goes (party {p.Id}, led by {master.Id})");
+                    continue;
+                }
+                p.Imprisoned = true;
+                LwMod.Log($"outlaw custody: {o.Name} was turned in and is out of sight but not in a cage; they stay where they are (party {p.Id})");
+            }
+        }
+    }
+
+    /// <summary>History says where somebody of note ended up after the squad handed them over: an outlaw it was paid for, or a rival (the user,
+    /// 2026-12-30: only for a person "of any significance"). Once each.</summary>
+    internal static void NoteSoldOn(World world, SquadRecord record, string name, Vector3 at)
+    {
+        string line = $"{name} was sold on as a slave.";
+        if (record.History.Any(h => h.Text == line)) return;
+        record.Note(line, world.GameHours, LwDeeds.For(world)?.TownAt(at) is ({ } town, _) ? town : "the road");
+        LwMod.Log($"outlaw custody: {line}");
+    }
+
+    // newer than the Meitou we compile against, like MasterPlatoon
+    static readonly System.Reflection.PropertyInfo? storedSquadId = typeof(StoredSquad).GetProperty("SquadId"), savedSquadId = typeof(Platoon).GetProperty("Saved")?.PropertyType.GetProperty("SquadId");
+
+    static int StoredSquadId(Platoon p) =>
+        p.Stored is { } stored ? storedSquadId?.GetValue(stored) as int? ?? -1 : p.Saved is { } saved ? savedSquadId?.GetValue(saved) as int? ?? -1 : -1;
+
+    /// <summary>The travelling party whose slave this outlaw is, or null (free, or the master is gone or keeps to a town).</summary>
+    static Platoon? MastersParty(World world, Platoon theirs, string outlaw)
+    {
+        if (theirs.Stored?.Members.FirstOrDefault(m => m.Cold?.RecordId == outlaw)?.Cold is not { SlaveState: 1 } slave ||
+            slaveMaster?.GetValue(slave) is not (int squad and >= 0)) return null;
+        return world.Platoons.All.FirstOrDefault(p => p is { Dead: false, Pinned: false } && p.Id != theirs.Id &&
+            (p.State == PlatoonState.Loaded ? p.SquadId : StoredSquadId(p)) == squad);
+    }
+
+    static bool HasStored(Platoon p, string outlaw) =>
+        p.Stored is { } stored ? stored.Members.Any(m => m.Cold is { DiedTick: < 0, Medical: not { Dead: true } } c && c.RecordId == outlaw)
+            : p.Saved?.Members.Any(m => m is { Gone: false, Dead: false } && m.Source.RecordId == outlaw) == true;
 
     internal static bool HasLockedShackles(CharacterCold captive) =>
         lockedOn is not null && captive.Inventory?.Items.Any(item =>

@@ -12,6 +12,7 @@
     <Compile Include="../LivingWastelandMeitou/TextWrap.cs" Link="TextWrap.cs" />
     <Compile Include="../LivingWastelandMeitou/AtlasText.cs" Link="AtlasText.cs" />
     <Compile Include="../LivingWastelandMeitou/GraveRules.cs" Link="GraveRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/RaceKindRules.cs" Link="RaceKindRules.cs" />
     <Compile Include="../LivingWastelandMeitou/ExileRules.cs" Link="ExileRules.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalk.cs" Link="BarTalk.cs" />
     <Compile Include="../LivingWastelandMeitou/Deeds.cs" Link="Deeds.cs" />
@@ -37,6 +38,7 @@
     <Compile Include="../LivingWastelandMeitou/OwnBarRules.cs" Link="OwnBarRules.cs" />
     <Compile Include="../LivingWastelandMeitou/GroundRules.cs" Link="GroundRules.cs" />
     <Compile Include="../LivingWastelandMeitou/HunterRules.cs" Link="HunterRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/BeatRules.cs" Link="BeatRules.cs" />
     <Compile Include="../LivingWastelandMeitou/AtlasBook.cs" Link="AtlasBook.cs" />
     <Compile Include="../LivingWastelandMeitou/RaidRules.cs" Link="RaidRules.cs" />
     <Compile Include="../LivingWastelandMeitou/RivalRules.cs" Link="RivalRules.cs" />
@@ -45,9 +47,11 @@
     <Compile Include="../LivingWastelandMeitou/PlaytestJournal.cs" Link="PlaytestJournal.cs" />
     <Compile Include="../LivingWastelandMeitou/NewsBoard.cs" Link="NewsBoard.cs" />
     <Compile Include="../LivingWastelandMeitou/GuestHosts.cs" Link="GuestHosts.cs" />
+    <Compile Include="../LivingWastelandMeitou/PostedJobs.cs" Link="PostedJobs.cs" />
     <Compile Include="../LivingWastelandMeitou/KeepsakeText.cs" Link="KeepsakeText.cs" />
     <Compile Include="../LivingWastelandMeitou/CaptiveTalk.cs" Link="CaptiveTalk.cs" />
     <Compile Include="../LivingWastelandMeitou/ProstheticRules.cs" Link="ProstheticRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/PaceRules.cs" Link="PaceRules.cs" />
     <Compile Include="../LivingWastelandMeitou/BarkLines.cs" Link="BarkLines.cs" />
     <Compile Include="../LivingWastelandMeitou/LineLanguage.cs" Link="LineLanguage.cs" />
     <Compile Include="../LivingWastelandMeitou/NightlyRules.cs" Link="NightlyRules.cs" />
@@ -56,11 +60,14 @@
     <Compile Include="../LivingWastelandMeitou/CaravanRaidRules.cs" Link="CaravanRaidRules.cs" />
     <Compile Include="../LivingWastelandMeitou/NicknameRules.cs" Link="NicknameRules.cs" />
     <Compile Include="../LivingWastelandMeitou/AttackCauses.cs" Link="AttackCauses.cs" />
+    <Compile Include="../LivingWastelandMeitou/AcidRules.cs" Link="AcidRules.cs" />
     <Compile Include="../LivingWastelandMeitou/BarTalkRules.cs" Link="BarTalkRules.cs" />
     <Compile Include="../LivingWastelandMeitou/Trouble.cs" Link="Trouble.cs" />
     <Compile Include="../LivingWastelandMeitou/TownImpacts.cs" Link="TownImpacts.cs" />
     <Compile Include="../LivingWastelandMeitou/VoiceRules.cs" Link="VoiceRules.cs" />
     <Compile Include="../LivingWastelandMeitou/RivalStoryRules.cs" Link="RivalStoryRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/TallyRules.cs" Link="TallyRules.cs" />
+    <Compile Include="../LivingWastelandMeitou/GrudgeRules.cs" Link="GrudgeRules.cs" />
     <Compile Include="../LivingWastelandMeitou/SquadTaleRules.cs" Link="SquadTaleRules.cs" />
   </ItemGroup>
   <ItemGroup>

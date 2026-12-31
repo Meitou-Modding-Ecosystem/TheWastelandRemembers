@@ -19,8 +19,9 @@ public sealed class HeardLatelyWorldTests
         LwMod.Settings = new LwSettings();
         try
         {
-            Assert.Equal(PlayTest.On, LwMod.Settings.HeardLately);
-            Assert.Equal(PlayTest.On, LwMod.Settings.MarkTwrLines);
+            Assert.True(LwMod.Settings.HeardLately);
+            // asked of the DLL that runs: the constant is baked into this one as it was built, and a release swaps in the release DLL
+            Assert.Equal((bool)typeof(PlayTest).GetField("On")!.GetRawConstantValue()!, LwMod.Settings.MarkTwrLines);
             LwMod.Settings.MarkTwrLines = false;
             LwMod.Settings.HeardLately = true;
 

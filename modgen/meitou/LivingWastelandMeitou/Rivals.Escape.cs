@@ -99,6 +99,11 @@ public sealed partial class RivalsSystem
             return;
         }
         if (cold is null || platoon.State != PlatoonState.Loaded) return;
+        if (Held(world, r) is { } by && !cold.IsImprisoned)
+        {
+            CarriedAway(world, r, by, players);
+            return;
+        }
         if (cold.Medical is { Incapacitated: true } || cold.InCombat || cold.IsImprisoned || !cold.CarriedBy.IsNone) return;
         // up again with the squad about: they walk off (and the news goes out now; the move waits till they're off screen)
         var me = world.Characters.TryResolveNext(r.Id, out int s) ? world.Characters.Next[s].Position : new Vector3(r.X, 0, r.Z);

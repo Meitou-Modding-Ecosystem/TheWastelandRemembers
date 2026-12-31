@@ -55,7 +55,7 @@ public class HuntersWorldTests
         second.Floats["size radius"] = 300;
         second.Floats["town radius mult"] = 1;
         second.References["faction"] = [Ref("61-t")];
-        return W.Data([race, man, crew, town, second],
+        return W.Data([race, man, crew, town, second, W.Rec("61-t", FcsRecordType.Faction, "Townsfolk")],
             [new TownPlacement("i-squin", "town-t", TownAt, null), new TownPlacement("i-mongrel", "town-o", OtherAt, null)]);
     }
 
@@ -224,6 +224,33 @@ public class HuntersWorldTests
             Assert.DoesNotContain("waiting outside town", hunters.Summary());
             Assert.Equal(new Vector2(OtherAt.X, OtherAt.Z), at);
         }
+    }
+
+    // Bric3d (Discord, 2026-12-30): a Holy Nation rival came to wait outside Sho-Battai, and its samurai had the lot of them down or jailed
+    [Theory]
+    [InlineData(-100, false)]
+    [InlineData(0, false)]
+    [InlineData(-100, true)]                                                // whoever holds it now, not who the map gave it to (review 2026-12-31)
+    public void A_crew_waits_well_clear_of_a_town_whose_own_attack_them(int standing, bool taken)
+    {
+        var data = Data(other: TownType.Village);
+        if (taken)
+            for (int i = 0; i < data.Sites.Count; i++)
+                if (Vector3.Distance(data.Sites[i].Position, OtherAt) < 1) typeof(TownData).GetProperty("Faction")!.SetValue(data.Sites[i].Record, null);
+        var (world, hunters) = World(data);
+        using var close = world;
+        data.Relations.Set(data.FactionIndex("61-t"), data.FactionIndex("60-t"), standing);
+        var leaf = W.Find(world, "Leaf");
+        world.Characters.Place(leaf.Slot, OtherAt + Vector3.UnitX * 4000, 0);
+        Assert.True(hunters.Request(Town, "test hostile wait"));
+        world.RunTicks(300);
+        var crew = Assert.Single(Crews(world));
+        world.Characters.Place(leaf.Slot, OtherAt, 0);
+        world.RunTicks(300);
+        Assert.Contains("waiting outside town", hunters.Summary());
+        float off = Vector2.Distance(crew.Point ?? crew.Position, new Vector2(OtherAt.X, OtherAt.Z));
+        if (standing < 0) Assert.True(off >= Pursuit.HostileTown + 600, $"waits {off:0} from a town that attacks them");
+        else Assert.True(off < Pursuit.HostileTown, $"waits {off:0} from a town at peace with them");
     }
 
     // Roadmap 2.135 item 4: Dustlife's besieging bands sit 1000 from a place's centre (Supply Lines passes its sieges on). A village's wait

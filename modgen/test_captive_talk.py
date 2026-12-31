@@ -26,7 +26,8 @@ def asks(d, cond, who):
 class CaptiveTalkTest(unittest.TestCase):
     def test_talk_of_the_road_is_for_the_free(self):
         found = {d["id"]: d for d in dialogues()}
-        for name in ("sq_arrive_rebirth", "sq_see_neutral_general", "sq_dust_storm", "nv_enter_town_brave", "lk_army", "pc_sq_see_caged_fearful"):
+        for name in ("sq_arrive_rebirth", "sq_see_neutral_general", "sq_dust_storm", "nv_enter_town_brave", "lk_army", "pc_sq_see_caged_fearful",
+                     "sq_gu_fight_starving", "sq_gu_unnec", "sq_gu_peace_wake"):
             self.assertTrue(Compiler.squad_at_large(found[name]), name)
         for name in ("pc_shek_waking", "pc_hn_passing", "sq_caged", "sq_poison_gas", "ev_escaped_hn", "nv_slave_alone"):
             self.assertFalse(Compiler.squad_at_large(found[name]), name)
@@ -56,7 +57,15 @@ class CaptiveTalkTest(unittest.TestCase):
         found = {d["id"]: d for d in dialogues()}
         for name in ("al_hn_offering", "ht_hn_pardon", "rc_venna_recruit", "vv_hobbs_talk", "bv_longen_t", "bv_tengu_t_resp"):
             self.assertTrue(Compiler.talk_with_the_free(found[name]), name)
-        for name in ("fd_rs_talk_place", "pc_buy_hn", "pc_bail_inquisitor"):          # the enslaved among themselves, and what speaks of captivity
+        self.assertNotIn("/HOLYGREET/, brother", str(found["pc_bail_inquisitor"]))      # the greeting ends in it: "Divine blessings, brother, brother."
+        self.assertTrue(Compiler.on_the_traveller(found["ev_mem_hn_soon"]))             # "Back so quickly." to a man in a cage
+        for word in ("uc_narko_hn_neut", "hz_hn_face", "gb_hn_m_women_pal", "ht_hn_t1_c", "fv_police_sight", "nt_hn_f_alone",
+                     "hw_watch_m_stepaside", "bv_esata_n_wary"):              # "Keep out of the old roots after dusk." to a man in a cage
+            self.assertTrue(Compiler.on_the_traveller(found[word]), word)
+        self.assertFalse(Compiler.on_the_traveller(found["ba_seta_alive_hn"]))          # gossip carries into a cell
+        for name in ("pc_buy_hn", "pc_bail_inquisitor"):        # a Rebirth guard asked his own slave "Do you come to confess, to report, or to pay?"
+            self.assertTrue(Compiler.talk_with_the_free(found[name]), name)
+        for name in ("fd_rs_talk_place", "pc_hn_talk"):         # the enslaved among themselves, and what speaks of captivity
             self.assertFalse(Compiler.talk_with_the_free(found[name]), name)
         for name in ("ev_bounty_small_hn", "ev_bounty_slaver"):
             self.assertTrue(Compiler.for_free_folk(found[name]), name)

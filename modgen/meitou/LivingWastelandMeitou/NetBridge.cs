@@ -532,7 +532,7 @@ public static class NetBridge
 
     public static void WriteRecord(BinaryWriter writer, NetRecord record) => Once(writer, record, w =>
     {
-        w.Write(1);                                                     // layout version
+        w.Write(2);                                                     // layout version
         w.Write(record.World);
         w.Write(record.Panel);
         w.Write(record.CatalogText);
@@ -552,7 +552,7 @@ public static class NetBridge
         foreach (var j in record.Jobs)
         {
             w.Write(j.Id); w.Write(j.Step); w.Write(j.Revision); w.Write(j.Title); w.Write(j.Giver); w.Write(j.Destination); w.Write(j.Pay);
-            w.Write(j.Payee); Maybe(w, j.Replacement); Maybe(w, j.Faction); w.Write(j.StandingLoss); w.Write(j.Debt); Maybe(w, j.Objective);
+            w.Write(j.Payee); Maybe(w, j.Replacement); Maybe(w, j.Faction); w.Write(j.StandingLoss); w.Write(j.Debt); Maybe(w, j.Objective); Maybe(w, j.From);
         }
         w.Write(record.Squads.Count);
         foreach (var q in record.Squads)
@@ -565,7 +565,7 @@ public static class NetBridge
 
     public static NetRecord ReadRecord(BinaryReader r)
     {
-        if (r.ReadInt32() != 1) throw new InvalidDataException("unknown record layout");
+        if (r.ReadInt32() != 2) throw new InvalidDataException("unknown record layout");
         var record = new NetRecord { World = r.ReadInt32(), Panel = r.ReadString(), CatalogText = r.ReadString(), HistoryText = r.ReadString(), FallenText = r.ReadString() };
         var keys = new string[Count(r)][];
         for (int i = 0; i < keys.Length; i++) keys[i] = Strings(r);
@@ -581,7 +581,7 @@ public static class NetBridge
         var jobs = new JobRow[Count(r)];
         for (int i = 0; i < jobs.Length; i++)
             jobs[i] = new JobRow(r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(),
-                r.ReadString(), Maybe(r), Maybe(r), r.ReadInt32(), r.ReadBoolean(), Maybe(r));
+                r.ReadString(), Maybe(r), Maybe(r), r.ReadInt32(), r.ReadBoolean(), Maybe(r), Maybe(r));
         record.Jobs = jobs;
         var squads = new SquadRoles.Row[Count(r)];
         for (int i = 0; i < squads.Length; i++)

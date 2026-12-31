@@ -94,7 +94,7 @@ public sealed class TestCaptiveWorldTests
         (outlaw.Ints["bounty chance"], outlaw.Ints["bounty amount"]) = (101, 6000);
         outlaw.References["bounty factions"] = [new FcsReference("empire", 0, 0, 0)];
         var empire = W.Rec("empire", FcsRecordType.Faction, "United Cities");
-        empire.Bools["assigns bounties"] = true;
+        empire.Bools["assigns bounties"] = empire.Bools["offers bounties"] = true;
         var data = W.Data([outlaw, empire]);
         using var world = W.World(new LwSystem(null, null, data));
         var captive = W.Spawn(world, "Borun Vahl", W.Bandits, default);

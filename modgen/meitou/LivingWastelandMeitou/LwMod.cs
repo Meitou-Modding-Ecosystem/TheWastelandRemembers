@@ -29,6 +29,11 @@ public static class PlayTest
 #endif
 }
 
+/// <summary>A choice that had its own setting until the build after dn and follows another one now (<paramref name="master"/>), so the page has
+/// fewer of them. What a player had picked for it before still counts (SettingsFile.Folded).</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class FoldedAttribute(string master) : Attribute { public string Master => master; }
+
 /// <summary>the Squad record window's Settings tab.</summary>
 public sealed class LwSettings
 {
@@ -39,26 +44,26 @@ public sealed class LwSettings
     [Setting("Rumour and gossip amount (%)", Hint = "How often people pass on rumours, outlaw news, war talk and talk about titles. 100 is as written, 0 is none.",
         Min = 0, Max = 200, Step = 10)]
     public int Gossip { get; set; } = 25;
-    [Setting("Rumours fit their speaker", Hint = "Travellers speak of the roads. Guards and traders pass on town news. Only rumours the squad hears use a speaker's allowance.")]
+    [Folded(nameof(Gossip))]
     public bool RumoursFitSpeaker { get; set; } = true;
 
-    [Setting("Bar patrons chat", Hint = "Bar patrons talk among themselves when you are in the bar (Meitou does not do this by itself yet).")]
+    [Setting("Bar patrons chat", Hint = "Bar patrons talk among themselves when you are in the bar, in a bar of your own as well.")]
     public bool BarTalk { get; set; } = true;
 
-    [Setting("Bar chat pause (seconds)", Hint = "How long a bar stays quiet after someone says something.", Min = 5, Max = 120)]
+    [Folded(nameof(BarTalk))]
     public int BarTalkPause { get; set; } = 25;
 
-    [Setting("Your own bar (test)", Hint = "Building Variety's Swamp Bar and Swamp Inn, when your squad builds one: squadmates inside talk over a drink, and visiting traders stop in for an hour if the bar and the town are open to the public and there's a free seat. Visitors need Meitou 0.23 or later.")]
-    public bool OwnBar { get; set; } = PlayTest.On;
+    [Folded(nameof(BarTalk))]
+    public bool OwnBar { get => field && BarTalk; set; } = true;
 
-    [Setting("Visitors notice your buildings (test)", Hint = "Visitors to your outpost sometimes say something about a Building Variety building in their own people's style, or one their people can't stand.")]
-    public bool BuildingStyleRemarks { get; set; } = PlayTest.On;
+    [Folded(nameof(Talk))]
+    public bool BuildingStyleRemarks { get; set; } = true;
 
-    [Setting("Squad speaks after a won fight", Hint = "Allow TWR's victory lines from your squad, including after a melee victory the game detects.")]
+    [Setting("Talk after a fight", Hint = "Your squad has something to say after a won fight, and the winners gloat when it goes down. The game's own defeat reactions still apply.")]
     public bool VictoryLines { get; set; } = true;
 
-    [Setting("Enemies gloat when you lose", Hint = "Allow TWR's gloating lines from the winners when your squad goes down. The game's own melee-defeat reactions still apply.")]
-    public bool EnemyVictoryLines { get; set; } = true;
+    [Folded(nameof(VictoryLines))]
+    public bool EnemyVictoryLines { get => field && VictoryLines; set; } = true;
 
     [Setting("Lookouts call out hostiles", Hint = "When hostile people come within about 150 m, the nearest of your squad calls them out by name (\"Dust Bandits on the ridge!\") and a squadmate may answer. Once per enemy squad every few hours, never mid-fight.")]
     public bool LookoutCalls { get; set; } = true;
@@ -75,172 +80,172 @@ public sealed class LwSettings
     [Setting("Town criers", Hint = "Now and then, in a town that is not hostile to you, a local calls out fresh news from the roads that their faction would care about (wars and marches, outlaws raiding, raids beaten off, big deaths), or now and then their faction's proclamation. About every six minutes per town; each piece of news once a day.")]
     public bool TownCriers { get; set; } = true;
 
-    [Setting("Squad mourns its fallen", Hint = "Your squad mourns its fallen by name, remembers where they fell, mutters at the faction that killed them, and remembers its scars.")]
+    [Setting("Squad mourns its fallen", Hint = "Your squad mourns its fallen by name, animals too, remembers where they fell and says a few words at their grave. People in the nearest town may speak of a Memorial, and somebody may bring up what happened a year ago.")]
     public bool Memorials { get; set; } = true;
 
     [Setting("Build graves", Hint = "Lets you place a Stone Grave, Cairn or Memorial (build menu, Camping). Off: new ones can't be placed; graves already built stay.")]
     public bool BuildGraves { get; set; } = PlayTest.On;
 
-    [Setting("Remember the fallen at graves", Hint = "A squadmate who served with the fallen may say a few words when standing near their cairn or Memorial.")]
-    public bool GraveRemembrance { get; set; } = PlayTest.On;
+    [Folded(nameof(Memorials))]
+    public bool GraveRemembrance { get => field && Memorials; set; } = true;
 
-    [Setting("Town talk about Memorials", Hint = "People in the nearest town may speak of a named Memorial. The squad can hear the story and find it in the Atlas.")]
-    public bool MemorialTownTalk { get; set; } = PlayTest.On;
+    [Folded(nameof(Memorials))]
+    public bool MemorialTownTalk { get => field && Memorials; set; } = true;
 
     [Setting("Factions react to your titles", Hint = "Factions admire, fear or despise your squad's titles: lines, a one-time change in relations, refused jobs, a barman's gift.")]
     public bool TitleReactions { get; set; } = true;
 
-    [Setting("Quests and outlaw contracts", Hint = "Townsfolk offer our quests and contracts on outlaws. Off: no new offers (jobs already taken can still be handed in).")]
+    [Setting("Quests and outlaw contracts", Hint = "Townsfolk offer our quests and contracts on outlaws. Outlaws far away pay more, the price on one who keeps raiding grows, and the faction you work for thinks better of you. Off: no new offers (jobs already taken can still be handed in).")]
     public bool Jobs { get; set; } = true;
 
     [Setting("Open job limit", Hint = "How many unpaid quests and contracts you can carry before nobody offers you more.", Min = 1, Max = 20)]
     public int JobCap { get; set; } = 5;
 
-    [Setting("Job limit messages", Hint = "Say so in game when you reach the limit and when a slot frees up.")]
+    [Folded(nameof(Jobs))]
     public bool CapMessages { get; set; } = true;
 
-    [Setting("Contract reach (km)", Hint = "How far from an outlaw's ground bounty givers offer contracts on them. 0 is anywhere.", Min = 0, Max = 30)]
+    [Folded(nameof(Jobs))]
     public int ContractReach { get; set; } = 12;
 
-    [Setting("Outlaw news range (km)", Hint = "How far talk about a named outlaw travels from their ground (the whole map is about 30 km across). Townsfolk further away don't know them.", Min = 1, Max = 30)]
+    [Folded(nameof(Jobs))]
     public int NewsReach { get; set; } = 5;
 
-    [Setting("Extra pay for distant outlaws", Hint = "Contracts on outlaws far from the giver pay more: nothing extra within 5 km, up to double at 25 km.")]
+    [Folded(nameof(Jobs))]
     public bool DistancePay { get; set; } = true;
 
-    [Setting("Bounties grow while outlaws raid", Hint = "An outlaw who keeps raiding gets a bigger price on their head: a tenth more for each spell of raiding, up to double. Contracts pay the growth too.")]
+    [Folded(nameof(Jobs))]
     public bool GrowingBounties { get; set; } = true;
 
-    [Setting("Contracts improve faction relations", Hint = "A faction you finish outlaw contracts for thinks a little better of you each time (+4 for a reported kill, +5 for a body handed in), up to friendly but never allied.")]
+    [Folded(nameof(Jobs))]
     public bool ContractFavours { get; set; } = true;
 
     [Setting("Alms and offerings", Hint = "Some townsfolk ask for alms (Empire towns), an offering to Okran (Holy Nation towns) or a donation to the Anti-Slavers' cause. Their faction thinks a little better of you, up to friendly, and what you give counts toward squad titles.")]
     public bool Alms { get; set; } = true;
 
-    [Setting("Moving outlaw camps", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low.")]
+    [Setting("Moving outlaw camps", Hint = "Named outlaws keep a camp in their regions that moves with the outlaw news: near towns when raiding, far away when lying low. On Meitou 0.27 and later the ground under a camp is trampled bare. That is kept in your save, so turn this off and save before you remove the mod.")]
     public bool OutlawCamps { get; set; } = PlayTest.On;
 
-    [Setting("Trampled ground at outlaw camps (test)", Hint = "On Meitou 0.27 and later: with moving outlaw camps on, the ground under a camp is bare dirt, and stays bare for three days after they leave. It's kept in your save, so turn this off and save before you remove the mod.")]
-    public bool OutlawCampGround { get; set; } = PlayTest.On;
+    [Folded(nameof(OutlawCamps))]
+    public bool OutlawCampGround { get => field && OutlawCamps; set; } = true;
 
-    [Setting("Find contract targets", Hint = "When you take a contract on a named outlaw, word says which town they were seen near. If they aren't out in the world, they're placed once in their own regions. Moving outlaw camps does this itself when it's on.")]
+    [Folded(nameof(Jobs))]
     public bool ContractTargets { get; set; } = true;
-    [Setting("Mark job targets on the world map", Hint = "Someone you have an open job on is marked on the world map where they were last seen or reported.")]
-    public bool JobMarks { get; set; } = true;
+    [Folded(nameof(Jobs))]
+    public bool JobMarks { get => field && Jobs; set; } = true;                    // Light leaves the other marks off, never these
 
-    [Setting("Outlaws send men after you", Hint = "An outlaw whose people your squad bloodied, and who lived, sends men after you two to four days later.")]
+    [Setting("Outlaws strike back", Hint = "An outlaw whose people your squad bloodied sends men after you two to four days later. When one dies or is jailed, one of their gang takes over a few days later, with a smaller bounty and a new contract.")]
     public bool OutlawReprisals { get; set; } = true;
 
-    [Setting("Town heat (towns remember crimes)", Hint = "Towns remember your crimes: guards warn, gates react, heat fades with time. Off: nobody reacts to heat.")]
+    [Setting("Town heat (towns remember crimes)", Hint = "Towns remember your crimes and what you steal: guards warn, gates react, and someone who saw you may know your face when you come back. It fades with time. Off: nobody reacts.")]
     public bool Heat { get; set; } = true;
 
-    [Setting("News from other mods", Hint = "Other mods can report what happens in the world (a town falls, a siege begins, a caravan is lost). Townsfolk near the place talk about it, and once your squad has heard it, it goes into History, the Atlas and Recap. With an economy mod such as Supply Lines, a local you ask also tells you when their own town is under siege, going hungry, or short of food or goods.")]
+    [Setting("News of the world", Hint = "Towns changing hands, leaders taken or killed, caravans raided, factions that turn against you or warm to you, and whatever other mods report. Townsfolk near the place talk about it, and once your squad has heard it, it goes into History and the Atlas.")]
     public bool OtherModsNews { get; set; } = true;
 
-    [Setting("Cage Beast talk", Hint = "With Cage Beast - Roaming Fortress: slavers, Guild crews, caged prisoners and noble hunters on its beasts say a word when your squad comes close, and townsfolk notice your own cage beast.")]
+    [Folded(nameof(Talk))]
     public bool CageBeastTalk { get; set; } = true;
 
-    [Setting("Animal companions remembered", Hint = "Squad animals have their own memorials and can earn a title by coming through fights.")]
-    public bool AnimalCompanions { get; set; } = PlayTest.On;
+    [Folded(nameof(Memorials))]
+    public bool AnimalCompanions { get => field && Memorials; set; } = true;
 
-    [Setting("Witnesses remember faces", Hint = "Someone who saw a crime may recognise the same culprit on their return to town.")]
-    public bool WitnessesRememberFaces { get; set; } = true;          // on by default from build cm (the user's choice, 2026-12-06)
+    [Folded(nameof(Heat))]
+    public bool WitnessesRememberFaces { get => field && Heat; set; } = true;    // on by default from build cm (the user's choice, 2026-12-06)
 
-    [Setting("Squadmates remember each other", Hint = "In quiet moments a squadmate may speak about a friend they lost or avenged.")]
-    public bool SquadMemories { get; set; } = PlayTest.On;
+    [Setting("Squadmates remember each other", Hint = "In quiet moments a squadmate may speak about a friend they lost or avenged, or use a nickname somebody has earned.")]
+    public bool SquadMemories { get; set; } = true;
 
-    [Setting("Squad nicknames", Hint = "At ease, squadmates who've served together a while call each other by names they've earned. A couple a day at most.")]
-    public bool SquadNicknames { get; set; } = true;
+    [Folded(nameof(SquadMemories))]
+    public bool SquadNicknames { get => field && SquadMemories; set; } = true;
 
-    [Setting("Anniversaries", Hint = "The squad remembers its first milestones and the friends it lost when another year comes round.")]
-    public bool Anniversaries { get; set; } = true;
+    [Folded(nameof(Memorials))]
+    public bool Anniversaries { get => field && Memorials; set; } = true;
 
-    [Setting("Fallen leaders remembered (test)", Hint = "Verified captures and kills spread as local news and are remembered in History and the Atlas.")]
-    public bool FallenLeaderStories { get; set; } = PlayTest.On;
+    [Folded(nameof(OtherModsNews))]
+    public bool FallenLeaderStories { get => field && OtherModsNews; set; } = true;
 
-    [Setting("Outpost history", Hint = "Record a finished outpost, its first defence and what a visitor learns about the fight.")]
+    [Setting("Outpost stories", Hint = "Record a finished outpost, the raids your squad fought there and the people who fell. Visitors talk about it, and a trader may bring news to an outpost that is open to the public.")]
     public bool RememberOutposts { get; set; } = true;
 
-    [Setting("Outpost defence record (test)", Hint = "Record the raids your squad fought at its outposts and remember the people who fell there.")]
-    public bool OutpostDefenceRecord { get; set; } = PlayTest.On;
+    [Folded(nameof(RememberOutposts))]
+    public bool OutpostDefenceRecord { get => field && RememberOutposts; set; } = true;
 
-    [Setting("Outpost couriers (test)", Hint = "A trader may carry a recent report to one of your public outposts. Needs Outpost history and News from other mods.")]
-    public bool OutpostCouriers { get; set; } = PlayTest.On;
+    [Folded(nameof(RememberOutposts))]
+    public bool OutpostCouriers { get => field && RememberOutposts; set; } = true;
 
-    [Setting("Outlaws behind caravan raids (test)", Hint = "With PZA's Supply Lines: when a caravan is raided on a road where a named outlaw is raiding, the news says whose lot it was and that outlaw's bounty grows.")]
-    public bool CaravanCulprits { get; set; } = PlayTest.On;
-    [Setting("Town handover history (test)", Hint = "Record changes of town ownership the squad witnesses or learns about. Observing changes requires a client with the town switch hook.")]
-    public bool TownHandovers { get; set; } = PlayTest.On;
-    [Setting("Marks on the world map (test)", Hint = "Meitou v0.20.2-nightly.20261117 and later: the world map marks rivals still about, outlaw camps the Atlas knows and places of news your squad heard this week.")]
-    public bool MapMarks { get; set; } = PlayTest.On;
-    [Setting("Heat on the world map (test)", Hint = "On Meitou 0.24.4 and later, tint towns with heat and known outlaw camps. Amber is noticed, orange is wanted, and red is hunted.")]
+    [Folded(nameof(OtherModsNews))]
+    public bool CaravanCulprits { get => field && OtherModsNews; set; } = true;
+    [Folded(nameof(OtherModsNews))]
+    public bool TownHandovers { get => field && OtherModsNews; set; } = true;
+    [Setting("Marks on the world map", Hint = "The world map marks rivals still about, outlaw camps you know of, and places of news your squad heard this week.")]
+    public bool MapMarks { get; set; } = true;
+    [Setting("Heat on the world map", Hint = "Tint towns with heat and known outlaw camps. Amber is noticed, orange is wanted, and red is hunted.")]
     public bool MapHeat { get; set; } = PlayTest.On;   // on in play test builds (play test cr, 2026-12-09)
-    [Setting("Last known whereabouts (test)", Hint = "Keep the last place a rival or camp was seen or reported. Seen locations and rumours can go stale.")]
-    public bool LastKnownPlaces { get; set; } = PlayTest.On;
-    [Setting("Squadmate chronicle chapters", Hint = "The saved chronicle gives each squadmate a chapter and shows titles within reach.")]
+    [Folded(nameof(Atlas))]
+    public bool LastKnownPlaces { get => field && Atlas; set; } = true;
+    [Folded(nameof(Atlas))]
     public bool ChronicleChapters { get; set; } = true;
-    [Setting("Heard lately (test)", Hint = "Show up to 20 recent TWR conversation openings in the Squad Record on supported Meitou versions.")]
-    public bool HeardLately { get; set; } = PlayTest.On;
-    [Setting("Mark TWR's lines (test)", Hint = "Put a small TWR mark on the mod's dialogue and bubbles on supported Meitou versions.")]
+    [Folded(nameof(Atlas))]
+    public bool HeardLately { get; set; } = true;
+    [Setting("Mark TWR's lines", Hint = "Put a small TWR mark on the mod's dialogue and bubbles on supported Meitou versions.")]
     public bool MarkTwrLines { get; set; } = PlayTest.On;
-    [Setting("Keep squad memories on import", Hint = "Keep the squad's record, History and keepsakes when importing a save. The imported towns and factions start with fresh memories.")]
+    [Folded(nameof(Atlas))]
     public bool KeepImportMemory { get; set; } = true;
     [Setting("Ask townsfolk for news", Hint = "Meitou 0.20.2 and later: right-click someone in a town and ask for news. They tell you the biggest news that has reached them, and your squad has heard it.")]
     public bool AskForNews { get; set; } = true;
-    [Setting("Factions' change of heart in History", Hint = "Meitou v0.20.2-nightly.20261117 and later: when a faction turns against your squad or warms to it, History says why (a killing, a crime they saw, a war).")]
-    public bool RelationNews { get; set; } = true;
-    [Setting("Towns miss stolen goods", Hint = "Meitou 0.21 and later: goods your people take from a town's shops, homes and machines raise that town's heat. Seen, at once (on top of the crime itself); unseen, when the town misses them half a day later, and only if it already knows your squad for trouble. Picking over the dead in or near a town counts a little, if one of the locals sees it. Worth more, more heat; valuable goods go into History.")]
-    public bool TheftHeat { get; set; } = true;
+    [Folded(nameof(OtherModsNews))]
+    public bool RelationNews { get => field && OtherModsNews; set; } = true;
+    [Folded(nameof(Heat))]
+    public bool TheftHeat { get => field && Heat; set; } = true;
 
-    [Setting("Prices by reputation (test)", Hint = "Town traders remember your squad's favours, trouble and titles, on clients that expose the trade price hook.")]
+    [Setting("Prices by reputation", Hint = "Town traders remember your squad's favours, trouble and titles, and their prices show it.")]
     public bool ReputationPrices { get; set; } = PlayTest.On;
-    [Setting("Rivals", Hint = "Someone your squad beats and leaves alive can come back for it: renamed for what happened, stronger each time, talked about in town and listed in the Atlas.")]
+    [Setting("Rivals", Hint = "Someone your squad beats and leaves alive can come back for it: renamed for what happened, stronger each time, talked about in town and listed in the Atlas. Killing three known rivals earns a squad title.")]
     public bool Rivals { get; set; } = true;
     [Setting("Rivals' names over their heads", Hint = "Show a rival's name above them, once you've heard of them. Needs Meitou 0.34 or later, and Show names on in the game's options.")]
     public bool RivalNameTags { get; set; } = true;
     [Setting("Recruit beaten rivals", Hint = "A rival you defeat three times may ask to join your squad. A rival who killed a squadmate stays an enemy.")]
     public bool RecruitRivals { get; set; } = true;
-    [Setting("Grudge title (test)", Hint = "Earn a squad title by killing three different known rivals in the field.")]
-    public bool RivalMilestones { get; set; } = PlayTest.On;
-    [Setting("Outlaw successors", Hint = "A few days after a named outlaw dies or is jailed, one of their gang takes over the same ground under a new name, with a smaller bounty and a new contract. If the outlaw gets out and stays out, the successor steps down.")]
-    public bool OutlawSuccessors { get; set; } = true;
-    [Setting("Towns hire bounty hunters", Hint = "A town that has you marked as hunted hires a crew of blades to track your squad down.")]
+    [Folded(nameof(Rivals))]
+    public bool RivalMilestones { get => field && Rivals; set; } = true;
+    [Folded(nameof(OutlawReprisals))]
+    public bool OutlawSuccessors { get => field && OutlawReprisals; set; } = true;
+    [Setting("Towns hire bounty hunters", Hint = "A town that has you marked as hunted hires a crew of blades to track your squad down. They wait outside any town you're in, so its guards aren't drawn into the fight.")]
     public bool BountyHunters { get; set; } = true;
     [Setting("Hunters rob a beaten squad", Hint = "When a bounty crew or an outlaw's men beat your squad, they take half your cats (5,000 at most) and walk off. Beat them before they get away and you get it back. Off: they take nothing, and stay after you unless they bandage somebody.")]
     public bool HuntersRob { get; set; } = true;            // on for everyone, and apart from the bandaging (the user, 2026-12-28)
     [Setting("Bounty crews bandage a beaten squad", Hint = "A bounty crew that leaves nobody in your squad on their feet bandages one of you before it goes, so that one can help the others. Needs a first aid kit among them. Works with robbing on or off.")]
     public bool CrewsBandage { get; set; } = true;
-    [Setting("Bounty crews wait outside towns", Hint = "Crews wait outside any town your squad is in and pick up the hunt when you leave, so a town's guards are not drawn into the fight.")]
+    [Folded(nameof(BountyHunters))]
     public bool BountyCrewsWaitOutside { get; set; } = true;
 
-    [Setting("Small factions raid big ones (test)", Hint = "Small factions now and then send a raiding party to lurk near a big enemy's town for two days: Flotsam against the Holy Nation, Anti-Slavers against slavers, rebel farmers against the Cities, Cannibal Hunters against cannibals. Talk follows what happened.")]
+    [Setting("Small factions raid big ones", Hint = "Small factions now and then send a raiding party to lurk near a big enemy's town for two days: Flotsam against the Holy Nation, Anti-Slavers against slavers, rebel farmers against the Cities, Cannibal Hunters against cannibals. Talk follows what happened.")]
     public bool HarassmentRaids { get; set; } = PlayTest.On;
 
-    [Setting("Trophies and keepsakes", Hint = "Named outlaws carry a token you can take, a fallen squadmate leaves a keepsake to the one who mourns them, and admiring barmen add their faction's charm to a gift. On Meitou 0.18 and later they are worn in a neck slot.")]
+    [Setting("Trophies and keepsakes", Hint = "Named outlaws carry a token you can take, a fallen squadmate leaves a keepsake to the one who mourns them, and admiring barmen add their faction's charm to a gift. They are worn in a neck slot, and a keepsake tells whose it was when you turn it over.")]
     public bool Trophies { get; set; } = true;
-    [Setting("Individual keepsake stories (test)", Hint = "New keepsakes remember who they belonged to. Turn one over to read its story.")]
-    public bool KeepsakeProvenance { get; set; } = PlayTest.On;
+    [Folded(nameof(Trophies))]
+    public bool KeepsakeProvenance { get => field && Trophies; set; } = true;
 
-    [Setting("Prisoner cases", Hint = "Remember notable captives confirmed in your cages. Word of their capture can reach nearby towns.")]
+    [Setting("Prisoner stories", Hint = "Word of a notable captive in your cages reaches nearby towns. You can hand them over, settle a ransom with an envoy, or hear from the Western Hive about its Queen. A freed captive can be walked home.")]
     public bool PrisonerCases { get; set; } = true;
-    [Setting("Prisoner deals", Hint = "Choose a lawful delivery for a wanted captive or settle a ransom with a visiting envoy.")]
-    public bool PrisonerDeals { get; set; } = true;
-    [Setting("Western Hive envoys", Hint = "A Western Hive caravan can come to a public outpost to ask about its Queen.")]
-    public bool HiveEnvoys { get; set; } = true;
-    [Setting("Outlaw recovery parties", Hint = "Keep a Dust Bandit leader in your cage for a day and their gang may send people to break them out.")]
+    [Folded(nameof(PrisonerCases))]
+    public bool PrisonerDeals { get => field && PrisonerCases; set; } = true;
+    [Folded(nameof(PrisonerCases))]
+    public bool HiveEnvoys { get => field && PrisonerCases; set; } = true;
+    [Setting("Prisoner rescues", Hint = "Keep an outlaw leader in your cage for a day and their people may come for them: a gang at the door, Kral's Chosen at the gate, or Sand Ninjas who pick your locks.")]
     public bool PrisonerRecovery { get; set; } = true;
-    [Setting("Shek gate recovery", Hint = "Kral's Chosen may attack your gate to free Maruka Tal-Khesh. Needs outlaw recovery parties.")]
-    public bool ShekGateRecovery { get; set; } = true;
-    [Setting("Covert prisoner recovery", Hint = "Sand Ninjas may sneak in and pick your locks to free Sayo of the Grey Ribbon. Needs outlaw recovery parties.")]
-    public bool CovertRecovery { get; set; } = true;
-    [Setting("Escorts for freed prisoners", Hint = "Envoys and recovery parties can walk a freed captive home.")]
-    public bool PrisonerEscorts { get; set; } = true;
+    [Folded(nameof(PrisonerRecovery))]
+    public bool ShekGateRecovery { get => field && PrisonerRecovery; set; } = true;
+    [Folded(nameof(PrisonerRecovery))]
+    public bool CovertRecovery { get => field && PrisonerRecovery; set; } = true;
+    [Folded(nameof(PrisonerCases))]
+    public bool PrisonerEscorts { get => field && PrisonerCases; set; } = true;
 
-    [Setting("Guest beds (test)", Hint = "Offer an ordinary bed in a public outpost to visiting traders for 100 cats. Select the bed to offer it or take it off offer.")]
+    [Setting("Guest beds", Hint = "Offer an ordinary bed in a public outpost to visiting traders for 100 cats. Select the bed to offer it or take it off offer.")]
     public bool GuestBeds { get; set; } = PlayTest.On;
 
-    [Setting("Visible neck charms (test)", Hint = "Show the Shek and Holy Nation charms when worn in the neck slot on supported Meitou builds.")]
-    public bool VisibleNeckCharms { get; set; } = PlayTest.On;
+    [Folded(nameof(Trophies))]
+    public bool VisibleNeckCharms { get => field && Trophies; set; } = false;    // off until they fit: on the bench the horn was as big as a head and hung in the air (2.239)
 
     [Setting("Neck slot position: left (restart)", Hint = "Where the neck slot sits in the character window: pixels from its left edge. Takes effect after restarting the game. Not used when Extra Inventory Sections is on: charms go in its neck slot.", Min = 0, Max = 800, Step = 2)]
     public int NeckSlotX { get; set; } = 366;    // centred under the info box (play test 2026-12-05: its NECK label sat on the box edge at 336,224)
@@ -251,35 +256,35 @@ public sealed class LwSettings
     [Setting("Kindness remembered", Hint = "Remember people the squad helps in a life-threatening moment. Needs Meitou 0.23 or later.")]
     public bool KindnessRemembered { get; set; } = true;
 
-    [Setting("Days between kindness reunions", Hint = "Give an old kindness time to be remembered before another person speaks.", Min = 1, Max = 14, Step = 1)]
+    [Folded(nameof(KindnessRemembered))]
     public int KindnessReunionDays { get; set; } = 3;
 
-    [Setting("Squad record in the game's panels", Hint = "Meitou 0.23 and later: each squad member's titles and record in the character panel, how a keepsake's owner fell when you hover over it, and which town signed a bounty hunter's warrant.")]
+    [Setting("Squad record in the game's panels", Hint = "Each squad member's titles and record in the character panel, how a keepsake's owner fell when you hover over it, and which town signed a bounty hunter's warrant.")]
     public bool RecordInPanels { get; set; } = true;
 
-    [Setting("Atlas tab", Hint = "The Atlas tab: places you know and the people talked about, filled by the gossip your squad overhears.")]
+    [Setting("Atlas tab", Hint = "The Atlas tab: places you know and the people talked about, with their faces and where they were last seen, filled by the gossip your squad overhears.")]
     public bool Atlas { get; set; } = true;
 
-    [Setting("Live Atlas portraits", Hint = "Show the current face and clothing of known people nearby, when Meitou can draw them.")]
-    public bool LiveAtlasPortraits { get; set; } = true;
+    [Folded(nameof(Atlas))]
+    public bool LiveAtlasPortraits { get => field && Atlas; set; } = true;
 
-    [Setting("Saved character tags (test)", Hint = "Keep a saved marker for characters The Wasteland Remembers has verified. Needs a Meitou with character tags.")]
+    [Setting("Saved character tags", Hint = "Keep a saved marker for characters The Wasteland Remembers has verified. Needs a Meitou with character tags.")]
     public bool SavedCharacterTags { get; set; } = PlayTest.On;
 
-    [Setting("Panel icons (test)", Hint = "Mark earned titles and active features with a small icon on newer Meitou builds.")]
-    public bool PanelIcons { get; set; } = PlayTest.On;
+    [Folded(nameof(RecordInPanels))]
+    public bool PanelIcons { get => field && RecordInPanels; set; } = true;
 
-    [Setting("Titles in character names (test, restart)", Hint = "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.")]
+    [Setting("Titles in character names (restart)", Hint = "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.")]
     public bool TitlesInCharacterNames { get; set; } = PlayTest.On;
 
     [Setting("Lighter checks", Hint = "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.")]
     public bool LighterChecks { get; set; }
 
-    [Setting("Squad record button position", Hint = "Where the Squad record button at the top of the screen sits. The first place shows it only while the TWR button isn't on the HUD, any other place always shows it. Hidden: no top button (the TWR button, the hotkey and the map screen's button still open the window).",
-        Options = ["Top, beside Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left", "Hidden"])]
-    public string RecordButton { get => StatsUi.Position; set => StatsUi.Position = value; }
+    [Setting("Squad record button position", Hint = "Where the Squad record button at the top of the screen sits. Auto: beside Feedback, and only while the TWR button isn't on the HUD. Any other place always shows it. Hidden: no top button (the TWR button, the hotkey and the map screen's button still open the window).",
+        Options = ["Auto", "Top, by Feedback", "Top right, lower", "Top right", "Top left, lower", "Top left", "Hidden"])]
+    public string RecordButton { get => StatsUi.Position; set => StatsUi.Position = StatsUi.Place(value); }
 
-    [Setting("TWR button above the build button", Hint = "A square TWR button just above the build (hammer) button that opens and closes the Squad record window.")]
+    [Setting("TWR button above the build button", Hint = "A square TWR button just above the build (hammer) button that opens and closes the Squad record window. With this off, the button is in the column with INV and MAP after a restart (Meitou interface style).")]
     public bool HudButton { get => StatsUi.ShowHudButton; set => StatsUi.ShowHudButton = value; }
 
     [Setting("Squad record window look", Hint = "Vanilla: the window and the TWR button in the game's own rusted plates, buttons and paper boxes. Plain: flat colours (try it if a UI mod's skins make the window hard to read). Framed: a shadowed frame, a parchment title band and warm brown tabs.",
@@ -290,7 +295,7 @@ public sealed class LwSettings
         Options = ["U", "N", "O", "Off"])]
     public string RecordHotkey { get => LivingWasteland.MeitouMod.RecordHotkey.Key; set => LivingWasteland.MeitouMod.RecordHotkey.Key = value; }
 
-    [Setting("Native record hotkey (restart)", Hint = "Use Settings > Controls to bind the record on supported Meitou builds. The current record hotkey choice supplies the initial default.")]
+    [Folded(nameof(RecordHotkey))]
     public bool NativeRecordHotkey { get; set; } = true;
 
     [Setting("Notices", Hint = "Small messages that float up for a few seconds: a squad member gaining a skill level, and a faction's standing with you going up (green) or down (red).",
@@ -300,13 +305,13 @@ public sealed class LwSettings
     [Setting("Notices position", Hint = "Where the floating notices appear on screen.", Options = ["Top centre", "Left side", "Right side"])]
     public string NoticesPlace { get => LivingWasteland.MeitouMod.Notices.Place; set => LivingWasteland.MeitouMod.Notices.Place = value; }
 
-    [Setting("Send moments to the Recap mod", Hint = "If the Recap mod is installed, titles, last stands, towns marking you as wanted or hunted, bounty hunters, outlaw reprisals and grown bounties appear in its recap.")]
+    [Folded(nameof(Atlas))]
     public bool RecapMoments { get; set; } = true;
 
     [Setting("Log quest changes (for testing)", Hint = "Write every quest step change to log.txt (useful for play tests).")]
     public bool LogChanges { get; set; } = true;
 
-    [Setting("Entrusted cargo (test)", Hint = "Allow valuable delivery jobs with a repayment option. Existing obligations can always be settled.")]
+    [Setting("Valuable cargo jobs", Hint = "Allow valuable delivery jobs with a repayment option. Existing obligations can always be settled.")]
     public bool EntrustedCargo { get; set; }
 
     volatile bool playtestDiagnostics = PlayTest.On;
@@ -324,7 +329,7 @@ public sealed class LwMod : IMod
     internal static string JobVariable = "LW open jobs";
     /// <summary>The build this helper was made for (modgen/BUILD_ID); the data mods carry theirs in lw_codes.json.</summary>
     public static string DataBuild = "unknown";
-    public const string HelperBuild = "20261230dn";
+    public const string HelperBuild = "20261231dp";
     internal static List<RumourCode> Rumours = [];
     internal static List<(int Index, string Name)> Outlaws = [];
 
@@ -445,10 +450,16 @@ public sealed class LwMod : IMod
             c.AddDialogueCondition(table.Tip, check => check.Matches(TipTurns.Due(check.World, check.Subject)));
             c.AddDialogueEffect(table.Tip, act => TipTurns.Told(act.World, act.Target));
         }
+        if (table.HasHand > 0)
+            c.AddDialogueCondition(table.HasHand, check => check.Matches(HasHand(check.World, check.Subject)));
+        if (table.RivalSelf > 0)
+            c.AddDialogueCondition(table.RivalSelf, check => check.Compare(RivalsSystem.StandingOf(check.World, check.Speaker)));
         if (table.Unheld > 0)
             c.AddDialogueCondition(table.Unheld, check => check.Matches(!Held(check.World, check.Subject)));
         if (table.Animal > 0)
             c.AddDialogueCondition(table.Animal, check => check.Matches(IsAnimal(check.World, check.Subject)));
+        foreach (var kind in table.RaceKinds ?? [])
+            c.AddDialogueCondition(kind.Code, check => check.Matches(kind.Fits(check.World, check.Subject)));
         if (table.Outnumbered > 0)
             c.AddDialogueCondition(table.Outnumbered, check => check.Matches(Outnumbered(check.World, check.Speaker, check.Subject)));
         if (table.CarryingStranger > 0)
@@ -682,7 +693,11 @@ public sealed class LwMod : IMod
     /// </summary>
     static double GossipRoll(DialogueCheck check, ulong salt = 0)
     {
-        ulong h = (ulong)check.World.Tick * 0x9E3779B97F4A7C15UL ^ (ulong)SquadRecord.StableHash(check.Speaker.ToString()) ^ salt * 0xC2B2AE3D27D4EB4FUL;
+        Span<char> speakerBuf = stackalloc char[32];
+        long speakerHash = GossipLink.FormatCharacterId(check.Speaker, speakerBuf, out int len)
+            ? SquadRecord.StableHash(speakerBuf[..len])
+            : SquadRecord.StableHash(check.Speaker.ToString());
+        ulong h = (ulong)check.World.Tick * 0x9E3779B97F4A7C15UL ^ (ulong)speakerHash ^ salt * 0xC2B2AE3D27D4EB4FUL;
         h = (h ^ (h >> 31)) * 0xBF58476D1CE4E5B9UL;
         h ^= h >> 29;
         return (h >> 11) / (double)(1UL << 53);
@@ -714,7 +729,7 @@ public sealed class LwMod : IMod
             if (topic != RumourTopic.Any && GiverRules.SpeakerTopic(RecordNameOf(check.World, check.Speaker)) is var role
                 && role != RumourTopic.Any && role != topic) return false;
         }
-        return GossipLink.For(check.World).MayTell(GossipLink.Key(check.World, check.Speaker), check.World.GameHours);
+        return GossipLink.MayTell(check.World, check.Speaker, check.World.GameHours);
     }
 
     /// <summary>
@@ -797,8 +812,9 @@ public sealed class LwMod : IMod
             var table = check.World.Characters;
             bool fallen = table.TryResolveNext(check.Subject, out int s) &&
                 table.Cold(s) is { IsPlayer: true, Medical.Dead: true } cold && !OtherModsPeople.Runs(check.World, cold);
-            return check.Matches(fallen);
+            return check.Matches(fallen && Mourning.Due(check.World, check.Speaker, check.Subject));
         });
+        c.AddDialogueEffect(t.Mourn, act => Mourning.Said(act.World, act.Speaker, act.Target));
         if (t.SquadNear > 0)
             c.AddDialogueCondition(t.SquadNear, check =>
             {
@@ -919,13 +935,13 @@ public sealed class LwMod : IMod
     }
 
     /// <summary>The name of the character's record ("Starving Vagrant"), or null if it can't be read.</summary>
-    /// <summary>The giver condition on every offer of work: not a vagrant, and not someone who sells (GiverRules).</summary>
+    /// <summary>The giver condition on every offer of work, refusals included: not a vagrant, someone who sells (GiverRules) or a rival.</summary>
     internal static bool MayOfferWork(World world, CharacterId who)
     {
         var data = LwState.For(world).Data;
         var table = world.Characters;
         var cold = table.TryResolveNext(who, out int s) ? table.Cold(s) : null;
-        if (Children.Is(world, who, cold)) return false;
+        if (Children.Is(world, who, cold) || cold is not null && RivalsSystem.For(world)?.Knows(who, cold) == true) return false;
         var record = data is not null && cold?.RecordId is { } id ? data.Db.Find(id) : null;
         return GiverRules.MayOffer(record?.BaseName, record?.GetBool("is trader") ?? false);
     }
@@ -1218,6 +1234,7 @@ public sealed class LwMod : IMod
         var active = n.Titles.Where(t => t.RequiredRecord is null || c.Data.Find(t.RequiredRecord) is not null).ToArray();
         var rules = active.Select(t => new TitleRule(t.Id, t.Name, t.Scope, t.Stat, t.Faction, t.Targets, t.At, t.Legendary)).ToList();
         rules.Add(RivalsSystem.GrudgeTitle);
+        rules.Add(RivalsSystem.FearTitle);
         c.AddSystem("lw-deeds", ctx =>
         {
             var available = rules.Any(r => r.Stat == "spar_wins") && !SparringResults.Observe(c)
@@ -1242,9 +1259,11 @@ public sealed class LwMod : IMod
         c.AddDialogueCondition(n.HeatCondition, check => check.Compare(Settings.Heat ? LwDeeds.For(check.World)?.HeatFor(check.World, check.Speaker) ?? 0 : 0));
         c.AddDialogueEffect(n.HeatEffect, act => { if (Settings.Heat) LwDeeds.For(act.World)?.HeatEffect(act.World, act.Speaker, act.Effect.Value, act.Target); });
         c.AddUi(new StatsUi());
-        NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
-            () => StatsUi.open = !StatsUi.open, Log);
         RecordHotkey.Install(c, new HarmonyLib.Harmony($"{LwMod.ModId}.recordhotkey"), Log, Settings.NativeRecordHotkey);
+        // the square button above the build button is the one people look for; the column's is for when that is off or can't be placed
+        if (!Settings.HudButton || !UiInput.FindsBuildButton)
+            NativeHudButton.Register(c, "twr", "TWR", "The Wasteland Remembers: squad record, jobs, Atlas and settings", StatsUi.NativeButtonActive,
+                () => StatsUi.open = !StatsUi.open, Log);
         CameraWatch.Register(c, Log);
         NetBridge.Register(c, Log);
         c.AddDebugCommand(UiLanguage.Text("Wasteland Remembers: squad record"), _ =>
@@ -1380,6 +1399,11 @@ public sealed class LwMod : IMod
     internal static bool Held(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold && Pursuit.Captive(cold);
 
+    /// <summary>Whether somebody has an arm to hold anything with: their own or a robotic one.</summary>
+    internal static bool HasHand(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s)?.Medical is { } body && body.Parts.Any(p =>
+            p.Template.Type == Meitou.Data.Gameplay.Bodies.BodyPartType.Arm && p.Limb is Meitou.Simulation.Bodies.LimbState.Original or Meitou.Simulation.Bodies.LimbState.Replaced);
+
     /// <summary>#3031: lookout calls named Land Bats "someone" not here to trade. True for a beast, false for a person or no one.</summary>
     internal static bool IsAnimal(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { Animal: not null };
@@ -1465,9 +1489,9 @@ public sealed class LwMod : IMod
         List<OutlawCode>? Outlaws, List<WarCode>? Wars, GossipTable? Gossip, WarTownTable? WarTowns, List<NamedKillCode>? NamedKills, List<CampCode>? Camps, CampNewsTable? CampNews,
         TemperamentTable? Temperaments, HuntersTable? Hunters, MemorialTable? Memorials, TrophyTable? Trophies = null, Dictionary<string, MomentCode>? VariableMoments = null, AtlasTable? Atlas = null, List<RaidCode>? Raids = null, List<QuestRouteCode>? QuestRoutes = null, TalkTable? Talk = null, MarchTable? Marches = null, FavourTable? Favours = null, List<NearPlaceCode>? NearPlaces = null, List<NearPlaceCode>? FarPlaces = null, string? Build = null, RivalTable? Rivals = null, NewsTable? News = null,
         List<TakeCode>? SquadItems = null, List<TakeCode>? HeldTargets = null, List<TakeCode>? NamedHeld = null, List<TakeCode>? AboutPeople = null, List<TakeCode>? Deeds = null, ContractOfferTable? ContractOffers = null, Dictionary<string, JobDetails>? JobDetails = null,
-        List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Outnumbered = 0, int Animal = 0, int Unheld = 0, SaidTable? Said = null, GearTable? Gear = null,
+        List<CarriedCode>? Carried = null, int AtRebirth = 0, int LivedIn = 0, int Night = 0, int CarryingStranger = 0, int Outnumbered = 0, int Animal = 0, int Unheld = 0, List<RaceKind>? RaceKinds = null, SaidTable? Said = null, GearTable? Gear = null,
         BusinessTable? Business = null, GraveTable? Graves = null, int Pacifier = 0, List<string>? Silent = null,
-        OwnBarTable? OwnBar = null, int OfTheKingdom = 0, int Tip = 0,
+        OwnBarTable? OwnBar = null, int OfTheKingdom = 0, int Tip = 0, int RivalSelf = 0, int HasHand = 0,
         JobGivers.Table? JobGivers = null, List<Been.Place>? Been = null, ScriptLock.Table? ScriptLock = null);
     /// <summary>
     /// Game business lines that start locked, and the condition that counts how many are unlocked for the speaker; and the condition that
@@ -1533,6 +1557,7 @@ public sealed class LwState
     {
         byWorld.AddOrUpdate(world, state);
         Latest = state;
+        PostedJobs.Open(state);
     }
 
     public LwCore Core => core;
@@ -1572,7 +1597,8 @@ public sealed class LwState
         var rows = Core.OpenJobs();
         foreach (var id in JobsPage.CargoJobs)
             if (core.Get(id) == EntrustedCargo.Owed) rows.Add((id, EntrustedCargo.Owed));
-        JobsPage.Rows = jobRows = rows.Select(job => JobsPage.Row(world, Core, job.Name, job.Step)).ToArray();
+        jobRows = rows.Select(job => JobsPage.Row(world, Core, job.Name, job.Step)).ToArray();
+        JobsPage.Show(jobRows);
     }
 
     /// <summary>One line for the F10 row; the full list from that tick goes to log.txt.</summary>
@@ -1763,7 +1789,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
                         carried: !cold.CarriedBy.IsNone, inBed: Sleep.Is(world, listener)) && !CardTable.Busy(world, listener))
                     players.TryAdd(building, listener);
             }
-            else if (!BarTalkRules.Speaks(cold.IsImprisoned, cold.InCombat, Enemy(cold.Faction)) || CardTable.Busy(world, table.IdOf(s)) || BathhouseGuests.QuietInBars(world, cold.SquadId)) continue;
+            else if (!BarTalkRules.Speaks(cold.IsImprisoned, cold.InCombat, Enemy(cold.Faction), !cold.CarriedBy.IsNone) || CardTable.Busy(world, table.IdOf(s)) || BathhouseGuests.QuietInBars(world, cold.SquadId)) continue;
             else if (patrons.TryGetValue(building, out var list)) list.Add(table.IdOf(s));
             else patrons[building] = [table.IdOf(s)];
         }
@@ -1789,7 +1815,7 @@ public sealed class LwSystem(PopulationSystem? population, DialogueSystem? talk,
             }
             if (!spoke) bars.Nothing(building, world.Tick, retry);
         }
-        if (world.Tick % (BarPass * 100) == 0) bars.Prune(world.Tick);
+        if (world.Tick % (BarPass * 100) == 0) bars.Prune(world.Tick, npcPause);
 
         bool Enemy(int faction) => data is not null && faction >= 0 && faction < data.Factions.Count &&
             data.Relations.Get(faction, world.Player.Faction) <= WorldKinds.HostileRelation;

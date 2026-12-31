@@ -63,6 +63,7 @@ public static class WorldReady
         HuntersSystem.Latest = null;
         RivalsSystem.Latest = null;
         NewsSystem.Latest = null;
+        PostedJobs.Close();
         var ready = told.GetOrCreateValue(world);
         ready.FromSave = save;
         ready.Taken.Clear();

@@ -163,18 +163,19 @@ public sealed partial class RivalsSystem
     /// <summary>Sends for the men, out of the squad's sight. Once a grudge; tried again each pass until there is a spot for them.</summary>
     bool Hire(World world, Rival r, List<(float X, float Z)> players)
     {
-        if (!r.Joins || r.Hired || r.Returns + r.Wins > 0 || r.Phase != Phase.Hunting || !Pursuit.HasTags || Population is not { } pop || data is null ||
-            GangFaction(r) < 0 || players.Count == 0) return false;
+        bool friends = r.Friends is not null;                      // one who can't fight any more has friends do it (Rivals.Limbs.cs)
+        if (!friends && (!r.Joins || r.Returns + r.Wins > 0 || GangFaction(r) < 0) || r.Hired || r.Phase != Phase.Hunting || !Pursuit.HasTags ||
+            Population is not { } pop || data is null || players.Count == 0) return false;
         // where the exile is now: the place noted when they left is days old, and the men set out from there came hours after them
         var here = world.Characters.TryResolveNext(r.Id, out int slot) && MatchesRoster(r, world.Characters.Cold(slot)!)
             ? new Vector2(world.Characters.Next[slot].Position.X, world.Characters.Next[slot].Position.Z)
             : TaggedPlatoon(world, r)?.Position ?? new Vector2(r.X, r.Z);
         var near = Pursuit.Nearest(players, here.X, here.Y);
         var at = ExileRules.Beside((here.X, here.Y), players, (x, z) => Pursuit.Walkable(world, x, z)) ?? Pursuit.StartNear(world, HiredTag(r), near, players);
-        if (at is not { } spot || Pursuit.MakeCrew(world, pop, data, r.Gang, HiredTag(r), spot, near, ExileRules.Hands) is not { } men) return false;
+        if (at is not { } spot || Pursuit.MakeCrew(world, pop, data, r.Friends ?? r.Gang, HiredTag(r), spot, near, friends ? ExileRules.Friends : ExileRules.Hands) is not { } men) return false;
         Pursuit.Mark(men, HiredTag(r));
         r.Hired = true;
-        LwMod.Log(FormattableString.Invariant($"rivals: {r.Name} hired {men.Size} of the {FactionName(GangName(r)!)}, party {men.Id}, from {spot.X:0} {spot.Z:0}"));
+        LwMod.Log(FormattableString.Invariant($"rivals: {r.Name} {(friends ? $"called on {men.Size} friends ({SquadTemplate.From(data.Db.Find(r.Friends!)!).Name})" : $"hired {men.Size} of the {FactionName(GangName(r)!)}")}, party {men.Id}, from {spot.X:0} {spot.Z:0}"));
         return true;
     }
 
@@ -188,7 +189,7 @@ public sealed partial class RivalsSystem
     /// </summary>
     bool WaitsForMen(World world, Rival r, Platoon party, List<(float X, float Z)> prey)
     {
-        if (!r.Hired || r.Returns + r.Wins > 0 || together.Contains(r.Slot)) return false;
+        if (!r.Hired || r.Friends is null && r.Returns + r.Wins > 0 || together.Contains(r.Slot)) return false;
         string tag = HiredTag(r);
         var men = world.Platoons.All.FirstOrDefault(p => !p.Dead && Pursuit.ReadTag(p) == tag);
         if (!waitingForMen.TryGetValue(r.Slot, out double since) || since > world.GameHours) waitingForMen[r.Slot] = since = world.GameHours;
@@ -207,7 +208,9 @@ public sealed partial class RivalsSystem
     /// <summary>The men go where the exile's hunt goes, and home when it ends, whoever ended it.</summary>
     void HiredHands(World world, List<(float X, float Z)> players)
     {
-        foreach (var r in rivals) if (r.Joins && r.Active) Hire(world, r, players);
+        foreach (var r in rivals) if ((r.Joins || r.Friends is not null) && r.Active) Hire(world, r, players);
+        foreach (var r in rivals.Where(r => r is { Friends: not null, Hired: true, Active: true, Phase: Phase.Hunting }).ToList())
+            if (!world.Platoons.All.Any(p => !p.Dead && Pursuit.ReadTag(p) == HiredTag(r) && !Pursuit.Beaten(world, p, BearerOf(r)))) FriendsLost(world, r);
         foreach (var men in world.Platoons.All.Where(p => p is { Dead: false } && Pursuit.ReadTag(p)?.StartsWith(HiredPrefix, StringComparison.Ordinal) == true).ToList())
         {
             string tag = Pursuit.ReadTag(men)!;
@@ -226,8 +229,8 @@ public sealed partial class RivalsSystem
             Func<float, float, bool>? inTown = data is null ? null : (x, z) => HuntersSystem.TownAround(data, [(x, z)]) is not null;
             var prey = inTown is null ? players : players.Where(p => !inTown(p.X, p.Z)).ToList();
             if (prey.Count == 0 && HuntersSystem.TownAround(data!, players) is { } town)
-                Pursuit.WaitOutside(world, men, town.Centre, Pursuit.WaitRadius(town.Radius, town.Node, out _), approach: true);
-            else Pursuit.Steer(world, men, prey, null, r.Name, rivalCue: true, inTown);
+                Pursuit.WaitOutside(world, men, town.Centre, Pursuit.WaitRadius(world, data!, men, town.Radius, town.Node, out _), approach: true);
+            else Pursuit.Steer(world, men, prey, null, r.Name, rivalCue: true, inTown, busy: BearerOf(r));
         }
     }
 

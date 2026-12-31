@@ -140,7 +140,7 @@ internal sealed class PrisonerRecovery(PopulationData data, PopulationSystem pop
             var planned = new Trip(captive.Episode, camp.Character, second.Character, template, destination.Key, world.GameHours +
                 Couriers.JourneyHours(source, Couriers.Flat(captive.Cage.Position)), method)
             { Cage = captive.Cage.Id, CageAt = captive.Cage.Position, FollowUp = followUp };
-            if (!RivalryLink.MaySend(world, planned.Claim)) continue;
+            if (!ComposerLink.MaySend(world, planned.Claim, new("rescue", "custody:" + captive.Episode, BeatRules.Reprisal, 24, Ties: 2))) continue;
             if (Couriers.Dispatch(world, population, faction, template, origin, source) is not { } party)
             {
                 RivalryLink.Keep(world, Prefix, []);

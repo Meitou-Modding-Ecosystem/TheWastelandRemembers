@@ -1100,8 +1100,8 @@
     "United Cities"
    ],
    "player_only": true,
-   "chance": 18,
-   "repeat": 2,
+   "chance": 6,
+   "repeat": 3,
    "lines": [
     {
      "say": [

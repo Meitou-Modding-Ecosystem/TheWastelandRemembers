@@ -146,6 +146,20 @@ public sealed class CompanionMemorialWorldTests
         return id;
     }
 
+    // review 2026-12-31: a pack that fights together gave a message and a History line for every dog of it at once
+    [Fact]
+    public void A_pack_that_earns_the_title_together_is_told_in_one_line()
+    {
+        var tracker = new LwDeedsSystem([], null);
+        using var world = W.World(new LwSystem(null, null, null), tracker);
+        var record = tracker.Deeds.Record;
+        string[] pack = ["Rex", "Bonny", "Tugg"];
+        for (int i = 0; i < CompanionMemorials.Battles; i++) CompanionMemorials.Survived(world, record, pack);
+        Assert.All(pack, dog => Assert.Contains("companion-battle-tested", record.Member(dog).Titles));
+        Assert.Contains("Rex, Bonny and Tugg", Assert.Single(record.History).Text);
+        Assert.Single(world.TakeMessages(), m => m.Contains("Tugg"));
+    }
+
     static void Fight(World world, CharacterId id)
     {
         var active = world.Characters.Cold(id.Slot)!;

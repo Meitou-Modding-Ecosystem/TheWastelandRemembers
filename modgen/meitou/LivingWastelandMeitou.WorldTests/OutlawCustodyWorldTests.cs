@@ -45,6 +45,32 @@ public sealed class OutlawCustodyWorldTests
         Assert.Equal("enslaved", camps.ApiRows(world)[0]["Status"]);
     }
 
+    /// <summary>The user, 2026-12-30: History says so for somebody who matters, turned in by the squad and then led off by slavers.</summary>
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]          // the squad had nothing to do with it
+    public void An_outlaw_the_squad_turned_in_who_is_sold_on_goes_into_History_once(bool turnedIn)
+    {
+        var enslave = typeof(FixtureRegistry).GetMethods().FirstOrDefault(m => m.Name == "Enslave" && m.GetParameters().Length == 4);
+        if (enslave is null) throw new SkipException("can't run here: enslave is null");
+        var slaveTraders = W.Rec("1084-gamedata.base", FcsRecordType.Faction, "Slave Traders");
+        var data = W.Data([slaveTraders]);
+        var deeds = new LwDeedsSystem([], data);
+        using var world = W.World(new LwSystem(null, null, data), deeds, new OutlawCampsSystem([Vosk], null, data), new NewsSystem(data));
+        W.Spawn(world, "Leaf", W.Player, Road);
+        int traders = data.FactionIndex(slaveTraders.StringId);
+        var buyers = new Squad { Id = world.Squads.NextId(), TemplateId = "slavers", Faction = traders };
+        world.Squads.Add(buyers);
+        W.Spawn(world, "Slaver", traders, Road, squad: buyers.Id);
+        var target = W.Spawn(world, "Elric Vosk", W.Bandits, Road);
+        world.Uniques.Bind(Vosk.Character, target);
+        world.RunTicks(61);
+        if (turnedIn) deeds.Deeds.Record.PaidCapture(Vosk.Character, "Elric Vosk", "Leaf");
+        enslave.Invoke(null, [world, world.Characters.Cold(target.Slot)!, traders, buyers.Id]);
+        world.RunTicks(601);
+        Assert.Equal(turnedIn ? 1 : 0, deeds.Deeds.Record.HistoryLines().Count(l => l.Contains("Elric Vosk was sold on as a slave.")));
+    }
+
     [SkippableTheory]
     [InlineData(true, false, false)]
     [InlineData(false, false, false)]

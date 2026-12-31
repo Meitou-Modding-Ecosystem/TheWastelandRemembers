@@ -3093,6 +3093,7 @@
   {
    "id": "rc_venna_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -3151,6 +3152,7 @@
   {
    "id": "rc_venna_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -4085,6 +4087,7 @@
   {
    "id": "rc_corvin_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -4143,6 +4146,7 @@
   {
    "id": "rc_corvin_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -5077,6 +5081,7 @@
   {
    "id": "rc_dova_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player SHEK Warrior"
    ],
@@ -5135,6 +5140,7 @@
   {
    "id": "rc_dova_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player SHEK Warrior"
    ],
@@ -6069,6 +6075,7 @@
   {
    "id": "rc_lull_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -6127,6 +6134,7 @@
   {
    "id": "rc_lull_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -7061,6 +7069,7 @@
   {
    "id": "rc_spindle_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player SKELETON"
    ],
@@ -8046,6 +8055,7 @@
   {
    "id": "rc_hale_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -8104,6 +8114,7 @@
   {
    "id": "rc_hale_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -9038,6 +9049,7 @@
   {
    "id": "rc_mara_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -9096,6 +9108,7 @@
   {
    "id": "rc_mara_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -10030,6 +10043,7 @@
   {
    "id": "rc_marn_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -10088,6 +10102,7 @@
   {
    "id": "rc_marn_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -11022,6 +11037,7 @@
   {
    "id": "rc_dace_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -11080,6 +11096,7 @@
   {
    "id": "rc_dace_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc"
    ],
@@ -12014,6 +12031,7 @@
   {
    "id": "rc_marelle_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player CIVILIAN"
    ],
@@ -12072,6 +12090,7 @@
   {
    "id": "rc_marelle_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player CIVILIAN"
    ],
@@ -13006,6 +13025,7 @@
   {
    "id": "rc_nub_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player CIVILIAN"
    ],
@@ -13064,6 +13084,7 @@
   {
    "id": "rc_nub_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player CIVILIAN"
    ],
@@ -13998,6 +14019,7 @@
   {
    "id": "rc_wren_hook_fight",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc",
     "Player flotsam"
@@ -14058,6 +14080,7 @@
   {
    "id": "rc_wren_starving",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "Player TOUGH Merc",
     "Player flotsam"

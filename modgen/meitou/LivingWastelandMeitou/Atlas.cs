@@ -68,9 +68,76 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     CultureInfo? pageCulture;
     readonly Dictionary<(CharacterId, string), double> lastSeen = [];
     static readonly IReadOnlyDictionary<string, string> EmptyPages = new Dictionary<string, string>();
+    static readonly IReadOnlySet<string> EmptyNear = new HashSet<string>(StringComparer.Ordinal);
     IReadOnlyDictionary<string, string> lastPages = EmptyPages;
+    IReadOnlyDictionary<string, string> lastPortraits = EmptyPages;
+    IReadOnlySet<string> lastNear = EmptyNear;
+    readonly List<string> lastList = [];
+    string? lastListText;
     AtlasMatcher? matcher;
     bool failed;
+
+    // Cached immutable PopulationData lookups and reusable Publish scratch collections.
+    string[]? siteVisitedKeys;
+    string[]? siteTownNames;
+    string[]? siteRawTownNames;
+    string[]? factionNames;
+    readonly Dictionary<string, int> ownerSiteCache = new(StringComparer.Ordinal);
+    readonly Dictionary<string, int> knownScratch = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string?> ownersScratch = new(StringComparer.Ordinal);
+    readonly List<(string Name, string Owner)> leadersScratch = [];
+    readonly Dictionary<string, string> pagesScratch = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> portraitsScratch = new(StringComparer.Ordinal);
+    readonly HashSet<string> nearScratch = new(StringComparer.Ordinal);
+    readonly List<string> listScratch = [];
+    readonly List<string> goneScratch = [];
+    readonly List<KeyValuePair<string, AtlasPlace>> placeRowsScratch = [];
+    readonly List<(string Key, AtlasPerson Value, int Level)> personRowsScratch = [];
+    readonly List<(string Id, string Row, List<string> Page)> newsRowsScratch = [];
+
+    void EnsurePopulationCache()
+    {
+        if (data is null) return;
+        int siteCount = data.Sites.Count;
+
+        // First use or site count change (a level-editor addition can change data.Sites length mid-world): rebuild all three arrays.
+        if (siteVisitedKeys is null || siteTownNames is null || siteRawTownNames is null
+            || siteVisitedKeys.Length != siteCount || siteTownNames.Length != siteCount || siteRawTownNames.Length != siteCount)
+        {
+            var visited = new string[siteCount];
+            var names = new string[siteCount];
+            var raw = new string[siteCount];
+            for (int i = 0; i < siteCount; i++)
+            {
+                string town = data.Sites[i].Town.Name;
+                raw[i] = town;
+                visited[i] = "@visited " + town;
+                names[i] = EnglishNames.Town(town);
+            }
+            siteVisitedKeys = visited;
+            siteTownNames = names;
+            siteRawTownNames = raw;
+            ownerSiteCache.Clear();
+
+            var factions = new string[data.Factions.Count];
+            for (int i = 0; i < data.Factions.Count; i++) factions[i] = data.Factions[i].Name;
+            factionNames = factions;
+            return;
+        }
+
+        // Same count: update only entries whose raw Town.Name changed (e.g. a takeover replacement with town name override).
+        bool anyChanged = false;
+        for (int i = 0; i < siteCount; i++)
+        {
+            string town = data.Sites[i].Town.Name;
+            if (string.Equals(siteRawTownNames[i], town, StringComparison.Ordinal)) continue;
+            siteRawTownNames[i] = town;
+            siteVisitedKeys[i] = "@visited " + town;
+            siteTownNames[i] = EnglishNames.Town(town);
+            anyChanged = true;
+        }
+        if (anyChanged) ownerSiteCache.Clear();
+    }
 
     public void SlowWorld(World world)
     {
@@ -80,12 +147,16 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         {
             RecordHost.AtlasList = "The Atlas is off (this window's Settings tab).";
             lastPages = RecordHost.AtlasPages = EmptyPages;
-            RecordHost.AtlasPortraits = EmptyPages;
+            lastPortraits = RecordHost.AtlasPortraits = EmptyPages;
+            lastNear = RecordHost.AtlasNear = EmptyNear;
+            lastList.Clear();
+            lastListText = null;
             AtlasLiveFaces.Publish(null);
             return;
         }
         try
         {
+            EnsurePopulationCache();
             matcher ??= new AtlasMatcher((table.Lines ?? []).Where(l => l.Count == 2)
                 .SelectMany(l => LineLanguage.BothForms(l[1]).Select((t, i) => (l[0], t, i > 0 ? l[1] : null))));
             var players = Pursuit.Players(world);
@@ -113,7 +184,20 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     internal void HeardNews(string text, string place, double hours)
     {
         bool any = false;
-        foreach (var name in AtlasBook.NamesIn(text, people.Keys)) any |= book.Note(name, new Heard(text, place, hours));
+        foreach (var name in EnglishNames.PeopleIn(text, people.Keys)) any |= book.Note(name, new Heard(text, place, hours));
+        if (any) Notices.AtlasUpdated();
+    }
+
+    /// <summary>An answer the squad was given goes on the pages of everyone and everywhere it names. Only the game's own dialogue lines are known by
+    /// their words (Listen), and answers are put together as they're said: the owner was told about Pyke Ludlow and found no page (2026-12-31).</summary>
+    internal void HeardAnswer(string text, Vector3 at, double hours)
+    {
+        var heard = new Heard(text.Trim(), HeardAt(data, at) ?? "on the road", hours);
+        bool any = false;
+        foreach (var name in EnglishNames.PeopleIn(text, people.Keys)) any |= book.Told(name, heard, people[name].Hidden);
+        foreach (var place in EnglishNames.TownsIn(text, places.Keys)) any |= book.Note("@" + place, heard);
+        if (data is not null)
+            foreach (var faction in AtlasBook.NamesIn(text, data.Factions.Select(x => x.Name).Where(n => n.Length >= 5))) any |= book.Note("#" + faction, heard);
         if (any) Notices.AtlasUpdated();
     }
 
@@ -289,22 +373,46 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     /// <summary>Town name -> 1 on the map, 2 visited (the best of its sites).</summary>
     Dictionary<string, int> Known(World world)
     {
-        var known = new Dictionary<string, int>(StringComparer.Ordinal);
-        if (data is null) return known;
+        knownScratch.Clear();
+        if (data is null) return knownScratch;
+        EnsurePopulationCache();
         var towns = world.Player.Towns;
-        for (int i = 0; i < towns.Length && i < data.Sites.Count; i++)
+        var names = siteTownNames!;
+        int limit = Math.Min(towns.Length, data.Sites.Count);
+        for (int i = 0; i < limit; i++)
         {
             int k = (towns[i] & TownKnowledge.Explored) != 0 ? 2 : (towns[i] & TownKnowledge.Discovered) != 0 ? 1 : 0;
             if (k == 0) continue;
-            string n = EnglishNames.Town(data.Sites[i].Town.Name);
-            known[n] = Math.Max(known.GetValueOrDefault(n), k);
+            string n = names[i];
+            if (!knownScratch.TryGetValue(n, out int was) || k > was) knownScratch[n] = k;
         }
         var core = LwState.For(world).Core;
-        var visited = data.Sites.Select(site => site.Town.Name).Distinct(StringComparer.Ordinal)
-            .Where(town => core.Get("@visited " + town) == 1).Select(town => EnglishNames.Town(town)).ToHashSet(StringComparer.Ordinal);
-        foreach (var n in known.Keys.ToList())
-            if (visited.Contains(n)) known[n] = 2;
-        return known;
+        var visitedKeys = siteVisitedKeys!;
+        for (int i = 0; i < data.Sites.Count; i++)
+        {
+            string n = names[i];
+            if (knownScratch.TryGetValue(n, out int was) && was < 2 && core.Get(visitedKeys[i]) == 1)
+                knownScratch[n] = 2;
+        }
+        return knownScratch;
+    }
+
+    static bool SameDictionary(Dictionary<string, string> next, IReadOnlyDictionary<string, string> prev)
+    {
+        if (next.Count != prev.Count) return false;
+        foreach (var (key, value) in next)
+            if (!prev.TryGetValue(key, out var old) || !string.Equals(old, value, StringComparison.Ordinal)) return false;
+        return true;
+    }
+
+    static bool SameSet(HashSet<string> next, IReadOnlySet<string> prev) => next.Count == prev.Count && prev.IsSupersetOf(next);
+
+    static bool SameLines(List<string> next, List<string> prev)
+    {
+        if (next.Count != prev.Count) return false;
+        for (int i = 0; i < next.Count; i++)
+            if (!string.Equals(next[i], prev[i], StringComparison.Ordinal)) return false;
+        return true;
     }
 
     // ---- the pages ----
@@ -318,148 +426,175 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         }
 
         // Ownership can change at any time. Share the lookup within this publication.
-        var owners = new Dictionary<string, string?>(StringComparer.Ordinal);
+        ownersScratch.Clear();
+        EnsurePopulationCache();
         string? PublishedOwner(string town)
         {
-            if (!owners.TryGetValue(town, out var owner)) owners[town] = owner = Owner(town);
+            if (!ownersScratch.TryGetValue(town, out var owner)) ownersScratch[town] = owner = OwnerFromCache(town);
             return owner;
         }
 
-        List<(string Name, string Owner)>? leaders = null;
+        bool leadersBuilt = false;
         List<(string Name, string Owner)> Leaders()
         {
-            if (leaders is not null) return leaders;
-            leaders = [];
+            if (leadersBuilt) return leadersScratch;
+            leadersBuilt = true;
+            leadersScratch.Clear();
             foreach (var (name, person) in people)
                 if (person.Place is { } place && places.ContainsKey(place) && PublishedOwner(place) is { } owner)
-                    leaders.Add((name, owner));
-            return leaders;
+                    leadersScratch.Add((name, owner));
+            return leadersScratch;
         }
 
         var known = Known(world);
-        var pages = new Dictionary<string, string>(StringComparer.Ordinal);
-        var portraits = new Dictionary<string, string>(StringComparer.Ordinal);
+        pagesScratch.Clear();
+        portraitsScratch.Clear();
         Dictionary<string, CharacterId>? liveFaces = AtlasLiveFaces.Enabled ? new(StringComparer.Ordinal) : null;
-        var list = new List<string>();
+        listScratch.Clear();
 
         ownersNamed.Clear();
-        List<string>? gone = null;                          // worked out once a publication, not once a page
+        bool goneBuilt = false;                          // worked out once a publication, not once a page
 
         bool ReusePage(string key)
         {
             if (refreshDetails || !lastPages.TryGetValue(key, out var text)) return false;
-            pages[key] = text;
+            pagesScratch[key] = text;
             return true;
         }
 
-        var placeRows = places.Where(p => known.ContainsKey(p.Key) || book.CountOf("@" + p.Key) > 0)
-            .OrderBy(p => p.Value.Region, StringComparer.Ordinal).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
-        list.Add("-- Places --");
-        if (placeRows.Count == 0) list.Add("No places yet.");
-        foreach (var (name, p) in placeRows)
+        placeRowsScratch.Clear();
+        foreach (var entry in places)
+            if (known.ContainsKey(entry.Key) || book.CountOf("@" + entry.Key) > 0)
+                placeRowsScratch.Add(entry);
+        placeRowsScratch.Sort((a, b) =>
+        {
+            int byRegion = string.Compare(a.Value.Region, b.Value.Region, StringComparison.Ordinal);
+            return byRegion != 0 ? byRegion : string.Compare(a.Key, b.Key, StringComparison.Ordinal);
+        });
+        listScratch.Add("-- Places --");
+        if (placeRowsScratch.Count == 0) listScratch.Add("No places yet.");
+        foreach (var (name, p) in placeRowsScratch)
         {
             int k = known.GetValueOrDefault(name);
-            list.Add($"@@p:{name}|{name}  ({(k == 2 ? "visited" : k == 1 ? "on your map" : "only heard of")}, {p.Region})");
+            listScratch.Add($"@@p:{name}|{name}  ({(k == 2 ? "visited" : k == 1 ? "on your map" : "only heard of")}, {p.Region})");
             string pageKey = "p:" + name;
-            if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", PlacePage(world, name, p, k, gone ??= Gone(world), (!LwMod.Settings.TownHandovers || !TownSwitchWatch.Available) ? PublishedOwner(name) : null));
+            if (!ReusePage(pageKey))
+            {
+                if (!goneBuilt) { FillGone(world, goneScratch); goneBuilt = true; }
+                pagesScratch[pageKey] = string.Join("\n", PlacePage(world, name, p, k, goneScratch, (!LwMod.Settings.TownHandovers || !TownSwitchWatch.Available) ? PublishedOwner(name) : null));
+            }
         }
 
         if (OutpostMemories.For(world) is { HasRecordedOutposts: true } outposts)
         {
-            list.Add("");
-            list.Add("-- Outposts --");
+            listScratch.Add("");
+            listScratch.Add("-- Outposts --");
             foreach (var (key, name, page) in outposts.AtlasRows(LwDeeds.For(world)?.Record))
             {
-                list.Add($"@@o:{key}|{name}");
+                listScratch.Add($"@@o:{key}|{name}");
                 string pageKey = "o:" + key;
                 // the heading and accent line the place pages have: the page's own first line is the name, the second blank
-                if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", [$"-- {name} --", "!!" + outposts.AtlasEpithet(key), .. page.Skip(2)]);
+                if (!ReusePage(pageKey)) pagesScratch[pageKey] = string.Join("\n", [$"-- {name} --", "!!" + outposts.AtlasEpithet(key), .. page.Skip(2)]);
             }
         }
 
         if (PrisonerCases.For(world)?.AtlasRows().ToList() is { Count: > 0 } custody)
         {
-            list.Add("");
-            list.Add("-- Prisoners --");
+            listScratch.Add("");
+            listScratch.Add("-- Prisoners --");
             foreach (var (key, name, page) in custody)
             {
-                list.Add($"@@c:{key}|{name}");
+                listScratch.Add($"@@c:{key}|{name}");
                 string pageKey = "c:" + key;
-                if (!ReusePage(pageKey)) pages[pageKey] = page;
+                if (!ReusePage(pageKey)) pagesScratch[pageKey] = page;
             }
         }
 
         if (NewsSystem.For(world)?.TownHistory().OrderBy(t => t.Name, StringComparer.Ordinal).ToList() is { Count: > 0 } handovers)
         {
-            list.Add("");
-            list.Add("-- Town handovers --");
+            listScratch.Add("");
+            listScratch.Add("-- Town handovers --");
             foreach (var (node, name, history) in handovers)
             {
-                list.Add($"@@h:{node}|{name}");
+                listScratch.Add($"@@h:{node}|{name}");
                 string pageKey = "h:" + node;
-                if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", history.Prepend(name));
+                if (!ReusePage(pageKey)) pagesScratch[pageKey] = string.Join("\n", history.Prepend(name));
             }
         }
 
         bool trackPlaces = TrackPlaces;
-        // News the squad has heard that names someone makes them known, as a known place does: the slavers taking Rennik Salt
-        // was the talk of every town while he stayed off the People list (one news line repeated counts as one rumour).
-        var newsHeard = NewsSystem.For(world)?.AtlasRows().Select(r => r.Row).ToList() ?? [];
-        var personRows = people.Select(p => (p.Key, p.Value, Level: book.Level(p.Key, p.Value,
-                newsHeard.Any(t => AtlasBook.NamedIn(t, p.Key)) ||
-                p.Value.Place is { } pl && known.ContainsKey(pl) ||
-                trackPlaces && p.Value.Outlaw && book.Position("camp:" + p.Key, p.Key) is not null)))
-            .Where(r => r.Level > 0).OrderBy(r => r.Value.Outlaw).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();
+        // Fetch news rows once per publication for both People visibility and the News section.
+        newsRowsScratch.Clear();
+        if (NewsSystem.For(world)?.AtlasRows() is { } newsSource)
+            newsRowsScratch.AddRange(newsSource);
+        personRowsScratch.Clear();
+        foreach (var (name, value) in people)
+        {
+            bool namedInNews = false;
+            for (int i = 0; i < newsRowsScratch.Count; i++)
+                if (AtlasBook.NamedIn(newsRowsScratch[i].Row, name)) { namedInNews = true; break; }
+            int level = book.Level(name, value,
+                namedInNews ||
+                value.Place is { } pl && known.ContainsKey(pl) ||
+                trackPlaces && value.Outlaw && book.Position("camp:" + name, name) is not null);
+            if (level > 0) personRowsScratch.Add((name, value, level));
+        }
+        personRowsScratch.Sort((a, b) =>
+        {
+            int byOutlaw = a.Value.Outlaw.CompareTo(b.Value.Outlaw);
+            return byOutlaw != 0 ? byOutlaw : string.Compare(a.Key, b.Key, StringComparison.Ordinal);
+        });
         // rivals (Rivals.cs): the people who have a grudge against the squad, first
         if (RivalsSystem.For(world) is { } rivals && rivals.AtlasRows(trackPlaces ? book : null, world.GameHours, LwDeeds.For(world)?.Record).ToList() is { Count: > 0 } rivalRows)
         {
-            list.Add("");
-            list.Add("-- Rivals --");
+            listScratch.Add("");
+            listScratch.Add("-- Rivals --");
             foreach (var (rn, row, page) in rivalRows)
             {
-                list.Add($"@@r:{rn}|{row}");
+                listScratch.Add($"@@r:{rn}|{row}");
                 string pageKey = "r:" + rn;
-                pages[pageKey] = string.Join("\n", page);
+                pagesScratch[pageKey] = string.Join("\n", page);
                 if (liveFaces is not null && rivals.AtlasPortrait(world, rn) is { } rivalActor)
                     liveFaces[pageKey] = rivalActor;
             }
         }
         if (KindnessWatch.Enabled && LwDeeds.For(world)?.Kindness is { People.Count: > 0 } kindness)
         {
-            list.Add("");
-            list.Add("-- People who owe you --");
+            listScratch.Add("");
+            listScratch.Add("-- People who owe you --");
             foreach (var (key, row, page) in KindnessPages(kindness))
             {
-                list.Add(row);
-                pages[key] = page;
+                listScratch.Add(row);
+                pagesScratch[key] = page;
             }
         }
         // news from other mods (News.cs): what the squad has heard happen in the world
-        if (NewsSystem.For(world)?.AtlasRows().ToList() is { Count: > 0 } newsRows)
+        if (newsRowsScratch.Count > 0)
         {
-            list.Add("");
-            list.Add("-- News --");
-            foreach (var (id, row, page) in newsRows)
+            listScratch.Add("");
+            listScratch.Add("-- News --");
+            for (int i = 0; i < newsRowsScratch.Count; i++)
             {
-                list.Add($"@@n:{id}|{row}");
+                var (id, row, page) = newsRowsScratch[i];
+                listScratch.Add($"@@n:{id}|{row}");
                 string pageKey = "n:" + id;
-                if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", page);
+                if (!ReusePage(pageKey)) pagesScratch[pageKey] = string.Join("\n", page);
             }
         }
-        list.Add("");
-        list.Add("-- People --");
-        if (personRows.Count == 0) list.Add("Nobody of note yet.");
-        foreach (var (name, p, level) in personRows)
+        listScratch.Add("");
+        listScratch.Add("-- People --");
+        if (personRowsScratch.Count == 0) listScratch.Add("Nobody of note yet.");
+        foreach (var (name, p, level) in personRowsScratch)
         {
             string label = level == 1 ? "someone talked about" : p.Epithet;
             string fate = Fate(world, name, p, level);
-            list.Add($"@@w:{name}|{(level == 1 ? "? " : "")}{name}, {label}{fate}");
+            listScratch.Add($"@@w:{name}|{(level == 1 ? "? " : "")}{name}, {label}{fate}");
             string pageKey = "w:" + name;
             var camp = trackPlaces && p.Outlaw ? book.Position("camp:" + name, name) : null;
-            if (camp is not null || !ReusePage(pageKey)) pages[pageKey] = PersonText(world, name, p, level, known, fate, camp?.Line(world.GameHours));
+            if (camp is not null || !ReusePage(pageKey)) pagesScratch[pageKey] = PersonText(world, name, p, level, known, fate, camp?.Line(world.GameHours));
             if (level >= 2 && p.Id is { Length: > 0 } rid)
             {
-                portraits[pageKey] = rid;
+                portraitsScratch[pageKey] = rid;
                 if (liveFaces is not null && world.Uniques.Find(rid) is { Handle: var actor } &&
                     AtlasLiveFaces.Living(world, actor, rid) is { } living)
                     liveFaces[pageKey] = living;
@@ -473,14 +608,14 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
                 .DistinctBy(f => f.Name, StringComparer.Ordinal).ToList(); // one row per name: several factions are called "Drifters"
             if (met.Count > 0)
             {
-                list.Add("");
-                list.Add("-- Factions --");
+                listScratch.Add("");
+                listScratch.Add("-- Factions --");
                 foreach (var (f, fname) in met)
                 {
                     float rel = data.Relations.Get(world.Player.Faction, f);
-                    list.Add($"@@f:{fname}|{fname}  ({Standing(rel)})");
+                    listScratch.Add($"@@f:{fname}|{fname}  ({Standing(rel)})");
                     string pageKey = "f:" + fname;
-                    if (!ReusePage(pageKey)) pages[pageKey] = string.Join("\n", FactionPage(world, f, fname, rel, met, Leaders()));
+                    if (!ReusePage(pageKey)) pagesScratch[pageKey] = string.Join("\n", FactionPage(world, f, fname, rel, met, Leaders()));
                 }
             }
         }
@@ -488,16 +623,24 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         // and the people found there or camped there
         var squadAt = CameraWatch.Focus(Pursuit.Players(world), CameraWatch.Target);
         var nearTowns = NearTowns(squadAt);
-        var near = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var name in nearTowns) near.Add("p:" + name);
-        foreach (var (name, p, _) in personRows)
+        nearScratch.Clear();
+        foreach (var name in nearTowns) nearScratch.Add("p:" + name);
+        foreach (var (name, p, _) in personRowsScratch)
             if (p.Place is { } at && nearTowns.Contains(at) ||
-                book.Position("camp:" + name, name) is { } camp && Close(squadAt, camp.X, camp.Z)) near.Add("w:" + name);
-        RecordHost.AtlasNear = near;
-        FirstLook(list, pages);
-        RecordHost.AtlasList = string.Join("\n", list);
-        lastPages = RecordHost.AtlasPages = pages;
-        RecordHost.AtlasPortraits = portraits;
+                book.Position("camp:" + name, name) is { } camp && Close(squadAt, camp.X, camp.Z)) nearScratch.Add("w:" + name);
+        if (!ReferenceEquals(RecordHost.AtlasNear, lastNear) || !SameSet(nearScratch, lastNear))
+            lastNear = RecordHost.AtlasNear = new HashSet<string>(nearScratch, StringComparer.Ordinal);
+        FirstLook(listScratch, pagesScratch);
+        if (!ReferenceEquals(RecordHost.AtlasList, lastListText) || !SameLines(listScratch, lastList))
+        {
+            lastList.Clear();
+            lastList.AddRange(listScratch);
+            lastListText = RecordHost.AtlasList = string.Join("\n", listScratch);
+        }
+        if (!ReferenceEquals(RecordHost.AtlasPages, lastPages) || !SameDictionary(pagesScratch, lastPages))
+            lastPages = RecordHost.AtlasPages = new Dictionary<string, string>(pagesScratch, StringComparer.Ordinal);
+        if (!ReferenceEquals(RecordHost.AtlasPortraits, lastPortraits) || !SameDictionary(portraitsScratch, lastPortraits))
+            lastPortraits = RecordHost.AtlasPortraits = new Dictionary<string, string>(portraitsScratch, StringComparer.Ordinal);
         AtlasLiveFaces.Publish(liveFaces);
     }
 
@@ -524,13 +667,22 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     static string Cap(string s) => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s[1..] : s;
 
     /// <summary>The people who are dead or in chains.</summary>
-    List<string> Gone(World world) => people.Where(e => Fate(world, e.Key, e.Value, 2).Length > 0).Select(e => e.Key).ToList();
+    void FillGone(World world, List<string> target)
+    {
+        target.Clear();
+        foreach (var (name, person) in people)
+            if (Fate(world, name, person, 2).Length > 0) target.Add(name);
+    }
 
     /// <summary>The factions each "Held by ..." sentence names, kept for one publication (it is asked for every person on every faction's page).</summary>
     readonly Dictionary<string, List<string>> ownersNamed = new(StringComparer.Ordinal);
 
-    List<string> FactionsIn(string owner) =>
-        ownersNamed.TryGetValue(owner, out var named) ? named : ownersNamed[owner] = AtlasBook.NamesIn(owner, data!.Factions.Select(x => x.Name));
+    List<string> FactionsIn(string owner)
+    {
+        if (ownersNamed.TryGetValue(owner, out var named)) return named;
+        EnsurePopulationCache();
+        return ownersNamed[owner] = AtlasBook.NamesIn(owner, factionNames!);
+    }
 
     IEnumerable<string> PlacePage(World world, string name, AtlasPlace p, int k, List<string> gone, string? owner)
     {
@@ -558,8 +710,8 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             foreach (var f in deeds.Record.FallenMembers.Where(f => f.Place == name))
                 mine.Add($"{deeds.Record.Display(f.Name)} fell here, day {GameDay.FromHours(f.Hours)}.");
             foreach (var (m, rec) in deeds.Record.Members)
-                foreach (var sc in rec.Scars.Where(x => x.Town == name))
-                    mine.Add($"{deeds.Record.Display(m)} {(sc.Kind == "arm" ? "lost an arm" : sc.Kind == "leg" ? "lost a leg" : "was knocked down")} here.");
+                foreach (var sc in rec.Scars.Where(x => x.Town == name).DistinctBy(x => x.Kind == "down" ? "down" : $"{x.Kind} {x.Hours}"))
+                    mine.Add($"{deeds.Record.Display(m)} {(sc.Kind == "arm" ? "lost an arm" : sc.Kind == "leg" ? "lost a leg" : rec.Scars.Count(x => x.Kind == "down" && x.Town == name) >= 3 ? "was knocked down more than once" : "was knocked down")} here.");
             if (mine.Count > 0)
             {
                 yield return "";
@@ -576,9 +728,19 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     /// </summary>
     string? Owner(string town)
     {
+        EnsurePopulationCache();
+        return OwnerFromCache(town);
+    }
+
+    string? OwnerFromCache(string town)
+    {
         if (data is null) return null;
-        int site = -1;
-        for (int s = 0; s < data.Sites.Count; s++) if (TownHeatSite.Named(data.Sites[s], town)) { site = s; break; }
+        if (!ownerSiteCache.TryGetValue(town, out int site))
+        {
+            site = -1;
+            for (int s = 0; s < data.Sites.Count; s++) if (TownHeatSite.Named(data.Sites[s], town)) { site = s; break; }
+            ownerSiteCache[town] = site;
+        }
         if (site < 0) return null;
         string Name(int f) => f >= 0 && f < data.Factions.Count ? data.Factions[f].Name : "";
         string now = site < data.SiteFactions.Count ? Name(data.SiteFactions[site]) : "";
@@ -754,6 +916,10 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         book.Read(r);
         personPages.Clear();
         lastPages = EmptyPages;
+        lastPortraits = EmptyPages;
+        lastNear = EmptyNear;
+        lastList.Clear();
+        lastListText = null;
     }
 
     public void Hash(ref StateHasher h) => h.Add(book.HashCount);
@@ -779,6 +945,80 @@ public static class GossipLink
     public static string Key(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold
             ? Key(who, cold.Name, LastingActors.Of(cold)) : who.ToString();
+
+    internal static bool TryFormatKey(CharacterId who, CharacterCold cold, Span<char> buffer, out int written)
+    {
+        ulong lasting = LastingActors.Of(cold);
+        if (lasting != 0)
+        {
+            const string prefix = "actor:";
+            if (buffer.Length < prefix.Length) { written = 0; return false; }
+            prefix.CopyTo(buffer);
+            if (!lasting.TryFormat(buffer[prefix.Length..], out int numLen, provider: CultureInfo.InvariantCulture))
+            {
+                written = 0;
+                return false;
+            }
+            written = prefix.Length + numLen;
+            return true;
+        }
+        int pos = 0;
+        if (who.IsNone)
+        {
+            const string none = "none";
+            if (buffer.Length < none.Length) { written = 0; return false; }
+            none.CopyTo(buffer);
+            pos = none.Length;
+        }
+        else
+        {
+            if (!who.Slot.TryFormat(buffer, out int slotLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+            pos = slotLen;
+            if (pos >= buffer.Length) { written = 0; return false; }
+            buffer[pos++] = '.';
+            if (!who.Generation.TryFormat(buffer[pos..], out int genLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+            pos += genLen;
+        }
+        if (pos + 1 + cold.Name.Length > buffer.Length) { written = 0; return false; }
+        buffer[pos++] = '|';
+        cold.Name.CopyTo(buffer[pos..]);
+        written = pos + cold.Name.Length;
+        return true;
+    }
+
+    internal static bool MayTell(World world, CharacterId who, double hours)
+    {
+        if (!memories.TryGetValue(world, out var memory) || !memory.HasSpeakers) return true;
+        if (world.Characters.TryResolveNext(who, out int s) && world.Characters.Cold(s) is { } cold)
+        {
+            Span<char> buffer = stackalloc char[128];
+            if (TryFormatKey(who, cold, buffer, out int written))
+                return memory.MayTell(buffer[..written], hours);
+            return memory.MayTell(Key(who, cold.Name, LastingActors.Of(cold)), hours);
+        }
+        Span<char> idBuf = stackalloc char[32];
+        if (FormatCharacterId(who, idBuf, out int idLen))
+            return memory.MayTell(idBuf[..idLen], hours);
+        return memory.MayTell(who.ToString(), hours);
+    }
+
+    internal static bool FormatCharacterId(CharacterId who, Span<char> buffer, out int written)
+    {
+        if (who.IsNone)
+        {
+            const string none = "none";
+            if (buffer.Length < none.Length) { written = 0; return false; }
+            none.CopyTo(buffer);
+            written = none.Length;
+            return true;
+        }
+        if (!who.Slot.TryFormat(buffer, out int slotLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+        if (slotLen >= buffer.Length) { written = 0; return false; }
+        buffer[slotLen] = '.';
+        if (!who.Generation.TryFormat(buffer[(slotLen + 1)..], out int genLen, provider: CultureInfo.InvariantCulture)) { written = 0; return false; }
+        written = slotLen + 1 + genLen;
+        return true;
+    }
 
     internal static void Remember(World world, CharacterId who, CharacterCold cold, string? town, string text, RumourTopic topic = RumourTopic.Any)
     {

@@ -77,7 +77,7 @@ public static class DeathNotices
                 return;
             }
             string why = causeOf!.GetValue(death)?.ToString() ?? "", where = site?.ToString() ?? "";
-            string? cause = NeedsLink.Cause(cold, why, where) ?? SquadRecord.CausePhrase(why, where);
+            string? cause = NeedsLink.Cause(cold, why, where) ?? AcidDeath.Cause(cold, why, where) ?? FearLink.Cause(world, victim) ?? SquadRecord.CausePhrase(why, where);
             string? killer = null, faction = null, record = null, mark = null;
             if (killerOf!.GetValue(death) is CharacterId k && !k.IsNone && !ArenaLink.Sport(world, k, victim)
                 && table.TryResolveNext(k, out int ks) && table.Cold(ks) is { IsPlayer: false } by)

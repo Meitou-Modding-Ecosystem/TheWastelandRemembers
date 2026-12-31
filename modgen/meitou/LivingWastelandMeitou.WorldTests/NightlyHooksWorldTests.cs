@@ -125,10 +125,10 @@ public class NightlyHooksWorldTests
     }
 
     [Theory]
-    [InlineData(false, true, "Rennik Salt")]
+    [InlineData(false, true, "Rennik Salt")]          // Light has the job marks without the rest
     [InlineData(true, false, "Hollin One-Arm")]
     [InlineData(false, false, "")]
-    public void Job_marks_have_their_own_setting(bool marks, bool jobs, string shown)
+    public void Job_marks_and_the_other_map_marks_are_apart(bool marks, bool jobs, string shown)
     {
         var old = (LwMod.Settings.MapMarks, LwMod.Settings.JobMarks);
         var reg = new FakeRegistration();

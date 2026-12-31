@@ -149,4 +149,75 @@ public sealed class OldDebtsWorldTests
         Assert.Equal(town, LwMod.LivedIn(world, leaf));
         Assert.False(LwMod.LivedIn(world, road));
     }
+
+    // moves somebody inside a tick: a position written between ticks is lost
+    sealed class Put : ITickSystem
+    {
+        internal (CharacterId Who, Vector3 To)? Move;
+
+        public void SlowWorld(World world)
+        {
+            if (Move is { } m && world.Characters.TryResolveNext(m.Who, out int slot)) world.Characters.Next[slot].Position = m.To;
+            Move = null;
+        }
+    }
+
+    /// <summary>Bric3d's log (2026-12-30): "I remember this place. From the ground, mostly." 19 times in a week at the town they live by.</summary>
+    [SkippableFact]
+    public void An_old_scar_comes_up_once_in_a_few_days_not_at_every_homecoming()
+    {
+        var market = new Vector3(14000, 150, 14000);
+        var town = W.Rec("market", FcsRecordType.Town, "Market");
+        town.Ints["type"] = 2;
+        var voice = W.Rec("r-Leaf", FcsRecordType.Character, "Leaf");
+        var pack = W.Rec("scar-pack", (FcsRecordType)73, "Scars");
+        var root = W.Rec("scar-root", (FcsRecordType)18, "mm_scar_down");
+        var line = W.Rec("scar-line", (FcsRecordType)19, "scar");
+        voice.References["dialogue package player"] = [new(pack.StringId, 0, 0, 0)];
+        pack.References["dialogs"] = [new(root.StringId, OldDebts.ThanksEvent, 0, 0)];
+        root.References["lines"] = [new(line.StringId, 0, 0, 0)];
+        root.Bools["monologue"] = true;
+        root.Floats["chance temporary"] = root.Floats["chance permanent"] = 100;
+        line.Floats["chance temporary"] = line.Floats["chance permanent"] = 100;
+        line.Strings["text0"] = "I remember this place.";
+        var data = W.Data([town, voice, pack, root, line], [new TownPlacement("market-placement", "market", market, null)]);
+        var talk = new DialogueSystem(data, new DialogueSettings { AmbientEvents = true });
+        var deeds = new LwDeedsSystem([], data);
+        var put = new Put();
+        using var world = W.World(talk, deeds, put);
+        var leaf = W.Spawn(world, "Leaf", W.Player, market);
+        world.RunTicks(2);
+        deeds.Deeds.Record.DownedIn("Leaf", "Market");
+        var scars = new OldScars();
+        int said = 0;
+        for (int visit = 0; visit < 4; visit++)
+        {
+            Place(market + new Vector3(0, 0, 60000));
+            scars.Look(world, talk);
+            Place(market);
+            Assert.Equal("Market", deeds.Deeds.TownAt(world.Characters.Previous[leaf.Slot].Position).Town);
+            scars.Look(world, talk);
+            world.RunTicks(3);
+            said += talk.PublishSpeech().Any(b => b.Speaker == leaf) ? 1 : 0;
+            world.RunTicks(150);
+            world.GameHours += 8;
+        }
+        Assert.Equal(1, said);
+        // they keep getting beaten up there: more to say, and sooner (Bric3d)
+        for (int i = 0; i < 3; i++) { deeds.Deeds.Record.Hours = world.GameHours += 20; deeds.Deeds.Record.DownedIn("Leaf", "Market"); }
+        world.GameHours += 20;
+        deeds.Deeds.Record.Hours = world.GameHours;
+        Place(market + new Vector3(0, 0, 60000));
+        scars.Look(world, talk);
+        Place(market);
+        scars.Look(world, talk);
+        world.RunTicks(3);
+        Assert.Contains(talk.PublishSpeech(), b => b.Speaker == leaf);
+
+        void Place(Vector3 at)
+        {
+            put.Move = (leaf, at);
+            world.RunTicks(2);
+        }
+    }
 }

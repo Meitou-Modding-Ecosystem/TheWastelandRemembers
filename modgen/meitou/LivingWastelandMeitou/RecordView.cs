@@ -124,7 +124,7 @@ public static class RecordView
             }
             foreach (var item in section.Items)
             {
-                if (options.Cards)
+                if (options.Cards && item.More.Any())                     // "No one has died." is no card
                 {
                     if (card > 0 || rows.Count > 0) rows.Add(new(RowKind.Blank, "", Group: -1));
                     rows.Add(new(RowKind.CardHead, item.Head, Group: card));

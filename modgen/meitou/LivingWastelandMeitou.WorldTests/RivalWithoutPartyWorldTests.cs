@@ -176,7 +176,7 @@ public class RivalWithoutPartyWorldTests
     [InlineData(36, ", back in 1.5 days")]
     [InlineData(0, ", due back (sets out once seen in the world)")]
     [InlineData(-5, ", due back (sets out once seen in the world)")]
-    [InlineData(-5, ", due back (waits its turn: another party is after the squad, or was till lately)", true)]
+    [InlineData(-5, ", due back (waits its turn: another party is after the squad or was till lately, or the Composer wants a quiet spell)", true)]
     [InlineData(36, ", back in 1.5 days", true)]
     public void Past_the_recovery_date_the_row_says_due_back_not_zero_days(double hours, string row, bool turn = false) =>
         Assert.Equal(row, RivalsSystem.RecoveryLeft(hours, turn));

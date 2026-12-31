@@ -243,6 +243,28 @@ public sealed class SystemRegistrationWorldTests
         Assert.StartsWith("said lw_fixture_talk by Barman to ", line);
     }
 
+    // The test bench: a Southern Hive drone said a Hive Prince's line, as the game takes a race limit as the whole race group.
+    [SkippableFact]
+    public void A_line_for_a_prince_is_not_a_drones()
+    {
+        if (typeof(Squad).GetProperty("ModTags") is null) throw new SkipException("can't run here: typeof(Squad).GetProperty('ModTags') is null");
+        using var world = StartWorld(typeof(LwMod).Assembly.Location, out var conditions);
+        CharacterId speaker = W.Spawn(world, "Leaf", W.Bandits, default), prince = W.Spawn(world, "Prince", W.Player, default),
+            drone = W.Spawn(world, "Drone", W.Bandits, default);
+        const int Greenlander = 27935, Prince = 27937, Drone = 27938;
+        void Is(CharacterId who, string race) => typeof(CharacterCold).GetProperty(nameof(CharacterCold.Race))!
+            .SetValue(world.Characters.Cold(who.Slot), new Meitou.Data.Gameplay.Bodies.RaceData { StringId = race, Name = race });
+        Is(prince, "Hive Prince South Hive");
+        Is(drone, "Hive Soldier Drone South Hive");
+        Is(speaker, "Scorchlander");
+        bool Fits(int code, CharacterId who) => conditions[code](new DialogueCheck(world, speaker, who, new DialogueCondition(code, 0, 1, 1)));
+
+        Assert.True(Fits(Prince, prince));
+        Assert.False(Fits(Prince, drone));
+        Assert.True(Fits(Drone, drone));
+        Assert.False(Fits(Greenlander, speaker));
+    }
+
     [SkippableFact]
     public void Mourning_lines_require_a_fallen_squadmate()
     {
@@ -259,6 +281,20 @@ public sealed class SystemRegistrationWorldTests
 
         Assert.False(conditions[Mourn](new DialogueCheck(world, speaker, resident, mourn)));
         Assert.True(conditions[Mourn](new DialogueCheck(world, speaker, fallenSquadmate, mourn)));
+
+        // the test bench: somebody carrying a dead friend home mourned them every half hour, 62 times in a day and a half
+        CharacterId second = W.Spawn(world, "Wick", W.Player, default), third = W.Spawn(world, "Moss", W.Player, default),
+            fourth = W.Spawn(world, "Tam", W.Player, default);
+        bool May(CharacterId who) => conditions[Mourn](new DialogueCheck(world, who, fallenSquadmate, mourn));
+        void Said(CharacterId who) => LastEffects[Mourn](new DialogueAct(world, who, fallenSquadmate, new DialogueEffect(Mourn, 1)));
+        Said(speaker);
+        Assert.False(May(speaker));
+        Assert.True(May(second));
+        Said(second);
+        Said(third);
+        Assert.False(May(fourth));                              // three have spoken over them
+        world.GameHours += Mourning.Hours;
+        Assert.True(May(speaker));
     }
 
     [Fact]
@@ -273,11 +309,23 @@ public sealed class SystemRegistrationWorldTests
         systems.Add("lw-couriers");
         Assert.Contains("Outpost couriers · On", ActiveFeatures.Describe(systems, settings, early: false));
         settings.RememberOutposts = false;
-        Assert.Contains("Outpost couriers · Off, turn on Outpost history and News from other mods",
+        Assert.Contains("Outpost couriers · Off in Settings",
             ActiveFeatures.Describe(systems, settings, early: false));
-        settings.OutpostCouriers = false;
-        Assert.Contains("Outpost couriers · Off in Settings", ActiveFeatures.Describe(systems, settings, early: false));
+        settings.RememberOutposts = true;
+        settings.OtherModsNews = false;
+        Assert.Contains("Outpost couriers · Off, turn on Outpost stories and News of the world", ActiveFeatures.Describe(systems, settings, early: false));
         Assert.Contains("active", (string[])typeof(StatsUi).GetField("TabArgs", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!);
+    }
+
+    // Each copy of the helper would hook DialogueSystem.Line when it draws the record, and Harmony finds a hook by its module's id, the same in
+    // every copy: whichever loaded first gets them all, and HeardLatelyWorldTests' own never runs. The game loads a mod once.
+    static void KeepOffTheRenderedLine()
+    {
+        foreach (var copy in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (AssemblyLoadContext.GetLoadContext(copy) is not RegistrationContext) continue;
+            copy.GetType(typeof(HeardLately).FullName!)?.GetField("attempted", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, true);
+        }
     }
 
     static World StartWorld(string helperPath, out IReadOnlyDictionary<int, DialogueConditionHandler> conditions,
@@ -289,6 +337,10 @@ public sealed class SystemRegistrationWorldTests
             // Exercise the same data-gated registrations as a full TWR installation, without any game files.
             File.WriteAllText(Path.Combine(folder.FullName, "lw_codes.json"), """
                 {
+                  "RaceKinds": [
+                    { "Code": 27935, "Only": ["Greenlander"], "Others": ["Scorchlander"] },
+                    { "Code": 27937, "Only": ["Hive Prince", "Hive Prince South Hive"], "Others": ["Hive Worker Drone", "Hive Soldier Drone South Hive"] },
+                    { "Code": 27938, "Only": ["Hive Worker Drone", "Hive Soldier Drone South Hive"], "Others": ["Hive Prince", "Hive Prince South Hive"] }],
                   "variables": [], "takeItems": [], "build": "fixture",
                   "outlaws": [{ "code": 21000, "index": 0, "name": "Fixture outlaw" }],
                   "wars": [{ "code": 22000, "faction": "The Holy Nation", "player": false }],
@@ -353,6 +405,7 @@ public sealed class SystemRegistrationWorldTests
         var context = W.NewContext(ctor, mod, registry, data.Db, data, (Func<World?>)(() => null), null);
 
         new RegistrationContext(helperPath).Create().Initialize(context);
+        KeepOffTheRenderedLine();
         return typeof(ModContext).GetProperty("Pending", Instance)!.GetValue(context)!;
     }
 }

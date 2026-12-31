@@ -49,6 +49,35 @@ public sealed class NeedsDeathWorldTests
         Assert.Equal(told, Assert.Single(deeds.Record.FallenMembers).Cause);
     }
 
+    /// <summary>The bench's first death in the Iron Valleys (2026-12-30): the rain on every part alike, and the Fallen page said wounds.</summary>
+    [SkippableTheory]
+    [InlineData(false, "Died of acid burns")]
+    [InlineData(true, "Died of their wounds")]          // the wound had killed them already
+    public void Someone_the_acid_rain_killed_did_not_die_of_wounds(bool wound, string told)
+    {
+        var payload = typeof(World).Assembly.GetType("Meitou.Simulation.Bodies.CharacterDeath");
+        if (payload is null) throw new SkipException("this Meitou has no death notice");
+        var world = W.World();
+        var deeds = new LwDeeds([], W.Data([]));
+        LwDeeds.Register(world, deeds);
+        var ruka = W.Spawn(world, "Ruka", W.Player, new Vector3(0, 150, 0));
+        HealthPart Part(string name, bool vital) => new(new BodyPartTemplate { StringId = name, Name = name, Vital = vital }, 1, 100);
+        var body = new MedicalState([Part("Head", true), Part("Chest", true), Part("Stomach", true), Part("Left Arm", false)]);
+        world.Characters.Cold(ruka.Slot)!.Medical = body;
+        if (wound) body.Parts[1].Flesh = -body.Parts[1].MaxHp - 5;
+        for (int i = 0; i < 100 && !body.Parts.Any(p => p.IsVital && p.Flesh - p.Stun < -p.MaxHp); i++)
+            body.AcidRain(60, 0, new Meitou.Data.Gameplay.GameConstants());
+        if (wound) body.AcidRain(60, 0, new Meitou.Data.Gameplay.GameConstants());
+        body.Kill();
+        Enum Parse(string type, string name) => (Enum)Enum.Parse(payload.GetProperty(type)!.PropertyType, name);
+        var death = payload.GetConstructors().Single(c => c.GetParameters().Length == 9)
+            .Invoke([world.Tick, ruka, "r-Ruka", W.Player, -1, Parse("Cause", "VitalPart"), Parse("Site", "Other"), CharacterId.None, -1]);
+        var watch = DeathNotices.BuildWatch()!;
+        watch.GetInterface("ICharacterDeathObserver")!.GetMethod("Died")!.Invoke(Activator.CreateInstance(watch)!, [world, death]);
+        deeds.Record.Died("Ruka", 48, "the wilds", null, null, null);
+        Assert.Equal(told, Assert.Single(deeds.Record.FallenMembers).Cause);
+    }
+
     static void Put(World world, CharacterId who, string need, int stage)
     {
         var sim = typeof(World).Assembly;

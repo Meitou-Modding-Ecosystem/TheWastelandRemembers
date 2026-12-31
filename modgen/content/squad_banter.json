@@ -6882,6 +6882,7 @@
   {
    "id": "sq_win_nearly_ko",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "packages": [
     "player:all"
    ],

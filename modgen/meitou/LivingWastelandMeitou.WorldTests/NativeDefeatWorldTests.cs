@@ -26,7 +26,7 @@ public sealed class NativeDefeatWorldTests
             var other = W.Spawn(world, "Other fighter", W.Bandits, Vector3.Zero);
             world.RunTicks(2);
             Assert.Equal(squadTalk, LwMod.VictoryTalkAllowed(world, player, enemy));
-            Assert.Equal(enemyTalk, LwMod.VictoryTalkAllowed(world, enemy, player));
+            Assert.Equal(squadTalk && enemyTalk, LwMod.VictoryTalkAllowed(world, enemy, player));   // one switch for both from the build after dn
             Assert.True(LwMod.VictoryTalkAllowed(world, enemy, other));
         }
         finally { (settings.VictoryLines, settings.EnemyVictoryLines) = previous; }
@@ -71,5 +71,35 @@ public sealed class NativeDefeatWorldTests
             RecordHost.Log = log;
             RecordHost.LogChanges = changes;
         }
+    }
+
+    // The first beating is what a gang remembers. A dialogue without words used to note it, and the game drew its bubble, empty (Meitou #4511).
+    [SkippableTheory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void A_gang_remembers_the_first_beating_whoever_got_it(bool native, bool squadWon)
+    {
+        if (native && typeof(World).Assembly.GetType("Meitou.Simulation.Combat.SquadDefeat") is null) throw new SkipException("can't run here: no native defeat on this Meitou");
+        var data = W.Data([]);
+        var tracker = new LwDeedsSystem([], data) { Talk = new DialogueSystem(data) };
+        using var world = W.World(tracker);
+        LwState.Register(world, new LwState());
+        typeof(LwState).GetProperty(nameof(LwState.Data))!.SetValue(LwState.For(world), data);
+        var leaf = W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var foe = W.Spawn(world, "Raider", W.Bandits, Vector3.UnitX * 100);
+        string? key = GrudgeRules.Key(tracker.Deeds.FactionName(W.Bandits));
+        Assert.NotNull(key);
+        world.RunTicks(3);
+        void Beat(CharacterId victor, CharacterId beaten)
+        {
+            if (native) world.Defer(new DialogueEvent(victor, beaten, 15) { Tick = world.Tick + 1 });
+            else LwDeedsSystem.NoteGrudge(world, world.Characters.Cold(victor.Slot)!, world.Characters.Cold(beaten.Slot)!);
+            world.RunTicks(3);
+        }
+        Beat(squadWon ? leaf : foe, squadWon ? foe : leaf);
+        Assert.Equal(squadWon ? 1 : 2, LwState.For(world).Get(key));
+        Beat(squadWon ? foe : leaf, squadWon ? leaf : foe);
+        Assert.Equal(squadWon ? 1 : 2, LwState.For(world).Get(key));          // the first one is what they talk about
     }
 }

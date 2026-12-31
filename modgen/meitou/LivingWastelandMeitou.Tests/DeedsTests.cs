@@ -496,6 +496,48 @@ public class IdentityTests
 
 public class ScarTests
 {
+    /// <summary>Bric3d (Discord, 2026-12-30): "since they regularly get assaulted and beaten while mining, there's a bit to say".</summary>
+    [Fact]
+    public void A_town_that_keeps_knocking_someone_down_is_told_from_one_that_did_once()
+    {
+        var r = new SquadRecord([]) { Hours = 100 };
+        void Down(double hours) { r.Hours = hours; r.DownedIn("Beep", "Sho-Battai"); }
+        Down(100); Down(101);                                        // up again and down again in the one beating
+        Assert.Equal(3, r.ScarHere("Beep", "Sho-Battai"));
+        Down(130); Down(200);
+        Assert.Equal(4, r.ScarHere("Beep", "Sho-Battai"));
+        Assert.Equal(0, r.ScarHere("Beep", "Squin"));
+        r.Hours = 200 + 7 * 24;
+        Assert.Equal(5, r.ScarHere("Beep", "Sho-Battai"));            // a week of peace
+        r.Hours = 200 + 21 * 24;
+        Assert.Equal(3, r.ScarHere("Beep", "Sho-Battai"));            // an old story now
+        for (int i = 0; i < 9; i++) Down(800 + i * 10);
+        Assert.Equal(5, r.Members["Beep"].Scars.Count);
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) r.Write(w);
+        ms.Position = 0;
+        var back = new SquadRecord([]);
+        using (var rd = new BinaryReader(ms)) Assert.True(back.Read(rd));
+        back.Hours = 900;
+        Assert.Equal(4, back.ScarHere("Beep", "Sho-Battai"));
+    }
+
+    [Fact]
+    public void Three_beatings_far_apart_are_no_habit()
+    {
+        var r = new SquadRecord([]);
+        foreach (int day in new[] { 1, 20, 40 }) { r.Hours = day * 24; r.DownedIn("Beep", "Squin"); }
+        Assert.Equal(3, r.ScarHere("Beep", "Squin"));
+    }
+
+    [Theory]
+    [InlineData(3, 100, false)]     // knocked down there once: ten days
+    [InlineData(3, 240, true)]
+    [InlineData(4, 100, true)]      // it keeps happening: three
+    [InlineData(1, 71, false)]
+    public void An_old_beating_comes_up_less_than_a_habit(int scar, double hours, bool due) =>
+        Assert.Equal(due, BarTalkRules.OldScarDue(1000 + hours, 1000, scar));
+
     [Fact]
     public void A_town_that_took_a_limb_is_remembered_worst_first_and_saved()
     {

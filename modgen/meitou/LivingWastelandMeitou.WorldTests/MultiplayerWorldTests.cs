@@ -282,7 +282,7 @@ public class MultiplayerWorldTests
         RecordHost.Chronicle = [("Chapter one", "They set out from the Hub.")];
         RecordHost.Members = [new RecordView.MemberRow("Leaf", 3, 1, 4, 3, 1, 120.5, 14.25, "leaf")];
         JobsPage.Rows = [new JobRow("job-a", 2, 5, "Mara's Debt", "Mara", "Squin", "500 cats", "Mara", null, "Traders Guild", 10,
-            Objective: "Bring back the ledger")];
+            Objective: "Bring back the ledger", From: "threeleggedbonedog")];
         RecordHost.AtlasList = "-- Places --\n@@p:Squin|Squin";
         RecordHost.AtlasPages = new Dictionary<string, string> { ["p:Squin"] = "-- Squin --\nA town." };
         RecordHost.AtlasPortraits = new Dictionary<string, string> { ["n:wick"] = "12-wick" };
@@ -375,6 +375,7 @@ public class MultiplayerWorldTests
             var job = Assert.Single(JobsPage.Rows);
             Assert.Equal(("job-a", 2, 5, "Traders Guild", (string?)null, "Bring back the ledger", 10),
                 (job.Id, job.Step, job.Revision, job.Faction, job.Replacement, job.Objective, job.StandingLoss));
+            Assert.Equal("threeleggedbonedog", job.From);
             Assert.Equal("-- Places --\n@@p:Squin|Squin", RecordHost.AtlasList);
             Assert.Equal("-- Squin --\nA town.", RecordHost.AtlasPages["p:Squin"]);
             Assert.Equal("12-wick", RecordHost.AtlasPortraits["n:wick"]);
@@ -421,6 +422,8 @@ public class MultiplayerWorldTests
             using var server = Server();
             NetBridge.Frame(ThroughTheWire(context, NetBridge.PublishRecord(server)!));
             JobsPage.RequestDismiss(Assert.Single(JobsPage.Rows));
+            Assert.Empty(context.Queued);                                  // another mod's job: nothing of ours to give up
+            JobsPage.RequestDismiss(JobsPage.Rows[0] with { From = null });
             var ask = Assert.IsType<TwrAsk>(CommandThroughTheWire(context, Assert.Single(context.Queued)));
             Assert.Equal(("job-dismiss", "job-a", 2, 5, 42L), (ask.Kind, ask.Key, ask.A, ask.B, ask.Tick));
         });
@@ -457,7 +460,7 @@ public class MultiplayerWorldTests
                 var (settings, _) = Settings();
                 using var server = Server();
                 // the server: news reaches 9, rivals off
-                settings.NewsReach = 9;
+                settings.Gossip = 90;
                 settings.Rivals = false;
                 settings.NeckSlotX = 400;
                 SettingsFile.Step(nameof(LwSettings.JobCap), 1);                  // a change the group hears
@@ -465,12 +468,12 @@ public class MultiplayerWorldTests
                 Assert.Same(NetBridge.PublishSettings(server), NetBridge.PublishSettings(server));
 
                 // the player's own game had other values
-                settings.NewsReach = 3;
+                settings.Gossip = 30;
                 settings.Rivals = true;
                 settings.NeckSlotX = 300;
                 NetBridge.Frame(sent);
                 Assert.True(NetBridge.Replica);
-                Assert.Equal(9, settings.NewsReach);
+                Assert.Equal(90, settings.Gossip);
                 Assert.False(settings.Rivals);
                 Assert.Equal(300, settings.NeckSlotX);                           // where their window's slot sits stays theirs
 
@@ -484,14 +487,14 @@ public class MultiplayerWorldTests
                 // a change to a setting of their own writes their settings, not the server's (SWEEP.md F26), and it stays theirs afterwards
                 settings.NeckSlotX = 350;
                 var file = SavedSettings();
-                Assert.Contains("NewsReach=3", file);
+                Assert.Contains("Gossip=30", file);
                 Assert.Contains("NeckSlotX=350", file);
-                Assert.DoesNotContain(file, l => l.StartsWith("Rivals=", StringComparison.Ordinal) || l.StartsWith("NewsReach=9", StringComparison.Ordinal));
+                Assert.DoesNotContain(file, l => l.StartsWith("Rivals=", StringComparison.Ordinal) || l.StartsWith("Gossip=90", StringComparison.Ordinal));
 
                 // back to single player in the same game: their own values return
                 NetBridge.LocalWorld();
                 Assert.False(NetBridge.Replica);
-                Assert.Equal(3, settings.NewsReach);
+                Assert.Equal(30, settings.Gossip);
                 Assert.True(settings.Rivals);
                 Assert.Equal(350, settings.NeckSlotX);
             });
@@ -615,18 +618,18 @@ public class MultiplayerWorldTests
                 using var server = Server();
                 string file = Path.Combine(folder.FullName, "settings.txt");
                 path.SetValue(null, file);
-                settings.NewsReach = 3;
+                settings.Gossip = 30;
                 save.Invoke(null, null);
                 NetBridge.Frame(ThroughTheWire(context, NetBridge.PublishSettings(server)!));
                 Assert.True(NetBridge.Replica);
 
-                File.WriteAllLines(file, ["NewsReach=3", "JobCap=9"]);            // the server's process saved the host's change
+                File.WriteAllLines(file, ["Gossip=30", "JobCap=9"]);            // the server's process saved the host's change
                 settings.NeckSlotX = 350;
                 save.Invoke(null, null);
-                Assert.Equal(["Defaults=2", "JobCap=9", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+                Assert.Equal(["Defaults=2", "Defaults=3", "Gossip=30", "JobCap=9", "NeckSlotX=350"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
 
                 NetBridge.LocalWorld();
-                Assert.Equal((9, 3, 350), (settings.JobCap, settings.NewsReach, settings.NeckSlotX));
+                Assert.Equal((9, 30, 350), (settings.JobCap, settings.Gossip, settings.NeckSlotX));
                 save.Invoke(null, null);
                 Assert.Contains("JobCap=9", File.ReadAllLines(file));
             });
@@ -664,31 +667,31 @@ public class MultiplayerWorldTests
                 string file = Path.Combine(folder.FullName, "settings.txt");
                 path.SetValue(null, file);
                 group.Changed += _ => save.Invoke(null, null);                          // as Attach does
-                settings.NewsReach = 3;                                                 // the player's own, not saved yet
+                settings.Gossip = 30;                                                 // the player's own, not saved yet
                 using var server = Server();
                 var sent = NetBridge.PublishSettings(server)!;
                 Tell("Rule", nameof(LwSettings.JobCap), "9");                           // they join: Meitou sets the server's values
-                Tell("Rule", nameof(LwSettings.NewsReach), "7");
-                Assert.Equal((9, 7), (settings.JobCap, settings.NewsReach));
+                Tell("Rule", nameof(LwSettings.Gossip), "70");
+                Assert.Equal((9, 70), (settings.JobCap, settings.Gossip));
                 Assert.True(SettingsFile.Ruled);
-                Assert.Equal(["Defaults=2", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+                Assert.Equal(["Defaults=2", "Defaults=3", "Gossip=30"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
 
                 NetBridge.Frame(ThroughTheWire(context, sent));                         // ours is late: it must not undo what Meitou set
                 Assert.True(NetBridge.Replica);
-                Assert.Equal((9, 7), (settings.JobCap, settings.NewsReach));
+                Assert.Equal((9, 70), (settings.JobCap, settings.Gossip));
                 settings.NeckSlotX = 350;                                               // their own window's place is theirs, and kept
                 save.Invoke(null, null);
-                Assert.Equal(["Defaults=2", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+                Assert.Equal(["Defaults=2", "Defaults=3", "Gossip=30", "NeckSlotX=350"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
 
                 SettingsFile.RecordOnly();                                              // the buttons change the server's settings, not the player's own
                 SettingsFile.Defaults();
                 Assert.Equal((true, 350), (settings.RivalNameTags, settings.NeckSlotX));
                 Tell("Unrule", nameof(LwSettings.JobCap));                              // they leave
-                Tell("Unrule", nameof(LwSettings.NewsReach));
+                Tell("Unrule", nameof(LwSettings.Gossip));
                 NetBridge.LocalWorld();
                 Assert.False(SettingsFile.Ruled);
-                Assert.Equal((new LwSettings().JobCap, 3, 350), (settings.JobCap, settings.NewsReach, settings.NeckSlotX));
-                Assert.Equal(["Defaults=2", "NeckSlotX=350", "NewsReach=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+                Assert.Equal((new LwSettings().JobCap, 30, 350), (settings.JobCap, settings.Gossip, settings.NeckSlotX));
+                Assert.Equal(["Defaults=2", "Defaults=3", "Gossip=30", "NeckSlotX=350"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
 
                 int cap = settings.JobCap;                                              // on the server: a player's own ask changes nothing
                 NetBridge.Received(server, LwState.For(server), new TwrAsk("setting", nameof(LwSettings.JobCap), 1, 0) { Tick = 1 });
@@ -735,7 +738,7 @@ public class MultiplayerWorldTests
         File.WriteAllLines(file, ["NeckSlotX=350", "Defaults=2"]);                      // the host's own game wrote this meanwhile
         settings.JobCap = 9;                                                            // the server takes a change of theirs
         save();
-        Assert.Equal(["Defaults=2", "JobCap=9", "NeckSlotX=350"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+        Assert.Equal(["Defaults=2", "Defaults=3", "JobCap=9", "NeckSlotX=350"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
         group.Settings.Single(st => st.Key == nameof(LwSettings.NeckSlotX)).Set(200d);  // one this process changed is its own to write
         save();
         Assert.Contains("NeckSlotX=200", File.ReadAllLines(file));
@@ -755,21 +758,21 @@ public class MultiplayerWorldTests
         {
             var (settings, group) = Settings(ours: false);
             group.Changed += _ => save();
-            settings.NewsReach = 3;
+            settings.Gossip = 30;
             save();
             void Tell(string how, string key, params object[] with) =>
                 typeof(Meitou.Modding.ModSetting).GetMethod(how, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
                     .Invoke(group.Settings.Single(st => st.Key == key), with);
             Tell("Rule", nameof(LwSettings.JobCap), "9");
-            Tell("Rule", nameof(LwSettings.NewsReach), "7");
+            Tell("Rule", nameof(LwSettings.Gossip), "70");
             if (host)
             {
-                group.Settings.Single(st => st.Key == nameof(LwSettings.NewsReach)).Set(6d);
-                Tell("Adopt", nameof(LwSettings.NewsReach));
+                group.Settings.Single(st => st.Key == nameof(LwSettings.Gossip)).Set(60d);
+                Tell("Adopt", nameof(LwSettings.Gossip));
             }
-            else Tell("ResetOwn", nameof(LwSettings.NewsReach));
+            else Tell("ResetOwn", nameof(LwSettings.Gossip));
             for (int i = 0; i < 40; i++) SettingsFile.Settle();
-            Assert.Equal(host ? ["Defaults=2", "NewsReach=6"] : ["Defaults=2"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
+            Assert.Equal(host ? ["Defaults=2", "Defaults=3", "Gossip=60"] : ["Defaults=2", "Defaults=3"], File.ReadAllLines(file).Order(StringComparer.Ordinal));
         });
     }
 
