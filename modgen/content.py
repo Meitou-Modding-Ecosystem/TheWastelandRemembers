@@ -149,7 +149,19 @@ HANDIN_TEXT = ["That is the one. Set it down. The bounty is the pay; the Guild a
 
 RANK_GATE_TEXT = ["There is heavier work on the books than I would hand a stranger. Finish something smaller for us first.",
                   "I have a name worth real cats. I do not give it to faces I have not seen come back. Earn it.",
-                  "Not that one. Not yet. Do a small job for us and ask again."]
+                  "Not that one. Not yet. Do a small job for us and ask again.",
+                  "I have work, but none I would trust to a new face. Take one of the small jobs first.",
+                  "The big jobs go to people who have done the little ones. That's not you yet.",
+                  "Ask me again when somebody round here can vouch for you.",
+                  "You might be good. I have only your word for it. Do us a small job, then we'll talk.",
+                  "That sort of work is for people we know. Get known."]
+REFUSE_TEXT = ["We don't hire your kind.", "No work for you. Not here.",
+               "I know what they call you. The answer is no.",
+               "There's work. There's none for you.",
+               "Not with your name. Try somewhere it hasn't reached.",
+               "You can stop there. I'm not hiring you.",
+               "I'd sooner leave the job undone.",
+               "My people would have my hide if I paid you. Move along."]
 
 
 def rank_needed(reward):
@@ -633,8 +645,32 @@ class Compiler:
             self.errors.append(f"{ctx}: unknown variable '{name}' (declare it in the pack's \"variables\")")
         return sid
 
-    def refs_from(self, spec, ctx):
+    # The game takes a race limit as its whole RACE_GROUP (Meitou DialogueDatabase.RaceMatches, as the original): "Hive Prince" lets every drone
+    # through and "Greenlander" a Scorchlander. Where the difference matters, the helper checks the race itself (RaceKindRules.cs).
+    RACE_KINDS = (("greenlander", ("Greenlander",), ("Scorchlander",)), ("scorchlander", ("Scorchlander",), ("Greenlander",)),
+                  ("prince", ("Hive Prince", "Hive Prince South Hive"),
+                   ("Hive Worker Drone", "Hive Soldier Drone", "Hive Worker Drone South Hive", "Hive Soldier Drone South Hive")),
+                  ("drone", ("Hive Worker Drone", "Hive Soldier Drone", "Hive Worker Drone South Hive", "Hive Soldier Drone South Hive"),
+                   ("Hive Prince", "Hive Prince South Hive")))
+
+    def race_kinds(self, spec, ctx):
+        """The exact race checks a dialogue's race limits need: [{"race_kind": name, "who": "me"|"target"}]."""
+        out = []
+        for field, who in (("races", "me"), ("target_races", "target")):
+            listed = set(spec.get(field) or [])
+            if not listed:
+                continue
+            for name, only, others in self.RACE_KINDS:
+                if listed & set(only) and not listed & set(others):
+                    if listed - set(only):
+                        self.errors.append(f"{ctx}: {field} mixes only some of a race group ({name}) with other races: the game lets the whole group through")
+                    out.append({"race_kind": name, "who": who})
+        return out
+
+    def refs_from(self, spec, ctx, exact=False):
         refs = {}
+        if not exact and self.race_kinds(spec, ctx):
+            self.errors.append(f"{ctx}: a race limit on part of a race group works on a dialogue only: the game lets the whole group through")
         for name, op, value in spec.get("vars", []):          # conditions on persistent variables
             sid = self.var_sid(name, ctx)
             key = self.VAR_CMP.get(op)
@@ -667,6 +703,18 @@ class Compiler:
         if states:
             refs["world state"] = states
         return refs
+
+    def turned_down(self, kind, need, texts, conditions, despised):
+        """The lines that turn somebody down for paid work, shared by every offer: each wording rests six hours whoever said it, so the next giver asked
+        finds other words (bench, 2026-12-30: three givers in a row with the same one). With all of them resting, the giver talks of something else."""
+        made = self.__dict__.setdefault("turned_down_lines", {})
+        if (kind, need) not in made:
+            made[kind, need] = [self.b.line([text], conditions=conditions, repetition=2) for text in texts]
+            self.stats["lines"] += len(texts)
+            if getattr(self, "target", "kenshi") == "meitou":
+                marks = self.__dict__.setdefault("lw_marks", [])
+                marks += [(sid, "despised", 1, 0, despised) for sid in made[kind, need]]        # somebody they'd never hire isn't told to work up to it
+        return [(sid, 0) for sid in made[kind, need]]
 
     # ---- lines -------------------------------------------------------------------------------------
     def check_text(self, t, ctx):
@@ -731,6 +779,8 @@ class Compiler:
                 self.lw_effects.append((lsid, f"tempermark:{e['mark']}:{e.get('kind', 'bump')}", 1))
             elif "tip" in e:                     # the listener's people have been given a tip
                 self.lw_effects.append((lsid, "tip", 1))
+            elif "mourned" in e:                 # the speaker has mourned the listener's body: enough for a day (Mourning.cs)
+                self.lw_effects.append((lsid, "mourned", 1))
             elif "favour" in e:                  # {"favour": n}: the speaker's faction thinks better of the squad by n (capped: contract favours)
                 self.lw_effects.append((lsid, "favour", int(e["favour"])))
             elif "deed" in e:                    # {"deed": state, "relations": n}: once per faction and deed, however often it's remarked on
@@ -872,8 +922,22 @@ class Compiler:
     # the cold, tolls, and whatever is only said below a relation of 50.
     ALLIES_TOO = re.compile(
         r"^(rm_\w+|wn_\w+|on_\w+|nt_(liked|town|legend|drifters)_\w+|nt_tm_\w+_admire|tm_\w+_(admire_once|gift)|ci_\w+|gq_\w+|gl_\w+|mm_\w+"
-        r"|rv_\d_sight|hz_far_\w+|ev_(starve_(aid|skeleton|lawless|hn)|leg_(generic|shek|hn)|ko_(generic|shek|hn)|limbs_(tech|shek|uc|hive)|bounty_\w+"
+        r"|rv_\d_(sight|late)|hz_far_\w+|ev_(starve_(aid|skeleton|lawless|hn)|leg_(generic|shek|hn)|ko_(generic|shek|hn)|limbs_(tech|shek|uc|hive)|bounty_\w+"
         r"|escaped_free|shackles_free)|uc_(?!vault|gate)\w+|wc_(?!ally_|enemy_)\w+|wc_enemy_\w+_friends)$")
+
+    # What our own code has the squad and the town criers call out, over and over in a long game. The game picks the wording at random and rests only a
+    # whole line, so each wording gets a line and a rest of its own (bench, 2026-12-30: 14 repeats within six hours, and Mongrel's crier). A lookout's
+    # warning is worth having, so it rests six hours; the others two days. With all of them resting, nothing is said.
+    ONE_EACH = (("EV_SOUND_THE_ALARM", re.compile(r"^lk_"), 2), ("EV_I_SEE_PLAYER_NICE_BUILDING", re.compile(r"^cr_"), 3),
+                ("EV_GET_UP_PEACE", re.compile(r"^sq_gu_"), 3), ("EV_GET_UP_FIGHT", re.compile(r"^sq_gu_"), 3), ("EV_GET_UP_UNNECCESSARY_FIGHT", re.compile(r"^sq_gu_"), 3))
+
+    def one_each(self, d):
+        """The dialogue's lines, each wording a line of its own with its own rest where the dialogue is one of those (ONE_EACH)."""
+        rest = next((r for event, ids, r in self.ONE_EACH if d.get("event") == event and ids.match(str(d.get("id", "")))), 0)
+        if not rest or getattr(self, "target", "kenshi") != "meitou":
+            return d["lines"]
+        return [dict(ln, say=[text], repeat=ln.get("repeat", rest)) for ln in d["lines"]
+                for text in (ln.get("say") if isinstance(ln.get("say"), list) else [ln.get("say", "")])]
 
     def for_allies_too(self, d):
         """Whether an "I see a neutral squad" dialogue is also for allies of the speaker's faction."""
@@ -905,7 +969,8 @@ class Compiler:
     # What a squad member says of the road, a town, strangers or a won fight takes for granted that they walk where they like. Meitou asks
     # the enslaved for it too: one at work in Rebirth went on about skirting the place (Pengo1, Discord 2026-12-29).
     AT_LARGE = frozenset({"EV_ENTER_BIOME", "EV_ENTER_TOWN", "EV_I_SEE_NEUTRAL_SQUAD", "EV_I_SEE_ANIMAL_SQUAD", "EV_SOUND_THE_ALARM",
-                          "EV_I_DEFEATED_SQUAD", "EV_LAUNCH_ATTACK", "EV_LOOTING_EVERYTHING", "EV_CROWD_TRIGGERED", "EV_WINDY"})
+                          "EV_I_DEFEATED_SQUAD", "EV_LAUNCH_ATTACK", "EV_LOOTING_EVERYTHING", "EV_CROWD_TRIGGERED", "EV_WINDY",
+                          "EV_GET_UP_FIGHT", "EV_GET_UP_UNNECCESSARY_FIGHT", "EV_GET_UP_PEACE"})   # "back on my feet", said on a guard's shoulder (bench, 2026-12-30)
 
     @classmethod
     def squad_at_large(cls, d):
@@ -927,6 +992,16 @@ class Compiler:
         if d.get("event") not in cls.IN_PASSING or not d.get("player_only") or set(d.get("factions") or []) & cls.THE_ENSLAVED:
             return False
         return not cls.of_captivity(d)
+
+    # everyday remarks, warnings for the road, where you've been, your women, your blade, a stranger's errand, a gang's harassment
+    ON_THE_TRAVELLER = ("ev_", "uc_", "hz_", "gb_hn_", "gq_", "ds_", "nv_",
+                        "ht_", "nt_hn_", "fv_", "hw_", "nm_", "bv_", "bd_", "fd_", "wc_", "bl_")   # these too: "Move along. Loitering is a fine." (review 2026-12-31)
+
+    @classmethod
+    def on_the_traveller(cls, d):
+        """Whether it's a remark on or a word to whoever walks by (their face, blade, purse, road ahead), as against gossip. "Wash first" and
+        "Keep out of the old roots after dusk" went to prisoners in the cages of Bad Teeth all day (bench, 2026-12-30)."""
+        return str(d.get("id")).startswith(cls.ON_THE_TRAVELLER) and d.get("event") in cls.IN_PASSING and cls.for_free_folk(d)
 
     @classmethod
     def of_captivity(cls, d):
@@ -951,7 +1026,8 @@ class Compiler:
         if d.get("event") != "EV_PLAYER_TALK_TO_ME" or set(d.get("factions") or []) & cls.THE_ENSLAVED:
             return False
         # "you're not in a cage" isn't talk of captivity: 44 answers of the great and the good were open to a slave for having asked it
-        return not str(d.get("id")).startswith(("pc_buy_", "pc_bail_")) and not cls.of_captivity(d)
+        # nor is a bail desk or a buyer of captives: "Do you come to confess, to report, or to pay?" was for the guard's own slave (bench)
+        return str(d.get("id")).startswith(("pc_buy_", "pc_bail_")) or not cls.of_captivity(d)
 
     WANTED_HEAT = 14   # Heat.cs HeatMap.Tier: "wanted" from 14
 
@@ -1025,6 +1101,11 @@ class Compiler:
         if in_passing:
             d, in_passing = self.with_check(d, "DC_IS_SLAVE")
             self.stats["for_free_folk"] = self.stats.get("for_free_folk", 0) + 1
+        # gossip may be overheard from a cage, but a remark on the traveller is for one walking by: "Back so quickly. A crisis of faith, or a
+        # crisis of boots?" went to a prisoner (bench, 2026-12-30)
+        walking_by = False
+        if getattr(self, "target", "kenshi") == "meitou" and self.on_the_traveller(d):
+            d, walking_by = self.with_check(d, "DC_IS_IMPRISONED")
         if getattr(self, "target", "kenshi") == "meitou" and self.squad_at_large(d):
             d = dict(d, lw_if=list(d.get("lw_if") or []) + [{"unheld": 1}])
             self.stats["squad_at_large"] = self.stats.get("squad_at_large", 0) + 1
@@ -1035,6 +1116,14 @@ class Compiler:
         if by_outsider:
             d = dict(d, **{"if": [*(d.get("if") or []), {"cond": "DC_IS_PLAYER", "who": "me", "value": 0}]})
             self.stats["from_outside"] = self.stats.get("from_outside", 0) + 1
+        # A victory line is about people unless it says otherwise ("beasts": true, or its own check): "That one prayed." was for a goat too.
+        over_people = (d.get("event") == "EV_I_DEFEATED_SQUAD" and not d.get("beasts") and not d.get("target_races") and not d.get("target_factions")
+                       and not d.get("player_only") and not any(c.get("cond") in ("DC_SQUAD_ONLY_ANIMALS", "DC_IS_PLAYER") for c in d.get("if") or []))
+        if over_people:
+            d = dict(d, **{"if": list(d.get("if") or []) + [{"cond": "DC_SQUAD_ONLY_ANIMALS", "who": "target", "value": 0}]})
+        kinds = self.race_kinds(d, ctx) if getattr(self, "target", "kenshi") == "meitou" else []
+        if kinds:
+            d = dict(d, lw_if=list(d.get("lw_if") or []) + kinds)
         lw_if = d.get("lw_if") or []
         # #3031: DC_CARRYING_SOMEONE_TO_ENSLAVE is true for any living person carried whom the speaker doesn't count as a friend, the squad's own
         # downed members too (Meitou DialogueSystem.Conditions.cs, case 46): Anti-Slavers called the squad slavers, with heat, for carrying
@@ -1086,7 +1175,7 @@ class Compiler:
             self.errors.append(f"{ctx}: target_has_item is only allowed on EV_PLAYER_TALK_TO_ME, not {d['event']}")
             return
         facs = self.looks("faction", d.get("factions"), ctx)
-        refs = self.refs_from(d, ctx)
+        refs = self.refs_from(d, ctx, exact=True)
         extra = list(d.get("if", []))
         if d.get("player_only"):             # the line is aimed at the player, not at any passing NPC squad
             extra.append({"cond": "DC_IS_PLAYER", "who": "target", "value": 1})
@@ -1101,12 +1190,16 @@ class Compiler:
         if getattr(self, "target", "kenshi") == "meitou":   # contraband last: on Meitou the check announces what it finds (above)
             extra = [c for c in extra if c.get("cond") != "DC_HAS_ILLEGAL_ITEM"] + [c for c in extra if c.get("cond") == "DC_HAS_ILLEGAL_ITEM"]
         conds = [x for x in (self.condition(c, ctx) for c in extra) if x]
-        lines = [(self.build_line(l, ctx), l.get("pct", 0)) for l in d["lines"]]    # root lines are alternatives (0)
+        lines = [(self.build_line(l, ctx), l.get("pct", 0)) for l in self.one_each(d)]    # root lines are alternatives (0)
         if not lines:
             self.errors.append(f"{ctx}: no lines")
             return
         if d.get("packages_only"):           # keep the faction as a "my faction" check but do not attach to the faction's own packages
             facs = []
+        unarmed = getattr(self, "target", "kenshi") == "meitou" and any(c.get("cond") == "DC_IM_UNARMED" and c.get("who") == "target" and c.get("value")
+                                                                        for c in d.get("if", []))
+        if unarmed and not hasattr(self, "lw_marks"):
+            self.lw_marks = []
         chance, score = d.get("chance", 100.0), d.get("score", 0)
         forced_flag = False
         if d.get("event") == "EV_PLAYER_TALK_TO_ME" and chance < 100:
@@ -1134,8 +1227,12 @@ class Compiler:
             self.b.records[-1]["int"]["score bonus"] -= 1
         if by_outsider:                                     # so does this one
             self.b.records[-1]["int"]["score bonus"] -= 1
+        if unarmed:                                         # "Buy a cudgel, at least", to somebody with no arms (bench, 2026-12-30)
+            self.b.records[-1]["int"]["score bonus"] -= 1
+            self.lw_marks.append((sid, "hashand", 1, 0, 1))
         if any("unheld" in c for c in lw_if):               # so does this one
             self.b.records[-1]["int"]["score bonus"] -= 1
+        self.b.records[-1]["int"]["score bonus"] -= len(kinds) + over_people + walking_by   # and these
         if any("tip_due" in c for c in lw_if):              # so does this one
             self.b.records[-1]["int"]["score bonus"] -= 1
         if quest := d.get("until_taken"):                   # points at an errand: said until it's taken (make_quest adds the check)
@@ -1190,7 +1287,7 @@ class Compiler:
                     self.lw_marks.append((sid, "despised", 1, 0, int(c["despised"])))
                 elif "fallen_target" in c:           # {"fallen_target": 1}: the target is a dead squadmate (memorials)
                     self.lw_marks.append((sid, "mourn", 1, 0, int(c["fallen_target"])))
-                elif "scar_here" in c:               # {"scar_here": 1 arm | 2 leg | 3 knocked down}: this town hurt the speaker before
+                elif "scar_here" in c:               # {"scar_here": 1 arm | 2 leg | 3 knocked down | 4 knocked down again and again | 5 that, but not lately}: this town hurt the speaker before
                     self.lw_marks.append((sid, "scar", 0, 0, int(c["scar_here"])))
                 elif "feud_target" in c:             # {"feud_target": 1}: the target's faction killed one of the squad (memorials)
                     self.lw_marks.append((sid, "feud", 1, 0, int(c["feud_target"])))
@@ -1222,10 +1319,14 @@ class Compiler:
                                               {"=": 0, "<": 1, ">": 2}[c.get("cmp", ">")], int(c["value"])))
                 elif "animal" in c:                  # {"animal": 1|0, "who": "target"|"me"}: the character is an animal (beasts, not people)
                     self.lw_marks.append((sid, "animal", 0 if c.get("who") == "me" else 1, 0, int(c["animal"])))
+                elif "race_kind" in c:               # {"race_kind": "prince", "who": "target"|"me"}: exactly that race, not its whole group
+                    self.lw_marks.append((sid, "racekind:" + c["race_kind"], who, 0, 1))
                 elif "carrying_stranger" in c:       # {"carrying_stranger": 1, "who": "target"|"me"}: carries someone not of their own faction
                     self.lw_marks.append((sid, "carryingstranger", 0 if c.get("who") == "me" else 1, 0, int(c["carrying_stranger"])))
                 elif "unheld" in c:                  # {"unheld": 1, "who": "target"|"me"}: nobody holds them: not enslaved, caged or carried (squad_at_large)
                     self.lw_marks.append((sid, "unheld", 1 if c.get("who") == "target" else 0, 0, int(c["unheld"])))
+                elif "own_rival" in c:               # {"own_rival": n}: the speaker is one of the squad's rivals: 1 square, 2 given up, 3 grudge still on
+                    self.lw_marks.append((sid, "rivalself", 0, cmp, int(c["own_rival"])))
                 elif "tip_due" in c:                 # the listener's people haven't been given a tip lately (from "tip", above)
                     self.lw_marks.append((sid, "tipdue", 1, 0, int(c["tip_due"])))
                 elif "night" in c:                   # {"night": 1}: it is night by the game clock (sunset 23 to sunrise 5); {"night": 0}: day
@@ -1824,9 +1925,7 @@ class Compiler:
             for r in self.b.records:
                 if r["sid"] == offer_line and rc_ok:
                     r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [(rc_ok[0], rc_ok[1], 0, 0)]
-            gate_line = self.b.line(c.get("rank_gate", RANK_GATE_TEXT), conditions=[rc_no] if rc_no else ())
-            roots.append((gate_line, 0))
-            self.stats["lines"] += 1
+            roots += self.turned_down("gate", need, RANK_GATE_TEXT, [rc_no] if rc_no else (), 0)
         if getattr(self, "target", "kenshi") == "meitou" and target_outlaw:
             # distance (Meitou helper, OutlawCamps.cs): only givers within reach of the outlaw's ground offer the job, and the report pays
             # a bonus that grows with the distance from the giver to it
@@ -1840,10 +1939,7 @@ class Compiler:
             if not hasattr(self, "lw_marks"):
                 self.lw_marks = []
             self.lw_marks.append((offer_line, "despised", 1, 0, 0))
-            refuse = self.b.line(c.get("refuse", ["We don't hire your kind.", "No work for you. Not here."]))
-            self.lw_marks.append((refuse, "despised", 1, 0, 1))
-            roots.append((refuse, 0))
-            self.stats["lines"] += 1
+            roots += self.turned_down("despised", 0, REFUSE_TEXT, (), 1)
         # Meitou scores each required tag +2 (docs/game/dialogue.md "Score"): keep every contract offer at the one-tag score it always had,
         # so it neither wins nor loses more often against the other talk the giver has
         offer = self.b.dialogue(f"{c['id']} - offer", roots, monologue=True, refs=refs, chance=100.0, conditions=conds,
@@ -1940,11 +2036,12 @@ class Compiler:
                  "lines": [{"say": lines}]}
             before = len(self.b.records)
             self.build_dialogue(d)
-            made = [r for r in self.b.records[before:] if r["type"] == 18 and r["name"] == d["id"]]
-            if made and getattr(self, "target", "kenshi") == "meitou":
+            # The crier's copy too: without the age it called a death 36 days old "Fresh news!" (Bric3d's log, 2026-12-30).
+            made = [r for r in self.b.records[before:] if r["type"] == 18 and r["name"] in (d["id"], d["id"] + "_cry")]
+            if getattr(self, "target", "kenshi") == "meitou":
                 if not hasattr(self, "recent_marks"):
                     self.recent_marks = []
-                self.recent_marks.append((made[0]["sid"], state, spec["state"], compare_by, value))
+                self.recent_marks += [(r["sid"], state, spec["state"], compare_by, value) for r in made]
             self.stats["rumours"] = self.stats.get("rumours", 0) + 1
             # Meitou: the same lines when our record says the squad killed them but the game's "killed by player" state is false (Meitou
             # credits only a killing blow; our record credits the last striker of a bleed-out). Freshness from the record's kill time.

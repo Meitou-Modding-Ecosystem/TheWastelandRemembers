@@ -14,5 +14,11 @@ public static class BarTalkRules
 
     /// <summary>Whether an NPC can tell bar talk: not from a cage, not in a fight, and not to someone their faction attacks on sight (being
     /// indoors with those means a raid or a rescue, and a guard told the squad about Lord Ohta while swinging at them).</summary>
-    public static bool Speaks(bool imprisoned, bool fighting = false, bool enemy = false) => !imprisoned && !fighting && !enemy;
+    /// <param name="carried">On somebody's shoulder: an outlaw being carried in to the police gave the squad a shopping tip (Bric3d's log, 2026-12-30).</param>
+    public static bool Speaks(bool imprisoned, bool fighting = false, bool enemy = false, bool carried = false) => !imprisoned && !fighting && !enemy && !carried;
+
+    /// <summary>Whether a member can say what this town once did to them: not again within three days of the last such remark in that town, whoever made
+    /// it. A squad living at Sho-Battai heard one 19 times in a week (Bric3d's log, 2026-12-30).</summary>
+    /// <param name="scar">What it is (<see cref="SquadRecord.ScarHere"/>). Knocked down there once or twice (3) isn't much of a story: ten days.</param>
+    public static bool OldScarDue(double now, double? lastHere, int scar = 0) => lastHere is not { } last || now < last || now - last >= (scar == 3 ? 240 : 72);
 }

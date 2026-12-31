@@ -64,6 +64,7 @@ public sealed class Lookout
                 if (squad.Any(m => Vector3.Distance(m.At, lies) <= WorldKinds.CloseCallRange)) called[c.SquadId] = calledClose[c.SquadId] = now;
                 continue;
             }
+            if (c.Medical is { Crawling: true }) continue;            // dragging himself along with no legs: "That's a Cities patrol. Close up." (bench)
             if (c.SlaveState == 1) continue;                          // somebody's slave at work, the squad's own included (Open Arms), is no threat
             if (c.Faction < 0 || c.Faction == world.Player.Faction) continue;
             string factionName = c.Faction < data.Factions.Count ? data.Factions[c.Faction].Name : "";

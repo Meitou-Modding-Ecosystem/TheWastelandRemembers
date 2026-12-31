@@ -134,7 +134,7 @@ public sealed class RivalCaptivityWorldTests
         rivals.Read(W.SavedRival("Nyla", "grudge", 0, 1, 0, next: 0));
         world.RunTicks(721);
         Assert.Equal("recovering", Assert.Single(rivals.Told()).Phase);
-        Assert.Contains("Their crew has been taken.", Assert.Single(rivals.AtlasRows(new AtlasBook(), 0)).Page);
+        Assert.Contains("Some of their crew were taken.", Assert.Single(rivals.AtlasRows(new AtlasBook(), 0)).Page);
         Assert.Equal("recovering", Assert.Single(WastelandApi.Rivals())["Phase"]);
         Assert.True(Assert.IsType<bool>(Assert.Single(WastelandApi.Rivals())["PursuitPaused"]));
         Assert.DoesNotContain(world.TakeMessages(), m => m.Contains("is hunting"));
@@ -193,6 +193,31 @@ public sealed class RivalCaptivityWorldTests
         }
     }
 
+    // review 2026-12-31: after a load a rival whose party hadn't come up yet set out with the friends of the last hunt, "beaten" in the same breath
+    [Fact]
+    public void One_out_of_sight_since_the_load_sets_out_without_the_last_hunts_friends()
+    {
+        var rivals = new RivalsSystem(null);
+        using var world = W.World(rivals);
+        W.Spawn(world, "Leaf", W.Player, Vector3.Zero);
+        var source = new SavePlatoon(W.Rec("heroes", FcsRecordType.SquadTemplate, "Heroes"), null);
+        var state = W.Rec("state", FcsRecordType.Character, "Fixture");
+        state.Strings["name"] = "Rival";
+        var saved = new SavedPlatoon { Pinned = false, Source = source };
+        saved.Members.Add(new SavedMember { Source = new SaveCharacter(source, new FcsInstance()) { GameState = state } });
+        world.Platoons.Add(new Platoon { Id = world.Platoons.NextId(), Origin = 0, Key = 1, TemplateId = "heroes",
+            Faction = W.Bandits, Position = new Vector2(1500, 0), State = PlatoonState.Unloaded, Saved = saved });
+        rivals.Read(W.SavedRival("Rival", "grudge", 0, 1500, 0, next: 5));
+        var r = Assert.Single(rivals.All);
+        (r.Able, r.Friends, r.Hired) = (ProstheticRules.Able.NoLegs, "heroes", true);
+        int returns = r.Returns;
+        world.GameHours = 10;
+        world.RunTicks(301);
+        Assert.Equal((RivalsSystem.Phase.Hunting, returns, 0), (r.Phase, r.Returns, r.FriendsBeaten));
+        Assert.Equal((ProstheticRules.Able.Fights, null, false), (r.Able, r.Friends, r.Hired));
+        Assert.DoesNotContain(world.TakeMessages(), m => m.Contains("friends"));
+    }
+
     [Fact]
     public void Taken_before_the_first_notice_restores_the_original_name()
     {
@@ -231,5 +256,25 @@ public sealed class RivalCaptivityWorldTests
         p.Position = redirect;
         Pursuit.Steer(world, p, [(0, 0)], null, "Rival", true);
         Assert.Equal(redirect, p.Position);
+    }
+
+    /// <summary>The user, 2026-12-30: only somebody of significance; a rival is.</summary>
+    [Fact]
+    public void A_jailed_rival_led_off_by_slavers_goes_into_History_once()
+    {
+        var data = W.Data([]);
+        var rivals = new RivalsSystem(data);
+        var deeds = new LwDeedsSystem([], data);
+        using var world = W.World(deeds, rivals);
+        W.Spawn(world, "Leaf", W.Player, new Vector3(0, 150, 0));
+        var who = W.Spawn(world, "Hollin One-Arm", W.Bandits, new Vector3(150, 150, 0));
+        rivals.Read(W.SavedRival("Hollin One-Arm", "lost an arm to your squad", phase: 3, 150, 0, next: 0));
+        int noted() => deeds.Deeds.Record.HistoryLines().Count(l => l.Contains("Hollin One-Arm was sold on as a slave."));
+        world.RunTicks(301);
+        Assert.Equal(0, noted());
+        var cold = world.Characters.Cold(who.Slot)!;
+        (cold.SlaveState, cold.SlaveOwner) = (1, W.Bandits);
+        world.RunTicks(601);
+        Assert.Equal(1, noted());
     }
 }

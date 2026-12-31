@@ -19,7 +19,8 @@ internal sealed record JobGiver(string Name, string Place, string? Faction, stri
     double? Missed = null, int? Cell = null);
 
 internal sealed record JobRow(string Id, int Step, int Revision, string Title, string Giver, string Destination, string Pay,
-    string Payee, string? Replacement, string? Faction, int StandingLoss, bool Debt = false, string? Objective = null);
+    string Payee, string? Replacement, string? Faction, int StandingLoss, bool Debt = false, string? Objective = null,
+    string? From = null);     // From: the mod that posted it (PostedJobs.cs), null for our own
 
 internal sealed record DismissJob(LwState State, string Id, int Step, int Revision) : SimCommand;
 
@@ -38,6 +39,10 @@ internal static class JobsPage
     /// <summary>The Jobs tab's rows (LwState.PublishSummary), so a multiplayer player's window has them too (NetBridge).</summary>
     internal static volatile JobRow[] Rows = [];
     internal static string[] CargoJobs = [];
+
+    /// <summary>The tab's list: our own jobs, then what other mods posted.</summary>
+    internal static void Show(IReadOnlyList<JobRow> own) => Rows = [.. own, .. PostedJobs.All.Select(job => new JobRow(job.Id, 0, 0, job.Title,
+        job.Giver, job.Place, job.Reward, "", null, null, 0, Objective: job.Objective.Length > 0 ? job.Objective : null, From: PostedJobs.Shown(job.Source)))];
 
     internal static void Accepted(World world, LwState state, string id, CharacterId npc)
     {
@@ -198,6 +203,7 @@ internal static class JobsPage
     /// <summary>The Jobs tab's Dismiss: to this game's own world, or in a multiplayer player's game to the server (NetBridge).</summary>
     internal static void RequestDismiss(JobRow row)
     {
+        if (row.From is not null) return;     // another mod's: only it can close it
         if (NetBridge.Replica) NetBridge.Send("job-dismiss", row.Id, row.Step, row.Revision);
         else if (Context is { } c && LwState.Latest is { } state) c.Enqueue(new DismissJob(state, row.Id, row.Step, row.Revision) { Tick = c.Tick });
     }

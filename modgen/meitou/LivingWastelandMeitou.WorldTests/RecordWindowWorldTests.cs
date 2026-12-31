@@ -87,7 +87,14 @@ public sealed class RecordWindowWorldTests
         public UiNode Node(Func<string, bool> text) => All().First(n => text(n.Text));
         public UiNode Node(string text) => Node(t => t == text);
         public bool Has(string text) => All().Any(n => n.Text == text);
-        public string PageLabel => All().First(n => n.Text.StartsWith("page ", StringComparison.Ordinal)).Text;
+
+        /// <summary>The open tab's list, and how far down it is scrolled as Meitou keeps it.</summary>
+        public UiNode List => All().Single(n => n.Kind.ToString() == "ScrollView");
+        public float Offset => ScrollPane.Offset(registration, List.Id);
+        public void Key(string key) { StatsUi.Key(key); Draw(); Arrange(); Draw(); }
+
+        public UiStyle Style(string role) => ((Dictionary<string, UiStyle>)typeof(StatsUi).GetField("dressed", Members)!.GetValue(ui)!)
+            [(string)typeof(StatsUi).GetMethod("Style", Members)!.Invoke(ui, [role, 1f])!];
 
         public void Run(string action, string argument, Action<UiActionContext>? edit = null)
         {
@@ -123,6 +130,7 @@ public sealed class RecordWindowWorldTests
             .Concat(people.ToDictionary(p => "w:" + p, p => $"-- {p} --\nSeen around Town 07.")).ToDictionary(p => p.Key, p => p.Value);
         RecordHost.HistoryText = string.Join("\n", Enumerable.Range(1, 60).Reverse().SelectMany(d => new[]
             { $"Day {d}, Squin: Leaf walked a long way.", $"Day {d}, Squin: Ruka's {d}th fight." }));
+        RecordHost.LocalPanel = null;
         RecordHost.Panel = "-- Leaf: Bloodied --\nCombat:   3 kills\n\n-- Ruka --\nCombat:   nothing yet\n\n-- The squad --\nKnown as: no name yet";
         RecordHost.FallenText = "Tom: fell on day 2 at Squin.\n   served less than a day, 0 kills.\nAnn: fell on day 9 at The Hub.\n   served 8 days, 3 kills.\n   \"Avenged by Leaf.\"";
         RecordHost.Members = [new("Leaf", 3, 0, 4, 3, 1, 300, 12), new("Ruka", 9, 2, 6, 6, 0, 900, 4)];
@@ -155,7 +163,7 @@ public sealed class RecordWindowWorldTests
     }
 
     [Fact]
-    public void A_long_Atlas_folds_to_its_sections_and_remembers_the_page_across_tabs()
+    public void A_long_Atlas_folds_to_its_sections_and_remembers_its_place_across_tabs()
     {
         using var game = LongGame();
         using var w = new Window();
@@ -169,16 +177,19 @@ public sealed class RecordWindowWorldTests
         w.Click("+  Places (40)");
         Assert.True(w.Has("–  Places (40)"));
         Assert.True(w.Has("Town 00  (visited, Border Zone)"));
-        Assert.StartsWith("page 1 of ", w.PageLabel);
-        w.Click("Next >");
-        Assert.StartsWith("page 2 of ", w.PageLabel);
+        Assert.Empty(w.Arrange());
+        Assert.Equal(0, w.Offset);
+        w.Key("PageDown");
+        float down = w.Offset;
+        Assert.True(down > 100, $"scrolled {down}");
 
-        // another tab and back: the same page, the same folds
+        // another tab and back: where it was, with the same folds
         w.Tab("History");
+        Assert.Equal(0, w.Offset);
         w.Tab("Atlas");
-        Assert.StartsWith("page 2 of ", w.PageLabel);
+        Assert.Equal(down, w.Offset);
 
-        // an entry, its See also, and back to the same page of the list
+        // an entry, its See also, and back to the same place in the list
         var row = w.All().First(n => n.Text.StartsWith("Town ", StringComparison.Ordinal) && n.Action.Length > 0);
         w.Click(row);
         Assert.True(w.Has("-- See also --"));
@@ -188,12 +199,19 @@ public sealed class RecordWindowWorldTests
         Assert.True(w.Has("A town. Drifter 03 drinks here."));
         StatsUi.Key("Escape");
         w.Draw();
-        Assert.StartsWith("page 2 of ", w.PageLabel);
+        Assert.Equal(down, w.Offset);
+        w.Key("End");
         Assert.True(w.Has("Town 39  (visited, Border Zone)"));
+
+        w.Tab("History");                                                // only the rows near the view are built
+        Assert.False(w.Has("+  Day 1 (2)"));
+        w.Key("End");
+        Assert.True(w.Has("+  Day 1 (2)"));
+        Assert.False(w.Has("–  Day 60 (2)"));
     }
 
     [Fact]
-    public void Searching_near_you_and_the_jump_strip_find_things_without_paging()
+    public void Searching_and_near_you_find_things_and_start_at_the_top()
     {
         using var game = LongGame();
         using var w = new Window();
@@ -210,35 +228,51 @@ public sealed class RecordWindowWorldTests
         w.Click("Near you");
 
         w.Click("+  Places (40)");
-        w.Click(w.Node(t => t.StartsWith("page 1 of ", StringComparison.Ordinal)));        // the strip: a button a page
-        var last = w.All().Where(n => n.Action.Length > 0 && n.Argument.StartsWith('=')).Last();
-        w.Click(last);
-        Assert.Equal(w.PageLabel.Split(' ')[3], w.PageLabel.Split(' ')[1]);              // "page N of N"
-        Assert.DoesNotContain(w.All(), n => n.Argument.StartsWith('='));                // the strip closes once used
-        StatsUi.Key("Home");
+        w.Key("End");
+        float end = w.Offset;
+        Assert.True(end > 100);
+        w.Key("PageDown");
+        Assert.Equal(end, w.Offset);                                      // no further than the end
+        UiInput.Query = "town";                                           // a new search starts at the top
         w.Draw();
-        Assert.StartsWith("page 1 of ", w.PageLabel);
-        StatsUi.Key("End");
-        w.Draw();
-        Assert.Equal(w.PageLabel.Split(' ')[3], w.PageLabel.Split(' ')[1]);
+        Assert.Equal(0, w.Offset);
+        w.Key("End");
+        w.Key("Home");
+        Assert.Equal(0, w.Offset);
     }
 
+    // the search box is Meitou's own text box: any alphabet, and its text runs the action
     [SkippableFact]
-    public void The_mouse_wheel_turns_the_page_where_Meitou_passes_it_on()
+    public void The_search_box_takes_what_is_typed_and_clears()
     {
-        if (typeof(UiNode).GetProperty("Pointer") is not { } pointer || typeof(UiActionContext).GetProperty("Wheel") is not { } wheel) throw new SkipException("can't run here: typeof(UiNode).GetProperty('Pointer') is not { } pointer || typeof(UiActionContext).GetProperty('Wheel') is not { } wheel");
+        if (typeof(UiActionContext).GetProperty("Text") is not { } typed || typeof(UiActionContext).GetProperty("Kind") is not { } kind)
+            throw new SkipException("can't run here: this Meitou has no text boxes");
         using var game = LongGame();
         using var w = new Window();
-        w.Tab("History");
-        var window = w.All().First(n => n.Action.Length > 0 && n.Children.Count > 10);
-        Assert.Contains("Wheel", pointer.GetValue(window)!.ToString());
-        Assert.StartsWith("page 1 of ", w.PageLabel);
-        w.Run(window.Action, "", c => wheel.SetValue(c, -1f));
-        Assert.StartsWith("page 2 of ", w.PageLabel);
-        w.Run(window.Action, "", c => wheel.SetValue(c, 1f));
-        Assert.StartsWith("page 1 of ", w.PageLabel);
-        w.Run(window.Action, "");                                         // a click on the window's empty space: nothing
-        Assert.StartsWith("page 1 of ", w.PageLabel);
+        w.Tab("Atlas");
+        var box = w.All().Single(n => n.Kind.ToString() == "TextBox");
+        Assert.True(w.Has("Search the Atlas"));
+        w.Run(box.Action, "", c => { typed.SetValue(c, "Drifter 1é"); kind.SetValue(c, Enum.Parse(kind.PropertyType, "Text")); });
+        Assert.Equal("Drifter 1é", UiInput.Query);
+        Assert.False(w.Has("Search the Atlas"));
+        w.Run(box.Action, "", c => kind.SetValue(c, Enum.Parse(kind.PropertyType, "Submit")));    // Enter changes nothing
+        Assert.Equal("Drifter 1é", UiInput.Query);
+        w.Click("Clear");
+        Assert.Equal("", UiInput.Query);
+    }
+
+    // a long squad list used to be pages of rows, and more than ten squads never showed at all
+    [Fact]
+    public void The_record_table_scrolls_through_the_whole_squad()
+    {
+        using var game = LongGame();
+        RecordHost.Members = [.. Enumerable.Range(0, 60).Select(i => RecordHost.Members[0] with { Name = $"Hand {i:00}" })];
+        using var w = new Window();
+        w.Tab("Record");
+        w.Click("Table");
+        Assert.True(w.Has("Hand 00"));
+        w.Key("End");
+        Assert.True(w.Has("Hand 59"));
     }
 
     [Fact]
@@ -259,7 +293,6 @@ public sealed class RecordWindowWorldTests
         Assert.False(w.Has("Ruka"));                                    // closed
         Assert.False(w.Has("Squin: Ruka's 60th fight."));
         Assert.True(w.Has("Squin: Leaf walked a long way."));
-        Assert.True(w.Has("–  Day 1 (1)") || w.All().Any(n => n.Text.StartsWith("page ", StringComparison.Ordinal)));
         w.Click("Leaf  v");
         w.Click("Everyone");                                            // back to everyone
         Assert.True(w.Has("Everyone  v"));
@@ -468,6 +501,29 @@ public sealed class RecordWindowWorldTests
             field.SetValue(null, icon);
             LwMod.Settings.PanelIcons = wasOn;
         }
+    }
+
+    // Vanilla look on the bench, 2026-12-31: the row under the mouse wrote its name in the hover colour, dark on dark. Meitou does that to a
+    // button with a hover colour and no background at all.
+    [Theory]
+    [InlineData("Vanilla")]
+    [InlineData("Framed")]
+    [InlineData("Plain")]
+    public void The_row_under_the_mouse_keeps_its_ink(string look)
+    {
+        using var game = LongGame();
+        string was = StatsUi.Look;
+        try
+        {
+            StatsUi.Look = look;
+            using var w = new Window();
+            foreach (string role in new[] { "row", "tickRow", "fold", "button", "tab", "tabOn" })
+            {
+                var style = w.Style(role);
+                Assert.True(style.Hover is null || style.Background.W > 0 || style.Skin.Length > 0, $"{look}: {role}");
+            }
+        }
+        finally { StatsUi.Look = was; }
     }
 
     // Roadmap 2.136: the framed look keeps every tab's content inside its frame, under a parchment band with the title written as a heading.

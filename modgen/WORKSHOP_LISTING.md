@@ -61,7 +61,7 @@ Win a fight and leave someone alive, and they may come back: renamed for what yo
 [/list]
 
 [h2]Reporting a bug[/h2]
-Quit Meitou (before starting it again: the log is kept only until then), run [b]Save logs for a bug report.bat[/b] from the download (or grab log.txt from %LOCALAPPDATA%\Meitou\versions\<version>), and post the zip in the comments or on Discord with a few words and a screenshot.
+Quit Meitou, run [b]Save logs for a bug report.bat[/b] from the download (or grab log.txt from %LOCALAPPDATA%\Meitou\versions\<version>), and post the zip in the comments or on Discord with a few words and a screenshot.
 
 [h2]Known in this version[/h2]
 [list]

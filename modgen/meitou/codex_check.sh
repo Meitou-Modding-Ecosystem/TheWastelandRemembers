@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every check this repository runs, offline, for an assistant working from a snapshot (CODEX_BRIEF.md section 4):
-#   1. builds the mod DLL against Meitou 0.17.3 (the oldest supported release) into LivingWastelandMeitou/, as a release does;
+#   1. builds the mod DLL against Meitou 0.17.3 (reference files only: 0.25.0 is the oldest release it runs on) into LivingWastelandMeitou/, as a release does;
 #   2. release_check.sh against each bundled release: both mods compile, every setting loads, RefCheck on the built DLLs (members and
 #      engine assembly versions; RefCheck/check_versions.sh proves the version check on a real DLL), unit tests,
 #      world tests (the real Rivalry Core included);
@@ -20,7 +20,7 @@ DOTNET="${DOTNET:-dotnet}"
 export CACHE="${CACHE:-$(cd "$MODGEN/.." && pwd)/meitou-releases}"
 export DOTNET DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 tags=("$@")
-[ ${#tags[@]} -gt 0 ] || tags=(v0.27.0 v0.26.0 v0.25.0 v0.24.5 v0.23.2 v0.17.3)
+[ ${#tags[@]} -gt 0 ] || tags=(v0.59.2 v0.58.0 v0.25.0)
 fail=0
 
 # Each world-test run checks both directions against the actual previous Steam DLL when it is in the release cache.

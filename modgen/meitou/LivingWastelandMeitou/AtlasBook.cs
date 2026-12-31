@@ -102,6 +102,16 @@ public sealed class AtlasBook
         return true;
     }
 
+    /// <summary>As <see cref="Note"/>, for an answer to the squad's own question: once is enough for a page. A hidden boss stays a rumour until heard of
+    /// as often as ever.</summary>
+    public bool Told(string person, Heard h, bool hidden)
+    {
+        bool news = Note(person, h);
+        if (hidden || CountOf(person) >= 2) return news;
+        heardCount[person] = 2;
+        return true;
+    }
+
     /// <summary>Whether <paramref name="text"/> names <paramref name="name"/> as a whole name ("Rennik Salt", not "Seto" in "Setown").</summary>
     public static bool NamedIn(string text, string name)
     {

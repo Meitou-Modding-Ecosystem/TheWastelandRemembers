@@ -52,14 +52,14 @@ class PersonalErrandsAreTheGivers(unittest.TestCase):
             self.assertEqual([(name.removesuffix("_again"), False)], self.asks.get(name), name)
 
     def test_the_extra_condition_does_not_put_a_report_ahead_of_the_others(self):
-        # The game adds one to a dialogue's score for each condition it has.
+        # The game adds one to a dialogue's score for each condition it has. (Both have one more since a rival with a grudge pays for nothing.)
         plain = next(r for r in self.recs.values() if r["type"] == 18 and r["name"].endswith("_report") and r["name"] not in self.asks
-                     and r["int"].get("score bonus") == 9)
+                     and r["int"].get("score bonus") == 8)
         self.assertTrue(plain)
         for job in self.jobs():
             if f"{job.removeprefix('Quest ')}_report" not in self.asks:
                 continue
-            self.assertEqual(8, self.dialogue(f"{job.removeprefix('Quest ')}_report")["int"]["score bonus"])
+            self.assertEqual(7, self.dialogue(f"{job.removeprefix('Quest ')}_report")["int"]["score bonus"])
 
     def test_only_the_giver_calls_the_parcel_theirs(self):
         for job in ("cr_tally", "cr_hide", "cr_page", "cr_coin", "cr_note"):

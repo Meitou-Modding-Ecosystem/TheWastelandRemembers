@@ -63,7 +63,10 @@ public sealed class RecordOverviewWorldTests
     /// <summary>Jame (Discord, 2026-12-26): "That UI button is gone", then found the TWR button at the bottom of the screen; the owner heard that no
     /// place in the settings brought the top one back. While the TWR button shows, a place the player picked must still count.</summary>
     [SkippableTheory]
-    [InlineData("Top, beside Feedback", true, false)]
+    [InlineData("Auto", true, false)]
+    [InlineData("Auto", false, true)]
+    [InlineData("Top, by Feedback", true, true)]       // it did nothing while the TWR button showed (the owner, 2026-12-29)
+    [InlineData("Top, beside Feedback", true, false)]  // the old default, still in people's settings files
     [InlineData("Top, beside Feedback", false, true)]
     [InlineData("Top right, lower", true, true)]
     [InlineData("Top right", true, true)]
@@ -90,7 +93,7 @@ public sealed class RecordOverviewWorldTests
         try
         {
             StatsUi.open = false;
-            StatsUi.Position = position;
+            new LwSettings { RecordButton = position };
             seen.SetValue(null, twrButtonShows ? Environment.TickCount64 + 60_000 : long.MinValue / 2);
             var root = (UiNode)typeof(StatsUi).GetMethod("BuildFrame", Members)!.Invoke(record, [frame])!;
             Assert.Equal(shown, root.Children.Any(c => c.Text == "Squad record"));

@@ -184,11 +184,14 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
         {
             if (cage.Kind != FixtureKind.Cage || cage.Owner != world.Player.Faction || cage.Occupant.IsNone ||
                 !table.TryResolveNext(cage.Occupant, out int slot) || table.Cold(slot) is not { Medical: { Dead: false } } captive) continue;
-            if (leadersOn && !captive.IsPlayer && captive.Animal is null &&
+            var seen = casesOn ? Observe(world, deeds, cage.Occupant, captive, cage) : null;
+            // the case writes the capture in History itself, so the story of it only goes round the leader's own towns; one held since before
+            // anyone kept track is no news at all
+            if (leadersOn && !(seen is not null && LwState.For(world).Core.Get(BeforeKey(seen.Record)) == 1) && !captive.IsPlayer && captive.Animal is null &&
                 world.Uniques.RecordOf(cage.Occupant) is { } leader && LeaderStories.Tracks(leader) &&
                 PlayerCage(world, cage.Occupant, captive, cage) is { } site)
-                LeaderStories.Confirm(world, deeds, leader, captured: true, site.Position);
-            if (!casesOn || Observe(world, deeds, cage.Occupant, captive, cage) is not { } found) continue;
+                LeaderStories.Confirm(world, deeds, leader, captured: true, site.Position, history: seen is null, news: seen is not { Told: true });
+            if (seen is not { } found) continue;
             cases[found.Record] = found;
             held.Add(found.Record);
         }
@@ -220,7 +223,10 @@ public sealed partial class PrisonerCases(PopulationData? data, IReadOnlyList<Ca
             .Select(c => c with { Old = LwState.For(world).Core.Get(BeforeKey(c.Record)) == 1 }).ToList();
         // One who found no room among the three for a day is old news: no "taken alive" weeks later, when a place comes free.
         foreach (var c in cases.Values.Where(c => !c.Told && world.GameHours - c.Since >= OrdinaryWait + 24 && !foreground.Exists(f => f.Record == c.Record)).ToArray())
+        {
             cases[c.Record] = c with { Told = true };
+            if (LeaderStories.CapturedLine(c.Record) is { } line) deeds.Record.Note(line, world.GameHours, c.Place);
+        }
         for (int i = 0; i < foreground.Count; i++)
         {
             var c = foreground[i];

@@ -154,7 +154,7 @@ public sealed partial class RivalsSystem
         {
             if (!r.Faced.Contains(deeds.Who(world, id, mate)) || Speech.Wordless(world, id) || Speech.Speaking(world, id)) continue;
             r.Spotted = true;
-            string line = RivalStoryRules.SeenComing(r.Name, r.Defeats > 0 || r.Let != LetBe.None, r.LastWon, r.Returns, r.Grudge.StartsWith("lost an arm", StringComparison.Ordinal), roll,
+            string line = r.Counting ? TallyRules.SeenComing(r.Name, roll) : RivalStoryRules.SeenComing(r.Name, r.Defeats > 0 || r.Let != LetBe.None, r.LastWon, r.Returns, r.Grudge.StartsWith("lost an arm", StringComparison.Ordinal), roll,
                 r.Let == LetBe.Bandaged);
             Speech.Say(world, id, line);
             LogTally.Add("rivals seen coming");

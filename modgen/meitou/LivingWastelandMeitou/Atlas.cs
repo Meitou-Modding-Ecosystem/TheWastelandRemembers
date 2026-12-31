@@ -184,7 +184,20 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     internal void HeardNews(string text, string place, double hours)
     {
         bool any = false;
-        foreach (var name in AtlasBook.NamesIn(text, people.Keys)) any |= book.Note(name, new Heard(text, place, hours));
+        foreach (var name in EnglishNames.PeopleIn(text, people.Keys)) any |= book.Note(name, new Heard(text, place, hours));
+        if (any) Notices.AtlasUpdated();
+    }
+
+    /// <summary>An answer the squad was given goes on the pages of everyone and everywhere it names. Only the game's own dialogue lines are known by
+    /// their words (Listen), and answers are put together as they're said: the owner was told about Pyke Ludlow and found no page (2026-12-31).</summary>
+    internal void HeardAnswer(string text, Vector3 at, double hours)
+    {
+        var heard = new Heard(text.Trim(), HeardAt(data, at) ?? "on the road", hours);
+        bool any = false;
+        foreach (var name in EnglishNames.PeopleIn(text, people.Keys)) any |= book.Told(name, heard, people[name].Hidden);
+        foreach (var place in EnglishNames.TownsIn(text, places.Keys)) any |= book.Note("@" + place, heard);
+        if (data is not null)
+            foreach (var faction in AtlasBook.NamesIn(text, data.Factions.Select(x => x.Name).Where(n => n.Length >= 5))) any |= book.Note("#" + faction, heard);
         if (any) Notices.AtlasUpdated();
     }
 
@@ -697,8 +710,8 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             foreach (var f in deeds.Record.FallenMembers.Where(f => f.Place == name))
                 mine.Add($"{deeds.Record.Display(f.Name)} fell here, day {GameDay.FromHours(f.Hours)}.");
             foreach (var (m, rec) in deeds.Record.Members)
-                foreach (var sc in rec.Scars.Where(x => x.Town == name))
-                    mine.Add($"{deeds.Record.Display(m)} {(sc.Kind == "arm" ? "lost an arm" : sc.Kind == "leg" ? "lost a leg" : "was knocked down")} here.");
+                foreach (var sc in rec.Scars.Where(x => x.Town == name).DistinctBy(x => x.Kind == "down" ? "down" : $"{x.Kind} {x.Hours}"))
+                    mine.Add($"{deeds.Record.Display(m)} {(sc.Kind == "arm" ? "lost an arm" : sc.Kind == "leg" ? "lost a leg" : rec.Scars.Count(x => x.Kind == "down" && x.Town == name) >= 3 ? "was knocked down more than once" : "was knocked down")} here.");
             if (mine.Count > 0)
             {
                 yield return "";

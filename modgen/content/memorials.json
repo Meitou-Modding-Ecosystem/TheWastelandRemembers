@@ -291,6 +291,11 @@
       "Somebody close /YOURNAME/'s eyes. I can't.",
       "We'll remember you, /YOURNAME/. Somebody has to.",
       "/YOURNAME/... Get up. Get up, damn you."
+     ],
+     "lw_do": [
+      {
+       "mourned": 1
+      }
      ]
     }
    ]
@@ -421,7 +426,7 @@
     "player:all"
    ],
    "chance": 40,
-   "repeat": 2,
+   "repeat": 3,
    "lw_if": [
     {
      "scar_here": 3
@@ -434,6 +439,92 @@
       "I remember this place. From the ground, mostly.",
       "Keep your eyes open. This town owes me a beating."
      ]
+    }
+   ]
+  },
+  {
+   "id": "mm_scar_often",
+   "event": "EV_CROWD_TRIGGERED",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 70,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "scar_here": 4
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Back again. I've spent more time on this ground than on my feet."
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "They know me here. Mostly from above."
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "Same walk, same beating."
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "Somebody else can get hit today. I've done my share."
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "Does anybody know what I did to this town? Anybody?"
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "I'm not saying we should move. I'm only saying it's always me."
+     ],
+     "repeat": 4
+    }
+   ]
+  },
+  {
+   "id": "mm_scar_quiet",
+   "event": "EV_CROWD_TRIGGERED",
+   "packages": [
+    "player:all"
+   ],
+   "chance": 70,
+   "repeat": 3,
+   "lw_if": [
+    {
+     "scar_here": 5
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Been a while since anybody knocked me down here. I don't trust it."
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "Nobody's laid a hand on me here lately. Something's wrong."
+     ],
+     "repeat": 4
+    },
+    {
+     "say": [
+      "Nobody's put me on the ground here in a while. I'd nearly got used to the dirt."
+     ],
+     "repeat": 4
     }
    ]
   }

@@ -55,6 +55,19 @@ public class NewsBoardTests
         Assert.False(NewsBoard.ToldLately(item, [(0, "Blister Hill", "Something else at Blister Hill.")], later));
     }
 
+    [Theory]
+    [InlineData("iron", 24, true)]
+    [InlineData("iron", 24 * 8, false)]
+    public void Raided_caravans_are_one_story_a_week_whatever_they_carried(string goods, double later, bool told)
+    {
+        // Six of a player's 25 lines were caravans, each with other goods (Meitou #4579)
+        var item = new NewsItem { Kind = "supply-caravan-raided", Place = "Holy Farm", Text = $"A supply caravan carrying {goods} near Holy Farm was raided.",
+            Source = "supplylines", Hours = later };
+        Assert.Equal(told, NewsBoard.ToldLately(item, [(0, "Empty Ruins", "A supply caravan carrying arms near Empty Ruins was raided.")], later));
+        Assert.Equal(told, NewsBoard.ToldLately(item, [(0, "Holy Farm", "A supply caravan carrying grain near Holy Farm was raided.")], later));
+        Assert.False(NewsBoard.ToldLately(item, [(0, "Empty Ruins", "Empty Ruins is under siege and its supply lines are cut.")], later));
+    }
+
     [Fact]
     public void A_kind_without_text_uses_its_line()
     {

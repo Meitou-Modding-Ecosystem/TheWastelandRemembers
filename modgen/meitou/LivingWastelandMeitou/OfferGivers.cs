@@ -43,6 +43,12 @@ internal static class OfferGivers
             }
             if (!round.Squads.TryGetValue(squad.Id, out var givers))
             {
+                // a squad sent after the player has no work for them (Bric3d, dn: a rival they had patched up kept refusing them a job)
+                if (Pursuit.HuntsPlayer(world, squad.Id))
+                {
+                    round.Squads[squad.Id] = [];
+                    return false;
+                }
                 // the leader first, then the others in squad order
                 var members = squad.Members.Where(m => m != squad.Leader).Prepend(squad.Leader)
                     .Select(m => (m, Carries(world, m, squad.TemplateId, m == squad.Leader, data, offers, business)))

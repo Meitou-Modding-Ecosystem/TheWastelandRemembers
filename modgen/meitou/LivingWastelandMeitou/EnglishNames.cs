@@ -25,6 +25,21 @@ public static class EnglishNames
     public static void LearnRaces(IEnumerable<(string Shown, string English)> names) => races = With(races, names);
     public static void LearnPeople(IEnumerable<(string Shown, string English)> names) => people = With(people, names);
 
+    /// <summary>The English names of the towns or people that a text in the player's language names, of those in <paramref name="english"/>.</summary>
+    public static List<string> TownsIn(string text, IReadOnlyCollection<string> english) => NamedIn(text, english, towns);
+    public static List<string> PeopleIn(string text, IReadOnlyCollection<string> english) => NamedIn(text, english, people);
+
+    static List<string> NamedIn(string text, IReadOnlyCollection<string> english, Dictionary<string, string> names)
+    {
+        var wanted = new HashSet<string>(english, StringComparer.Ordinal);
+        var shown = new HashSet<string>(english, StringComparer.Ordinal);
+        foreach (var (name, original) in names) if (wanted.Contains(original)) shown.Add(name);
+        var found = new List<string>();
+        foreach (var name in AtlasBook.NamesIn(text, shown))
+            if ((wanted.Contains(name) ? name : names[name]) is var original && !found.Contains(original)) found.Add(original);
+        return found;
+    }
+
     static string? Of(Dictionary<string, string> names, string? shown) => shown is null ? null : names.GetValueOrDefault(shown, shown);
 
     /// <summary>The names known so far and the new ones. A shown name that is also some record's English name stands for that record, and of

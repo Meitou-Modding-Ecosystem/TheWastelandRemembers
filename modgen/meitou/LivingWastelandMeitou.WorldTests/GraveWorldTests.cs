@@ -58,6 +58,8 @@ public sealed class GraveWorldTests
             var site = Grave(world, "memorial-1", "grave-memorial", W.Player);
             site.Complete = false;
             deeds.Deeds.Record.Died("Hollin", 1, "Scratch", null, null, null);
+            deeds.Deeds.Record.Died("Orla", 1, "Scratch", null, null, null);
+            Grave(world, "memorial-0", "grave-memorial", W.Player);        // stood there before any of this was told: no news (review 2026-12-31)
             world.RunTicks(121);
             Assert.Empty(news.AtlasRows());
 

@@ -2245,6 +2245,56 @@
    ]
   },
   {
+   "id": "pc_prince_lockpick",
+   "event": "EV_UNLOCK_MY_CAGE_ATTEMPT",
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "packages": [
+    "Npc HIVER Worker - Complete Package",
+    "Npc HIVER Southern",
+    "Npc HIVER Queen's soldier ",
+    "Npc HIVER Ronin - Complete Package",
+    "Npc Hiver (World State- Queen is dead)",
+    "Npc TOUGH Merc Escape 4",
+    "Npc TOUGH Escape Holy 4",
+    "Npc THUG Escapes 2",
+    "Npc OUTLAW Escapes 4",
+    "Npc NINJA Escape 4",
+    "Npc CIVILIAN Basic 1",
+    "Npc MILITARY Basic 1",
+    "Npc PRIEST Basic 1",
+    "Npc NOBLE Basic 1",
+    "Npc TOUGH Merc Basic 1",
+    "Npc THUG / bandit - Base 1",
+    "Npc OUTLAW Basic 1",
+    "starving bandits",
+    "Drifter squad",
+    "base slave"
+   ],
+   "if": [
+    {
+     "cond": "DC_HAS_TAG",
+     "who": "target",
+     "value": 0,
+     "tag": 5
+    }
+   ],
+   "chance": 70,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "You've done this before. I'd like to ask where. Later.",
+      "Left a little. No, my left. I've had days to study that lock.",
+      "Do keep going. I've run out of things to count in here.",
+      "I've a hundred questions and I'm asking none of them. Work."
+     ]
+    }
+   ]
+  },
+  {
    "id": "pc_hive_freed",
    "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
    "races": [
@@ -2303,6 +2353,66 @@
       "Open. We go now. We go quietly. Thank you.",
       "We'll find the Hive. Or the Hive will find us. We don't mind which.",
       "You gave us air. We are not used to it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pc_prince_freed",
+   "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "packages": [
+    "Npc HIVER Worker - Complete Package",
+    "Npc HIVER Southern",
+    "Npc HIVER Queen's soldier ",
+    "Npc HIVER Ronin - Complete Package",
+    "Npc Hiver (World State- Queen is dead)",
+    "Npc TOUGH Merc Escape 4",
+    "Npc TOUGH Escape Holy 4",
+    "Npc THUG Escapes 2",
+    "Npc OUTLAW Escapes 4",
+    "Npc NINJA Escape 4",
+    "Npc CIVILIAN Basic 1",
+    "Npc MILITARY Basic 1",
+    "Npc PRIEST Basic 1",
+    "Npc NOBLE Basic 1",
+    "Npc TOUGH Merc Basic 1",
+    "Npc THUG / bandit - Base 1",
+    "Npc OUTLAW Basic 1",
+    "starving bandits",
+    "Drifter squad",
+    "base slave"
+   ],
+   "if": [
+    {
+     "cond": "DC_HAS_TAG",
+     "who": "target",
+     "value": 0,
+     "tag": 5
+    },
+    {
+     "cond": "DC_IS_IN_LOCKED_CAGE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_WEARING_LOCKED_SHACKLES",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "chance": 55,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "Open. I had four theories about how this would end. You weren't one of them.",
+      "Thank you. Now, which way did they bring me in? I'd like to leave by another.",
+      "I'll remember this. I remember everything. It's a nuisance, mostly.",
+      "Free. I ought to have more to say about it. Give me a day."
      ]
     }
    ]
@@ -2370,6 +2480,76 @@
       "We don't understand. You kept. Now you let go.",
       "We'll go. We won't look back. We'll look back once.",
       "Thank you. We're confused. We're grateful and confused."
+     ],
+     "effects": [
+      [
+       "DA_RUN_AWAY",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pc_prince_released",
+   "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "packages": [
+    "Npc HIVER Worker - Complete Package",
+    "Npc HIVER Southern",
+    "Npc HIVER Queen's soldier ",
+    "Npc HIVER Ronin - Complete Package",
+    "Npc Hiver (World State- Queen is dead)",
+    "Npc TOUGH Merc Escape 4",
+    "Npc TOUGH Escape Holy 4",
+    "Npc THUG Escapes 2",
+    "Npc OUTLAW Escapes 4",
+    "Npc NINJA Escape 4",
+    "Npc CIVILIAN Basic 1",
+    "Npc MILITARY Basic 1",
+    "Npc PRIEST Basic 1",
+    "Npc NOBLE Basic 1",
+    "Npc TOUGH Merc Basic 1",
+    "Npc THUG / bandit - Base 1",
+    "Npc OUTLAW Basic 1",
+    "starving bandits",
+    "Drifter squad",
+    "base slave"
+   ],
+   "if": [
+    {
+     "cond": "DC_HAS_TAG",
+     "who": "target",
+     "value": 1,
+     "tag": 5
+    },
+    {
+     "cond": "DC_IS_PLAYER",
+     "who": "target",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_IN_LOCKED_CAGE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_WEARING_LOCKED_SHACKLES",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "chance": 60,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "You put me in and now you let me out. I don't follow the reasoning. I won't ask for it.",
+      "I'm free to go? Then I'll go, before you think about it any longer.",
+      "Curious. You had me, and you opened the door. I'll be puzzling over that for years."
      ],
      "effects": [
       [
@@ -6487,7 +6667,7 @@
    "lines": [
     {
      "say": [
-      "/HOLYGREET/, brother. The Inquisitorium is open. State your business.",
+      "/HOLYGREET/. The Inquisitorium is open. State your business.",
       "Welcome, brother. Do you come to confess, to report, or to pay?",
       "The light be with you. What brings you to the Inquisitorium?",
       "Brother. You have the look of someone with a debt."
@@ -8333,7 +8513,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8414,7 +8598,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8495,7 +8683,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8576,7 +8768,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8667,7 +8863,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8758,7 +8958,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8849,7 +9053,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]

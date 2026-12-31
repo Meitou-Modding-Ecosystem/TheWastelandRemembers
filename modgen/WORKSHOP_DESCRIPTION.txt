@@ -3,7 +3,7 @@
 
 [b]Vanilla-plus[/b]: Kenshi, with a world that notices you.
 
-[b]Nearly everything can be switched off.[/b] Press [b]U[/b] (or the [b]TWR[/b] button) for the Squad record window and open [b]Settings[/b]: every feature has a switch, one slider sets how much of the new talk you hear, and [b]Record only[/b] turns everything off except your squad's record.
+[b]Nearly everything can be switched off.[/b] Press [b]U[/b] (or the [b]TWR[/b] button) for the Squad record window and open [b]Settings[/b]: every big feature has a switch, one slider sets how much new talk you hear, and [b]Record only[/b] turns everything off except your squad's record.
 
 [h2]Your squad's story[/h2]
 [list]
@@ -47,7 +47,7 @@
 [b]More than 20 others[/b] run fine with TWR, Rivalry Core and Fiefdom among them: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861057662]the TWR companion collection[/url].
 
 [h2]Rivals and bounty hunters[/h2]
-Leave someone alive and they may come back, renamed for what you did ([i]Hollin One-Arm[/i]) and stronger each time, maybe carrying the arm you cut off. Spare them and they may call it square. Beat one often enough and they may give up, or ask to join you.
+Leave someone alive and they may come back, renamed for what you did ([i]Hollin One-Arm[/i]) and stronger each time, maybe carrying the arm you cut off. Spare them and they may call it square. Beat one often enough and they may give up, ask to join you, or start keeping count.
 
 [b]Bounty hunters:[/b] push a town too far and it hires a crew to track you down. They rob a beaten squad, then bandage one.
 
@@ -59,12 +59,12 @@ Leave someone alive and they may come back, renamed for what you did ([i]Hollin 
 [*][b]Witnesses and town heat:[/b] towns remember your crimes for a while.
 [*][b]Quests and errands[/b] from townsfolk, and [b]alms and offerings[/b] that warm a faction toward you.
 [*][b]Trophies[/b] in a new neck slot.
-[*][b]Off by default:[/b] moving outlaw camps, raids, map marks for camps and rivals, and more.
+[*][b]Off by default:[/b] moving outlaw camps, raids and more.
 [/list]
 
 [h2]Requirements and install[/h2]
 [list]
-[*][b]MeitouClient 0.17.3 to 0.72 (0.59.2 tested).[/b] Multiplayer needs 0.28 or newer.
+[*][b]MeitouClient 0.25 to 0.72 (0.60 tested).[/b] Multiplayer needs 0.28 or newer.
 [*]Subscribe, then tick [b]LivingWasteland[/b] in the launcher, [b]below[/b] your other mods.
 [*]New game recommended: in an existing save your record starts from zero.
 [*][b]Languages:[/b] English, and nine more by [b]Beep Tofuson[/b] (newest lines still in English).
@@ -84,7 +84,7 @@ Made largely with Claude Code.
 [list]
 [*][b]VlcekM[/b] and the MeitouClient contributors, and the Meitou Discord.
 [*]Fellow modders: [b]BeatTheCount[/b] (NEMORA, Recap, KUO), [b]Beep Tofuson[/b] (Rivalry Core, the neck charm models), [b]Jame / teppuM[/b] (Fiefdom, Living Voices, Execution), [b]PZA[/b] (Supply Lines), [b]LittleSauce[/b] (Excavation), [b]mattresspad[/b], [b]dxseba[/b] and the Meitou Worldbuilding group.
-[*]Players: [b]Lodred[/b] (Kindness remembered), [b]Jack[/b] (found the bounty-hunter bug) and [b]Rake - Draconus[/b] (job marks).
+[*]Players: [b]Lodred[/b] (Kindness remembered), [b]Jack[/b] (bounty-hunter bug), [b]Rake - Draconus[/b] (job marks) and [b]Strawma[/b] (speed).
 [*]Ideas, not code: Walnuts, Azamat97El, DYLAN216 (jailbreaks) and the Squad Autonomy plugin.
 [*]The Kenshi Wiki editors, kenshimap.com and Lo-Fi Games.
 [/list]

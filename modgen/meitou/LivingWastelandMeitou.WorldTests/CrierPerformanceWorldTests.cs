@@ -15,6 +15,7 @@ public class CrierPerformanceWorldTests
         var owner = W.Rec("locals", FcsRecordType.Faction, "Locals");
         var town = W.Rec("market", FcsRecordType.Town, "Market");
         town.References["faction"] = [new("locals", 0, 0, 0)];
+        town.Ints["type"] = 2;                      // a town: nobody cries the news in a nest
         var data = W.Data([owner, town], [new TownPlacement("market-placement", "market", market, null)]);
         var talk = new DialogueSystem(data);
         using var world = W.World();
@@ -31,6 +32,32 @@ public class CrierPerformanceWorldTests
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.True(allocated < 4096, $"An out-of-range crowd allocated {allocated} bytes in a crier pass.");
+    }
+
+    /// <summary>Seen on the bench (2026-12-30): in Rebirth the guards called "News! Fresh news!" at the squad's own slaves.</summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(2, true)]       // on the run: nobody has them
+    public void Nobody_cries_the_news_at_a_slave_of_theirs(int slaveState, bool calls)
+    {
+        var market = new Vector3(14000, 150, 14000);
+        var owner = W.Rec("locals", FcsRecordType.Faction, "Locals");
+        var town = W.Rec("market", FcsRecordType.Town, "Market");
+        town.References["faction"] = [new("locals", 0, 0, 0)];
+        town.Ints["type"] = 2;                      // a town: nobody cries the news in a nest
+        var data = W.Data([owner, town], [new TownPlacement("market-placement", "market", market, null)]);
+        var talk = new DialogueSystem(data);
+        using var world = W.World();
+        var ours = W.Spawn(world, "Leaf", W.Player, market);
+        W.Spawn(world, "Local", data.FactionIndex("locals"), market + new Vector3(120, 0, 0));
+        world.Characters.Cold(ours.Slot)!.SlaveState = (byte)slaveState;
+        world.RunTicks(1);
+        Criers.lastCall.Clear();
+
+        Criers.Look(world, talk, data);
+
+        Assert.Equal(calls, Criers.lastCall.Count > 0);
     }
 
     [Fact]

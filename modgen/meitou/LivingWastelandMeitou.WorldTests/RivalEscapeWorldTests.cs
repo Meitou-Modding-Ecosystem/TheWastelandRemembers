@@ -64,6 +64,41 @@ public class RivalEscapeWorldTests
         Assert.False(Med(world, wick).Dead);
     });
 
+    // Bric3d (Discord, 2026-12-30): "looks like he got demoted, he's now following leader, a chosen"; and a samurai told them the man they had
+    // just beaten up was looking for them
+    [Fact]
+    public void A_rival_leads_their_own_squad_and_the_word_about_one_just_fought_is_late() => Run(_ =>
+    {
+        var (world, rivals, leaf, wick, party) = Beaten();
+        using var w = world;
+        var squad = world.Squads.Find(party.SquadId)!;
+        var chosen = W.Spawn(world, "Holy Chosen", W.Bandits, new Vector3(160, 150, 0), squad: squad.Id);
+        squad.Members.Insert(0, chosen);
+        squad.Leader = chosen;
+        var samurai = W.Spawn(world, "Samurai", W.Bandits, new Vector3(100, 150, 0));
+        world.RunTicks(301);
+        Assert.Equal(wick, squad.Leader);
+        Assert.Equal(3, rivals.SlotValue(world, 0, samurai));            // "Did they find you yet?"
+
+        world.GameHours += 25;                                           // a day on, the usual news again
+        Assert.Equal(1, rivals.SlotValue(world, 0, samurai));
+    });
+
+    // Bric3d (dn): a rival they had patched up "would keep ranting about not wanting to give me a job". The offers and their refusals ("No work
+    // for you") were his faction's, and nothing kept them from a rival.
+    [Fact]
+    public void A_rival_has_no_work_for_the_squad_nor_a_refusal_of_it() => Run(_ =>
+    {
+        var (world, rivals, leaf, wick, party) = Beaten();
+        using var w = world;
+        var squad = world.Squads.Find(party.SquadId)!;
+        var other = W.Spawn(world, "Guard", W.Bandits, new Vector3(100, 150, 0));
+        world.RunTicks(301);
+        Assert.False(LwMod.MayOfferWork(world, wick));
+        Assert.True(LwMod.MayOfferWork(world, other));
+        Assert.True(Pursuit.HuntsPlayer(world, squad.Id));               // and so nor has their squad (OfferGiverWorldTests)
+    });
+
     [Fact]
     public void A_blow_from_the_squad_lifts_the_shield() => Run(_ =>
     {

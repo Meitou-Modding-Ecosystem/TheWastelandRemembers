@@ -15,6 +15,8 @@ public sealed class MemberRecord
     /// <summary>Squadmates who learned all this one could teach them in a skill, and lessons taken from a master (Apprenticeship,
     /// TeachingLink.cs). Saved beside <see cref="SparWins"/> in the format-12 counters.</summary>
     public int Apprentices, MasterLessons;
+    /// <summary>Rivals they had come to fear and beat down all the same (Flesh and Fear, FearLink.cs). Saved the same way.</summary>
+    public int FearsBeaten;
 
     /// <summary>Killers of fallen squadmates this member has killed.</summary>
     public int Avenged;
@@ -105,6 +107,7 @@ public sealed record TitleRule(string Id, string Name, string Scope, string Stat
         "alms" => $"{At} cats given as alms or offerings",
         "rivals_settled" => $"{At} known rivals killed by the squad",
         "spar_wins" => $"win {At} training spars against squadmates",
+        "fears_beaten" => "beat down a rival you had come to fear (with Flesh and Fear)",
         "apprentices" => At == 1 ? "teach a squadmate all you know of a trade (with Apprenticeship)" : $"teach {At} squadmates all you know of a trade (with Apprenticeship)",
         "master_lessons" => At == 1 ? "take a lesson from a master (with Apprenticeship)" : $"take {At} lessons from masters (with Apprenticeship)",
         _ when Stat.StartsWith("hours:", StringComparison.Ordinal) => $"{At} hours {Stat[6..]}",
@@ -376,7 +379,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     /// Raid Commander saw beaten off), and the keys of events already noted, so a reload never notes one twice. Saved (record format 12).</summary>
     readonly SortedDictionary<string, double> crewStats = new(StringComparer.Ordinal);
     // Older helpers preserve unfamiliar named counters in the existing format-12 table.
-    const string SparWinsPrefix = "spar-wins:", ApprenticesPrefix = "apprentices:", MasterLessonsPrefix = "master-lessons:";
+    const string SparWinsPrefix = "spar-wins:", ApprenticesPrefix = "apprentices:", MasterLessonsPrefix = "master-lessons:", FearsBeatenPrefix = "fears-beaten:";
     readonly SortedSet<string> events = new(StringComparer.Ordinal);
     readonly SortedDictionary<string, (string Name, string Member)> captures = new(StringComparer.Ordinal);
     readonly SortedDictionary<string, string> captureKnockouts = new(StringComparer.Ordinal);
@@ -396,6 +399,13 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         if (crewStats.TryGetValue(key, out double was) && was == value) return [];
         crewStats[key] = value;
         return AwardCrew();
+    }
+
+    /// <summary>They beat down a rival they had come to fear.</summary>
+    internal List<string> BeatAFear(string name)
+    {
+        Member(name).FearsBeaten++;
+        return Award(name);
     }
 
     internal List<string> WonSpar(string name)
@@ -800,12 +810,15 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         return said;
     }
 
+    const string FirstFinish = " finished off one of the fallen for the first time.";
+
     /// <summary>The kill just recorded was of someone already down (an execution, or finishing a downed enemy).</summary>
     public List<string> Executed(string killer)
     {
         var m = Member(killer);
         m.Executions++;
-        if (m.Executions == 1) NoteAbout([killer], $"{D(killer)} finished off one of the fallen for the first time.");
+        // the first of the day speaks for the squad: six had a line each in one afternoon (Meitou #4578)
+        if (m.Executions == 1 && !Says(t => t.EndsWith(FirstFinish, StringComparison.Ordinal), Hours, 24)) NoteAbout([killer], D(killer) + FirstFinish);
         return Award(killer);
     }
 
@@ -888,24 +901,39 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         Note(text, hours, place, [name]);
     }
 
-    /// <summary>A member was knocked down in a town: remembered there (once per town).</summary>
+    // The last few times: enough to tell a place that keeps doing it (Bric3d, 2026-12-30: miners beaten up on the way to the mine and back).
+    const int BeatingsKept = 5, BeatenOften = 3;
+    const double OneBeating = 3, OftenWithin = 14 * 24, QuietAfter = 7 * 24, QuietUntil = 21 * 24;
+
+    /// <summary>A member was knocked down in a town: remembered there, the last few times (one beating may put them down more than once).</summary>
     public void DownedIn(string name, string town)
     {
         var m = Member(name);
-        if (!m.Scars.Any(x => x.Kind == "down" && x.Town == town)) AddScar(m, new Scar("down", town, Hours));
+        var before = m.Scars.Where(x => x.Kind == "down" && x.Town == town).ToList();
+        if (before.Any(x => Hours - x.Hours is >= 0 and < OneBeating)) return;
+        if (before.Count >= BeatingsKept) m.Scars.Remove(before[0]);
+        AddScar(m, new Scar("down", town, Hours));
     }
 
     static void AddScar(MemberRecord m, Scar scar)
     {
         m.Scars.Add(scar);
-        if (m.Scars.Count > 12) m.Scars.RemoveAt(m.Scars.FindIndex(x => x.Kind == "down") is >= 0 and var i ? i : 0);
+        if (m.Scars.Count > 24) m.Scars.RemoveAt(m.Scars.FindIndex(x => x.Kind == "down") is >= 0 and var i ? i : 0);
     }
 
-    /// <summary>What this town did to this member: 1 took an arm, 2 took a leg, 3 knocked them down, 0 nothing (the worst one counts).</summary>
+    /// <summary>What this town did to this member: 1 took an arm, 2 took a leg, 3 knocked them down, 0 nothing (the worst one counts). Before all of
+    /// those: 4 it keeps knocking them down (three times in two weeks), 5 it did, but not for a week.</summary>
     public int ScarHere(string name, string? town)
     {
         if (town is null || !members.TryGetValue(name, out var m)) return 0;
         var here = m.Scars.Where(x => string.Equals(x.Town, town, StringComparison.OrdinalIgnoreCase)).ToList();
+        var downs = here.Where(x => x.Kind == "down").Select(x => x.Hours).Order().ToList();
+        if (downs.Count >= BeatenOften && downs[^1] - downs[^BeatenOften] <= OftenWithin)
+        {
+            double since = Hours - downs[^1];
+            if (since is >= 0 and < QuietAfter) return 4;
+            if (since is >= QuietAfter and < QuietUntil) return 5;
+        }
         return here.Any(x => x.Kind == "arm") ? 1 : here.Any(x => x.Kind == "leg") ? 2 : here.Count > 0 ? 3 : 0;
     }
 
@@ -947,7 +975,9 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             var downKeys = fight.Fought.Where(fight.Down.Contains).OrderBy(x => x, StringComparer.Ordinal).ToList();
             var fallenInFight = downKeys.Select(D).ToList();
             // a draw with nobody down is no story: it went into History 17 times in 37 days (Meitou #3428)
-            if (fallenInFight.Count > 0) NoteAbout(downKeys, $"A fight went badly: {Names(fallenInFight)} went down.");
+            // nor are the same people down again the same day: "Rane The Giant went down" four times in one (Meitou #4578)
+            string badly = $"A fight went badly: {Names(fallenInFight)} went down.";
+            if (fallenInFight.Count > 0 && !SaidLately(badly, Hours, 24)) NoteAbout(downKeys, badly);
         }
         else if (!lastStand && fight.EnemiesDown >= BigFight) NoteAbout(standing, $"A fight with {fight.EnemiesDown} down. {NamesInShort(standing.Select(D).ToList())} came through it.");
         foreach (var n in fight.Fought) said.AddRange(Award(n));
@@ -963,7 +993,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
     internal static string NamesInShort(List<string> names) =>
         names.Count <= NamedInShort + 1 ? Names(names) : $"{string.Join(", ", names.Take(NamedInShort))} and {names.Count - NamedInShort} others";
 
-    static string Names(List<string> names) => names.Count switch
+    internal static string Names(List<string> names) => names.Count switch
     {
         0 => "Nobody",
         1 => names[0],
@@ -1225,6 +1255,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         "spar_wins" => m.SparWins,
         "apprentices" => m.Apprentices,
         "master_lessons" => m.MasterLessons,
+        "fears_beaten" => m.FearsBeaten,
         "leaders" => m.LeadersKilled,
         "named" when r.Targets is { Count: > 0 } t => AllNamed(t, m.Named) ? r.At : 0,
         "named" => m.NamedKills,
@@ -1276,6 +1307,30 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         var up = Higher(title);
         return CrewTop(title) || members.Values.Any(m => MemberTop(m, title, up));
     }
+
+    /// <summary>
+    /// The titles a character goes by, the best first: 1 legendary, 2 a named leader killed or caged, 3 the highest rung held of a ladder (four of
+    /// them are for kills), 4 the rest, 5 rungs outgrown. Within 3 the higher rung first, then the newest. The squad's titles come after their own.
+    /// </summary>
+    public IReadOnlyList<(string Id, int Rank, bool Squad)> BestFirst(string name)
+    {
+        if (!members.TryGetValue(name, out var m)) return [];
+        IEnumerable<(string, int, bool)> Sorted(IReadOnlyList<string> held, bool squad) => held
+            .Select((id, i) =>
+            {
+                var rule = rules.FirstOrDefault(r => r.Id == id);
+                var up = Higher(id);
+                int rung = rules.Count(r => Higher(r.Id).Contains(id));
+                int rank = up.Any(held.Contains) ? 5 : rule is null ? 4 : rule.Legendary ? 1
+                    : rule.Stat.StartsWith("named", StringComparison.Ordinal) ? 2 : rung + up.Length > 0 ? 3 : 4;
+                return (Id: id, Rank: rank, Rung: rung, Order: i);
+            })
+            .OrderBy(t => t.Rank).ThenByDescending(t => t.Rank == 3 ? t.Rung : 0).ThenByDescending(t => t.Order).Select(t => (t.Id, t.Rank, squad));
+        return [.. Sorted(m.Titles, false), .. Sorted([.. crewTitles.Where(id => !m.Titles.Contains(id))], true)];
+    }
+
+    /// <summary>A title as it goes after a name: "Moo the Hard Hand", "Moo, Bonepicker".</summary>
+    public static string AfterName(string title) => (title.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? " " : ", ") + title;
 
     /// <summary>Whether that holder has outgrown the title (holds a higher rung of it).</summary>
     public bool Outgrown(string name, string titleId) => Higher(titleId) is var up && (name == "the squad"
@@ -1373,13 +1428,14 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
         foreach (var (k, v) in keyOf.OrderBy(p => p.Key, StringComparer.Ordinal)) { w.Write(k); w.Write(v); w.Write(shown.GetValueOrDefault(v, v)); }
         w.Write(namedHours.Count);
         foreach (var (name, hours) in namedHours) { w.Write(name); w.Write(hours); }
-        w.Write(crewStats.Count + members.Values.Sum(m => (m.SparWins > 0 ? 1 : 0) + (m.Apprentices > 0 ? 1 : 0) + (m.MasterLessons > 0 ? 1 : 0)));
+        w.Write(crewStats.Count + members.Values.Sum(m => (m.SparWins > 0 ? 1 : 0) + (m.Apprentices > 0 ? 1 : 0) + (m.MasterLessons > 0 ? 1 : 0) + (m.FearsBeaten > 0 ? 1 : 0)));
         foreach (var (k, v) in crewStats) { w.Write(k); w.Write(v); }
         foreach (var (name, member) in members)
         {
             if (member.SparWins > 0) { w.Write(SparWinsPrefix + name); w.Write((double)member.SparWins); }
             if (member.Apprentices > 0) { w.Write(ApprenticesPrefix + name); w.Write((double)member.Apprentices); }
             if (member.MasterLessons > 0) { w.Write(MasterLessonsPrefix + name); w.Write((double)member.MasterLessons); }
+            if (member.FearsBeaten > 0) { w.Write(FearsBeatenPrefix + name); w.Write((double)member.FearsBeaten); }
         }
         var saving = new SortedSet<string>(events, StringComparer.Ordinal);
         saving.UnionWith(HistoryKeyEvents());
@@ -1470,6 +1526,11 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
                     if (members.TryGetValue(key[ApprenticesPrefix.Length..], out var member) && value is > 0 and <= int.MaxValue)
                         member.Apprentices = (int)value;
                 }
+                else if (key.StartsWith(FearsBeatenPrefix, StringComparison.Ordinal))
+                {
+                    if (members.TryGetValue(key[FearsBeatenPrefix.Length..], out var member) && value is > 0 and <= int.MaxValue)
+                        member.FearsBeaten = (int)value;
+                }
                 else if (key.StartsWith(MasterLessonsPrefix, StringComparison.Ordinal))
                 {
                     if (members.TryGetValue(key[MasterLessonsPrefix.Length..], out var member) && value is > 0 and <= int.MaxValue)
@@ -1542,6 +1603,7 @@ public sealed class SquadRecord(IReadOnlyList<TitleRule> rules)
             if (m.SparWins > 0) yield return m.SparWins;
             if (m.Apprentices > 0) yield return 1_000_000 + m.Apprentices;
             if (m.MasterLessons > 0) yield return 2_000_000 + m.MasterLessons;
+            if (m.FearsBeaten > 0) yield return 3_000_000 + m.FearsBeaten;
         }
     }
 
