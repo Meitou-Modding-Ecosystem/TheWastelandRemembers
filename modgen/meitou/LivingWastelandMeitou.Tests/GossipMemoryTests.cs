@@ -66,7 +66,9 @@ public class GossipMemoryTests
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.Equal(20000, allowed);
-        Assert.Equal(0, allocated);
+        // under a byte a call: one object a call would be 24 or more. Not exactly 0: the runtime now and then allocates a little of its own when it
+        // recompiles the loop (2,880 bytes in all on the public CI, 2026-12-31)
+        Assert.InRange(allocated, 0, 29999);
     }
 
     [Fact]
