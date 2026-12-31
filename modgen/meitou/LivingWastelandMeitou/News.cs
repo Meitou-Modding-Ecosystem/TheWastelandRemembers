@@ -39,6 +39,8 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     readonly AskMemory said = new();
     readonly Dictionary<(string Where, string Topic), double> topicTold = [];
     readonly BathhouseGuests bathhouse = new();
+    readonly HashSet<int> hostileScratch = [];
+    readonly HashSet<CharacterId> silentScratch = [];
 
     internal void BathhouseParty(World world, Meitou.Simulation.Factions.Platoon party, string change)
     {
@@ -324,6 +326,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
             seen = world;
             byWorld.AddOrUpdate(world, this);
             NightlyHooks.Marks = [];
+            NightlyHooks.InvalidateMarkerCache();
             NightlyHooks.MapHeat = null;
             Refresh(world);
             var silent = data?.Factions.Select((faction, id) => (faction.Name, faction.Id, id))
@@ -336,14 +339,18 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         try { Talk(world); }
         catch (Exception e) { asking.Clear(); LwMod.Log($"ask for news: skipped after an error: {Trouble.Of(e, stack: false)}"); }
         if (world.Tick % PassEvery != 40) return;
-        if (asks is { } hostileSession && HostileFactions(world) is var hostile && hostileSession.Hostile?.SetEquals(hostile) != true)
-            hostileSession.Hostile = hostile;      // the same set while nothing changed: a server sends it to every player
+        if (asks is { } hostileSession)
+        {
+            FillHostileFactions(world, hostileScratch);
+            if (hostileSession.Hostile?.SetEquals(hostileScratch) != true)
+                hostileSession.Hostile = new HashSet<int>(hostileScratch);      // the same set while nothing changed: a server sends it to every player
+        }
         try
         {
             if (asks is { } guestSession)
             {
                 bathhouse.Publish(world, guestSession);
-                PublishSilent(world, guestSession);
+                PublishSilent(world, guestSession, silentScratch);
             }
             NightlyHooks.Marks = LwMod.Settings.MapMarks || LwMod.Settings.JobMarks ? Marks(world) : [];
             NightlyHooks.MapHeat = LwMod.Settings.MapHeat && NightlyHooks.MapHeatRegistered ? MapHeat(world) : null;
@@ -515,16 +522,17 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         return best;
     }
 
-    static void PublishSilent(World world, NightlyHooks.AskSession session)
+    static void PublishSilent(World world, NightlyHooks.AskSession session, HashSet<CharacterId> scratch)
     {
-        HashSet<CharacterId>? silent = null;
+        scratch.Clear();
         var hot = world.Characters.Next;
         for (int s = 0; s < hot.Length; s++)
             if (hot[s].Alive && world.Characters.Cold(s) is { IsPlayer: false, Animal: null } cold &&
                 (WorldKinds.NeverSpeaks(cold.RecordId, playersOwn: false) || Children.Is(world, world.Characters.IdOf(s), cold)))
-                (silent ??= []).Add(world.Characters.IdOf(s));
-        if (silent is null) session.Silent = null;
-        else if (session.Silent is not HashSet<CharacterId> old || !old.SetEquals(silent)) session.Silent = silent;
+                scratch.Add(world.Characters.IdOf(s));
+        if (scratch.Count == 0) session.Silent = null;
+        else if (session.Silent is not HashSet<CharacterId> old || !old.SetEquals(scratch))
+            session.Silent = new HashSet<CharacterId>(scratch);
     }
 
     (int Slot, CharacterCold Cold)? AskSpeaker(World world, CharacterId who)
@@ -542,13 +550,12 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     }
 
     /// <summary>Factions at -30 or worse with the squad (the line Criers.cs and LocalKindness use for "won't talk to you").</summary>
-    IReadOnlySet<int> HostileFactions(World world)
+    void FillHostileFactions(World world, HashSet<int> target)
     {
-        var hostile = new HashSet<int>();
-        if (data is null || world.Player.Faction < 0) return hostile;
+        target.Clear();
+        if (data is null || world.Player.Faction < 0) return;
         for (int f = 0; f < data.Factions.Count; f++)
-            if (f != world.Player.Faction && data.Relations.Get(world.Player.Faction, f) <= -30) hostile.Add(f);
-        return hostile;
+            if (f != world.Player.Faction && data.Relations.Get(world.Player.Faction, f) <= -30) target.Add(f);
     }
 
     /// <summary>Answers a news question with the most important local news the speaker can share.</summary>

@@ -40,16 +40,28 @@ public static class Notices
 
     static readonly Stopwatch clock = Stopwatch.StartNew();
     static readonly List<Notice> shown = [];
+    static volatile int shownCount;
+    internal static bool HasAny => shownCount > 0;
     public static double Now => clock.Elapsed.TotalSeconds;
 
     /// <summary>The notices still on screen, newest first, with their age in seconds.</summary>
     public static List<(Notice N, double Age)> Current()
     {
+        if (shownCount == 0) return [];
         double now = Now;
         lock (shown)
         {
-            shown.RemoveAll(n => now - n.At / 1000.0 > Seconds(n.Kind));
-            return shown.AsEnumerable().Reverse().Select(n => (n, now - n.At / 1000.0)).ToList();
+            for (int i = shown.Count - 1; i >= 0; i--)
+                if (now - shown[i].At / 1000.0 > Seconds(shown[i].Kind)) shown.RemoveAt(i);
+            shownCount = shown.Count;
+            if (shown.Count == 0) return [];
+            var result = new List<(Notice N, double Age)>(shown.Count);
+            for (int i = shown.Count - 1; i >= 0; i--)
+            {
+                var n = shown[i];
+                result.Add((n, now - n.At / 1000.0));
+            }
+            return result;
         }
     }
 
@@ -59,6 +71,7 @@ public static class Notices
         {
             shown.Add(new Notice(text, kind, (long)(Now * 1000)));
             if (shown.Count > Max) shown.RemoveAt(0);
+            shownCount = shown.Count;
             sent.Add((++serial, text, kind));
             if (sent.Count > Max) sent.RemoveAt(0);
             recent = null;
@@ -95,6 +108,7 @@ public static class Notices
             {
                 shown.Add(new Notice(item.Text, item.Kind, (long)(Now * 1000)));
                 if (shown.Count > Max) shown.RemoveAt(0);
+                shownCount = shown.Count;
             }
         }
     }

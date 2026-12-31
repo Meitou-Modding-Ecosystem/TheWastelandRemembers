@@ -12,19 +12,25 @@ namespace LivingWasteland.MeitouMod;
 /// </summary>
 public static class CameraWatch
 {
-    sealed class Seen(Vector3 at, long when)
-    {
-        public readonly Vector3 At = at;
-        public readonly long When = when;
-    }
-
-    static volatile Seen? last;
+    static readonly object gate = new();
+    static Vector3 lastAt;
+    static long lastWhen;
+    static bool hasLast;
 
     /// <summary>The camera's target, or null when Meitou has not told us one in the last few seconds.</summary>
-    public static Vector3? Target => last is { } seen && Environment.TickCount64 - seen.When < 5000 ? seen.At : null;
+    public static Vector3? Target
+    {
+        get
+        {
+            lock (gate) return hasLast && Environment.TickCount64 - lastWhen < 5000 ? lastAt : null;
+        }
+    }
 
     /// <summary>Called by the frame hook.</summary>
-    public static void Look(Vector3 target) => last = new Seen(target, Environment.TickCount64);
+    public static void Look(Vector3 target)
+    {
+        lock (gate) { lastAt = target; lastWhen = Environment.TickCount64; hasLast = true; }
+    }
 
     /// <summary>Registers the frame hook on <paramref name="context"/> when its Meitou has one. Returns whether it did.</summary>
     public static bool Register(object context, Action<string>? log = null)

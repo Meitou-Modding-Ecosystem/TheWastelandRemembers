@@ -4,6 +4,7 @@ using Meitou.Data.Ui;
 using Meitou.Modding;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
+using System.Linq.Expressions;
 using System.Reflection;
 
 namespace LivingWasteland.MeitouMod;
@@ -176,6 +177,18 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         callback.ParameterType.GenericTypeArguments is [_, var result] && result == typeof(UiNode));
     static readonly Type? screenContext = addScreenControls?.GetParameters()[3].ParameterType.GenericTypeArguments[0];
     static readonly PropertyInfo? screenAnchor = screenContext?.GetProperty("Anchor"), screenFrame = screenContext?.GetProperty("Frame");
+    // Compiled once so the per-frame HUD callbacks do not box UiRect via PropertyInfo.GetValue.
+    static readonly Func<object, UiRect>? getScreenAnchor =
+        screenContext is not null && screenAnchor is { PropertyType: var at } && at == typeof(UiRect)
+            ? CompileGetter<UiRect>(screenContext, screenAnchor) : null;
+    static readonly Func<object, UiFrameContext>? getScreenFrame =
+        screenContext is not null && screenFrame is { PropertyType: var ft } && ft == typeof(UiFrameContext)
+            ? CompileGetter<UiFrameContext>(screenContext, screenFrame) : null;
+    static Func<object, T> CompileGetter<T>(Type declaring, PropertyInfo prop)
+    {
+        var arg = Expression.Parameter(typeof(object), "ctx");
+        return Expression.Lambda<Func<object, T>>(Expression.Property(Expression.Convert(arg, declaring), prop), arg).Compile();
+    }
     UiRegistration? reg;
     string overviewOpen = "";
     // when the native overview (map, factions, research) shows our tab-row launcher, the HUD button hides: seen in play (2026-12-04), two
@@ -457,9 +470,10 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
             lastQuery = "";
             foldsVersion++;
         }
-        var history = RecordHost.HistoryText.Split('\n');
+        if (open == wasOpen) return;
         if (open && !wasOpen)
         {
+            var history = RecordHost.HistoryText.Split('\n');
             int fresh = RecordView.NewSince(history, lastTop);
             var seen = RecordHost.AtlasSeen;
             var pages = RecordHost.AtlasPages;
@@ -475,7 +489,13 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
                 since.AddRange(history.Take(Math.Min(fresh, 3)).Select(l => "   " + l));
             }
         }
-        if (!open && wasOpen && history.Length > 0 && history[0] != "No world yet.") lastTop = history[0];
+        else if (!open && wasOpen)
+        {
+            string text = RecordHost.HistoryText;
+            int nl = text.IndexOf('\n');
+            string first = nl >= 0 ? text[..nl] : text;
+            if (first != "No world yet.") lastTop = first;
+        }
         wasOpen = open;
     }
 
@@ -505,8 +525,19 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
     UiNode? BuildOverview(object context)
     {
-        if (screenAnchor?.GetValue(context) is not UiRect anchor ||
-            screenFrame?.GetValue(context) is not UiFrameContext frame) return null;
+        UiRect anchor;
+        UiFrameContext frame;
+        if (getScreenAnchor is not null && getScreenFrame is not null)
+        {
+            anchor = getScreenAnchor(context);
+            frame = getScreenFrame(context);
+        }
+        else if (screenAnchor?.GetValue(context) is UiRect a && screenFrame?.GetValue(context) is UiFrameContext f)
+        {
+            anchor = a;
+            frame = f;
+        }
+        else return null;
 
         overviewSeen = Environment.TickCount64;
         var screen = frame.Viewport;
@@ -539,8 +570,20 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     /// <summary>The square button just above the HUD's build button, the same size as it.</summary>
     UiNode? BuildShortcut(object context)
     {
-        if (!ShowHudButton || screenAnchor?.GetValue(context) is not UiRect anchor ||
-            screenFrame?.GetValue(context) is not UiFrameContext frame) return null;
+        if (!ShowHudButton) return null;
+        UiRect anchor;
+        UiFrameContext frame;
+        if (getScreenAnchor is not null && getScreenFrame is not null)
+        {
+            anchor = getScreenAnchor(context);
+            frame = getScreenFrame(context);
+        }
+        else if (screenAnchor?.GetValue(context) is UiRect a && screenFrame?.GetValue(context) is UiFrameContext f)
+        {
+            anchor = a;
+            frame = f;
+        }
+        else return null;
         float scale = Math.Clamp(frame.Viewport.Height / 1080f, 0.75f, 2.5f), gap = 3 * scale;
         if (anchor.Y - anchor.Height < frame.Viewport.Y || anchor.Height <= gap * 2) return null;
         float bw = anchor.Width, bh = anchor.Height;
@@ -585,8 +628,16 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     /// <summary>The overlay for one frame. A throw here (outside the window's own guard: keys, the button, notices) would reach Meitou's
     /// `UiHost`, which logs it and drops everything we drew, every frame: 19,645 lines in one session of a de log (2026-12-21). So it is
     /// caught here, logged once, and the frame draws nothing.</summary>
-    UiNode Build(UiFrameContext ctx) =>
-        Guarded(() => BuildFrame(ctx), () => new UiNode(reg!.Key("root")) { Pickable = false }, buildFailures);
+    UiNode Build(UiFrameContext ctx)
+    {
+        try { return BuildFrame(ctx); }
+        catch (Exception error)
+        {
+            var e = error.GetBaseException();
+            if (buildFailures.Add($"{e.GetType().Name}: {e.Message}")) RecordHost.Log($"squad record: the overlay failed to draw and is left out ({e})");
+            return new UiNode(reg!.Key("root")) { Pickable = false };
+        }
+    }
 
     /// <summary>The overlay failures already logged this session (by exception type and message).</summary>
     readonly HashSet<string> buildFailures = [];
@@ -629,8 +680,17 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
         return root;
     }
 
-    static readonly System.Reflection.PropertyInfo[] NodeStrings = typeof(UiNode).GetProperties()
-        .Where(p => p.PropertyType == typeof(string) && p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0).ToArray();
+    static readonly (string Name, Func<UiNode, string?> Get, Action<UiNode, string?> Set)[] NodeStrings =
+        typeof(UiNode).GetProperties()
+            .Where(p => p.PropertyType == typeof(string) && p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0)
+            .Select(p =>
+            {
+                var node = Expression.Parameter(typeof(UiNode), "node");
+                var value = Expression.Parameter(typeof(string), "value");
+                var get = Expression.Lambda<Func<UiNode, string?>>(Expression.Property(node, p), node).Compile();
+                var set = Expression.Lambda<Action<UiNode, string?>>(Expression.Assign(Expression.Property(node, p), value), node, value).Compile();
+                return (p.Name, get, set);
+            }).ToArray();
     static readonly HashSet<string> nullFixesTold = [];
 
     /// <summary>Meitou's layout reads every string of a node without a null check (Image, Portrait, Tooltip, Text, Style). A null one
@@ -640,23 +700,26 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
     internal static int Sanitize(UiNode node)
     {
         int fixedCount = 0;
-        foreach (var prop in NodeStrings)
+        var props = NodeStrings;
+        for (int i = 0; i < props.Length; i++)
         {
-            if (prop.GetValue(node) is not null) continue;
-            prop.SetValue(node, "");
+            if (props[i].Get(node) is not null) continue;
+            props[i].Set(node, "");
             fixedCount++;
-            if (nullFixesTold.Add($"{node.Kind} {prop.Name}"))
+            if (nullFixesTold.Add($"{node.Kind} {props[i].Name}"))
             {
-                RecordHost.Log($"squad record: a {node.Kind} node had no {prop.Name}; drawn empty");
+                RecordHost.Log($"squad record: a {node.Kind} node had no {props[i].Name}; drawn empty");
             }
         }
-        foreach (var child in node.Children) fixedCount += Sanitize(child);
+        var children = node.Children;
+        for (int i = 0; i < children.Count; i++) fixedCount += Sanitize(children[i]);
         return fixedCount;
     }
 
     /// <summary>The floating notices (Notices.cs): newest on top, each fading out over its last second.</summary>
     void AddNotices(UiNode root, UiFrameContext ctx, float s)
     {
+        if (!Notices.HasAny) return;
         var list = Notices.Current();
         if (list.Count == 0) return;
         var screen = ctx.Viewport;
@@ -689,18 +752,28 @@ public sealed class StatsUi(string id = "livingwasteland") : IUiExtension
 
     static float MeasuredWidth(UiFrameContext ctx, string text, float scale)
     {
+        // MethodInfo.Invoke wrapped any Measurer failure in TargetInvocationException; the compiled delegate throws it directly.
+        // Either way fall back to 0 (the length estimate) rather than letting the overlay's outer guard drop the whole frame.
         try { return Measure(ctx, text, scale); }
-        catch (System.Reflection.TargetInvocationException) { return 0; }
-        catch (ArgumentException) { return 0; }
+        catch (Exception) { return 0; }
     }
 
     // UiFrameContext.Measure (Meitou 0.23+) is newer than this build's 0.17.3 floor: bound by reflection; 0 (the old estimate) without it.
     static readonly System.Reflection.MethodInfo? measure =
         typeof(UiFrameContext).GetMethod("Measure", [typeof(string), typeof(string), typeof(float)]) is { ReturnType: var rt } m &&
         rt == typeof(System.Numerics.Vector2) ? m : null;
+    static readonly Func<UiFrameContext, string, string, float, System.Numerics.Vector2>? measureFn = BindMeasure();
+
+    static Func<UiFrameContext, string, string, float, System.Numerics.Vector2>? BindMeasure()
+    {
+        if (measure is null) return null;
+        try { return measure.CreateDelegate<Func<UiFrameContext, string, string, float, System.Numerics.Vector2>>(); }
+        catch (Exception) { return null; }
+    }
 
     static float Measure(UiFrameContext ctx, string text, float scale) =>
-        measure?.Invoke(ctx, [text, "Kenshi_StandardFont_Medium", scale]) is System.Numerics.Vector2 v ? v.X : 0;
+        measureFn is not null ? measureFn(ctx, text, "Kenshi_StandardFont_Medium", scale).X
+        : measure?.Invoke(ctx, [text, "Kenshi_StandardFont_Medium", scale]) is System.Numerics.Vector2 v ? v.X : 0;
 
     static readonly System.Numerics.Vector4 SkillInk = new(0.96f, 0.83f, 0.46f, 1f), UpInk = new(0.48f, 0.86f, 0.45f, 1f), DownInk = new(0.92f, 0.42f, 0.36f, 1f),
         GraveInk = new(0.86f, 0.84f, 0.78f, 1f);

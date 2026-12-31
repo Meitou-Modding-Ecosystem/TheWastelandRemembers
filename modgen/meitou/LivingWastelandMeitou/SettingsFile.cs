@@ -5,6 +5,7 @@
 // file of our own (%LocalAppData%\Meitou\mods\<mod>.settings.txt, "key=value" lines) and put it back on load, after Meitou's. A change on
 // Meitou's page is written there too (the group's Changed event), so the two never disagree for long.
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Reflection;
 using Meitou.Modding;
 
@@ -164,15 +165,48 @@ public static class SettingsFile
 
     static readonly PropertyInfo? ruled = typeof(ModSetting).GetProperty("Ruled");
     static readonly PropertyInfo? keptText = typeof(ModSetting).GetProperty("KeptText", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+    static readonly Func<ModSetting, bool>? getRuled = BindRuled();
+    static readonly Func<ModSetting, string?>? getKeptText = BindKeptText();
+
+    static Func<ModSetting, bool>? BindRuled()
+    {
+        if (ruled is null || ruled.PropertyType != typeof(bool)) return null;
+        var st = Expression.Parameter(typeof(ModSetting), "st");
+        return Expression.Lambda<Func<ModSetting, bool>>(Expression.Property(st, ruled), st).Compile();
+    }
+
+    static Func<ModSetting, string?>? BindKeptText()
+    {
+        if (keptText is null || keptText.PropertyType != typeof(string)) return null;
+        var st = Expression.Parameter(typeof(ModSetting), "st");
+        return Expression.Lambda<Func<ModSetting, string?>>(Expression.Property(st, keptText), st).Compile();
+    }
 
     /// <summary>Whether a server's values stand in for the player's own now (Meitou 0.53 and later).</summary>
-    internal static bool Ruled => ServerDecides && Group is { } group && group.Settings.Any(st => ruled?.GetValue(st) is true);
+    internal static bool Ruled
+    {
+        get
+        {
+            if (!ServerDecides || Group is not { } group || ruled is null) return false;
+            var settings = group.Settings;
+            if (getRuled is not null)
+            {
+                for (int i = 0; i < settings.Count; i++)
+                    if (getRuled(settings[i])) return true;
+                return false;
+            }
+            for (int i = 0; i < settings.Count; i++)
+                if (ruled.GetValue(settings[i]) is true) return true;
+            return false;
+        }
+    }
 
     /// <summary>The player's own values while a server's stand in for them, else null: what our file is written from.</summary>
     static Dictionary<string, string>? Own() => ownValues is { } own ? Kept(own)
         : Ruled ? Group!.Settings.ToDictionary(st => st.Key, KeptText, StringComparer.Ordinal) : null;     // a host's and admins' changes on their own server are in it
 
-    static string KeptText(ModSetting st) => keptText?.GetValue(st) as string ?? DefaultText(st);
+    static string KeptText(ModSetting st) =>
+        (getKeptText is not null ? getKeptText(st) : keptText?.GetValue(st) as string) ?? DefaultText(st);
 
     const int SettleFrames = 30;
     static int settling, frames, savedKept;

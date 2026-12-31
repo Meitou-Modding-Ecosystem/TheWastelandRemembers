@@ -10,6 +10,7 @@ internal sealed class CompanionMemorials
     internal const int Battles = 10;
     readonly record struct Memorial(string Name, double Hours, string Place, bool Decorated);
     readonly List<Memorial> fallen = [];
+    internal int Version { get; private set; }
 
     internal static void Survived(World world, SquadRecord record, string key)
     {
@@ -20,6 +21,7 @@ internal sealed class CompanionMemorials
         record.SetCrewStat(count, total);
         if (total < Battles) return;
         member.Titles.Add(SquadRecord.CompanionTitleId);
+        record.BumpCatalogVersion();
         string line = $"{record.Display(key)} is now known as {SquadRecord.CompanionTitleName}.";
         record.Note(line, world.GameHours, record.Place);
         if (RecordHost.Announce()) world.PostShown(line);
@@ -38,6 +40,7 @@ internal sealed class CompanionMemorials
         bool titled = record.Member(key).Titles.Contains(SquadRecord.CompanionTitleId);
         if (book.fallen.Count >= Capacity) book.fallen.RemoveAt(0);
         book.fallen.Add(new(animal.Name, world.GameHours, place, titled));
+        book.Version++;
         string line = town is null ? $"{animal.Name}, a companion of the squad, died in {place}." : $"{animal.Name}, a companion of the squad, died at {place}.";
         record.Note(line, world.GameHours, place);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "fallen", line);

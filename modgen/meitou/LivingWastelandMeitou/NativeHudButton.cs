@@ -56,6 +56,12 @@ public static class NativeHudButton
     static Func<bool> Watch(object api, string id, int rows)
     {
         object? host = null;
+        Type? cachedHostType = null;
+        Func<object, System.Collections.IEnumerable?>? getButtons = null;
+        Type? cachedButtonType = null;
+        Func<object, bool>? getFaulted = null;
+        Func<object, string?>? getId = null;
+
         if (api.GetType().GetField("Pending", Any)?.GetValue(api) is System.Collections.IList pending &&
             pending.GetType().GenericTypeArguments is [var commit])
         {
@@ -65,16 +71,47 @@ public static class NativeHudButton
         }
         return () =>
         {
+            var currentHost = host;
+            if (currentHost is null) return false;
             try
             {
-                if (host?.GetType().GetField("_navButtons", Any)?.GetValue(host) is not System.Collections.IEnumerable buttons) return false;
-                int place = 0;
-                foreach (object button in buttons)
+                // Checked live (like the old reflection scan, without its reflection): a dock button faulting or registering mid-frame
+                // changes our place at once, and a delayed answer would show two Squad record buttons or hide both.
+                var hostType = currentHost.GetType();
+                if (cachedHostType != hostType)
                 {
-                    object? Of(string name) => button.GetType().GetProperty(name, Any)?.GetValue(button);
-                    if (Of("Faulted") is true) continue;
-                    if (Of("Id") is string its && its == id) return place < rows;
-                    place++;
+                    cachedHostType = hostType;
+                    getButtons = null;
+                    if (hostType.GetField("_navButtons", Any) is { } field)
+                    {
+                        var h = Expression.Parameter(typeof(object), "host");
+                        getButtons = Expression.Lambda<Func<object, System.Collections.IEnumerable?>>(
+                            Expression.TypeAs(Expression.Field(Expression.Convert(h, hostType), field), typeof(System.Collections.IEnumerable)), h).Compile();
+                    }
+                }
+                if (getButtons?.Invoke(currentHost) is { } buttons)
+                {
+                    int place = 0;
+                    foreach (object button in buttons)
+                    {
+                        if (button is null) continue;
+                        var buttonType = button.GetType();
+                        if (cachedButtonType != buttonType)
+                        {
+                            cachedButtonType = buttonType;
+                            getFaulted = null;
+                            getId = null;
+                            var b = Expression.Parameter(typeof(object), "button");
+                            if (buttonType.GetProperty("Faulted", Any) is { PropertyType: var ft } fp && ft == typeof(bool))
+                                getFaulted = Expression.Lambda<Func<object, bool>>(Expression.Property(Expression.Convert(b, buttonType), fp), b).Compile();
+                            if (buttonType.GetProperty("Id", Any) is { PropertyType: var it } ip && it == typeof(string))
+                                getId = Expression.Lambda<Func<object, string?>>(Expression.Property(Expression.Convert(b, buttonType), ip), b).Compile();
+                        }
+                        if (getFaulted is not null ? getFaulted(button) : buttonType.GetProperty("Faulted", Any)?.GetValue(button) is true) continue;
+                        string? its = getId is not null ? getId(button) : buttonType.GetProperty("Id", Any)?.GetValue(button) as string;
+                        if (its == id) return place < rows;
+                        place++;
+                    }
                 }
             }
             catch (Exception) { }

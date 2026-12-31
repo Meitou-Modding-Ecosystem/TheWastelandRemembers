@@ -34,8 +34,14 @@ public sealed class OwnVoiceSystem : ITickSystem, IModSaveData, IStateHashed
         var (rests, secret, of) = VoiceMemory.Asks(value);
         if (!rests && secret == 0 || For(world)?.Voices is not { } voices || !world.Characters.TryResolveNext(speaker, out int slot)
             || world.Characters.Cold(slot) is not { } cold) return true;
-        if (rests && !TalkPacer.Exempting && !cold.IsPlayer && !voices.Rested(speaker.ToString(), cold.Name, world.GameHours)) return false;
-        return secret == 0 || voices.SecretOf(GossipLink.Key(world, speaker), of) == secret;
+        if (rests && !TalkPacer.Exempting && !cold.IsPlayer && voices.HasSpokenName(cold.Name) &&
+            !voices.Rested(speaker.ToString(), cold.Name, world.GameHours)) return false;
+        if (secret == 0) return true;
+        Span<char> keyBuffer = stackalloc char[128];
+        int secretOf = GossipLink.TryFormatKey(speaker, cold, keyBuffer, out int written)
+            ? voices.SecretOf(keyBuffer[..written], of)
+            : voices.SecretOf(GossipLink.Key(world, speaker), of);
+        return secretOf == secret;
     }
 
     /// <summary>A line of ours is said (its effect, or a rumour's). Whoever lets a secret slip gets a lasting id, so it's still theirs after a save.</summary>

@@ -35,7 +35,13 @@ public static class UiInput
             var draw = Painter()?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 .FirstOrDefault(m => m.Name == "Draw" && m.GetParameters().Any(p => p.ParameterType == typeof(Vector2)));
             if (draw is null) log("settings hover: the UI painter was not found; hover descriptions are off (click a setting's name instead)");
-            else harmony.Patch(draw, prefix: new HarmonyMethod(typeof(UiInput).GetMethod(nameof(DrawPrefix), BindingFlags.Static | BindingFlags.NonPublic)));
+            else
+            {
+                // Prefer a typed positional prefix so every frame avoids Harmony boxing all arguments into object[].
+                int mouseIndex = Array.FindIndex(draw.GetParameters(), p => p.ParameterType == typeof(Vector2));
+                string prefixName = mouseIndex is >= 0 and <= 5 ? "DrawPrefix" + mouseIndex : nameof(DrawPrefix);
+                harmony.Patch(draw, prefix: new HarmonyMethod(typeof(UiInput).GetMethod(prefixName, BindingFlags.Static | BindingFlags.NonPublic)));
+            }
         }
         catch (Exception e) { log($"settings hover: patching failed ({e.GetBaseException().Message}); hover descriptions are off"); }
 
@@ -76,12 +82,24 @@ public static class UiInput
         return null;
     }
 
+    static void RecordMouse(Vector2 v)
+    {
+        if (v.X >= 0 && v.Y >= 0) { mx = v.X; my = v.Y; HasMouse = true; }
+    }
+
+    static void DrawPrefix0(Vector2 __0) => RecordMouse(__0);
+    static void DrawPrefix1(Vector2 __1) => RecordMouse(__1);
+    static void DrawPrefix2(Vector2 __2) => RecordMouse(__2);
+    static void DrawPrefix3(Vector2 __3) => RecordMouse(__3);
+    static void DrawPrefix4(Vector2 __4) => RecordMouse(__4);
+    static void DrawPrefix5(Vector2 __5) => RecordMouse(__5);
+
     static void DrawPrefix(object[] __args)
     {
         foreach (var a in __args)
             if (a is Vector2 v)
             {
-                if (v.X >= 0 && v.Y >= 0) { mx = v.X; my = v.Y; HasMouse = true; }
+                RecordMouse(v);
                 return;
             }
     }

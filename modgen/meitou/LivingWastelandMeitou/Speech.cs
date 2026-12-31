@@ -41,6 +41,15 @@ public static class Speech
 
     static readonly ConditionalWeakTable<World, Held> held = new();
     static readonly FieldInfo? barks = typeof(World).GetField("_barks", BindingFlags.Instance | BindingFlags.NonPublic);
+    static readonly Func<World, Dictionary<CharacterId, (string Text, long Until)>?>? getBarks = BindBarks();
+
+    static Func<World, Dictionary<CharacterId, (string Text, long Until)>?>? BindBarks()
+    {
+        if (barks is null || barks.FieldType != typeof(Dictionary<CharacterId, (string Text, long Until)>)) return null;
+        var world = System.Linq.Expressions.Expression.Parameter(typeof(World), "world");
+        return System.Linq.Expressions.Expression.Lambda<Func<World, Dictionary<CharacterId, (string Text, long Until)>?>>(
+            System.Linq.Expressions.Expression.Field(world, barks), world).Compile();
+    }
 
     /// <summary>Says <paramref name="line"/> over <paramref name="who"/> now if they are quiet; otherwise holds it. Returns whether it was said now.</summary>
     public static bool Say(World world, CharacterId who, string line)
@@ -100,8 +109,11 @@ public static class Speech
 
     /// <summary>Whether <paramref name="who"/> has an unexpired <c>World.Bark</c> up, ours or another mod's. A dialogue line hides it: on entering a town
     /// ours came up one tick after Living Voices' over the same head, and only the answer to theirs was seen (the real-world bench, 2026-12-27).</summary>
-    internal static bool Barking(World world, CharacterId who) =>
-        barks?.GetValue(world) is Dictionary<CharacterId, (string Text, long Until)> up && up.TryGetValue(who, out var bark) && bark.Until > world.Tick;
+    internal static bool Barking(World world, CharacterId who)
+    {
+        var up = getBarks is not null ? getBarks(world) : barks?.GetValue(world) as Dictionary<CharacterId, (string Text, long Until)>;
+        return up is not null && up.TryGetValue(who, out var bark) && bark.Until > world.Tick;
+    }
 
     /// <summary>Whether <paramref name="who"/> has a dialogue bubble or an unexpired bark up.</summary>
     public static bool Speaking(World world, CharacterId who)
