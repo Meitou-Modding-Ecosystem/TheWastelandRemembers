@@ -110,7 +110,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     }
@@ -180,7 +180,7 @@
    "if": [
     {
      "cond": "DC_RELATIONS",
-     "who": "me",
+     "who": "target",
      "cmp": "<",
      "value": 40
     }

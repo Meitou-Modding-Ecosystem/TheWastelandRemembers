@@ -6,8 +6,7 @@
    "id": "pc_hn_talk",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -51,7 +50,7 @@
    "lines": [
     {
      "say": [
-      "Brother, I'm no heretic. I said one wrong thing at the wrong table, that's all.",
+      "I'm no heretic, /BROTHER/. I said one wrong thing at the wrong table, that's all.",
       "Okran sees every cell. He must be looking elsewhere.",
       "I have recanted twice. They want a third that I mean.",
       "Don't speak to me where the paladins can see.",
@@ -67,8 +66,7 @@
    "id": "pc_hn_captive",
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -126,8 +124,7 @@
    "id": "pc_hn_passing",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -172,7 +169,7 @@
    "lines": [
     {
      "say": [
-      "Brother! Say my name at the gate. Only once.",
+      "Say my name at the gate, /BROTHER/. Only once.",
       "Pray for me. Pray loudly. Someone important might hear.",
       "Don't look at me. Look at the paladins. They're the ones who decide.",
       "A little water, a little mercy. Either one will do.",
@@ -186,8 +183,7 @@
    "id": "pc_hn_hostile",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -241,8 +237,7 @@
    "id": "pc_hn_lockpick",
    "event": "EV_UNLOCK_MY_CAGE_ATTEMPT",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -291,8 +286,7 @@
    "id": "pc_hn_freed",
    "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -351,8 +345,7 @@
    "id": "pc_hn_released",
    "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -442,8 +435,7 @@
    "id": "pc_hn_waking",
    "event": "EV_GET_UP_PEACE",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -478,7 +470,7 @@
     {
      "say": [
       "Not a dream. Still the stone.",
-      "Brother? No. Only the wall.",
+      "Is someone there? No. Only the wall.",
       "I dreamed of the fields. The light was warm there.",
       "My head. What did they hit me with? Never mind.",
       "Awake again. I thought sleep would be a mercy, but it keeps ending."
@@ -490,8 +482,7 @@
    "id": "pc_hn_healed_captor",
    "event": "EV_BEING_HEALED_FINISHED",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -547,8 +538,7 @@
    "id": "pc_hn_healed_stranger",
    "event": "EV_BEING_HEALED_FINISHED",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -592,7 +582,7 @@
    "lines": [
     {
      "say": [
-      "You heal a heretic, brother. Is that allowed? It feels allowed.",
+      "You heal a heretic, /BROTHER/. Is that allowed? It feels allowed.",
       "The light thanks you, and so do I.",
       "Strange, being touched without being struck.",
       "Go carefully. Mercy is a crime in some corridors."
@@ -604,8 +594,7 @@
    "id": "pc_hn_marked",
    "event": "EV_MARKED_FOR_DEATH",
    "factions": [
-    "The Holy Nation",
-    "Okranites"
+    "The Holy Nation"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -812,7 +801,7 @@
    "lines": [
     {
      "say": [
-      "You. Flatskin. Walk on. A Shek in a cage is no sight for you.",
+      "You. Walk on, /FLATSKIN/. A Shek in a cage is no sight for you.",
       "I don't beg. I say: open it, once, and with respect.",
       "If you fear my kin, free me. If you don't, free me also.",
       "Walk past if you must. Remember that I was standing.",
@@ -1864,7 +1853,7 @@
       "Repairs accepted. I have nothing to pay with but notice.",
       "You fixed me. I didn't ask.",
       "That was kind. I'll log it.",
-      "I'm whole enough. Thank you, human."
+      "I'm whole enough. Thank you, stranger."
      ]
     }
    ]
@@ -2256,6 +2245,56 @@
    ]
   },
   {
+   "id": "pc_prince_lockpick",
+   "event": "EV_UNLOCK_MY_CAGE_ATTEMPT",
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "packages": [
+    "Npc HIVER Worker - Complete Package",
+    "Npc HIVER Southern",
+    "Npc HIVER Queen's soldier ",
+    "Npc HIVER Ronin - Complete Package",
+    "Npc Hiver (World State- Queen is dead)",
+    "Npc TOUGH Merc Escape 4",
+    "Npc TOUGH Escape Holy 4",
+    "Npc THUG Escapes 2",
+    "Npc OUTLAW Escapes 4",
+    "Npc NINJA Escape 4",
+    "Npc CIVILIAN Basic 1",
+    "Npc MILITARY Basic 1",
+    "Npc PRIEST Basic 1",
+    "Npc NOBLE Basic 1",
+    "Npc TOUGH Merc Basic 1",
+    "Npc THUG / bandit - Base 1",
+    "Npc OUTLAW Basic 1",
+    "starving bandits",
+    "Drifter squad",
+    "base slave"
+   ],
+   "if": [
+    {
+     "cond": "DC_HAS_TAG",
+     "who": "target",
+     "value": 0,
+     "tag": 5
+    }
+   ],
+   "chance": 70,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "You've done this before. I'd like to ask where. Later.",
+      "Left a little. No, my left. I've had days to study that lock.",
+      "Do keep going. I've run out of things to count in here.",
+      "I've a hundred questions and I'm asking none of them. Work."
+     ]
+    }
+   ]
+  },
+  {
    "id": "pc_hive_freed",
    "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
    "races": [
@@ -2314,6 +2353,66 @@
       "Open. We go now. We go quietly. Thank you.",
       "We'll find the Hive. Or the Hive will find us. We don't mind which.",
       "You gave us air. We are not used to it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pc_prince_freed",
+   "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "packages": [
+    "Npc HIVER Worker - Complete Package",
+    "Npc HIVER Southern",
+    "Npc HIVER Queen's soldier ",
+    "Npc HIVER Ronin - Complete Package",
+    "Npc Hiver (World State- Queen is dead)",
+    "Npc TOUGH Merc Escape 4",
+    "Npc TOUGH Escape Holy 4",
+    "Npc THUG Escapes 2",
+    "Npc OUTLAW Escapes 4",
+    "Npc NINJA Escape 4",
+    "Npc CIVILIAN Basic 1",
+    "Npc MILITARY Basic 1",
+    "Npc PRIEST Basic 1",
+    "Npc NOBLE Basic 1",
+    "Npc TOUGH Merc Basic 1",
+    "Npc THUG / bandit - Base 1",
+    "Npc OUTLAW Basic 1",
+    "starving bandits",
+    "Drifter squad",
+    "base slave"
+   ],
+   "if": [
+    {
+     "cond": "DC_HAS_TAG",
+     "who": "target",
+     "value": 0,
+     "tag": 5
+    },
+    {
+     "cond": "DC_IS_IN_LOCKED_CAGE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_WEARING_LOCKED_SHACKLES",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "chance": 55,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "Open. I had four theories about how this would end. You weren't one of them.",
+      "Thank you. Now, which way did they bring me in? I'd like to leave by another.",
+      "I'll remember this. I remember everything. It's a nuisance, mostly.",
+      "Free. I ought to have more to say about it. Give me a day."
      ]
     }
    ]
@@ -2381,6 +2480,76 @@
       "We don't understand. You kept. Now you let go.",
       "We'll go. We won't look back. We'll look back once.",
       "Thank you. We're confused. We're grateful and confused."
+     ],
+     "effects": [
+      [
+       "DA_RUN_AWAY",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pc_prince_released",
+   "event": "EV_UNLOCK_MY_CAGE_OR_SHACKLES",
+   "races": [
+    "Hive Prince",
+    "Hive Prince South Hive"
+   ],
+   "packages": [
+    "Npc HIVER Worker - Complete Package",
+    "Npc HIVER Southern",
+    "Npc HIVER Queen's soldier ",
+    "Npc HIVER Ronin - Complete Package",
+    "Npc Hiver (World State- Queen is dead)",
+    "Npc TOUGH Merc Escape 4",
+    "Npc TOUGH Escape Holy 4",
+    "Npc THUG Escapes 2",
+    "Npc OUTLAW Escapes 4",
+    "Npc NINJA Escape 4",
+    "Npc CIVILIAN Basic 1",
+    "Npc MILITARY Basic 1",
+    "Npc PRIEST Basic 1",
+    "Npc NOBLE Basic 1",
+    "Npc TOUGH Merc Basic 1",
+    "Npc THUG / bandit - Base 1",
+    "Npc OUTLAW Basic 1",
+    "starving bandits",
+    "Drifter squad",
+    "base slave"
+   ],
+   "if": [
+    {
+     "cond": "DC_HAS_TAG",
+     "who": "target",
+     "value": 1,
+     "tag": 5
+    },
+    {
+     "cond": "DC_IS_PLAYER",
+     "who": "target",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_IN_LOCKED_CAGE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_WEARING_LOCKED_SHACKLES",
+     "who": "me",
+     "value": 0
+    }
+   ],
+   "chance": 60,
+   "repeat": 2,
+   "lines": [
+    {
+     "say": [
+      "You put me in and now you let me out. I don't follow the reasoning. I won't ask for it.",
+      "I'm free to go? Then I'll go, before you think about it any longer.",
+      "Curious. You had me, and you opened the door. I'll be puzzling over that for years."
      ],
      "effects": [
       [
@@ -3446,8 +3615,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3505,8 +3673,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3563,8 +3730,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3621,8 +3787,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3673,8 +3838,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3721,8 +3885,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3779,8 +3942,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3847,8 +4009,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3893,8 +4054,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -3944,8 +4104,7 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Free Traders",
-    "Imperial Lords"
+    "Free Traders"
    ],
    "packages": [
     "Npc TOUGH Merc Escape 4",
@@ -5591,7 +5750,7 @@
       "Is that cargo breathing? Four hundred and fifty cats and I never saw it.",
       "Fresh stock on your shoulder. Four hundred and fifty, no papers, no names.",
       "You carry like someone who wants rid. Four hundred and fifty, cash.",
-      "Don't tell me who he was. Four hundred and fifty, and the name stays with you.",
+      "Don't tell me who that was. Four hundred and fifty, and the name stays with you.",
       "I can use another back. Four hundred and fifty. Fair, by any trader's measure."
      ],
      "then": [
@@ -5599,7 +5758,7 @@
        "say": [
         "Agreed.",
         "Sold.",
-        "He's yours."
+        "All yours."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "effects": [
@@ -5615,9 +5774,9 @@
        "then": [
         {
          "say": [
-          "Good. Set him down. Walk away lighter.",
-          "Pleasure. Don't come back asking where he went.",
-          "Done. He's ours now. Go and spend it.",
+          "Good. Set the load down. Walk away lighter.",
+          "Pleasure. Don't come back asking where this one went.",
+          "Done. This one's ours now. Go and spend it.",
           "Cash for flesh. It is an old arrangement."
          ],
          "pct": 0
@@ -5627,17 +5786,17 @@
       },
       {
        "say": [
-        "He's not for sale.",
+        "Not for sale.",
         "Not today."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "then": [
         {
          "say": [
-          "Then stop dangling him in front of me.",
+          "Then stop dangling the goods in front of me.",
           "Your loss. There are other posts.",
-          "Suit yourself. Carry him. He will get heavier.",
-          "No? Then why show him? Move along."
+          "Suit yourself. Carry on carrying. They only get heavier.",
+          "No? Then why show me? Move along."
          ],
          "pct": 0
         }
@@ -5653,10 +5812,10 @@
        "then": [
         {
          "say": [
-          "Four fifty is the price. Take it, or carry him to the next post.",
+          "Four fifty is the price. Take it, or carry your load to the next post.",
           "I don't haggle with merchandise I haven't touched yet.",
           "It is what the book says. Take it or leave it.",
-          "Ask the next buyer. Come back when he laughs."
+          "Ask the next buyer. Come back when they laugh."
          ],
          "pct": 0
         }
@@ -5721,17 +5880,17 @@
     {
      "say": [
       "That one worth anything? Three hundred cats, no questions.",
-      "Heavy, ain't he? Three hundred and I take the weight off you.",
+      "Heavy, ain't it? Three hundred and I take the weight off you.",
       "Hunters pay on delivery. Three hundred.",
-      "Three hundred. That ain't generous. That's what he is worth to people like us.",
-      "I'll take him. Three hundred. Do not haggle, my hands are busy."
+      "Three hundred. That ain't generous. That's what a body's worth to people like us.",
+      "I'll take this one. Three hundred. Don't haggle, my hands are busy."
      ],
      "then": [
       {
        "say": [
         "Agreed.",
         "Sold.",
-        "He's yours."
+        "All yours."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "effects": [
@@ -5748,7 +5907,7 @@
         {
          "say": [
           "Done. Easiest three hundred I paid this month.",
-          "Good. Now go before he wakes.",
+          "Good. Now go, before somebody wakes.",
           "Cats for the carcass. Fair trade.",
           "Pleasure doing business. Never saw you."
          ],
@@ -5759,15 +5918,15 @@
       },
       {
        "say": [
-        "He's not for sale.",
+        "Not for sale.",
         "Not today."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "then": [
         {
          "say": [
-          "Then don't wave him around.",
-          "Fine. Keep him. He will stink by morning.",
+          "Then don't wave the goods around.",
+          "Fine. Keep your prize. It'll stink by morning.",
           "Your funeral. Not mine.",
           "Nobody asked you to stand here, then."
          ],
@@ -5786,7 +5945,7 @@
         {
          "say": [
           "Three hundred. That's the price. I don't climb.",
-          "More? He's a weight, not a prize.",
+          "More? That's a weight, not a prize.",
           "You can argue with the next hunter.",
           "Three hundred. Final. Not a copper more."
          ],
@@ -5801,6 +5960,11 @@
   },
   {
    "id": "pc_buy_hn",
+   "lw_if": [
+    {
+     "at_rebirth": 0
+    }
+   ],
    "event": "EV_PLAYER_TALK_TO_ME",
    "factions": [
     "The Holy Nation"
@@ -5907,7 +6071,30 @@
           "The Inquisitorium thanks you.",
           "Blessed be the one who delivers. Take your due."
          ],
-         "pct": 0
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Okran remembers a faithful hand.",
+          "Go in light. The price is paid.",
+          "The Inquisitorium thanks you.",
+          "Blessed be the one who delivers. Take your due."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
         }
        ],
        "pct": 0
@@ -5926,10 +6113,156 @@
           "Hesitation is the first doubt, brother.",
           "Then don't tarry. A heretic's lease on life is short."
          ],
-         "pct": 0
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Keep them breathing, then. Do not be long.",
+          "As you will. The light is patient.",
+          "Hesitation is the first doubt, woman.",
+          "Then don't tarry. A heretic's lease on life is short."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
         }
        ],
        "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "A captive. Is the heretic marked? The Holy Nation covers the cost of delivering them.",
+      "You carry a prize for Okran. Give them to us and the price on their head is yours.",
+      "Praise the light. A captured one. We will bear them from here and see you rewarded.",
+      "That one breathes. Good. The dead teach nothing.",
+      "Okran's work. Hand them over and the Holy Nation will meet the bounty."
+     ],
+     "then": [
+      {
+       "say": [
+        "Hand over, then.",
+        "They're yours."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "effects": [
+        [
+         "DA_PAY_BOUNTY",
+         0
+        ],
+        [
+         "DA_ARREST_TARGETS_CARRIED_PERSON",
+         0
+        ],
+        [
+         "DA_AFFECT_RELATIONS",
+         2
+        ]
+       ],
+       "then": [
+        {
+         "say": [
+          "Okran remembers a faithful hand.",
+          "Go in light, brother. The price is paid.",
+          "The Inquisitorium thanks you.",
+          "Blessed be the one who delivers. Take your due."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Okran remembers a faithful hand.",
+          "Go in light. The price is paid.",
+          "The Inquisitorium thanks you.",
+          "Blessed be the one who delivers. Take your due."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      },
+      {
+       "say": [
+        "Not yet.",
+        "I'll keep them for now."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "Keep them breathing, then. Do not be long.",
+          "As you will. The light is patient.",
+          "Hesitation is the first doubt, brother.",
+          "Then don't tarry. A heretic's lease on life is short."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Keep them breathing, then. Do not be long.",
+          "As you will. The light is patient.",
+          "Hesitation is the first doubt, woman.",
+          "Then don't tarry. A heretic's lease on life is short."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
       }
      ]
     }
@@ -5984,16 +6317,16 @@
    "lines": [
     {
      "say": [
-      "That one on your back. Is he on the list? The reward is paid at the post, in cats, by the book.",
-      "A live bounty. Good. The Cities pay more for the living. Hand him over and I record the claim.",
-      "Careful with the merchandise. Alive, he's worth the full bounty.",
-      "Bring him in, sign nothing, take the cats. That's how the Cities treat an honest hunter.",
+      "That one on your back. On the list, is it? The reward is paid at the post, in cats, by the book.",
+      "A live bounty. Good. The Cities pay more for the living. Hand it over and I record the claim.",
+      "Careful with the merchandise. Alive, that's worth the full bounty.",
+      "Bring the prisoner in, sign nothing, take the cats. That's how the Cities treat an honest hunter.",
       "A body for the cells, a purse for you. Sound arrangement?"
      ],
      "then": [
       {
        "say": [
-        "Take him off my hands.",
+        "Take this one off my hands.",
         "Here. Pay me."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
@@ -6026,14 +6359,14 @@
       },
       {
        "say": [
-        "I'm only carrying him.",
+        "I'm only doing the carrying.",
         "Not for hire."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "then": [
         {
          "say": [
-          "Then carry him somewhere else. Not through my street.",
+          "Then do it somewhere else. Not through my street.",
           "A bounty in your arms, no claim in your mouth.",
           "Hm. Don't waste a guard's time.",
           "Keep walking. The Cities have little patience for idle crowds."
@@ -6094,17 +6427,17 @@
    "lines": [
     {
      "say": [
-      "A captive on your shoulder, /FLATSKIN/. Is he wanted? A Shek pays for the wanted.",
-      "Give him to me. If he is wanted, you are paid. If not, you are a fool.",
-      "You hunt and you carry. That I respect. Hand him over and I'll see what he's worth.",
+      "A captive on your shoulder, /FLATSKIN/. Wanted? A Shek pays for the wanted.",
+      "Hand the captive to me. If there's a price, you are paid. If not, you are a fool.",
+      "You hunt and you carry. That I respect. Hand over your catch and I'll see what it's worth.",
       "A prisoner. Hm. The Kingdom has use for such things.",
       "Don't make me ask twice, /FLATSKIN/. Wanted or not, I'll judge."
      ],
      "then": [
       {
        "say": [
-        "Take him, then.",
-        "He's yours."
+        "Take the captive, then.",
+        "All yours."
        ],
        "speaker": "T_TARGET_IF_PLAYER",
        "effects": [
@@ -6127,7 +6460,7 @@
           "Honour.",
           "The price is paid. Go.",
           "The Kingdom pays what it owes.",
-          "Good. You aren't entirely a flatskin."
+          "Good. You aren't entirely without honour."
          ],
          "pct": 0
         }
@@ -6334,7 +6667,7 @@
    "lines": [
     {
      "say": [
-      "/HOLYGREET/, brother. The Inquisitorium is open. State your business.",
+      "/HOLYGREET/. The Inquisitorium is open. State your business.",
       "Welcome, brother. Do you come to confess, to report, or to pay?",
       "The light be with you. What brings you to the Inquisitorium?",
       "Brother. You have the look of someone with a debt."
@@ -6393,7 +6726,36 @@
              0
             ]
            ],
-           "pct": 0
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 0
+            }
+           ]
+          },
+          {
+           "say": [
+            "Very well. The register is open.",
+            "Speak the name, then. We'll see what it costs.",
+            "Go on. Don't expect gratitude from the cell.",
+            "Then let it be written. Choose."
+           ],
+           "effects": [
+            [
+             "CHOOSE_PRISONER_BAIL",
+             0
+            ]
+           ],
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 1
+            }
+           ]
           }
          ],
          "pct": 0
@@ -6414,10 +6776,188 @@
           "Go, then.",
           "The Inquisitorium has no use for idle visitors."
          ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Then do not waste the light.",
+          "Silence becomes a woman. It's also a prayer.",
+          "Go, then.",
+          "The Inquisitorium has no use for idle visitors."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "/HOLYGREET/. The Inquisitorium is open. State your business.",
+      "Do you come to confess, to report, or to pay, woman?",
+      "The light be with you. What brings you to the Inquisitorium?",
+      "You have the look of someone with a debt, woman."
+     ],
+     "then": [
+      {
+       "say": [
+        "Is there any seized stock for sale?"
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "All confiscated goods are priced for the faithful. Look.",
+          "Taken from the unclean, sold to the clean.",
+          "What was seized for Okran may be bought for Okran.",
+          "Every item here was a sinner's. Now it's yours, for a fee."
+         ],
+         "effects": [
+          [
+           "DA_TRADE",
+           0
+          ]
+         ],
          "pct": 0
         }
        ],
        "pct": 0
+      },
+      {
+       "say": [
+        "I've come to post bail for someone."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "Bail. Another heretic's price. The Inquisitorium counts the coin, but the Lord counts the soul.",
+          "You pay for another's sin. It is a holy gesture. It is also a bad habit.",
+          "A friend, you say. Choose carefully. Their sin will follow you out of here.",
+          "Redemption bought is still redemption, in the eyes of the light. It is the ledger that suffers.",
+          "Is it a heretic you vouch for? Then you vouch with your own name.",
+          "The cells are full of the unconvinced. Take yours, and take them far from here."
+         ],
+         "then": [
+          {
+           "say": [
+            "Very well. The register is open.",
+            "Speak the name, brother. We'll see what it costs.",
+            "Go on. Don't expect gratitude from the cell.",
+            "Then let it be written. Choose."
+           ],
+           "effects": [
+            [
+             "CHOOSE_PRISONER_BAIL",
+             0
+            ]
+           ],
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 0
+            }
+           ]
+          },
+          {
+           "say": [
+            "Very well. The register is open.",
+            "Speak the name, then. We'll see what it costs.",
+            "Go on. Don't expect gratitude from the cell.",
+            "Then let it be written. Choose."
+           ],
+           "effects": [
+            [
+             "CHOOSE_PRISONER_BAIL",
+             0
+            ]
+           ],
+           "pct": 0,
+           "if": [
+            {
+             "cond": "DC_IS_FEMALE",
+             "who": "target",
+             "value": 1
+            }
+           ]
+          }
+         ],
+         "pct": 0
+        }
+       ],
+       "pct": 0
+      },
+      {
+       "say": [
+        "Never mind."
+       ],
+       "speaker": "T_TARGET_IF_PLAYER",
+       "then": [
+        {
+         "say": [
+          "Then do not waste the light.",
+          "Silence is also a prayer, brother.",
+          "Go, then.",
+          "The Inquisitorium has no use for idle visitors."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "say": [
+          "Then do not waste the light.",
+          "Silence becomes a woman. It's also a prayer.",
+          "Go, then.",
+          "The Inquisitorium has no use for idle visitors."
+         ],
+         "pct": 0,
+         "if": [
+          {
+           "cond": "DC_IS_FEMALE",
+           "who": "target",
+           "value": 1
+          }
+         ]
+        }
+       ],
+       "pct": 0
+      }
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
       }
      ]
     }
@@ -6486,7 +7026,7 @@
          "say": [
           "Bail. So, a friend in the cells. Does a Shek buy back a friend? Yes. Honour requires it.",
           "You pay for another. That is a foreigner's way. Hm.",
-          "A friend in the cages. I hope he's worth the cats.",
+          "A friend in the cages. I hope they're worth the cats.",
           "Bail is simple. You pay, they walk, and if they run again, it is on your name.",
           "To free a prisoner by purse and not by blade. A strange custom."
          ],
@@ -6779,6 +7319,13 @@
   {
    "id": "pc_free_hn",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "The Holy Nation"
    ],
@@ -6810,6 +7357,13 @@
   {
    "id": "pc_free_hn_beast",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "The Holy Nation"
    ],
@@ -6842,6 +7396,13 @@
   {
    "id": "pc_free_uc",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "United Cities",
     "Police"
@@ -6870,6 +7431,13 @@
   {
    "id": "pc_free_uc_nonhuman",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "factions": [
     "United Cities",
     "Police"
@@ -6903,6 +7471,13 @@
   {
    "id": "pc_free_vigilante",
    "event": "EV_PRISONER_FREE_TO_GO",
+   "if": [
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "target",
+     "value": 0
+    }
+   ],
    "packages": [
     "Npc TOUGH Vigilante Law 3"
    ],
@@ -7092,6 +7667,30 @@
       "You carry someone. I won't ask who. I'll pray it was deserved.",
       "Take them to the Inquisitorium, brother. Do not make us ask twice.",
       "Carry them well. Okran is watching how you carry."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "say": [
+      "Whom do you carry, woman? If they're marked, they belong to the Inquisitorium.",
+      "A burden on your back. A heretic? The light has no shortage of those.",
+      "Don't drop them in the road. A heretic must be delivered alive.",
+      "You carry someone. I won't ask who. I'll pray it was deserved.",
+      "Take them to the Inquisitorium, woman. Don't make us ask twice.",
+      "Carry them well. Okran is watching how you carry."
+     ],
+     "if": [
+      {
+       "cond": "DC_IS_FEMALE",
+       "who": "target",
+       "value": 1
+      }
      ]
     }
    ]
@@ -7132,9 +7731,9 @@
      "say": [
       "You carry a body, /FLATSKIN/. Prisoner, or only the unlucky?",
       "If that is a Shek on your shoulder, put them down.",
-      "A load of a warrior's size. Did he fight well?",
+      "A load of a warrior's size. Was it a good fight?",
       "Hm. Taking a trophy? In my city, trophies walk on their own legs.",
-      "Carry him straight. Don't parade the helpless."
+      "Carry your load straight. Don't parade the helpless."
      ]
     }
    ]
@@ -7179,7 +7778,7 @@
       "Heavy load, friend. If it's a runaway or a bounty, there are offices for that.",
       "I don't ask who. Just keep it off my street.",
       "Cargo? Prisoner? Whatever it is, keep it out of the gutters.",
-      "If he has paper on him, the guard post pays. If not, the guard post will ask.",
+      "If there's paper on that one, the guard post pays. If not, the guard post will ask.",
       "Carrying people about. In the Cities, that's called work. In some places it's called worse."
      ]
     }
@@ -7375,11 +7974,11 @@
    "lines": [
     {
      "say": [
-      "/OI/! That one breathing? He's worth something. Drop him and I let you run.",
-      "Hah! Look at him, hauling a sack of meat. Set it down.",
+      "/OI/! That one breathing? Must be worth something. Drop the lot and I let you run.",
+      "Hah! Look at that, hauling a sack of meat. Set it down.",
       "A prisoner and a purse in one trip.",
-      "Whoever he is, he's ours now.",
-      "Carry him gently. You're about to be carried yourself."
+      "Whoever that is, they're ours now.",
+      "Carry that one gently. You're about to be carried yourself."
      ]
     }
    ]
@@ -7720,7 +8319,7 @@
     {
      "say": [
       "That's one of ours! Drop 'em!",
-      "/OI/! You got our boy! Put him down or you're done!",
+      "/OI/! That's one of ours! Put 'em down or you're done!",
       "Nobody takes our people! Get 'em!",
       "Right. You're dead. You know that, right?",
       "Put them down! Slowly! Do it, now!"
@@ -7758,11 +8357,11 @@
    "lines": [
     {
      "say": [
-      "Chain him. Don't mark the face.",
-      "Breathing? Good. Put him with the rest.",
+      "Chains on. Don't mark the face.",
+      "Breathing? Good. In with the rest.",
       "Alive is worth more than dead.",
-      "A strong one. He will last longer than the last.",
-      "Look at that. Somebody just paid for his own collar."
+      "A strong one. Ought to last longer than the last.",
+      "Look at that. Somebody just earned a collar."
      ]
     }
    ]
@@ -7794,7 +8393,7 @@
     {
      "say": [
       "You fought. You lost. You live, for now.",
-      "Don't kill the flatskin. He will serve as a lesson.",
+      "Don't kill this one. They'll serve as a lesson.",
       "A prisoner, then. Strange, how rarely your kind shows courage.",
       "Stand up. Walk. Or be carried. It is the same to me."
      ]
@@ -7829,11 +8428,11 @@
    "lines": [
     {
      "say": [
-      "Don't kill him. If he's got friends who pay, he lives.",
-      "Ransom him. Dead men don't have rich cousins.",
-      "Tie him up. Check his boots. Everybody hides something in their boots.",
-      "Easy. Easy. He's worth more with his teeth in.",
-      "Heh. Look at that. Somebody's going to miss him."
+      "No killing. Anyone with friends who pay gets to live.",
+      "Ransom this one. The dead don't have rich cousins.",
+      "Tie 'em up. Check the boots. Everybody hides something in their boots.",
+      "Easy. Easy. They're worth more with their teeth in.",
+      "Heh. Look at that. Somebody's going to miss this one."
      ]
     }
    ]
@@ -7859,8 +8458,8 @@
      "say": [
       "I don't like carrying them. If they wake, I'll tell them why.",
       "Gently. They're somebody's, whatever they did.",
-      "I carry him. I don't enjoy it. I don't drop him either.",
-      "Prisoner or not, he gets water first."
+      "I carry. I don't enjoy it. I don't drop anyone either.",
+      "Prisoner or not, they get water first."
      ],
      "has_package": [
       "Player THUG",
@@ -7914,7 +8513,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -7939,9 +8542,9 @@
     {
      "say": [
       "If they wake up, I run. I'm telling you now.",
-      "Did he just move? He moved.",
+      "Did it just move? They moved. I felt it.",
       "I don't like this. I don't like this at all.",
-      "What if he screams? What if the people hear?"
+      "What if there's screaming? What if people hear?"
      ],
      "has_package": [
       "Player THUG",
@@ -7995,7 +8598,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8021,8 +8628,8 @@
      "say": [
       "Somebody will pay for this one. Let me hold the purse.",
       "Whatever the price, we shave a little. Nobody counts the crumbs.",
-      "Sell him fast. Split slow.",
-      "Check his pockets before the buyer does."
+      "Sell fast. Split slow.",
+      "Check the pockets before the buyer does."
      ],
      "has_package": [
       "Player THUG",
@@ -8076,7 +8683,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8103,7 +8714,7 @@
       "Heavy meat! Heavy, heavy meat! Ha!",
       "Wake up! Wake up! I want you awake for it!",
       "Let me hold the chain. Let me hold the chain!",
-      "Is he still breathing? Pity. Wait."
+      "Still breathing? Pity. Wait."
      ],
      "has_package": [
       "Player THUG",
@@ -8119,9 +8730,9 @@
     {
      "say": [
       "A fine kill, carried alive. I could finish it now.",
-      "Shall I wake him? I'd like to see the face.",
+      "Shall I wake this one? I'd like to see the face.",
       "Alive is only a postponement.",
-      "I'll carry him. Then I'll see what he's made of."
+      "I'll carry this one. Then I'll see what's inside."
      ],
      "has_package": [
       "Player SHEK Warrior"
@@ -8147,17 +8758,21 @@
     },
     {
      "say": [
-      "I carry. I wonder what he dreams.",
-      "Can we keep this one? Can we keep him?",
-      "He's so quiet. I prefer them quiet.",
-      "I won't hurt him. Yet."
+      "I carry. I wonder what they dream about.",
+      "Can we keep this one? Please. Can we keep it?",
+      "So quiet. I prefer them quiet.",
+      "I won't hurt anyone. Yet."
      ],
      "has_package": [
       "Player HIVER Ronin"
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8177,6 +8792,11 @@
     {
      "cond": "DC_IS_IMPRISONED",
      "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IMPRISONED_BY_TARGET",
+     "who": "target",
      "value": 0
     }
    ],
@@ -8205,7 +8825,7 @@
     {
      "say": [
       "A caged warrior. Hm. I'd ask their name before I judge.",
-      "A prisoner. Is he guilty or only unlucky?",
+      "A prisoner. Guilty, or only unlucky?",
       "Hm. Honour isn't a matter of cages.",
       "We should look at the lock, kin."
      ],
@@ -8243,7 +8863,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8264,6 +8888,11 @@
      "cond": "DC_IS_IMPRISONED",
      "who": "me",
      "value": 0
+    },
+    {
+     "cond": "DC_IMPRISONED_BY_TARGET",
+     "who": "target",
+     "value": 0
     }
    ],
    "chance": 18,
@@ -8274,7 +8903,7 @@
      "say": [
       "Somebody in a cage. Somebody with something to trade.",
       "A prisoner. Prisoners have friends. Friends have cats.",
-      "Ask what he knows. Ask what he owns.",
+      "Ask what they know. Ask what they own.",
       "A cage is only a problem for the person in it."
      ],
      "has_package": [
@@ -8292,8 +8921,8 @@
      "say": [
       "A caged one. Hm. Is there profit in it, or only pity?",
       "Weakness isn't my problem.",
-      "Let the cage teach him what it teaches.",
-      "If he's worth freeing, he will say so."
+      "Let the cage teach what it teaches.",
+      "Anyone worth freeing will say so."
      ],
      "has_package": [
       "Player SHEK Warrior"
@@ -8329,7 +8958,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]
@@ -8349,6 +8982,11 @@
     {
      "cond": "DC_IS_IMPRISONED",
      "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_IMPRISONED_BY_TARGET",
+     "who": "target",
      "value": 0
     }
    ],
@@ -8376,10 +9014,10 @@
     },
     {
      "say": [
-      "A caged warrior. If they caught him, what will they do to us?",
+      "A caged warrior. If they caught that one, what will they do to us?",
       "I don't fear. I only see.",
       "Look away. Don't stare at the helpless.",
-      "Whoever caged him is stronger. Remember that."
+      "Whoever locked that cage is stronger. Remember that."
      ],
      "has_package": [
       "Player SHEK Warrior"
@@ -8415,7 +9053,11 @@
      ],
      "races": [
       "Hive Prince",
-      "Hive Prince South Hive"
+      "Hive Prince South Hive",
+      "Hive Worker Drone",
+      "Hive Soldier Drone",
+      "Hive Worker Drone South Hive",
+      "Hive Soldier Drone South Hive"
      ]
     }
    ]

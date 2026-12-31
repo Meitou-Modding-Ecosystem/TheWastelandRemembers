@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 README = """Living Wasteland (Kenshi dialogue mods)
 
 More voice for the world of Kenshi, written to feel like it was always in the base game: rumours, boss and mini-boss
-reactions, horror regions, named bounty outlaws with contracts, a small cannibal splinter faction (the Gate Folk),
+reactions, horror regions, named bounty outlaws with contracts,
 faction heat, squad chatter and quest chains. Pure data: no background program.
 
 Copy each folder into Kenshi\\mods, tick them in the launcher AFTER your other mods, in this order:

@@ -4,6 +4,27 @@ using Xunit;
 public class AtlasTests
 {
     [Fact]
+    public void A_line_is_filed_under_the_names_it_says_and_no_others()
+    {
+        string[] names = ["Bast", "Bark", "Rot", "The Holy Nation", "Holy Nation Outlaws", "Holy Nation"];
+        Assert.Empty(AtlasBook.NamesIn("The Bastion fell. Barkeeps talk. Rotate the watch.", names));
+        Assert.Equal(["Holy Nation Outlaws"], AtlasBook.NamesIn("Holy Nation Outlaws were seen on the road.", names));
+        Assert.Equal(["Holy Nation Outlaws", "Bark"], AtlasBook.NamesIn("Bark hanged two Holy Nation Outlaws.", names));
+        Assert.Equal(["The Holy Nation"], AtlasBook.NamesIn("The Holy Nation's men burned it.", names));
+    }
+
+    [Fact]
+    public void A_hidden_boss_is_named_only_once_the_squad_knows_of_them()
+    {
+        var book = new AtlasBook();
+        var shade = new AtlasPerson(Epithet: "a boss", Hidden: true);
+        Assert.False(book.MayName("Shade", shade));
+        for (int i = 0; i < 3; i++) book.Note("Shade", new Heard($"Rumour {i}", "Squin", i));
+        Assert.True(book.MayName("Shade", shade));
+        Assert.True(book.MayName("Tengu", new AtlasPerson(Epithet: "the Emperor")));
+    }
+
+    [Fact]
     public void MatcherReadsTokensAndSubjects()
     {
         var m = new AtlasMatcher([
@@ -19,6 +40,18 @@ public class AtlasTests
     }
 
     [Fact]
+    public void ATranslatedLineIsReadByTheEnglishOneItStandsFor()
+    {
+        const string english = "They hanged a man in Stack for a loaf.", russian = "В Стэке повесили человека за буханку.";
+        var m = new AtlasMatcher([("", english, null), ("", russian, english)]);
+        Assert.Equal("", m.Match(russian, out string named));
+        Assert.Equal(["Stack"], AtlasBook.NamesIn(named, ["Stack", "Squin"]));
+        Assert.Equal("", m.Match(english, out named));
+        Assert.Equal(["Stack"], AtlasBook.NamesIn(named, ["Stack", "Squin"]));
+        Assert.Null(m.Match("Ничего.", out _));
+    }
+
+    [Fact]
     public void BookKeepsTheNewestAndCountsAll()
     {
         var b = new AtlasBook();
@@ -28,6 +61,17 @@ public class AtlasTests
         Assert.Equal(7, b.CountOf("Moll"));
         Assert.Equal("line 2", b.Of("Moll")[0].Text);
         Assert.Equal("Stack, day 6", AtlasBook.When(b.Of("Moll")[^1]));
+    }
+
+    [Fact]
+    public void A_name_counts_only_as_a_whole_name()
+    {
+        Assert.True(AtlasBook.NamedIn("Slavers took Rennik Salt in chains on the road.", "Rennik Salt"));
+        Assert.True(AtlasBook.NamedIn("Rennik Salt", "Rennik Salt"));
+        Assert.False(AtlasBook.NamedIn("Brin Salt holds the camp.", "Rennik Salt"));
+        Assert.False(AtlasBook.NamedIn("Setown is quiet.", "Seto"));
+        Assert.True(AtlasBook.NamedIn("Seto's guards are restless.", "Seto"));
+        Assert.False(AtlasBook.NamedIn("anything", ""));
     }
 
     [Fact]

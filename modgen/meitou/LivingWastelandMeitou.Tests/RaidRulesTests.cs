@@ -28,6 +28,7 @@ public class RaidRulesTests
         var r = new RaidRecord(3, 100, 0, 0);
         Assert.Equal(1, RaidRules.State(r, 120));
         Assert.Equal(2, RaidRules.State(r with { EndedHours = 130, Caught = true }, 140));
+        Assert.Equal(4, RaidRules.State(r with { EndedHours = 130, Caught = true, Broke = true }, 140));      // the squad did it, not the paladins
         Assert.Equal(3, RaidRules.State(r with { EndedHours = 148 }, 200));
         Assert.Equal(0, RaidRules.State(r with { EndedHours = 148 }, 148 + RaidRules.Talked));     // old news
     }
@@ -38,7 +39,8 @@ public class RaidRulesTests
         var r = new RaidRecord(0, 10, 0, 0, 60);
         Assert.Equal((0, 0), RaidRules.Settle(r));
         Assert.Equal((RaidRules.Thanks, 0), RaidRules.Settle(r with { Helped = true }));
-        Assert.Equal((0, RaidRules.Thanks), RaidRules.Settle(r with { Broke = true }));
-        Assert.Equal((0, RaidRules.Thanks), RaidRules.Settle(r with { Helped = true, Broke = true }));   // turning on the raiders is what counts
+        Assert.Equal((0, RaidRules.Thanks), RaidRules.Settle(r with { Broke = true, Caught = true }));
+        Assert.Equal((0, 0), RaidRules.Settle(r with { Broke = true }));                    // struck once, and it got away anyway
+        Assert.Equal((0, RaidRules.Thanks), RaidRules.Settle(r with { Helped = true, Broke = true, Caught = true }));   // turning on the raiders is what counts
     }
 }

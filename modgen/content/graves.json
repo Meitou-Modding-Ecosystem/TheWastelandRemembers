@@ -1,0 +1,1287 @@
+{
+ "meitou_only": true,
+ "_note": "Written by tools/graves_records.py from _grave_layout.json; edit that script, not this file.",
+ "clones": [
+  {
+   "kind": "material",
+   "from": "wall 02",
+   "name": "TWR grave rock",
+   "int": {
+    "material type": 0
+   },
+   "file": {
+    "texture map": ".\\data\\newland\\land\\textures\\WavySedimentaryDARK_DIF.dds",
+    "normal map": ".\\data\\newland\\land\\textures\\WavySedimentary_NML.dds"
+   }
+  },
+  {
+   "kind": "material",
+   "from": "wall 02",
+   "name": "TWR grave pillar",
+   "int": {
+    "material type": 0
+   },
+   "file": {
+    "texture map": ".\\data\\newland\\Assets\\Things\\Ancient Remnant01_DIF_HI.dds",
+    "normal map": ".\\data\\newland\\Assets\\Things\\Ancient Remnant01_NML_HI.dds"
+   }
+  },
+  {
+   "kind": "material",
+   "from": "wall 02",
+   "name": "TWR grave blade",
+   "int": {
+    "material type": 0
+   },
+   "file": {
+    "texture map": ".\\data\\items\\weapons\\tex\\12_HI.dds",
+    "normal map": ".\\data\\items\\weapons\\tex\\12_n_HI.dds"
+   }
+  },
+  {
+   "kind": "material",
+   "from": "wall 02",
+   "name": "TWR grave tools",
+   "int": {
+    "material type": 0
+   },
+   "file": {
+    "texture map": ".\\data\\items\\materials\\general_items_diffuse.dds",
+    "normal map": ".\\data\\items\\materials\\general_items_normal.dds"
+   }
+  },
+  {
+   "kind": "material",
+   "from": "wall 02",
+   "name": "TWR grave sack",
+   "int": {
+    "material type": 0
+   },
+   "file": {
+    "texture map": ".\\data\\items\\misc\\potatosack.dds",
+    "normal map": ""
+   }
+  },
+  {
+   "kind": "material",
+   "from": "wall 02",
+   "name": "TWR grave limb",
+   "int": {
+    "material type": 0
+   },
+   "file": {
+    "texture map": ".\\data\\character\\skins\\robot\\Skeleton_MarkII_Limb-Replacer_DIF_HI.dds",
+    "normal map": ".\\data\\character\\skins\\robot\\Skeleton_MarkII_NML_BLUE_HI.dds"
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Ancient Remnant01",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Things\\Ancient Remnant01.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave pillar",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Ancient Remnant01",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Ancient Remnant01",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder02",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder02.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder02",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder02",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder03",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder03.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder03",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder03",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder04",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder04.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder04",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder04",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder05",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder05.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder05",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder05",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder06",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder06.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder06",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder06",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder07",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder07.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder07",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder07",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder11",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder11.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder11",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder11",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder12",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder12.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder12",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder12",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder14",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder14.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder14",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder14",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder16",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder16.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder16",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder16",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Boulder17",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder17.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Boulder17",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Boulder17",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Hoe",
+   "file": {
+    "phs or mesh": ".\\data\\items\\meshes\\Hoe.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave tools",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Hoe",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Hoe",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Human Male_LEFT_ROBOT-LEG",
+   "file": {
+    "phs or mesh": ".\\data\\character\\meshes\\human\\Human Male_LEFT_ROBOT-LEG.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave limb",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Human Male_LEFT_ROBOT-LEG",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Human Male_LEFT_ROBOT-LEG",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Item_Tools",
+   "file": {
+    "phs or mesh": ".\\data\\items\\meshes\\Item_Tools.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave tools",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Item_Tools",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Item_Tools",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece Item_Tools2",
+   "file": {
+    "phs or mesh": ".\\data\\items\\meshes\\Item_Tools2.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave tools",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece Item_Tools2",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece Item_Tools2",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece floursack_item",
+   "file": {
+    "phs or mesh": ".\\data\\items\\misc\\floursack_item.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave sack",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece floursack_item",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece floursack_item",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece katana04R_bare",
+   "file": {
+    "phs or mesh": ".\\data\\items\\weapons\\mesh\\katana04R_bare.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave blade",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece katana04R_bare",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece katana04R_bare",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR grave piece potatosack",
+   "file": {
+    "phs or mesh": ".\\data\\items\\misc\\potatosack.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave sack",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "TWR grave piece potatosack",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Part of a grave (drawn by The Wasteland Remembers).",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR grave piece potatosack",
+      0,
+      100,
+      0
+     ]
+    ]
+   },
+   "bool": {
+    "creates player town": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR Stone Grave centre",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder05.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "Stone Grave",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Stones laid round a grave and a standing stone at its head. Choose one of the Fallen and it carries their name.",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 0.27,
+    "build speed mult": 5.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR Stone Grave centre",
+      0,
+      100,
+      0
+     ]
+    ],
+    "construction": [
+     [
+      "Raw Stone",
+      2
+     ]
+    ]
+   },
+   "int": {
+    "build materials": 2
+   },
+   "bool": {
+    "creates player town": 0,
+    "is interior furniture": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR Cairn centre",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder05.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "Cairn",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "Stones heaped over a grave, with a slab stood up behind them. Choose one of the Fallen and it carries their name.",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 0.37,
+    "build speed mult": 2.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR Cairn centre",
+      0,
+      100,
+      0
+     ]
+    ],
+    "construction": [
+     [
+      "Raw Stone",
+      6
+     ]
+    ]
+   },
+   "int": {
+    "build materials": 6
+   },
+   "bool": {
+    "creates player town": 0,
+    "is interior furniture": 0
+   }
+  },
+  {
+   "kind": "building_part",
+   "from": "campfire1",
+   "name": "TWR Memorial centre",
+   "file": {
+    "phs or mesh": ".\\data\\newland\\Assets\\Rocks\\Boulder05.mesh",
+    "xml collision": "",
+    "destroyed mesh": "",
+    "destroyed collision": ""
+   },
+   "ref": {
+    "material": [
+     [
+      "TWR grave rock",
+      0
+     ]
+    ]
+   },
+   "ref_kinds": {
+    "material": "material"
+   }
+  },
+  {
+   "kind": "building",
+   "from": "Campfire",
+   "name": "Memorial",
+   "drop": [
+    "functionality",
+    "sounds"
+   ],
+   "drop_instances": true,
+   "str": {
+    "Description": "An old pillar raised over a grave, ringed with stones, and something of theirs left on it: a blade, their tools, a sack of the harvest, a limb. Choose one of the Fallen and it carries their name.",
+    "building category": "CAMPING"
+   },
+   "float": {
+    "scale": 0.33,
+    "build speed mult": 1.0
+   },
+   "ref": {
+    "parts": [
+     [
+      "TWR Memorial centre",
+      0,
+      100,
+      0
+     ]
+    ],
+    "construction": [
+     [
+      "Raw Stone",
+      6
+     ],
+     [
+      "Building Material",
+      4
+     ]
+    ]
+   },
+   "int": {
+    "build materials": 15
+   },
+   "bool": {
+    "creates player town": 0,
+    "is interior furniture": 0
+   }
+  }
+ ],
+ "changes": [
+  {
+   "kind": "research",
+   "name": "_Default Start",
+   "ref_add": {
+    "enable buildings": [
+     [
+      "Stone Grave",
+      0,
+      0,
+      0
+     ],
+     [
+      "Cairn",
+      0,
+      0,
+      0
+     ],
+     [
+      "Memorial",
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  }
+ ]
+}

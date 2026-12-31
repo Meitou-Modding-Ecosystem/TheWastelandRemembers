@@ -303,8 +303,8 @@
      "say": [
       "The Holy Lord sits in Blister Hill and the whole of the Nation rests on that one chair. Think on that when you pray.",
       "Fourteen High Paladins around him and the Protector of the Flame behind them. Nobody touches the Phoenix. Nobody.",
-      "I saw his banner pass once. I forgot my own name for an hour. That is what he is.",
-      "He wrote the Crusade with his own hand, you know. Every blade in the Nation is his sentence on the world.",
+      "I saw the Phoenix's banner pass once. I forgot my own name for an hour. That is what he is.",
+      "The Phoenix wrote the Crusade with his own hand, you know. Every blade in the Nation is his sentence on the world.",
       "Okran chose him, the priests say. I say Okran has never once been wrong about a man's neck.",
       "My father swore the Flame would never go out while a Phoenix breathed. I like that he is breathing."
      ]
@@ -346,7 +346,7 @@
       "A hundred thousand cats on the Phoenix's head and nobody has collected. Think about what that tells you.",
       "The Holy Lord sits behind fourteen paladins in Blister Hill. I won't be the one to count them for you.",
       "Every Okranite in the north has the same face when they say his name. Like a dog who knows the whip.",
-      "Word is, he was born to the chair, never earned it. Born to it and still no fool, which is worse.",
+      "Word is, the Phoenix was born to the chair, never earned it. Born to it and still no fool, which is worse.",
       "Kill the Phoenix and the world changes. Try and the world buries you.",
       "Wanted poster says a hundred thousand. Wanted posters undersell the trouble."
      ]
@@ -415,6 +415,7 @@
   },
   {
    "id": "ba_phoenix_dead_hn_succession",
+   "while_leads": ["High Inquisitor Seta", "High Inquisitor Valtena"],
    "event": "EV_BAR_TALK",
    "factions": [
     "The Holy Nation"
@@ -516,6 +517,7 @@
    "chance": 65,
    "repeat": 4,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -546,6 +548,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": ["Emperor Tengu", "High Inquisitor Valtena"],
    "lines": [
     {
      "say": [
@@ -553,7 +556,7 @@
       "Without the Holy Lord the Okranites scrap among themselves. Good for the roads.",
       "Valtena will turn on Drin all the sooner, they say, to prove he still holds a fist.",
       "The Emperor smiled at the news. Smiled, mind you. The Emperor.",
-      "Who killed him? A drifter? A nobody? Hells, I'd hire him. Then I'd regret it.",
+      "Who killed the Phoenix? A drifter? A nobody? Hells, I'd hire them. Then I'd regret it.",
       "Fanatics without a master are still fanatics. Don't drop your guard because their king is dead."
      ]
     }
@@ -629,6 +632,7 @@
   },
   {
    "id": "ba_phoenix_imp_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -689,7 +693,7 @@
       "Holy Lord in chains. I don't know who did it and I don't want to be anywhere near them.",
       "Whoever holds the Phoenix can name a price, I suppose. Or start a war.",
       "The Holy Nation will want him back. They will burn a lot of houses asking.",
-      "I heard he spat on the guard's boots. Probably not true."
+      "I heard the Phoenix spat on the guard's boots. Probably not true."
      ]
     }
    ]
@@ -718,11 +722,11 @@
       "Heretic. Killer. You'll burn for the Holy Lord, and I'll bring the wood.",
       "Do you hear them? The bells? They're tolling for what you did."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Phoenix killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -751,12 +755,6 @@
       "I have a ledger for you, murderer. Phoenix's name at the top, yours underneath, and a price beside it.",
       "The Holy Lord is ash and you are worth a fortune. Do not take it personally.",
       "Every inquisitor in the Nation has your description. I have your face."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       4000
-      ]
      ]
     }
    ]
@@ -781,7 +779,7 @@
      "say": [
       "Keep walking, stranger. If it was you, I didn't see. If it wasn't you, I didn't see either.",
       "I heard whoever did it wears your boots. I wear blinders.",
-      "I should scream for the paladins. I'm old and I'm tired and I'd rather not.",
+      "I ought to take you in on the rumour alone. I haven't the proof, and I haven't slept since.",
       "You have the look. The look of someone who changed the world, and didn't ask permission.",
       "The Flame can't be put out, they say. I'm watching you and wondering."
      ]
@@ -815,11 +813,11 @@
       "You gave the Stone Golem a gift no army could. I salute you. Once. Do not expect it twice.",
       "The Phoenix is dead and you walk the sand unbroken. The Shek notice such things, /FLATSKIN/."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Phoenix killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -878,11 +876,11 @@
       "The Phoenix cannot hurt us now. That is yours.",
       "Every woman I ever left behind in the Nation sleeps tonight without fear. Because of you. Take my hand."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Phoenix killed by player",
+       "relations": 3
+      }
      ]
     }
    ]
@@ -905,6 +903,7 @@
    "chance": 36,
    "repeat": 2,
    "player_only": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -914,11 +913,11 @@
       "Honour is repaid. Whatever you need from the Kingdom, ask it.",
       "A Holy Lord dead by a single blade. Kral himself would have asked to fight beside you."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Phoenix killed by player",
+       "relations": 3
+      }
      ]
     }
    ]
@@ -947,11 +946,11 @@
       "Return him. Return him, and perhaps the pyre will be short.",
       "Chains on the Holy Lord! The Flame itself will answer for that insult, heretic."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Phoenix imprisoned by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -1014,6 +1013,7 @@
   },
   {
    "id": "ba_phoenix_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Holy Lord Phoenix"
@@ -1112,8 +1112,8 @@
       "Stack is clean because Seta wants it clean. Do not drop so much as a crumb in the street.",
       "The High Inquisitor cleared the southern roads himself. They say the road still remembers.",
       "Seta holds the line against the Shek. Say what you'll of his methods, the Shek don't come through.",
-      "I saw his column once, passing Bad Teeth. Even the wind took the other road.",
-      "He outranks the paladins in all but title, and he knows it."
+      "I saw Seta's column once, passing Bad Teeth. Even the wind took the other road.",
+      "Seta outranks the paladins in all but title, and he knows it."
      ]
     }
    ]
@@ -1153,7 +1153,7 @@
       "Seta is the Inquisitor you don't want in your town. He decides who's pure. Pure is a very short list.",
       "Forty thousand cats for the High Inquisitor of Stack. Two dozen men have tried. Two dozen men are in the ground.",
       "The Shek fear him more than the Phoenix, I hear. Phoenix is a name.",
-      "His army in the south is larger than all the Shek in Stenn. Larger. Let that settle.",
+      "Seta's army in the south is larger than all the Shek in Stenn. Larger. Let that settle.",
       "Say his name quietly in the south. Seta hears more than he should and forgives nothing."
      ]
     }
@@ -1202,6 +1202,7 @@
    "chance": 40,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": ["Holy Lord Phoenix", "High Inquisitor Valtena"],
    "lines": [
     {
      "say": [
@@ -1232,12 +1233,13 @@
    "chance": 60,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
       "The Inquisitor of Stack is dead. His southern line is a door left open. The Stone Golem will see it.",
       "Seta fell! His legions can stand in Okran's Pride and cry. Meanwhile we eat.",
-      "I wanted to take his head. I only wanted a chance. Whoever beat me to it, drink well.",
+      "I wanted to take Seta's head. I only wanted a chance. Whoever beat me to it, drink well.",
       "Seta's death is a gift for the border. Don't waste it by drinking all of it, brothers.",
       "Seta is dead. One less Okranite who counts the Shek as beasts."
      ]
@@ -1355,7 +1357,7 @@
     {
      "say": [
       "They took Seta alive! The Inquisitor of Stack in a cage, for the whole world to point at.",
-      "If they turn him over to the Shek I'll never forgive Okran.",
+      "If they turn Seta over to the Shek I'll never forgive Okran.",
       "Seta in irons. I am thinking of something I could do about it and then thinking of the Wrath of God and thinking again.",
       "Stack has no master, and soldiers are nervous. Bad time to be a fellow with a quick tongue.",
       "Seta in a cell. I cannot say it without hearing the sky fall. Okran, protect him, or send us a sign."
@@ -1385,6 +1387,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Moll",
    "lines": [
     {
      "say": [
@@ -1421,11 +1424,11 @@
       "A man who commanded armies, put down by a nobody. I'll correct that mistake.",
       "Seta taught me every prayer I know. You will have the last one, and I will say it over you."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Seta killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -1489,11 +1492,11 @@
       "With Seta gone the south breathes. We owe you more than we can say, and we aren't people who say it.",
       "Seta is dead. For the first time in years I slept through the night."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Seta killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -1525,11 +1528,11 @@
       "Seta fell to you. If it was honourable, I'll say so at our fires. If it wasn't, I'll say so quieter.",
       "You have cleaned some of Kral's land of Okran's stain. Sit and drink with us."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Seta killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -1559,17 +1562,18 @@
       "Release him. Release him, and I will pray for you. Keep him, and I will pray for you much harder.",
       "Chains on Seta. Chains on the Flame itself."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Seta imprisoned by player",
+       "relations": -2
+      }
      ]
     }
    ]
   },
   {
    "id": "ba_seta_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "High Inquisitor Seta"
@@ -1640,7 +1644,7 @@
     {
      "say": [
       "Valtena keeps the Shield. East of it, Bast and the Skimsands are his and the Empire fears him.",
-      "He aims to take Drin. If the Empire keeps scattering the way it does, he will.",
+      "Valtena aims to take Drin. If the Empire keeps scattering the way it does, he will.",
       "Fire and discipline, that's Valtena. He asks little of the priests and much of his sergeants.",
       "Do not let the Inquisitor's soldiers see you idle. They like the lash and he likes them.",
       "A hundred banners in the east and every one answers to Valtena. Don't mistake that for disloyalty."
@@ -1682,8 +1686,8 @@
      "say": [
       "Valtena's army is bigger than the Emperor's. That's what the border merchants say. The Emperor's friends don't say it.",
       "Forty thousand cats on Valtena alive. Few have the stomach to try.",
-      "He's the dread of Bast. Even the Skimmers keep off his roads.",
-      "Okran's Shield is a fort the size of a small country. He lives there.",
+      "Valtena is the dread of Bast. Even the Skimmers keep off his roads.",
+      "Valtena's home is Okran's Shield, a fort the size of a small country.",
       "Valtena keeps Okran's Shield like a fist round a coin. Few get near enough to count the guards."
      ]
     }
@@ -1709,7 +1713,7 @@
      "say": [
       "Valtena is gone. The east is leaderless. Pray the Empire doesn't hear of it before we do.",
       "Okran's Shield is quiet by dawn. The officers whisper. The men don't know why.",
-      "Bast will fall without him. The Skimsands will fall. And Drin will stay in Empire hands now, and I weep.",
+      "Bast will fall without Valtena. The Skimsands will fall. And Drin will stay in Empire hands now, and I weep.",
       "My brother is in the east army. I have no news. I fear what no news means.",
       "A fort without a master is a tomb with a gate. Do not go east, whoever you are.",
       "An army without its general is a frightened thing. Pray the Empire is slow to learn of it."
@@ -1761,6 +1765,7 @@
    "chance": 60,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Lord Inaba",
    "lines": [
     {
      "say": [
@@ -1791,6 +1796,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -1889,6 +1895,7 @@
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": ["Esata the Stone Golem", "Moll"],
    "lines": [
     {
      "say": [
@@ -1926,11 +1933,11 @@
       "I knew him. I served him. I would have followed him into the Flame. Die, stranger.",
       "Valtena was the shield and you broke it. Okran will take your hands before He takes your head."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Valtena killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -1995,11 +2002,11 @@
       "Valtena dead. The east is soft where it was iron. Thank you, and keep walking before the priests find you.",
       "I wept when I heard. Not for him. For the years we lost, and for the years we get back."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Valtena killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -2028,17 +2035,18 @@
       "Your chains bind more than a man. They bind the whole east. Let him out, or watch it burn.",
       "He is Okran's sword. Unchain him, or lose your hand and then your life."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Valtena imprisoned by player",
+       "relations": -2
+      }
      ]
     }
    ]
   },
   {
    "id": "ba_valtena_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "High Inquisitor Valtena"
@@ -2158,7 +2166,7 @@
       "Bring a hundred men and a hundred bandages.",
       "A mad insect-lord in a crater full of spiders. And he is not even the worst thing in the Ashlands.",
       "Watcher's Rim is full of bounty hunters waiting for someone else to go first. I recognise a queue when I see one.",
-      "Word is, he keeps a map of the Ashlands in his chest. Nobody who went to look came back to say."
+      "Word is, the Bugmaster keeps a map of the Ashlands in his chest. Nobody who went to look came back to say."
      ]
     }
    ]
@@ -2291,6 +2299,7 @@
   },
   {
    "id": "ba_bug_imp_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -2374,6 +2383,7 @@
    "chance": 39,
    "repeat": 2,
    "player_only": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -2383,11 +2393,11 @@
       "The Bugmaster dead, and you stand before me alive. I'll remember this at every feast.",
       "Ask for anything. A Shek's gratitude is rare. A Shek's gratitude for this is rarer still."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       3
-      ]
+     "lw_do": [
+      {
+       "deed": "Bugmaster killed by player",
+       "relations": 3
+      }
      ]
     }
    ]
@@ -2419,11 +2429,11 @@
       "You have the eyes of someone who stood in the dread and walked out. Honour to you, /FLATSKIN/.",
       "The Rim is quiet now. Some say it is a mercy. I say it is a debt we owe you."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Bugmaster killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -2483,6 +2493,7 @@
    "chance": 30,
    "repeat": 2,
    "player_only": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -2518,14 +2529,15 @@
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Bayan",
    "lines": [
     {
      "say": [
       "The Stone Golem is undefeated. That is not a claim.",
-      "She swings the fragment axe slow as a slab. It still falls on whoever it is meant for.",
-      "Not all agree with her peace. All will die for her anyway. That's how Kral built us.",
+      "Esata swings the fragment axe slow as a slab. It still falls on whoever it is meant for.",
+      "Not all agree with Esata's peace. All will die for her anyway. That's how Kral built us.",
       "The Stone Golem has our children's lives in her hands. Her strength is the last thing between us and the hungry earth.",
-      "I have seen her in Admag. Her presence is a hand on my chest. I like it.",
+      "I have seen Esata in Admag. Her presence is a hand on my chest. I like it.",
       "Bayan whispers in her ear and she listens. That's what a queen is for, to listen with a very sharp axe."
      ]
     }
@@ -2564,8 +2576,8 @@
     {
      "say": [
       "Esata the Stone Golem. Fifty thousand cats on her head from the Nation and the Cities both. She smiles at both letters.",
-      "She made peace with the Empire. A Shek queen with a mind. That's as terrifying as the axe.",
-      "I heard her axe is too heavy for her, and that she still outpaces anyone in the room.",
+      "Esata made peace with the Empire. A Shek queen with a mind. That's as terrifying as the axe.",
+      "I heard Esata's axe is too heavy for her, and that she still outpaces anyone in the room.",
       "The Shek have a queen who thinks before she kills. We were safer when they were mindless.",
       "The Stone Golem sits in Admag and the Empire sends her gifts. She accepts them all."
      ]
@@ -2590,6 +2602,7 @@
    "chance": 75,
    "repeat": 5,
    "one_at_a_time": true,
+   "while_leads": "Mukai The Mountain",
    "lines": [
     {
      "say": [
@@ -2679,6 +2692,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -2772,6 +2786,7 @@
    "chance": 65,
    "repeat": 4,
    "one_at_a_time": true,
+   "while_leads": "Mukai The Mountain",
    "lines": [
     {
      "say": [
@@ -2848,11 +2863,11 @@
       "Coward. Dog. You killed the Stone Golem and you still have the nerve to breathe my air?",
       "The Stone Golem is dead. I'll give my last breath to the sand if it means yours."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Esata killed by player",
+       "relations": -3
+      }
      ]
     }
    ]
@@ -2967,17 +2982,18 @@
       "Chains on Esata. You have a death-wish, /FLATSKIN/, and I am here to grant it.",
       "Free her. Free her and you will die quickly. Keep her and you will wish you had."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Esata imprisoned by player",
+       "relations": -3
+      }
      ]
     }
    ]
   },
   {
    "id": "ba_esata_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Esata the Stone Golem"
@@ -3072,11 +3088,12 @@
    "chance": 35,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
       "Seto is the heir. The Stone Golem's daughter, and mean as a winter storm. The kind of heir a kingdom needs.",
-      "She speaks of her inheritance like a hungry thing. The Kingdom is hers by blood, and she wants it by blade too.",
+      "Seto speaks of her inheritance like a hungry thing. The Kingdom is hers by blood, and she wants it by blade too.",
       "The warriors in Admag follow her in training. They would follow her into any war.",
       "If Seto falls, who holds Admag? Don't say it aloud.",
       "The Stone Golem's daughter watches the sands as if they were already hers."
@@ -3102,6 +3119,7 @@
    "chance": 65,
    "repeat": 4,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3134,7 +3152,7 @@
      "say": [
       "Seto of the Shek is dead. Twenty thousand cats off the Inquisitors' list.",
       "The Shek heir put down. The Shek won't forget. Neither will we. Don't forget to bolt your doors.",
-      "She wanted to be a devil. Now she is only a dead heir and a story.",
+      "Seto wanted to be a devil. Now she is only a dead heir and a story.",
       "The Shek heir is dead. The Nation has one less enemy and the Shek have one more reason to hate us.",
       "Seto killed. We should send a prayer and a spear. The prayer is for us. The spear is for them.",
       "Don't cheer too loud. A dead Shek heir is a dead Shek's wrath, and they have long arms."
@@ -3182,6 +3200,7 @@
   },
   {
    "id": "ba_seto_imp_shek",
+   "while_leads": "Esata the Stone Golem",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -3239,11 +3258,11 @@
       "Seto is dead and you wear no shame. I'll teach you some, with an axe.",
       "The Stone Golem's daughter. You'll answer to the Kingdom, and the Kingdom isn't patient."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Seto killed by player",
+       "relations": -3
+      }
      ]
     }
    ]
@@ -3304,6 +3323,7 @@
   },
   {
    "id": "ba_seto_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Seto"
@@ -3349,6 +3369,7 @@
    "chance": 25,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3385,7 +3406,7 @@
       "Mukai has fallen. The last pillar. Squin will be the Berserkers', or Flying Bull's. We have no one left to hold it.",
       "The Mountain is dead. The Kingdom has no mountain now.",
       "Mukai stood behind the queen and held Squin. Now Squin has no one to hold it. Walls without men are only stone.",
-      "He carried the Kingdom when it was heavy. Now it has dropped, and it was nobody's fault but the sky's.",
+      "Mukai carried the Kingdom when it was heavy. Now it has dropped, and it was nobody's fault but the sky's.",
       "Mukai is dead and the Kingdom walks with a limp. We will learn the new gait together."
      ]
     }
@@ -3446,6 +3467,7 @@
    "chance": 50,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3485,11 +3507,11 @@
       "The Mountain fell, and you were there. The Kingdom will repay you, /FLATSKIN/.",
       "Look at me, killer of the Mountain. Look at what you left behind. I am what is left."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Mukai killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -3546,6 +3568,7 @@
    "chance": 25,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3576,6 +3599,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3609,7 +3633,7 @@
    "lines": [
     {
      "say": [
-      "Bayan the advisor, dead. The Shek peace was his doing, I heard. We will see how long it lasts without him.",
+      "Bayan the adviser, dead. The Shek peace was his doing, I heard. We'll see how long it lasts without him.",
       "A Shek who talked sense is gone. That is rarely good news. Check the garrisons.",
       "Bayan is dead. The Shek peace was his, and now it's nobody's. Raise the garrisons.",
       "I met Bayan once. He talked until sunset and said all the right things. I'll miss him, in a distant way.",
@@ -3639,6 +3663,7 @@
    "chance": 45,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Esata the Stone Golem",
    "lines": [
     {
      "say": [
@@ -3707,7 +3732,7 @@
     {
      "say": [
       "Tora the Fearless lives in the Exile Camp with horns cut from her head. We do not say her name aloud.",
-      "She was a warrior once. Now she's a bandit with a warrior's heart. That's the worst kind.",
+      "Tora was a warrior once. Now she's a bandit with a warrior's heart. That's the worst kind.",
       "Band of Bones follows her because she wouldn't give up her blade. I respect that more than I'll admit.",
       "Tora has no horns and still she leads. There's a lesson in that, but I don't like it.",
       "Word is, Tora fights the way a Shek should. That's why she was cast out."
@@ -3740,7 +3765,7 @@
     {
      "say": [
       "Tora the Fearless is dead. The Band of Bones will scatter. The roads in the Bonefields will be quieter.",
-      "She wouldn't give up her weapon. I can only hope she died holding it.",
+      "Tora wouldn't give up her weapon. I can only hope she died holding it.",
       "Disgrace turned her into a bandit. Death turned her into a story.",
       "The Exile Camp is silent. Squin sleeps easier. I don't know why that makes me sad.",
       "Tora the Fearless is gone. I hope she took a few with her. She would have wanted that."
@@ -3874,7 +3899,7 @@
      "say": [
       "A hundred thousand cats on the Anti-Slaver's head, even if the poster says fifty. Even Okran's men can read a ledger.",
       "Tinfist, the skeleton who fights chains with fists. Half the world calls him a saint and half a terrorist.",
-      "I heard he raids slave caravans and frees everyone. They also say he starts famines. I say a man can be two things.",
+      "I heard Tinfist raids slave caravans and frees everyone. They also say he starts famines. I say a man can be two things.",
       "A skeleton fighting for humans. Does the Holy Nation know what a joke that is? They don't laugh.",
       "Tinfist is a skeleton who fights for humans. The Holy Nation burns pages to forget the thought."
      ]
@@ -4052,6 +4077,7 @@
    "chance": 55,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -4089,11 +4115,11 @@
       "Tinfist is gone and you stand there looking tired. I wish it were I who looked tired and you who lay still.",
       "Tinfist is dead and you wear no shame. Explain it."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -4
-      ]
+     "lw_do": [
+      {
+       "deed": "Tinfist killed by player",
+       "relations": -4
+      }
      ]
     }
    ]
@@ -4186,17 +4212,18 @@
       "Release the Anti-Slaver. Release him now, or I'll make you wish you had never learned his name.",
       "Whatever you're doing to him, stop. Stop, or die as slowly as you can manage."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Tinfist imprisoned by player",
+       "relations": -3
+      }
      ]
     }
    ]
   },
   {
    "id": "ba_tinfist_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Tinfist"
@@ -4469,8 +4496,7 @@
     "Nomads",
     "Mercenary Guild",
     "Machinists",
-    "Bounty Hunters",
-    "Mongrel"
+    "Bounty Hunters"
    ],
    "states": [
     [
@@ -4537,8 +4563,7 @@
     "Nomads",
     "Mercenary Guild",
     "Machinists",
-    "Bounty Hunters",
-    "Mongrel"
+    "Bounty Hunters"
    ],
    "states": [
     [
@@ -4613,11 +4638,11 @@
       "You killed the man who kept us alive. The fog will remember your face.",
       "Arc is dead and you stand there. There is a word for that, and it is not kind."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Arc killed by player",
+       "relations": -3
+      }
      ]
     }
    ]
@@ -4895,12 +4920,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -4958,7 +4981,7 @@
     {
      "say": [
       "Tengu has the nobles and the nobles have the whip. That's the whole Empire in one breath.",
-      "They say he's clever. I say clever people can still be cruel.",
+      "They say Tengu is clever. I say clever people can still be cruel.",
       "The Emperor eats well and the peasants don't.",
       "If the Emperor ever bleeds, I want to be somewhere I can see.",
       "The Emperor doesn't know my name and I don't know his face. That's how the Empire likes it."
@@ -5000,7 +5023,7 @@
      "say": [
       "Emperor Tengu leads the Empire from Heft. The best swordsman, the worst heart, and the sharpest mind in the desert.",
       "Everybody wants the Emperor gone and nobody wants what comes after. That's how long he has lasted.",
-      "He holds the strongest katana in the world, people say. I hold a rusty cleaver.",
+      "Tengu holds the strongest katana in the world, people say. I hold a rusty cleaver.",
       "The Holy Nation burns the poor. The Emperor sells them. I don't know which I prefer.",
       "The Emperor in his city of paper walls. Nobody gets through the walls, and nobody gets out."
      ]
@@ -5013,12 +5036,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -5032,13 +5053,14 @@
    "chance": 75,
    "repeat": 5,
    "one_at_a_time": true,
+   "while_leads": "Longen",
    "lines": [
     {
      "say": [
       "The Emperor is dead. Heft is in mourning and the Empire is a mouth without a head.",
       "Without Tengu the nobles will eat each other. Everyone with a seat is already counting votes.",
       "Dead. Dead? In his own city? Does the Guild know yet? Does anyone?",
-      "I served him for years. I never imagined a world without his eyes watching it. I don't know how to live in it.",
+      "I served Tengu for years. I never imagined a world without his eyes watching it. I don't know how to live in it.",
       "The Scorchlander retinue stands over the throne room and says nothing.",
       "Longen will say nothing and take everything. That's how the Guild treats an emptied throne.",
       "Samurai patrols are falling apart. Orders from nobody. It's the end of the Empire's good days.",
@@ -5053,12 +5075,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -5217,12 +5237,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -5275,7 +5293,7 @@
       "Tengu in chains. Maybe the whip will find a new hand.",
       "Hold him long, stranger. And don't let him talk. He's cleverer than any of us.",
       "The Emperor is a prisoner. Somewhere a peasant is smiling and a samurai is weeping.",
-      "I don't wish him harm. I wish him a good, long look at what he did to us.",
+      "I don't wish Tengu harm. I wish him a good, long look at what he did to us.",
       "Keep him in the dark a while. It's where he kept us."
      ]
     }
@@ -5306,7 +5324,7 @@
       "The Emperor in a cage. I'll drink to that, and to whoever holds the key.",
       "Don't kill him yet, stranger. The Empire will pay anything, or burn everything.",
       "Tengu is a prisoner. The slave pens may have a vacancy for him.",
-      "His Empire has taken so many. Let him learn what a cage is.",
+      "Tengu's Empire has taken so many. Let him learn what a cage is.",
       "Hold him long. A caged Emperor is worth more than a dead one."
      ]
     }
@@ -5345,7 +5363,7 @@
       "A captive emperor. I would not want that on my conscience. Or my doorstep.",
       "The Emperor is a prisoner. The Empire will burn a few towns to learn how to count.",
       "I heard a man took the Emperor. It doesn't sound possible. I didn't ask anyone to confirm.",
-      "People say the nobles are afraid. They have never been afraid before. It must be strange."
+      "People say the nobles are afraid. They've never been afraid before. It must be strange."
      ]
     }
    ]
@@ -5356,12 +5374,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -5385,11 +5401,11 @@
       "I have orders for you. They are short. Die.",
       "The Emperor's killer, in the flesh. I've waited my whole career for you."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Tengu killed by player",
+       "relations": -3
+      }
      ]
     }
    ]
@@ -5418,12 +5434,6 @@
       "Everyone in the Empire wants a piece of your reward. I mean to be first in line.",
       "Your head on a pole would pay for my retirement.",
       "The Emperor's bounty covers two lifetimes. Mine will be the first to benefit."
-     ],
-     "effects": [
-      [
-       "DA_ASSIGN_BOUNTY",
-       5000
-      ]
      ]
     }
    ]
@@ -5520,11 +5530,11 @@
       "The Emperor is dead. I never thought I'd see the day. Thank you, truly.",
       "The Empire is shaking and I could not be happier. Tell me what I can do for you."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Tengu killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -5558,11 +5568,11 @@
       "The Emperor is dead. I never thought I'd see the day. Tell me what I can do for you.",
       "The whip has lost its hand. I could weep. Take what we have, stranger."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       2
-      ]
+     "lw_do": [
+      {
+       "deed": "Tengu killed by player",
+       "relations": 2
+      }
      ]
     }
    ]
@@ -5573,7 +5583,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -5595,17 +5604,18 @@
       "Eyegore has put a price on your head. Free the Emperor and perhaps it will fall.",
       "You've taken what isn't yours. The Empire will take what isn't yours in return."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -3
-      ]
+     "lw_do": [
+      {
+       "deed": "Tengu imprisoned by player",
+       "relations": -3
+      }
      ]
     }
    ]
   },
   {
    "id": "ba_tengu_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Emperor Tengu"
@@ -5660,12 +5670,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -5701,12 +5709,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -5726,7 +5732,7 @@
       "Lord Inaba is dead. Stoat is a ruin of worried clerks. The Bast patrols are leaderless.",
       "Who keeps the conscription rolls now? Who watches the border? Nobody.",
       "Stoat is half-ruined and half-afraid. Bandits have eyes on it. I don't like it.",
-      "He wrote that slavery was a blessing. History has now answered. I hope it was painful.",
+      "Inaba wrote that slavery was a blessing. History has now answered. I hope it was painful.",
       "Lord Inaba is dead. Stoat will be sold to whoever pays first. I'm looking for buyers."
      ]
     }
@@ -5770,7 +5776,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -5806,7 +5811,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -5827,11 +5831,11 @@
       "Murderer of the nobility! Draw your blade, commoner!",
       "Inaba was ours and you took him. Come, face the justice of the Empire."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Inaba killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -5875,7 +5879,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -5985,6 +5988,7 @@
   },
   {
    "id": "ba_inaba_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Inaba"
@@ -6013,12 +6017,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -6040,7 +6042,7 @@
     {
      "say": [
       "Lord Nagata governs Sho-Battai and sits at the table of the Noble Circle. He smells like money and sneers like it.",
-      "He sequestered half the Empire's honest folk. Nobody has forgotten, least of all those he ruined.",
+      "Nagata sequestered half the Empire's honest folk. Nobody has forgotten, least of all those he ruined.",
       "Nagata sleeps behind four hooded guards. Everyone knows it. Nobody says it within a mile.",
       "Lord Nagata sleeps behind four hooded guards and wakes when the taxes come in.",
       "Nagata lives in Sho-Battai like a spider in a corner. Everyone knows."
@@ -6050,16 +6052,15 @@
   },
   {
    "id": "ba_nagata_dead_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -6078,7 +6079,7 @@
      "say": [
       "Lord Nagata is dead. Sho-Battai is half-ruined, the guards are scattering, the merchants are panicking.",
       "No Nagata, no governor. No governor, no tax. No tax, no Empire. I'm following the sum.",
-      "He may have been a monster, but he was our monster. Now every hand grabs at the leash.",
+      "Nagata may have been a monster, but he was our monster. Now every hand grabs at the leash.",
       "Sho-Battai will be Empire Peasants' if the Emperor is next.",
       "Lord Nagata is dead. Sho-Battai is searching for a head, and a purse to go with it."
      ]
@@ -6110,7 +6111,7 @@
      "say": [
       "Nagata is dead! The man who sequestered the honest! I hope his guards watched.",
       "The noble who took the lot of us. Dead. I can breathe, I think.",
-      "Sho-Battai will rebuild without him. Or burn trying.",
+      "Sho-Battai will rebuild without Nagata. Or burn trying.",
       "Nagata is dead and the world hasn't ended.",
       "The lord of Sho-Battai is dead. His hooded guards are scattered. I think I'll take a walk."
      ]
@@ -6123,7 +6124,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -6145,7 +6145,7 @@
     {
      "say": [
       "Lord Nagata is a prisoner. Sho-Battai is looking at the Noble House and wondering.",
-      "He deprived honest men of living and now he has none himself. Fair.",
+      "Nagata deprived honest men of living and now he has none himself. Fair.",
       "Lord Nagata is taken alive. Sho-Battai is keeping its lamps low, waiting to see who comes.",
       "A noble in chains is a rare sight. A noble who sequestered half the Empire, even rarer.",
       "Nagata in a cell. The hooded guards have been spotted without their hoods."
@@ -6159,7 +6159,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -6180,11 +6179,11 @@
       "Guards! Guards! The killer of Lord Nagata is among us!",
       "Peasant. Murderer. Dead man walking. Pick one."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Nagata killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -6228,7 +6227,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -6338,6 +6336,7 @@
   },
   {
    "id": "ba_nagata_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Nagata"
@@ -6366,12 +6365,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -6407,12 +6404,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -6431,7 +6426,7 @@
      "say": [
       "Lord Ohta is dead. The nobles of Heft are shaken. Samurai guards are very quiet.",
       "A Noble's Wrath is coming, I heard. The nobles don't forgive. The samurai don't forget.",
-      "He did nothing important for the Empire. And still somebody killed him. That's a warning.",
+      "Ohta did nothing important for the Empire. And still somebody killed him. That's a warning.",
       "Ohta is dead. Heft is in mourning for a man nobody liked. That's how it's with nobles.",
       "People say Ohta never earned his title, but he wore it very well. We'll miss the show."
      ]
@@ -6476,7 +6471,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -6512,7 +6506,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -6533,11 +6526,11 @@
       "Murderer of nobility! You'll be broken for this.",
       "Ohta wasn't much, but he was ours. You'll answer for it."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Ohta killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -6581,7 +6574,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -6691,6 +6683,7 @@
   },
   {
    "id": "ba_ohta_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Ohta"
@@ -6719,12 +6712,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -6760,12 +6751,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -6785,7 +6774,7 @@
       "Lord Shiro is dead. Catun is open. The Fishmen are crawling out of the surf and the guards are running.",
       "The Fishmen have taken Catun. Taken it, do you hear? The noble fell, and the sea came.",
       "No Shiro, no walls. No walls, no Catun.",
-      "He was a careful man. Not careful enough. The sea doesn't care for walls.",
+      "Shiro was a careful man. Not careful enough. The sea doesn't care for walls.",
       "Lord Shiro is dead. The Fishmen have come out of the water to take what he left."
      ]
     }
@@ -6829,7 +6818,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -6865,7 +6853,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -6883,14 +6870,14 @@
       "You killed Lord Shiro. Catun is a pit of Fishmen because of you. Do you understand?",
       "Noble-slayer! The Empire will have you hanged!",
       "You killed Shiro and now the coast is lost. I should cut you down for each house that falls.",
-      "Murderer of the Empire! Seize him!",
+      "Murderer of the Empire! Seize them!",
       "The Empire has your face now, killer of Lord Shiro."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Shiro killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -6934,7 +6921,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -7044,6 +7030,7 @@
   },
   {
    "id": "ba_shiro_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Shiro"
@@ -7072,12 +7059,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -7095,11 +7080,12 @@
    "chance": 35,
    "repeat": 3,
    "one_at_a_time": true,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
       "Lord Yoshinaga rules Heng and raises the armies that walk the Skimsands. Don't step on his soil without bowing.",
-      "He's a nervous man with a very large army. That's the worst combination there is.",
+      "Yoshinaga is a nervous man with a very large army. That's the worst combination there is.",
       "Heng answers to Yoshinaga. Yoshinaga answers to Tengu.",
       "Yoshinaga keeps the samurai marching round Heng like a tide on a leash.",
       "Lord Yoshinaga signs the orders that the Skimsands obey. It's a heavy pen."
@@ -7109,16 +7095,15 @@
   },
   {
    "id": "ba_yoshinaga_dead_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -7183,7 +7168,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -7219,7 +7203,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -7240,11 +7223,11 @@
       "Murderer of the Empire! You'll hang in the sun!",
       "Blood of the Empire on your hands. You won't leave Heng unburned."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Yoshinaga killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -7288,7 +7271,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -7398,6 +7380,7 @@
   },
   {
    "id": "ba_yoshinaga_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lord Yoshinaga"
@@ -7426,12 +7409,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -7454,7 +7435,7 @@
      "say": [
       "Lady Kana lives at Port North behind four hooded guards and four heavy samurai. She's close with the Slave Traders.",
       "Everyone talks about her temper. I talk about her friends in the Slave Traders. That's the dangerous part.",
-      "She calls slaves cattle. She keeps them like cattle. That's a type of honesty.",
+      "Kana calls slaves cattle. She keeps them like cattle. That's a type of honesty.",
       "Lady Kana wears a smile of ice. Her guards are many.",
       "Word is, Kana never leaves the walls of Port North. The walls say nothing to anyone."
      ]
@@ -7467,12 +7448,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -7490,7 +7469,7 @@
     {
      "say": [
       "Lady Kana is dead. Port North has no master. Slave Traders will want her seat, and Slave Traders always get what they want.",
-      "She had four hooded guards and four heavy samurai, and it wasn't enough.",
+      "Kana had four hooded guards and four heavy samurai, and it wasn't enough.",
       "Nobody mourns her at Port North. Everyone is afraid of who steps up.",
       "Lady Kana is dead. Port North is a ship without a captain. The Slave Traders will board it.",
       "The Empire loses a lady and gains a vacancy. The Slave Traders have already sent their letters."
@@ -7522,10 +7501,10 @@
     {
      "say": [
       "Kana's dead. The slave traders' friend. I won't weep. I won't even pretend.",
-      "Her Noble House at Port North is open now. Whoever walks in will be rich.",
+      "Kana's Noble House at Port North is open now. Whoever walks in will be rich.",
       "Lady Kana, dead. I'm not sorry. I'm not anything.",
-      "Her Noble House stands open and no one wants to enter it.",
-      "She sold us like cattle. Today the buyer is gone."
+      "Kana's Noble House stands open and no one wants to enter it.",
+      "Kana sold us like cattle. Today the buyer is gone."
      ]
     }
    ]
@@ -7536,7 +7515,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Empire Peasants",
@@ -7559,7 +7537,7 @@
     {
      "say": [
       "Lady Kana is chained. The slave-friend in a cage. I'm enjoying this entirely too much.",
-      "She called slaves brainless cattle. Now she is the cattle.",
+      "Kana called slaves brainless cattle. Now she is the cattle.",
       "Lady Kana in chains. The slavers are furious.",
       "A noble of the Empire, caged. The Slave Traders will pay anything for her.",
       "They took Kana alive. The mask is probably still on her face. I want to see it come off."
@@ -7573,7 +7551,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders"
    ],
@@ -7592,14 +7569,14 @@
       "You killed Lady Kana. She was a lady of the Empire. You'll hang for it, peasant.",
       "The Slave Traders won't forget this.",
       "You killed Lady Kana and you stand before me smiling. I'll wipe the smile and then the rest.",
-      "A peasant killed a lady! Seize him!",
+      "A peasant killed a lady! Seize them!",
       "The Empire doesn't forget, and neither will I. Lady Kana's death will be paid in full."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Kana killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -7643,7 +7620,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -7754,6 +7730,7 @@
   },
   {
    "id": "ba_kana_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Kana"
@@ -7782,12 +7759,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -7809,7 +7784,7 @@
     {
      "say": [
       "Lady Merin rules Drifter's Last with five hooded guards and a smile like a knife.",
-      "She's the maddest of the Noble Circle, they say. And the sharpest.",
+      "Merin is the maddest of the Noble Circle, they say. And the sharpest.",
       "Drifter's Last survives because Merin is more frightening than the desert.",
       "Lady Merin keeps the Hook under her thumb and her enemies under the sand.",
       "Merin laughs at funerals and weeps at weddings. The Hook trembles either way."
@@ -7823,12 +7798,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -7893,7 +7866,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -7918,7 +7890,7 @@
       "A noble in a cage. The Hook road is quieter than I have ever seen it.",
       "Merin in chains. The Hook is waiting, eyes wide, for someone to give the word.",
       "A mad lady in a cage. The rebels are sharpening their knives. Not for her.",
-      "They took Lady Merin alive. The Hook is a powder keg."
+      "They took Lady Merin alive. One spark and The Hook goes up."
      ]
     }
    ]
@@ -7929,7 +7901,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -7950,11 +7921,11 @@
       "Murderer! The Hook will hunt you!",
       "Mad Merin was ours to hate. You took that from us. Now you can have the hate."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Merin killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -7998,7 +7969,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -8108,6 +8078,7 @@
   },
   {
    "id": "ba_merin_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Merin"
@@ -8136,12 +8107,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -8173,16 +8142,15 @@
   },
   {
    "id": "ba_sanda_dead_uc",
+   "while_leads": "Emperor Tengu",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -8247,7 +8215,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -8283,7 +8250,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -8304,11 +8270,11 @@
       "You killed her. You killed the Lady of Bark. I'll gut you for it.",
       "The Lady of Bark lies cold and you stand before me."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Sanda killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -8352,7 +8318,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -8462,6 +8427,7 @@
   },
   {
    "id": "ba_sanda_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Sanda"
@@ -8490,12 +8456,10 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -8517,7 +8481,7 @@
     {
      "say": [
       "Lady Tsugi holds the border south at Stormgap from her Noble House in Brink. Nobody likes her, nobody trusts her, and she hasn't been wrong yet.",
-      "She's a traitor at heart, they say, and a patriot by habit. The Empire is full of such people.",
+      "Tsugi is a traitor at heart, they say, and a patriot by habit. The Empire is full of such people.",
       "Brink survives because Tsugi lets it. Stormgap survives because Brink does.",
       "Lady Tsugi watches the south from Brink as if the Reavers were her private cattle.",
       "Tsugi's name is a wall across the south. Nobody has tested the wall in years."
@@ -8527,16 +8491,15 @@
   },
   {
    "id": "ba_tsugi_dead_uc",
+   "while_leads": "Valamon",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Free Traders",
     "Mercenary Guild"
@@ -8601,7 +8564,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police",
     "Empire Peasants",
     "Rebel Farmers",
@@ -8637,7 +8599,6 @@
    "factions": [
     "United Cities",
     "Traders Guild",
-    "Imperial Lords",
     "Police"
    ],
    "states": [
@@ -8658,11 +8619,11 @@
       "Murderer! The border bleeds, and you did it!",
       "The south is exposed, thanks to you. I'll make sure you share in the cost."
      ],
-     "effects": [
-      [
-       "DA_AFFECT_RELATIONS",
-       -2
-      ]
+     "lw_do": [
+      {
+       "deed": "Tsugi killed by player",
+       "relations": -2
+      }
      ]
     }
    ]
@@ -8706,7 +8667,6 @@
     "Slave Traders",
     "Slave Hunters",
     "Bounty Hunters",
-    "Mercenary Police",
     "Tech Hunters",
     "Shinobi Thieves",
     "Free Traders",
@@ -8816,6 +8776,7 @@
   },
   {
    "id": "ba_tsugi_talk_captive",
+   "score": 6,
    "event": "EV_PLAYER_TALK_TO_ME",
    "characters": [
     "Lady Tsugi"

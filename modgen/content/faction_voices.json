@@ -38,6 +38,7 @@
   },
   {
    "id": "fv_police_enemy",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
     "Police"
@@ -77,6 +78,7 @@
   },
   {
    "id": "fv_krals_sight",
+   "while_leads": "Flying Bull",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "factions": [
     "Kral's Chosen"
@@ -110,6 +112,7 @@
   },
   {
    "id": "fv_krals_enemy",
+   "while_leads": "Flying Bull",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
     "Kral's Chosen"
@@ -254,8 +257,21 @@
      "say": [
       "We're skeletons. We feel nothing.",
       "The Elder says flesh is a phase.",
-      "Take off your skin. It's holding you back.",
       "Proper skeletons don't bleed. Watch."
+     ]
+    },
+    {
+     "say": "Take off your skin. It's holding you back.",
+     "target_races": [
+      "Greenlander",
+      "Scorchlander",
+      "Shek",
+      "Hive Prince",
+      "Hive Prince South Hive",
+      "Hive Soldier Drone",
+      "Hive Soldier Drone South Hive",
+      "Hive Worker Drone",
+      "Hive Worker Drone South Hive"
      ]
     }
    ]
@@ -367,6 +383,7 @@
   },
   {
    "id": "fv_twinblades_bar",
+   "while_leads": "Big Fang",
    "event": "EV_BAR_TALK",
    "factions": [
     "Twinblades"
@@ -439,6 +456,7 @@
   },
   {
    "id": "fv_stonerats_bar",
+   "while_leads": "Big Al",
    "event": "EV_BAR_TALK",
    "factions": [
     "Stone Rats"
@@ -458,6 +476,7 @@
   },
   {
    "id": "fv_grayflayers_bar",
+   "while_leads": "Big Gray",
    "event": "EV_BAR_TALK",
    "factions": [
     "Grayflayers"
@@ -578,26 +597,6 @@
       "Nobody owns me. Not any more.",
       "Every law in this land was written by someone with a sword.",
       "You didn't see me. I didn't see you."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "fv_oldmachines_enemy",
-   "event": "EV_I_SEE_ENEMY_PLAYER",
-   "factions": [
-    "Old Machines"
-   ],
-   "chance": 30,
-   "repeat": 3,
-   "one_at_a_time": true,
-   "lines": [
-    {
-     "say": [
-      "UNAUTHORISED. UNAUTHORISED.",
-      "Directive: clean.",
-      "Sector closed. Sector closed. Sector closed.",
-      "Biological matter detected. Correcting."
      ]
     }
    ]

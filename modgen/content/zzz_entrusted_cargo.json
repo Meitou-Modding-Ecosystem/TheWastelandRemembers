@@ -1,0 +1,42 @@
+{
+  "pack": "entrusted_cargo",
+  "mod": "LivingWastelandHeat",
+  "lore_items": [
+    {
+      "id": "cargo_guild_gauges",
+      "name": "Sealed Crate of Gauges",
+      "from": "Iron Plates",
+      "description": "Three steel gauges packed in sailcloth. The Traders Guild's seal is pressed into the wax over the lid.",
+      "int": {"value": 1800},
+      "place": []
+    }
+  ],
+  "consignments": [
+    {
+      "id": "cargo_guild_gauges",
+      "title": "A Crate for the Tech Hunters",
+      "item": "Sealed Crate of Gauges",
+      "issuer": "Traders Guild",
+      "recipient": "Tech Hunters",
+      "pay": 750,
+      "reimbursement": 2000,
+      "standing_loss": 5,
+      "offer": {
+        "say": "The Tech Hunters ordered three gauges. Take this crate to one of their people and they'll pay you 750 cats. If you can't deliver, bring it back to the Guild. If you've lost it, we expect 2,000 cats for it.",
+        "reply": "I'll take it."
+      },
+      "deliver": {
+        "say": "Those the Guild gauges? I've got 750 cats here for the delivery.",
+        "reply": "Here. The seal's still on it."
+      },
+      "return": {
+        "say": "That's our crate. I'll take it back if you can't finish the run.",
+        "reply": "Take it back."
+      },
+      "repay": {
+        "say": "The Guild's still missing a crate of gauges. I can settle that for 2,000 cats.",
+        "reply": "Pay the Guild 2,000 cats."
+      }
+    }
+  ]
+}

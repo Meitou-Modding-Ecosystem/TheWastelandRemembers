@@ -44,6 +44,7 @@
   },
   {
    "id": "vv_reva_rumour",
+   "about": "Reva",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -328,6 +329,7 @@
   },
   {
    "id": "vv_digna_rumour",
+   "about": "Digna",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -586,6 +588,7 @@
   },
   {
    "id": "vv_pia_rumour",
+   "about": "Pia",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -844,6 +847,7 @@
   },
   {
    "id": "vv_hamut_rumour",
+   "about": "Hamut",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -1102,6 +1106,7 @@
   },
   {
    "id": "vv_crumblejon_rumour",
+   "about": "Crumblejon",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -1359,6 +1364,7 @@
   },
   {
    "id": "vv_hobbs_rumour",
+   "about": "Hobbs",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -1642,6 +1648,7 @@
   },
   {
    "id": "vv_riddly_rumour",
+   "about": "Riddly",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -1917,6 +1924,7 @@
   },
   {
    "id": "vv_lumi_rumour",
+   "about": "Lumi",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -2167,6 +2175,7 @@
   },
   {
    "id": "vv_izumi_rumour",
+   "about": "Izumi",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -2417,6 +2426,7 @@
   },
   {
    "id": "vv_jewel_rumour",
+   "about": "Jewel",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -2667,6 +2677,7 @@
   },
   {
    "id": "vv_soman_rumour",
+   "about": "Soman",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -2917,6 +2928,7 @@
   },
   {
    "id": "vv_green_finger_rumour",
+   "about": "Green Finger",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -3174,6 +3186,7 @@
   },
   {
    "id": "vv_sadneil_rumour",
+   "about": "Sadneil",
    "event": "EV_BAR_TALK",
    "factions": [
     "Skeletons",
@@ -3424,6 +3437,7 @@
   },
   {
    "id": "vv_oron_rumour",
+   "about": "Oron",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -3674,6 +3688,7 @@
   },
   {
    "id": "vv_miu_rumour",
+   "about": "Miu",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -3895,7 +3910,7 @@
    "lines": [
     {
      "say": [
-      "Psst. Is the key near? No? Then keep walking.",
+      "Psst. Seen any guards? No? Then keep walking.",
       "Open air. I forgot how big it was.",
       "I spent a lot of years behind bars. Don't stare.",
       "Do not mention the Empire. Or do."
@@ -3912,6 +3927,7 @@
    "player_only": true,
    "chance": 60,
    "repeat": 2,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -3924,6 +3940,7 @@
   },
   {
    "id": "vv_luquin_rumour",
+   "about": "Luquin",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -3959,6 +3976,7 @@
    "packages": [
     "Player Ludin"
    ],
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -4055,6 +4073,7 @@
    "packages": [
     "Player Ludin"
    ],
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -4174,6 +4193,7 @@
   },
   {
    "id": "vv_garret_rumour",
+   "about": "Garret",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -4215,6 +4235,7 @@
   },
   {
    "id": "vv_koin_neutral",
+   "while_leads": "Emperor Tengu",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "characters": [
     "Koin"
@@ -4273,6 +4294,7 @@
   },
   {
    "id": "vv_koin_rumour",
+   "about": "Koin",
    "event": "EV_BAR_TALK",
    "factions": [
     "United Cities",
@@ -4282,6 +4304,7 @@
    ],
    "chance": 50,
    "repeat": 3,
+   "while_leads": "Emperor Tengu",
    "lines": [
     {
      "say": [
@@ -4353,6 +4376,7 @@
   },
   {
    "id": "vv_yamdu_rumour",
+   "about": "Yamdu",
    "event": "EV_BAR_TALK",
    "factions": [
     "Traders Guild",
@@ -4452,6 +4476,7 @@
   },
   {
    "id": "vv_mani_rumour",
+   "about": "Mani",
    "event": "EV_BAR_TALK",
    "factions": [
     "Flotsam Ninjas",
@@ -4532,6 +4557,7 @@
   },
   {
    "id": "vv_ells_rumour",
+   "about": "Ells",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -4728,7 +4754,7 @@
    "lines": [
     {
      "say": [
-      "What are you in for? I'm in for something.",
+      "What did they get you for? They got me for something.",
       "I don't hate you. Don't think I do.",
       "You'll do. Maybe later.",
       "Say something. Anything. The silence is worse."
@@ -4757,6 +4783,7 @@
   },
   {
    "id": "vv_psycho_rumour",
+   "about": "Psycho",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -4808,7 +4835,7 @@
    "lines": [
     {
      "say": [
-      "Out. We must go out. Soon.",
+      "Out. We are out. Keep going.",
       "This isn't a good place.",
       "Few words. Fewer hours. Move.",
       "Hive doesn't belong in cages."
@@ -4837,6 +4864,7 @@
   },
   {
    "id": "vv_espher_rumour",
+   "about": "Espher",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -4888,9 +4916,9 @@
    "lines": [
     {
      "say": [
-      "Pride, kin. Even in a cage a Shek has his pride.",
+      "Pride, kin. Even in a cage a Shek keeps his pride. I kept mine.",
       "Do you bring news or only a stare?",
-      "The Vault has been quiet for too long.",
+      "The Vault was too quiet. I don't miss it.",
       "Stop looking at me. Say something."
      ]
     }
@@ -4917,6 +4945,7 @@
   },
   {
    "id": "vv_sinklyde_rumour",
+   "about": "Sinklyde",
    "event": "EV_BAR_TALK",
    "factions": [
     "Shek Kingdom",
@@ -4969,7 +4998,7 @@
     {
      "say": [
       "AHHH! You! Come closer! No, go away!",
-      "They put me in here for screaming. I scream because they put me in here.",
+      "They locked me up for screaming. I screamed because they locked me up.",
       "Quiet. Hush. No! Scream!",
       "Do you hear it? No? I do."
      ]
@@ -4997,6 +5026,7 @@
   },
   {
    "id": "vv_screamy_rumour",
+   "about": "Screamy",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",
@@ -5096,6 +5126,7 @@
   },
   {
    "id": "vv_harmothoe_rumour",
+   "about": "Harmothoe",
    "event": "EV_BAR_TALK",
    "factions": [
     "Free Traders",
@@ -5195,6 +5226,7 @@
   },
   {
    "id": "vv_yayoi_rumour",
+   "about": "Yayoi",
    "event": "EV_BAR_TALK",
    "factions": [
     "Flotsam Ninjas",
@@ -5275,6 +5307,7 @@
   },
   {
    "id": "vv_white_eyebrow_rumour",
+   "about": "White Eyebrow",
    "event": "EV_BAR_TALK",
    "factions": [
     "Drifters",

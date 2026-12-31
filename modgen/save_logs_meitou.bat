@@ -9,6 +9,7 @@ set OUT=%USERPROFILE%\Desktop\LW_meitou_logs_%STAMP%
 mkdir "%OUT%" >nul 2>&1
 copy "%LOCALAPPDATA%\Meitou\log.txt" "%OUT%\" >nul 2>&1
 powershell -NoProfile -Command "Get-ChildItem -Path \"$env:LOCALAPPDATA\Meitou\versions\" -Recurse -Filter log.txt -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path '%OUT%' ('log_' + $_.Directory.Name + '.txt')) }"
+powershell -NoProfile -Command "Get-ChildItem -Path \"$env:LOCALAPPDATA\Meitou\versions\" -Recurse -Filter log_dialogue.txt -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path '%OUT%' ('log_dialogue_' + $_.Directory.Name + '.txt')) }"
 copy "%LOCALAPPDATA%\Meitou\launcher.json" "%OUT%\" >nul 2>&1
 copy "%LOCALAPPDATA%\Meitou\meitou.user.json" "%OUT%\" >nul 2>&1
 copy "%KENSHI%\mods.cfg" "%OUT%\" >nul 2>&1

@@ -51,7 +51,7 @@
       "Sent by the heretics, were you? You won't walk back to tell them it failed.",
       "Okran guards his own. You should have prayed before you tried that.",
       "Murder in the street! Seize the heretic!",
-      "You failed. Okran preserve me, and may he be slow with you."
+      "You failed. Okran preserve me, and may He be slow with you."
      ],
      "effects": [
       [
@@ -100,7 +100,7 @@
      "say": [
       "Murder! Someone tried to murder me!",
       "Aah! Heretic! Help, somebody, help me!",
-      "He tried to kill me! Paladins!",
+      "They tried to kill me! Paladins!",
       "Not me, not me, I have done nothing! Okran, save me!",
       "Guards! There's a killer among the faithful!",
       "I'm a good believer! Why would anyone..."
@@ -188,8 +188,7 @@
    "event": "EV_ASSASSINATION_FAILED",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -255,8 +254,7 @@
    "event": "EV_ASSASSINATION_FAILED",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc CIVILIAN Crime 3"
@@ -288,7 +286,7 @@
       "I only sell boots! Why would anyone...",
       "I have a family! I have debts! I am not worth killing!",
       "Is there no law here? Someone, please!",
-      "He tried to cut me! Is no one going to do something?",
+      "They tried to cut me! Is no one going to do something?",
       "I knew I should have hired a bodyguard."
      ],
      "effects": [
@@ -714,7 +712,7 @@
      "say": [
       "Cutting up a trader? That will cost you your freedom.",
       "A knife for a slaver. Whoever hired you knows our trade. We know theirs.",
-      "Chains for him! Alive, if he runs. The price drops if he dies.",
+      "Chains for that one! Alive, even if there's running. The price drops with a corpse.",
       "Assassin! Get the shackles!",
       "I have sold better men than you for less. Now I'll sell you out of spite."
      ],
@@ -735,8 +733,7 @@
    "id": "re_assassin_can_armed",
    "event": "EV_ASSASSINATION_FAILED",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -914,7 +911,7 @@
       "You carry one of ours. The paladins will have your legs for that.",
       "Drop them, heretic, or you'll meet Okran sooner than you meant.",
       "Thief of the faithful! You won't take them past me.",
-      "Okran sees you with them on your shoulder. Put them down. He's patient. I'm not."
+      "Okran sees you with one of ours on your shoulder. Put them down. He's patient. I'm not."
      ],
      "effects": [
       [
@@ -973,9 +970,9 @@
     {
      "say": [
       "They're taking them! Kidnapper! Guards!",
-      "Paladins! He has one of us!",
+      "Paladins! They've got one of us!",
       "Put them down! Okran have mercy, put them down!",
-      "Someone stop him! He's carrying them off!",
+      "Someone stop them! They're carrying one of us off!",
       "Where are the guards? Where are the guards?"
      ],
      "effects": [
@@ -1103,7 +1100,7 @@
    "lines": [
     {
      "say": [
-      "He has taken one of ours!",
+      "They've taken one of ours!",
       "Put them down! Please! They have done nothing!",
       "Kidnapper! Get the others! Get everyone!",
       "That's my neighbour! Let go!",
@@ -1168,7 +1165,7 @@
     {
      "say": [
       "Stop! That's my friend! Put them down!",
-      "He's carrying them off! Someone, anyone!",
+      "They're carrying one of us off! Someone, anyone!",
       "No, no, no! Not them! Please!",
       "Kidnapper! Run! Get help!",
       "Let them go! Please, let them go!"
@@ -1398,8 +1395,7 @@
    "id": "re_kidnap_can_armed",
    "event": "EV_KIDNAPPING_MY_ALLY",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -1518,16 +1514,6 @@
       "Training is for the faithful. Leave it be, or I'll test it on you.",
       "That isn't a toy, outlander.",
       "Okran frowns on idle hands. I frown harder."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1586,16 +1572,6 @@
       "Keep your hands off it. A warrior earns the right to swing.",
       "Flatskins at the practice post. Next they'll want our swords.",
       "Touch it again. I invite you."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1605,8 +1581,7 @@
    "event": "EV_USING_MY_TRAINING_EQUIPMENT",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Holy Nation Law 3",
@@ -1656,16 +1631,6 @@
       "This is a place of work. Take your tinkering elsewhere.",
       "Hands off. If it breaks, it comes out of your pocket.",
       "Private property, stranger. The law is generous about it."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1726,16 +1691,6 @@
       "Touch that again and you're the new dummy.",
       "Nobody swings on that but us.",
       "You think we leave nice things out for strangers?"
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1794,16 +1749,6 @@
       "Hands off. Strangers who play with our tools get hurt.",
       "A dummy isn't a test.",
       "We practise for a reason. Don't ask which."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1862,16 +1807,6 @@
       "Practice gear isn't for sale, and not for borrowing.",
       "Step away. If it breaks I'm not scavenging another.",
       "You want to learn something? Pay for it."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -1931,16 +1866,6 @@
       "That's Hound gear. Not yers.",
       "Who said ya could? Nobody. That's who.",
       "Stay off me stuff, /BASTARD/."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -2001,16 +1926,6 @@
       "Practice is for the ones who do the work.",
       "Don't touch what I didn't sell you.",
       "Hands off, or we find a use for yours."
-     ],
-     "effects": [
-      [
-       "DA_ATTACK_CHASE_FOREVER",
-       0
-      ],
-      [
-       "DA_CRIME_ALARM",
-       0
-      ]
      ]
     }
    ]
@@ -2368,7 +2283,7 @@
      "say": [
       "Stealing from slavers? That's a bad business, friend.",
       "Put it back. Everything in here's already sold.",
-      "Thief! Shackles for him!",
+      "Thief! Shackles for that one!",
       "You take what isn't yours? Then you can be what isn't yours.",
       "I trade in people, and even I think that's low."
      ],
@@ -2389,8 +2304,7 @@
    "id": "re_thief_can_armed",
    "event": "EV_THIEF_CAUGHT_STEALING_FROM_ME",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc Shek Warrior - Base 1",
@@ -2595,7 +2509,7 @@
       "Hey! That's mine! Give it back!",
       "Thief! Please, I have so little!",
       "Put it down! Put it down, I'll scream!",
-      "Help! He's robbing me! Somebody!",
+      "Help! I'm being robbed! Somebody!",
       "I worked for that! Stop!"
      ],
      "effects": [
@@ -2734,8 +2648,7 @@
    "event": "EV_INTRUDER_FOUND",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Law 3",
@@ -3042,8 +2955,7 @@
    "id": "re_intruder_can_armed",
    "event": "EV_INTRUDER_FOUND",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Law 3",
@@ -3214,7 +3126,7 @@
       "How the /FUCKING/ hell did you get in here?",
       "You're in the wrong place at the wrong time, /RUNT/.",
       "Nobody walks into our camp. Nobody walks out, either.",
-      "Not one of ours. Kill him!"
+      "Not one of ours. Kill them!"
      ],
      "effects": [
       [
@@ -3432,8 +3344,7 @@
    "event": "EV_GIVE_UP_CHASE",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -3749,8 +3660,7 @@
    "id": "re_giveup_can",
    "event": "EV_GIVE_UP_CHASE",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -3991,8 +3901,7 @@
    "event": "EV_LOOTING_WEAPON_ONLY",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -4260,8 +4169,7 @@
    "id": "re_looted_weapon_can",
    "event": "EV_LOOTING_WEAPON_ONLY",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc MILITARY Basic 1",
@@ -4455,7 +4363,7 @@
       "Kral? ...no. A dream. Sleep.",
       "Who walks near? ...never mind. Sleep.",
       "A hand on my spear. ...mine.",
-      "Not now, brother. The watch isn't mine."
+      "Not now, /BROTHER/. The watch isn't mine."
      ]
     }
    ]
@@ -4465,8 +4373,7 @@
    "event": "EV_ALMOST_WOKE_UP",
    "factions": [
     "United Cities",
-    "Traders Guild",
-    "Mercenary Police"
+    "Traders Guild"
    ],
    "packages": [
     "Npc CIVILIAN Basic 1",
@@ -4704,8 +4611,7 @@
    "id": "re_woke_can",
    "event": "EV_ALMOST_WOKE_UP",
    "factions": [
-    "Cannibals",
-    "Cannibal Hunters"
+    "Cannibals"
    ],
    "packages": [
     "Npc CIVILIAN Basic 1",

@@ -310,7 +310,7 @@
    "lines": [
     {
      "say": [
-      "Out here alone? Either you're brave or you've nowhere left.",
+      "Out here, with nobody for miles? Either you're brave or you've nowhere left.",
       "If you're lost, the road's that way. If you're not, keep it that way.",
       "Follow the pack beast's lamp if night catches you."
      ]
@@ -345,8 +345,8 @@
    "lines": [
     {
      "say": [
-      "Townie. Sit by the fire a while?",
-      "Fire's going. Sit, if you've the time.",
+      "Townie. We make camp at dusk. Share our fire, if you're near.",
+      "Our fire's lit come nightfall. Sit with us, if you've the time.",
       "You look like you've walked far."
      ],
      "then": [

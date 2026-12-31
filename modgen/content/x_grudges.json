@@ -57,74 +57,6 @@
  ],
  "dialogues": [
   {
-   "id": "gm_shek_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Shek Kingdom"
-   ],
-   "vars": [
-    [
-     "Grudge Shek Kingdom",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Shek Kingdom",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_shek_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Shek Kingdom"
-   ],
-   "vars": [
-    [
-     "Grudge Shek Kingdom",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Shek Kingdom",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_shek_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -169,6 +101,11 @@
        "Grudge Shek Kingdom",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -314,6 +251,11 @@
        "Grudge Shek Kingdom",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -415,74 +357,6 @@
    ]
   },
   {
-   "id": "gm_dust_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Dust Bandits"
-   ],
-   "vars": [
-    [
-     "Grudge Dust Bandits",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Dust Bandits",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_dust_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Dust Bandits"
-   ],
-   "vars": [
-    [
-     "Grudge Dust Bandits",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Dust Bandits",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_dust_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -527,6 +401,11 @@
        "Grudge Dust Bandits",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -629,74 +508,6 @@
    ]
   },
   {
-   "id": "gm_reaver_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Reavers"
-   ],
-   "vars": [
-    [
-     "Grudge Reavers",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Reavers",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_reaver_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Reavers"
-   ],
-   "vars": [
-    [
-     "Grudge Reavers",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Reavers",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_reaver_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -741,6 +552,11 @@
        "Grudge Reavers",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -842,74 +658,6 @@
    ]
   },
   {
-   "id": "gm_sabre_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Red Sabres"
-   ],
-   "vars": [
-    [
-     "Grudge Red Sabres",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Red Sabres",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_sabre_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Red Sabres"
-   ],
-   "vars": [
-    [
-     "Grudge Red Sabres",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Red Sabres",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_sabre_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -954,6 +702,11 @@
        "Grudge Red Sabres",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1056,74 +809,6 @@
    ]
   },
   {
-   "id": "gm_starve_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Starving Bandits"
-   ],
-   "vars": [
-    [
-     "Grudge Starving Bandits",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Starving Bandits",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_starve_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Starving Bandits"
-   ],
-   "vars": [
-    [
-     "Grudge Starving Bandits",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Starving Bandits",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_starve_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -1168,6 +853,11 @@
        "Grudge Starving Bandits",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1270,77 +960,6 @@
    ]
   },
   {
-   "id": "gm_bones_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Band of Bones"
-   ],
-   "vars": [
-    [
-     "Grudge Band of Bones",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Band of Bones",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_bones_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Band of Bones"
-   ],
-   "packages": [
-    "Band Of Bones"
-   ],
-   "vars": [
-    [
-     "Grudge Band of Bones",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Band of Bones",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_bones_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -1388,6 +1007,11 @@
        "Grudge Band of Bones",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1484,80 +1108,12 @@
       "We beat you once and left you the breath to learn from it.",
       "The Band took you apart. It wasn't even hard.",
       "Don't stand so proud. The ground remembers where you lay.",
-      "You walk like a man who forgot."
+      "You walk like someone who forgot."
      ],
      "var_set": [
       [
        "Grudge Band of Bones",
        0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_grass_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Grass Pirates"
-   ],
-   "vars": [
-    [
-     "Grudge Grass Pirates",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Grass Pirates",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_grass_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Grass Pirates"
-   ],
-   "vars": [
-    [
-     "Grudge Grass Pirates",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Grass Pirates",
-       2
       ]
      ]
     }
@@ -1608,6 +1164,11 @@
        "Grudge Grass Pirates",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1710,76 +1271,6 @@
    ]
   },
   {
-   "id": "gm_slaver_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Slave Hunters",
-    "Slave Traders"
-   ],
-   "vars": [
-    [
-     "Grudge Slavers",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Slavers",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_slaver_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Slave Hunters",
-    "Slave Traders"
-   ],
-   "vars": [
-    [
-     "Grudge Slavers",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Slavers",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_slaver_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -1825,6 +1316,11 @@
        "Grudge Slavers",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -1973,6 +1469,11 @@
        "Grudge Slavers",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2027,74 +1528,6 @@
    ]
   },
   {
-   "id": "gm_hno_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Holy Nation Outlaws"
-   ],
-   "vars": [
-    [
-     "Grudge Holy Nation Outlaws",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Holy Nation Outlaws",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_hno_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Holy Nation Outlaws"
-   ],
-   "vars": [
-    [
-     "Grudge Holy Nation Outlaws",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Holy Nation Outlaws",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_hno_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -2139,6 +1572,11 @@
        "Grudge Holy Nation Outlaws",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2241,74 +1679,6 @@
    ]
   },
   {
-   "id": "gm_cannibal_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Cannibals"
-   ],
-   "vars": [
-    [
-     "Grudge Cannibals",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Cannibals",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_cannibal_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Cannibals"
-   ],
-   "vars": [
-    [
-     "Grudge Cannibals",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Cannibals",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_cannibal_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -2353,6 +1723,11 @@
        "Grudge Cannibals",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2455,74 +1830,6 @@
    ]
   },
   {
-   "id": "gm_hound_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Hounds"
-   ],
-   "vars": [
-    [
-     "Grudge Hounds",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Hounds",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_hound_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Hounds"
-   ],
-   "vars": [
-    [
-     "Grudge Hounds",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Hounds",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_hound_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -2567,6 +1874,11 @@
        "Grudge Hounds",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2669,77 +1981,6 @@
    ]
   },
   {
-   "id": "gm_black_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Blackshifters"
-   ],
-   "vars": [
-    [
-     "Grudge Blackshifters",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Blackshifters",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_black_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Blackshifters"
-   ],
-   "packages": [
-    "Swamper Gang Member"
-   ],
-   "vars": [
-    [
-     "Grudge Blackshifters",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Blackshifters",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_black_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -2787,6 +2028,11 @@
        "Grudge Blackshifters",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]
@@ -2895,77 +2141,6 @@
    ]
   },
   {
-   "id": "gm_twin_set_won",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "packages": [
-    "player:all"
-   ],
-   "target_factions": [
-    "Twinblades"
-   ],
-   "vars": [
-    [
-     "Grudge Twinblades",
-     "==",
-     0
-    ]
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Twinblades",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "gm_twin_set_lost",
-   "event": "EV_I_DEFEATED_SQUAD",
-   "factions": [
-    "Twinblades"
-   ],
-   "packages": [
-    "Swamper Gang Member"
-   ],
-   "vars": [
-    [
-     "Grudge Twinblades",
-     "==",
-     0
-    ]
-   ],
-   "if": [
-    {
-     "cond": "DC_IS_PLAYER",
-     "who": "target",
-     "value": 1
-    }
-   ],
-   "chance": 100,
-   "repeat": 0,
-   "monologue": true,
-   "one_at_a_time": false,
-   "lines": [
-    {
-     "silent": true,
-     "var_set": [
-      [
-       "Grudge Twinblades",
-       2
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "gm_twin_wary",
    "event": "EV_I_SEE_ENEMY_PLAYER",
    "factions": [
@@ -3013,6 +2188,11 @@
        "Grudge Twinblades",
        0
       ]
+     ],
+     "lw_do": [
+      {
+       "truce": 12
+      }
      ]
     }
    ]

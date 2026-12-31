@@ -17,6 +17,15 @@ public class CampRulesTests
         Assert.Equal(a, b);
     }
 
+    [Theory]
+    [InlineData(0f, true)]
+    [InlineData(0.15f, true)]    // a gentle slope, 9 degrees
+    [InlineData(0.32f, false)]   // 18 degrees: Elric Vosk's ledge as the height map had it
+    [InlineData(1f, false)]      // 45 degrees
+    [InlineData(-1f, false)]
+    public void Level_ground_is_told_from_a_cliffside(float slope, bool level) =>
+        Assert.Equal(level, CampRules.Level((x, _) => 150 + x * slope, 1000, -500));
+
     [Fact]
     public void NewStretchUsuallyNewSpot()
     {
@@ -33,6 +42,31 @@ public class CampRulesTests
             var s = CampRules.Spot(7, 1, p, OutlawNews.LyingLow, Region, Towns, AllDry);
             Assert.NotNull(s);
             Assert.Contains(CampRules.CellOf(s!.Value.X, s.Value.Z), Region);
+        }
+    }
+
+    [Fact]
+    public void A_camp_left_outside_its_region_goes_back_to_it()
+    {
+        // build de dropped Skinner's Roam from Aldous Peel: a save's camp there is far past MoveLimit from what is left of his ground
+        var stranded = (X: -150000f, Z: 0f);
+        for (int p = 0; p < 20; p++)
+        {
+            var s = CampRules.Spot(7, 1, p, OutlawNews.LyingLow, Region, Towns, AllDry, stranded);
+            Assert.NotNull(s);
+            Assert.Contains(CampRules.CellOf(s!.Value.X, s.Value.Z), Region);
+        }
+    }
+
+    [Fact]
+    public void A_camp_inside_its_region_still_moves_only_so_far()
+    {
+        var home = CampRules.Spot(7, 1, 0, OutlawNews.LyingLow, Region, Towns, AllDry)!.Value;
+        for (int p = 1; p < 20; p++)
+        {
+            var s = CampRules.Spot(7, 1, p, OutlawNews.LyingLow, Region, Towns, AllDry, home);
+            if (s is not { } to) continue;
+            Assert.True(MathF.Sqrt((to.X - home.X) * (to.X - home.X) + (to.Z - home.Z) * (to.Z - home.Z)) <= CampRules.MoveLimit);
         }
     }
 
@@ -186,6 +220,14 @@ public class CampRulesTests
     [InlineData(300, 200, 9)]      // within 150 m: right outside
     public void Directions_from_a_town(float x, float z, int expected) => Assert.Equal(expected, CampRules.Direction(0, 0, x, z));
 
+    [Theory]
+    [InlineData(300, 200, "right by Bast")]
+    [InlineData(5000, -5000, "north-east of Bast")]
+    [InlineData(0, 40000, "south of Bast")]
+    [InlineData(-60000, 0, "well west of Bast")]   // beyond 5 km
+    public void Where_a_contract_target_was_seen(float x, float z, string expected) =>
+        Assert.Equal(expected, CampRules.TargetWhere("Bast", 0, 0, x, z));
+
     [Fact]
     public void Nearest_town()
     {
@@ -224,5 +266,28 @@ public class CampRulesTests
         Assert.Equal(2, CampRules.Tier(0.6));
         Assert.Equal(3, CampRules.Tier(1.0));
         Assert.Equal(OutlawNews.Doing(7, 2, 500), OutlawNews.DoingIn(7, 2, OutlawNews.Period(2, 500)));
+    }
+
+    [Fact]
+    public void News_rings_are_near_far_and_beyond()
+    {
+        Assert.Equal(0, CampRules.NewsRing(0, 8));
+        Assert.Equal(0, CampRules.NewsRing(8 * CampRules.Km, 8));
+        Assert.Equal(1, CampRules.NewsRing(8 * CampRules.Km + 1, 8));
+        Assert.Equal(1, CampRules.NewsRing(16 * CampRules.Km, 8));
+        Assert.Equal(2, CampRules.NewsRing(16 * CampRules.Km + 1, 8));
+    }
+
+    // Sonsee (Discord, 2026-12-24): two far-off regions, and the contract's outlaw was put in the wrong one
+    [Fact]
+    public void A_contract_uses_the_near_side_of_the_outlaws_ground()
+    {
+        List<(int X, int Z)> two = [(5, 5), (6, 5), (50, 50), (51, 50)];
+        var (x, z) = CampRules.CellCentre(12, 8);
+        Assert.Equal([(5, 5), (6, 5)], CampRules.NearestGround(two, CampRules.CellIndex(x, z)));
+        (x, z) = CampRules.CellCentre(40, 60);
+        Assert.Equal([(50, 50), (51, 50)], CampRules.NearestGround(two, CampRules.CellIndex(x, z)));
+        Assert.Empty(CampRules.NearestGround([], 0));
+        Assert.InRange(CampRules.CellIndex(-9e9f, 9e9f), 0, CampRules.Cells * CampRules.Cells - 1);
     }
 }

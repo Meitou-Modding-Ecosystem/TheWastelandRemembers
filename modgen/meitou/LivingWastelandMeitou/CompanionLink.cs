@@ -38,7 +38,7 @@ public static class CompanionLink
             if (found.Raids is not null) RecordHost.Log("Raid Commander: found; raids on your base beaten off or lost go into the squad record");
         }
         if (found.Guild is not null && !guildOff) Guard(ref guildOff, "Guild & Quests", () => Guild(found.Guild, deeds, said));
-        if (found.Raids is not null && !raidsOff) Guard(ref raidsOff, "Raid Commander", () => Raids(found.Raids, deeds, said));
+        if (found.Raids is not null && !raidsOff) Guard(ref raidsOff, "Raid Commander", () => Raids(world, found.Raids, deeds, said));
         return said;
     }
 
@@ -88,7 +88,7 @@ public static class CompanionLink
         if (jobs / 10 > wasJobs / 10) record.Note($"The squad has done {jobs / 10 * 10} jobs for the guild.");
     }
 
-    static void Raids(object system, LwDeeds deeds, List<string> said)
+    static void Raids(World world, object system, LwDeeds deeds, List<string> said)
     {
         if (Get(system, "commanders") is not IDictionary commanders) throw new MissingMemberException("RaidCommanderSystem", "commanders");
         var record = deeds.Record;
@@ -102,7 +102,8 @@ public static class CompanionLink
             if (!record.NewEvent($"raidcommander:{e.Key}")) continue;
             string faction = deeds.FactionName(Convert.ToInt32(Get(c, "Faction")));
             string who = faction.Length > 0 ? $"{faction} raiders" : "Raiders";
-            string town = deeds.SiteName(Convert.ToInt32(Get(c, "TargetTown"))) ?? "your base";
+            // Raid Commander keeps the id of the player's town here, not a place on the vanilla map: it named a random vanilla town (SWEEP.md F14)
+            string town = world.Buildings.FindTown(Convert.ToInt32(Get(c, "TargetTown")))?.Name is { Length: > 0 } named ? named : "your base";
             string? text = won || reason == "Overrun" ? $"{who} overran {town}."
                 : reason is "Losses" or "Rout" ? $"{who} were beaten back from {town}."
                 : reason == "Hopeless" ? $"{who} took one look at {town}'s defenders and turned back."

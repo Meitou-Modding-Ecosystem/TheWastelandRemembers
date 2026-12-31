@@ -413,7 +413,7 @@
    "str": {
     "difficulty": "Easy",
     "style": "RPG",
-    "description": "A four-person squad built for a short test save: a fighter, a medic, a scout and a crafter, every one of them at 95 in every stat, with money, food (including raw meat for the Gate), bandages and a few spare weapons.\n\nThis one starts at the Hub: bars, shops and recruits. Other Play Test starts begin near the Ashlands, the Gate and Dust Bandit country."
+    "description": "A four-person squad built for a short test save: a fighter, a medic, a scout and a crafter, every one of them at 95 in every stat, with money, food, bandages and a few spare weapons.\n\nThis one starts at the Hub: bars, shops and recruits. Other Play Test starts begin near the Ashlands and Dust Bandit country."
    },
    "int": {
     "money": 15000
@@ -451,35 +451,6 @@
     "town": [
      [
       "Ashland Dome II"
-     ]
-    ]
-   },
-   "ref_kinds": {
-    "squad": "squad"
-   },
-   "test_only": true
-  },
-  {
-   "kind": "start",
-   "from": "wanderer",
-   "name": "Play Test Squad - Gate",
-   "str": {
-    "difficulty": "Easy",
-    "style": "RPG",
-    "description": "The same four-person test squad (fighter, medic, scout, crafter, 95 in every stat, 15,000 cats each, food, raw meat, bandages), starting at Flotsam Village, the nearest town I could pair with the Gate's coast (check the map for The Gate)."
-   },
-   "int": {
-    "money": 15000
-   },
-   "ref": {
-    "squad": [
-     [
-      "start- play test squad"
-     ]
-    ],
-    "town": [
-     [
-      "Flotsam Village"
      ]
     ]
    },

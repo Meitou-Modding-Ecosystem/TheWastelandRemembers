@@ -6,9 +6,7 @@
   {
    "id": "md_grief_arrive",
    "event": "EV_ENTER_BIOME",
-   "packages": [
-    "player:all"
-   ],
+   "zones": ["Arach", "Arm of Okran", "Ashlands", "Bast", "Berserker Country", "Bonefields", "Border Zone", "Burning Forest", "Cannibal Plains", "Central", "Cheaters Run", "Darkfinger", "Deadlands", "Desert", "Dreg", "Empire", "Fishman Island", "Flats Lagoon", "Floodlands", "Fog Islands", "Forbidden Isle", "Greenbeach", "Grey Desert", "Greyshelf", "Gut", "Heng", "Hidden Forest", "High Bonefields", "Howler Maze", "Iron Valleys", "Leviathan Coast", "Northern Coast", "Obedience", "Okran's Gulf", "Okran's Pride", "Okran's Valley", "Purple Sands", "Raptor Island", "Rebirth", "Royal Valley", "Shem", "Shun", "Sinkuun", "Skimsands", "Skinner's Roam", "Sniper Valley", "Sonorous Dark", "South Wetlands", "Spider Plains", "Spine Canyon", "Stenn Desert", "Stobe's Gamble", "Stobe's Garden", "Stormgap Coast", "The Black Desert", "The Crags", "The Crater", "The Eye", "The Great Desert", "The Grid", "The Hook", "The Iron Trail", "The Outlands", "The Pits", "The Pits East", "The Shrieking Forest", "The Swamp", "The Unwanted Zone", "Vain", "Venge", "Watcher's Rim", "Wend"],
    "chance": 70,
    "repeat": 0,
    "score": 25,
@@ -51,7 +49,7 @@
    "packages": [
     "player:all"
    ],
-   "chance": 80,
+   "chance": 40,
    "repeat": 0,
    "score": 25,
    "one_at_a_time": true,
@@ -68,7 +66,10 @@
       "Doesn't bring /LWFALLEN/ back. Felt good anyway.",
       "More. I want more of them down.",
       "Get up. Get up so I can put you down again.",
-      "Not enough. Not nearly enough. Not for /LWFALLEN/."
+      "Not enough. Not nearly enough. Not for /LWFALLEN/.",
+      "Stay down. /LWFALLEN/ never got back up.",
+      "I keep looking round for /LWFALLEN/.",
+      "One more for the list. It's a long list now."
      ],
      "then": [
       {

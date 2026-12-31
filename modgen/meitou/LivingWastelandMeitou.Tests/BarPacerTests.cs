@@ -56,4 +56,22 @@ public class BarPacerTests
         Assert.Equal(first, BarPacer<int>.Order(c, 0, 0));
         Assert.Empty(BarPacer<int>.Order(Array.Empty<int>(), 5, 1));
     }
+
+    [Fact]
+    public void Somebody_alone_with_you_all_day_runs_out_of_things_to_say()
+    {
+        var p = new BarPacer<int>();
+        const long hour = 3270;
+        int Day(int from)
+        {
+            int lines = 0;
+            for (long t = from * hour; t < (from + 24) * hour; t += 90)
+                if (p.NpcReady(7, t)) { p.Said("shop", 7, t, hour / 4, hour); lines++; }
+            return lines;
+        }
+        Assert.InRange(Day(0), 4, 6);           // it was 24
+        Assert.InRange(Day(24), 2, 4);
+        p.Said("shop", 7, 90 * hour, hour / 4, hour);        // gone for a day and more: as at first
+        Assert.True(p.NpcReady(7, 91 * hour));
+    }
 }

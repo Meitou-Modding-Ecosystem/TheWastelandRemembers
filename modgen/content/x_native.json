@@ -52,6 +52,8 @@
   },
   {
    "id": "nv_jaded_the_holy_nation",
+   "target_races": ["Greenlander", "Scorchlander", "Shek", "Hive Prince", "Hive Prince South Hive", "Hive Soldier Drone", "Hive Soldier Drone South Hive", "Hive Worker Drone", "Hive Worker Drone South Hive"],
+   "note": "The Nation holds that Skeletons are the Deceiver's and attacks them on its land (Fandom wiki, The Holy Nation): no blessing for one.",
    "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
@@ -235,7 +237,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -248,9 +250,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I've seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -283,16 +285,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -303,7 +305,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who weren't supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -337,10 +339,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -433,7 +435,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -446,9 +448,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I have seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -481,16 +483,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -501,7 +503,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who were not supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -535,10 +537,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -631,7 +633,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -644,9 +646,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I have seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -679,16 +681,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -699,7 +701,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who were not supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -733,10 +735,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -829,7 +831,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -842,9 +844,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I've seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -877,16 +879,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -897,7 +899,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who weren't supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -931,10 +933,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -1027,7 +1029,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -1040,9 +1042,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I've seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -1075,16 +1077,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -1095,7 +1097,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who weren't supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -1129,10 +1131,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -1225,7 +1227,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -1238,9 +1240,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I've seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -1273,16 +1275,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -1293,7 +1295,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who weren't supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -1327,10 +1329,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -1423,7 +1425,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -1436,9 +1438,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I've seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -1471,16 +1473,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -1491,7 +1493,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who weren't supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -1525,10 +1527,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -1621,7 +1623,7 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
      "value": 2
@@ -1634,9 +1636,9 @@
    "lines": [
     {
      "say": [
-      "This is a town now, whether you meant it or not.",
-      "Streets. You have streets. When did that happen?",
-      "I've seen outposts with fewer roofs call themselves cities."
+      "An outpost now. You could keep a road open from here.",
+      "A proper gate. Can a caravan buy water here?",
+      "A roof on this road is worth knowing about."
      ]
     }
    ],
@@ -1669,16 +1671,16 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 2
+     "value": 1
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": "<",
-     "value": 5
+     "value": 3
     }
    ]
   },
@@ -1689,7 +1691,7 @@
     {
      "say": [
       "They talk about this place in the bars. I see why.",
-      "A city in the wastes, built by people who weren't supposed to build one.",
+      "A town in the wastes. That took work.",
       "If the Cities had walls like these they would stop paying for samurai."
      ]
     }
@@ -1723,10 +1725,10 @@
      "value": 0
     },
     {
-     "cond": "DC_PLAYERS_BEST_TOWN_LEVEL",
+     "cond": "DC_TOWN_LEVEL_CURRENT_LOCATION",
      "who": "me",
      "cmp": ">",
-     "value": 4
+     "value": 2
     }
    ]
   },
@@ -1826,7 +1828,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -1910,7 +1924,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -1994,7 +2020,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -2078,7 +2116,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -2162,7 +2212,19 @@
    "lines": [
     {
      "say": [
-      "That pack looks heavy. Let us lighten it.",
+      "That pack looks heavy. Let us lighten it."
+     ],
+     "if": [
+      {
+       "cond": "DC_NUM_BACKPACKS",
+       "who": "target",
+       "value": 0,
+       "cmp": ">"
+      }
+     ]
+    },
+    {
+     "say": [
       "Stand still and this is quick. Run and it's slow.",
       "Everything you carry. Then you can go on carrying nothing."
      ]
@@ -3449,6 +3511,11 @@
      "cmp": ">",
      "value": 1
     }
+   ],
+   "lw_if": [
+    {
+     "lived_in": 1
+    }
    ]
   },
   {
@@ -3486,6 +3553,11 @@
      "who": "me",
      "cmp": ">",
      "value": 1
+    }
+   ],
+   "lw_if": [
+    {
+     "lived_in": 1
     }
    ]
   },
@@ -3525,6 +3597,11 @@
      "cmp": ">",
      "value": 1
     }
+   ],
+   "lw_if": [
+    {
+     "lived_in": 1
+    }
    ]
   },
   {
@@ -3562,6 +3639,11 @@
      "who": "me",
      "cmp": ">",
      "value": 1
+    }
+   ],
+   "lw_if": [
+    {
+     "lived_in": 1
     }
    ]
   },
@@ -3601,6 +3683,11 @@
      "cmp": ">",
      "value": 1
     }
+   ],
+   "lw_if": [
+    {
+     "lived_in": 1
+    }
    ]
   },
   {
@@ -3639,11 +3726,16 @@
      "cmp": ">",
      "value": 1
     }
+   ],
+   "lw_if": [
+    {
+     "lived_in": 1
+    }
    ]
   },
   {
    "id": "nv_harass_united_cities",
-   "event": "EV_HARRASSMENT_SHOUTS",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
      "say": [
@@ -3657,9 +3749,26 @@
     "United Cities"
    ],
    "player_only": true,
-   "chance": 50,
-   "repeat": 1,
+   "chance": 6,
+   "repeat": 3,
+   "one_at_a_time": true,
    "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_RELATIONS",
+     "who": "target",
+     "cmp": "<",
+     "value": 20
+    },
     {
      "cond": "DC_IN_COMBAT",
      "who": "me",
@@ -3669,11 +3778,11 @@
   },
   {
    "id": "nv_harass_shek_kingdom",
-   "event": "EV_HARRASSMENT_SHOUTS",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
      "say": [
-      "Flatskin. Turn round. I want to see if there is a spine under all that.",
+      "Turn round, /FLATSKIN/. I want to see if there is a spine under all that.",
       "You carry a blade like a farmer carries a hoe.",
       "Come on. One swing. Show me you aren't made of sand."
      ]
@@ -3683,9 +3792,26 @@
     "Shek Kingdom"
    ],
    "player_only": true,
-   "chance": 50,
-   "repeat": 1,
+   "chance": 6,
+   "repeat": 3,
+   "one_at_a_time": true,
    "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_RELATIONS",
+     "who": "target",
+     "cmp": "<",
+     "value": 20
+    },
     {
      "cond": "DC_IN_COMBAT",
      "who": "me",
@@ -3695,7 +3821,7 @@
   },
   {
    "id": "nv_harass_swampers",
-   "event": "EV_HARRASSMENT_SHOUTS",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
    "lines": [
     {
      "say": [
@@ -3709,9 +3835,26 @@
     "Swampers"
    ],
    "player_only": true,
-   "chance": 50,
-   "repeat": 1,
+   "chance": 6,
+   "repeat": 3,
+   "one_at_a_time": true,
    "if": [
+    {
+     "cond": "DC_IN_A_NON_PLAYER_TOWN",
+     "who": "me",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "value": 0
+    },
+    {
+     "cond": "DC_RELATIONS",
+     "who": "target",
+     "cmp": "<",
+     "value": 20
+    },
     {
      "cond": "DC_IN_COMBAT",
      "who": "me",

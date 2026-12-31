@@ -1,0 +1,1013 @@
+{
+ "pack": "x_carried",
+ "mod": "LivingWasteland",
+ "meitou_only": true,
+ "note": "Meitou only: reactions to what the traveller in front of the speaker has on them ({\"carries\"}, LwMod.RegisterCarried: worn and held gear and the bags count). Kept to things a stranger could see or smell (worn goggles and masks, trophy heads, the Great White's claw) and the Holy Seal, which the Holy Nation knows by reputation. Lorecheck: the seal's 'Absolver of the Infernal' and its use with paladins, the stormgoggles' Ashland drifters, the Great White Killer toast at Mourn, the heads' 'heavy bounty' are game text. Cross weapons ({\"maker\": \"Cross\"}, ItemInstance.CompanyId): the Meitou blades that only bosses carry, with lines for the ones tied to one owner (Tengu's katana, the Phoenix's Paladin's Cross, Cat-Lon's Falling Sun, the Preacher's Moon Cleaver; the Fragment Axe is Esata's or Mukai's).",
+ "dialogues": [
+  {
+   "id": "ci_seal_hn",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "The Holy Nation"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 25,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Holy Seal"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Absolver of the Infernal. Okran watches over you, friend.",
+      "You carry the Holy Lord's seal. Need anything, ask a paladin.",
+      "The seal of the Holy Lord, on an outlander. I'd not have believed it.",
+      "Walk in the Light, Absolver. You've earned the road."
+     ]
+    }
+   ],
+   "states": [
+    [
+     "Phoenix killed by player",
+     false
+    ]
+   ],
+   "note": "The Holy Seal ('Absolver of the Infernal', 'show it to paladins for aid') is canon; vanilla paladins already answer it when shown."
+  },
+  {
+   "id": "ci_seal_hn_dead",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "factions": [
+    "The Holy Nation"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 60,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Holy Seal"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "His seal on your belt and his blood on your hands. Okran sees both.",
+      "You were the Absolver once. Now you're the reason the Flame went out.",
+      "Take that seal off. You lost the right to it when he died."
+     ]
+    }
+   ],
+   "states": [
+    [
+     "Phoenix killed by player",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "ci_head_gurgler",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 25,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Gurgler Head"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Is that a King Gurgler's head? It's on the turn. Get it paid for before it gets worse.",
+      "You took a King Gurgler's head off. I'd shake your hand if you didn't smell of it.",
+      "That head's worth a heavy bounty. Keep it close on the road.",
+      "Gods, that smell. Oh. A King Gurgler. Fair enough, then."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_head_fogprince",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 25,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Fog Prince Head"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "A Fog Prince's head. So they do go down like anyone else.",
+      "Is that a Fog Prince? Keep that covered. People get jumpy round fog things.",
+      "Heavy bounty on those heads. Heavier price for getting one, I'd think.",
+      "You went to the fog and brought a prince back in a sack. Most don't come back at all."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_head_fogprince_mongrel",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Mongrel"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 50,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Fog Prince Head"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "A Fog Prince. Good. One less of them at our walls.",
+      "Put that on a pike by the gate. Let the fog see what's coming for them.",
+      "You killed a prince of theirs? Mongrel owes you a drink."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_claw",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 25,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Great White Claw"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That's the Great White's claw. You're the one who killed it, then.",
+      "The Great White Killer, walking about like anyone else.",
+      "That claw came off the gorillo at Mourn. I'd heard it was dead. Didn't believe it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_goggles",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 25,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": [
+      "Ashlander Stormgoggles",
+      "Ashland Hat"
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Stormgoggles. Been to the Ashlands, have you? Or taken them off someone who had.",
+      "Ashland goggles. Most who go out there never come back to wear them.",
+      "Those are Ashland drifters' goggles. People who wear those don't say much about where they've been.",
+      "You've the Ashland look about you. I'll not ask what's out there."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_fogmask",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 25,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Fog Mask"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "A fog mask. Wherever you've been, I'd rather not breathe it.",
+      "Fog mask, is it? You've been somewhere the air's bad.",
+      "Keep that mask on if you're heading back there. Some of us like our lungs."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_cross_any",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 20,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": [
+      "Foreign Sabre",
+      "Naginata",
+      "Ninja Blade",
+      "Ringed Sabre",
+      "Katana",
+      "Fragment Axe",
+      "Desert Sabre",
+      "Heavy Jitte",
+      "Guardless Katana",
+      "Naginata Katana",
+      "Exile Plank",
+      "Short-Cleaver",
+      "Paladin's Cross",
+      "Combat Cleaver",
+      "Wakizashi",
+      "Longsword",
+      "Falling Sun",
+      "Holed Sabre",
+      "Polearm",
+      "Horse Chopper",
+      "Topper",
+      "Nodachi",
+      "Heavy Polearm",
+      "Staff",
+      "Moon Cleaver",
+      "Jitte"
+     ],
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That blade says 'Cross' on it. There's only a handful of those in the world.",
+      "A Cross blade. Never rusts, never dulls, they say. Whose was it?",
+      "Cross made that. Whoever carried it before you was somebody.",
+      "Keep that blade close. People have been killed for a good deal less than a Cross."
+     ]
+    }
+   ],
+   "note": "Cross (manufacturer 52288-rebirth.mod) arms only 32 vanilla characters, nearly all bosses; no shop or loot list uses it. Its in-game description: a legendary smith known only from the name on the blades, which never rust or dull; a handful exist."
+  },
+  {
+   "id": "ci_cross_tengu",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "United Cities",
+    "Empire Peasants",
+    "Traders Guild"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 30,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Katana",
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That's the Emperor's katana. How in the world did you come by it?",
+      "Tengu's own sword, on a stranger's belt. I didn't see a thing.",
+      "Put that away before a samurai sees it. Please."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_cross_phoenix_hn",
+   "event": "EV_I_SEE_ENEMY_PLAYER",
+   "factions": [
+    "The Holy Nation"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 60,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Paladin's Cross",
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That is the Holy Lord's sword. Thief. Heretic.",
+      "You carry the Phoenix's own blade. Okran will not forgive it, and neither will we.",
+      "Where did you get that sword? No. I know where."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_cross_phoenix_shek",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Shek Kingdom"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 30,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Paladin's Cross",
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "The Phoenix's own sword? Hang that in Admag and the whole Kingdom will drink to you.",
+      "You took that off the Phoenix? Ha. There's a story worth hearing."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_cross_shek_axe",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Shek Kingdom"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 50,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Fragment Axe",
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That axe belonged to Esata or to Mukai. Either way, you'd best explain it.",
+      "A Cross axe on a stranger. Our leaders carry those. You are not one of our leaders.",
+      "How did you come by that axe? Speak plainly."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_cross_catlon",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 30,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Falling Sun",
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That's the Falling Sun. Cat-Lon's blade. I'd not want to be the one who took it off him.",
+      "Cat-Lon's sword. So the old emperor can be beaten after all.",
+      "The Falling Sun, out of the Ashlands. Keep it sheathed round skeletons."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_cross_preacher",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "chance": 30,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": "Moon Cleaver",
+     "maker": "Cross"
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "The Preacher's cleaver. His moons won't like that.",
+      "That's the Preacher's blade. Did he stop preaching, or did you stop him?"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ci_ancient_armour",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "factions": [
+    "Drifters",
+    "Free Traders",
+    "Nomads",
+    "Vagrants",
+    "Mercenary Guild",
+    "Traders Guild",
+    "Bounty Hunters",
+    "Tech Hunters",
+    "Empire Peasants",
+    "United Cities",
+    "Shek Kingdom",
+    "Anti-Slavers",
+    "Swampers",
+    "Hounds",
+    "Shinobi Thieves",
+    "Mongrel",
+    "Flotsam Ninjas"
+   ],
+   "if": [
+    {
+     "cond": "DC_IN_COMBAT",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_TARGET_IN_TALKING_RANGE",
+     "who": "target",
+     "cmp": "==",
+     "value": 1
+    },
+    {
+     "cond": "DC_IS_SLAVE",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    },
+    {
+     "cond": "DC_IS_IMPRISONED",
+     "who": "me",
+     "cmp": "==",
+     "value": 0
+    }
+   ],
+   "player_only": true,
+   "repeat": 2,
+   "lw_if": [
+    {
+     "carries": [
+      "Ancient Samurai Armour",
+      "Ancient Samurai Legplates"
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "That armour's rusting off you. Old Empire make, though. Off one of Cat-Lon's legion?",
+      "Ancient samurai plate. The only ones who wear that are the dead men in the Ashlands. And now you.",
+      "Where'd you get that rust bucket? No, don't tell me. The Ashlands.",
+      "That's Second Empire armour. Cat-Lon's skeletons don't hand it out."
+     ]
+    }
+   ],
+   "note": "Ancient Samurai Armour and Legplates ('rusting away to nothing') are worn only by Mad Cat-Lon, General Jang and Cat-Lon's skeleton legion (Legion, scouts, thralls, Screamer units); no shop, loot list or blueprint has them. Cat-Lon is the exiled last ruler of the Second Empire (kenshi.wiki). The other bosses wear ordinary armour a player can buy or make.",
+   "chance": 25
+  }
+ ]
+}
