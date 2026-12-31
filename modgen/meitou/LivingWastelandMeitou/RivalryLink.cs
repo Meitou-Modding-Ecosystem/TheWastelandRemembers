@@ -99,6 +99,7 @@ public static class RivalryLink
     /// </summary>
     public static void Keep(World world, string prefix, IReadOnlyCollection<string> outNow)
     {
+        ComposerLink.Keep(world, prefix, outNow);
         if (State(world) is not var (state, b)) return;
         try
         {
@@ -113,6 +114,14 @@ public static class RivalryLink
         {
             Off(state, $"calling Rivalry Core failed ({e.GetBaseException().Message})");
         }
+    }
+
+    /// <summary>Gives one claim back: the party isn't setting out after all.</summary>
+    internal static void Release(World world, string key)
+    {
+        if (State(world) is not var (state, b)) return;
+        try { b.Release.Invoke(state, [Source, key]); }
+        catch (Exception e) { Off(state, $"calling Rivalry Core failed ({e.GetBaseException().Message})"); }
     }
 
     /// <summary>The keys of the claims Rivalry Core holds for us (its Parties copy: Source, What "claim", Key).</summary>

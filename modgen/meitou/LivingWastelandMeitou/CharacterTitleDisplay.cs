@@ -63,8 +63,35 @@ internal static class CharacterTitleDisplay
     }
 
     static string? NameWithTitle(ulong id, string name) =>
-        LwMod.Settings.TitlesInCharacterNames && shown.TryGetValue(id, out var title) && name.Length + 3 + title.Length <= 80
+        LwMod.Settings.TitlesInCharacterNames && shown.TryGetValue(id, out var title) && !TitledElsewhere(id) && name.Length + 3 + title.Length <= 80
             ? $"{name} · {title}" : null;
+
+    // Unintrusive Character Titles (Jame): somebody the player has titled there shows that title and not ours after it. Its snapshot is a public
+    // static field that it replaces whole, so any thread may read it.
+    static Func<ulong, bool>? titled;
+    static bool looked;
+
+    static bool TitledElsewhere(ulong id)
+    {
+        if (!looked)
+        {
+            titled = Titled(AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "UnintrusiveCharacterTitles")?
+                .GetType("UnintrusiveCharacterTitles.TitlesSystem"));
+            looked = true;
+        }
+        try { return titled?.Invoke(id) == true; }
+        catch (Exception) { return false; }
+    }
+
+    internal static Func<ulong, bool>? Titled(Type? system)
+    {
+        if (system?.GetField("View", BindingFlags.Static | BindingFlags.Public) is not { } view ||
+            view.FieldType.GetProperty("Rules") is not { PropertyType: { IsGenericType: true } rules } held ||
+            typeof(IReadOnlyDictionary<,>).MakeGenericType(typeof(ulong), rules.GenericTypeArguments[^1]) is not { } map || !map.IsAssignableFrom(rules)) return null;
+        var id = Expression.Parameter(typeof(ulong), "id");
+        return Expression.Lambda<Func<ulong, bool>>(Expression.Call(
+            Expression.Convert(Expression.Property(Expression.Field(null, view), held), map), map.GetMethod("ContainsKey")!, id), id).Compile();
+    }
 
     internal static void Publish(SquadRecord record, List<(CharacterId Id, string Key)> members, World world)
     {
@@ -78,7 +105,7 @@ internal static class CharacterTitleDisplay
         {
             if (!record.Members.TryGetValue(key, out var member) || member.Titles.Count == 0) continue;
             ulong id = LastingActors.Grant(world, actor);
-            if (id != 0) (next ??= [])[id] = record.TitleName(member.Titles[^1]);
+            if (id != 0) (next ??= [])[id] = record.TitleName(record.BestFirst(key)[0].Id);
         }
 
         if (next is null) { Clear(); return; }

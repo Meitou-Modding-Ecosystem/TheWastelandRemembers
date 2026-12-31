@@ -167,7 +167,7 @@ public static class RecordHotkey
 
     static void NativePress<T>(T _)
     {
-        if (StatsUi.open && UiInput.Typing) return;
+        if (UiInput.Typing) return;                                    // a letter for a text box
         StatsUi.open = !StatsUi.open;
     }
 
@@ -175,7 +175,7 @@ public static class RecordHotkey
 
     static void Postfix(object __instance, object key, bool ctrl, bool shift, ref bool __result)
     {
-        if (__result || ctrl || shift) return;
+        if (__result || ctrl || shift || UiInput.Typing) return;
         visible ??= __instance.GetType().GetProperty("UiVisible");
         if (visible?.GetValue(__instance) is false) return;          // the HUD is hidden (photo mode, a menu): leave the window be
         string want = Key;

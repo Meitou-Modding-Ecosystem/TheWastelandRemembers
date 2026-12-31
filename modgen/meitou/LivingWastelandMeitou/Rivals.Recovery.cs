@@ -40,9 +40,11 @@ public sealed partial class RivalsSystem
         int irons = Unshackle(cold);
         Rearm(rival, cold);
         // Jame (Discord, 2026-12-29): fitted all through the hunt before, so a leg taken off a downed rival grew back at once, to sell again
-        var mended = Mend(cold);
+        var mended = Mend(cold, rival);
         if (mended.Leg || mended.Arm)
             LwMod.Log($"rivals: {rival.Name} was fitted{(mended.Leg ? " a leg" : "")}{(mended.Leg && mended.Arm ? " and" : "")}{(mended.Arm ? " an arm" : "")} ({mended.Tier.ToString().ToLowerInvariant()})");
+        Relearn(rival, cold);
+        Sharpen(rival, cold);
         PackLimb(rival, cold);
         rival.Prepared = true;
         var kitAfter = Loadout(cold);

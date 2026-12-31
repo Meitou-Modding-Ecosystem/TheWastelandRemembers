@@ -78,7 +78,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
     /// <summary>F10 test: the news Supply Lines would send, for the nearest town on a raiding outlaw's ground that's out of the squad's sight.</summary>
     internal string TestCaravanRaid(World world)
     {
-        if (!LwMod.Settings.CaravanCulprits || !LwMod.Settings.OtherModsNews) return "Turn on Outlaws behind caravan raids and News from other mods first.";
+        if (!LwMod.Settings.CaravanCulprits || !LwMod.Settings.OtherModsNews) return "Turn on News of the world first.";
         if (data is null || !ReferenceEquals(seen, world) || OutlawCampsSystem.For(world) is not { } camps) return "The world isn't ready yet. Unpause and try again.";
         var players = Pursuit.Players(world);
         foreach (var site in data.Sites.Where(s => NodeOf(s).Length > 0 && TownHeatSite.Inhabited(s))
@@ -450,18 +450,21 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         n.Heard = true;
         n.HeardHours = world.GameHours;
         board.RememberHandover(n);
+        // The same sentence about one town after another is told once a week, in the message too: a player got ten about seized contraband in four
+        // days (Meitou #4579). Towns still talk about each.
+        bool again = LwDeeds.For(world)?.Record.History is { } history && NewsBoard.ToldLately(n, history, world.GameHours);
         // another mod may have noted the same words already (Proving Grounds notes the squad's own arena wins and reports them as news too).
         // The squad's own custody cases write History in their own words ("The squad took X alive."), so the rumour of the same capture
         // stays out of it (play test cr, 2026-12-09: History said the capture twice)
         // So does the squad's own outpost: a raid on it was told twice, a minute apart (Meitou #3643). The word is for the towns.
         if (n.Source is not (NewsBoard.LeaderSource or PrisonerSource or OutpostSource or JailbreakSource) && LwDeeds.For(world)?.Record is { } record &&
             (n.Source == NewsBoard.TownSource || !record.History.Any(h => h.Text == n.Text && world.GameHours - h.Hours < 24)) &&
-            !NewsBoard.ToldLately(n, record.History, world.GameHours))
+            !again)
         {
             record.Note(n.Text, n.HeardHours, n.Place);
             RecapLink.Moment(n.Text, n.Place, Math.Clamp(n.Weight, 30, 80), new Vector3(n.X, 0, n.Z));
         }
-        if (n.Weight >= PostAtWeight && n.Source != OutpostSource) world.PostRoadAlert("Word on the road: " + n.Text);
+        if (n.Weight >= PostAtWeight && n.Source != OutpostSource && !again) world.PostRoadAlert("Word on the road: " + n.Text);
         if (n.Kind == CaravanRaidRules.Kind && LwMod.Settings.Atlas) AtlasSystem.For(world)?.HeardNews(n.Text, TownNames.Clean(n.Place), n.HeardHours);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "news", $"report:{n.Id}", "heard", $"{n.Source} at {n.Place}: {n.Text}");
         LwMod.Log($"news: the squad heard \"{n.Text}\"");
@@ -601,6 +604,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         var voice = AskVoice.Of(LwDeeds.For(world)?.FactionName(cold.Faction) is { } f ? EnglishNames.Faction(f) : null, EnglishNames.Race(cold.Race?.Name),
             LwMod.RecordNameOf(world, who), cold.SlaveState == 1);   // one on the run, or free again, is nobody's
         string line = "";
+        string? rumour = null;                              // as it was first said: the same one in other opening words is no second rumour
         // a siege or hunger in the speaker's own town matters more to them than news from the roads; dear food or a short good comes after it
         var hardship = LocalHardship(world, cold, at, (ulong)world.Tick ^ (ulong)s);
         if (hardship is { Serious: true } urgent)
@@ -625,7 +629,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         // the board has nothing: what they told the squad themselves lately, or what the town has been saying, never "Haven't heard a
         // thing" from someone who just told a rumour (seen in play, bv)
         else if (times < 3 && roll % 2 == 0 && SquadTalk(world, cold, at, voice, asker, roll) is { } you) line = you;
-        else if (times < 3 && RumourReply(world, who, at, s) is { } heard) line = heard;
+        else if (times < 3 && RumourReply(world, who, at, s, out rumour) is { } heard) line = heard;
         else if (data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
                  !TownHeatSite.Closed(data, site) && OutlawCampsSystem.For(world) is { } camps &&
                  camps.LocalReport(world, data.Sites[site].Town.Name, cold, at) is { } camp &&
@@ -645,6 +649,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         foreach (var gone in toldAt.Keys.Where(k => !board.Items.Contains(k)).ToList()) toldAt.Remove(gone);
         Speech.Say(world, who, line);
         if (i >= 0 && !live[i].Heard) HearOne(world, live[i]);
+        if (LwMod.Settings.Atlas) AtlasSystem.For(world)?.HeardAnswer(i >= 0 ? live[i].Text : rumour ?? line, at, world.GameHours);
         if (PlaytestLog.Enabled)
             PlaytestLog.Event(world, "news", i >= 0 ? $"report:{live[i].Id}" : "", "asked", $"{cold.Name}: {line}");
         LwMod.Log($"ask for news: {cold.Name} said \"{line}\"");
@@ -758,8 +763,9 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         return null;
     }
 
-    string? RumourReply(World world, CharacterId who, Vector3 at, int slot)
+    string? RumourReply(World world, CharacterId who, Vector3 at, int slot, out string? rumour)
     {
+        rumour = null;
         var gossip = GossipLink.For(world);
         var topic = GossipLink.Preview ? GiverRules.SpeakerTopic(LwMod.RecordNameOf(world, who)) : RumourTopic.Any;
         string? town = data?.TownAt(at) is >= 0 and var site && site < data.Sites.Count &&
@@ -770,7 +776,7 @@ public sealed class NewsSystem(PopulationData? data) : ITickSystem, IModSaveData
         string? own = gossip.LastBy(key, now) is { } o && !Told(o) ? o : null;
         string? heard = gossip.FromTown(town, now, (ulong)world.Tick, topic, Told);
         string? reply = NewsAskRules.Fallback(own, heard, (ulong)world.Tick ^ (ulong)slot, UiLanguage.Format);
-        if (reply is not null) gossip.Relayed(key, town, own is not null && !NewsAskRules.Unanchored(own) ? own : heard!, now);
+        if (reply is not null) gossip.Relayed(key, town, rumour = own is not null && !NewsAskRules.Unanchored(own) ? own : heard!, now);
         return reply;
     }
 

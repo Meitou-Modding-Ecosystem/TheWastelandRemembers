@@ -3708,6 +3708,8 @@
 "18|mm_scar_arm|0": 9857,
 "18|mm_scar_down|0": 9861,
 "18|mm_scar_leg|0": 9859,
+"18|mm_scar_often|0": 44608,
+"18|mm_scar_quiet|0": 44609,
 "18|nm_animals_sight|0": 9903,
 "18|nm_bar_talk|0": 9909,
 "18|nm_fire_talk|0": 9926,
@@ -5139,7 +5141,10 @@
 "18|pc_merc_talk|0": 4787,
 "18|pc_merc_waking|0": 4820,
 "18|pc_prince_captive|0": 4677,
+"18|pc_prince_freed|0": 44611,
+"18|pc_prince_lockpick|0": 44610,
 "18|pc_prince_passing|0": 4683,
+"18|pc_prince_released|0": 44612,
 "18|pc_prince_talk|0": 4672,
 "18|pc_seen_anti|0": 5176,
 "18|pc_seen_bandit|0": 5162,
@@ -5880,13 +5885,19 @@
 "18|rm_ysolde_gorehollow_killed_by_player_lasting|0": 24509,
 "18|rv_0_bar|0": 14286,
 "18|rv_0_boast|0": 14291,
+"18|rv_0_late|0": 44602,
 "18|rv_0_sight|0": 14289,
 "18|rv_1_bar|0": 14293,
 "18|rv_1_boast|0": 14298,
+"18|rv_1_late|0": 44603,
 "18|rv_1_sight|0": 14296,
 "18|rv_2_bar|0": 14300,
 "18|rv_2_boast|0": 14305,
+"18|rv_2_late|0": 44604,
 "18|rv_2_sight|0": 14303,
+"18|rv_self_finished|0": 44607,
+"18|rv_self_grudge|0": 44605,
+"18|rv_self_square|0": 44606,
 "18|sb_dead_face_hn|0": 14690,
 "18|sb_dead_face_shek|0": 14693,
 "18|sb_dead_face_traders|0": 14696,
@@ -7464,6 +7475,6 @@
 "84|LWWAR_UC|0": 28219,
 "84|LWWAR_WHIVE|0": 29011
 },
-"next": 44601
+"next": 44612
 }
 }

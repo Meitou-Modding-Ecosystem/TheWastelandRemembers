@@ -37,6 +37,40 @@ public class FightHistoryTests
     }
 
     [Fact]
+    public void TheSamePeopleGoingDownAgainTheSameDayIsOneLine()
+    {
+        // "A fight went badly: Rane The Giant went down." seven times in three days, four of them in one (Meitou #4578)
+        var r = new SquadRecord(Rules);
+        void Lose(double hours, string who)
+        {
+            r.Hours = hours;
+            r.FightLook([who], []);
+            r.Downed(who);
+            Quiet(r, who);
+            Quiet(r);
+        }
+        int Lines(string who) => r.History.Count(h => h.Text == $"A fight went badly: {who} went down.");
+        Lose(100, "Ana"); Lose(106, "Ana"); Lose(110, "Bo");
+        Assert.Equal((1, 1), (Lines("Ana"), Lines("Bo")));
+        Lose(131, "Ana");
+        Assert.Equal(2, Lines("Ana"));
+        Assert.Equal(3, r.Member("Ana").Fights);       // the fights still count
+    }
+
+    [Fact]
+    public void TheFirstToFinishOffTheFallenSpeaksForTheDay()
+    {
+        // six of them, one line each, in one afternoon (Meitou #4578)
+        var r = new SquadRecord(Rules) { Hours = 100 };
+        foreach (var who in new[] { "Ana", "Bo", "Cy" }) r.Executed(who);
+        Assert.Single(r.History, h => h.Text.Contains("finished off one of the fallen"));
+        Assert.Equal(1, r.Member("Cy").Executions);
+        r.Hours = 130;
+        r.Executed("Di");
+        Assert.Equal(2, r.History.Count(h => h.Text.Contains("finished off one of the fallen")));
+    }
+
+    [Fact]
     public void TheOnlyOneStandingInAWonFightOfThreeGetsALastStand()
     {
         var r = new SquadRecord(Rules);

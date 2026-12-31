@@ -94,7 +94,8 @@ public sealed partial class RivalsSystem
         if (Speech.Speaking(world, r.Id)) return true;                          // about their arm, say: one thing at a time
         if (!Enumerable.Range(0, table.HighWater).Any(s => Vector3.Distance(table.Next[s].Position, at) <= PeaceWords && Anniversaries.CanSpeak(world, s) is not null))
             return true;                                                        // nobody to tell it to just now
-        string line = RivalStoryRules.Square(r.Let == LetBe.Bandaged, (ulong)Spread(r.Name + ":square", r.Returns, 100));
+        ulong roll = (ulong)Spread(r.Name + ":square", r.Returns, 100);
+        string line = r.Counting ? TallyRules.Square(r.Let == LetBe.Bandaged, roll) : RivalStoryRules.Square(r.Let == LetBe.Bandaged, roll);
         Speech.Say(world, r.Id, line);
         LwMod.Log($"rivals: {r.Name}: \"{line}\"");
         (r.X, r.Z) = (at.X, at.Z);

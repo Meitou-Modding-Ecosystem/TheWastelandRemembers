@@ -14,7 +14,7 @@ public static class Criers
     public const int CrierEvent = 72;               // EV_I_SEE_PLAYER_NICE_BUILDING: neither vanilla data nor Meitou uses it
     const float Near = 80, Far = 600;               // world units (8 to 60 m)
     const long Every = 30 * 360;                    // ticks (6 minutes) between two calls in one town
-    static readonly Dictionary<int, long> lastCall = [];
+    internal static readonly Dictionary<int, long> lastCall = [];
     static World? seen;
 
     public static void Look(World world, Meitou.Simulation.Dialogue.DialogueSystem? talk, PopulationData? data)
@@ -29,7 +29,8 @@ public static class Criers
         for (int s = 0; s < hot.Length; s++)
         {
             if (!hot[s].Alive || table.Cold(s) is not { IsPlayer: true, Animal: null } c ||
-                c.Medical is { Incapacitated: true } || OtherModsPeople.Runs(world, c)) continue;
+                c.Medical is { Incapacitated: true } || Pursuit.Captive(c) ||       // in Rebirth the guards cried the news at a slave of theirs
+                OtherModsPeople.Runs(world, c)) continue;
             if (c.InCombat) return;
             squad.Add((table.IdOf(s), hot[s].Position));
         }

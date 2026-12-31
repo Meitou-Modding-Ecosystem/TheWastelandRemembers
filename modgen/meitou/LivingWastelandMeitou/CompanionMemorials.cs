@@ -12,20 +12,28 @@ internal sealed class CompanionMemorials
     readonly List<Memorial> fallen = [];
     internal int Version { get; private set; }
 
-    internal static void Survived(World world, SquadRecord record, string key)
+    /// <summary>One line for all who earn it in the same fight: a pack of six dogs counts together, and it was six messages at once (review 2026-12-31).</summary>
+    internal static void Survived(World world, SquadRecord record, IEnumerable<string> fought)
     {
-        var member = record.Member(key);
-        if (member.Titles.Contains(SquadRecord.CompanionTitleId)) return;
-        string count = "@companion fights " + key;
-        double total = record.CrewStat(count) + 1;
-        record.SetCrewStat(count, total);
-        if (total < Battles) return;
-        member.Titles.Add(SquadRecord.CompanionTitleId);
+        var known = new List<string>();
+        foreach (string key in fought)
+        {
+            var member = record.Member(key);
+            if (member.Titles.Contains(SquadRecord.CompanionTitleId)) continue;
+            string count = "@companion fights " + key;
+            double total = record.CrewStat(count) + 1;
+            record.SetCrewStat(count, total);
+            if (total < Battles) continue;
+            member.Titles.Add(SquadRecord.CompanionTitleId);
+            known.Add(record.Display(key));
+            if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "earned title", record.Display(key));
+        }
+        if (known.Count == 0) return;
         record.BumpCatalogVersion();
-        string line = $"{record.Display(key)} is now known as {SquadRecord.CompanionTitleName}.";
+        string line = known.Count == 1 ? $"{known[0]} is now known as {SquadRecord.CompanionTitleName}."
+            : $"{SquadRecord.Names(known)} are each now known as {SquadRecord.CompanionTitleName}.";
         record.Note(line, world.GameHours, record.Place);
         if (RecordHost.Announce()) world.PostShown(line);
-        if (PlaytestLog.Enabled) PlaytestLog.Event(world, "animal companions", key, "earned title", line);
     }
 
     internal static void Died(World world, LwDeeds deeds, CharacterId actor, CharacterCold animal, string? town)

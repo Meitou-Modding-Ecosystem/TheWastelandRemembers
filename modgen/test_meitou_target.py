@@ -93,6 +93,56 @@ class LookoutCalls(unittest.TestCase):
             self.assertIn((manifest["animal"], 1, animal), checks, name)
 
 
+class RaceKinds(unittest.TestCase):
+    """The game takes a race limit as its whole race group: a drone said a Hive Prince's line on the test bench."""
+
+    def build(self, **limits):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        return compiler.race_kinds(limits, "test"), compiler.errors
+
+    def test_part_of_a_group_is_checked_exactly(self):
+        self.assertEqual(self.build(races=["Hive Prince", "Hive Prince South Hive"], target_races=["Greenlander"])[0],
+                         [{"race_kind": "prince", "who": "me"}, {"race_kind": "greenlander", "who": "target"}])
+
+    def test_a_whole_group_needs_no_check(self):
+        self.assertEqual(self.build(target_races=["Greenlander", "Scorchlander", "Shek"])[0], [])
+
+    def test_part_of_a_group_beside_other_races_is_refused(self):
+        self.assertTrue(self.build(target_races=["Scorchlander", "Shek"])[1])
+
+    def test_a_princes_lines_carry_the_check(self):
+        dissent = json.loads((Path(__file__).with_name("content") / "dissent.json").read_text(encoding="utf-8"))
+        won = next(d for d in dissent["dialogues"] if d["id"] == "ds_prince_won")
+        self.assertEqual(self.build(**{k: won[k] for k in ("races",)})[0], [{"race_kind": "prince", "who": "me"}])
+
+
+class VictoryLines(unittest.TestCase):
+    """"That one prayed. It didn't help." was said over beasts as well as people (found on the test bench)."""
+
+    def checks(self, **extra):
+        b = builder.ModBuilder("fixture")
+        compiler = content.Compiler(b, types.SimpleNamespace(recs={}, find=lambda *_: []))
+        compiler.target = "meitou"
+        compiler.look = lambda _kind, name, _ctx: name
+        compiler.packages_for = lambda *args: ["player"]
+        compiler.build_dialogue({"id": "won", "event": "EV_I_DEFEATED_SQUAD", "packages": ["player:all"], "lines": [{"say": ["Down."]}], **extra})
+        self.assertEqual(compiler.errors, [])
+        records = {r["sid"]: r for r in b.records}
+        root = next(r for r in b.records if r["name"] == "won")
+        only_animals = builder.DC["DC_SQUAD_ONLY_ANIMALS"]
+        return [value for sid, value, *_ in root["ref"].get("conditions", []) if records[sid]["int"]["condition name"] == only_animals], root["int"]["score bonus"]
+
+    def test_a_victory_line_is_about_people(self):
+        self.assertEqual(self.checks()[0], [0])
+        self.assertEqual(self.checks()[1], self.checks(beasts=True)[1] - 1)     # the check adds a point: the line keeps its rank
+
+    def test_a_line_that_fits_a_beast_too_is_left_alone(self):
+        self.assertEqual(self.checks(beasts=True)[0], [])
+        self.assertEqual(self.checks(**{"if": [{"cond": "DC_SQUAD_ONLY_ANIMALS", "who": "target", "value": 1}]})[0], [1])
+
+
 class AlmsOffers(unittest.TestCase):
     def test_each_donation_quotes_the_cost_and_one_applicable_standing_outcome(self):
         pack = content.load_pack(Path(__file__).with_name("content") / "alms.json")
@@ -473,6 +523,19 @@ class RumourDelivery(unittest.TestCase):
                                  [code for code in codes if code in (gossip["road"], gossip["civic"], gossip["code"])])
                 self.assertEqual([(gossip["delivery"], topic)] if gate else [], effects)
                 self.assertEqual(15, records[root]["float"]["chance temporary"])
+
+    def test_a_line_shared_by_every_offer_is_logged_once(self):
+        """Review 2026-12-31: one "we don't hire your kind" was in the log as 57 conversations."""
+        b = builder.ModBuilder("fixture")
+        shared, own = b.line("We don't hire your kind."), b.line("There's work, if you want it.")
+        for name, lines in (("offer_a", [(own, 0), (shared, 0)]), ("offer_b", [(shared, 0)])):
+            b.attach("npc-pack", b.dialogue(name, lines, chance=15), "EV_PLAYER_TALK_TO_ME")
+        table = meitou_target.convert([b])["said"]
+        records = {r["sid"]: r for r in b.records}
+        marks = lambda sid: [value for target, value, *_ in records[sid]["ref"].get("effects", [])
+                             if records[target]["int"]["action name"] == table["code"]]
+        self.assertEqual(["shared by several talks"], [table["roots"][i] for i in marks(shared)])
+        self.assertEqual(["offer_a"], [table["roots"][i] for i in marks(own)])
 
     def test_named_outlaw_bar_rumours_share_the_road_quota(self):
         b = builder.ModBuilder("fixture")
@@ -1160,7 +1223,7 @@ class ContrabandChecksStayQuiet(unittest.TestCase):
                                     "if": [{"cond": "DC_HAS_ILLEGAL_ITEM", "who": "target", "value": 1},
                                            {"cond": "DC_COPS_AROUND", "who": "me", "value": 1}]})
         self.assertEqual("DC_HAS_ILLEGAL_ITEM", seen[-1])
-        self.assertEqual(4, len(seen))         # with "a player" and "nobody's slave"
+        self.assertEqual(5, len(seen))         # with "a player", "nobody's slave" and "not in a cage"
         self.assertEqual(1, stats.get("contraband_checks_quieted"))
 
     def chance(self, d, target="meitou"):

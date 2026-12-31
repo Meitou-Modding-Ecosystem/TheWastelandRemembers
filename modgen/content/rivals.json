@@ -93,18 +93,61 @@
      "rival": 0,
      "cmp": ">",
      "value": 0
+    },
+    {
+     "rival": 0,
+     "cmp": "<",
+     "value": 3
     }
    ],
    "lines": [
     {
      "say": [
-      "You're the ones /LWRIVAL_0/ keeps asking about, aren't you?",
+      "It's you /LWRIVAL_0/ keeps asking about, isn't it?",
       "/LWRIVAL_0/ hasn't forgotten you, mind. Thought you should know.",
       "Somebody's looking for your squad. /LWRIVAL_0/, they said."
      ]
     }
    ],
    "chance": 5,
+   "repeat": 2
+  },
+  {
+   "id": "rv_0_late",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Traders Guild",
+    "Nomads",
+    "Drifters",
+    "Free Traders",
+    "Hounds",
+    "Western Hive",
+    "Tech Hunters",
+    "Flotsam Ninjas",
+    "Anti-Slavers"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "rival": 0,
+     "cmp": "=",
+     "value": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Did /LWRIVAL_0/ find you yet?",
+      "/LWRIVAL_0/ was asking after you. Did they catch you up?",
+      "Somebody was looking for your squad. /LWRIVAL_0/, they said. Found you, did they?"
+     ]
+    }
+   ],
+   "chance": 8,
    "repeat": 2
   },
   {
@@ -207,18 +250,61 @@
      "rival": 1,
      "cmp": ">",
      "value": 0
+    },
+    {
+     "rival": 1,
+     "cmp": "<",
+     "value": 3
     }
    ],
    "lines": [
     {
      "say": [
-      "You're the ones /LWRIVAL_1/ keeps asking about, aren't you?",
+      "It's you /LWRIVAL_1/ keeps asking about, isn't it?",
       "/LWRIVAL_1/ hasn't forgotten you, mind. Thought you should know.",
       "Somebody's looking for your squad. /LWRIVAL_1/, they said."
      ]
     }
    ],
    "chance": 5,
+   "repeat": 2
+  },
+  {
+   "id": "rv_1_late",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Traders Guild",
+    "Nomads",
+    "Drifters",
+    "Free Traders",
+    "Hounds",
+    "Western Hive",
+    "Tech Hunters",
+    "Flotsam Ninjas",
+    "Anti-Slavers"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "rival": 1,
+     "cmp": "=",
+     "value": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Did /LWRIVAL_1/ find you yet?",
+      "/LWRIVAL_1/ was asking after you. Did they catch you up?",
+      "Somebody was looking for your squad. /LWRIVAL_1/, they said. Found you, did they?"
+     ]
+    }
+   ],
+   "chance": 8,
    "repeat": 2
   },
   {
@@ -321,18 +407,61 @@
      "rival": 2,
      "cmp": ">",
      "value": 0
+    },
+    {
+     "rival": 2,
+     "cmp": "<",
+     "value": 3
     }
    ],
    "lines": [
     {
      "say": [
-      "You're the ones /LWRIVAL_2/ keeps asking about, aren't you?",
+      "It's you /LWRIVAL_2/ keeps asking about, isn't it?",
       "/LWRIVAL_2/ hasn't forgotten you, mind. Thought you should know.",
       "Somebody's looking for your squad. /LWRIVAL_2/, they said."
      ]
     }
    ],
    "chance": 5,
+   "repeat": 2
+  },
+  {
+   "id": "rv_2_late",
+   "event": "EV_I_SEE_NEUTRAL_SQUAD",
+   "player_only": true,
+   "factions": [
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Traders Guild",
+    "Nomads",
+    "Drifters",
+    "Free Traders",
+    "Hounds",
+    "Western Hive",
+    "Tech Hunters",
+    "Flotsam Ninjas",
+    "Anti-Slavers"
+   ],
+   "one_at_a_time": true,
+   "lw_if": [
+    {
+     "rival": 2,
+     "cmp": "=",
+     "value": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "Did /LWRIVAL_2/ find you yet?",
+      "/LWRIVAL_2/ was asking after you. Did they catch you up?",
+      "Somebody was looking for your squad. /LWRIVAL_2/, they said. Found you, did they?"
+     ]
+    }
+   ],
+   "chance": 8,
    "repeat": 2
   },
   {
@@ -371,6 +500,193 @@
    ],
    "chance": 15,
    "repeat": 3
+  },
+  {
+   "id": "rv_self_grudge",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "factions": [
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Traders Guild",
+    "Nomads",
+    "Drifters",
+    "Free Traders",
+    "Hounds",
+    "Western Hive",
+    "Tech Hunters",
+    "Flotsam Ninjas",
+    "Anti-Slavers",
+    "Mercenary Guild",
+    "Bounty Hunters",
+    "Shinobi Thieves",
+    "Swampers",
+    "Mongrel",
+    "Machinists",
+    "Holy Nation Outlaws",
+    "Rebel Farmers",
+    "Empire Peasants",
+    "Band of Bones",
+    "Kral's Chosen",
+    "Slave Traders",
+    "Slave Hunters",
+    "Police",
+    "Vagrants",
+    "Cannibal Hunters",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Skin Bandits",
+    "Black Dragon Ninjas",
+    "Outlaw",
+    "Scavengers"
+   ],
+   "lw_if": [
+    {
+     "own_rival": 3
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "You've a nerve, walking up to me.",
+      "Not now. When I come for you, you'll know about it.",
+      "Say what you like. I've not forgotten.",
+      "Enjoy the quiet. We're not done, you and me."
+     ]
+    }
+   ],
+   "score": 30,
+   "if": [
+    {
+     "cond": "DC_IS_A_TRADER",
+     "who": "me",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "rv_self_square",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "factions": [
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Traders Guild",
+    "Nomads",
+    "Drifters",
+    "Free Traders",
+    "Hounds",
+    "Western Hive",
+    "Tech Hunters",
+    "Flotsam Ninjas",
+    "Anti-Slavers",
+    "Mercenary Guild",
+    "Bounty Hunters",
+    "Shinobi Thieves",
+    "Swampers",
+    "Mongrel",
+    "Machinists",
+    "Holy Nation Outlaws",
+    "Rebel Farmers",
+    "Empire Peasants",
+    "Band of Bones",
+    "Kral's Chosen",
+    "Slave Traders",
+    "Slave Hunters",
+    "Police",
+    "Vagrants",
+    "Cannibal Hunters",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Skin Bandits",
+    "Black Dragon Ninjas",
+    "Outlaw",
+    "Scavengers"
+   ],
+   "lw_if": [
+    {
+     "own_rival": 1
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "We're square. Don't push it.",
+      "I've no quarrel with you. Go on with you.",
+      "You owe me nothing and I owe you nothing. Let's leave it there."
+     ]
+    }
+   ],
+   "score": 30,
+   "if": [
+    {
+     "cond": "DC_IS_A_TRADER",
+     "who": "me",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "rv_self_finished",
+   "event": "EV_PLAYER_TALK_TO_ME",
+   "factions": [
+    "United Cities",
+    "The Holy Nation",
+    "Shek Kingdom",
+    "Traders Guild",
+    "Nomads",
+    "Drifters",
+    "Free Traders",
+    "Hounds",
+    "Western Hive",
+    "Tech Hunters",
+    "Flotsam Ninjas",
+    "Anti-Slavers",
+    "Mercenary Guild",
+    "Bounty Hunters",
+    "Shinobi Thieves",
+    "Swampers",
+    "Mongrel",
+    "Machinists",
+    "Holy Nation Outlaws",
+    "Rebel Farmers",
+    "Empire Peasants",
+    "Band of Bones",
+    "Kral's Chosen",
+    "Slave Traders",
+    "Slave Hunters",
+    "Police",
+    "Vagrants",
+    "Cannibal Hunters",
+    "Dust Bandits",
+    "Starving Bandits",
+    "Skin Bandits",
+    "Black Dragon Ninjas",
+    "Outlaw",
+    "Scavengers"
+   ],
+   "lw_if": [
+    {
+     "own_rival": 2
+    }
+   ],
+   "lines": [
+    {
+     "say": [
+      "I'm finished with you. Leave me be.",
+      "Come to gloat? Go on, then. I'm past caring.",
+      "I gave up on you. Best thing I ever did."
+     ]
+    }
+   ],
+   "score": 30,
+   "if": [
+    {
+     "cond": "DC_IS_A_TRADER",
+     "who": "me",
+     "value": 0
+    }
+   ]
   }
  ]
 }

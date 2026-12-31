@@ -62,9 +62,17 @@ public sealed class AskForNewsRelayWorldTests
 
         var news = new NewsSystem(data);
         var reply = typeof(NewsSystem).GetMethod("RumourReply", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        string? Ask(Meitou.Simulation.CharacterId who) => (string?)reply.Invoke(news, [world, who, at, who.Slot]);
+        string? asFirstSaid = null;
+        string? Ask(Meitou.Simulation.CharacterId who)
+        {
+            object?[] given = [world, who, at, who.Slot, null];
+            var line = (string?)reply.Invoke(news, given);
+            asFirstSaid = (string?)given[4];
+            return line;
+        }
 
         Assert.EndsWith("the clicking stops when Tchik's about to strike. It's like the world holding its breath.", Ask(first));
+        Assert.Equal(tchik, asFirstSaid);     // what the Atlas keeps: the same rumour in other opening words isn't a second one
         Assert.Null(Ask(first));      // asked again: not "As I told you" with the same line
         Assert.Null(Ask(second));     // someone else in town: not the same line again
         world.GameHours += GossipMemory.RelayAgainHours + 1;

@@ -33,4 +33,23 @@ public class CarriedCaptiveWorldTests
         Assert.True(LwMod.IsAnimal(world, bat));
         Assert.False(LwMod.IsAnimal(world, CharacterId.None));
     }
+
+    /// <summary>"Buy a cudgel, at least" to somebody with no arms (bench, 2026-12-30).</summary>
+    [Fact]
+    public void Somebody_with_no_arms_has_no_hand_to_hold_a_weapon_until_one_is_fitted()
+    {
+        using var world = W.World();
+        var leaf = W.Spawn(world, "Leaf", W.Player, new(0, 150, 0));
+        Meitou.Simulation.Bodies.HealthPart Arm(string side) => new(new Meitou.Data.Gameplay.Bodies.BodyPartTemplate { StringId = side, Name = side,
+            Type = Meitou.Data.Gameplay.Bodies.BodyPartType.Arm }, 1, 100);
+        var arms = new[] { Arm("Left Arm"), Arm("Right Arm") };
+        world.Characters.Cold(leaf.Slot)!.Medical = new(arms);
+        Assert.True(LwMod.HasHand(world, leaf));
+        arms[0].Limb = Meitou.Simulation.Bodies.LimbState.Stump;
+        Assert.True(LwMod.HasHand(world, leaf));
+        arms[1].Limb = Meitou.Simulation.Bodies.LimbState.Stump;
+        Assert.False(LwMod.HasHand(world, leaf));
+        arms[1].Limb = Meitou.Simulation.Bodies.LimbState.Replaced;
+        Assert.True(LwMod.HasHand(world, leaf));
+    }
 }

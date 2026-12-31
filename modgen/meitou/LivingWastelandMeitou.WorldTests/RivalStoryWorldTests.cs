@@ -266,6 +266,58 @@ public sealed class RivalStoryWorldTests
         Assert.Equal((RivalsSystem.Phase.Hunting, Mind.Bitter, true), (fight.Rival.Phase, fight.Rival.Mind, fight.Rival.Spent));
     }
 
+    [SkippableTheory]
+    [InlineData("Grateful", "is looking for", "is hunting")]
+    [InlineData("Torn", "is hunting", "is looking for")]
+    [InlineData("Bitter", "is hunting", "is looking for")]
+    public void One_who_comes_to_call_it_square_is_not_said_to_be_hunting(string mind, string says, string not)
+    {
+        Mercy();
+        using var fight = Coming(Enum.Parse<Mind>(mind));
+        var told = fight.Log.Where(m => m.Contains("Word on the road: ")).ToList();
+        Assert.Contains(told, m => m.Contains(says));
+        Assert.DoesNotContain(told, m => m.Contains(not));
+    }
+
+    [SkippableFact]
+    public void A_hunts_time_waits_for_one_who_is_out_cold_two_days_at_most()
+    {
+        Mercy();
+        using var fight = Coming(Mind.Bitter);
+        fight.Move(fight.Leaf, Ground + Vector3.UnitX * 9000);
+        fight.Pass();
+        double gives = fight.Rival.Next;
+        Out(fight.Cold, true);
+        fight.Pass();
+        for (int h = 0; h < 10; h++) { fight.World.GameHours += 1; fight.Pass(); Out(fight.Cold, true); }
+        Assert.InRange(fight.Rival.Next, gives + 9.5, gives + 12);
+        for (int h = 0; h < 60; h++) { fight.World.GameHours += 1; Out(fight.Cold, true); fight.Pass(); }
+        Assert.Equal(gives + RivalsSystem.LaidUpMost, fight.Rival.Next, 3);
+        Out(fight.Cold, false);
+    }
+
+    [SkippableFact]
+    public void What_a_rival_is_to_the_squad_decides_what_they_say_and_whether_they_pay()
+    {
+        Mercy();
+        using var fight = Coming(Mind.Bitter);
+        int now() => RivalsSystem.StandingOf(fight.World, fight.Hollin);
+        Assert.Equal((3, 0, 0), (now(), RivalsSystem.StandingOf(fight.World, fight.Leaf), RivalsSystem.StandingOf(fight.World, CharacterId.None)));
+        fight.Rival.OfferUntil = fight.World.GameHours + 5;
+        Assert.Equal(0, now());                                          // asking to join
+        fight.Rival.OfferUntil = 0;
+        fight.Rival.Mind = Mind.Grateful;
+        Assert.Equal(1, now());
+        (fight.Rival.Phase, fight.Rival.Quit) = (RivalsSystem.Phase.Settled, Quit.No);
+        Assert.Equal(1, now());
+        fight.Rival.Quit = Quit.Gone;
+        Assert.Equal(2, now());
+        fight.Rival.Turned = true;
+        Assert.Equal(0, now());
+        fight.Rival.Phase = RivalsSystem.Phase.Dead;
+        Assert.Equal(0, now());
+    }
+
     [SkippableFact]
     public void Struck_on_the_way_they_hunt_on()
     {

@@ -48,7 +48,7 @@ SKIP_TEXTS = {
     '{0} / {1} at {2}, cage {3}', '{0}: none yet', '{0}: out near {1}', '{0}: last {1} near {2}', 'got away',
     'raids stand aside: Kenshi Ultimate Overhaul runs raids and ambushes', 'rival offers', 'rivals recruited', 'rival recruitment',
     'defeat verified', '{0}, defeats {1}, barred {2}', 'before announcement', 'no faction', 'in a party of another faction ({0}, not {1})',
-    'being carried', 'the party holds captives', 'their crew has been taken', 'between encounters', 'no order issued',
+    'being carried', 'the party holds captives', 'some of their crew were taken', 'between encounters', 'no order issued',
     'none yet: no party of their own', 'waiting for a verified party', 'off screen, {0}', 'no rivals',
     'no rival yet: the first won fight that leaves someone notable alive makes one', '{0}: not told yet (the squad must walk away)',
     'rosters with their id: {0}; by name only: {1}', 'is gone', 'is to be made afresh by the game (its people are gone)',

@@ -121,6 +121,31 @@ public sealed class SteamRollbackWorldTests
     }
 
     [SkippableFact]
+    public void A_rivals_count_is_saved_and_the_Steam_build_keeps_the_rest()
+    {
+        const string name = nameof(RivalsSystem);
+        var plain = Create(Current, name);
+        Read(plain, SteamSaveSamples.For(name));
+        byte[] without = Write(plain);
+        int rivals = ((RivalsSystem)plain).All.Count;
+        using var count = new MemoryStream();
+        using (var w = new BinaryWriter(count, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            w.Write(0x4C524354);
+            for (int i = 0; i < rivals; i++) { w.Write(2); w.Write(1); w.Write(6 + i); w.Write(i == 0); }
+        }
+        byte[] with = [.. without, .. count.ToArray()];
+        var branch = Create(Current, name);
+        Read(branch, with);
+        Assert.Equal(with, Write(branch));
+
+        if (Previous.Value is not { } old) throw new SkipException("checked in part: Previous.Value is not { } old");
+        var before = Create(old, name); Read(before, without);
+        var rollback = Create(old, name); Read(rollback, with);
+        Assert.Equal(old.GetType("LivingWasteland.MeitouMod.TallyRules") is not null ? with : Write(before), Write(rollback));
+    }
+
+    [SkippableFact]
     public void What_the_squad_has_yet_to_talk_about_is_saved_and_the_Steam_build_carries_it_along()
     {
         const string name = nameof(LwDeedsSystem);

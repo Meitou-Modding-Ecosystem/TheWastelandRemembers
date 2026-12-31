@@ -61,9 +61,10 @@ public sealed class AtlasOwnerCacheWorldTests
         Assert.Same(names, typeof(AtlasSystem).GetField("siteTownNames", InstAny)!.GetValue(atlas));
     }
 
-    [Fact]
+    [SkippableFact]
     public void Owner_drops_cached_miss_after_a_town_is_added_without_waiting_for_Known()
     {
+        Skip.If(typeof(PopulationData).GetMethod("SetSite", InstAny) is null, "this Meitou can't add a town to a running world");
         var data = TwoTownData();
         var atlas = new AtlasSystem(new AtlasTable(), null, data);
         using var world = W.World(atlas);   // never run SlowWorld ticks

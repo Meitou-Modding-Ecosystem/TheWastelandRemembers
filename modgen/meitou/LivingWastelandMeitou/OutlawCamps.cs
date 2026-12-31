@@ -311,7 +311,8 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
                     !ReprisalRules.Due(world.Seed, o.Index, mark, now, book.AnsweredOf(o.Index)) || book.Reprisals.Any(r => r.Outlaw == o.Index)) continue;
             var near = players[0];
             if (Pursuit.StartNear(world, $"reprisal:{o.Name}:{mark?.Hours ?? now}", near, players) is not { } at
-                || !RivalryLink.MaySend(world, PartyClaims.Reprisal(o.Name, now))) continue;
+                || !(PlayTestShortcuts.WantsReprisal(world, o.Character) ? RivalryLink.MaySend(world, PartyClaims.Reprisal(o.Name, now))
+                    : ComposerLink.MaySend(world, PartyClaims.Reprisal(o.Name, now), new("reprisal", "outlaw:" + o.Name, BeatRules.Reprisal, HunterRules.GiveUpAfter)))) continue;
             if (Pursuit.Make(world, pop, d, o.Reprisal, $"lw:reprisal:{o.Name}:{world.Tick}", at, near) is not { } party) continue;
             var reprisal = new Reprisal(o.Index, now, at.X, at.Z);
             book.Sent(reprisal with { Tagged = Pursuit.Mark(party, ReprisalTag(reprisal)) }, mark?.Hours ?? now);
@@ -414,7 +415,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
             var prey = players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
             if (prey.Count == 0 && HuntersSystem.TownAround(d, players) is { } town)
             {
-                Pursuit.WaitOutside(world, p, town.Centre, Pursuit.WaitRadius(town.Radius, town.Node, out bool siege), approach: true);
+                Pursuit.WaitOutside(world, p, town.Centre, Pursuit.WaitRadius(world, d, p, town.Radius, town.Node, out bool siege), approach: true);
                 if (reprisalsWaiting.Add(key))
                     LwMod.Log($"outlaw reprisal: {o.Name}'s party waits outside {town.Name}{(siege ? ", clear of the siege" : "")}");
             }
@@ -604,7 +605,8 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
 
         string faction = deeds.FactionName(killerFaction);
         string? town = at is { } point ? deeds.TownAt(point).Town : null;
-        string description = $"{outlaw.Name} was killed{(faction.Length > 0 ? $" by {faction}" : "")}{(town is null ? " on the road" : $" near {town}")}.";
+        string whom = deeds.Record.SoldAlive(outlaw.Name) ? $"{outlaw.Name} got loose after the squad turned them in, and" : outlaw.Name;
+        string description = $"{whom} was killed{(faction.Length > 0 ? $" by {faction}" : "")}{(town is null ? " on the road" : $" near {town}")}.";
         deeds.Record.Note(description, world.GameHours, town ?? "the road");
         if (LwMod.Settings.RoadAlerts) deeds.Pending.Add("Word on the road: " + description);
         PlaytestLog.Event(world, "outlaw", record, "killed off screen", faction);
@@ -1009,6 +1011,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
         {
             HeldTruth.Observe(world, CustodyNames);
             ObserveCustody(world);
+            KeepTurnedIn(world);
         }
         if (blows.Count > 0) ApplyBlows(world);
         if (world.Tick % 30 == 7 && world.GameHours < GraceHours) Grace(world);

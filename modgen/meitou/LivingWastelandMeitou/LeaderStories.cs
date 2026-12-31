@@ -23,24 +23,28 @@ internal static class LeaderStories
     static string Key(string record, bool captured) => $"@leader {record} {(captured ? "captured" : "killed")}";
     static string Line(Leader leader, bool captured) => captured ? $"The squad captured {leader.Name}." : $"The squad killed {leader.Name}.";
 
-    internal static void Confirm(World world, LwDeeds deeds, string? record, bool captured, Vector3? where = null)
+    internal static void Confirm(World world, LwDeeds deeds, string? record, bool captured, Vector3? where = null, bool history = true, bool news = true)
     {
         if (!LwMod.Settings.FallenLeaderStories || record is null || !leaders.TryGetValue(record, out var leader)) return;
         string key = Key(record, captured);
         if (deeds.Record.HasCrewStat(key)) return;
         _ = deeds.Record.SetCrewStat(key, world.GameHours);
+        if (!news) return;                                                  // told before this kept track: only the Atlas has it
         var site = deeds.Data?.Sites.FirstOrDefault(s => leader.Seats.Contains(EnglishNames.Town(s.Town.Name), StringComparer.Ordinal));
         site ??= where is { } at && deeds.Data?.TownAt(at) is >= 0 and var index ? deeds.Data.Sites[index] : null;
         string place = site?.Town.Name ?? "the wilds";
         string text = site is null ? Line(leader, captured) :
             captured ? $"Word reached {place} that the squad captured {leader.Name}." : $"Word reached {place} that the squad killed {leader.Name}.";
-        deeds.Record.Note(text, world.GameHours, place);
+        if (history) deeds.Record.Note(text, world.GameHours, place);
         if (PlaytestLog.Enabled) PlaytestLog.Event(world, "fallen leader", record, captured ? "captured" : "killed", text);
 
         if (site is not null)
             (NewsSystem.For(world) ?? world.Systems.OfType<NewsSystem>().FirstOrDefault())?.ReportLeader(world, site, record, captured,
                 leader.Faction, Line(leader, captured));
     }
+
+    /// <summary>The capture for History when no case tells it (three leaders are told at a time).</summary>
+    internal static string? CapturedLine(string record) => LwMod.Settings.FallenLeaderStories && leaders.TryGetValue(record, out var leader) ? Line(leader, captured: true) : null;
 
     internal static IEnumerable<string> FactionLines(PopulationData? data, SquadRecord record, string faction)
     {

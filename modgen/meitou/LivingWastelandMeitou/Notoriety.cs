@@ -474,7 +474,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         {
             struck.Remove(hit.Victim);
             Killed(world, info, hit.Victim);
-            if (!sport) LeaderStories.Confirm(world, deeds, info.UniqueRecord, captured: false, info.At);
+            if (!sport) LeaderStories.Confirm(world, deeds, info.UniqueRecord, captured: false, info.At, history: info.Named is null);     // else History has "X killed Y" already
             // a blow that kills someone already down: the Execution mod's blows, or finishing a downed enemy in a fight
             if (hit.VictimWasIncapacitated || hit.Source == CombatHitSource.Execution) Say(deeds.Record.Executed(striker));
         }
@@ -603,6 +603,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         Say(deeds.Record.Kill(k.Striker, k.Faction, k.Leader, k.Named));
         if (deeds.Record.Avenge(k.Striker, k.Name, k.Faction, k.UniqueRecord, k.Mark, k.OwnName).Count > 0) Say(deeds.Record.Award(k.Striker));
         RivalsSystem.Latest?.SquadKilled(k.Name, observedVictim);
+        if (!k.Sport && observedVictim is { } gone) RivalsSystem.For(world)?.FriendLost(world, gone, k.Faction);
         if (!k.Sport && observedVictim is { } id) RivalsSystem.For(world)?.RecordSettlement(world, id, deeds);
         if (k.UniqueRecord is { } killedUnique) OutlawCampsSystem.SquadKilled.Add(killedUnique);
         if (RecordHost.LogChanges())
@@ -1108,8 +1109,7 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
             if (!deeds.Record.InFight)
             {
                 if (survivingCompanions is not null)
-                    foreach (string key in survivingCompanions)
-                        if (deeds.Record.Fighters.Contains(key)) CompanionMemorials.Survived(world, deeds.Record, key);
+                    CompanionMemorials.Survived(world, deeds.Record, survivingCompanions.Where(deeds.Record.Fighters.Contains));
                 foes.Clear();
                 restoredFoes.Clear();
                 savedFoes = null;
@@ -1179,11 +1179,13 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         bool covered = WasNativeDefeat(world, lastEnemy);
         ResetDefeatDialogue();
         if (!resumedFight) RivalsSystem.For(world)?.FightEnded(world, end.Won, end.Down > 0);
-        if (Talk is null || !LwMod.Settings.VictoryLines || !end.Won || end.Standing.Count == 0 || covered) return;
+        if (!end.Won || end.Standing.Count == 0 || covered) return;
         var table = world.Characters;
-        if (!table.TryResolveNext(lastEnemy, out _)) return;
+        if (!table.TryResolveNext(lastEnemy, out int beaten)) return;
         var standing = squad.Where(m => !m.Down && end.Standing.Contains(m.Name)).OrderBy(m => m.Name, StringComparer.Ordinal).ToList();
         if (standing.Count == 0) return;
+        if (table.TryResolveNext(standing[0].Id, out int winner) && table.Cold(winner) is { } won && table.Cold(beaten) is { } lost) NoteGrudge(world, won, lost);
+        if (Talk is null || !LwMod.Settings.VictoryLines) return;
         var speaker = standing[(int)(world.Tick / 30 % standing.Count)];
         // most victory lines talk to the rest of the squad ("take their boots"); those carry a squad-near condition, and a few lines for one
         // fighting alone carry the opposite (squad_banter.json), so a lone fighter is asked too (seen in play: a solo squad never spoke)
@@ -1198,11 +1200,6 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
     /// </summary>
     void DefeatLines(World world, List<(string Name, CharacterId Id, System.Numerics.Vector3 At, bool Down)> squad)
     {
-        if (Talk is null || !LwMod.Settings.EnemyVictoryLines)
-        {
-            wipeTold = wipePending = false;
-            return;
-        }
         var fought = deeds.Record.Fighters;
         var down = squad.Where(m => m.Down && fought.Contains(m.Name)).ToList();
         bool wiped = fought.Count > 0 && fought.All(n => squad.Any(m => m.Name == n && m.Down) || squad.All(m => m.Name != n));
@@ -1237,6 +1234,9 @@ public sealed partial class LwDeedsSystem(IReadOnlyList<TitleRule> rules, Popula
         }
         foreach (var (_, (_, id, target)) in best.OrderBy(p => p.Value.Dist).Take(2))
         {
+            if (table.TryResolveNext(id, out int winner) && table.Cold(winner) is { } won && table.TryResolveNext(target, out int down1) && table.Cold(down1) is { } lost)
+                NoteGrudge(world, won, lost);
+            if (Talk is null || !LwMod.Settings.EnemyVictoryLines) continue;
             bool said = TalkPacer.Exempt(() => Talk.FireEvent(world, id, target, DefeatedSquadEvent));
             if (RecordHost.LogChanges()) RecordHost.Log($"defeat line: an enemy {(said ? "spoke" : "had nothing to say")} over your downed squad");
         }

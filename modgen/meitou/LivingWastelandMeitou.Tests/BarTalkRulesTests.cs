@@ -11,4 +11,13 @@ public class BarTalkRulesTests
         Assert.True(BarTalkRules.Listens(held: false));
         Assert.True(BarTalkRules.Speaks(imprisoned: false));
     }
+
+    [Fact]
+    public void An_old_scar_is_not_brought_up_every_time_the_squad_comes_home()
+    {
+        Assert.True(BarTalkRules.OldScarDue(100, null));
+        Assert.False(BarTalkRules.OldScarDue(108, 100));
+        Assert.True(BarTalkRules.OldScarDue(172, 100));
+        Assert.True(BarTalkRules.OldScarDue(50, 100));     // an older save was loaded
+    }
 }

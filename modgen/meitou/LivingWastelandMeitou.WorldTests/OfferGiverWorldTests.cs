@@ -52,6 +52,20 @@ public sealed class OfferGiverWorldTests
     static string[] Offered(World world, Squad squad, LwMod.BusinessSpeakers? business = null) =>
         [.. squad.Members.Select(m => string.Concat(offers.Values.Where(n => OfferGivers.Makes(world, m, n, offers, business))))];
 
+    [SkippableFact]
+    public void A_squad_sent_after_the_player_offers_nothing()
+    {
+        if (!Pursuit.HasTags) throw new SkipException("Meitou without marks on parties");
+        var (world, squad) = Squad("Captain", "Guard");
+        using var _ = world;
+        var party = Pursuit.NewPlatoon(("SquadId", squad.Id));
+        world.Platoons.Add(party);
+        Assert.Equal(["12", ""], Offered(world, squad));
+        world.RunTicks(1);
+        Assert.True(Pursuit.Mark(party, "lw:crew:test"));
+        Assert.Equal(["", ""], Offered(world, squad));
+    }
+
     [Fact]
     public void Only_the_leader_offers_what_they_all_could()
     {

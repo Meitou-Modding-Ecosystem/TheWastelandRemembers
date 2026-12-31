@@ -16,6 +16,9 @@ public static class ExileRules
     /// <summary>The most men they bring. Vanilla's starving mobs run to a hundred.</summary>
     public const int Hands = 6;
 
+    /// <summary>The most friends one who can't fight any more sends or brings.</summary>
+    public const int Friends = 4;
+
     /// <summary>How far from the town (in map cells of 460 m) a gang is looked for, before settling for Dust Bandits.</summary>
     public const int GangReach = 12;
 

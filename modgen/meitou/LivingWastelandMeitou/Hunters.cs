@@ -73,7 +73,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             if (TownHeatSite.Closed(d, ask.Town)) { requests.Remove(ask); continue; }
             if (crews.Any(c => c.Town == ask.Town)) { requests.Remove(ask); LwMod.Log($"bounty hunters: {ask.Town} already has a crew out ({ask.Reason})"); continue; }
             if (now - ask.Hours > HunterRules.RequestWaits || now < ask.Hours) { requests.Remove(ask); LwMod.Log($"bounty hunters: dropped the request for a crew from {ask.Town} ({ask.Reason}): no turn within a day"); continue; }
-            if (Send(world, pop, d, players, ask.Town, now, ask.Reason)) requests.Remove(ask);
+            if (Send(world, pop, d, players, ask.Town, now, ask.Reason, asked: true)) requests.Remove(ask);
         }
 
         // New crews from hunted towns are a reaction to heat. Explicit requests above have their own cause.
@@ -205,7 +205,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
             var prey = inTown is null ? players : players.Where(pl => !inTown(pl.X, pl.Z)).ToList();
             if (prey.Count == 0 && Shelter(d, players) is { } town)
             {
-                Pursuit.WaitOutside(world, p, town.Centre, Pursuit.WaitRadius(town.Radius, town.Node, out bool siege), approach: true);
+                Pursuit.WaitOutside(world, p, town.Centre, Pursuit.WaitRadius(world, d, p, town.Radius, town.Node, out bool siege), approach: true);
                 if (waitingOutside.Add(key))
                     LwMod.Log($"bounty hunters: the crew from {crew.Town} is waiting outside {town.Name}{(siege ? ", clear of the siege" : "")}");
             }
@@ -242,7 +242,7 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
 
     readonly Dictionary<string, int> heldSaid = new(StringComparer.Ordinal);
 
-    bool Send(World world, PopulationSystem pop, PopulationData d, List<(float X, float Z)> players, string town, double now, string why)
+    bool Send(World world, PopulationSystem pop, PopulationData d, List<(float X, float Z)> players, string town, double now, string why, bool asked = false)
     {
         if (TownHeatSite.Closed(d, town)) return false;
         if (FactionOf(d, town) is { } owner && !WorldKinds.KeepsLaw(owner))
@@ -262,7 +262,8 @@ public sealed class HuntersSystem(string crewSquad, PopulationSystem? population
         }
         var near = players[0];
         var start = Pursuit.StartNear(world, town, near, players);
-        if (start is not { } at || !RivalryLink.MaySend(world, PartyClaims.Crew(town, now))
+        if (start is not { } at || !(asked ? RivalryLink.MaySend(world, PartyClaims.Crew(town, now))          // another mod picked the moment
+                : ComposerLink.MaySend(world, PartyClaims.Crew(town, now), new("bounty crew", "bounty:" + town, BeatRules.Crew, HunterRules.GiveUpAfter, Place: town)))
             || Pursuit.MakeCrew(world, pop, d, crewSquad, $"lw:crew:{world.Tick}", at, near) is not { } platoon) return false;
         var crew = new Crew(town, now, at.X, at.Z);
         crews.Add(crew with { Tagged = Mark(platoon, crew) });
@@ -826,11 +827,12 @@ public static class Pursuit
 
     // A stand-in moves everyone together. A saved member may have left the world again since
     // loading, in which case the retained character supersedes the original disk record.
-    internal static bool HasCaptives(World world, Platoon p)
+    /// <param name="but">Somebody on a friend's shoulder, not in anybody's hands (Rivals.Limbs.cs).</param>
+    internal static bool HasCaptives(World world, Platoon p, CharacterId? but = null)
     {
         if (p.State == PlatoonState.Loaded)
             return world.Squads.Find(p.SquadId) is { } squad && squad.Members.Any(id =>
-                world.Characters.TryResolveNext(id, out int s) && world.Characters.Next[s].Alive &&
+                id != but && world.Characters.TryResolveNext(id, out int s) && world.Characters.Next[s].Alive &&
                 world.Characters.Cold(s) is { Medical: not { Dead: true } } c && Captive(c));
         if (p.Stored is { } stored)
             return stored.Members.Any(m => m.Cold.Medical is not { Dead: true } && Captive(m.Cold));
@@ -858,10 +860,14 @@ public static class Pursuit
     /// <summary>Their arrival line has been said, or something else in its place.</summary>
     internal static void LineSaid(World world, int squad) => barked.GetOrCreateValue(world).Add(squad);
 
+    /// <param name="lead">Whose hunt it is: the rest of the band keep their pace, and nobody charges before they are there to do it too (Jame on
+    /// Discord, 2026-12-30: his rival limped in on her iron leg well after her crew was dead).</param>
+    /// <param name="hangsBack">The lead does no fighting and is walked by somebody else (Rivals.HangBack).</param>
+    /// <param name="busy">One of them with something else to do: carrying the lead.</param>
     internal static Steering Steer(World world, Platoon p, List<(float X, float Z)> players, string? bark, string? speakerName, bool rivalCue,
-        Func<float, float, bool>? skip = null)
+        Func<float, float, bool>? skip = null, CharacterId? lead = null, bool hangsBack = false, CharacterId? busy = null)
     {
-        bool mixed = HasCaptives(world, p);
+        bool mixed = HasCaptives(world, p, hangsBack ? lead : null);
         if (mixed && (rivalCue || p.State == PlatoonState.Unloaded))
         {
             DropRoute(p);
@@ -966,6 +972,7 @@ public static class Pursuit
             // 375 m off for 13 game hours, so it never got the Assault order. One that has not got nearer for StallPasses passes is ordered
             // to attack from wherever it is (the order walks it over).
             var issued = Steering.None;
+            bool paced = false;
             Vector2? outside = null, wade = null;                                       // wade: whoever is in the water walks out to them
             if (NearestPlayer(world, MembersAt(world, squad) ?? p.Position, skip) is { } prey && table0(world, prey) is { } preyAt)
             {
@@ -995,7 +1002,10 @@ public static class Pursuit
                     LwMod.Log($"pursuit: {who}'s party got no nearer in {StallPasses} passes ({d / 10:0} m off): ordered to {(d < 600f ? "attack" : "come straight on")}");
                 }
                 // far off, not every pass: each order is a new path to work out, and see OnTheWay
-                bool attack = outside is null ? d < 600f || still > 0 && still % StallPasses == 0 : d < 600f && BreaksIn(world, squad, prey);
+                float left = LeadLeft(world, squad, lead, preyAt);
+                bool early = still < StallPasses && PaceRules.TooEarly(d, left);         // one who can't get here isn't waited for
+                paced = still < StallPasses;
+                bool attack = early ? false : outside is null ? d < 600f || still > 0 && still % StallPasses == 0 : d < 600f && BreaksIn(world, squad, prey);
                 // An attack ordered from far off is a chase of somebody nobody sees: the game drops it within seconds and the leader says "they got
                 // away", a kilometre from the squad (on the bench, 2026-12-27). So a stalled party is ordered to walk over instead, where it can be.
                 if (attack && d >= 600f)
@@ -1005,7 +1015,7 @@ public static class Pursuit
                 // not in a pass that attacks: this order is carried out after the attack's, and hired they'd be the squad's friends again (NotHired)
                 if (!rivalCue && !attack && !mixed && progress.Package is null && SquadRoles.Contract(squad.Id, FollowPackage, FollowHours, prey))
                     (progress.Package, progress.Given) = (FollowPackage, world.GameHours);
-                if (attack || d < 600f)
+                if (!early && (attack || d < 600f))
                 {
                     if (!attack) progress.Package = FollowPackage;                      // to the house, and there they wait
                     else if (rivalCue)
@@ -1013,7 +1023,8 @@ public static class Pursuit
                         var attackers = squad.Members.Where(id => world.Characters.TryResolveNext(id, out int slot)
                             && world.Characters.Next[slot].Alive
                             && world.Characters.Cold(slot) is { InCombat: false, Medical.Incapacitated: false,
-                                SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true, WaterState: not 3 }).ToArray();
+                                SlaveState: not 1, IsImprisoned: false, CarriedBy.IsNone: true, WaterState: not 3, Medical.Maimed: false }
+                            && !(hangsBack && id == lead) && id != busy).ToArray();
                         wade = squad.Members.Any(id => world.Characters.TryResolveNext(id, out int slot) && world.Characters.Cold(slot) is { } c && Swims(c))
                             ? new Vector2(preyAt.X, preyAt.Z) : null;
                         if (attackers.Length > 0)
@@ -1045,14 +1056,21 @@ public static class Pursuit
                 }
             }
             var table = world.Characters;
+            var pace = paced ? LeadAt(world, squad, lead) : null;
             foreach (var m in squad.Members)
             {
                 if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c || Captive(c) || c.InCombat || c.Medical is { Incapacitated: true }) continue;
+                if (m == busy || hangsBack && m == lead || rivalCue && m != lead && c.Medical is { Maimed: true }) continue;
                 if (wade is not null && !Swims(c)) continue;                                // told to attack
                 var at = table.Next[s].Position;
                 var goal = Nearest(players, at.X, at.Z);
                 var point = outside ?? wade ?? new Vector2(goal.X, goal.Z);
                 if (outside is not null && Vector2.Distance(new Vector2(at.X, at.Z), point) < 150f) continue;       // there: waits
+                if (pace is { } leader && m != lead && PaceRules.Waits(Vector2.Distance(new(at.X, at.Z), point), Vector2.Distance(leader, point)))
+                {
+                    if (TaskStart.OnAiWalk(table, s) || c.Running is { Row: TaskType.TravelToTargetPackage }) TaskStart.Stand(table, s);
+                    continue;
+                }
                 if (OnTheWay(table.Next[s], c, point, rivalCue)) continue;
                 Walking?.Invoke(world, s, point);
                 if (c.Running is { Row: TaskType.MoveCusOrdered } && Vector2.Distance(new(at.X, at.Z), point) >= 600f &&
@@ -1143,6 +1161,16 @@ public static class Pursuit
         return true;
     }
 
+    /// <summary>Where the one whose hunt it is stands, if they're on their feet and loaded with the band.</summary>
+    static Vector2? LeadAt(World world, Squad squad, CharacterId? lead) =>
+        lead is { IsNone: false } id && squad.Members.Count > 1 && squad.Members.Contains(id) && world.Characters.TryResolveNext(id, out int s) && world.Characters.Next[s].Alive &&
+        world.Characters.Cold(s) is { Medical.Incapacitated: false, InCombat: false } c && !Captive(c) && !Swims(c) ? new(world.Characters.Next[s].Position.X, world.Characters.Next[s].Position.Z) : null;
+
+    /// <summary>How far they still have to go to somebody at <paramref name="prey"/>; 0 where there's nobody to wait for.</summary>
+    static float LeadLeft(World world, Squad squad, CharacterId? lead, Vector3 prey) =>
+        LeadAt(world, squad, lead) is { } at && !squad.Members.Any(m => world.Characters.TryResolveNext(m, out int s) && world.Characters.Cold(s) is { InCombat: true })
+            ? Vector2.Distance(at, new(prey.X, prey.Z)) : 0;
+
     const int StallPasses = 12;                                    // two game minutes of passes without getting 10 m nearer
 
     /// <summary>Where a loaded squad is: its standing member nearest <paramref name="to"/> (any standing member without one); null when
@@ -1163,7 +1191,7 @@ public static class Pursuit
 
     /// <summary>A loaded pursuer with nobody left standing (all dead, down, or taken) has lost: the squad won the fight. Seen in play: a crew
     /// beaten to the last man down still read "attacking" while one lay alive. Unloaded or still standing: not beaten.</summary>
-    public static bool Beaten(World world, Platoon p)
+    public static bool Beaten(World world, Platoon p, CharacterId? but = null)
     {
         if (p.State != PlatoonState.Loaded || world.Squads.Find(p.SquadId) is not { } squad) return false;
         var table = world.Characters;
@@ -1172,7 +1200,7 @@ public static class Pursuit
         {
             if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } c) continue;
             seen++;
-            if (table.Next[s].Alive && c.Medical is { Dead: false, Incapacitated: false } && !Captive(c)) return false;
+            if (m != but && table.Next[s].Alive && c.Medical is { Dead: false, Incapacitated: false } && !Captive(c)) return false;
         }
         return seen > 0;
     }
@@ -1338,6 +1366,20 @@ public static class Pursuit
     {
         siege = SupplyLinesLink.Besieged(node) || DustlifeLink.Besieged(node) == true;
         return siege ? Math.Max(radius, SiegeRing) : radius;
+    }
+
+    /// <summary>How much further off (150 m) a party waits whose people the town's own attack on sight.</summary>
+    internal const float HostileTown = 1500f;
+
+    /// <summary>The same, and well clear of the walls of a town at war with them. Bric3d (Discord, 2026-12-30): a paladin rival came to wait outside
+    /// Sho-Battai with their Holy Chosen, and its samurai had them all down or jailed before anybody of the squad saw them.</summary>
+    internal static float WaitRadius(World world, PopulationData data, Platoon party, float radius, string node, out bool siege)
+    {
+        float wait = WaitRadius(radius, node, out siege);
+        int owner = Enumerable.Range(0, Math.Min(data.Sites.Count, data.SiteFactions.Count)).Where(i => NewsSystem.NodeOf(data.Sites[i]) == node)
+            .Select(i => data.SiteFactions[i]).FirstOrDefault(-1);          // whoever holds it now
+        return owner >= 0 && party.Faction >= 0 && owner != party.Faction && owner != world.Player.Faction
+            && Math.Min(data.Relations.Get(owner, party.Faction), data.Relations.Get(party.Faction, owner)) <= WorldKinds.HostileRelation ? Math.Max(wait, radius + HostileTown) : wait;
     }
 
     internal static void ReleaseCrew(Platoon p, string tag)

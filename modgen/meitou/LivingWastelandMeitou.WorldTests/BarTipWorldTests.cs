@@ -70,7 +70,8 @@ public sealed class BarTipWorldTests
     [InlineData(0, true)]
     [InlineData(1, false)]
     [InlineData(2, true)]           // on the run in somebody's bar: they hear it like anyone
-    public void Nobody_gossips_to_a_slave(byte slaveState, bool told)
+    [InlineData(0, false, true)]    // over somebody's shoulder on the way to the police (Bric3d's log, 2026-12-30)
+    public void Nobody_gossips_to_a_slave_or_from_a_shoulder(byte slaveState, bool told, bool carried = false)
     {
         var speaker = W.Rec("r-Patron", FcsRecordType.Character, "Patron");
         var pack = W.Rec("pack", (FcsRecordType)73, "pack");
@@ -89,6 +90,7 @@ public sealed class BarTipWorldTests
         var patron = W.Spawn(world, "Patron", W.Bandits, Vector3.UnitX * 20);
         world.Characters.Cold(leaf.Slot)!.SlaveState = slaveState;
         world.Characters.Cold(leaf.Slot)!.SlaveOwner = slaveState > 0 ? W.Bandits : -1;
+        if (carried) world.Characters.Cold(patron.Slot)!.CarriedBy = leaf;
         try
         {
             SquadMembershipWorldTests.fixtureSight = world.Sight;

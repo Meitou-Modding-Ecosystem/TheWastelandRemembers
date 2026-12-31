@@ -70,7 +70,7 @@ IN GAME
 - "Added talk amount" and "Rumour and gossip amount" set how much of the new talk you hear (both 25% by default).
 
 REPORTING A BUG
-1. Quit Meitou (before starting it again: the log is kept only until the next start).
+1. Quit Meitou (its log keeps earlier sessions too, up to about 10 MB).
 2. On Windows, double-click "Save logs for a bug report.bat". On Linux or macOS, run "bash save-logs.sh" in a terminal.
    The collector prints where it saved the zip. The Linux/macOS script uses the Desktop when available and your home folder otherwise.
    It finds native Meitou installations and Kenshi's Steam Proton prefix, including registered Steam libraries.

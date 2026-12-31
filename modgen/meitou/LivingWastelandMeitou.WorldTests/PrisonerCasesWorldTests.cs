@@ -361,6 +361,7 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         world.RunTicks(300);
         Assert.Contains(LwDeeds.For(world)!.Record.History, h => h.Text == $"The squad took {Known[0].Name} alive.");
         Assert.Contains(LwDeeds.For(world)!.Record.History, h => h.Text == "The squad took Esata the Stone Golem alive.");
+        Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, h => h.Text.Contains("captured Esata"));   // told once, not twice
     }
 
     [Fact]
@@ -381,6 +382,47 @@ public sealed class PrisonerCasesWorldTests : IDisposable
         world.RunTicks(300);
         Assert.Contains(cases.AtlasRows(), r => r.Name == "Outlaw 4");
         Assert.DoesNotContain(LwDeeds.For(world)!.Record.History, h => h.Text == "The squad took Outlaw 4 alive.");
+    }
+
+    // review 2026-12-31: three leaders are told at a time, and the fourth never came into History at all
+    [Fact]
+    public void A_leader_there_was_no_room_for_is_still_in_History()
+    {
+        (LwMod.Settings.PrisonerCases, LwMod.Settings.FallenLeaderStories) = (true, true);
+        string[] rulers = [PrisonerCases.Esata, "17225-Dialogue.mod", "57334-Newwworld.mod", "51751-Dialogue.mod"];
+        var data = Data();
+        using var world = W.World(new LwDeedsSystem([], data), new NewsSystem(data), new PrisonerCases(data, Known));
+        for (int i = 0; i < rulers.Length; i++)
+        {
+            Cage(world, $"owned-{i}", Arrest(world, rulers[i], $"Ruler {i}"));
+            world.RunTicks(150);
+            world.GameHours += 1;
+        }
+        world.GameHours += 40;
+        world.RunTicks(300);
+        var told = LwDeeds.For(world)!.Record.History.Where(h => h.Text.StartsWith("The squad", StringComparison.Ordinal)).ToList();
+        Assert.Equal(4, told.Count);
+        Assert.True(told.Count(h => h.Text.Contains("captured")) == 1, string.Join("|", told.Select(h => h.Text)));
+    }
+
+    // review 2026-12-31: the update turned the leaders' stories on for everybody, and a ruler caged weeks before was fresh news in their town
+    [Fact]
+    public void A_leader_told_before_their_stories_were_on_is_no_news_again()
+    {
+        (LwMod.Settings.PrisonerCases, LwMod.Settings.FallenLeaderStories) = (true, false);
+        var data = Data();
+        var news = new NewsSystem(data);
+        using var world = W.World(new LwDeedsSystem([], data), news, new PrisonerCases(data, Known));
+        Cage(world, "owned", Arrest(world, PrisonerCases.Esata, "Esata"));
+        world.RunTicks(150);
+        world.GameHours += 300;
+        world.RunTicks(150);
+        var board = (NewsBoard)typeof(NewsSystem).GetField("board", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(news)!;
+        int before = board.Items.Count;
+        LwMod.Settings.FallenLeaderStories = true;
+        world.RunTicks(300);
+        Assert.Equal(before, board.Items.Count);
+        Assert.Contains("The squad captured", string.Join("|", LeaderStories.FactionLines(data, LwDeeds.For(world)!.Record, "Shek Kingdom")));
     }
 
     [Fact]

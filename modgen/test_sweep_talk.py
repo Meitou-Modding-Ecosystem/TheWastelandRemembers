@@ -49,6 +49,78 @@ class BuiltTalk(unittest.TestCase):
     def said(self, record):
         return [v for k, v in record["str"].items() if k.startswith("text") and v]
 
+    # Bric3d's log (2026-12-30): a crier shouted "Fresh news!" about a man killed 36 days earlier. The crier's copy lacked the age check.
+    def test_a_rival_with_a_grudge_pays_for_nothing(self):
+        """Somebody out for the squad's blood paid it for finished work. The four who called it square or gave up still may."""
+        code = self.codes["rivalSelf"]
+        pays = {n: r for n, r in self.roots.items() if n.endswith((" - report", " - handin dead", " - handin alive", "_report", "_report_held"))}
+        self.assertGreater(len(pays), 200)
+        for name, r in pays.items():
+            asked = [(self.recs[c[0]]["int"]["compare by"], c[1]) for c in r["ref"]["conditions"]
+                     if self.recs.get(c[0], {"int": {}})["int"].get("condition name") == code]
+            self.assertEqual([(1, 3)], asked, name)
+
+    def lines_of(self, name):
+        root = next(r for r in self.recs.values() if r["name"] == name)
+        return [self.recs[e[0]] for e in root["ref"]["lines"]]
+
+    def test_each_warning_rests_on_its_own(self):
+        """Bench, 2026-12-30: the squad's lookout and get-up lines came back within six hours 14 times, Mongrel's crier after about three."""
+        for name, rest in (("lk_dust", 2), ("lk_uc", 2), ("cr_mg", 3), ("sq_gu_peace_wake", 3), ("sq_gu_fight_general", 3)):
+            for line in self.lines_of(name):
+                self.assertEqual((1, rest), (sum(1 for t in line["str"].values() if t), line["int"]["repetition limit"]), name)
+
+    def test_the_next_giver_asked_turns_the_squad_down_in_other_words(self):
+        """The refusals are shared by every offer, so one wording rests whoever said it; the bench had three givers in a row with the same one."""
+        import content
+        for texts in (content.REFUSE_TEXT, content.RANK_GATE_TEXT):
+            self.assertGreaterEqual(len(texts), 8)
+            for text in texts:
+                lines = [r for r in self.recs.values() if text in r["str"].values()]
+                self.assertLessEqual(len(lines), 2, text)             # one for each rank it takes
+                self.assertTrue(all(r["int"]["repetition limit"] == 2 for r in lines), text)
+
+    def test_nobody_tells_the_armless_to_buy_a_cudgel(self):
+        code, unarmed = self.codes["hasHand"], {k for k, r in self.recs.items() if r["int"].get("condition name") == self.codes["hasHand"] and r["int"].get("who") == 1}
+        self.assertTrue(code and unarmed)
+        for name in ("ev_unarmed_bandit", "ev_unarmed_shek", "sbn_unarmed", "fd_uhl_enemy_unarmed"):
+            root = next(r for r in self.recs.values() if r["name"] == name)
+            self.assertTrue(any(c[0] in unarmed and c[1] == 1 for c in root["ref"]["conditions"]), name)
+
+    def test_only_the_Holy_Nation_pays_for_its_heretic(self):
+        """Ilsa Hearthmourn's crime is heresy: nothing to the United Cities (the owner, 2026-12-30). Hask Morrow robs people round Bast."""
+        outlaws = {o["name"]: o for o in json.loads((Path(__file__).parent / "content" / "outlaws.json").read_text(encoding="utf-8"))["outlaws"]}
+        self.assertEqual(["The Holy Nation"], outlaws["Ilsa Hearthmourn"]["bounty_factions"])
+        self.assertIn("United Cities", outlaws["Hask Morrow"]["bounty_factions"])
+        people = json.loads((Path(__file__).parent / "content" / "x_atlas.json").read_text(encoding="utf-8"))["atlas"]["people"]
+        for name in ("Ilsa Hearthmourn", "Brother Caddoc"):
+            self.assertEqual("Wanted by The Holy Nation.", people[name]["wanted_for"])
+
+    def test_a_rival_has_words_of_their_own_when_spoken_to(self):
+        for name, state in (("rv_self_grudge", 3), ("rv_self_square", 1), ("rv_self_finished", 2)):
+            r = self.roots[name]
+            asked = [(self.recs[c[0]]["int"]["compare by"], c[1]) for c in r["ref"]["conditions"]
+                     if self.recs.get(c[0], {"int": {}})["int"].get("condition name") == self.codes["rivalSelf"]]
+            self.assertEqual([(0, state)], asked, name)
+            # on the bench a rival who had just called it square asked for a toll (tm_db_toll_boss) when spoken to
+            self.assertGreater(r["int"]["score bonus"], self.roots["tm_db_toll_boss"]["int"]["score bonus"] + 15, name)
+
+    def test_one_person_is_not_called_the_ones(self):
+        said = [t for n, r in self.roots.items() if n.startswith("rv_") and n.endswith("_sight") for line in r["ref"]["lines"]
+                for t in self.recs[line[0]]["str"].values()]
+        self.assertTrue(said)
+        self.assertFalse([t for t in said if "You're the ones" in t])
+
+    def test_a_crier_calls_only_fresh_deaths_fresh(self):
+        ages = {r["code"] for r in self.codes["rumours"]}
+        old = set()
+        for name, root in self.roots.items():
+            if name.startswith("rm_") and name.endswith("_fresh_cry"):
+                plain = self.roots[name[:-len("_cry")]]
+                if (self.codes_on(plain) & ages) - self.codes_on(root):
+                    old.add(name)
+        self.assertEqual(set(), old)
+
     # roadmap 2.120: towns that had nobody to cry the news (Fishing Village) or stayed silent half the time (Waystation)
     def test_every_free_town_faction_with_a_crier_has_someone_to_say_it(self):
         import builder
@@ -106,10 +178,10 @@ class BuiltTalk(unittest.TestCase):
     def test_thanks_are_on_the_event_the_helper_raises(self):
         thanks = [n for n in self.roots if re.fullmatch(r"mem_\w+_love", n)]
         self.assertEqual(10, len(thanks))
-        for name in [*thanks, "mm_scar_arm", "mm_scar_leg", "mm_scar_down"]:
+        for name in [*thanks, "mm_scar_arm", "mm_scar_leg", "mm_scar_down", "mm_scar_often", "mm_scar_quiet"]:
             self.assertEqual({CROWD}, self.heard_on(name), name)
         others = {self.recs[s]["name"] for s, ev in self.events.items() if CROWD in ev and s in self.recs} - set(thanks)
-        self.assertEqual({"mm_scar_arm", "mm_scar_leg", "mm_scar_down"}, others)
+        self.assertEqual({"mm_scar_arm", "mm_scar_leg", "mm_scar_down", "mm_scar_often", "mm_scar_quiet"}, others)
 
     # F17: Meitou takes arrival talk from the region's list, never from a package
     def test_arrival_talk_hangs_on_regions(self):

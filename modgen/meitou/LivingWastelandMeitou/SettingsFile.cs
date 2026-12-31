@@ -52,8 +52,17 @@ public static class SettingsFile
         ServerDecides = HandToServer(group);
         savedKept = 0;
         settling = 0;
+        wasRuled = false;
         Remember();
-        group.Changed += _ => { revision++; settling = SettleFrames; };
+        group.Changed += st =>
+        {
+            revision++;
+            settling = SettleFrames;
+            // a server's value coming or going is no choice of the player's: joining one with Heat off wiped every older choice under it (review 2026-12-31)
+            bool rule = Ruled || wasRuled;
+            wasRuled |= Ruled;
+            if (!loading && !rule) Unfold(st.Key);
+        };
     }
 
     /// <summary>Our file decides where there is one: what it doesn't name is at its default. Meitou keeps mods' settings too, and keeps a server's
@@ -64,6 +73,7 @@ public static class SettingsFile
         loading = true;
         try
         {
+            TakeFolded(File.ReadAllLines(from));
             var named = File.ReadAllLines(from).Select(l => l.Split('=', 2)[0].Trim()).ToHashSet(StringComparer.Ordinal);
             foreach (var setting in Group.Settings.Where(s => !named.Contains(s.Key) && s.Text != DefaultText(s)))
                 try { if (Parse(setting, DefaultText(setting)) is { } value) setting.Set(value); }
@@ -101,25 +111,79 @@ public static class SettingsFile
     /// <summary>The line that says which build's defaults the file was written against. Older builds skip a name they don't know.</summary>
     internal const string DefaultsMark = "Defaults=2";
 
+    /// <summary>The same for the build after dn, which folded 47 settings into others and turned on two that Light and Record only leave off.
+    /// Written beside the older mark, which the builds before it look for.</summary>
+    internal const string FoldedMark = "Defaults=3";
+
     /// <summary>Only what differs from the defaults is kept, so a default that changes changes under everyone who had picked it with a button.
     /// Build di turned the prisoner features and nicknames on: a file from before it that was set to Light or to Record only means them off.
     /// Null: the file is from this build or later.</summary>
     internal static IReadOnlySet<string>? FlippedOn(IReadOnlyCollection<string> lines)
     {
-        if (lines.Any(l => l.Trim() == DefaultsMark)) return null;
+        if (lines.Any(l => l.Trim() == FoldedMark)) return null;
+        bool sinceDi = lines.Any(l => l.Trim() == DefaultsMark);
         bool Has(string key, bool value) => lines.Any(l => l.Split('=', 2) is [var k, var v] && k.Trim() == key && bool.TryParse(v.Trim(), out bool b) && b == value);
         bool light = Has(nameof(LwSettings.LighterChecks), true) && Has(nameof(LwSettings.BarTalk), false) && Has(nameof(LwSettings.TownCriers), false) &&
             Has(nameof(LwSettings.LookoutCalls), false) && Has(nameof(LwSettings.RecordInPanels), false);
         bool recordOnly = Has(nameof(LwSettings.Jobs), false) && Has(nameof(LwSettings.Rivals), false) && Has(nameof(LwSettings.Heat), false) &&
             Has(nameof(LwSettings.Memorials), false) && Has(nameof(LwSettings.RememberOutposts), false);
-        return light || recordOnly ? OnFromDi.Where(key => !Has(key, true)).ToHashSet(StringComparer.Ordinal) : new HashSet<string>();
+        return light || recordOnly ? (sinceDi ? OnFromFolding : OnFromDi.Concat(OnFromFolding)).Where(key => !Has(key, true)).ToHashSet(StringComparer.Ordinal) : new HashSet<string>();
     }
 
-    static readonly string[] OnFromDi =
-    [
-        nameof(LwSettings.SquadNicknames), nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerDeals), nameof(LwSettings.HiveEnvoys),
-        nameof(LwSettings.PrisonerRecovery), nameof(LwSettings.ShekGateRecovery), nameof(LwSettings.CovertRecovery), nameof(LwSettings.PrisonerEscorts),
-    ];
+    static readonly string[] OnFromDi = [nameof(LwSettings.PrisonerCases), nameof(LwSettings.PrisonerRecovery)];
+    static readonly string[] OnFromFolding = [nameof(LwSettings.SquadMemories), nameof(LwSettings.MapMarks)];
+
+    // ---- settings that follow another one (LwSettings, [Folded]) ----
+
+    static readonly (PropertyInfo Property, string Master, object? Default)[] foldedSettings = FindFolded();
+
+    static (PropertyInfo, string, object?)[] FindFolded()
+    {
+        var fresh = new LwSettings();                                  // every master as a new player has it: read with them all on
+        foreach (var p in typeof(LwSettings).GetProperties().Where(p => p.PropertyType == typeof(bool) && p.GetCustomAttribute<SettingAttribute>() is not null &&
+            p.Name is not (nameof(LwSettings.HudButton) or nameof(LwSettings.PlaytestDiagnostics)))) p.SetValue(fresh, true);
+        return [.. typeof(LwSettings).GetProperties().Select(p => (p, p.GetCustomAttribute<FoldedAttribute>())).Where(x => x.Item2 is not null)
+            .Select(x => (x.p, x.Item2!.Master, x.p.GetValue(fresh)))];
+    }
+
+    /// <summary>What the player had picked for a folded setting in an earlier build, where that isn't what it does now: still honoured, and still
+    /// written to the file (an earlier build put back finds it), until they change the setting it follows or press Defaults or a profile.</summary>
+    static readonly Dictionary<string, string> older = new(StringComparer.Ordinal);
+
+    /// <summary>How many older choices still count.</summary>
+    internal static int OlderChoices => older.Count;
+
+    /// <summary>Whether part of what <paramref name="master"/> does is off by an older choice.</summary>
+    internal static bool Partly(string master) => older.Count > 0 && foldedSettings.Any(f => f.Master == master && older.ContainsKey(f.Property.Name));
+
+    static void TakeFolded(IEnumerable<string> lines)
+    {
+        Unfold(null);
+        var said = lines.Select(l => l.Split('=', 2)).Where(l => l.Length == 2).ToLookup(l => l[0].Trim(), l => l[1].Trim(), StringComparer.Ordinal);
+        foreach (var (property, _, normal) in foldedSettings)
+        {
+            if (said[property.Name].LastOrDefault() is not { } text) continue;
+            object? value = property.PropertyType == typeof(bool) ? bool.TryParse(text, out bool on) ? on : null
+                : int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : null;
+            if (value is null || Equals(value, normal)) continue;
+            property.SetValue(LwMod.Settings, value);
+            older[property.Name] = text;
+        }
+        if (older.Count > 0) RecordHost.Log($"settings file: {older.Count} choices from an older build still count ({string.Join(", ", older.Select(o => $"{o.Key} {o.Value}"))})");
+    }
+
+    /// <summary>Drops the older choices under <paramref name="master"/> (null: all of them): those settings do what a new player's do.</summary>
+    static bool Unfold(string? master)
+    {
+        bool any = false;
+        foreach (var (property, under, normal) in foldedSettings)
+        {
+            if (master is not null && under != master || !older.Remove(property.Name)) continue;
+            property.SetValue(LwMod.Settings, normal);
+            any = true;
+        }
+        return any;
+    }
 
     static object? Parse(ModSetting setting, string text) => setting.Kind switch
     {
@@ -137,7 +201,7 @@ public static class SettingsFile
     internal static readonly IReadOnlySet<string> PlayersOwn = new HashSet<string>(StringComparer.Ordinal)
     {
         nameof(LwSettings.RecordButton), nameof(LwSettings.HudButton), nameof(LwSettings.RecordLook), nameof(LwSettings.RecordHotkey),
-        nameof(LwSettings.NativeRecordHotkey), nameof(LwSettings.NoticesPlace), nameof(LwSettings.NeckSlotX), nameof(LwSettings.NeckSlotY),
+        nameof(LwSettings.NoticesPlace), nameof(LwSettings.NeckSlotX), nameof(LwSettings.NeckSlotY),
         nameof(LwSettings.RivalNameTags),
     };
 
@@ -218,12 +282,16 @@ public static class SettingsFile
         return hash.ToHashCode();
     }
 
+    /// <summary>A server's values stood in at the last look: Meitou lets them go before it says a setting has changed.</summary>
+    static bool wasRuled;
+
     /// <summary>
     /// The window's frame. While a server's values stand in, Meitou changes the player's own without a word: a host's click becomes theirs a frame
     /// after <c>Changed</c>, and its "Restore defaults" resets them (review 2026-12-28). So our file is written again when they differ from what it has.
     /// </summary>
     internal static void Settle()
     {
+        wasRuled = Ruled;
         if (path is null || loading || !ServerDecides || Group is null) return;
         frames++;
         if (settling > 0) settling--;
@@ -329,6 +397,7 @@ public static class SettingsFile
     /// <summary>A preset button: "record" (Record only), "defaults", or a profile ("light", "standard", "full").</summary>
     internal static void Preset(string name)
     {
+        if (!Ruled && Unfold(null)) Save();
         if (name == "record") RecordOnly();
         else if (name == "defaults") Defaults();
         else if (Group is { } group) ApplyProfile(group, name);
@@ -340,7 +409,7 @@ public static class SettingsFile
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllLines(path, Lines(Group, Own(), Elsewhere()).ToList().Append(DefaultsMark));
+            File.WriteAllLines(path, Lines(Group, Own(), Elsewhere()).Concat(older.Select(o => $"{o.Key}={o.Value}")).ToList().Append(DefaultsMark).Append(FoldedMark));
             foreach (var st in Group.Settings.Where(st => PlayersOwn.Contains(st.Key) && known.GetValueOrDefault(st.Key) != st.Text)) known[st.Key] = st.Text;
             if (Ruled) savedKept = KeptNow();
         }
@@ -391,23 +460,16 @@ public static class SettingsFile
 
     static readonly HashSet<string> PreviewSwitches =
     [
-        nameof(LwSettings.SavedCharacterTags), nameof(LwSettings.PanelIcons),
-        nameof(LwSettings.AnimalCompanions), nameof(LwSettings.SquadMemories), nameof(LwSettings.FallenLeaderStories), nameof(LwSettings.OutlawCamps), nameof(LwSettings.OutlawCampGround), nameof(LwSettings.OutpostDefenceRecord), nameof(LwSettings.OutpostCouriers),
-        nameof(LwSettings.OwnBar), nameof(LwSettings.BuildingStyleRemarks),
-        nameof(LwSettings.TownHandovers), nameof(LwSettings.MapMarks), nameof(LwSettings.LastKnownPlaces),
-        nameof(LwSettings.ReputationPrices), nameof(LwSettings.HarassmentRaids),
-        nameof(LwSettings.KeepsakeProvenance),
-        nameof(LwSettings.VisibleNeckCharms), nameof(LwSettings.TitlesInCharacterNames),
-        nameof(LwSettings.GuestBeds),   // review 2026-12-04: Light and Standard left it as it was; on only in Full. Entrusted cargo stays opt-in
+        nameof(LwSettings.OutlawCamps), nameof(LwSettings.ReputationPrices), nameof(LwSettings.HarassmentRaids), nameof(LwSettings.GuestBeds),
+        nameof(LwSettings.SavedCharacterTags), nameof(LwSettings.TitlesInCharacterNames),
+        // on only in Full. Valuable cargo, graves and the map's heat stay the player's own choice
     ];
 
     /// <summary>What a profile sets a switch to; null for a switch profiles leave alone.</summary>
     static bool? ProfileWants(string key, string name) => key switch
     {
-        nameof(LwSettings.BarTalk) or nameof(LwSettings.TownCriers) or nameof(LwSettings.LookoutCalls)
-            or nameof(LwSettings.RecordInPanels) or nameof(LwSettings.WitnessesRememberFaces) or nameof(LwSettings.SquadNicknames) or nameof(LwSettings.PrisonerCases)
-            or nameof(LwSettings.PrisonerDeals) or nameof(LwSettings.HiveEnvoys) or nameof(LwSettings.PrisonerRecovery)
-            or nameof(LwSettings.ShekGateRecovery) or nameof(LwSettings.CovertRecovery) or nameof(LwSettings.PrisonerEscorts) => name != "light",
+        nameof(LwSettings.BarTalk) or nameof(LwSettings.TownCriers) or nameof(LwSettings.LookoutCalls) or nameof(LwSettings.RecordInPanels)
+            or nameof(LwSettings.SquadMemories) or nameof(LwSettings.MapMarks) or nameof(LwSettings.PrisonerCases) or nameof(LwSettings.PrisonerRecovery) => name != "light",
         nameof(LwSettings.LighterChecks) => name == "light",
         _ => PreviewSwitches.Contains(key) ? name == "full" : null,
     };
@@ -451,6 +513,8 @@ public static class SettingsFile
             switch (s.Kind)
             {
                 case ModSettingKind.Switch:
+                    // partly on by an older choice: the click turns the rest on, the next one turns it off
+                    if (s.Get() is true && !Ruled && Unfold(key)) { revision++; Save(); break; }
                     s.Set(!(bool)(s.Get() ?? false));
                     break;
                 case ModSettingKind.List:

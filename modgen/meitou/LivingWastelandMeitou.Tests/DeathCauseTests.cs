@@ -20,6 +20,15 @@ public class DeathCauseTests
     public void The_engines_cause_reads_as_a_phrase(string cause, string site, string? phrase) =>
         Assert.Equal(phrase, SquadRecord.CausePhrase(cause, site));
 
+    /// <summary>Bench, Iron Valleys, 2026-12-30: every part at 200 stun, and the Fallen page said wounds.</summary>
+    [Theory]
+    [InlineData(80, 200, 80, 200, true)]
+    [InlineData(80, 210, 60, 260, true)]        // hurt in a fight before, but the rain did it
+    [InlineData(-150, 30, 80, 30, false)]       // a mortal wound, and some rain on it
+    [InlineData(80, 200, 80, 0, false)]         // one part only: no rain does that
+    public void Harm_that_every_part_shares_is_acid(float chest, float chestStun, float arm, float armStun, bool acid) =>
+        Assert.Equal(acid, AcidRules.ByAcid([(true, chest, chestStun, 100), (true, 80, Math.Min(chestStun, armStun), 100), (false, arm, armStun, 100)]));
+
     [Fact]
     public void A_notice_before_the_death_is_seen_gives_the_cause()
     {

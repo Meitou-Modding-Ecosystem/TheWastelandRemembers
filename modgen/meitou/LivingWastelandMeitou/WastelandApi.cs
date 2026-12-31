@@ -20,10 +20,11 @@ public static class WastelandApi
     /// column in HeatTowns. 5: Titles (one squad member's titles, with their names). 6: LeaveAloneId (by Meitou's lasting id),
     /// StrikableAfter and StrikeAnswer (when another mod may strike an outlaw). 7: TownImpacts and TownImpactsLatest (what the squad did
     /// to towns, for economy mods). 8: Teaching, Graduated and MasterLesson (Apprenticeship's teaching, kept in the squad record).
-    /// 9: HostGuests (which squads are your mod's guests) and News (the live news, to read).</summary>
+    /// 9: HostGuests (which squads are your mod's guests) and News (the live news, to read). 10: TitlesOf (titles by lasting id, best first).
+    /// 11: PostJob and CloseJob (your mod's jobs in the Jobs tab).</summary>
     // Read by other mods by reflection (keep names and shapes): Living Voices 0.6.4 reads Ready, HeatTier, Hunts (Kind, Name) and Rivals
     // (Name, Phase); PZA's Minigames calls Note and Report; Proving Grounds calls Report and LeaveAlone. COMPATIBILITY.md has each.
-    public const int Version = 9;
+    public const int Version = 11;
 
     /// <summary>The mod's build id, e.g. "20261115ai".</summary>
     public static string Build => LwMod.HelperBuild;
@@ -169,6 +170,23 @@ public static class WastelandApi
         return m.Titles.Select(id => Row(id, false)).Concat(r.CrewTitles.Where(id => !m.Titles.Contains(id)).Select(id => Row(id, true))).ToList();
     }
 
+    /// <summary>
+    /// <b>Version 10.</b> As <see cref="Titles"/>, by the character's Meitou lasting id (two people can share a name), the best first: the
+    /// first row is the one to show where there is room for one (Unintrusive Character Titles). Adds <c>Rank</c> (1 legendary, 2 a named leader
+    /// killed or caged, 3 the highest they hold of a kind, 4 the rest, 5 one they have outgrown: they hold a higher one of its kind) and
+    /// <c>Suffix</c> (the title ready to put after the name: " the Hard Hand", ", Bonepicker"). The squad's titles (<c>Squad</c> true) come
+    /// last: everybody shares them. Empty for 0 or someone TWR doesn't know.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyDictionary<string, object>> TitlesOf(ulong lastingId)
+    {
+        string identity = $"{SquadRecord.LastingKeyPrefix}{lastingId}";
+        if (lastingId == 0 || LwDeeds.Latest is not { Record: var r } || !r.HasIdentity(identity)) return [];
+        return [.. r.BestFirst(r.PeekKey(identity, "")).Select(t => (IReadOnlyDictionary<string, object>)new Dictionary<string, object>
+        {
+            ["Id"] = t.Id, ["Name"] = r.TitleName(t.Id), ["Squad"] = t.Squad, ["Rank"] = t.Rank, ["Suffix"] = SquadRecord.AfterName(r.TitleName(t.Id)),
+        })];
+    }
+
     // ---- teaching (version 8; Apprenticeship) ----
     // Characters by Meitou lasting id (0.23+). Each call only queues: the squad record writes it down at its next look (within a game
     // second). False when nothing is loaded or the id is 0; reports about someone not in the player's squad are dropped then.
@@ -234,6 +252,33 @@ public static class WastelandApi
     public static IReadOnlyList<IReadOnlyDictionary<string, object>> News(long sinceId) =>
         NewsSystem.Latest?.Live(sinceId).Select(n => Row(("Id", (long)n.Id), ("Hours", n.Hours), ("Kind", n.Kind), ("Place", n.Place),
             ("Node", n.Node), ("Faction", n.Faction), ("Text", n.Text), ("Weight", n.Weight), ("Source", n.Source), ("Heard", n.Heard))).ToList() ?? [];
+
+    // ---- jobs of other mods (version 11) ----
+
+    /// <summary>
+    /// <b>Version 11.</b> Shows a job of your mod in the squad record's Jobs tab, or updates the one you posted under this id. Display only:
+    /// TWR never pays, times, fails or saves it, and it doesn't count toward TWR's job limit. Only <paramref name="id"/>,
+    /// <paramref name="title"/> and <paramref name="source"/> are needed. <paramref name="source"/> is your mod's file or name: it owns the job,
+    /// and the tab shows it (without ".mod"). At most 5 jobs a source; long text is shortened. Posting the same thing again is harmless.
+    /// The list is emptied when a game loads or a new one starts, so post again once this returns true in the new game. False when it is not
+    /// taken: no game is running yet (try again next tick), or a reason that is in the log.
+    /// </summary>
+    public static bool PostJob(string id, string title, string giver, string place, string objective, string reward, string source)
+    {
+        bool taken = PostedJobs.Post(id, title, giver, place, objective, reward, source, out bool changed, out var said);
+        if (said is not null) LwMod.Log(said);
+        if (changed) JobsPage.Show(LwState.Latest?.JobRows ?? []);
+        return taken;
+    }
+
+    /// <summary><b>Version 11.</b> Takes your job off the Jobs tab. False when <paramref name="source"/> has no job of this id there.</summary>
+    public static bool CloseJob(string id, string source)
+    {
+        if (!PostedJobs.Remove(id, source, out var said)) return false;
+        LwMod.Log(said!);
+        JobsPage.Show(LwState.Latest?.JobRows ?? []);
+        return true;
+    }
 
     // ---- guests (version 9) ----
 

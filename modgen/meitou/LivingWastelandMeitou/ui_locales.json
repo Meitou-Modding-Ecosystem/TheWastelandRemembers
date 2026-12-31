@@ -202,7 +202,7 @@
     "Panel icons (test)": "Значки в панелях (тест)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "Отмечать заслуженные титулы и активные функции маленьким значком на новых сборках Meitou.",
     "Titles in character names (test, restart)": "Титулы в именах персонажей (тест, перезапуск)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "Показывать последний заслуженный титул товарища рядом с его именем в его собственных панелях. Перезапустите Meitou после включения.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "Показывать лучший титул товарища рядом с его именем в его собственных панелях. Перезапустите Meitou после включения.",
     "Lighter checks": "Облегчённые проверки",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "Обновлять открытые страницы Атласа и панели журнала отряда вдвое реже. Отряд по-прежнему записывает события и слышит новости с обычной частотой.",
     "Squad record button position": "Положение кнопки журнала отряда",
@@ -401,7 +401,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "Еда в {0} сейчас дорогая. Караваны не поспевают.",
     "Every bite costs double here these days.": "Каждый кусок здесь нынче стоит вдвое.",
     "We're short of {1} here. The shops can't get it in.": "Нам здесь не хватает, вот чего: {1}. Лавки не могут достать.",
-    "You won't find much {1} in {0}. It's all gone.": "В {0} этого почти не найти: {1}. Всё кончилось."
+    "You won't find much {1} in {0}. It's all gone.": "В {0} этого почти не найти: {1}. Всё кончилось.",
+    "Place: {0}": "Место: {0}",
+    "Reward: {0}": "Награда: {0}",
+    "From the mod {0}": "Из мода {0}",
+    "{0} from other mods": "из других модов: {0}"
   },
   "de_DE": {
     "Feature status will appear when the world starts.": "Der Funktionsstatus erscheint, sobald die Welt startet.",
@@ -605,7 +609,7 @@
     "Panel icons (test)": "Symbole in Feldern (Test)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "Verdiente Titel und aktive Funktionen mit einem kleinen Symbol markieren, auf neueren Meitou-Builds.",
     "Titles in character names (test, restart)": "Titel in Charakternamen (Test, Neustart)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "Den zuletzt verdienten Titel eines Kameraden neben seinem Namen in seinen eigenen Feldern zeigen. Starte Meitou nach dem Einschalten neu.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "Den besten Titel eines Kameraden neben seinem Namen in seinen eigenen Feldern zeigen. Starte Meitou nach dem Einschalten neu.",
     "Lighter checks": "Leichtere Prüfungen",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "Offene Detailseiten im Atlas und die Felder der Truppenchronik nur halb so oft auffrischen. Der Trupp hält trotzdem Ereignisse fest und hört Neuigkeiten im üblichen Takt.",
     "Squad record button position": "Position der Truppenchronik-Taste",
@@ -804,7 +808,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "Essen ist in {0} gerade teuer. Die Karawanen kommen nicht hinterher.",
     "Every bite costs double here these days.": "Jeder Bissen kostet hier dieser Tage das Doppelte.",
     "We're short of {1} here. The shops can't get it in.": "Uns fehlt hier {1}. Die Läden bekommen nichts herein.",
-    "You won't find much {1} in {0}. It's all gone.": "In {0} findest du kaum noch {1}. Es ist alles weg."
+    "You won't find much {1} in {0}. It's all gone.": "In {0} findest du kaum noch {1}. Es ist alles weg.",
+    "Place: {0}": "Ort: {0}",
+    "Reward: {0}": "Belohnung: {0}",
+    "From the mod {0}": "Aus der Mod {0}",
+    "{0} from other mods": "{0} aus anderen Mods"
   },
   "es_ES": {
     "Feature status will appear when the world starts.": "El estado de las funciones aparecerá cuando arranque el mundo.",
@@ -1008,7 +1016,7 @@
     "Panel icons (test)": "Iconos en los paneles (prueba)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "Marca los títulos ganados y las funciones activas con un pequeño icono en versiones nuevas de Meitou.",
     "Titles in character names (test, restart)": "Títulos en los nombres de personaje (prueba, reiniciar)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "Muestra el último título ganado de un compañero junto a su nombre en sus propios paneles. Reinicia Meitou después de activarlo.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "Muestra el mejor título de un compañero junto a su nombre en sus propios paneles. Reinicia Meitou después de activarlo.",
     "Lighter checks": "Comprobaciones más ligeras",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "Actualiza las páginas de detalle abiertas del Atlas y los paneles del registro del escuadrón la mitad de veces. El escuadrón sigue registrando sucesos y oyendo noticias al ritmo de siempre.",
     "Squad record button position": "Posición del botón del registro del escuadrón",
@@ -1207,7 +1215,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "La comida está cara en {0} ahora mismo. Las caravanas no dan abasto.",
     "Every bite costs double here these days.": "Aquí cada bocado cuesta el doble estos días.",
     "We're short of {1} here. The shops can't get it in.": "Aquí nos falta {1}. Las tiendas no consiguen traerlo.",
-    "You won't find much {1} in {0}. It's all gone.": "En {0} ya no queda nada de {1}. Se ha acabado todo."
+    "You won't find much {1} in {0}. It's all gone.": "En {0} ya no queda nada de {1}. Se ha acabado todo.",
+    "Place: {0}": "Lugar: {0}",
+    "Reward: {0}": "Recompensa: {0}",
+    "From the mod {0}": "Del mod {0}",
+    "{0} from other mods": "{0} de otros mods"
   },
   "fr_FR": {
     "Feature status will appear when the world starts.": "L'état des fonctions apparaîtra au démarrage du monde.",
@@ -1411,7 +1423,7 @@
     "Panel icons (test)": "Icônes dans les panneaux (test)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "Marquer les titres gagnés et les fonctions actives d'une petite icône sur les versions récentes de Meitou.",
     "Titles in character names (test, restart)": "Titres dans les noms de personnage (test, redémarrage)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "Montrer le dernier titre gagné d'un camarade à côté de son nom dans ses propres panneaux. Redémarrez Meitou après l'avoir activé.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "Montrer le meilleur titre d'un camarade à côté de son nom dans ses propres panneaux. Redémarrez Meitou après l'avoir activé.",
     "Lighter checks": "Vérifications allégées",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "Rafraîchir les pages de détail ouvertes de l'Atlas et les panneaux du registre de l'escouade deux fois moins souvent. L'escouade consigne toujours les événements et entend les nouvelles au rythme habituel.",
     "Squad record button position": "Position du bouton du registre de l'escouade",
@@ -1610,7 +1622,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "La nourriture est chère à {0} en ce moment. Les caravanes ne suivent pas.",
     "Every bite costs double here these days.": "Chaque bouchée coûte le double ici ces temps-ci.",
     "We're short of {1} here. The shops can't get it in.": "Côté {1}, on manque de tout ici. Les boutiques n'arrivent pas à en faire venir.",
-    "You won't find much {1} in {0}. It's all gone.": "À {0}, côté {1}, il ne reste presque rien. Tout est parti."
+    "You won't find much {1} in {0}. It's all gone.": "À {0}, côté {1}, il ne reste presque rien. Tout est parti.",
+    "Place: {0}": "Lieu : {0}",
+    "Reward: {0}": "Récompense : {0}",
+    "From the mod {0}": "Du mod {0}",
+    "{0} from other mods": "{0} d'autres mods"
   },
   "pt_BR": {
     "Feature status will appear when the world starts.": "O estado das funções vai aparecer quando o mundo começar.",
@@ -1814,7 +1830,7 @@
     "Panel icons (test)": "Ícones nos painéis (teste)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "Marca títulos ganhos e funções ativas com um pequeno ícone nas versões novas do Meitou.",
     "Titles in character names (test, restart)": "Títulos nos nomes dos personagens (teste, reiniciar)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "Mostra o último título ganho de um companheiro ao lado do nome dele nos próprios painéis. Reinicie o Meitou depois de ligar.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "Mostra o melhor título de um companheiro ao lado do nome dele nos próprios painéis. Reinicie o Meitou depois de ligar.",
     "Lighter checks": "Verificações mais leves",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "Atualiza as páginas de detalhe abertas do Atlas e os painéis do registro do esquadrão com metade da frequência. O esquadrão continua registrando acontecimentos e ouvindo notícias no ritmo normal.",
     "Squad record button position": "Posição do botão do registro do esquadrão",
@@ -2013,7 +2029,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "A comida está cara em {0} agora. As caravanas não estão dando conta.",
     "Every bite costs double here these days.": "Cada mordida custa o dobro aqui hoje em dia.",
     "We're short of {1} here. The shops can't get it in.": "Está faltando {1} aqui. As lojas não conseguem trazer.",
-    "You won't find much {1} in {0}. It's all gone.": "Em {0} não sobrou nada de {1}. Acabou tudo."
+    "You won't find much {1} in {0}. It's all gone.": "Em {0} não sobrou nada de {1}. Acabou tudo.",
+    "Place: {0}": "Lugar: {0}",
+    "Reward: {0}": "Recompensa: {0}",
+    "From the mod {0}": "Do mod {0}",
+    "{0} from other mods": "{0} de outros mods"
   },
   "it_IT": {
     "Feature status will appear when the world starts.": "Lo stato delle funzioni apparirà quando il mondo si avvia.",
@@ -2217,7 +2237,7 @@
     "Panel icons (test)": "Icone nei pannelli (prova)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "Segna i titoli guadagnati e le funzioni attive con una piccola icona sulle build più recenti di Meitou.",
     "Titles in character names (test, restart)": "Titoli nei nomi dei personaggi (prova, riavvio)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "Mostra l'ultimo titolo guadagnato da un compagno accanto al suo nome nei suoi pannelli. Riavvia Meitou dopo averlo acceso.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "Mostra il miglior titolo di un compagno accanto al suo nome nei suoi pannelli. Riavvia Meitou dopo averlo acceso.",
     "Lighter checks": "Controlli più leggeri",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "Aggiorna le pagine di dettaglio aperte dell'Atlante e i pannelli del registro della squadra la metà delle volte. La squadra registra comunque gli eventi e sente le notizie al solito ritmo.",
     "Squad record button position": "Posizione del pulsante del registro della squadra",
@@ -2416,7 +2436,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "Il cibo a {0} adesso è caro. Le carovane non stanno al passo.",
     "Every bite costs double here these days.": "Ogni boccone qui costa il doppio di questi tempi.",
     "We're short of {1} here. The shops can't get it in.": "Qui siamo a corto di {1}. Le botteghe non riescono a farne arrivare.",
-    "You won't find much {1} in {0}. It's all gone.": "A {0} di {1} non è rimasto niente. È finito tutto."
+    "You won't find much {1} in {0}. It's all gone.": "A {0} di {1} non è rimasto niente. È finito tutto.",
+    "Place: {0}": "Luogo: {0}",
+    "Reward: {0}": "Ricompensa: {0}",
+    "From the mod {0}": "Dal mod {0}",
+    "{0} from other mods": "{0} da altri mod"
   },
   "ja_JP": {
     "Feature status will appear when the world starts.": "機能の状態はワールドの開始時に表示されます。",
@@ -2620,7 +2644,7 @@
     "Panel icons (test)": "パネルのアイコン（テスト）",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "新しいMeitouのビルドで、獲得した称号と有効な機能に小さなアイコンを付ける。",
     "Titles in character names (test, restart)": "キャラクター名に称号（テスト、再起動）",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "仲間の最新の称号を、その者のパネルで名前の横に表示する。オンにしたらMeitouを再起動すること。",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "仲間の最も優れた称号を、その者のパネルで名前の横に表示する。オンにしたらMeitouを再起動すること。",
     "Lighter checks": "軽い確認",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "開いているアトラスの詳細ページと部隊記録のパネルの更新を半分に減らす。部隊はいつも通りの頻度で出来事を記録し、ニュースを聞く。",
     "Squad record button position": "部隊記録ボタンの位置",
@@ -2819,7 +2843,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "今は{0}じゃ食い物が高い。隊商が追いつかないんだ。",
     "Every bite costs double here these days.": "近頃ここじゃ一口ごとに倍の値段だ。",
     "We're short of {1} here. The shops can't get it in.": "ここじゃ{1}が足りない。店にも入ってこない。",
-    "You won't find much {1} in {0}. It's all gone.": "{0}じゃ{1}はほとんど見つからないぞ。全部なくなった。"
+    "You won't find much {1} in {0}. It's all gone.": "{0}じゃ{1}はほとんど見つからないぞ。全部なくなった。",
+    "Place: {0}": "場所：{0}",
+    "Reward: {0}": "報酬：{0}",
+    "From the mod {0}": "MOD：{0}",
+    "{0} from other mods": "他のMODの仕事{0}件"
   },
   "ko_KR": {
     "Feature status will appear when the world starts.": "기능 상태는 세계가 시작되면 표시됩니다.",
@@ -3023,7 +3051,7 @@
     "Panel icons (test)": "패널 아이콘 (시험)",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "새 Meitou 빌드에서 얻은 칭호와 활성 기능에 작은 아이콘을 붙입니다.",
     "Titles in character names (test, restart)": "캐릭터 이름에 칭호 (시험, 재시작)",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "동료의 가장 최근 칭호를 그의 패널에서 이름 옆에 보여 줍니다. 켠 뒤 Meitou를 재시작하세요.",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "동료의 가장 뛰어난 칭호를 그의 패널에서 이름 옆에 보여 줍니다. 켠 뒤 Meitou를 재시작하세요.",
     "Lighter checks": "가벼운 확인",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "열린 아틀라스 세부 페이지와 분대 기록 패널을 절반만 새로 고칩니다. 분대는 여전히 평소 속도로 사건을 기록하고 소식을 듣습니다.",
     "Squad record button position": "분대 기록 버튼 위치",
@@ -3222,7 +3250,11 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "지금 {0}에서는 먹을 게 비싸요. 카라반이 따라가질 못해요.",
     "Every bite costs double here these days.": "요즘 여기선 한 입 먹을 때마다 두 배예요.",
     "We're short of {1} here. The shops can't get it in.": "여기는 {1}이(가) 모자라요. 가게도 들여오질 못해요.",
-    "You won't find much {1} in {0}. It's all gone.": "{0}에서는 {1}을(를) 거의 찾을 수 없을 거예요. 다 떨어졌어요."
+    "You won't find much {1} in {0}. It's all gone.": "{0}에서는 {1}을(를) 거의 찾을 수 없을 거예요. 다 떨어졌어요.",
+    "Place: {0}": "장소: {0}",
+    "Reward: {0}": "보상: {0}",
+    "From the mod {0}": "모드: {0}",
+    "{0} from other mods": "다른 모드의 일 {0}개"
   },
   "zh_CN": {
     "Feature status will appear when the world starts.": "功能状态会在世界开始时显示。",
@@ -3426,7 +3458,7 @@
     "Panel icons (test)": "面板图标（测试）",
     "Mark earned titles and active features with a small icon on newer Meitou builds.": "在较新的Meitou版本中，给获得的称号和启用的功能加上小图标。",
     "Titles in character names (test, restart)": "角色名旁的称号（测试，需重启）",
-    "Show a squadmate's latest earned title beside their name in their own panels. Restart Meitou after turning this on.": "在同伴的面板上，名字旁显示其最新的称号。开启后请重启Meitou。",
+    "Show a squadmate's best title beside their name in their own panels. Restart Meitou after turning this on.": "在同伴的面板上，名字旁显示其最佳称号。开启后请重启Meitou。",
     "Lighter checks": "轻量检查",
     "Refresh existing Atlas detail pages and the Squad Record panels half as often. The squad still records events and hears news at the usual rate.": "打开的地图集详情页和小队记录面板只刷新一半。小队仍按平常的频率记录事件和听取消息。",
     "Squad record button position": "小队记录按钮位置",
@@ -3625,6 +3657,10 @@
     "Food's dear in {0} just now. The caravans aren't keeping up.": "现在{0}的吃的很贵，商队跟不上。",
     "Every bite costs double here these days.": "最近这里每一口都要花两倍的钱。",
     "We're short of {1} here. The shops can't get it in.": "这里缺{1}，店里也进不到货。",
-    "You won't find much {1} in {0}. It's all gone.": "在{0}你几乎找不到{1}了，全没了。"
+    "You won't find much {1} in {0}. It's all gone.": "在{0}你几乎找不到{1}了，全没了。",
+    "Place: {0}": "地点：{0}",
+    "Reward: {0}": "奖励：{0}",
+    "From the mod {0}": "来自模组{0}",
+    "{0} from other mods": "其他模组的任务{0}个"
   }
 }

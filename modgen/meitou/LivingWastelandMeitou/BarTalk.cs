@@ -11,24 +11,32 @@ public sealed class BarPacer<TNpc> where TNpc : notnull
 {
     readonly Dictionary<string, long> buildingUntil = [];
     readonly Dictionary<TNpc, long> npcUntil = [];
+    readonly Dictionary<TNpc, (int Lines, long Last)> told = [];
+
+    /// <summary>How many of their pauses somebody has to be quiet for before they're as talkative as at first (a pause is about a game hour).</summary>
+    const int Forgotten = 24;
 
     public bool BuildingReady(string building, long tick) => !buildingUntil.TryGetValue(building, out long t) || tick >= t;
 
     public bool NpcReady(TNpc npc, long tick) => !npcUntil.TryGetValue(npc, out long t) || tick >= t;
 
-    /// <summary>A line was said: the building waits <paramref name="buildingPause"/> ticks, the speaker <paramref name="npcPause"/>.</summary>
+    /// <summary>A line was said: the building waits <paramref name="buildingPause"/> ticks, the speaker <paramref name="npcPause"/>,
+    /// and twice as long after each further one, up to eight times: a doctor alone in his shop had fourteen things to say in a day (Meitou #4511).</summary>
     public void Said(string building, TNpc npc, long tick, long buildingPause, long npcPause)
     {
         buildingUntil[building] = tick + buildingPause;
-        npcUntil[npc] = tick + npcPause;
+        int before = told.TryGetValue(npc, out var was) && tick - was.Last < npcPause * Forgotten ? was.Lines : 0;
+        told[npc] = (before + 1, tick);
+        npcUntil[npc] = tick + (npcPause << Math.Min(before, 3));
     }
 
     /// <summary>Nobody wanted to talk: try this building again a little later rather than on every pass.</summary>
     public void Nothing(string building, long tick, long retry) => buildingUntil[building] = tick + retry;
 
     /// <summary>Drops cooldowns that have run out (keeps the tables small over a long game).</summary>
-    public void Prune(long tick)
+    public void Prune(long tick, long npcPause = 0)
     {
+        foreach (var k in told.Where(p => npcPause > 0 && tick - p.Value.Last >= npcPause * Forgotten).Select(p => p.Key).ToList()) told.Remove(k);
         foreach (var k in buildingUntil.Where(p => p.Value <= tick).Select(p => p.Key).ToList()) buildingUntil.Remove(k);
         foreach (var k in npcUntil.Where(p => p.Value <= tick).Select(p => p.Key).ToList()) npcUntil.Remove(k);
     }

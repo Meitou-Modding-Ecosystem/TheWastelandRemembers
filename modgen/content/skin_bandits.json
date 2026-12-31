@@ -1261,7 +1261,9 @@
     "Hive Worker Drone",
     "Hive Soldier Drone",
     "Hive Prince",
-    "Hive Prince South Hive"
+    "Hive Prince South Hive",
+    "Hive Worker Drone South Hive",
+    "Hive Soldier Drone South Hive"
    ],
    "chance": 80,
    "repeat": 2,

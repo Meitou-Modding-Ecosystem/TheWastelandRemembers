@@ -57,9 +57,10 @@ public sealed class AtlasTownRefreshWorldTests
             new TownPlacement("i-b", "town-beta", new Vector3(3000, 150, 1000), null)]);
     }
 
-    [Fact]
+    [SkippableFact]
     public void Atlas_cache_grows_without_error_when_a_town_is_added_mid_world()
     {
+        Skip.If(typeof(PopulationData).GetMethod("SetSite", InstAny) is null, "this Meitou can't add a town to a running world");
         var settings = LwMod.Settings;
         bool prevAtlas = settings.Atlas;
         var before = (RecordHost.AtlasList, RecordHost.AtlasPages, RecordHost.AtlasPortraits);

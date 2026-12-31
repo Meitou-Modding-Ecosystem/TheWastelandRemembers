@@ -24,6 +24,7 @@ Codes (kept apart from each other; Meitou refuses a second mod that claims a cod
     effect     TAKE_BASE + m        takes `value` of item m from the target (the speaker's partner in the conversation)
 Kenshi-only records are dropped (variables, LUA_SCRIPT items) and their references with them.
 """
+import collections
 from copy import deepcopy
 from functools import cache
 import json
@@ -31,7 +32,7 @@ import os
 
 import speakers
 import builder as B
-from content import wordless
+from content import Compiler, wordless
 from gamedb import T
 
 CONDITION_BASE, SET_BASE, ADD_BASE, TAKE_BASE = 12000, 14000, 16000, 18000
@@ -56,6 +57,8 @@ TARGET_NEAR_CODE = 27920     # condition: metres between the speaker and the tar
 NIGHT_CODE = 27921           # condition: night by the game clock (value 1) or day (value 0)
 UNHELD_CODE = 27934          # condition: nobody holds the condition's character: not enslaved, caged or carried (squad talk that takes freedom for granted)
 TIP_CODE = 27933             # condition: the target's people have been given no tip lately (value 1); effect: they have just been given one (TipTurns.cs)
+RACE_KIND_BASE = 27935        # condition RACE_KIND_BASE + k: exactly that kind of race, not its whole race group (content.Compiler.RACE_KINDS; RaceKindRules.cs)
+RACE_KIND_NAMES = [name for name, _, _ in Compiler.RACE_KINDS]
 ANIMAL_CODE = 27927           # condition: the condition's character is an animal (lookout calls: beasts get beast lines, people get people lines)
 CARRYING_STRANGER_CODE = 27926   # condition: the condition's character carries someone not of their own faction (a captive, not a downed squadmate)
 GEAR_WEAPON_CODE = 27923     # condition: level of the best blade the condition's character has equipped (0: none; 2.52)
@@ -108,6 +111,8 @@ GOSSIP_ROAD, GOSSIP_CIVIC, GOSSIP_UNCOUNTED, GOSSIP_DELIVERY, GOSSIP_RIVAL = ran
 CAMP_REPORT = 19109
 TALK_CODE = 19103             # condition: passes with the chance set by the helper's "Living Wasteland talk" slider (every dialogue of ours that is
                               # only ever said unprompted: not one the player starts by talking to someone)
+HAS_HAND_CODE = 19122          # condition: whether the character has an arm to hold anything with (its own or a robotic one)
+RIVAL_SELF_CODE = 19121        # condition: what the speaker is to the squad: 0 nobody, 1 a rival who called it square, 2 one who gave up, 3 one with the grudge on, 4 sent after it (Rivals.StandingOf)
 SPOKE_CODE = 19120             # effect: the speaker has had their say (value: the secret they let slip, from 1; 0 none; OwnVoice.cs, 2.198)
 # One person, one voice (2.198). The talk check's value says more than yes: 2 instead of 1, the speaker must have rested since their last line;
 # tens and hundreds, the line belongs to secret n of m, and everybody has at most one of those their kind may keep.
@@ -127,6 +132,7 @@ JOB_GIVER_CODE = 19119       # condition: value n: the speaker may be told that 
 PACIFIER_CODE = 19116        # condition: the speaker is one of the vanilla peace brokers
 VICTORY_TALK_CODE = 19114      # pure event-15 dialogue respects the switch for the side that won
 FEATURE_CODES = {"jobs": 19110, "titles": 19111, "memorials": 19112, "alms": 19113}   # condition: the helper's switch for that feature is on
+PAYS = (" - report", " - handin dead", " - handin alive", "_report", "_report_held")   # finished work paid for: not by a rival with a grudge
 FEATURE_GATES = (("jobs", lambda n: n.endswith(" - offer") or n.endswith("_offer")),       # new quest and contract offers (not reports)
                  )   # The other switches go by content file: a pack's "feature" key (SWEEP.md F40: al_, nt_ and tm_ are each used by two packs)
 DC_REPUTATION, DA_AFFECT_REPUTATION = 3, 5    # Kenshi heat: reputation down = heat up (same scale), so the value and the comparison flip
@@ -144,6 +150,18 @@ def _action_record(builder, code):
         if r["sid"] == rec:
             r["int"] = {"action name": code}
     return rec
+
+
+def _no_pay_from_rivals(builders):
+    """Somebody out for the squad's blood doesn't pay it for a job well done, nor does a party sent after it. They were already no one to ask for
+    work (LwMod.MayOfferWork). The check is a point in Meitou's choice of line, so the score gives it back."""
+    count = 0
+    for b in builders:
+        for r in [r for r in b.records if r["type"] == B.T_DIALOGUE and r["name"].endswith(PAYS)]:
+            r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [(_condition_record(b, RIVAL_SELF_CODE, 1), 3, 0, 0)]
+            r["int"]["score bonus"] = r["int"].get("score bonus", 0) - 1
+            count += 1
+    return count
 
 
 def _condition_record(builder, code, compare_by, who=0):
@@ -208,7 +226,8 @@ def _mark_said(builders, by_sid_builder, talk_to_me):
             if event == talk_to_me and sid in by_sid_builder and sid not in seen and by_sid_builder[sid][1]["type"] == B.T_DIALOGUE:
                 seen.add(sid)
                 roots.append(sid)
-    names, actions = [], {}
+    names, actions, marks = [], {}, {}
+    openers = collections.Counter(line for sid in roots for line, *_ in by_sid_builder[sid][1]["ref"].get("lines", []))
     for sid in roots:
         root = by_sid_builder[sid][1]
         index = len(names)
@@ -219,12 +238,20 @@ def _mark_said(builders, by_sid_builder, talk_to_me):
             lb, line = by_sid_builder[line_sid]
             if id(lb) not in actions:
                 actions[id(lb)] = _action_record(lb, SAID_CODE)
+            # one line that turns somebody down for every offer there is: marked once, or one "no" was logged as 57 talks (review 2026-12-31)
+            if openers[line_sid] > 1:
+                marks[line_sid] = (lb, line)
+                continue
             line["ref"]["effects"] = list(line["ref"].get("effects", [])) + [(actions[id(lb)], index, 0, 0)]
             marked = True
         if marked:
             names.append(root["name"])
         else:
             names.append("")
+    for lb, line in marks.values():
+        line["ref"]["effects"] = list(line["ref"].get("effects", [])) + [(actions[id(lb)], len(names), 0, 0)]
+    if marks:
+        names.append("shared by several talks")
     while names and not names[-1]:
         names.pop()
     return names
@@ -653,6 +680,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             asid, val = _action_record(b, DEED_BASE + deeds.setdefault(key[5:], len(deeds))), int(value)
         elif key == "tip":
             asid, val = _action_record(b, TIP_CODE), int(value)
+        elif key == "mourned":
+            asid, val = _action_record(b, MOURN_CODE), int(value)
         elif key == "truce":
             asid, val = _action_record(b, TRUCE_CODE), int(value)
         elif key == "favour":
@@ -771,8 +800,12 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             value = job_givers.setdefault(job, len(job_givers) + 1) * (1 if kind == "jobgiver" else -1) - (NOT_THE_GIVER if kind == "notgavejob" else 0)
         elif key == "night":
             code = NIGHT_CODE
+        elif key == "rivalself":
+            code = RIVAL_SELF_CODE
         elif key == "unheld":
             code = UNHELD_CODE
+        elif key == "hashand":
+            code = HAS_HAND_CODE
         elif key == "tipdue":
             code = TIP_CODE
         elif key == "carryingstranger":
@@ -781,6 +814,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             code = OUTNUMBERED_CODE
         elif key == "animal":
             code = ANIMAL_CODE
+        elif key.startswith("racekind:"):
+            code = RACE_KIND_BASE + RACE_KIND_NAMES.index(key[9:])
         elif key.startswith("nearplace:"):
             code = NEARPLACE_BASE + near_places.setdefault(key[10:], len(near_places))
             assert len(near_places) <= FARPLACE_BASE - NEARPLACE_BASE, "near-place codes ran into the far-place range"
@@ -885,7 +920,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
             elif routes == {bar_talk} and name.startswith(REGIONAL_BAR_RUMOURS):
                 # These road stories are already assigned to factions including town traders. Keep those speakers eligible.
                 gate = GOSSIP_CODE
-            elif name.startswith("rv_") and name.endswith(("_bar", "_sight", "_boast")):
+            elif name.startswith("rv_") and name.endswith(("_bar", "_sight", "_late", "_boast")):
                 gate = GOSSIP_RIVAL
             else:
                 continue
@@ -952,6 +987,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                 if test(r["name"]):
                     r["ref"]["conditions"] = list(r["ref"].get("conditions", [])) + [(_condition_record(b, FEATURE_CODES[feature], 0), 1, 0, 0)]
                     gated += 1
+    stats["paid_by_no_rival"] = _no_pay_from_rivals(builders)
     stats["talk_dialogues"], stats["feature_gated"] = talk, gated
     # Big Grim takes on Hounds, Esata goes to war and Phoenix hands out his seal in their own Talk To, which unlocks lines and gives items
     # but trades nothing, so the business check above doesn't see it. Meitou says the highest score, and ours name the speaker and check more
@@ -1072,9 +1108,12 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "night": NIGHT_CODE,
         "tip": TIP_CODE,
         "unheld": UNHELD_CODE,
+        "rivalSelf": RIVAL_SELF_CODE,
+        "hasHand": HAS_HAND_CODE,
         "carryingStranger": CARRYING_STRANGER_CODE,
         "outnumbered": OUTNUMBERED_CODE,
         "animal": ANIMAL_CODE,
+        "raceKinds": [{"code": RACE_KIND_BASE + i, "only": list(only), "others": list(others)} for i, (_, only, others) in enumerate(Compiler.RACE_KINDS)],
         "business": {"code": BUSINESS_OPEN_CODE, "roots": sorted(unlockable),
                      **({"speakerCode": BUSINESS_SPEAKER_CODE, "speakers": sorted(business_speakers),
                         "leaderSquads": sorted(leader_squads), "memberSquads": sorted(member_squads)} if speaker_gated else {})},

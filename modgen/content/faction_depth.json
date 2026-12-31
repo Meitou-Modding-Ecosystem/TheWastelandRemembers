@@ -3053,6 +3053,7 @@
   {
    "id": "fd_sb_defeat",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "factions": [
     "Shrieking Bandits"
    ],
@@ -3201,6 +3202,7 @@
   {
    "id": "fd_fm_defeat",
    "event": "EV_I_DEFEATED_SQUAD",
+   "beasts": true,
    "factions": [
     "Fogmen"
    ],
