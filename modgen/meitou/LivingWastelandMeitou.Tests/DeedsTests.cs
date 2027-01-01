@@ -43,6 +43,17 @@ public class DeedsTests
     }
 
     [Fact]
+    public void Faction_aliases_match_renamed_peoples_by_name_and_record()
+    {
+        Assert.True(FactionAliases.Matches("Cannibals", "Painted Tribe"));
+        Assert.True(FactionAliases.Matches("Cannibals", "Cannibals"));
+        Assert.False(FactionAliases.Matches("Cannibals", "Dust Bandits"));
+        Assert.True(FactionAliases.Matches("Cannibals", "Any Rename", "518-gamedata.base"));
+        Assert.True(FactionAliases.Matches("The Holy Nation", "Any Rename", "1083-gamedata.base"));
+        Assert.False(FactionAliases.Matches("Cannibals", "Any Rename", "60-t"));
+    }
+
+    [Fact]
     public void SquadTitleSumsTheCrewAndCoversRecruits()
     {
         var r = new SquadRecord(Rules);

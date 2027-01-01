@@ -7,6 +7,7 @@
 // town (1 + its place in campNews.towns, the word swap /LWRAID_x/). No towns change hands.
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Meitou.Data.Gameplay;
 using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Combat;
@@ -65,7 +66,7 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         var at = table.Next[v].Position;
         for (int i = 0; i < raids.Count; i++)
         {
-            if (raids[i].Target != faction || last[i] is not { Out: true, Helped: false } r) continue;
+            if (!FactionMatch.Matches(data, victim.Faction, raids[i].Target) || last[i] is not { Out: true, Helped: false } r) continue;
             if ((r.X - at.X) * (r.X - at.X) + (r.Z - at.Z) * (r.Z - at.Z) > RaidRules.Beside * RaidRules.Beside) continue;
             last[i] = r with { Helped = true };
             LwMod.Log($"raids: the squad fought {faction} beside the {raids[i].Name} party");
@@ -77,22 +78,53 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
     {
         var (raider, target) = RaidRules.Settle(r);
         string town = TownName(r.Town), who = raids[i].Raider.Length > 0 ? raids[i].Raider : raids[i].Name;
-        if (raider > 0) Thank(world, d, raids[i].Raider, raider);
-        if (target > 0) Thank(world, d, raids[i].Target, target);
+        if (raider > 0) ThankAt(world, d, raids[i].Raider, raider, r.Town);
+        if (target > 0) ThankAt(world, d, raids[i].Target, target, r.Town);
         string? note = r.Broke ? r.Caught ? $"Your squad broke a {who} raid near {town}." : $"Your squad fought {who} raiders near {town}. They got away." : r.Helped ? $"Your squad fought beside {who} raiders near {town}." : null;
         if (note is not null && LwDeeds.For(world) is { } deeds) deeds.Record.Note(note);
         if (note is not null) RecapLink.Moment(note, town, 65);
     }
 
-    static void Thank(World world, PopulationData d, string faction, int amount)
+    static void Thank(World world, PopulationData d, string faction, int amount) => ThankAt(world, d, faction, amount, -1);
+
+    static void ThankAt(World world, PopulationData d, string people, int amount, int town)
     {
         int player = world.Player.Faction;
         if (player < 0 || player >= d.Factions.Count) return;
-        var receiver = d.Factions.FirstOrDefault(f => string.Equals(f.BaseName, faction, StringComparison.OrdinalIgnoreCase));
-        if (receiver is null || d.FactionIndex(receiver.Id) is not (>= 0 and var f) || f == player) return;
+        if (FindFaction(d, people, town) is not { } receiver || d.FactionIndex(receiver.Id) is not (>= 0 and var f) || f == player) return;
         var (before, after) = d.Relations.Add(f, player, amount);
         if (Meitou.Simulation.Factions.PlayerRelations.Notice(receiver.Name, before, after) is { } text) world.PostShown(text);
-        LwMod.Log($"raids: {faction} {before:0} -> {after:0}");
+        LwMod.Log($"raids: {people} {before:0} -> {after:0}");
+    }
+
+    /// <summary>The faction to thank for a raid: an exact name match first, else an alias/record-id match that holds the raided town, else the first match.</summary>
+    static FactionData? FindFaction(PopulationData d, string people, int town)
+    {
+        FactionData? first = null;
+        foreach (var f in d.Factions)
+        {
+            if (!FactionMatch.Matches(f, people)) continue;
+            if (string.Equals(f.BaseName, people, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Name, people, StringComparison.OrdinalIgnoreCase))
+                return f;
+            first ??= f;
+        }
+        if (first is null) return null;
+        if (town >= 0)
+        {
+            for (int s = 0; s < d.Sites.Count && s < d.SiteFactions.Count; s++)
+            {
+                if (OutlawCampsSystem.NewsTownIndex(d, d.Sites[s]) != town) continue;
+                int f = d.SiteFactions[s];
+                if (f >= 0 && f < d.Factions.Count && FactionMatch.Matches(d.Factions[f], people)) return d.Factions[f];
+            }
+        }
+        else if (town < 0)
+        {
+            int s = -town - 1;
+            if (s >= 0 && s < d.SiteFactions.Count && d.SiteFactions[s] is var f && f >= 0 && f < d.Factions.Count
+                && FactionMatch.Matches(d.Factions[f], people)) return d.Factions[f];
+        }
+        return first;
     }
 
     public readonly Published Shown = new();
@@ -244,28 +276,44 @@ public sealed class RaidsSystem(IReadOnlyList<RaidCode> raids, PopulationSystem?
         return null;
     }
 
-    /// <summary>The news towns held by a faction, with a position: (place in campNews.towns, its site's position).</summary>
+    /// <summary>
+    /// The news towns held by a faction, with a position: (place in campNews.towns, its site's position). Towns the list does not know
+    /// (renamed with no base record id, or added by another mod) are kept as -1 - site index; they are only used when the list knows none of
+    /// the faction's towns, so the raid still sets out and its lines fall back to the border.
+    /// </summary>
     static List<(int Town, Vector3 At)> TargetTowns(PopulationData d, string faction)
     {
-        var list = new List<(int, Vector3)>();
-        var names = OutlawCampsSystem.NewsTowns;
+        var known = new List<(int, Vector3)>();
+        var extra = new List<(int, Vector3)>();
         for (int s = 0; s < d.Sites.Count && s < d.SiteFactions.Count; s++)
         {
             int f = d.SiteFactions[s];
-            if (f < 0 || f >= d.Factions.Count || d.Factions[f].BaseName != faction) continue;
-            int t = names.IndexOf(EnglishNames.Town(d.Sites[s].Town.Name));
-            if (t >= 0 && !list.Any(x => x.Item1 == t)) list.Add((t, d.Sites[s].Position));
+            if (f < 0 || f >= d.Factions.Count || !FactionMatch.Matches(d.Factions[f], faction)) continue;
+            int t = OutlawCampsSystem.NewsTownIndex(d, d.Sites[s]);
+            var list = t >= 0 ? known : extra;
+            if (t < 0) t = -s - 1;
+            if (!list.Any(x => x.Item1 == t)) list.Add((t, d.Sites[s].Position));
         }
-        return list;
+        return known.Count > 0 ? known : extra;
     }
 
-    static string TownName(int t) => t >= 0 && t < OutlawCampsSystem.NewsTowns.Count ? OutlawCampsSystem.NewsTowns[t].TrimEnd(' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9') : "?";      // "Cannibal Village 2" is a record's name, not a place's
+    string TownName(int t)
+    {
+        if (t >= 0 && t < OutlawCampsSystem.NewsTowns.Count)
+            return OutlawCampsSystem.NewsTowns[t].TrimEnd(' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9');      // "Cannibal Village 2" is a record's name, not a place's
+        if (t < 0 && data is not null)
+        {
+            int site = -t - 1;
+            if (site >= 0 && site < data.Sites.Count) return TownNames.Clean(TownNames.English(data.Sites[site].Town.Name));
+        }
+        return "?";
+    }
 
     /// <summary>The gossip's state code for raid <paramref name="raid"/>.</summary>
     public int StateOf(World world, int raid) => raid < last.Length ? RaidRules.State(last[raid], world.GameHours) : 0;
 
-    /// <summary>1 + the place in campNews.towns of the raid's town while it is talked about, else 0.</summary>
-    public int TownOf(World world, int raid) => StateOf(world, raid) > 0 && last[raid] is { } r ? r.Town + 1 : 0;
+    /// <summary>1 + the place in campNews.towns of the raid's town while it is talked about, else 0 (a town not in the list falls back to its own name and the border line).</summary>
+    public int TownOf(World world, int raid) => StateOf(world, raid) > 0 && last[raid] is { } r && r.Town >= 0 ? r.Town + 1 : 0;
 
     public string Summary(World? world) => KuoWars ? "raids stand aside: Kenshi Ultimate Overhaul runs raids and ambushes" : string.Join("; ", raids.Select((r, i) => last[i] is not { } x ? $"{r.Name}: none yet"
         : x.Out ? $"{r.Name}: out near {TownName(x.Town)}" : $"{r.Name}: last {(x.Caught ? "caught" : "got away")} near {TownName(x.Town)}"));

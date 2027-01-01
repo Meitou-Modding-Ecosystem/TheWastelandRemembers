@@ -35,6 +35,8 @@ public static class OutlawNews
 /// <summary>Town names as people say them.</summary>
 public static class TownNames
 {
+    static volatile Dictionary<string, string[]> records = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>A town's name without the "(override ...)" part a taken-over or changed town's record carries ("Bad Teeth (override) takeover").</summary>
     public static string Clean(string record)
     {
@@ -44,4 +46,44 @@ public static class TownNames
 
     /// <summary>The cleaned name our data knows the town by, whatever language the game is in.</summary>
     public static string English(string shown) => EnglishNames.Town(Clean(EnglishNames.Town(shown)));
+
+    /// <summary>
+    /// Learns the base-game TOWN record ids behind the canonical town names in lw_codes.json (campNews/warTowns), so a town an overhaul
+    /// renamed is still the town our news, camps and raids know. Missing or older data simply leaves the name matching as it was.
+    /// </summary>
+    public static void LearnTownIds(IEnumerable<KeyValuePair<string, List<string>>>? rows)
+    {
+        if (rows is null) return;
+        var result = new Dictionary<string, string[]>(records, StringComparer.OrdinalIgnoreCase);
+        foreach (var (town, ids) in rows)
+        {
+            string key = Clean(town);
+            if (key.Length == 0 || ids is null || ids.Count == 0) continue;
+            if (result.TryGetValue(key, out var old))
+            {
+                var merged = new HashSet<string>(old, StringComparer.Ordinal);
+                foreach (string id in ids) if (!string.IsNullOrEmpty(id)) merged.Add(id);
+                result[key] = [.. merged];
+            }
+            else
+            {
+                result[key] = [.. ids.Where(id => !string.IsNullOrEmpty(id))];
+            }
+        }
+        records = result;
+    }
+
+    /// <summary>Whether a base-game TOWN record id belongs to the listed town name (name as our data lists it, English or shown).</summary>
+    public static bool RecordMatches(string listed, string? recordId)
+    {
+        if (string.IsNullOrEmpty(recordId)) return false;
+        var map = records;
+        if (map.Count == 0) return false;
+        string clean = Clean(listed);
+        string key = Clean(EnglishNames.Town(clean));
+        if (!map.TryGetValue(key, out var ids) && !map.TryGetValue(clean, out ids)) return false;
+        foreach (string id in ids)
+            if (string.Equals(id, recordId, StringComparison.Ordinal)) return true;
+        return false;
+    }
 }

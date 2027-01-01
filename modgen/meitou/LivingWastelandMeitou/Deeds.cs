@@ -1721,7 +1721,7 @@ public static class Activities
     };
 }
 
-/// <summary>Faction names that other mods give a vanilla people. Each name belongs to one people only.</summary>
+/// <summary>Faction names and record ids that other mods give a vanilla people. Each name belongs to one people only.</summary>
 public static class FactionAliases
 {
     static readonly Dictionary<string, string[]> aliases = new(StringComparer.Ordinal)
@@ -1729,8 +1729,52 @@ public static class FactionAliases
         ["Cannibals"] = ["Cannibals", "Painted Tribe", "Blood Butcher Tribe", "Charred Skull Tribe", "Gnawed Bone Tribe"],
     };
 
+    // Vanilla FACTION records for the named peoples TWR's raids and war news speak of. A mod that renames one keeps its record id, so
+    // matching by id still knows the people after an overhaul renames it (e.g. Kaizo's Painted Tribe).
+    static readonly Dictionary<string, string[]> records = new(StringComparer.Ordinal)
+    {
+        ["Anti-Slavers"] = ["58229-Dialogue.mod"],
+        ["Black Dragon Ninjas"] = ["18007-rebirth.mod"],
+        ["Cannibal Hunters"] = ["16855-gamedata.base"],
+        ["Cannibals"] = ["518-gamedata.base"],
+        ["Dust Bandits"] = ["200-gamedata.base"],
+        ["Flotsam Ninjas"] = ["49377-rebirth.mod"],
+        ["Fogmen"] = ["18893-rebirth.mod"],
+        ["Rebel Farmers"] = ["54297-rebirth.mod"],
+        ["Red Sabres"] = ["51652-rebirth.mod"],
+        ["Reavers"] = ["62805-rebirth.mod"],
+        ["Shek Kingdom"] = ["11624-Dialogue (10).mod"],
+        ["Slave Traders"] = ["1084-gamedata.base"],
+        ["Starving Bandits"] = ["1305-gamedata.base"],
+        ["Swamp Ninjas"] = ["51638-rebirth.mod"],
+        ["The Holy Nation"] = ["1083-gamedata.base"],
+        ["United Cities"] = ["defaultEmpireFactionSID"],
+        ["Western Hive"] = ["18000-gamedata.base"],
+    };
+
     /// <summary>Every name the people of <paramref name="faction"/> go by (the name itself first).</summary>
     public static IReadOnlyList<string> Of(string faction) => aliases.TryGetValue(faction, out var all) ? all : [faction];
+
+    /// <summary>Whether a faction called <paramref name="name"/> (English) is the people <paramref name="faction"/> or one of their aliases.</summary>
+    public static bool Matches(string faction, string? name)
+    {
+        if (name is null) return false;
+        if (string.Equals(name, faction, StringComparison.OrdinalIgnoreCase)) return true;
+        if (!aliases.TryGetValue(faction, out var all)) return false;
+        foreach (string alias in all)
+            if (string.Equals(alias, name, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    /// <summary>Whether a faction called <paramref name="name"/> with record id <paramref name="record"/> is the people <paramref name="faction"/>.</summary>
+    public static bool Matches(string faction, string? name, string? record)
+    {
+        if (Matches(faction, name)) return true;
+        if (record is null || !records.TryGetValue(faction, out var ids)) return false;
+        foreach (string id in ids)
+            if (string.Equals(id, record, StringComparison.Ordinal)) return true;
+        return false;
+    }
 }
 
 /// <summary>A place in a sentence about where something happened: "at Squin", but "in the wilds" (a player's log: "fell at the wilds").</summary>

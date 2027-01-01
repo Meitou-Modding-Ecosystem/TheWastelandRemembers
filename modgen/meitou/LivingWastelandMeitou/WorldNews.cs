@@ -15,9 +15,24 @@ namespace LivingWasteland.MeitouMod;
 /// <summary>The engine part: answers the war conditions from the world's population system.</summary>
 public static class WarNews
 {
-    internal static bool SameFaction(string a, string b) => string.Equals(Bare(a), Bare(b), StringComparison.OrdinalIgnoreCase);
+    internal static bool SameFaction(string a, string b)
+    {
+        string left = Bare(a), right = Bare(b);
+        return string.Equals(left, right, StringComparison.OrdinalIgnoreCase)
+            || FactionAliases.Matches(left, right) || FactionAliases.Matches(right, left);
+    }
 
     static string Bare(string faction) => faction.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? faction[4..] : faction;
+
+    /// <summary>Whether a siege report's town name is the listed town (following translations, renames and base record ids when the world's data is known).</summary>
+    static bool TownIs(World world, string where, string town)
+    {
+        if (string.Equals(TownNames.Clean(EnglishNames.Town(where)), TownNames.Clean(town), StringComparison.OrdinalIgnoreCase)) return true;
+        var data = LwState.For(world).Data;
+        if (data is null) return false;
+        int a = OutlawCampsSystem.NewsTownIndexByName(data, where);
+        return a >= 0 && a == OutlawCampsSystem.NewsTownIndexByName(data, town);
+    }
 
     /// <summary>Whether <paramref name="faction"/> is besieging a town, any town or <paramref name="town"/>, in the reports of other mods.</summary>
     public static bool Besieging(World world, string faction, string? town = null)
@@ -25,7 +40,7 @@ public static class WarNews
         foreach (var (who, where) in NewsSystem.For(world)?.Sieges ?? [])
             // reported by the names the game shows, asked for by the English ones (a translated game, #3465)
             if (SameFaction(EnglishNames.Faction(who), faction) &&
-                (town is null || string.Equals(TownNames.Clean(EnglishNames.Town(where)), town, StringComparison.OrdinalIgnoreCase))) return true;
+                (town is null || TownIs(world, where, town))) return true;
         return false;
     }
 
@@ -36,7 +51,7 @@ public static class WarNews
         if (population is null || data is null) return false;
         foreach (var war in population.Wars)
         {
-            if (war.Faction < 0 || war.Faction >= data.Factions.Count || data.Factions[war.Faction].BaseName != faction) continue;
+            if (war.Faction < 0 || war.Faction >= data.Factions.Count || !FactionMatch.Matches(data.Factions[war.Faction], faction)) continue;
             foreach (var c in war.Actives)
             {
                 if (c.Phase >= 2) continue;
@@ -54,12 +69,12 @@ public static class WarNews
         if (population is null || data is null) return false;
         foreach (var war in population.Wars)
         {
-            if (war.Faction < 0 || war.Faction >= data.Factions.Count || data.Factions[war.Faction].BaseName != faction) continue;
+            if (war.Faction < 0 || war.Faction >= data.Factions.Count || !FactionMatch.Matches(data.Factions[war.Faction], faction)) continue;
             foreach (var c in war.Actives)
             {
                 int site = c.Target.Site;
                 if (c.Phase < 2 && site >= 0 && site < data.Sites.Count
-                    && string.Equals(TownNames.English(data.Sites[site].Town.Name), town, StringComparison.OrdinalIgnoreCase)) return true;
+                    && TownHeatSite.Named(data.Sites[site], town, StringComparison.OrdinalIgnoreCase)) return true;
             }
         }
         return false;

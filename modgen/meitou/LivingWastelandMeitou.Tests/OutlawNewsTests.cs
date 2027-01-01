@@ -52,6 +52,21 @@ public class TownNameAndNamedKillTests
     public void OverrideRecordsKeepTheTownsName(string record, string town) => Assert.Equal(town, TownNames.Clean(record));
 
     [Fact]
+    public void RenamedTownsKeepTheirListedNamesByRecordId()
+    {
+        TownNames.LearnTownIds(new Dictionary<string, List<string>>
+        {
+            ["Cannibal Capital"] = ["50522-rebirth.mod"],
+            ["Skinhouse HQ"] = ["14539-gamedata.base"],
+        });
+        Assert.True(TownNames.RecordMatches("Cannibal Capital", "50522-rebirth.mod"));
+        Assert.True(TownNames.RecordMatches("Skinhouse HQ", "14539-gamedata.base"));
+        Assert.False(TownNames.RecordMatches("Cannibal Capital", "14539-gamedata.base"));
+        Assert.False(TownNames.RecordMatches("Cannibal Capital", null));
+        Assert.False(TownNames.RecordMatches("Nowhere", "50522-rebirth.mod"));
+    }
+
+    [Fact]
     public void NamedKillsKnowWhenTheyHappened()
     {
         var r = new SquadRecord([]);

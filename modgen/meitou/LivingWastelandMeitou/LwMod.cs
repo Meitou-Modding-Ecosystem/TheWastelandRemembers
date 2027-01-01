@@ -345,6 +345,8 @@ public sealed class LwMod : IMod
         var table = JsonSerializer.Deserialize<CodeTable>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("lw_codes.json is empty");
         WorldKinds.SilentInTheBaseGame = (table.Silent ?? []).ToHashSet(StringComparer.Ordinal);
+        TownNames.LearnTownIds(table.CampNews?.TownIds);
+        TownNames.LearnTownIds(table.WarTowns?.TownIds);
         LwState.Initial = table.Variables.ToDictionary(v => v.Name, v => v.Initial);
         PlaytestLog.EngineLog = c.Log;
         Log = line => { PlaytestLog.Message(line); LogTally.Count(line); c.Log(line); };
@@ -843,7 +845,7 @@ public sealed class LwMod : IMod
         c.AddDialogueCondition(t.LossTown, check =>
         {
             string? place = LwDeeds.For(check.World)?.Record.LastLossPlace;
-            int i = place is null ? -1 : OutlawCampsSystem.NewsTowns.FindIndex(n => string.Equals(n, TownNames.English(place), StringComparison.OrdinalIgnoreCase));
+            int i = place is null ? -1 : OutlawCampsSystem.NewsTownIndexByName(LwState.For(check.World).Data, place);
             return check.Compare(i + 1);
         });
         c.AddDialogueCondition(t.Feud, check =>
@@ -1523,7 +1525,7 @@ public sealed class LwMod : IMod
     /// <summary>Faction -> "admires" / "despises" / "fears" -> title names (the Atlas's faction pages).</summary>
     internal static Dictionary<string, Dictionary<string, List<string>>> TitleViews = [];
     sealed record GiftCode(int Code, string Item);
-    sealed record WarTownTable(List<string> Factions, List<WarTownCode> Towns);
+    sealed record WarTownTable(List<string> Factions, List<WarTownCode> Towns, Dictionary<string, List<string>>? TownIds = null);
     sealed record WarTownCode(int Code, string Town);
     sealed record NamedKillCode(string Name, int Killed, int Days);
     sealed record GossipTable(int Code, int Dialogues, int Road = 0, int Civic = 0, int Uncounted = 0, int Delivery = 0, int Rival = 0, bool WrittenChance = false);
