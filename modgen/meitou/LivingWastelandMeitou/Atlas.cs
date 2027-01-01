@@ -74,7 +74,11 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     IReadOnlySet<string> lastNear = EmptyNear;
     readonly List<string> lastList = [];
     string? lastListText;
-    AtlasMatcher? matcher;
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<AtlasTable, MatcherCache> matchers = new();
+    AtlasMatcher Matcher => matchers.GetValue(table, static _ => new MatcherCache()).Get(table);
+    internal static void Prepare(AtlasTable table) => _ = matchers.GetValue(table, static _ => new MatcherCache()).Get(table);
+    static AtlasMatcher CreateMatcher(AtlasTable table) => new((table.Lines ?? []).Where(l => l.Count == 2)
+        .SelectMany(l => LineLanguage.BothForms(l[1]).Select((text, i) => (l[0], text, i > 0 ? l[1] : null))));
     bool failed;
 
     // Cached immutable PopulationData lookups and reusable Publish scratch collections.
@@ -157,8 +161,6 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
         try
         {
             EnsurePopulationCache();
-            matcher ??= new AtlasMatcher((table.Lines ?? []).Where(l => l.Count == 2)
-                .SelectMany(l => LineLanguage.BothForms(l[1]).Select((t, i) => (l[0], t, i > 0 ? l[1] : null))));
             var players = Pursuit.Players(world);
             if (players.Count > 0)
             {
@@ -213,7 +215,7 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
             if ((near.X - at.X) * (near.X - at.X) + (near.Z - at.Z) * (near.Z - at.Z) > Earshot * Earshot) continue;
             if (lastSeen.TryGetValue((b.Speaker, b.Text), out double when) && world.GameHours - when < 1) continue;
             lastSeen[(b.Speaker, b.Text)] = world.GameHours;
-            if (matcher!.Match(b.Text, out string named) is not { } subject) continue;
+            if (Matcher.Match(b.Text, out string named) is not { } subject) continue;
 
             string? town = HeardAt(data, at);
             string where = town ?? "on the road";
@@ -923,6 +925,28 @@ public sealed class AtlasSystem(AtlasTable table, Meitou.Simulation.Dialogue.Dia
     }
 
     public void Hash(ref StateHasher h) => h.Add(book.HashCount);
+
+    sealed class MatcherCache
+    {
+        readonly object _gate = new();
+        volatile AtlasMatcher? _matcher;
+        volatile int _revision = -1;
+
+        public AtlasMatcher Get(AtlasTable table)
+        {
+            int revision = LineLanguage.Revision;
+            if (_matcher is { } ready && _revision == revision) return ready;
+            lock (_gate)
+            {
+                if (_matcher is null || _revision != revision)
+                {
+                    _matcher = CreateMatcher(table);
+                    _revision = revision;
+                }
+                return _matcher;
+            }
+        }
+    }
 }
 
 /// <summary>The loaded game's gossip memory, keyed by lasting identity when available.</summary>

@@ -11,9 +11,13 @@ public static class LineLanguage
 {
     public const string Prefix = "lines_";
     static IReadOnlyDictionary<string, string> words = new Dictionary<string, string>();
+    static int revision;
 
     /// <summary>The loaded language, or null for English and languages with no file.</summary>
     public static string? Language { get; private set; }
+
+    /// <summary>Changes whenever <see cref="Load"/> or <see cref="Use"/> replaces the loaded language, so derived caches can refresh.</summary>
+    internal static int Revision => revision;
 
     /// <summary>How many lines the loaded file translates (0 for none).</summary>
     public static int Count => words.Count;
@@ -22,6 +26,7 @@ public static class LineLanguage
     /// language part (`de` for `de_AT`). Returns the code read, or null when there is none or the locale is English.</summary>
     public static string? Load(string folder, string? locale)
     {
+        revision++;
         words = new Dictionary<string, string>();
         Language = null;
         templates = null;
@@ -57,6 +62,7 @@ public static class LineLanguage
     /// <summary>Uses <paramref name="table"/> as the loaded language (tests).</summary>
     internal static void Use(IReadOnlyDictionary<string, string> table, string? language)
     {
+        revision++;
         words = table;
         Language = language;
         templates = null;
