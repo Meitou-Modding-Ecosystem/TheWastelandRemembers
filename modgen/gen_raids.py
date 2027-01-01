@@ -31,6 +31,7 @@ RAIDS = [
               "The Flotsam struck near /T/ and vanished into the trees again."]},
     {"name": "antislaver", "raider": "Anti-Slavers", "squad": "Anti-Slaver raiders", "from": "Anti slaver all strong small", "target": "Slave Traders",
      "speakers": ["Anti-Slavers", "Slave Traders", "United Cities", "Traders Guild", "Nomads"],
+     "extra_towns": ["Scrim", "Eyesocket", "Wessel", "Scram", "Penck"],
      "out": ["Anti-Slavers are out near /T/. The slavers are moving their stock at night.",
              "The Anti-Slavers are in the hills by /T/. The slave caravans are waiting it out."],
      "caught": ["The slavers caught an Anti-Slaver party near /T/. They'll be wearing chains now.",

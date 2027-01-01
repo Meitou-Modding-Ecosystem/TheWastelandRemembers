@@ -526,6 +526,22 @@ def _named_states(builders, base_records, ending, is_):
     return out
 
 
+def _town_record_ids(names, base_records):
+    """Base-game TOWN record ids by canonical town name, so a renamed town still answers to the name our data lists."""
+    if not base_records:
+        return {}
+    wanted = {name.casefold(): name for name in names}
+    found = {}
+    for sid, rec in base_records.items():
+        if rec.get("type") != T["town"]:
+            continue
+        name = rec.get("name", "")
+        canonical = wanted.get(name.casefold())
+        if canonical is not None:
+            found.setdefault(canonical, []).append(sid)
+    return found
+
+
 def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effects=(), temperaments=None, hunters=None, trophies=None, var_moments=None, atlas=None, raids=None, title_views=None, base_records=None, job_details=None):
     """Rewrite every builder's records in place; returns the manifest dict for lw_codes.json."""
     talk_to_me = B.EV["EV_PLAYER_TALK_TO_ME"]
@@ -1090,7 +1106,8 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
         "rumours": rumours,
         "outlaws": [{"code": c, "index": c - OUTLAW_BASE, "name": n} for n, c in outlaws.items()],
         "wars": [{"code": c, "faction": f, "player": p} for (f, p), c in wars.items()],
-        "warTowns": {"factions": war_factions, "towns": [{"code": c, "town": t} for t, c in war_towns.items()]},
+        "warTowns": {"factions": war_factions, "towns": [{"code": c, "town": t} for t, c in war_towns.items()],
+                     "townIds": _town_record_ids(war_towns, base_records)},
         "namedKills": [{"name": n, "killed": NAMED_BASE + i, "days": NAMED_DAYS_BASE + i} for n, i in named.items()],
         "namedHeld": [{"code": NAMED_HELD_BASE + i, "item": n} for n, i in named_cages.items()],
         # faction temperaments (TITLES_BY_FACTION.md): the once-per-title memory, the job gate's despise table, the gift items
@@ -1146,7 +1163,7 @@ def convert(builders, recent_marks=(), lw_marks=(), titles=(), camps=(), lw_effe
                                                         for n, p in atlas["people"].items()},
                   "lines": atlas["lines"], "factions": atlas.get("factions", {})} if atlas else None,
         # where outlaw camps are and who the squad has struck (OutlawCamps.cs): codes CAMPTOWN/CAMPDIR/STRUCK + k
-        "campNews": {"towns": camp_towns, "report": CAMP_REPORT if camp_reports else 0, "outlaws": [{"name": n, "town": CAMPTOWN_BASE + k, "dir": CAMPDIR_BASE + k, "struck": STRUCK_BASE + k,
+        "campNews": {"towns": camp_towns, "townIds": _town_record_ids(camp_towns, base_records), "report": CAMP_REPORT if camp_reports else 0, "outlaws": [{"name": n, "town": CAMPTOWN_BASE + k, "dir": CAMPDIR_BASE + k, "struck": STRUCK_BASE + k,
                                                        "pay": DISTPAY_BASE + k, "reach": REACH_BASE + k, "newsReach": NEWSREACH_BASE + k, "successor": SUCCESSOR_BASE + k, "tier": TIER_BASE + k, "reprisal": REPRISAL_BASE + k,
                                                        **({"inCave": INCAVE_BASE + k} if n in cave_names else {})}
                                                       for n, k in camp_outlaws.items()]},

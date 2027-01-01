@@ -107,7 +107,7 @@ public static class WorldKinds
         or "Southern Hive" or "Thrall Masters" || OfPeople(faction, "Cannibals"));
 
     static bool OfPeople(string? faction, string people) =>
-        faction is not null && FactionAliases.Of(people).Contains(EnglishNames.Faction(faction));
+        faction is not null && FactionAliases.Matches(people, EnglishNames.Faction(faction));
 
     /// <summary>The Fogmen: every town's guards cut them down on sight, and no town minds who picks over what's left.</summary>
     public static bool Fogman(string? faction, string? record) => EnglishNames.Faction(faction) == "Fogmen" || record == FogmenRecord;

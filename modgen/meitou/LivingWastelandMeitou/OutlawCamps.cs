@@ -33,7 +33,7 @@ public sealed record CaveGoods(string Item, int Count);
 public sealed record SuccessorCode(string Name, string Character, string Squad, int Bounty = 0);
 
 /// <summary>The outlaws the camp gossip names (lw_codes.json "campNews"): the towns its word swaps list, and each outlaw's three codes.</summary>
-public sealed record CampNewsTable(List<string> Towns, List<CampNewsCode> Outlaws, int Report = 0);
+public sealed record CampNewsTable(List<string> Towns, List<CampNewsCode> Outlaws, int Report = 0, Dictionary<string, List<string>>? TownIds = null);
 public sealed record CampNewsCode(string Name, int Town, int Dir, int Struck, int Pay = 0, int Reach = 0, int Tier = 0, int Reprisal = 0, int NewsReach = 0,
     int Successor = 0, int InCave = 0);
 
@@ -192,6 +192,44 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
 
     /// <summary>The town names the camp word swaps list, in code order (set from lw_codes.json).</summary>
     internal static List<string> NewsTowns = [];
+
+    /// <summary>The place in <see cref="NewsTowns"/> of <paramref name="site"/>, matching its current name first, then its translation and
+    /// base TOWN record id; -1 when the list does not know it.</summary>
+    internal static int NewsTownIndex(PopulationData? data, TownSite site)
+    {
+        for (int i = 0; i < NewsTowns.Count; i++)
+            if (TownHeatSite.NameMatches(site, NewsTowns[i], StringComparison.OrdinalIgnoreCase)) return i;
+        for (int i = 0; i < NewsTowns.Count; i++)
+            if (TownHeatSite.Named(site, NewsTowns[i], StringComparison.OrdinalIgnoreCase)) return i;
+        return -1;
+    }
+
+    /// <summary>The site <see cref="NewsTowns"/> names <paramref name="name"/> is, following renames by base record id; null when the world has none.</summary>
+    internal static TownSite? NewsTownSite(PopulationData? data, string name)
+    {
+        if (data is null) return null;
+        foreach (var site in data.Sites)
+            if (TownHeatSite.Named(site, name, StringComparison.OrdinalIgnoreCase)) return site;
+        return null;
+    }
+
+    /// <summary>The place in <see cref="NewsTowns"/> of a town given by any of its names, following renames by base record id; -1 when unknown.</summary>
+    internal static int NewsTownIndexByName(PopulationData? data, string name)
+    {
+        string english = TownNames.Clean(TownNames.English(name));
+        for (int i = 0; i < NewsTowns.Count; i++)
+            if (string.Equals(TownNames.Clean(NewsTowns[i]), english, StringComparison.OrdinalIgnoreCase)) return i;
+        if (data is not null)
+        {
+            foreach (var site in data.Sites)
+            {
+                if (!TownHeatSite.Named(site, name, StringComparison.OrdinalIgnoreCase)) continue;
+                int index = NewsTownIndex(data, site);
+                if (index >= 0) return index;
+            }
+        }
+        return -1;
+    }
 
     const int PassEvery = 300;                  // ticks between passes (10 game seconds)
     const float HoldStill = 1e9f;               // WaitLeft for a stand-in that must stay where it is
@@ -470,7 +508,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     internal CampCode? LocalReport(World world, string town, CharacterCold speaker, Vector3 at)
     {
         if (!LwMod.Settings.OutlawCamps) return null;
-        int townCode = NewsTowns.FindIndex(n => string.Equals(TownNames.English(town), n, StringComparison.OrdinalIgnoreCase)) + 1;
+        int townCode = NewsTownIndexByName(data, town) + 1;
         if (townCode == 0) return null;
 
         CampCode? closest = null;
@@ -513,7 +551,7 @@ public sealed partial class OutlawCampsSystem(IReadOnlyList<CampCode> outlaws, P
     (int Town, int Dir) Place(int outlaw)
     {
         if (book.Get(outlaw) is not { } e || data is null || NewsTowns.Count == 0) return (0, 0);
-        newsTownPos ??= NewsTowns.Select(name => data.Sites.FirstOrDefault(site => string.Equals(TownNames.English(site.Town.Name), name, StringComparison.OrdinalIgnoreCase)))
+        newsTownPos ??= NewsTowns.Select(name => NewsTownSite(data, name))
             .Select(site => site is null ? (float.NaN, float.NaN) : (site.Position.X, site.Position.Z)).ToList();
         var known = newsTownPos.Select((p, i) => (p, i)).Where(t => !float.IsNaN(t.p.Item1)).ToList();
         int k = CampRules.NearestIndex(e.X, e.Z, known.Select(t => t.p).ToList());

@@ -887,6 +887,18 @@ class CompanionTitles(unittest.TestCase):
         self.assertEqual("fixture-rent.mod", manifest["notoriety"]["titles"][0]["requiredRecord"])
 
 
+class TownRecordIds(unittest.TestCase):
+    def test_base_town_record_ids_are_kept_by_canonical_name(self):
+        base = {
+            "50522-rebirth.mod": {"type": T["town"], "name": "Cannibal Capital"},
+            "14539-gamedata.base": {"type": T["town"], "name": "Skinhouse HQ"},
+            "not-a-town": {"type": T["character"], "name": "Cannibal Capital"},
+        }
+        self.assertEqual(
+            {"Cannibal Capital": ["50522-rebirth.mod"], "Skinhouse HQ": ["14539-gamedata.base"]},
+            meitou_target._town_record_ids(["Cannibal Capital", "Skinhouse HQ", "Deadcat"], base))
+
+
 class GivesAndTakes(unittest.TestCase):
     def test_multi_item_handover_checks_quantity_on_the_consuming_line(self):
         b = builder.ModBuilder("fixture")

@@ -704,6 +704,31 @@
      "raid": "antislaver"
     },
     {
+     "say": "Scrim",
+     "raidtown": "Scrim",
+     "raid": "antislaver"
+    },
+    {
+     "say": "Eyesocket",
+     "raidtown": "Eyesocket",
+     "raid": "antislaver"
+    },
+    {
+     "say": "Wessel",
+     "raidtown": "Wessel",
+     "raid": "antislaver"
+    },
+    {
+     "say": "Scram",
+     "raidtown": "Scram",
+     "raid": "antislaver"
+    },
+    {
+     "say": "Penck",
+     "raidtown": "Penck",
+     "raid": "antislaver"
+    },
+    {
      "say": "the border"
     }
    ]
