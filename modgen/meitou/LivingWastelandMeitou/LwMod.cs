@@ -524,7 +524,10 @@ public sealed class LwMod : IMod
                 : RaidsSystem.Latest?.Shown.Text ?? "no world yet", hasField: false);
         }
         if (table.Atlas is { } atlas)
+        {
+            if (Settings.Atlas) AtlasSystem.Prepare(atlas);
             c.AddSystem("lw-atlas", ctx => new AtlasSystem(atlas, ctx.Find<Meitou.Simulation.Dialogue.DialogueSystem>(), ctx.Data), SystemAnchor.End);
+        }
         if (table.Trophies is { Keepsake: { Length: > 0 } keepsake })
         {
             LivingWasteland.MeitouMod.Trophies.Keepsake = keepsake;
