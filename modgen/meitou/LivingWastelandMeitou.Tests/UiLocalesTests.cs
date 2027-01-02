@@ -12,7 +12,7 @@ public class UiLocalesTests
     /// <summary>
     /// Kenshi's languages other than English.
     /// </summary>
-    static readonly string[] Languages = ["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "ko_KR", "pt_BR", "ru_RU", "zh_CN"];
+    static readonly string[] Languages = ["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "ko_KR", "pt_BR", "ru_RU", "uk_UA", "zh_CN"];
 
     /// <summary>
     /// A C# string literal (not verbatim or interpolated).

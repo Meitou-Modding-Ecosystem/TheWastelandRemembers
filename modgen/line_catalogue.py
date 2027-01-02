@@ -26,7 +26,7 @@ import code_texts  # noqa: E402
 
 SOURCE = os.path.join(HERE, "locale", "lines_source.json")
 DLL_DIR = os.path.join(HERE, "meitou", "LivingWastelandMeitou")
-LANGUAGES = ("de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "ko_KR", "pt_BR", "ru_RU", "zh_CN")
+LANGUAGES = ("de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "ko_KR", "pt_BR", "ru_RU", "uk_UA", "zh_CN")
 TOKEN = re.compile(r"/[A-Z][A-Z0-9_]*/")
 HOLE = re.compile(r"\{\d+[^}]*\}")
 T_DIALOGUE, T_LINE = 18, 19
