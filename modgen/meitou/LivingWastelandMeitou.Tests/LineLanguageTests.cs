@@ -196,7 +196,7 @@ public class LineLanguageTests
     /// </summary>
     [Theory]
     [InlineData("de_DE")] [InlineData("es_ES")] [InlineData("fr_FR")] [InlineData("it_IT")] [InlineData("ja_JP")]
-    [InlineData("ko_KR")] [InlineData("pt_BR")] [InlineData("ru_RU")] [InlineData("zh_CN")]
+    [InlineData("ko_KR")] [InlineData("pt_BR")] [InlineData("ru_RU")] [InlineData("uk_UA")] [InlineData("zh_CN")]
     public void Every_language_shows_its_counts_and_pages(string lang)
     {
         string file = Path.Combine(UiLocalesTests.ModFolder(), $"lines_{lang}.json");
